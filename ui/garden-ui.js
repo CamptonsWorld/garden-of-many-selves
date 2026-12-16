@@ -120,6 +120,8 @@ const Sound=(()=>{
   else if(kind==="click"){bell(pick([880,987.77,1108.73,1318.51]),d,.09,1.6)}
   else if(kind==="open"){[659.25,880,1108.73,1318.51].forEach((f,i)=>bell(f,d,.06,2.2,i*.07))}
   else if(kind==="whoosh"){const s=loopNoise("white"),f=ctx.createBiquadFilter(),e=ctx.createGain();f.type="bandpass";f.Q.value=.9;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3200,t+.9);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.22,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+1.2);s.connect(f).connect(e).connect(d);s.stop(t+1.3);const v=ctx.createGain();v.gain.value=.5;e.connect(v).connect(verb)}
+  else if(kind==="door"){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),e=ctx.createGain();o.type="sawtooth";o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(122,t+.5);o.frequency.linearRampToValueAtTime(84,t+.9);f.type="bandpass";f.frequency.value=900;f.Q.value=6;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.05,t+.08);e.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(f).connect(e).connect(d);o.start(t);o.stop(t+1.05);[523.25,783.99,1046.5].forEach((fr,i)=>bell(fr,d,.05,2.4,.55+i*.09))}
+  else if(kind==="ripple"){[0,.18,.36].forEach((dl,i)=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(900-i*120,t+dl);o.frequency.exponentialRampToValueAtTime(380-i*40,t+dl+.18);e.gain.setValueAtTime(.0001,t+dl);e.gain.exponentialRampToValueAtTime(.06,t+dl+.01);e.gain.exponentialRampToValueAtTime(.0001,t+dl+.3);o.connect(e).connect(d);o.start(t+dl);o.stop(t+dl+.32)})}
   else if(kind==="arrive"){[440,554.37,659.25,880].forEach((f,i)=>bell(f,d,.05,3,i*.11))}
  }
  return{get on(){return on},set,start,ui,scene(s){if(s&&s!==scene){scene=s;apply()}},get current(){return scene},resumeIfOn(){if(on&&!started)start();else if(on&&ctx&&ctx.state!=="running")ctx.resume()}};
@@ -158,14 +160,29 @@ function fireflies(target){
  requestAnimationFrame(f);
 }
 
+/* ======================================================= CURSOR TRAIL */
+function trail(){
+ if(reduce.matches||!matchMedia("(pointer:fine)").matches)return;
+ const c=document.createElement("canvas");c.id="g-trail";c.setAttribute("aria-hidden","true");document.body.append(c);
+ const x=c.getContext("2d");let w=0,h=0,dpr=1,motes=[],on=false,lx=-1,ly=-1;
+ function size(){dpr=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr}size();addEventListener("resize",size);
+ addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const d=Math.hypot(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY;if(d<3)return;
+  const n=Math.min(3,1+(d/22|0));for(let i=0;i<n;i++)motes.push({x:e.clientX+(Math.random()-.5)*6,y:e.clientY+(Math.random()-.5)*6,vx:(Math.random()-.5)*.5,vy:-.15-Math.random()*.45,l:1,r:1+Math.random()*1.8});
+  if(motes.length>90)motes.splice(0,motes.length-90);if(!on){on=true;requestAnimationFrame(f)}},{passive:true});
+ function f(){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  for(const m of motes){m.l-=.022;m.x+=m.vx;m.y+=m.vy;m.vy-=.004;const a=Math.max(0,m.l);x.globalAlpha=a*.9;x.fillStyle="#ffe4a0";x.beginPath();x.arc(m.x,m.y,m.r*(.5+a*.6),0,6.283);x.fill();x.globalAlpha=a*.25;x.beginPath();x.arc(m.x,m.y,m.r*4*a,0,6.283);x.fill()}
+  motes=motes.filter(m=>m.l>0);if(motes.length)requestAnimationFrame(f);else{on=false;x.clearRect(0,0,w,h)}}
+}
+
 /* ============================================================ GLASS + REVEAL */
 function alphaOf(el){const m=getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/);if(!m)return 0;const p=m[1].split(/[ ,/]+/).filter(Boolean);return p.length>3?parseFloat(p[3]):1}
+const ART_V=["","g-art-vine","g-art-moons","g-art-sprig"];let artN=0;
 function glassify(scope=document){
  const sel="main section,main article,main aside,main details,main form,main figure,main li,main .panel,main>div,.quest-wrap section,.quest-wrap article,#quest-app section,#quest-app article,dialog";
  for(const el of scope.querySelectorAll(sel)){
   if(el.classList.contains("g-glass")||el.closest(".g-noglass")||el.closest("#g-menu,#g-guide"))continue;
   const r=el.getBoundingClientRect();if(r.width<150)continue;
-  if(alphaOf(el)>=.55&&!el.parentElement.closest(".g-glass"))el.classList.add("g-glass");
+  if(alphaOf(el)>=.55&&!el.parentElement.closest(".g-glass")){el.classList.add("g-glass");if(r.height<150||r.width<300)el.classList.add("g-slim");else{const v=ART_V[artN++%ART_V.length];if(v)el.classList.add(v)}}
  }
 }
 function reveal(){
@@ -270,7 +287,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null;
 
 /* ========================================================== TRANSITIONS */
 const crossDoc=("onpagereveal" in window)&&CSS.supports&&CSS.supports("view-transition-name: a");
-function go(href){Sound.ui("whoosh");if(crossDoc||reduce.matches){location.href=href;return}root.classList.add("g-leaving");setTimeout(()=>location.href=href,400)}
+function go(href){Sound.ui("whoosh");if(crossDoc||reduce.matches){location.href=href;return}root.classList.add("g-leaving");setTimeout(()=>location.href=href,300)}
 function links(){
  document.addEventListener("click",e=>{
   const a=e.target.closest("a[href]");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -300,12 +317,12 @@ function toast(msg){let t=document.getElementById("g-toast");if(!t){t=document.c
 function exploreArt(){const sec=location.hash.slice(1).split("/")[0]||"self",id=EXPLORE[sec]||"self";setArt(id+"-room");Sound.scene((PLACES[id]||{}).scene||"forest")}
 function init(){
  const cfg=PAGE[page]||{};const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1";
- if(embedded){root.classList.add("g-embedded");feel();return}
+ if(embedded){root.classList.add("g-embedded");feel();requestAnimationFrame(()=>glassify());return}
  if(cfg.art||page==="explore"){buildStage();setArt(cfg.art,cfg.dim);if(page==="explore"){exploreArt();addEventListener("hashchange",exploreArt)}}
  if(cfg.scene)Sound.scene(cfg.scene);
  if(cfg.art||page==="explore"){const dimmer=()=>root.classList.toggle("g-dim",!!cfg.dim||scrollY>innerHeight*.4);addEventListener("scroll",dimmer,{passive:true});dimmer()}
  if(page!=="map"&&page!=="index")fireflies();
- topbar();links();feel();Lumina.build();cardThumbs();heroCue();
+ topbar();links();feel();Lumina.build();cardThumbs();heroCue();trail();
  requestAnimationFrame(()=>{glassify();reveal()});
  let mt;new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(()=>glassify(),120)}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","open"]});
 }

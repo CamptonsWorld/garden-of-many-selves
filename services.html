@@ -94,6 +94,7 @@ body{margin:0}
 </style>
 <script defer src="services-return.js"></script>
 <script defer src="ui/garden-ui.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
 </head>
 <body>
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" id="services-back" href="index.html">Back</a><a class="button" href="map.html">Map</a><a class="button" href="atlas.html">My Atlas</a></nav></header>
@@ -192,6 +193,9 @@ document.querySelectorAll(".chooser button").forEach(b=>b.addEventListener("clic
  if(!on)return;if(b.dataset.want==="free"){$("free").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});return}
  document.querySelector('.offer[data-id="'+b.dataset.want+'"]').scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
 }));
+// services.html#reading (or #reiki…) opens that offering's sheet
+function fromHash(){const h=location.hash.slice(1),c=document.querySelector('.offer[data-id="'+h+'"]');if(!c)return;c.scrollIntoView({block:"center"});setTimeout(()=>open(h,c),reduce?0:450)}
+fromHash();addEventListener("hashchange",fromHash);
 });
 </script>
 </body>

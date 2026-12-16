@@ -33,6 +33,26 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 - **Page transitions**: cross-page view transitions (Chrome/Edge/Safari 18+), fade fallback elsewhere.
 - Fixed the original "v is not defined" error on explore.html.
 
+## Brand pass (round 2)
+- **ui/brand.css** (loaded last on every page): framed plaques with gold filigree corners and a faint
+  botanical drawing (fern, vine, moons, sprig) behind every text box, EB Garamond body text, Cinzel
+  capital buttons (gilded primary, enamel secondary), hero plaques so copy never sits bare on a painting,
+  lighter page transitions, and a garden cursor (a firefly; a gold star over anything clickable) with a
+  short trail of gold motes. The ornaments are SVGs in ui/orn/.
+- **Home**: the welcome line sits on a small plaque. Below the unchanged hero there is now an optional
+  scroll: the twelve places (tilt cards that travel straight there), Sessions with Dani, take-home pieces
+  and Dani Downloads, free things to try (the three card piles), a little about Dani, and Lumina.
+  The "About Dani" painting can be swapped for a photo (see the comment in index.html).
+- **Map depth**: the painting is lifted into soft relief and lit by a low sun, a wider wood runs past its
+  edges into a hazy distance with far ridges, mist hugs the island and drifts in two layers above it,
+  and dark leaves frame the corners in the foreground.
+- **Painted portals**: on every place's path picture the entrance itself is the way in. The fairy door at
+  the Tree of Self swings open with light spilling out; arches and gates glow, water ripples. The button
+  under the title runs the same animation. Portal positions live in `portals` in ui/journey.js.
+- **Smoother travel**: pictures for a place start loading when you hover it, a smaller copy shows at once
+  if the full one is slow, and the full-screen blur animations are gone.
+- Links straight to a place (map.html#arrive-self) no longer wait for the 3D map to build.
+
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
 ui/journey.js, ui/world3d.js (map), ui/sky3d.js (observatory), ui/emblem.svg, ui/lumina*.webp,

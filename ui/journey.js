@@ -24,6 +24,10 @@ const objects={
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
 const approachSpot={pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
+// the painted entrance in each path picture: centre and size, as % of the picture
+const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
+ moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
+ crypt:{t:"arch",x:70,y:42,w:12,h:22},labyrinth:{t:"arch",x:51,y:42,w:22,h:40},atlas:{t:"arch",x:50,y:47,w:16,h:34},pool:{t:"water",x:50,y:34,w:30,h:10}};
 const doorstep={door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
 const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["First hunches","Lantern maze","Hidden Symbols"],sun:["Sun Terrace reflection","Gentle breathwork"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Intention Plot","Daily Tending"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","Reflection prompts"],water:["Reflection","Personal readings","Reiki"],oracle:["Pick a card pile","Reading journal"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
 const scenes={pool:"water",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
@@ -116,7 +120,7 @@ function preview(id,sticky){
  $("w-card-go").textContent="Travel to "+p[1];$("w-card-go").onclick=()=>travel(id,pinEls[id]);
  const sp=world&&world.project(id);card.el.classList.toggle("left",!!sp&&sp.x>innerWidth*.55);card.el.hidden=false;card.el.style.animation="none";card.el.offsetWidth;card.el.style.animation="";
  for(const k in pinEls)pinEls[k].classList.toggle("on",k===id);document.querySelectorAll(".w-chip").forEach(c=>c.classList.toggle("on",c.dataset.place===id));
- world?.hover(id);G.sound.ui("hover");
+ world?.hover(id);G.sound.ui("hover");prefetch(id);
 }
 $("w-card-x").onclick=()=>{card.el.hidden=true;card.id=null;world?.hover(null);for(const k in pinEls)pinEls[k].classList.remove("on")};
 
@@ -133,18 +137,62 @@ function cover(img,nw,nh,focus){
  const fx=focus?focus[0]/100:.5,fy=focus?focus[1]/100:.5;
  const left=Math.min(0,Math.max(W-w,W/2-w*fx)),top=Math.min(0,Math.max(H-h,H/2-h*fy));
  const box={left,top,w,h};if(img){img.style.cssText+=";width:"+w+"px;height:"+h+"px;left:"+left+"px;top:"+top+"px"}return box}
-function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src})}
+const cache=new Map();
+function load(src){if(cache.has(src))return cache.get(src);const pr=new Promise(r=>{const i=new Image();i.decoding="async";i.onload=()=>{(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>r(i))};i.onerror=()=>r(i);i.src=src});cache.set(src,pr);return pr}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const smallOf=src=>src.replace(/\.webp$/,"-small.webp");
+// warm the pictures for a place before they're needed
+function prefetch(id){if(!places[id])return;load("art/"+id+"-path.webp");if(id!=="atlas")load("art/"+id+"-aerial.webp");load("art/"+(id==="crypt"?"crypt-statue":id+"-room")+".webp")}
 async function show(src,cls,focus,opts={}){
- const i=await load(src);const next=layers[front^1],cur=layers[front];const img=next.querySelector("img");
- img.src=src;img.alt=opts.alt||"";next.className="w-layer";const box=cover(img,i.naturalWidth||1440,i.naturalHeight||810,focus);
- next._nat=[i.naturalWidth,i.naturalHeight,focus];next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on"))cur.className="w-layer"},1100);front^=1;return box}
+ let i=await Promise.race([load(src),wait(opts.patience??220).then(()=>null)]),used=src;
+ if(!i||!i.naturalWidth){i=await load(smallOf(src));used=smallOf(src)}
+ const next=layers[front^1],cur=layers[front];const img=next.querySelector("img");
+ img.src=used;img.alt=opts.alt||"";next.className="w-layer";["--ox","--oy","--near"].forEach(k=>next.style.removeProperty(k));
+ const box=cover(img,i.naturalWidth||1440,i.naturalHeight||810,focus);
+ next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus];placePortal(next,opts.portal,box,used);
+ if(used!==src)load(src).then(f=>{if(f.naturalWidth&&img.getAttribute("src")===used){img.src=src;next.querySelector(".p-leaf")?.style.setProperty("background-image","url('"+src+"')")}});
+ next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove()}},1100);front^=1;return box}
+
+/* painted portals: the entrance in the picture is the way in */
+function placePortal(layer,id,box,src){
+ layer.querySelector(".w-pbox")?.remove();const P=id&&portals[id];if(!P)return;
+ const pb=document.createElement("div");pb.className="w-pbox";pb.style.cssText="left:"+box.left+"px;top:"+box.top+"px;width:"+box.w+"px;height:"+box.h+"px";
+ const b=document.createElement("button");b.type="button";b.className="w-portal "+P.t;b.style.cssText="--x:"+P.x+";--y:"+P.y+";--w:"+P.w+";--h:"+P.h;b.setAttribute("aria-label",places[id][5]);
+ let inner='<span class="p-light"></span>';
+ if(P.t==="door"){const x0=P.x-P.w/2,y0=P.y-P.h/2;inner='<span class="p-glow"></span><span class="p-leaf" style="background-image:url(\''+src+'\');background-size:'+(10000/P.w).toFixed(2)+'% '+(10000/P.h).toFixed(2)+'%;background-position:'+(x0/(100-P.w)*100).toFixed(3)+'% '+(y0/(100-P.h)*100).toFixed(3)+'%"></span>'}
+ if(P.t==="water")inner+='<span class="p-rip"></span><span class="p-rip"></span><span class="p-rip"></span>';
+ for(let k=0;k<12;k++){const a=Math.random()*Math.PI*2,r=60+Math.random()*90;inner+='<i class="p-spark" style="--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r-30).toFixed(0)+'px;--sd:'+(Math.random()*.5).toFixed(2)+'s"></i>'}
+ b.innerHTML=inner+'<span class="p-label">'+places[id][5]+'</span>';
+ b.addEventListener("pointerenter",()=>G.sound.ui("hover"));
+ b.onclick=e=>{e.stopPropagation();openPortal(id)};
+ pb.append(b);layer.append(pb);
+}
+let portalBusy=false,skipZoom=false;
+async function openPortal(id){
+ if(portalBusy)return;if(stage!=="arrive"||!active||active[0]!==id){location.hash="room-"+id;return}
+ const L=layers[front],P=portals[id],btn=L.querySelector(".w-portal");
+ prefetch(id);
+ if(reduce.matches||!P||!btn){location.hash="room-"+id;return}
+ portalBusy=true;loc.classList.add("portal");
+ const near=Math.min(4.6,Math.max(1.5,38/Math.max(P.h,P.w*.6)));
+ L.style.setProperty("--ox",P.x+"%");L.style.setProperty("--oy",P.y+"%");L.style.setProperty("--near",near);
+ L.classList.remove("kb","rise");btn.classList.add("opening");L.offsetWidth;L.classList.add("near");
+ G.sound.ui(P.t==="door"?"door":P.t==="water"?"ripple":"open");
+ await wait(P.t==="door"?820:560);
+ btn.classList.add("open");
+ await wait(P.t==="door"?950:650);
+ const r=btn.getBoundingClientRect(),f=$("w-flash");f.style.setProperty("--fx",(r.left+r.width/2)+"px");f.style.setProperty("--fy",(r.top+r.height/2)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");
+ L.classList.add("through");G.sound.ui("whoosh");
+ await wait(560);
+ skipZoom=true;portalBusy=false;location.hash="room-"+id;
+}
 function layoutSpots(box){const s=$("room-hotspots");s.style.left=box.left+"px";s.style.top=box.top+"px";s.style.width=box.w+"px";s.style.height=box.h+"px"}
-addEventListener("resize",()=>{const L=layers[front];if(L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b)}});
+addEventListener("resize",()=>{const L=layers[front];if(L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);const pb=L.querySelector(".w-pbox");if(pb)pb.style.cssText="left:"+b.left+"px;top:"+b.top+"px;width:"+b.w+"px;height:"+b.h+"px"}});
 function focusFor(id,inside){const o=objects[id];if(!inside||!o)return approachSpot[id];const xs=o.map(x=>x[4]),ys=o.map(x=>x[5]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
 
 /* scene drag (when the painting is wider than the screen) */
-(()=>{let d=null;const sc=$("scene");sc.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const L=layers[front];const img=L.querySelector("img");d={x:e.clientX,l:parseFloat(img.style.left)||0,w:parseFloat(img.style.width)||innerWidth}});
- addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(innerWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
+(()=>{let d=null;const sc=$("scene");sc.addEventListener("pointerdown",e=>{if(e.target.closest("button")||portalBusy)return;const L=layers[front];const img=L.querySelector("img");d={x:e.clientX,l:parseFloat(img.style.left)||0,w:parseFloat(img.style.width)||innerWidth}});
+ addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(innerWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";const pb=L.querySelector(".w-pbox");if(pb)pb.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
 
 function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
@@ -181,22 +229,24 @@ function drawObjects(id){
 
 async function enterPlace(id,{walk=false}={}){
  const p=places[id];active=p;stage="arrive";
- loc.hidden=false;loc.className="w-loc arrive";$("map").hidden=true;
+ loc.hidden=false;loc.className="w-loc arrive";$("map").hidden=true;prefetch(id);
  $("location-stage").textContent="Entrance";$("location-title").textContent=p[1];$("location-copy").textContent=p[3];$("location-note").textContent=p[4];$("location-note").hidden=false;
  $("scene-main").textContent=p[5];$("entrance-actions").hidden=false;$("w-objects").hidden=true;$("room-hotspots").hidden=true;
  $("return-map").hidden=false;
  const quick=$("location-quick");quick.hidden=!["water","library"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}
  dismissActivity();G.sound.scene(scenes[id]);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
- if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial");await new Promise(r=>setTimeout(r,850))}
- await show("art/"+id+"-path.webp","rise",approachSpot[id],{alt:p[1]+" viewed from the approaching path"});
+ if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(800)}
+ if(active!==p)return;
+ await show("art/"+id+"-path.webp","rise",approachSpot[id],{alt:p[1]+" viewed from the approaching path",portal:id});
  world?.pause(true);
  $("location-title").focus({preventScroll:true});
 }
 async function enterRoom(id,{animate=true}={}){
  const p=places[id];active=p;
- if(animate&&stage==="arrive"&&!reduce.matches){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];img.style.setProperty("--ox",ax+"%");img.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");
+ if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];img.style.setProperty("--ox",ax+"%");img.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");
   const f=$("w-flash"),b=img.getBoundingClientRect();f.style.setProperty("--fx",(b.left+b.width*ax/100)+"px");f.style.setProperty("--fy",(b.top+b.height*ay/100)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");G.sound.ui("whoosh");
   await new Promise(r=>setTimeout(r,720))}
+ skipZoom=false;loc.classList.remove("portal");
  stage="room";loc.hidden=false;loc.className="w-loc room";$("map").hidden=true;
  $("location-stage").textContent="Inside";$("location-title").textContent=p[1];$("location-copy").textContent="Look for a soft glow, or choose from the list.";$("location-note").hidden=true;
  $("entrance-actions").hidden=true;$("w-objects").hidden=false;$("return-map").hidden=false;
@@ -206,7 +256,7 @@ async function enterRoom(id,{animate=true}={}){
  const box=await show("art/"+asset+".webp","rise",focusFor(id,true),{alt:id==="crypt"?"A hooded stone statue above a carved bench, with a wooden chest and a lantern beside the stairs.":p[1]+" illustrated space with interactive objects"});
  layoutSpots(box);$("room-hotspots").hidden=false;world?.pause(true);$("location-title").focus({preventScroll:true});
 }
-$("scene-main").onclick=()=>{if(active)location.hash="room-"+active[0]};
+$("scene-main").onclick=()=>{if(active)openPortal(active[0])};
 
 async function showMap(from){
  active=null;stage="map";dismissActivity();
@@ -216,7 +266,7 @@ async function showMap(from){
  syncMist();$("map-heading").focus({preventScroll:true});
 }
 async function travel(id){
- if(walking)return;walking=true;card.el.hidden=true;world?.hover(null);G.sound.ui("whoosh");
+ if(walking)return;walking=true;card.el.hidden=true;world?.hover(null);G.sound.ui("whoosh");prefetch(id);
  if(world&&!reduce.matches){worldBox.classList.add("flying");const fly=world.flyTo(id,1500);await new Promise(r=>setTimeout(r,950));walkFrom=id;location.hash="arrive-"+id;await fly;worldBox.classList.remove("flying")}
  else{walkFrom=id;location.hash="arrive-"+id}
  walking=false;
@@ -240,6 +290,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.el.hidden&&st
 /* ------------------------------------------------------------------- boot */
 async function boot(){
  buildPins();
+ const deep=/^(arrive|room)-/.test(location.hash.slice(1));
+ if(deep)route(); // a link straight to a place shouldn't wait for the 3D map to build
  let gl=null;
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){
@@ -251,9 +303,10 @@ async function boot(){
   }catch(err){console.warn("3D map unavailable, using the painted map",err);world=null}
  }
  if(!world)world=flatWorld();
- world.onframe=positionPins;world.onzoom=setZoomUI;syncMist();
- const hash=location.hash.slice(1);
- if(!/^(arrive|room)-/.test(hash)&&!reduce.matches){document.body.classList.add("w-intro-play");worldBox.classList.add("flying");await world.intro(params.get("from")==="door"?3400:2400);worldBox.classList.remove("flying");document.body.classList.remove("w-intro-play");if(!store("garden-map-tip")){G.lumina.tease?.("Hover a light to preview it. Drag to look around.");store("garden-map-tip",1)}}
+ const fore=$("w-fore");if(fore&&!reduce.matches)worldBox.addEventListener("pointermove",e=>{fore.style.setProperty("--lx",(e.clientX/innerWidth*2-1).toFixed(3));fore.style.setProperty("--ly",(e.clientY/innerHeight*2-1).toFixed(3))});
+  world.onframe=positionPins;world.onzoom=setZoomUI;syncMist();
+ if(deep){if(!loc.hidden)world.pause(true);return}
+ if(!reduce.matches){document.body.classList.add("w-intro-play");worldBox.classList.add("flying");await world.intro(params.get("from")==="door"?3400:2400);worldBox.classList.remove("flying");document.body.classList.remove("w-intro-play");if(!store("garden-map-tip")){G.lumina.tease?.("Hover a light to preview it. Drag to look around.");store("garden-map-tip",1)}}
  route();
 }
 function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{}}

@@ -3,6 +3,7 @@
 <link rel="preload" href="art/world.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/map.css">
 <script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/world3d.bundle.js"></script><script defer src="ui/journey.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
 </head>
 <body class="w-body">
 <header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
@@ -10,6 +11,7 @@
 <div class="w-world" id="w-world" aria-hidden="false">
  <canvas id="w-gl" aria-hidden="true"></canvas>
  <div class="w-flat" id="w-flat" aria-hidden="true"><img id="w-flat-img" src="art/world.webp" alt=""></div>
+ <div class="w-fore" id="w-fore" aria-hidden="true"><img class="f-tl" src="ui/orn/branch-l.svg" alt=""><img class="f-tr" src="ui/orn/branch-r.svg" alt=""><img class="f-bl" src="ui/orn/ferns-l.svg" alt=""><img class="f-br" src="ui/orn/ferns-r.svg" alt=""></div>
  <div class="w-pins" id="w-pins" role="group" aria-label="Places on the map"></div>
  <div class="w-here" id="w-here" hidden><i></i><span>You are here</span></div>
 </div>
