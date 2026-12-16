@@ -274,9 +274,9 @@ async function travel(id){
 let walkFrom=null,lastPlace=null;
 function route(){
  const m=location.hash.slice(1).match(/^(arrive|room)-(.+)$/),p=m&&places[m[2]];
- if(!p){const from=lastPlace;lastPlace=null;showMap(from);return}
+ if(!p){const from=lastPlace;lastPlace=null;return showMap(from)}
  const id=p[0],walk=walkFrom===id;walkFrom=null;lastPlace=id;
- if(m[1]==="arrive")enterPlace(id,{walk});else enterRoom(id,{animate:stage==="arrive"&&active&&active[0]===id});
+ return m[1]==="arrive"?enterPlace(id,{walk}):enterRoom(id,{animate:stage==="arrive"&&active&&active[0]===id});
 }
 $("return-map").onclick=()=>{location.hash="map"};
 $("return-entry").onclick=()=>{
@@ -291,7 +291,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.el.hidden&&st
 async function boot(){
  buildPins();
  const deep=/^(arrive|room)-/.test(location.hash.slice(1));
- if(deep)route(); // a link straight to a place shouldn't wait for the 3D map to build
+ // a link straight to a place shows the place first, then builds the 3D map quietly behind it
+ if(deep){await route();await new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:1800}):setTimeout(r,900))}
  let gl=null;
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){

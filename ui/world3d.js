@@ -41,12 +41,17 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(38,1,.1,600);
 
- const tex=await new THREE.TextureLoader().loadAsync(texture);
+ // decode the painting off the main thread where the browser allows it, so the page never freezes on it
+ let tex,src=null;
+ try{const blob=await (await fetch(texture)).blob();src=await createImageBitmap(blob);const up=await createImageBitmap(src,{imageOrientation:"flipY"});
+  tex=new THREE.Texture(up);tex.flipY=false;tex.needsUpdate=true}
+ catch(e){tex=await new THREE.TextureLoader().loadAsync(texture);src=tex.image}
+ const breathe=()=>new Promise(r=>setTimeout(r,0));
  tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.colorSpace=THREE.NoColorSpace;tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;
 
  // ---------- relief: read the painting's light and dark into a soft height field ----------
  const RX=240,RZ=160;let lum=null;
- try{const c1=document.createElement("canvas");c1.width=480;c1.height=320;const x1=c1.getContext("2d",{willReadFrequently:true});x1.drawImage(tex.image,0,0,480,320);
+ try{const c1=document.createElement("canvas");c1.width=480;c1.height=320;const x1=c1.getContext("2d",{willReadFrequently:true});x1.drawImage(src,0,0,480,320);
   const c2=document.createElement("canvas");c2.width=RX+1;c2.height=RZ+1;const x2=c2.getContext("2d",{willReadFrequently:true});x2.filter="blur(2px)";x2.drawImage(c1,0,0,RX+1,RZ+1);
   const d=x2.getImageData(0,0,RX+1,RZ+1).data;lum=new Float32Array((RX+1)*(RZ+1));for(let i=0;i<lum.length;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255;lum[i]=.3*r+.55*g+.15*b-Math.max(0,b-Math.max(r,g))*.8}
  }catch(e){lum=null}
@@ -72,6 +77,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=xs[i],z=zs[j];pos[k*3]=x;pos[k*3+1]=ground(x,z);pos[k*3+2]=z;uvs[k*2]=x/W+.5;uvs[k*2+1]=.5-z/H}
  const idx=new Uint32Array((nx-1)*(nz-1)*6);let q=0;
  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
+ await breathe();
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("uv",new THREE.BufferAttribute(uvs,2));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
  // height lookup for beacons and the camera
  function seek(a,v){let lo=0,hi=a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(a[m]>v)hi=m;else lo=m}return lo}
@@ -211,7 +217,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   uni.hoverAmt.value+=((hoverId?1:0)-uni.hoverAmt.value)*Math.min(1,dt*6);
   const camH=camera.position.y,hiK=Math.max(0,Math.min(1,(rig.d/fitD-1.25)/1.2));for(const c of clouds){const u=c.userData;c.position.x+=u.sp*dt;if(c.position.x>W*.8)c.position.x=-W*.8;const near=Math.abs(camH-c.position.y);c.material.opacity=u.base*hiK*Math.min(1,Math.max(0,(near-1.5)/5))}
   place();renderer.render(scene,camera);api.onframe?.();requestAnimationFrame(frame)}
- addEventListener("resize",fit);fit();place();requestAnimationFrame(frame);
+ addEventListener("resize",fit);fit();place();
 
  const api={
   project(id,lift=.25){const o=byId[id];if(!o)return null;tmp.copy(o.v);tmp.y+=lift;tmp.project(camera);return{x:(tmp.x*.5+.5)*container.clientWidth,y:(-tmp.y*.5+.5)*container.clientHeight,on:tmp.z<1&&tmp.z>-1}},
@@ -228,5 +234,9 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   wasDrag(){return !!(drag&&drag.moved)},
   onframe:null,onzoom:null,onlook:null
  };
+ // upload and compile before the first frame, without holding the page still while the GPU works
+ await breathe();renderer.initTexture(tex);await breathe();
+ try{if(renderer.extensions.has("KHR_parallel_shader_compile"))await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera)}catch(e){}
+ last=performance.now();if(running)requestAnimationFrame(frame);
  return api;
 }
