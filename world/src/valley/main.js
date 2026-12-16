@@ -19,6 +19,7 @@ import { createSounds } from './sounds.js';
 import { createStrokes } from './strokes.js';
 import { createTrees } from './trees.js';
 import { createWanderer } from './wanderer.js';
+import { createLumina } from './lumina.js';
 import { createTarn } from './water.js';
 import { fromValley, heightAt, HERO, paint, START, tarnDistance, TREE } from './world.js';
 import { createTreeOfSelf } from '../garden/tree-of-self.js';
@@ -158,7 +159,8 @@ const field = createField({
 });
 scene.add(field.group);
 // (the wanderer is the biggest thing to fetch: asked for now, he arrives while the rest is made)
-const wandererComing = createWanderer(field);
+// Lumina herself walks the valley (?figure=drawn brings back the drawn figure made from the starter man)
+const wandererComing = new URLSearchParams(location.search).get('figure') === 'drawn' ? createWanderer(field) : createLumina(field);
 const physicsComing = RAPIER.init();
 mark('field');
 field.uniforms.tFloor.value = createFloor(renderer, FLOOR_SIZE, (await floorJob).pixels);

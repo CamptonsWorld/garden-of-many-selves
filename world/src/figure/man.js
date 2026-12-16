@@ -27,6 +27,11 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
   object.traverse((o) => { if (o.isBone) bones[o.name] = o; });
   const hands = await (await fetch(new URL('./hands-anymove.json', import.meta.url))).json();
   const out = { object, meshes, bones, clips: {}, motion: {}, raw: {}, hands };
+  // A figure rigged on the same skeleton with a body of its own (Lumina) rests its hips elsewhere: the clips'
+  // hip track is moved to sit round her own rest, keeping its sway and bob.
+  const STARTER_PELVIS = [0, 0.05371854577838468, 0.9829094448034329];
+  const rest = bones.pelvis?.position;
+  const shift = rest && man !== 'starter-man.glb' ? [rest.x - STARTER_PELVIS[0], rest.y - STARTER_PELVIS[1], rest.z - STARTER_PELVIS[2]] : null;
   for (const clip of c.animations) {
     out.raw[clip.name] = clip;
     const root = clip.tracks.find((t) => t.name === 'root.position');
@@ -47,7 +52,13 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
     }
     out.motion[clip.name] = motion;
     // in place: drop root's tracks, so travel and turning come from the game
-    out.clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter((t) => !t.name.startsWith('root.')));
+    const tracks = clip.tracks.filter((t) => !t.name.startsWith('root.')).map((t) => {
+      if (!shift || t.name !== 'pelvis.position') return t;
+      const v = t.values.slice();
+      for (let i = 0; i < v.length; i += 3) { v[i] += shift[0]; v[i + 1] += shift[1]; v[i + 2] += shift[2]; }
+      return new THREE.VectorKeyframeTrack(t.name, t.times, v);
+    });
+    out.clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, tracks);
   }
   return out;
 }

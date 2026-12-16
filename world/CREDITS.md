@@ -13,3 +13,5 @@
   - `lake.ogg`: BlueZone, "Lake Wave Sound Effects" (2019 bundle).
 
 The land, sky, clouds, mountains, village, trees, stones and water are made in code by Patch.
+
+Lumina (`figure/lumina.glb`) is Campton's own sculpt of the Garden's guide, cut down for the web and rigged on the starter man's skeleton here (see `tools/lumina-rig/`).
