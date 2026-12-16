@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plant and tend an intention beneath the Tree of Self in the Garden of Many Selves.">
+<title>The Intention Plot · Garden of Many Selves</title>
+<link rel="stylesheet" href="living-map.css">
+<link rel="stylesheet" href="intentions.css">
+<script defer src="intention-model.js"></script>
+<script defer src="intentions.js"></script>
+<script defer src="garden-backlinks.js"></script>
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
+</head>
+<body><main class="wrap intention-page">
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="actions" aria-label="Garden navigation"><a id="intention-back" class="button" href="map.html#room-self">Back</a><a class="button" href="map.html">Back to map</a><a class="button" href="explore.html#daily">Daily Tending</a></nav></header>
+<section class="plot-hero" aria-labelledby="intention-title">
+<img src="art/self-room.webp" srcset="art/self-room-small.webp 720w, art/self-room.webp 1440w" sizes="(max-width:660px) 94vw, 610px" alt="The roots and fairy door at the Tree of Self">
+<div class="plot-intro"><p class="eyebrow">Tree of Self · An open space to grow</p><h1 id="intention-title">The Intention Plot</h1><p>Choose a seed for something you want to nurture.</p></div>
+</section>
+<section class="plot-section" aria-labelledby="plot-heading">
+<div class="plot-heading"><div><p class="eyebrow">Your growing space</p><h2 id="plot-heading">Plant an intention</h2></div><p>Pick an open plot. When something has shifted for you, come back and tend it. Nothing grows or wilts just because time passes.</p></div>
+<p class="save-note" id="plot-privacy">Planting saves what you write in this browser only. There’s no account or sync. On a shared device, try a sample intention.</p>
+<p class="save-note" id="plot-storage-warning" role="status" hidden>Browser storage is unavailable. You can still try the plot, but changes may not survive a refresh.</p>
+<div id="plots" class="plot-beds" aria-label="Intention plots"></div>
+<section id="plot-editor" class="plot-editor" aria-labelledby="plot-editor-title" hidden></section>
+<p id="plot-status" class="plot-status" role="status" aria-live="polite"></p>
+</section>
+<section class="plot-harvest" aria-labelledby="basket-title">
+<details id="harvest-basket"><summary id="basket-title">Harvest basket <span id="basket-count"></span></summary><p>Harvested intentions are kept here only if you choose to save them. Released intentions are not kept.</p><ul id="harvest-list"></ul></details>
+</section>
+<p class="plot-foot"><i>A day spent resting deserves a flower just as much as a day spent accomplishing things.</i></p>
+<noscript><p>Planting and tending need JavaScript. You can still return to the Tree of Self using the link above.</p></noscript>
+</main></body></html>

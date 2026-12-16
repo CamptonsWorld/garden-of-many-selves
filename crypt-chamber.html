@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hidden Chamber · Garden of Many Selves</title>
+<meta name="description" content="A quiet chamber of optional reflection books, past the hooded statue in the Shadow Crypt.">
+<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="crypt-chamber.css">
+<script defer src="shadow-books.js"></script><script defer src="crypt-chamber.js"></script>
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
+</head>
+<body><main class="wrap chamber">
+<header class="bar"><a href="index.html" class="brand">Garden of Many Selves</a></header>
+<nav class="garden-backbar" aria-label="Garden navigation"><a id="chamber-back" class="button" href="map.html#room-crypt">Back</a><a class="button" href="map.html">Back to map</a></nav>
+<section class="details" aria-labelledby="chamber-title">
+ <p class="eyebrow">The Shadow Crypt</p><h1 id="chamber-title">The Hidden Chamber</h1>
+ <p>Past the statue, three books wait in the lamplight. Open whichever one speaks to you.</p>
+</section>
+<figure class="scene chamber-scene">
+ <img src="art/crypt-chamber.webp" srcset="art/crypt-chamber-small.webp 720w, art/crypt-chamber.webp 1440w" sizes="(max-width:650px) 94vw, 1050px" width="1440" height="810" alt="A hidden stone chamber with three books, glowing cauldrons, and amethyst crystals.">
+ <div id="book-hotspots" aria-label="Books in the painting"></div>
+</figure>
+<section aria-labelledby="books-title"><h2 class="way" id="books-title">The books</h2><div class="room-key" id="book-list"></div></section>
+<section class="book-reading" id="book-reading" aria-labelledby="book-title" hidden>
+ <p class="eyebrow">A moment to reflect</p>
+ <h2 id="book-title" tabindex="-1"></h2><p id="book-prompt" class="book-prompt"></p>
+ <a id="book-journal" class="button primary" href="explore.html#crypt">Open in the shadow journal</a>
+</section>
+<p class="chamber-note">These are reflection prompts, not therapy. You can leave any book closed.</p>
+<noscript><p><a href="explore.html#crypt">Open the shadow journal</a> to read reflection prompts.</p></noscript>
+<div class="map-tip chamber-tip" id="book-preview" aria-hidden="true" hidden></div>
+</main></body></html>

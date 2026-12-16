@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Character · Garden of Many Selves</title>
+<meta name="description" content="An optional character page in your Personal Atlas.">
+<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="character.css">
+<script defer src="quest.js"></script><script defer src="character.js"></script>
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
+</head>
+<body><main class="wrap character-page">
+<header class="bar">
+  <a class="brand" href="index.html">Garden of Many Selves</a>
+  <nav class="character-nav" aria-label="Garden navigation"><a class="button" href="atlas.html#atlas-features">Back</a><a class="button" href="map.html">Back to map</a></nav>
+</header>
+<section class="chapter-card" aria-labelledby="character-title">
+ <div><p class="eyebrow">Personal Atlas</p><h1 id="character-title">My Character</h1>
+ <p id="chapter-lead">A page for this chapter of your life. Keep what feels like you today and change it whenever you like.</p>
+ <p class="character-display-name" id="display-name" hidden></p>
+ <p class="chapter-banner" id="display-chapter" hidden></p>
+ <a href="#edit-profile" class="button primary" id="character-edit-link">Make my page</a>
+ </div>
+ <svg viewBox="0 0 180 180" class="chapter-emblem" aria-hidden="true">
+  <circle cx="90" cy="90" r="72" fill="#1a3027" stroke="#c8aa71" stroke-width="1.5"/>
+  <circle cx="90" cy="90" r="61" fill="none" stroke="#ccbbdf" stroke-dasharray="2 5"/>
+  <path d="M90 31l11 47 45 12-45 12-11 47-11-47-45-12 45-12z" fill="#cbb4e1" fill-opacity=".22" stroke="#e2c9f1"/>
+  <path d="M90 56v68M56 90h68M66 66l48 48m0-48-48 48" stroke="#bda084" stroke-opacity=".63"/>
+  <circle cx="90" cy="90" r="9" fill="#e8d2a1"/>
+ </svg>
+</section>
+<section aria-labelledby="satchel-title"><h2 id="satchel-title">My satchel</h2>
+ <ul class="satchel">
+  <li><span class="slot-emblem" aria-hidden="true">✦</span><h3>Astrology</h3><p id="slot-astrology">Not chosen</p></li>
+  <li><span class="slot-emblem" aria-hidden="true">❧</span><h3>Animal guide</h3><p id="slot-guide">Not chosen</p></li>
+  <li><span class="slot-emblem" aria-hidden="true">✿</span><h3>Favorite herb</h3><p id="slot-herb">Not chosen</p></li>
+  <li><span class="slot-emblem" aria-hidden="true">▤</span><h3>Tarot card</h3><p id="slot-tarot">Not chosen</p></li>
+ </ul>
+</section>
+<section aria-labelledby="badge-title"><h2 id="badge-title">Moments I’ve marked</h2>
+ <p class="quiet-copy">Your badges reflect this browser’s saves and current quests. There are no streaks or locked areas.</p>
+ <ul id="badges" class="badges" aria-label="Earned badges"></ul>
+ <p id="no-badges">No badges yet. A visit or a moment of rest counts.</p>
+</section>
+<details class="character-editor" id="edit-profile"><summary>Make or edit my page</summary>
+ <p id="profile-privacy">All fields are optional. Pick symbols, not personal details. Your page stays in this browser; there is no account, subscription, or cross-device saving in this preview.</p>
+ <form id="character-form" aria-describedby="profile-privacy">
+  <div class="character-fields">
+    <label>Garden name <small>(a nickname works)</small><input id="field-name" name="name" maxlength="38" autocomplete="off"></label>
+    <label>Current chapter<input id="field-chapter" name="chapter" maxlength="65" placeholder="e.g. The season of starting over" autocomplete="off"></label>
+  </div>
+  <fieldset><legend>Astrology <small>(optional)</small></legend>
+   <p>Choose the signs you already know. No birth date, time, or location needed.</p>
+   <div class="character-fields signs">
+    <label>Sun sign<select id="field-sun" name="sun"><option value="">Not chosen</option></select></label>
+    <label>Moon sign<select id="field-moon" name="moon"><option value="">Not chosen</option></select></label>
+    <label>Rising sign<select id="field-rising" name="rising"><option value="">Not chosen</option></select></label>
+   </div>
+   <p><a href="observatory.html#zodiac-wheel-section">Explore the Zodiac Wheel</a> for optional reflection.</p>
+  </fieldset>
+  <div class="character-fields">
+   <label>Animal guide or familiar<input id="field-guide" name="guide" maxlength="38" placeholder="e.g. A silver fox" autocomplete="off"></label>
+   <label>Favorite herb<select id="field-herb" name="herb"><option value="">Not chosen</option></select></label>
+   <label>Tarot card for this chapter<select id="field-tarot" name="tarot"><option value="">Not chosen</option></select></label>
+  </div>
+  <div class="character-actions"><button type="submit" class="button primary">Save on this browser</button><button id="clear-character" type="button" hidden>Clear my character page</button></div>
+ </form>
+</details>
+<p id="character-status" role="status" aria-live="polite"></p>
+</main></body></html>

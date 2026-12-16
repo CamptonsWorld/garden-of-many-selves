@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="A Garden space for free play, noticing first hunches, and changing your mind."><title>The Labyrinth · Garden of Many Selves</title><link rel="stylesheet" href="labyrinth.css"><script defer src="labyrinth.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
+</head>
+<body><header class="frame"><a class="brand" href="index.html">Garden of Many Selves</a><a class="button" href="map.html#room-labyrinth">Back</a><a class="button" href="map.html">Back to map</a></header>
+<main>
+<section class="hero" aria-labelledby="title"><div class="frame"><p class="eyebrow">Intuition &amp; Play</p><h1 id="title">The Labyrinth</h1><p>Try a first hunch, follow a maze, or guess a hidden symbol. Notice what draws you in and what changes when you pause. No timer, rank, or right way to play.</p><nav aria-label="Labyrinth activities"><a class="button gold" href="#first-hunch">Try a first hunch</a><a class="button" href="#lantern-walk">Walk the lantern path</a><a class="button" href="#symbol-table">Visit the symbol table</a></nav></div></section>
+<section class="frame chamber" id="first-hunch" aria-labelledby="hunch-title">
+ <p class="eyebrow">The Crossroads</p><h2 id="hunch-title">What calls to you first?</h2>
+ <p>Pick a path before explaining why. Then notice what changes as you learn a little more.</p>
+ <div class="hunch-options" role="group" aria-label="Pick one path">
+  <button class="button" type="button" data-hunch="moss" aria-pressed="false"><b aria-hidden="true">❧</b> Moss Gate</button>
+  <button class="button" type="button" data-hunch="stone" aria-pressed="false"><b aria-hidden="true">◇</b> River Stones</button>
+  <button class="button" type="button" data-hunch="lantern" aria-pressed="false"><b aria-hidden="true">✦</b> Amber Lantern</button>
+ </div>
+ <div id="hunch-response" class="reflection" aria-live="polite" hidden>
+  <h3 id="hunch-pick"></h3><p id="hunch-beat"></p><p id="hunch-question"></p>
+  <button type="button" id="hunch-reset" class="button">Start over</button>
+ </div>
+</section>
+<section class="frame chamber" id="lantern-walk" aria-labelledby="maze-title"><header><p class="eyebrow">The Lantern Walk</p><h2 id="maze-title">Find the moonflower</h2><p id="maze-help">Follow the open paths. Tap an adjacent path, use the direction buttons, or focus the maze and use the arrow keys. A turn back is part of the walk.</p></header>
+<div class="maze-layout">
+<div class="map-wrap"><div id="maze" tabindex="0" aria-label="Lantern maze" aria-describedby="maze-help"><svg id="maze-art" aria-hidden="true" viewBox="0 0 700 700"></svg></div><div class="map-key"><span><b aria-hidden="true">◆</b> Your lantern</span><span><b aria-hidden="true">✿</b> Moonflower</span></div></div>
+<div class="controls"><p class="status" id="maze-status" role="status" aria-live="polite"></p><div class="pad" role="group" aria-label="Move lantern"><button data-move="up" class="button">Up</button><button data-move="left" class="button">Left</button><button data-move="down" class="button">Down</button><button data-move="right" class="button">Right</button></div><div class="maze-options"><button class="button" id="next-step" aria-pressed="false">Show next step</button><button class="button" id="restart-walk">Reset walk</button></div><div class="reflection" id="moonflower-message" hidden><p class="eyebrow">At the center</p><h3>A place to pause</h3><p>Which turn felt clear to you? Which one became clearer after trying it? No answer needs to be saved.</p></div></div></div></section>
+<section class="frame chamber" id="symbol-table" aria-labelledby="symbols-title"><div class="symbol-wrap"><div><p class="eyebrow">The Symbol Table</p><h2 id="symbols-title">Notice your first hunch</h2><p>Take up to four turns. Notice your first choice before revealing a randomly picked symbol. Every symbol has an equal chance each turn; a match is not evidence of psychic ability.</p></div>
+<div><p class="status" id="symbol-status" role="status" aria-live="polite">Take a breath. Choose whichever symbol catches your attention.</p><div id="symbol-choices" class="symbols" role="group" aria-label="Choose your symbol"><button class="button" data-symbol="0"><span aria-hidden="true">☾</span>Moon</button><button class="button" data-symbol="1"><span aria-hidden="true">✦</span>Star</button><button class="button" data-symbol="2"><span aria-hidden="true">✿</span>Flower</button><button class="button" data-symbol="3"><span aria-hidden="true">◇</span>Crystal</button></div><button class="button gold" id="symbol-next" hidden>Next turn</button></div></div></section>
+</main><footer class="frame"><p>Play is optional. The Labyrinth doesn’t save your choices or grade your intuition. Want to see how chance varies across more turns? <a href="explore.html#intuition">Try 20 turns at the Symbol Table</a>.</p></footer></body></html>

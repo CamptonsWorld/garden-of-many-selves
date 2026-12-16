@@ -1,0 +1,11 @@
+.chamber{max-width:1120px;padding-bottom:2rem}
+.chamber .details{margin:.7rem 0}
+.chamber .details h1{margin:.2rem 0}
+.chamber-scene{position:relative;isolation:isolate;width:min(100%,1080px);margin:0 auto .85rem}
+.chamber-scene img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:none;min-height:0;object-fit:contain}
+#book-hotspots{position:absolute;inset:0;pointer-events:none}
+.chamber .object-choice{min-height:64px}
+.book-reading{scroll-margin-top:4.8rem;margin:1rem 0;background:linear-gradient(130deg,#3a304a,#26382e);border-radius:.85rem;padding:clamp(.9rem,3vw,1.5rem)}
+.book-reading h2{font:400 clamp(1.45rem,4vw,2.25rem)/1.18 Georgia,serif;margin:.29rem 0}
+.book-prompt{font:400 clamp(1.04rem,2.5vw,1.25rem)/1.55 Georgia,serif;color:#fff1dc;max-width:48ch}
+.chamber-note{color:#ddd2c2}

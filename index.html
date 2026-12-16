@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Step through the doorway and choose your path through the Garden of Many Selves.">
+<title>Garden of Many Selves · The Threshold</title>
+<meta name="claude:search" content="An illustrated, full-screen fantasy garden website for reflection and rest. Visitors step through a lantern-lit stone arch, fly over a 3D painted map, and travel down into rooms like a reflection pool, star observatory and labyrinth, guided by a character named Lumina with an ambient soundscape. Similar to an interactive storybook world or a wellness journey site.">
+<link rel="preload" href="door.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="ui/garden-ui.css">
+<style>
+html,body{margin:0;min-height:100%;background:#050b09}
+body{overflow-x:hidden}
+[hidden]{display:none!important}
+.frame{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;z-index:-3;border-radius:0!important;transform-origin:50% 40%;animation:t-breathe 30s ease-in-out infinite alternate}
+@keyframes t-breathe{from{transform:scale(1.02)}to{transform:scale(1.08) translateY(-.6%)}}
+.veil{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(70% 60% at 50% 42%,transparent 30%,#050b0999 100%),linear-gradient(180deg,#050b09b3 0%,transparent 18%,transparent 55%,#050b09e6 100%)}
+#t-flies{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+.flash{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,#fffbe8 0,#ffe3a0 18%,#f4b86055 42%,transparent 70%)}
+
+/* top bar */
+.t-top{position:absolute;inset:0 0 auto;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(14px,2.4vw,34px) clamp(16px,4vw,60px)}
+.t-brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--g-gold-hi);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.t-brand img{width:clamp(46px,4.4vw,64px);height:auto;filter:drop-shadow(0 0 12px #f4b86066)}
+.t-brand span{font:600 clamp(.95rem,1.5vw,1.35rem)/1.02 var(--g-display);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 14px #000}
+.t-nav{display:flex;align-items:center;gap:clamp(10px,2vw,30px)}
+.t-nav a,.t-nav button{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:8px 4px;color:var(--g-cream);font:500 clamp(.95rem,1.2vw,1.1rem) var(--g-sans);text-decoration:none;cursor:pointer;text-shadow:0 1px 10px #000;position:relative}
+.t-nav a::after,.t-nav button.t-link::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:1px;background:var(--g-gold);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--g-ease)}
+.t-nav a:hover::after,.t-nav button.t-link:hover::after{transform:scaleX(1)}
+.t-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.t-nav .g-sound{min-height:36px}
+
+/* door stage */
+.door{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;padding:0 16px}
+.door h1{grid-row:1;align-self:start;margin:clamp(150px,22vh,230px) 0 0;font:400 clamp(2.4rem,5.6vw,5.6rem)/1 var(--g-display);letter-spacing:.02em;color:#fff1cf;text-shadow:0 3px 30px #000,0 0 50px #f4b86044}
+.door h1 .w{display:inline-block;opacity:0;transform:translateY(18px);filter:blur(8px);animation:t-word 1.2s var(--g-ease) forwards;animation-delay:calc(.25s + var(--i)*.14s)}
+@keyframes t-word{to{opacity:1;transform:none;filter:none}}
+.door .low{grid-row:2;display:flex;flex-direction:column;align-items:center;padding-bottom:clamp(26px,6vh,70px);animation:t-up 1.4s var(--g-ease) 1s both}
+@keyframes t-up{from{opacity:0;transform:translateY(24px)}}
+.door .lede{margin:0 0 clamp(14px,2.4vh,26px);max-width:40ch;font:italic 500 clamp(1.25rem,2vw,1.85rem)/1.32 var(--g-serif);color:#fff4dc;text-shadow:0 2px 16px #000,0 0 2px #000}
+.calling{display:flex;align-items:center;gap:14px;margin:0 0 clamp(16px,2.6vh,28px);background:none;border:0;padding:6px 10px;cursor:pointer;color:var(--g-gold-hi);font:600 clamp(1.15rem,1.7vw,1.6rem) var(--g-serif);text-shadow:0 0 18px #f4b860aa,0 2px 10px #000}
+.calling svg{width:clamp(90px,12vw,170px);height:18px;fill:none;stroke:var(--g-gold);stroke-width:1.2}
+.calling svg:last-child{transform:scaleX(-1)}
+.calling:hover{color:#fff8e2}
+.calling:hover svg{stroke:#fff3cc}
+.paths{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,22px)}
+.paths a{--d:0s;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:clamp(180px,15vw,230px);min-height:60px;padding:0 22px;color:var(--g-cream);text-decoration:none;font:500 1.05rem var(--g-sans);
+ background:linear-gradient(180deg,rgba(28,52,40,.82),rgba(10,24,18,.9));border:1px solid #e9c983aa;border-radius:6px;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(233,201,131,.35),0 10px 30px -10px #000,0 0 24px -8px #f4b86066;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+ transition:transform .45s var(--g-ease),box-shadow .45s,border-color .3s;animation:t-up 1s var(--g-ease) calc(1.3s + var(--d)) both;overflow:hidden;isolation:isolate}
+.paths a::before,.paths a::after{content:"";position:absolute;width:9px;height:9px;border:1px solid #e9c983;transform:rotate(45deg);background:#0b1712;top:50%;margin-top:-5px}
+.paths a::before{left:-5px}.paths a::after{right:-5px}
+.paths a span.shine{position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,236,190,.22) 48%,transparent 66%);transform:translateX(-120%);transition:transform .9s var(--g-ease)}
+.paths a:hover{transform:translateY(-4px);border-color:#fff1c4;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(251,231,180,.6),0 18px 36px -12px #000,0 0 40px -6px #f4b860aa}
+.paths a:hover span.shine{transform:translateX(120%)}
+.paths svg{width:24px;height:24px;fill:none;stroke:#f1d79e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.orb-hit{position:absolute;left:50%;top:41%;width:clamp(64px,6.4vw,104px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;
+ background:radial-gradient(circle at 48% 46%,#fffffa 0 20%,#fff6c8 36%,#ffe08a 56%,#ffcf6a 68%,#fff3b8 76%,transparent 79%);
+ box-shadow:0 0 .5em .15em #ffed96,0 0 2.2em .8em #ffc144d9,0 0 5em 2.4em #ffb42666,0 0 9em 4em #ffb42622;animation:t-orb 5.5s ease-in-out infinite}
+.orb-hit::after{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,#fff9be55 10%,#ffbb4533 35%,transparent 70%);animation:t-orb2 4.5s ease-in-out infinite alternate}
+.orb-hit:hover{filter:brightness(1.15)}
+@keyframes t-orb{0%,100%{transform:translate(-50%,-50%) translateY(3px)}50%{transform:translate(-50%,-50%) translateY(-6px)}}
+@keyframes t-orb2{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
+.frame.crossing .scene{animation:t-cross 1.5s cubic-bezier(.55,0,.25,1) forwards}
+@keyframes t-cross{to{transform:scale(3.1);filter:brightness(1.5) blur(2px)}}
+.frame.crossing .flash{animation:t-flash 1.5s ease-in forwards}
+@keyframes t-flash{60%{opacity:.4}100%{opacity:1}}
+.frame.crossing .door,.frame.crossing .t-top{transition:opacity .6s,transform 1.2s var(--g-ease);opacity:0;transform:scale(1.08)}
+
+/* grove / rest / flower stages */
+.rest{position:absolute;left:clamp(16px,4vw,64px);bottom:clamp(22px,7vh,80px);width:min(560px,calc(100% - 32px));padding:clamp(22px,3vw,34px);border-radius:24px;background:linear-gradient(160deg,rgba(12,26,21,.72),rgba(12,26,21,.42));border:1px solid var(--g-line-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px #000;animation:t-up 1s var(--g-ease) both}
+.rest h1{margin:.2rem 0 .7rem;font-size:clamp(2rem,4vw,3.4rem)}
+.rest .lede{margin:0 0 .6rem;font:400 clamp(1.15rem,1.6vw,1.35rem)/1.45 var(--g-serif);color:var(--g-cream)}
+.rest .tag{margin:0 0 1rem;font:italic 1.1rem var(--g-serif);color:var(--g-lilac)}
+.rest .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flower{width:5rem;height:6rem;filter:drop-shadow(0 0 1.2rem #e3a6efa0);display:block;margin-bottom:.6rem;animation:bloom .9s cubic-bezier(.18,.78,.27,1) both}
+@keyframes bloom{from{opacity:.1;transform:translateY(8px) scale(.8)}}
+.breath{position:absolute;right:clamp(30px,12vw,220px);top:42%;width:clamp(120px,16vw,220px);aspect-ratio:1;transform:translate(50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffbe6cc,#f4d79a55 40%,transparent 70%);animation:t-breath 10s ease-in-out infinite}
+@keyframes t-breath{0%,100%{transform:translate(50%,-50%) scale(.6);opacity:.55}45%{transform:translate(50%,-50%) scale(1.1);opacity:1}55%{transform:translate(50%,-50%) scale(1.1);opacity:1}}
+.flower-status{margin:.6rem 0 0;color:var(--g-mist);font-size:.9rem}
+.state{color:var(--g-mist);font-size:.95rem}
+.frame:not([data-stage="door"]) .door,.frame[data-stage="door"] .rest,.frame[data-stage="door"] .breath{display:none}
+body.inside-grove .t-top,body.inside-grove #g-lumina{display:none!important}
+
+/* about popover */
+.about{position:absolute;top:calc(100% - 4px);left:clamp(16px,4vw,60px);z-index:6;width:min(440px,calc(100vw - 32px));padding:20px 22px;border-radius:18px;background:var(--g-glass-strong);border:1px solid var(--g-line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 70px -20px #000;animation:t-up .5s var(--g-ease)}
+.about dt{font:600 .75rem var(--g-display);letter-spacing:.22em;text-transform:uppercase;color:var(--g-gold);margin-top:10px}
+.about dd{margin:4px 0 0;font:1.12rem/1.45 var(--g-serif);color:var(--g-cream)}
+.about .x{float:right}
+
+/* welcome clearing (index.html#welcome) */
+.clearing{min-height:100svh;padding:120px clamp(16px,4vw,60px) 60px;position:relative;isolation:isolate}
+.clearing::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#050b09aa,#050b09ee),url(art/world-overview.webp) center/cover}
+.clearing h1{font-size:clamp(2.4rem,5vw,4.4rem);margin:.2rem 0 .6rem}
+.clearing>p{max-width:60ch;font:1.25rem/1.5 var(--g-serif);color:var(--g-mist)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:34px 0}
+.way{position:relative;min-height:340px;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--g-cream);text-decoration:none;border:1px solid var(--g-line-soft);transition:transform .5s var(--g-ease),border-color .3s,box-shadow .4s}
+.way img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;border-radius:0!important;transition:transform 1.2s var(--g-ease)}
+.way::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 25%,#050b09f0 85%)}
+.way:hover{transform:translateY(-6px);border-color:var(--g-gold);box-shadow:0 30px 60px -24px #000,0 0 40px -14px #f4b860}
+.way:hover img{transform:scale(1.07)}
+.way h2{margin:.2rem 0 .4rem}
+.way p{margin:0 0 .5rem;color:var(--g-mist)}
+.way b{color:var(--g-gold-hi);font-weight:500}
+@media (max-width:760px){
+ .t-brand span{font-size:.85rem}.t-nav .t-link span{display:none}
+ .door h1{margin-top:120px;font-size:clamp(2rem,10vw,3rem)}
+ .paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.paths a{min-width:0;flex-direction:column;gap:6px;min-height:76px;padding:8px 4px;font-size:.8rem;text-align:center}.paths a::before,.paths a::after{display:none}
+ .door .lede{font-size:1.15rem}
+ #g-lumina{bottom:auto!important;top:84px}
+ .calling svg{width:50px}
+}
+@media (prefers-reduced-motion:reduce){.scene,.door h1 .w,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+</style>
+<script defer src="garden-backlinks.js"></script>
+<script defer src="ui/garden-ui.js"></script>
+</head>
+<body>
+<main class="frame" id="world" data-stage="door">
+ <img class="scene" id="scene" src="door.webp" alt="" fetchpriority="high">
+ <div class="veil" aria-hidden="true"></div>
+ <canvas id="t-flies" aria-hidden="true"></canvas>
+ <div class="flash" aria-hidden="true"></div>
+
+ <header class="t-top">
+  <button class="t-brand" id="garden-masthead" type="button" aria-expanded="false" aria-controls="garden-explanation"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></button>
+  <nav class="t-nav" aria-label="Threshold">
+   <button type="button" class="t-link" id="t-enter"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Enter</span></button>
+   <button type="button" class="t-link" id="t-menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  </nav>
+  <section class="about" id="garden-explanation" aria-label="About the Garden of Many Selves" hidden>
+   <button type="button" class="button x" id="garden-about-close">Close</button>
+   <dl><dt>The Garden</dt><dd>A place to pause, play, and get to know yourself. Follow a path to rest, reflect, or try something new. Keep the moments you choose in your Personal Atlas.</dd>
+   <dt>Many Selves</dt><dd>The different sides of you: the one who plays, the one who protects you, the one who needs rest, and the one who’s still changing. They all belong here.</dd></dl>
+  </section>
+ </header>
+
+ <section class="door" aria-labelledby="door-title">
+  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Threshold</span></h1>
+  <button class="orb-hit" type="button" aria-label="Step through the arch into the Garden"></button>
+  <div class="low">
+   <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
+   <button class="calling" id="main-door" type="button" aria-label="Your quest is calling. Enter the Garden."><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg>Your quest is calling<svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg></button>
+   <nav class="paths" id="threshold-links" aria-label="Choose your path">
+    <a href="map.html?from=door" style="--d:0s" data-enter><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
+    <a href="atlas.html" style="--d:.12s"><span class="shine"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 6.5L8 16l2.5-6.5z"/></svg>Personal Atlas</a>
+    <a href="services.html" style="--d:.24s"><span class="shine"></span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Book a Session</a>
+   </nav>
+  </div>
+ </section>
+
+ <div class="breath" aria-hidden="true"></div>
+ <section class="rest" aria-labelledby="stage-title">
+  <svg class="flower" aria-hidden="true" id="flower" hidden viewBox="0 0 90 120"><path d="M45 105q5-18-1-45m2 29Q28 71 14 81q12 15 32 13m0-13q11-20 30-19-9 17-30 22" fill="none" stroke="#c1d9a7" stroke-width="3" stroke-linecap="round"/><g fill="#e2c5eb" stroke="#fff2e3" stroke-width="1.4"><path d="M44 49C18 25 32 6 43 26c6-27 28-17 19 7 24-7 22 16 2 21 8 15-9 24-20 8-11 19-29 10-23-4-19-13-6-29 23-9Z"/></g><circle cx="45" cy="48" r="7" fill="#f4d67e"/></svg>
+  <p class="eyebrow" id="kicker"></p>
+  <h1 tabindex="-1" id="stage-title"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="tag" id="tag" hidden></p>
+  <p id="state" class="state" role="status" hidden></p>
+  <div class="acts">
+   <button id="main-action" class="button primary" type="button"><span id="action-label"></span></button>
+   <button id="back-action" class="button" type="button" hidden>Return to the map</button>
+   <button id="keep-rest" class="button keep-rest" type="button" hidden>Keep my Moon Aster</button>
+   <a class="button" id="visit-flowers" href="explore.html#flowers" hidden>Visit my Herbarium</a>
+   <a id="grove-guide" class="button" href="explore.html#meditation" hidden>Explore guided practices</a>
+  </div>
+  <p id="rest-save-status" class="flower-status" role="status" hidden></p>
+ </section>
+</main>
+
+<main id="garden-welcome" class="clearing" hidden aria-labelledby="welcome-title">
+ <header class="bar"><a class="brand" href="#">Garden of Many Selves</a><nav><a class="button" href="map.html">Garden map</a></nav></header>
+ <p class="eyebrow">The welcome clearing</p>
+ <h1 id="welcome-title" tabindex="-1">Welcome to the Garden</h1>
+ <p>A woodland for slowing down, exploring your inner world, and finding what feels useful today. How would you like to spend your time?</p>
+ <div class="ways">
+  <a class="way" href="explore.html#free"><img src="art/library-room-small.webp" alt=""><p class="eyebrow">Free to explore</p><h2>Wander &amp; restore</h2><p>Rest in Quiet Grove, try a reflection prompt, or explore the Wisdom Library.</p><b>Find a free practice ›</b></a>
+  <a class="way" href="services.html"><img src="art/water-room-small.webp" alt=""><p class="eyebrow">Sessions with Dani</p><h2>Sessions &amp; offerings</h2><p>Personal readings and Reiki. Current booking details are at Dani Downloads.</p><b>Explore the offerings ›</b></a>
+  <a class="way" href="atlas.html"><img src="art/atlas-room-small.webp" alt=""><p class="eyebrow">Your living manuscript</p><h2>Your Personal Atlas</h2><p>Try Daily Tending, revisit reflections, and keep flowers for moments you want to remember.</p><b>Open the Personal Atlas ›</b></a>
+  <a class="way" href="explore.html#reading"><img src="art/oracle-room-small.webp" alt=""><p class="eyebrow">Free card reading</p><h2>Inner Garden Sanctuary</h2><p>Choose one of three card piles and see what the reading stirs.</p><b>Choose a pile ›</b></a>
+ </div>
+ <p><a class="button" href="map.html">Open the Garden map</a> <a class="button" href="#">Return to the doorway</a> <a class="button" href="explore.html#support">Safety &amp; support</a></p>
+</main>
+
+<script defer src="flower-catalog.js"></script>
+<script defer src="flowers.js"></script>
+<script>
+"use strict";
+document.addEventListener("DOMContentLoaded",()=>{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scenes={
+ grove:{k:"Quiet Grove",h:"There’s room to rest here",copy:"Let your eyes settle on the grove. Breathe as you normally would, or simply notice what’s around you.",tag:"Stay as long as you like.",button:"Take a quiet moment"},
+ rest:{k:"Quiet Grove",h:"Nothing to finish",copy:"Let the moment be as short or as long as you need. You don’t have to count, breathe a certain way, or feel any different.",tag:"Follow the soft light if you like. It moves at the pace of an easy breath.",button:"I’m ready to leave"},
+ flower:{k:"A flower for rest",h:"Rest deserves a flower, too",copy:"A day spent resting deserves a flower just as much as a day spent accomplishing things.",tag:"This flower marks a pause, not a milestone.",button:"Return to the map"}
+};
+let stage="door";
+function show(next){
+ const welcome=next==="welcome";$("garden-welcome").hidden=!welcome;$("world").hidden=welcome;
+ if(welcome){stage=next;$("welcome-title").focus({preventScroll:true});scrollTo(0,0);return}
+ stage=next;const w=$("world");w.classList.remove("crossing");w.dataset.stage=next;
+ const src=next==="door"?"door.webp":"art/grove-room.webp";if($("scene").getAttribute("src")!==src)$("scene").src=src;
+ $("scene").alt=next==="door"?"":"An ancient mossy bench nestled among birches in Quiet Grove";
+ if(window.Garden){Garden.sound.scene(next==="door"?"threshold":"forest")}
+ if(next==="door"){$("door-title").focus({preventScroll:true});return}
+ const s=scenes[next];$("kicker").textContent=s.k;$("stage-title").textContent=s.h;$("lede").textContent=s.copy;$("tag").textContent=s.tag;$("tag").hidden=!s.tag;$("action-label").textContent=s.button;
+ $("flower").toggleAttribute("hidden",next!=="flower");$("back-action").hidden=next==="flower";$("grove-guide").hidden=next!=="grove";
+ const f=next==="flower";$("keep-rest").hidden=!f;$("visit-flowers").hidden=!f;$("rest-save-status").hidden=!f;
+ if(next==="grove"){$("keep-rest").removeAttribute("aria-disabled");$("keep-rest").textContent="Keep my Moon Aster";$("rest-save-status").textContent=""}
+ document.querySelector(".rest").style.animation="none";document.querySelector(".rest").offsetWidth;document.querySelector(".rest").style.animation="";
+ $("stage-title").focus({preventScroll:true});
+}
+function cross(href){
+ const w=$("world");if(w.classList.contains("crossing"))return;
+ if(window.Garden){Garden.sound.ui("whoosh")}
+ if(reduce){location.assign(href);return}
+ w.classList.add("crossing");setTimeout(()=>location.assign(href),1350);
+}
+$("main-door").addEventListener("click",()=>cross("map.html?from=door"));
+document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door"));
+$("t-enter").addEventListener("click",()=>cross("map.html?from=door"));
+document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cross("map.html?from=door")},true);
+$("t-menu").addEventListener("click",()=>window.Garden&&Garden.menu.open());
+$("main-action").addEventListener("click",()=>{
+ const next={grove:"rest",rest:"flower",flower:"map"}[stage];if(!next)return;
+ if(next==="map"){location.href="map.html";return}
+ show(next);
+});
+$("back-action").addEventListener("click",()=>{location.href="map.html"});
+// about popover
+const about=$("garden-explanation"),mast=$("garden-masthead");
+mast.addEventListener("click",()=>{const o=about.hidden;about.hidden=!o;mast.setAttribute("aria-expanded",String(o))});
+$("garden-about-close").addEventListener("click",()=>{about.hidden=true;mast.setAttribute("aria-expanded","false");mast.focus()});
+function route(){const page=location.hash.slice(1);if(page==="map"){location.replace("map.html");return}show(["welcome","grove"].includes(page)?page:"door")}
+addEventListener("hashchange",route);addEventListener("pageshow",e=>{if(e.persisted)$("world").classList.remove("crossing")});
+route();
+// sound button in the nav, fireflies on the threshold
+if(window.Garden){document.querySelector(".t-nav").prepend(Garden.soundButton());Garden.fireflies($("t-flies"))}
+});
+</script>
+</body>
+</html>

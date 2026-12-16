@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="description" content="Fly over the illustrated Garden of Many Selves, then travel down into each of its places and rooms.">
+<title>The Living Map · Garden of Many Selves</title>
+<link rel="preload" href="art/world.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/map.css">
+<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/world3d.bundle.js"></script><script defer src="ui/journey.js"></script>
+</head>
+<body class="w-body">
+<header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
+
+<div class="w-world" id="w-world" aria-hidden="false">
+ <canvas id="w-gl" aria-hidden="true"></canvas>
+ <div class="w-flat" id="w-flat" aria-hidden="true"><img id="w-flat-img" src="art/world.webp" alt=""></div>
+ <div class="w-pins" id="w-pins" role="group" aria-label="Places on the map"></div>
+ <div class="w-here" id="w-here" hidden><i></i><span>You are here</span></div>
+</div>
+
+<main id="map" class="w-hud">
+ <section class="w-intro" aria-labelledby="map-heading">
+  <p class="eyebrow">The Living Map</p>
+  <h1 id="map-heading" tabindex="-1">Explore the Garden</h1>
+  <p>Drag to look around. Hover a light to preview a place, then travel down into it. Mist lifts from the places you visit.</p>
+  <div class="w-ctrl" role="group" aria-label="Map view"><button type="button" class="button" id="overview" aria-pressed="true">Whole garden</button><button type="button" class="button" id="zoom" aria-pressed="false">Closer</button><button type="button" class="button" id="find-me" hidden>Find me</button></div>
+ </section>
+ <aside class="w-card" id="w-card" aria-live="polite" hidden>
+  <div class="w-card-img"><img id="w-card-img" alt=""><span class="w-card-n" id="w-card-n"></span></div>
+  <div class="w-card-body"><p class="eyebrow" id="w-card-kind"></p><h2 id="w-card-title"></h2><p id="w-card-copy"></p><ul id="w-card-offer"></ul>
+  <div class="w-card-act"><button type="button" class="button primary" id="w-card-go">Travel here</button><button type="button" class="button" id="w-card-x">Close</button></div></div>
+ </aside>
+ <nav class="w-dock" id="w-dock" aria-labelledby="legend-title">
+  <h2 id="legend-title" class="g-sr" tabindex="-1">Places to visit</h2>
+  <button type="button" class="w-dock-arrow" data-dir="-1" aria-label="Scroll places left">‹</button>
+  <ul id="destinations" class="w-dock-list"></ul>
+  <button type="button" class="w-dock-arrow" data-dir="1" aria-label="Scroll places right">›</button>
+ </nav>
+</main>
+
+<section id="location" class="w-loc" hidden aria-labelledby="location-title">
+ <div class="w-scene" id="scene">
+  <div class="w-layer" id="w-layer-a"><img alt=""></div>
+  <div class="w-layer" id="w-layer-b"><img alt=""></div>
+  <div class="w-spots" id="room-hotspots" role="group" aria-label="Interactive objects" hidden></div>
+  <div class="w-flash" id="w-flash"></div>
+ </div>
+ <nav class="w-crumbs" aria-label="Garden navigation"><button class="button" id="return-entry" type="button">‹ Back</button><button class="button" id="return-map" type="button">Map</button><a class="button" id="location-quick" hidden></a></nav>
+ <div class="w-panel" id="w-panel">
+  <p class="eyebrow" id="location-stage"></p>
+  <h1 tabindex="-1" id="location-title"></h1>
+  <p id="location-copy"></p>
+  <p class="w-note" id="location-note"></p>
+  <div class="w-enter" id="entrance-actions"><button class="button primary w-big" id="scene-main" type="button"></button></div>
+ </div>
+ <aside class="w-objects" id="w-objects" hidden aria-labelledby="room-key-title">
+  <h2 id="room-key-title">In this space</h2>
+  <div id="room-key" class="w-key"></div>
+ </aside>
+ <section id="activity" class="w-activity" hidden aria-labelledby="activity-title" role="dialog" aria-modal="true">
+  <div class="w-activity-bar"><h2 id="activity-title" tabindex="-1">Garden activity</h2><a id="practice-link" class="button" hidden>Open full page</a><button type="button" class="button" id="activity-close">Close</button></div>
+  <iframe class="w-activity-frame" id="activity-frame" title="Garden activity"></iframe>
+ </section>
+</section>
+<div class="w-tip" id="map-tip" hidden></div>
+</body></html>

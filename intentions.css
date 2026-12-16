@@ -1,0 +1,41 @@
+.intention-page{max-width:1100px;--moss:#a6c080;--rim:#af996977}
+.plot-hero{display:grid;grid-template-columns:1.13fr 1fr;gap:0;align-items:stretch;border-radius:1.2rem;border:1px solid var(--rim);overflow:hidden;background:radial-gradient(ellipse at 15% 25%,#344439,#1a2821 72%);margin:1.2rem 0 1.75rem}
+.plot-hero img{width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;display:block;object-position:51% 55%}
+.plot-intro{align-self:center;padding:clamp(1rem,4vw,2.6rem)}
+.plot-intro h1{font-size:clamp(2.3rem,5vw,4.1rem);text-wrap:balance}
+.plot-heading{display:flex;gap:1rem;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-bottom:.4rem}
+.plot-heading h2{margin:.18rem 0 0;font-size:clamp(1.8rem,4vw,2.8rem)}
+.plot-heading p:last-child{max-width:44ch;margin:0;color:#e1dfcc}
+.save-note{color:#ded2b5;font-size:.88rem;margin:.6rem 0 .9rem}
+.plot-beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+button.plot-bed{display:grid;grid-template-columns:1fr;gap:.28rem;min-height:162px;align-content:start;justify-items:center;position:relative;overflow:hidden;width:100%;padding:.58rem .64rem .9rem;border:1px solid var(--rim);border-radius:1rem;background:radial-gradient(ellipse at 48% 28%,#344b37 0%,#253329 54%,#192820 100%);color:#fff2d7}
+.plot-bed[aria-expanded=true]{background:radial-gradient(ellipse at 48% 28%,#465641,#2b3734 70%);border-color:#f0d093}
+.plot-bed svg{display:block;width:min(180px,100%);height:108px;overflow:visible;pointer-events:none}
+.plot-bed strong{max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.plot-bed small{color:#e6d8b9;line-height:1.2}
+.plot-editor,.plot-harvest{border:1px solid var(--rim);background:#21332a;border-radius:1rem;padding:clamp(1rem,3vw,1.6rem);margin-top:.8rem;overflow-wrap:anywhere}
+.plot-editor h3{font:400 clamp(1.5rem,4vw,2.25rem)/1.15 Georgia,serif;margin:.12rem 0 .5rem}
+.plot-editor label,.plot-editor legend{font-weight:650}
+.plot-editor input:not([type=radio]):not([type=checkbox]){width:min(100%,620px);display:block;border:1px solid #b4b19b;border-radius:.55rem;background:#14261e;color:#fff2d8;font:inherit;padding:.68rem .75rem;min-height:44px;margin:.4rem 0 .9rem}
+.plot-editor fieldset{padding:0;margin:0 0 .9rem;border:0;min-width:0}
+.seed-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.45rem}
+.seed-option{display:flex;align-items:center;gap:.5rem;border:1px solid #b6a27a80;padding:.6rem;border-radius:.5rem;min-height:52px;background:#18291f;cursor:pointer}
+.seed-option:focus-within,.seed-option:has(input:checked){border-color:#f3d49a}
+.seed-option small{display:block;font-weight:400;color:#decfb0}
+.plot-page-label{letter-spacing:.13em;text-transform:uppercase;color:#efcd90}
+.plot-editor button:not(.primary)[data-danger]{background:#392c35;border-color:#b38594}
+.plot-editor [type=checkbox],.plot-editor [type=radio]{accent-color:#edce94}
+.plot-editor .keep-harvest{display:flex;gap:.55rem;align-items:center;min-height:44px;margin:.3rem 0}
+.plot-status{min-height:1.6rem;margin:.65rem 0 0;color:#f6d89a;font-weight:600}
+.plot-harvest{background:linear-gradient(145deg,#2d3430,#262a32)}
+.plot-harvest summary{font:400 1.55rem/1.25 Georgia,serif;cursor:pointer;padding:.3rem 0;color:#fff1cf}
+.plot-harvest summary span{font:500 .84rem system-ui;color:#dfd4bc}
+.plot-harvest p{margin:.65rem 0}
+#harvest-list{list-style:none;margin:0;padding:0}
+#harvest-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:space-between;border-top:1px solid #bca27666;padding:.75rem 0}
+#harvest-list li small{display:block;color:#ded4bf}
+.plot-foot{margin:1.3rem 0;color:#ddc8ea}
+@media(max-width:660px){.plot-hero{grid-template-columns:1fr}.plot-hero img{height:auto;max-height:43svh}.plot-beds{gap:.45rem}.plot-bed svg{height:80px}button.plot-bed{min-height:146px;padding:.42rem .3rem .7rem}.plot-bed strong{font-size:.91rem}.plot-bed small{font-size:.75rem}.seed-row{grid-template-columns:1fr}}
+@media(max-width:370px){.plot-bed svg{height:63px}.plot-bed{min-height:126px!important}.plot-bed small{font-size:.7rem}.plot-editor .actions button{flex:1 1 auto}}
+
+.plot-hero{border:0}
