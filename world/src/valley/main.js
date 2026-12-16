@@ -526,7 +526,7 @@ function updateWanderer(dt) {
       }
     }
   }
-  wanderer.update(dt, air, field.heightAt, walker.speed);
+  wanderer.update(dt, air, field.heightAt, walker.speed, onGround);
 
   // the valley knows the walker by where he stands: the grass under him, the sounds round him
   const landed = onGround && !player.onGround;

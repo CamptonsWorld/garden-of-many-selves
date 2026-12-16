@@ -278,6 +278,122 @@ for s_, mine in (('l', own_l), ('r', ~own_l)):
 for n in feet: Wt[off_foot, col_of[n]] = 0
 W = Wt
 W /= W.sum(1, keepdims=True)
+
+# --- hair and robe that swing: chains of short bones the game moves with springs ---------------------------------------
+# The clips have no bones for her hair or robe, so on their own the long hair rode her back and the robe was split
+# between her legs, torn two ways in a stride. Instead each hangs from chains of bones of its own: 12 round the robe
+# from her hips to the hem (on the pelvis), and 7 round the back and sides of her head where the hair hangs (on the
+# head). The game swings them with springs, gravity and the wind, and her legs, arms, back and head push them aside.
+# Each chain bone points down its local +Y to the next (as the clips' bones do); the last joint is a tip with no weight.
+from scipy.ndimage import uniform_filter1d
+def chain_frame(d, out):
+    d = d / np.linalg.norm(d); z = out - d * (out @ d); z /= np.linalg.norm(z)
+    return R.from_matrix(np.stack([np.cross(d, z), d, z], 1))
+CH = []   # (bone names in order, root parent)
+def ring_radii(mask, centre, angs, heights, halfa, halfh, lo, hi):
+    X = UP[mask]; dx = X[:, 0] - centre[0]; dz = X[:, 2] - centre[2]
+    a = np.degrees(np.arctan2(dx, dz)); r = np.hypot(dx, dz); yy = X[:, 1]
+    out = np.full((len(angs), len(heights)), np.nan)
+    for i, th in enumerate(angs):
+        da = (a - th + 180) % 360 - 180
+        for k, h in enumerate(heights):
+            m = (np.abs(da) < halfa) & (np.abs(yy - h) < halfh)
+            if m.sum() > 8: out[i, k] = np.percentile(r[m], 45)
+    # fill gaps from the neighbours round the ring, then smooth round it
+    for k in range(len(heights)):
+        col = out[:, k]
+        if np.isnan(col).all(): col[:] = (lo + hi) / 2
+        good = ~np.isnan(col); ii = np.arange(len(col))
+        col[~good] = np.interp(ii[~good], ii[good], col[good], period=len(col))
+        out[:, k] = np.clip(uniform_filter1d(col, 3, mode='wrap'), lo, hi)
+    return out
+def add_chain(prefix, k, base, joints, parent_name, centre):
+    nm = [f'{prefix}_{k:02d}_{i}' for i in range(len(joints))]
+    for i, n_ in enumerate(nm):
+        P[n_] = joints[i]
+        nxt = joints[i + 1] if i + 1 < len(joints) else joints[i] + (joints[i] - joints[i - 1])
+        out_ = np.array([joints[i][0] - centre[0], 0, joints[i][2] - centre[2]])
+        T[n_] = chain_frame(nxt - joints[i], out_ if np.linalg.norm(out_) > 1e-6 else np.array([0, 0, 1.0]))
+        parent[n_] = parent_name if i == 0 else nm[i - 1]
+        names.append(n_); idx[n_] = len(names) - 1
+    CH.append(nm)
+    return nm
+
+# the robe: 12 chains from the hip line to the hem, each joint on the cloth where it hangs at that height
+SK_A = np.arange(0, 360, 30.0); SK_A[SK_A > 180] -= 360
+SK_H = np.array([0.92, 0.68, 0.44, 0.20, 0.02])
+SC = np.array([P['pelvis'][0], 0, P['pelvis'][2] - 0.02])
+skirt = cloth & ~anysleeve & (y < 0.97)
+rad = ring_radii(skirt, SC, SK_A, SK_H, 22, 0.07, 0.11, 0.30)
+skirt_names = []
+for k, th in enumerate(SK_A):
+    t_ = np.radians(th)
+    js = [np.array([SC[0] + np.sin(t_) * rad[k, i], h, SC[2] + np.cos(t_) * rad[k, i]]) for i, h in enumerate(SK_H)]
+    skirt_names.append(add_chain('skirt', k, None, js, 'pelvis', SC))
+# the hair: 7 chains round the back and sides of her head, where it hangs below her ears
+HC = np.array([P['Head'][0], 0, P['Head'][2] - 0.01])
+HR_A = np.array([100.0, 125, 150, 180, -150, -125, -100])
+HR_H = np.array([1.62, 1.49, 1.36, 1.22])
+hrad = ring_radii(uh, HC, HR_A, HR_H, 16, 0.06, 0.07, 0.30)
+hrad[:, 0] = np.minimum(hrad[:, 0], 0.11)
+hair_names = []
+for k, th in enumerate(HR_A):
+    t_ = np.radians(th)
+    js = [np.array([HC[0] + np.sin(t_) * hrad[k, i], h, HC[2] + np.cos(t_) * hrad[k, i]]) for i, h in enumerate(HR_H)]
+    hair_names.append(add_chain('hair', k, None, js, 'Head', HC))
+print('robe chain radii (rows round from the front, columns hip to hem)\n', np.round(rad, 2))
+print('hair chain radii (rows her left round the back to her right, columns ear down)\n', np.round(hrad, 2))
+
+def chain_weights(mask, centre, angs, heights, chains, maxgap):
+    """Weights of the masked points on the chains: shared by the two chains either side of a point, and along each
+    chain by the bone its height falls in, blended between neighbouring bones at their joints."""
+    X = UP[mask]; dx = X[:, 0] - centre[0]; dz = X[:, 2] - centre[2]
+    a = np.degrees(np.arctan2(dx, dz)); yy = X[:, 1]
+    na = len(angs); nb = len(heights) - 1
+    order_ = np.argsort(angs); A_ = angs[order_]
+    # the chains either side of each point (round the ring; a gap wider than maxgap means "no chain here")
+    Wc = np.zeros((len(X), na * nb)); cover = np.zeros(len(X))
+    for i in range(len(X)):
+        d = (A_ - a[i] + 180) % 360 - 180   # signed angle from the point to each chain
+        right = np.where(d >= 0, d, np.inf); left = np.where(d < 0, -d, np.inf)
+        r_, l_ = int(np.argmin(right)), int(np.argmin(left))
+        dr, dl = right[r_], left[l_]
+        pair = []
+        if dr + dl <= maxgap * 2 and np.isfinite(dr) and np.isfinite(dl): pair = [(l_, dr / (dr + dl)), (r_, dl / (dr + dl))]
+        else:
+            m_, dm = (r_, dr) if dr < dl else (l_, dl)
+            if dm <= maxgap: pair = [(m_, 1.0)]
+        if not pair: continue
+        cover[i] = 1
+        # where along the chain: s = 0 at the root joint, 1 at the next, ...
+        s_ = np.interp(-yy[i], -heights, np.arange(len(heights)))
+        bw = np.array([max(0.0, 1 - abs(s_ - (b + 0.5))) for b in range(nb)])
+        if s_ < 0.5: bw[0] = 1.0
+        if s_ > nb - 0.5: bw[nb - 1] = 1.0
+        bw /= bw.sum()
+        for c_, cw in pair:
+            Wc[i, order_[c_] * nb: order_[c_] * nb + nb] += cw * bw
+    return Wc, cover
+
+nbS = len(SK_H) - 1; nbH = len(HR_H) - 1
+new_cols = [n_ for nm in skirt_names for n_ in nm[:nbS]] + [n_ for nm in hair_names for n_ in nm[:nbH]]
+Wx = np.zeros((nu, len(new_cols)))
+Ws, cs = chain_weights(skirt, SC, SK_A, SK_H, skirt_names, 30)
+Wh, chv = chain_weights(uh & (y < 1.72), HC, HR_A, HR_H, hair_names, 24)
+# the robe: all on the chains below the hips, blended into the body's weights over the hip line
+ts = np.clip((0.95 - y[skirt]) / 0.12, 0, 1) * cs
+Wx[np.ix_(np.where(skirt)[0], np.arange(Ws.shape[1]))] = Ws * ts[:, None]
+W[skirt] *= (1 - ts)[:, None]
+# the hair: on the chains below her ears, blended into the head over them
+hm = uh & (y < 1.72)
+th_ = np.clip((1.72 - y[hm]) / 0.12, 0, 1) * chv
+Wx[np.ix_(np.where(hm)[0], Ws.shape[1] + np.arange(Wh.shape[1]))] = Wh * th_[:, None]
+W[hm] *= (1 - th_)[:, None]
+W = np.concatenate([W, Wx], 1)
+D = D + new_cols
+col_of = {n_: i for i, n_ in enumerate(D)}
+W /= W.sum(1, keepdims=True)
+print('robe points on the chains', int((ts > 0.5).sum()), 'of', int(skirt.sum()), '; hair points on the chains', int((th_ > 0.5).sum()), 'of', int(uh.sum()))
 # top four
 order = np.argsort(-W, 1)[:, :4]
 tw = np.take_along_axis(W, order, 1); tw /= tw.sum(1, keepdims=True)
@@ -349,8 +465,90 @@ for s_ in 'lr':
 IDX = np.concatenate([t3.ravel()] + [f.ravel() for f in fans]).astype(np.uint32)
 POS = np.concatenate([POS] + add['p']); NOR = np.concatenate([NOR] + add['n']); UV = np.concatenate([UV] + add['uv'])
 JOINTS = np.concatenate([JOINTS] + add['j']); WEIGHTS = np.concatenate([WEIGHTS] + add['w'])
+# --- tears: where the swinging hair and robe meet what they don't hang from --------------------------------------------
+# In the sculpt her robe is one surface with her legs where it lies on them, her right hand lies fused into its side, her
+# sleeve tatters hang against it and her hair lies on the robe's collar. Once the chains swing, a triangle with a point
+# on each side would stretch into a long strip between them. So where the points of a triangle hang from quite
+# different bones and one of them hangs from a chain, the triangle goes with the majority of its points (new copies of
+# the odd point, hanging as they do): the surface parts there, as a tattered robe and loose hair would.
+nb_all = len(names); first_chain = nb_all - sum(len(c) for c in CH)
+Wv = sparse.csr_matrix((WEIGHTS.ravel(), (np.repeat(np.arange(len(POS)), 4), JOINTS.astype(np.int64).ravel())), shape=(len(POS), nb_all))
+on_chain = np.asarray(Wv[:, first_chain:].sum(1)).ravel()
+t3 = IDX.reshape(-1, 3).copy()
+def l1(a, b): return np.asarray(abs(Wv[a] - Wv[b]).sum(1)).ravel()
+d01, d12, d20 = l1(t3[:, 0], t3[:, 1]), l1(t3[:, 1], t3[:, 2]), l1(t3[:, 2], t3[:, 0])
+TEAR = 1.0
+chainy = (on_chain[t3] > 0.25).any(1)
+torn = chainy & (np.maximum(np.maximum(d01, d12), d20) > TEAR)
+dup = {}
+extra_src, extra_w = [], []
+for f in np.where(torn)[0]:
+    v = t3[f]; dd = {(0, 1): d01[f], (1, 2): d12[f], (0, 2): d20[f]}
+    near = [sum(1 for o in range(3) if o != i and dd[tuple(sorted((i, o)))] <= TEAR) for i in range(3)]
+    own = int(np.argmax([near[i] + 0.01 * on_chain[v[i]] for i in range(3)]))
+    for i in range(3):
+        if i == own or dd[tuple(sorted((i, own)))] <= TEAR: continue
+        key = (int(v[i]), int(v[own]))
+        if key not in dup:
+            dup[key] = len(POS) + len(extra_src)
+            extra_src.append(key)
+        t3[f, i] = dup[key]
+if extra_src:
+    src_v = np.array([k[0] for k in extra_src]); own_v = np.array([k[1] for k in extra_src])
+    POS = np.concatenate([POS, POS[src_v]]); NOR = np.concatenate([NOR, NOR[src_v]]); UV = np.concatenate([UV, UV[src_v]])
+    JOINTS = np.concatenate([JOINTS, JOINTS[own_v]]); WEIGHTS = np.concatenate([WEIGHTS, WEIGHTS[own_v]])
+IDX = t3.ravel().astype(np.uint32)
+print(f'tears: {int(torn.sum())} triangles go with the majority of their points ({len(extra_src)} points copied)')
+# --- her legs under the robe -------------------------------------------------------------------------------------------
+# The sculpt has no legs inside the robe: where the robe hung over them, the robe's own surface was the leg's shape, and
+# only her ankles and feet show. With the robe swinging free of them, a stride would leave her feet hanging below
+# nothing. So each leg gets a simple tapered limb of her skin, thigh and calf, on its own bones, inside the robe's
+# reach (the robe's chains are kept out of a slightly larger capsule round each, so they show only below its hem).
+def tube(a, b, ra, rb, bone_w, uv_, n=14, rings=9, ext=0.03):
+    ax = b - a; L = np.linalg.norm(ax); ax /= L
+    a2 = a - ax * ext; b2 = b + ax * ext * 0.3
+    side = np.cross(ax, [0, 0, 1.0]); side /= np.linalg.norm(side); up_ = np.cross(side, ax)
+    pts, nrm, tri_ = [], [], []
+    for i in range(rings):
+        t_ = i / (rings - 1); c_ = a2 + (b2 - a2) * t_
+        r_ = ra + (rb - ra) * t_ + 0.006 * np.sin(np.pi * min(1, t_ * 1.6))   # a little fuller below the knee or hip
+        for k in range(n):
+            ang = 2 * np.pi * k / n; d_ = side * np.cos(ang) + up_ * np.sin(ang)
+            pts.append(c_ + d_ * r_); nrm.append(d_)
+    for i in range(rings - 1):
+        for k in range(n):
+            a0 = i * n + k; a1 = i * n + (k + 1) % n; b0 = a0 + n; b1 = a1 + n
+            tri_ += [[a0, b0, a1], [a1, b0, b1]]
+    pts = np.array(pts, np.float32); nrm = np.array(nrm, np.float32)
+    J4 = np.zeros((len(pts), 4), np.uint8); W4 = np.zeros((len(pts), 4), np.float32)
+    for i in range(len(pts)):
+        t_ = (i // n) / (rings - 1)
+        ws = bone_w(t_)
+        for k_, (bn, wv) in enumerate(ws): J4[i, k_] = idx[bn]; W4[i, k_] = wv
+    W4 /= W4.sum(1, keepdims=True)
+    return pts, nrm, np.array(tri_, np.int64), J4, W4
+skin_uv = {}
+for s_ in 'lr':
+    f_ = P[f'foot_{s_}']; c_ = P[f'calf_{s_}']
+    near = (us | (np.linalg.norm(UP - f_, axis=1) < 0.15)) & (UP[:, 1] > f_[1] + 0.04) & (UP[:, 1] < f_[1] + 0.12)
+    d_ank = segdist(UP[near], c_, f_)
+    r_ank = float(np.clip(np.percentile(d_ank, 30) * 0.9, 0.026, 0.036)) if near.sum() > 10 else 0.032
+    # her skin's own colour, from the point of the foot nearest its middle tone
+    fv = np.where((np.linalg.norm(POS[:nv] - f_, axis=1) < 0.12) & skinc)[0]
+    med = np.median(col[fv], 0); uv_ = UV[fv[np.argmin(np.abs(col[fv] - med).sum(1))]]
+    limbs = [
+        (P[f'thigh_{s_}'], P[f'calf_{s_}'], 0.072, 0.05, lambda t_, s_=s_: [(f'thigh_{s_}', 1.0)] if t_ > 0.15 else [(f'thigh_{s_}', 0.6), ('pelvis', 0.4)]),
+        (P[f'calf_{s_}'], P[f'foot_{s_}'], 0.05, r_ank, lambda t_, s_=s_: [(f'calf_{s_}', 1.0)] if t_ > 0.1 else [(f'calf_{s_}', 0.7), (f'thigh_{s_}', 0.3)]),
+    ]
+    for a_, b_, ra, rb, bw in limbs:
+        pts, nrm, tri_, J4, W4 = tube(np.array(a_, float), np.array(b_, float), ra, rb, bw, uv_)
+        base_ = len(POS)
+        POS = np.concatenate([POS, pts]); NOR = np.concatenate([NOR, nrm]); UV = np.concatenate([UV, np.tile(uv_, (len(pts), 1)).astype(np.float32)])
+        JOINTS = np.concatenate([JOINTS, J4]); WEIGHTS = np.concatenate([WEIGHTS, W4])
+        IDX = np.concatenate([IDX, (tri_ + base_).ravel().astype(np.uint32)])
+    print(f'leg {s_}: limbs added inside the robe, ankle radius {r_ank:.3f}')
 print('verts', nv, 'welded', nu, 'hair', uh.sum(), 'skin', us.sum(), 'unassigned', bad.sum())
-for n in D: print(f'  {n:12s} {(W[:, col_of[n]] > 0.5).sum():6d} verts mostly')
+for n in D[:len(D) - len(new_cols)]: print(f'  {n:12s} {(W[:, col_of[n]] > 0.5).sum():6d} verts mostly')
 np.save('weights_dom.npy', np.array([D[c] for c in order[:, 0]])[inv])
 
 # --- write the rigged GLB ---
@@ -360,7 +558,8 @@ bone_node = {n: 1 + k for k, n in enumerate(names)}
 mesh_node = 1 + len(names)
 j['nodes'] = [{'name': 'Armature', 'children': [bone_node['root'], mesh_node],
                'extras': {'source': 'Lumina, rigged for the Garden of Many Selves on the Universal Animation Library skeleton',
-                          'groundOffset': round(GROUND, 4)}}]
+                          'groundOffset': round(GROUND, 4),
+                          'chains': {'robe': skirt_names, 'hair': hair_names}}}]
 Tm = {}
 for n in names:
     q = T[n]; p = P[n]

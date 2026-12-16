@@ -69,6 +69,12 @@ The site above stays the main experience. `world/` adds an optional walkable 3D 
 - Built from the Painted Valley block of Flint Engine (MIT code, CC0 art; see world/LICENCE-NOTES.md) and
   three.js r186 (world/vendor/three). No build step: plain ES modules, so it needs the site to be served
   (GitHub Pages, or `python -m http.server`); opened from disk it points you to the painted map instead.
+- **Her hair and robe swing**: chains of bones in her hair and round her robe, moved after the clips by springs,
+  gravity and the wind (world/src/figure/springs.js, in the manner of VRM spring bones), and pushed aside by
+  capsules on her legs, arms, back and head. The robe's chains are held to their neighbours, so a knee carries the
+  cloth forward rather than slipping through it. **Trails** (world/src/valley/trails.js): gold motes shed from her
+  hair and hem, bursts where her running feet land, and a gold wisp from the light at her throat when she sprints
+  or jumps. All of it costs well under a millisecond a frame.
 - **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
   self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
   to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.

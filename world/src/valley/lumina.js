@@ -8,11 +8,38 @@
 // in the valley, which also tells the paint finish to leave her as she is).
 import * as THREE from '../../vendor/three/three.module.js';
 import { loadMan } from '../figure/man.js';
+import { createSprings } from '../figure/springs.js';
+import { createTrails } from './trails.js';
 import { COMMON } from '../lib/index.js';
 
 // the alpha for the line: hair, skin and robe each have their own, so the line falls between them
 // (hair and skin share one: no line drawn across her face where her hair falls over it)
 const INK = { HAIR: 0.21, SKIN: 0.21, ROBE: 0.15, GOLD: 0.105 };
+
+// her body, as the hair and robe meet it: spheres and capsules on her bones (offsets in the bone's own space,
+// where +Y runs down the bone to the next joint), a little fuller than her body for the cloth over it
+const BODY = {
+  head: { from: 'Head', offset: [0, 0.1, 0], r: 0.1 },
+  neck: { from: 'neck_01', to: 'Head', r: 0.055 },
+  back: { from: 'spine_03', to: 'neck_01', r: 0.12 },
+  chest: { from: 'spine_01', to: 'spine_03', r: 0.14 },
+};
+for (const s of ['l', 'r']) {
+  Object.assign(BODY, {
+    [`shoulder_${s}`]: { from: `clavicle_${s}`, to: `upperarm_${s}`, r: 0.06 },
+    [`upperarm_${s}`]: { from: `upperarm_${s}`, to: `lowerarm_${s}`, r: 0.065 },
+    [`lowerarm_${s}`]: { from: `lowerarm_${s}`, to: `hand_${s}`, r: 0.05 },
+    [`thigh_${s}`]: { from: `thigh_${s}`, to: `calf_${s}`, r: 0.09 },
+    [`calf_${s}`]: { from: `calf_${s}`, to: `foot_${s}`, r: 0.065 },
+    [`foot_${s}`]: { from: `foot_${s}`, to: `ball_${s}`, r: 0.045 },
+  });
+}
+const LEGS = Object.keys(BODY).filter((n) => /^(thigh|calf|foot)_/.test(n));
+const UPPER = Object.keys(BODY).filter((n) => !/^(thigh|calf|foot|lowerarm)_/.test(n));
+// how each swings: a robe is heavier and stiffer than hair; both are carried most of the way with her as she
+// travels, so a run trails them back a little and a turn swings them out
+const ROBE = { stiffness: 1.3, drag: 0.25, gravity: 0.6, wind: 0.08, carry: 0.9, radius: 0.015, colliders: LEGS, around: 'pelvis', ring: 'robe' };
+const HAIR = { stiffness: 1.1, drag: 0.3, gravity: 0.5, wind: 0.1, carry: 0.85, radius: 0.015, colliders: UPPER };
 
 const vertex = /* glsl */ `
 #include <common>
@@ -140,14 +167,31 @@ export async function createLumina(field, onProgress) {
   man.object.updateMatrixWorld(true);
   (man.bones.spine_03 ?? man.bones.Head).attach(heart);
 
+  // her hair and robe hang from chains of their own (the rig lists them), swung with springs after the clips
+  let chains = null;
+  man.object.traverse((o) => { if (o.userData?.chains) chains = o.userData.chains; });
+  const springs = chains ? createSprings(man.object, man.bones, [
+    ...(chains.robe ?? []).map((names) => ({ names, ...ROBE })),
+    ...(chains.hair ?? []).map((names) => ({ names, ...HAIR })),
+  ], BODY) : null;
+
   let clock = 0;
   const group = new THREE.Group();
   group.add(man.object);
+  // and the light she leaves behind her: motes from her hair and hem, bursts where her feet land, a wisp at speed
+  const trails = createTrails(man, springs, heart);
+  group.add(trails.group);
   return {
     man,
     group,
-    update(dt) {
+    springs,
+    trails,
+    update(dt, air, heightAt, speed = 0, grounded = true) {
       clock += dt;
+      if (group.visible) {
+        springs?.update(dt, air, heightAt);
+        trails.update(dt, { speed, grounded, air, heightAt });
+      }
       heart.material.opacity = 0.55 + 0.25 * Math.sin(clock * 2.4);
     },
   };
