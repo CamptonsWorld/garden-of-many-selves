@@ -72,6 +72,8 @@ void main() {
 // what each view shows: her face and shoulders in the small guide button, head to thigh in the portrait
 const FRAMES = {
   face: { fov: 28, height: 0.0, distance: 1.2, side: 0.18, follow: 'Head', look: [0, -0.07, 0] },
+  // close in (head to knee) in her guide, beside her speech bubble
+  guide: { fov: 30, height: 1.12, distance: 2.45, side: -0.3, follow: null, look: [-0.05, 1.12, 0] },
   // standing, head to toe, in the guide panel that opens when you click her
   stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },

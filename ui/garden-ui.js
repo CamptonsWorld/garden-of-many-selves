@@ -265,7 +265,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled; the
  // pictures stay if it can't be (ui/lumina3d.js)
  function act(name){if(live)live.act(name);else pending=name}
- function alive(btn){const go=()=>import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>{live=L;L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"stand",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+ function alive(btn){const go=()=>import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>{live=L;L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
    if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
    document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{});

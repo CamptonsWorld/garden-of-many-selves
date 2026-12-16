@@ -201,3 +201,18 @@ html.g main img:not(.g-card img){border-radius:14px}
 .g-guide-hero.lumi3d-on canvas.lumi3d{opacity:1}
 .g-guide-say.typing::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.25em;border-radius:50%;background:radial-gradient(circle,#fffbe6,#f4b860);box-shadow:0 0 10px #f4b860;animation:g-pulse 1s ease-in-out infinite;vertical-align:middle}
 
+/* her guide, opened: Lumina at the bottom right, close in, and her words and choices in a speech bubble beside her */
+#g-guide{width:min(620px,calc(100vw - 20px));max-height:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,18vw,210px);align-items:end;gap:16px;overflow:visible;border-radius:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform-origin:100% 100%}
+#g-guide .g-guide-hero{grid-column:2;grid-row:1;height:clamp(220px,32vh,290px);border-radius:999px 999px 24px 24px;overflow:hidden;border:1px solid var(--g-line);box-shadow:0 0 0 4px rgba(10,22,18,.6),0 0 40px -4px #c9b6ff55,0 24px 50px -20px #000;background-position:50% 18%}
+#g-guide .g-guide-hero::after{background:linear-gradient(180deg,transparent 62%,rgba(10,22,18,.9))}
+#g-guide .g-guide-hero h2{left:0;right:0;text-align:center;bottom:12px;font-size:1.2rem!important}
+#g-guide .g-guide-hero p{display:none}
+#g-guide .g-guide-body{grid-column:1;grid-row:1;align-self:center;position:relative;overflow:visible;padding:18px 20px 16px;border-radius:22px;background:var(--g-glass-strong);border:1px solid var(--g-line);box-shadow:0 30px 70px -24px #000,0 0 50px -20px #c9b6ff55;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* the bubble's tail, pointing at her */
+#g-guide .g-guide-body::after{content:"";position:absolute;right:-9px;top:46%;width:16px;height:16px;transform:rotate(45deg);background:#0d1d17;border:1px solid rgba(233,201,131,.45);border-left:0;border-bottom:0;border-radius:0 4px 0 0}
+#g-guide .g-guide-say{font-size:1.12rem;margin-bottom:12px}
+#g-guide .g-guide-links img{width:54px;height:38px}
+@media (max-width:600px){#g-guide{grid-template-columns:minmax(0,1fr) 112px;gap:10px}#g-guide .g-guide-hero{height:170px}#g-guide .g-guide-body{padding:14px}#g-guide .g-guide-say{font-size:1rem}#g-guide .g-guide-sound span{display:none}}
+
+html.g body #g-guide .g-guide-body{background-color:#0c1c16!important}
+html.g body #g-guide .g-guide-x{top:auto;bottom:40px;right:8px;width:30px;height:30px}
