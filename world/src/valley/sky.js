@@ -31,23 +31,23 @@ const KEYS = [
     exposure: 1.12,
   },
   {
-    // golden hour
+    // golden hour, warmed for the Garden of Many Selves: rose and gold, the shade lilac, as its paintings are lit
     e: 11,
-    sun: [3.0, 1.9, 0.9],
-    amb: [0.3, 0.36, 0.62],
-    bounce: [0.12, 0.11, 0.05],
-    zenith: [0.03, 0.14, 0.46],
-    mid: [0.2, 0.4, 0.66],
-    horizon: [1.0, 0.76, 0.44],
-    glow: [1.6, 0.9, 0.35],
-    fog: [0.66, 0.6, 0.58],
-    fogSun: [1.5, 0.95, 0.5],
-    haze: 0.0002,
-    cloudLit: [1.5, 1.1, 0.7],
-    cloudMid: [0.84, 0.64, 0.56],
-    cloudShade: [0.34, 0.34, 0.52],
-    cloudUnder: [0.22, 0.22, 0.42],
-    exposure: 1,
+    sun: [3.1, 1.8, 0.78],
+    amb: [0.4, 0.33, 0.52],
+    bounce: [0.16, 0.11, 0.05],
+    zenith: [0.06, 0.12, 0.42],
+    mid: [0.46, 0.4, 0.66],
+    horizon: [1.15, 0.72, 0.42],
+    glow: [1.9, 0.95, 0.38],
+    fog: [0.78, 0.6, 0.58],
+    fogSun: [1.7, 0.95, 0.48],
+    haze: 0.00024,
+    cloudLit: [1.7, 1.08, 0.66],
+    cloudMid: [0.94, 0.62, 0.62],
+    cloudShade: [0.42, 0.34, 0.54],
+    cloudUnder: [0.3, 0.22, 0.42],
+    exposure: 1.04,
   },
   {
     e: 27,
@@ -102,6 +102,13 @@ function blend(e) {
   const t = a === b ? 0 : (e - a.e) / (b.e - a.e);
   const out = {};
   for (const k of Object.keys(a)) out[k] = Array.isArray(a[k]) ? a[k].map((v, i) => v + (b[k][i] - v) * t) : a[k] + (b[k] - a[k]) * t;
+  return out;
+}
+
+/** Where the sun stands at an hour, (x, y, z): for placing things against the light. */
+export function sunDirection(hour) {
+  const out = new THREE.Vector3();
+  sunAt(hour, out);
   return out;
 }
 

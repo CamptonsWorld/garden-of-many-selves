@@ -4,7 +4,6 @@
 // here; the line is drawn by the frame's last pass (src/lib/frame.js), round whatever writes one of the small
 // alphas below, which also tells the paint finish to leave him as he is.
 import * as THREE from '../../vendor/three/three.module.js';
-import { Cloak } from '../figure/cloak.js';
 import { loadMan } from '../figure/man.js';
 import { COMMON } from '../lib/index.js';
 
@@ -53,7 +52,8 @@ void main() {
     litPaint = uTrim;
     shadePaint = uTrim * vec3(0.66, 0.6, 0.7);
   }
-  vec3 sun = uSunColor * 0.42 + uSkyColor * 0.3;
+  // (her own colours hold in the evening light: the sun's warmth tints them but doesn't turn lilac to peach)
+  vec3 sun = mix(uSunColor, vec3(dot(uSunColor, vec3(0.3333))), 0.5) * 0.42 + uSkyColor * 0.3;
   // (the shade's light is nearly without colour: a shade colour is mixed as it should look, as cel paint is)
   float grey = dot(uSkyColor, vec3(0.333));
   vec3 sky = mix(uSkyColor, vec3(grey), 0.8) * 1.15 + 0.2;
@@ -109,21 +109,24 @@ void main() {
 // What he wears: [in the light, in the shade], as paint. The shade is a colour of its own, cooler and deeper, not
 // the light one made darker.
 export const CLOTHES = {
-  // Lumina, the Garden's guide: a moss shawl over a pale lavender gown, silver hair, a gilded hem.
+  // Lumina, the Garden's guide: a lavender gown with a gilded hem and sash, bell sleeves, long silver hair.
   CLOAK: [[0.4, 0.5, 0.22], [0.15, 0.24, 0.17]],
-  HAT: [[0.95, 0.93, 0.99], [0.63, 0.61, 0.8]],
-  SHIRT: [[0.82, 0.76, 0.93], [0.45, 0.4, 0.68]],
-  TROUSERS: [[0.58, 0.53, 0.88], [0.3, 0.26, 0.6]],
-  BELT: [[0.96, 0.78, 0.42], [0.62, 0.44, 0.26]],
-  SKIN: [[0.99, 0.87, 0.8], [0.72, 0.58, 0.68]],
-  BOOTS: [[0.36, 0.3, 0.22], [0.17, 0.14, 0.13]],
-  HAIR: [[0.95, 0.93, 0.99], [0.63, 0.61, 0.8]],
-  EYES: [[0.2, 0.26, 0.4], [0.12, 0.14, 0.24]],
+  HAT: [[0.96, 0.94, 1.0], [0.62, 0.59, 0.8]],
+  SHIRT: [[0.66, 0.56, 1.0], [0.38, 0.3, 0.68]],
+  TROUSERS: [[0.58, 0.47, 0.96], [0.3, 0.23, 0.6]],
+  SLEEVE: [[0.74, 0.66, 1.0], [0.42, 0.35, 0.7]],
+  BELT: [[0.98, 0.8, 0.44], [0.64, 0.45, 0.27]],
+  SKIN: [[1.0, 0.89, 0.84], [0.84, 0.68, 0.74]],
+  BOOTS: [[0.62, 0.52, 0.78], [0.33, 0.27, 0.48]],
+  HAIR: [[0.96, 0.94, 1.0], [0.62, 0.59, 0.8]],
+  BROW: [[0.74, 0.7, 0.84], [0.5, 0.46, 0.64]],
+  LASH: [[0.2, 0.15, 0.24], [0.14, 0.1, 0.18]],
+  EYES: [[0.42, 0.52, 0.7], [0.3, 0.36, 0.55]],
 };
 
 // The alpha each part writes: its number for the line. Two parts with different numbers get a line between them;
 // all of them are below anything else in the valley, so the line is only ever round him.
-const INK = { BELT: 0.105, CLOAK: 0.03, HAT: 0.06, HAIR: 0.09, BOOTS: 0.12, TROUSERS: 0.15, SHIRT: 0.18, SKIN: 0.21, EYES: 0.09 };
+const INK = { BELT: 0.105, SLEEVE: 0.165, BROW: 0.075, LASH: 0.135, CLOAK: 0.03, HAT: 0.06, HAIR: 0.09, BOOTS: 0.12, TROUSERS: 0.15, SHIRT: 0.18, SKIN: 0.21, EYES: 0.09 };
 
 /**
  * @param field the valley's meadow: its uniforms are the light he stands in
@@ -154,12 +157,18 @@ export async function createWanderer(field, onProgress, clothes = {}) {
   const man = await loadMan({ base: './figure/', onProgress });
   for (const mesh of man.meshes) {
     const name = `${mesh.name} ${mesh.material?.name ?? ''}`;
-    if (/eyebrow|eyelash/.test(name)) {
+    // (her brows are kept, drawn in silver; the lashes are left out, as a film leaves them on a figure this size)
+    if (/eyelash/.test(name)) {
       mesh.visible = false;
       continue;
     }
+    if (/eyebrow/.test(name)) {
+      mesh.material = paint('BROW', { skinned: true });
+      mesh.frustumCulled = false;
+      continue;
+    }
     mesh.material = /casualsuit/.test(name)
-      ? paint('SHIRT', { skinned: true, lower: 'TROUSERS', split: 0.98 })
+      ? paint('SHIRT', { skinned: true, lower: 'TROUSERS', split: 1.12 })
       : /shoes/.test(name)
         ? paint('BOOTS', { skinned: true })
         : /short01/.test(name)
@@ -170,59 +179,116 @@ export async function createWanderer(field, onProgress, clothes = {}) {
     mesh.frustumCulled = false;
   }
 
-  // her hair: silver, a soft cap over the crown, a fall down her back, and loose strands that lift in the wind
+  // her hair: silver, a close cap over the crown, a long fall down her back to the waist, loose strands laid over
+  // it, locks that fall forward over her shoulders, and a few wild wisps that lift in the air
   // (set on while she still stands in the pose she was made in, then carried by the head)
   man.object.updateMatrixWorld(true);
   const hairPaint = paint('HAIR');
   const hat = new THREE.Group();
   hat.position.set(0, 1.705, -0.012);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.128, 24, 14, 0, Math.PI * 2, 0, 1.32), hairPaint);
-  cap.scale.set(1.06, 1.05, 1.12);
-  cap.position.set(0, 0.03, -0.012);
-  cap.rotation.x = -0.18;
-  const back = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16, Math.PI, Math.PI, 0, 2.5), hairPaint);
-  back.scale.set(0.98, 1.3, 1.12);
-  back.position.set(0, 0.0, -0.03);
-  hat.add(cap, back);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.124, 28, 16, 0, Math.PI * 2, 0, 1.28), hairPaint);
+  cap.scale.set(1.05, 1.03, 1.1);
+  cap.position.set(0, 0.032, -0.014);
+  cap.rotation.x = -0.24;
+  hat.add(cap);
+  // the fall: a sheet that hangs from the crown behind, wider and wavier toward the ends
+  {
+    const U = 26;
+    const V = 18;
+    const L = 0.62;
+    const pos = [];
+    const uv = [];
+    const idx = [];
+    for (let j = 0; j <= V; j++) {
+      const v = j / V;
+      for (let i = 0; i <= U; i++) {
+        const u = i / U;
+        const a = Math.PI + (u - 0.5) * (1.9 - 0.5 * v); // round the back of the head, gathering toward the ends
+        const r = 0.13 + 0.03 * Math.sin(Math.min(1, v * 3) * Math.PI * 0.5);
+        const wave = 0.012 * Math.sin(u * 31 + v * 4) + 0.02 * v * Math.sin(u * 9 + v * 7);
+        const y = 0.06 - v * L - (j === V ? 0.04 * Math.sin(u * 23) : 0);
+        pos.push(-Math.sin(a) * (r + wave), y, Math.cos(a) * (r + wave) - 0.01 - 0.06 * Math.min(1, v * 2.5));
+        uv.push(u, v);
+      }
+    }
+    for (let j = 0; j < V; j++) {
+      for (let i = 0; i < U; i++) {
+        const k = i + j * (U + 1);
+        idx.push(k, k + U + 1, k + 1, k + 1, k + U + 1, k + U + 2);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    var fall = new THREE.Mesh(g, hairPaint);
+    hat.add(fall);
+  }
+  // a lock of hair: a flat ribbon along a curve, turned to face out from the head, tapering to a point
+  const strand = (points, radius, data) => {
+    const curve = new THREE.CatmullRomCurve3(points);
+    const N = 18;
+    const pos = [];
+    const idx = [];
+    const width = radius * 2.6;
+    for (let j = 0; j <= N; j++) {
+      const t = j / N;
+      const c = curve.getPoint(t);
+      const tan = curve.getTangent(t);
+      const radial = new THREE.Vector3(c.x, 0, c.z);
+      if (radial.lengthSq() < 1e-6) radial.set(0, 0, -1);
+      radial.normalize();
+      const across = new THREE.Vector3().crossVectors(tan, radial).normalize();
+      const w = width * (1 - 0.92 * t ** 1.4) * (0.7 + 0.3 * Math.sin(Math.min(1, t * 4) * Math.PI * 0.5));
+      pos.push(c.x + across.x * w, c.y + across.y * w, c.z + across.z * w, c.x - across.x * w, c.y - across.y * w, c.z - across.z * w);
+      if (j < N) idx.push(2 * j, 2 * j + 2, 2 * j + 1, 2 * j + 1, 2 * j + 2, 2 * j + 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(g, hairPaint);
+    mesh.userData = data;
+    hat.add(mesh);
+    return mesh;
+  };
   const strands = [];
-  const strandCount = 13;
-  for (let i = 0; i < strandCount; i++) {
-    const t = i / (strandCount - 1) - 0.5; // -0.5 left to 0.5 right
+  // strands laid over the fall, so it reads as hair and moves as hair
+  for (let i = 0; i < 18; i++) {
+    const t = i / 17 - 0.5;
     const side = Math.sign(t) || 1;
     const out = Math.abs(t);
-    const len = 0.42 + 0.22 * Math.cos(t * 2.6) + 0.06 * Math.sin(i * 7.3);
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(t * 0.2, 0.05, -0.05 - 0.06 * (1 - out)),
-      new THREE.Vector3(t * 0.3 + side * out * 0.06, -0.12, -0.13),
-      new THREE.Vector3(t * 0.36 + side * out * 0.16, -len * 0.62, -0.17),
-      new THREE.Vector3(t * 0.3 + side * out * 0.26, -len, -0.13 + 0.05 * Math.sin(i)),
-    ]);
-    const tube = new THREE.TubeGeometry(curve, 14, 0.034 - 0.01 * out, 6, false);
-    // taper to a point at the tip
-    const pos = tube.attributes.position;
-    const pts = curve.getSpacedPoints(14);
-    for (let v = 0; v < pos.count; v++) {
-      const ring = Math.floor(v / 7);
-      const c = pts[Math.min(ring, 14)];
-      const k = 1 - 0.85 * (ring / 14);
-      pos.setXYZ(v, c.x + (pos.getX(v) - c.x) * k, c.y + (pos.getY(v) - c.y) * k, c.z + (pos.getZ(v) - c.z) * k);
-    }
-    const strand = new THREE.Mesh(tube, hairPaint);
-    strand.userData = { phase: i * 1.7, out, side };
-    hat.add(strand);
-    strands.push(strand);
+    const len = 0.52 + 0.14 * Math.cos(t * 2.4) + 0.07 * Math.sin(i * 7.3);
+    const a = Math.PI + t * 1.7;
+    const r0 = 0.145;
+    strands.push(
+      strand(
+        [
+          new THREE.Vector3(-Math.sin(a) * r0 * 0.8, 0.07, Math.cos(a) * r0 * 0.8 - 0.01),
+          new THREE.Vector3(-Math.sin(a) * (r0 + 0.03), -0.1, Math.cos(a) * (r0 + 0.03) - 0.03),
+          new THREE.Vector3(-Math.sin(a) * (r0 + 0.04) + side * out * 0.03, -len * 0.55, Math.cos(a) * (r0 + 0.05) - 0.07),
+          new THREE.Vector3(-Math.sin(a) * (r0 + 0.02) + side * out * 0.06, -len, Math.cos(a) * (r0 + 0.04) - 0.08 + 0.03 * Math.sin(i)),
+        ],
+        0.019,
+        { phase: i * 1.7, out, side, sway: 1 },
+      ),
+    );
   }
-  // and two locks each side that fall forward over her shoulders, framing the face
-  for (const [x, drop, lean] of [[-0.11, 0.5, -0.05], [-0.085, 0.36, -0.02], [0.085, 0.38, 0.02], [0.11, 0.52, 0.05]]) {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(x * 0.9, 0.08, 0.02),
-      new THREE.Vector3(x * 1.25, -0.06, 0.06),
-      new THREE.Vector3(x * 1.45 + lean, -drop * 0.55, 0.1),
-      new THREE.Vector3(x * 1.6 + lean * 2, -drop, 0.13),
-    ]);
-    const lock = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.026, 6, false), hairPaint);
-    lock.userData = { phase: x * 40, out: 0.2, side: Math.sign(x) };
-    hat.add(lock);
+  // locks that fall forward over her shoulders, framing the face
+  for (const [x, drop, lean] of [[-0.12, 0.56, -0.04], [-0.095, 0.42, -0.015], [0.095, 0.44, 0.015], [0.12, 0.58, 0.04]]) {
+    strands.push(
+      strand(
+        [
+          new THREE.Vector3(x * 0.75, 0.1, 0.03),
+          new THREE.Vector3(x * 1.12, -0.03, 0.065),
+          new THREE.Vector3(x * 1.35 + lean, -drop * 0.5, 0.1),
+          new THREE.Vector3(x * 1.55 + lean * 2, -drop, 0.13),
+        ],
+        0.017,
+        { phase: x * 40, out: 0.15, side: Math.sign(x), sway: 0.35 },
+      ),
+    );
   }
   // the light at her heart: a small gold flame that glows through the gown
   const flameTex = (() => {
@@ -255,82 +321,96 @@ export async function createWanderer(field, onProgress, clothes = {}) {
   const heart = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
   heart.scale.setScalar(0.2);
   heart.position.set(0, 1.36, 0.2);
-  // her gown falls from the hips in a bell, over the legs
-  const skirt = new THREE.Mesh(
-    new THREE.LatheGeometry([[0.0, 0.06], [0.16, 0.05], [0.185, 0.0], [0.22, -0.18], [0.27, -0.4], [0.31, -0.6], [0.315, -0.63]].map(([r, y]) => new THREE.Vector2(r, y)), 28),
-    paint('TROUSERS'),
+  // her gown falls from the hips to her ankles in a bell, with folds rising from a gilded hem
+  const skirtGeometry = new THREE.LatheGeometry(
+    [[0.0, 0.15], [0.16, 0.145], [0.172, 0.1], [0.188, 0.04], [0.225, -0.1], [0.27, -0.34], [0.32, -0.6], [0.365, -0.8], [0.405, -0.955]].map(([r, y]) => new THREE.Vector2(r, y)),
+    40,
   );
-  skirt.position.set(0, 1.0, 0);
+  {
+    // a soft wave in the hem, as cloth falls
+    const p = skirtGeometry.attributes.position;
+    for (let v = 0; v < p.count; v++) {
+      const x = p.getX(v);
+      const z = p.getZ(v);
+      const y = p.getY(v);
+      const r = Math.hypot(x, z);
+      if (r < 1e-4) continue;
+      const a = Math.atan2(z, x);
+      const k = 1 + Math.max(0, -y - 0.3) * 0.08 * Math.sin(a * 7);
+      p.setXYZ(v, x * k, y, z * k);
+    }
+    skirtGeometry.setAttribute('aFold', new THREE.BufferAttribute(new Float32Array(p.count), 1));
+    skirtGeometry.computeVertexNormals();
+  }
+  const skirt = new THREE.Mesh(skirtGeometry, paint('TROUSERS', { inside: 1 }));
+  skirt.position.set(0, 0.99, 0);
+  const skirtRest = Float32Array.from(skirtGeometry.attributes.position.array);
   // a gilded sash where it is gathered
-  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.028, 8, 28), paint('BELT'));
+  const belt = paint('BELT');
+  const sash = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.026, 8, 32), belt);
   sash.rotation.x = Math.PI / 2;
-  sash.position.y = 0.04;
+  sash.position.y = 0.12;
   skirt.add(sash);
   man.object.add(skirt);
   skirt.updateMatrixWorld(true);
-  (man.bones.pelvis ?? man.bones.Hips ?? man.bones.Head).attach(skirt);
+  (man.bones.pelvis ?? man.bones.Head).attach(skirt);
+  // bell sleeves, from the elbow flaring past the wrist
+  const sleevePaint = paint('SLEEVE', { inside: 1 });
+  for (const s of ['l', 'r']) {
+    const elbow = man.bones[`lowerarm_${s}`];
+    const hand = man.bones[`hand_${s}`];
+    if (!elbow || !hand) continue;
+    const from = elbow.getWorldPosition(new THREE.Vector3());
+    const to = hand.getWorldPosition(new THREE.Vector3());
+    const along = to.clone().sub(from);
+    const len = along.length();
+    const g = new THREE.LatheGeometry([[0.05, 0], [0.056, -0.3], [0.074, -0.75], [0.1, -1.04], [0.096, -1.1]].map(([r, y]) => new THREE.Vector2(r, y * len)), 24);
+    g.setAttribute('aFold', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
+    const sleeve = new THREE.Mesh(g, sleevePaint);
+    sleeve.position.copy(from);
+    sleeve.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), along.normalize());
+    man.object.add(sleeve);
+    sleeve.updateMatrixWorld(true);
+    elbow.attach(sleeve);
+  }
   man.object.add(hat, heart);
   hat.updateMatrixWorld(true);
   heart.updateMatrixWorld(true);
   man.bones.Head.attach(hat);
+  // a finer head than the starter figure's, under all that hair
+  man.bones.Head.scale.set(0.9, 0.93, 0.92);
   (man.bones.spine_03 ?? man.bones.Head).attach(heart);
   let hairClock = 0;
 
-  // the cloak: cloth, moved by his walking and the valley's wind
-  const cloak = new Cloak(man.bones);
-  const { cols, rows } = cloak;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(cloak.p, 3).setUsage(THREE.DynamicDrawUsage));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(cloak.normals, 3).setUsage(THREE.DynamicDrawUsage));
-  const index = [];
-  for (let j = 0; j + 1 < rows; j++) {
-    for (let i = 0; i + 1 < cols; i++) {
-      const k = i + j * cols;
-      index.push(k, k + cols, k + 1, k + 1, k + cols, k + cols + 1);
-    }
-  }
-  geometry.setIndex(index);
-  // (where on the cloth: 0 to 1 round it, 0 at the collar to 1 at the hem)
-  const where = new Float32Array(cols * rows * 2);
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) where.set([i / (cols - 1), j / (rows - 1)], (i + j * cols) * 2);
-  geometry.setAttribute('uv', new THREE.BufferAttribute(where, 2));
-  // how deep in a fold each point of the cloth is: what a painter would shade
-  const folds = new Float32Array(cols * rows);
-  geometry.setAttribute('aFold', new THREE.BufferAttribute(folds, 1).setUsage(THREE.DynamicDrawUsage));
-  const cloakMesh = new THREE.Mesh(geometry, paint('CLOAK', { inside: 1 }));
-  cloakMesh.frustumCulled = false;
-
   const group = new THREE.Group();
-  group.add(man.object, cloakMesh);
+  group.add(man.object);
   return {
     man,
     hat,
-    cloak,
     group,
     /** After he has moved: the cloth. `air(x, y, z, out)` is the wind there, `ground(x, z)` the land's height. */
     update(dt, air, ground, pace = 0) {
-      cloak.update(dt, air, ground);
       hairClock += dt;
+      const lift = Math.min(1, pace / 6);
       for (const strand of strands) {
-        const { phase, out, side } = strand.userData;
-        const lift = Math.min(1, pace / 6);
-        strand.rotation.x = -0.12 - 0.55 * lift + 0.07 * Math.sin(hairClock * 2.1 + phase);
-        strand.rotation.z = side * (0.04 + 0.22 * out * (0.4 + lift)) + 0.06 * Math.sin(hairClock * 1.3 + phase * 0.7);
+        const { phase, out, side, sway } = strand.userData;
+        strand.rotation.x = (-0.08 - 0.5 * lift + 0.06 * Math.sin(hairClock * 2.1 + phase)) * sway;
+        strand.rotation.z = (side * (0.03 + 0.18 * out * (0.4 + lift)) + 0.05 * Math.sin(hairClock * 1.3 + phase * 0.7)) * sway;
       }
-      heart.material.opacity = 0.75 + 0.25 * Math.sin(hairClock * 2.4);
-      // a fold's bottom is where the cloth to either side stands out from it, the way its outside faces
-      const { p, normals } = cloak;
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < cols; i++) {
-          const k = (i + j * cols) * 3;
-          const l = (Math.max(i - 1, 0) + j * cols) * 3;
-          const r = (Math.min(i + 1, cols - 1) + j * cols) * 3;
-          folds[i + j * cols] = (p[l] + p[r] - 2 * p[k]) * normals[k] + (p[l + 1] + p[r + 1] - 2 * p[k + 1]) * normals[k + 1] + (p[l + 2] + p[r + 2] - 2 * p[k + 2]) * normals[k + 2];
-        }
+      fall.rotation.x = -0.05 - 0.38 * lift + 0.03 * Math.sin(hairClock * 1.7);
+      heart.material.opacity = 0.78 + 0.22 * Math.sin(hairClock * 2.4);
+      // the gown's lower half swings behind her as she goes, and ripples
+      const p = skirtGeometry.attributes.position;
+      for (let v = 0; v < p.count; v++) {
+        const y = skirtRest[v * 3 + 1];
+        const below = Math.max(0, -y - 0.15) / 0.8;
+        const x = skirtRest[v * 3];
+        const z = skirtRest[v * 3 + 2];
+        const a = Math.atan2(z, x);
+        const ripple = 0.012 * below * Math.sin(a * 6 + hairClock * (3 + 5 * lift));
+        p.setXYZ(v, x * (1 + ripple * 3), y + Math.abs(ripple) * 0.5, z * (1 + ripple * 3) - 0.16 * lift * below * below);
       }
-      geometry.attributes.aFold.needsUpdate = true;
-      geometry.attributes.position.needsUpdate = true;
-      geometry.attributes.normal.needsUpdate = true;
+      p.needsUpdate = true;
     },
   };
 }

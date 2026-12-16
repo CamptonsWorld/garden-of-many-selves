@@ -14,7 +14,7 @@ import { createFluff, createStones } from './dressing.js';
 import { createFarWoods } from './farwoods.js';
 import { createFloor, FLOOR, paintFloor } from './floor.js';
 import { createHorizon } from './horizon.js';
-import { createSky, createSkyParts, SUNSET } from './sky.js';
+import { createSky, createSkyParts, sunDirection, SUNSET } from './sky.js';
 import { createSounds } from './sounds.js';
 import { createStrokes } from './strokes.js';
 import { createTrees } from './trees.js';
@@ -84,7 +84,7 @@ const EXTENT = 1280;
 const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
 const FLOOR_SIZE = quality === 'low' ? 1024 : 1536;
 // the Garden's hour: late gold light, as the Tree of Self is painted
-const hour0 = params.has('hour') ? Number(params.get('hour')) : 19.1;
+const hour0 = params.has('hour') ? Number(params.get('hour')) : 19.85;
 const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
 const floorJob = offThread({ job: 'floor', size: FLOOR_SIZE }, () => ({ pixels: paintFloor(FLOOR_SIZE) }));
 await stage(0.04, 'Painting the sky');
@@ -208,12 +208,35 @@ await stage(0.45, 'Planting trees');
 const stones = createStones(field);
 scene.add(stones.group);
 // the Tree of Self: the great tree, with its fairy door turned to where the walk begins
-const treeOfSelf = createTreeOfSelf(field, TREE, START, 1.62);
+// (how far out the bark is, toward the start, measured off the trunk itself at the door's height)
+const SPAWN_FROM_TREE = 30;
+// You come to the tree with the evening sun behind it and a little to the right, as the Garden's painting of it is
+// lit: the crown edged in gold, the door glowing in the shade of the trunk.
+const towardStart = (() => {
+  const sun = sunDirection(hour0);
+  const a = Math.atan2(-sun.x, -sun.z) + 0.6;
+  return [Math.sin(a), Math.cos(a)];
+})();
+const SPAWN = [TREE[0] + towardStart[0] * SPAWN_FROM_TREE, TREE[1] + towardStart[1] * SPAWN_FROM_TREE];
+const trunkRadius = (() => {
+  trees.group.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster();
+  const far = 14;
+  const g = field.heightAt(TREE[0], TREE[1]);
+  const at = (h) => {
+    ray.set(new THREE.Vector3(TREE[0] + towardStart[0] * far, g + h, TREE[1] + towardStart[1] * far), new THREE.Vector3(-towardStart[0], 0, -towardStart[1]));
+    ray.far = far;
+    const hit = ray.intersectObjects(trees.group.children, false)[0];
+    return hit ? far - hit.distance : 2.4;
+  };
+  return Math.max(at(1.1), at(1.6));
+})();
+const treeOfSelf = createTreeOfSelf(field, TREE, SPAWN, trunkRadius, SPAWN_FROM_TREE);
 scene.add(treeOfSelf.group);
 if (quality !== 'low' && params.get('seeds') !== '0') scene.add(createFluff(field, quality === 'medium' ? 200 : 320));
 // time passes: the afternoon you start in is sunset twenty minutes later. ?drift=0 holds the hour; T and 1 to 4
 // pick a time of day and hold it there, 0 lets it pass again, and , and . nudge it.
-let drift = params.has('drift') ? Number(params.get('drift')) : 0.3;
+let drift = params.has('drift') ? Number(params.get('drift')) : 0; // the Garden holds its golden hour (0 lets time pass)
 const TIMES = [
   { hour: 12.5, name: 'Noon' },
   { hour: 15.5, name: 'Afternoon' },
@@ -230,13 +253,13 @@ const REACH = EXTENT / 2 - 110; // metres from the middle you can walk
 const WALK = 4.2;
 const RUN = 6.3;
 const player = {
-  x: START[0],
-  z: START[1],
+  x: SPAWN[0],
+  z: SPAWN[1],
   y: 0,
   vy: 0,
   vx: 0,
   vz: 0,
-  yaw: Math.atan2(START[0] - TREE[0], START[1] - TREE[1]), // facing the Tree of Self
+  yaw: Math.atan2(towardStart[0], towardStart[1]), // facing the Tree of Self
   pitch: 0.04,
   onGround: true,
   walked: 0,
@@ -289,7 +312,7 @@ function updatePlayer(dt) {
   }
   for (const [tx, tz, kind, scale] of trees.trees) {
     if (kind > 3) break;
-    const gap = (kind === 0 ? 1.25 : 0.6) * scale;
+    const gap = (kind === 0 ? 1.75 : 0.6) * scale;
     const dx = player.x - tx;
     const dz = player.z - tz;
     const d = Math.hypot(dx, dz);
@@ -367,7 +390,7 @@ const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   for (const [sx, sz, gap] of stones.solid) physics.createCollider(RAPIER.ColliderDesc.cylinder(1, gap * 0.75).setTranslation(sx, field.heightAt(sx, sz), sz));
   for (const [tx, tz, kind, scale] of trees.trees) {
     if (kind > 3) break;
-    physics.createCollider(RAPIER.ColliderDesc.cylinder(4, (kind === 0 ? 0.85 : 0.4) * scale).setTranslation(tx, field.heightAt(tx, tz) + 3, tz));
+    physics.createCollider(RAPIER.ColliderDesc.cylinder(4, (kind === 0 ? 1.35 : 0.4) * scale).setTranslation(tx, field.heightAt(tx, tz) + 3, tz));
   }
 }
 const wanderer = await wandererComing;
@@ -695,7 +718,7 @@ await stage(0.9, 'Warming up');
   }
   keys.clear();
   input.keys.clear();
-  Object.assign(player, { x: x0, z: z0, vx: 0, vz: 0, walked: 0, stride: 0, bob: 0, yaw: Math.atan2(START[0] - TREE[0], START[1] - TREE[1]), pitch: 0.04 });
+  Object.assign(player, { x: x0, z: z0, vx: 0, vz: 0, walked: 0, stride: 0, bob: 0, yaw: Math.atan2(towardStart[0], towardStart[1]), pitch: 0.04 });
   if (third) setThird(true);
   field.reset();
   clock = 0;

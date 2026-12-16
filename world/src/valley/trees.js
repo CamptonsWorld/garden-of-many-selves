@@ -357,7 +357,7 @@ void main() {
 /** Where the trees stand: [x, z, kind, scale, turn]. Kind 0 is the great tree. */
 function plant() {
   const random = mulberry(20);
-  const trees = [[TREE[0], TREE[1], 0, 1.35, 2.4]]; // the Tree of Self, a size bigger than the valley's own
+  const trees = [[TREE[0], TREE[1], 0, 1.75, 2.4]]; // the Tree of Self, far bigger than the valley's own
   const clear = (x, z, gap) => {
     if (tarnDistance(x, z) < 1.75 || pathDistance(x, z) < 6) return false;
     for (const t of trees) if (Math.hypot(t[0] - x, t[1] - z) < gap * (t[2] === 0 ? 5 : 1)) return false;
@@ -422,7 +422,8 @@ function plant() {
 /** @param options.cards 0 to 1, the share of leaf sprays drawn */
 export function createTrees(field, { cards = 1 } = {}) {
   const kinds = [
-    growTree(11, { trunk: 3.6, girth: 0.92, crown: 11.5, rise: 12.5, limbs: 6, clump: 2.7, fill: 26, cards: Math.round(92 * cards), spray: 1.05 }),
+    // the Tree of Self: an old giant, its trunk wide enough to hold a door you can walk through
+    growTree(11, { trunk: 3.2, girth: 1.45, crown: 12, rise: 11, limbs: 7, clump: 2.8, fill: 30, cards: Math.round(110 * cards), spray: 1.05 }),
     growTree(23, { trunk: 2.6, girth: 0.42, crown: 5.6, rise: 8.2, limbs: 4, clump: 1.9, fill: 9, cards: Math.round(48 * cards), spray: 1.15 }),
     growTree(37, { trunk: 3.3, girth: 0.36, crown: 4.6, rise: 9.6, limbs: 4, clump: 1.7, fill: 10, cards: Math.round(48 * cards), spray: 1.1 }),
     growTree(51, { trunk: 2.2, girth: 0.5, crown: 6.6, rise: 7.2, limbs: 5, clump: 2.1, fill: 8, cards: Math.round(48 * cards), spray: 1.15 }),
@@ -465,7 +466,7 @@ export function createTrees(field, { cards = 1 } = {}) {
     const random = mulberry(313);
     const bush = (x, z, scale) => {
       if (pathDistance(x, z) < 2.4 || tarnDistance(x, z) < 0.9) return;
-      if (Math.hypot(x - TREE[0], z - TREE[1]) < 9) return;
+      if (Math.hypot(x - TREE[0], z - TREE[1]) < 26) return;
       trees.push([x, z, BUSH + (random() < 0.5 ? 0 : 1), scale, random() * TAU]);
     };
     const spots = [

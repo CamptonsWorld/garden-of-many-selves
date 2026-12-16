@@ -29,9 +29,10 @@ const flat = (hex) => new THREE.MeshBasicMaterial({ color: hex });
  * @param field   the valley's meadow (heightAt)
  * @param tree    [x, z] of the great tree
  * @param toward  [x, z] the door faces (the start of the walk)
- * @param girth   how far from the tree's middle its bark is at the foot, metres
+ * @param girth   how far from the tree's middle its bark is at the door's height, metres
+ * @param walk    how far from the tree the walk begins, metres (the stepping stones run that far)
  */
-export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
+export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
   const group = new THREE.Group();
   const [tx, tz] = tree;
   const face = Math.atan2(toward[0] - tx, toward[1] - tz); // yaw that looks from the tree to the start
@@ -52,12 +53,14 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
   // ---- roots: the great tree's foot spread wide, as it is painted, leaving the door clear ------------------------
   const bark = flat(0x463627);
   const barkHi = flat(0x5d4a35);
-  for (let i = 0; i < 9; i++) {
-    const a = face + 0.55 + (i / 9) * (TAU - 1.1) + Math.sin(i * 5.1) * 0.12;
-    const len = 2.4 + 1.6 * Math.abs(Math.sin(i * 2.3));
-    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.42 + 0.12 * Math.sin(i), len, 7), i % 2 ? bark : barkHi);
+  for (let i = 0; i < 11; i++) {
+    // (the two either side of the door rise highest, so it sits between them as in the painting)
+    const a = face + 0.5 + (i / 10) * (TAU - 1.0) + Math.sin(i * 5.1) * 0.1;
+    const len = 4 + 2.6 * Math.abs(Math.sin(i * 2.3));
+    const thick = 0.75 + 0.25 * Math.sin(i * 1.7) + (i === 0 || i === 10 ? 0.35 : 0);
+    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.08, thick, len, 8), i % 2 ? bark : barkHi);
     // lying outward from the trunk and down into the ground
-    const mid = girth * 0.7 + len * 0.42;
+    const mid = girth * 0.62 + len * 0.42;
     const rx = tx + Math.sin(a) * mid;
     const rz = tz + Math.cos(a) * mid;
     root.position.set(rx, ground(rx, rz) + 0.18, rz);
@@ -69,8 +72,9 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
 
   // ---- the fairy door ------------------------------------------------------------------------------------------
   const door = new THREE.Group();
-  const W = 0.95;
-  const H = 1.55;
+  // as tall as Lumina, with room over her head
+  const W = 1.15;
+  const H = 2.2;
   const arch = (w, h) => {
     const s = new THREE.Shape();
     s.moveTo(-w / 2, 0);
@@ -81,8 +85,8 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
     return s;
   };
   // the frame: pale stone set into the bark
-  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(arch(W + 0.3, H + 0.18), { depth: 0.16, bevelEnabled: false, curveSegments: 18 }), flat(0xb9ab92));
-  frame.position.z = -0.12;
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(arch(W + 0.36, H + 0.22), { depth: 0.7, bevelEnabled: false, curveSegments: 20 }), flat(0xb9ab92));
+  frame.position.z = -0.66;
   // the light inside, where the door stands ajar
   const inside = new THREE.Mesh(new THREE.ShapeGeometry(arch(W, H), 18), flat(0xffd27a));
   inside.position.z = 0.045;
@@ -96,9 +100,9 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
     line.position.set(-W / 2 + (i * W) / 4 + W / 2, (H - 0.25) / 2 + 0.02, 0.065);
     planks.add(line);
   }
-  const window_ = new THREE.Mesh(new THREE.CircleGeometry(0.12, 20), flat(0xffe3a0));
-  window_.position.set(W / 2, H - 0.45, 0.066);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), flat(0xe9c983));
+  const window_ = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), flat(0xffe3a0));
+  window_.position.set(W / 2, H - 0.55, 0.066);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), flat(0xe9c983));
   knob.position.set(W * 0.85, H * 0.45, 0.09);
   leaf.add(panel, planks, window_, knob);
   leaf.position.set(-W / 2, 0, 0.06);
@@ -106,17 +110,17 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
   door.add(frame, inside, leaf);
   // two stone steps up to it
   for (let i = 0; i < 2; i++) {
-    const step = new THREE.Mesh(new THREE.BoxGeometry(W + 0.5 - i * 0.2, 0.14, 0.42), flat(i ? 0xaea38f : 0x9c927f));
-    step.position.set(0, -0.04 + i * 0.12, 0.55 - i * 0.32);
+    const step = new THREE.Mesh(new THREE.BoxGeometry(W + 0.7 - i * 0.3, 0.16, 0.5), flat(i ? 0xaea38f : 0x9c927f));
+    step.position.set(0, -0.04 + i * 0.13, 0.62 - i * 0.36);
     door.add(step);
   }
-  const doorX = tx + dir.x * girth;
-  const doorZ = tz + dir.y * girth;
+  const doorX = tx + dir.x * (girth - 0.06);
+  const doorZ = tz + dir.y * (girth - 0.06);
   door.position.set(doorX, ground(doorX, doorZ) + 0.04, doorZ);
   door.rotation.y = face;
   group.add(door);
   const doorGlowAt = new THREE.Vector3(0, H * 0.45, 0.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), face).add(door.position);
-  const doorGlow = addGlow(doorGlowAt, 3.2, 0xffc36e, 0.75);
+  const doorGlow = addGlow(doorGlowAt, 4.2, 0xffc36e, 0.75);
 
   // ---- the lanterns on the path ---------------------------------------------------------------------------------
   const side = new THREE.Vector2(dir.y, -dir.x);
@@ -143,8 +147,8 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
 
   // ---- stepping stones from the start up to the door ------------------------------------------------------------
   const stoneMat = flat(0xc8bda6);
-  for (let i = 0; i < 9; i++) {
-    const d = girth + 1.4 + i * 1.15;
+  for (let i = 0, n = Math.floor((walk - girth - 3) / 1.15); i < n; i++) {
+    const d = girth + 1.6 + i * 1.15;
     const wob = Math.sin(i * 1.9) * 0.35;
     const sx = tx + dir.x * d + side.x * wob;
     const sz = tz + dir.y * d + side.y * wob;
@@ -180,17 +184,17 @@ export function createTreeOfSelf(field, tree, toward, girth = 1.4) {
     mesh.instanceMatrix.needsUpdate = true;
     group.add(mesh);
   };
-  scatter(violets, 260, girth + 0.4, girth + 7);
-  scatter(whites, 120, girth + 0.8, girth + 9);
+  scatter(violets, 260, girth + 0.6, girth + 9);
+  scatter(whites, 120, girth + 1, girth + 11);
 
   // ---- fireflies in the crown and over the roots -----------------------------------------------------------------
-  const FLIES = 90;
+  const FLIES = 140;
   const flyPos = new Float32Array(FLIES * 3);
   const flyHome = [];
   for (let i = 0; i < FLIES; i++) {
     const a = rnd() * TAU;
-    const r = 1.5 + rnd() * 11;
-    const y = ground(tx, tz) + 0.6 + rnd() * (i % 3 === 0 ? 14 : 4);
+    const r = girth + rnd() * 16;
+    const y = ground(tx, tz) + 0.6 + rnd() * (i % 3 === 0 ? 18 : 4);
     flyHome.push([tx + Math.sin(a) * r, y, tz + Math.cos(a) * r, rnd() * TAU]);
   }
   const flyGeo = new THREE.BufferGeometry();

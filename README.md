@@ -57,8 +57,9 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
 **Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
 
-- **The Tree of Self** is the first walkable place: you play as Lumina (silver hair, moss shawl, lavender gown,
-  the gold flame at her heart) on a painted meadow at golden hour. Walk up the stones to the great tree, press
+- **The Tree of Self** is the first walkable place: you play as Lumina (long silver hair, a lilac gown with bell
+  sleeves, a gilded sash and hem, the gold flame at her heart) on a painted meadow held at golden hour, the sun
+  low behind the tree. The tree is a giant with a fairy door as tall as she is. Walk up the stones to it, press
   **E** and the Tree speaks in a gilded text box, with choices that lead into the site (Intention Plot, Daily
   Tending, the Tree of Self room, the map). **M** opens the Living Map; every other place links to its page on
   the painted map. **Leave 3D** returns to the Tree of Self entrance.
