@@ -289,13 +289,23 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
-  // her words written out as she says them; aloud too, softly, when the garden's sound is on
- let typing=0;function speak(text){const el=panel.querySelector(".g-guide-say");clearInterval(typing);if(reduce.matches){el.textContent=text;return}
-  const secs=Math.min(9,Math.max(2.5,text.length/34));el.textContent="";el.classList.add("typing");let i=0;const step=Math.max(1,Math.round(text.length/(secs*30)));
+  // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice
+  // (ui/voice/<voiceKey>.mp3, each line rendered ahead of time; see ui/voice/README.md), or the browser's voice
+  // for a line that has no clip yet
+ let typing=0,clip=null;
+ function voiceKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,"0")}
+ function write(text,secs){const el=panel.querySelector(".g-guide-say");clearInterval(typing);el.textContent="";el.classList.add("typing");let i=0;const step=Math.max(1,Math.round(text.length/(secs*30)));
   live?live.act("talk",secs+.4):pending="talk";
-  typing=setInterval(()=>{i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30);
-  try{if(Sound.on&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch{}}
- function hush(){clearInterval(typing);panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
+  typing=setInterval(()=>{i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30)}
+ function browserVoice(text){try{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch{}}
+ function stopClip(){if(clip){clip.pause();clip=null}}
+ function speak(text){clearInterval(typing);stopClip();if(reduce.matches){panel.querySelector(".g-guide-say").textContent=text;return}
+  const secs=Math.min(9,Math.max(2.5,text.length/34));write(text,secs);if(!Sound.on)return;
+  const a=clip=new Audio(asset("ui/voice/"+voiceKey(text)+".mp3")),fallback=()=>{if(clip===a){clip=null;browserVoice(text)}};
+  // she speaks slowly: once the clip's length is known, the words are written out over the same time
+  a.addEventListener("loadedmetadata",()=>{if(clip===a&&isFinite(a.duration))write(text,Math.max(secs,a.duration*.92))},{once:true});
+  a.addEventListener("error",fallback,{once:true});a.play().catch(fallback)}
+ function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
  function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){render();speak(content()[0]);Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
  return{build,tease,toggle,act,set(s){custom=s;if(panel&&panel.classList.contains("open"))render()}};
 })();
