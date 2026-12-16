@@ -510,10 +510,13 @@ function updateWanderer(dt) {
   animator.placeFeet(dt, (x, z, from) => walker.ground(x, z, from, 1.4), at.y, onGround ? 1 : 0);
   man.updateMatrixWorld(true);
   // a step is heard when a foot of his comes down, and at no other time: louder the faster he goes
-  // (a foot has landed when its ankle, having swung clear of the ground, is back down by it)
+  // (a foot has landed when its ankle, having swung clear of the ground, is back down by it: the ground under that
+  // foot, not under the hips, or on a slope across the way the uphill foot never seems to land)
   sinceStep += dt;
   for (const side of ['l', 'r']) {
-    const lift = animator.bones[`foot_${side}`].getWorldPosition(gaze).y - at.y;
+    const ankle = animator.bones[`foot_${side}`].getWorldPosition(gaze);
+    const under = walker.ground(ankle.x, ankle.z, ankle.y + 0.5, 1.4);
+    const lift = ankle.y - (under ? under.y : at.y);
     if (lift > 0.2) footUp[side] = true;
     else if (lift < 0.125 && footUp[side]) {
       footUp[side] = false;

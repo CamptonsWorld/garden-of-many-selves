@@ -27,12 +27,30 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
   object.traverse((o) => { if (o.isBone) bones[o.name] = o; });
   const hands = await (await fetch(new URL('./hands-anymove.json', import.meta.url))).json();
   const out = { object, meshes, bones, clips: {}, motion: {}, raw: {}, hands };
-  // A figure rigged on the same skeleton with a body of its own (Lumina) rests its hips elsewhere: the clips'
-  // hip track is moved to sit round her own rest, keeping its sway and bob.
+  // A figure rigged on the same skeleton with a body of its own (Lumina) has her own hips and her own length of
+  // leg: each clip's hip track is moved to sit round her hips, its sway and bob scaled to her legs, and its
+  // travel scaled the same, so her stride covers the ground her feet do (no sliding, no feet dragged by the lock).
   const STARTER_PELVIS = [0, 0.05371854577838468, 0.9829094448034329];
+  const STARTER_HIP = 0.9994; // the starter man's hip joints above his soles
+  const fitted = man !== 'starter-man.glb' && bones.pelvis && bones.thigh_l;
+  object.updateMatrixWorld(true);
+  const legs = fitted ? bones.thigh_l.getWorldPosition(new THREE.Vector3()).y / STARTER_HIP : 1;
   const rest = bones.pelvis?.position;
-  const shift = rest && man !== 'starter-man.glb' ? [rest.x - STARTER_PELVIS[0], rest.y - STARTER_PELVIS[1], rest.z - STARTER_PELVIS[2]] : null;
-  for (const clip of c.animations) {
+  out.legScale = legs;
+  for (const source of c.animations) {
+    const clip = !fitted ? source : new THREE.AnimationClip(source.name, source.duration, source.tracks.map((t) => {
+      if (t.name === 'pelvis.position') {
+        const v = t.values.slice();
+        for (let i = 0; i < v.length; i += 3) {
+          v[i] = rest.x + (v[i] - STARTER_PELVIS[0]) * legs;
+          v[i + 1] = rest.y + (v[i + 1] - STARTER_PELVIS[1]) * legs;
+          v[i + 2] = rest.z + (v[i + 2] - STARTER_PELVIS[2]) * legs;
+        }
+        return new THREE.VectorKeyframeTrack(t.name, t.times, v);
+      }
+      if (t.name === 'root.position') return new THREE.VectorKeyframeTrack(t.name, t.times, t.values.map((x) => x * legs));
+      return t;
+    }));
     out.raw[clip.name] = clip;
     const root = clip.tracks.find((t) => t.name === 'root.position');
     const rootRot = clip.tracks.find((t) => t.name === 'root.quaternion');
@@ -52,13 +70,7 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
     }
     out.motion[clip.name] = motion;
     // in place: drop root's tracks, so travel and turning come from the game
-    const tracks = clip.tracks.filter((t) => !t.name.startsWith('root.')).map((t) => {
-      if (!shift || t.name !== 'pelvis.position') return t;
-      const v = t.values.slice();
-      for (let i = 0; i < v.length; i += 3) { v[i] += shift[0]; v[i + 1] += shift[1]; v[i + 2] += shift[2]; }
-      return new THREE.VectorKeyframeTrack(t.name, t.times, v);
-    });
-    out.clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, tracks);
+    out.clips[clip.name] = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter((t) => !t.name.startsWith('root.')));
   }
   return out;
 }

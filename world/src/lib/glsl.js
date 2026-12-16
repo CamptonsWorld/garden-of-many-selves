@@ -131,9 +131,11 @@ float walkerShade(vec2 xz) {
   vec2 away = -normalize(uSunDir.xz + vec2(1e-5));
   float along = clamp(dot(d, away), 0.0, uWalker.w);
   float r = length(d - away * along);
-  // (narrower towards the head)
-  float wide = mix(0.36, 0.2, along / uWalker.w);
-  return 1.0 - uWalker.z * (1.0 - smoothstep(wide, wide + 0.1, r));
+  // a body's outline laid flat: as narrow as two feet where it starts (no round pool of shade for them to stand in),
+  // shoulder-wide a third of the way out, narrowing again to the head
+  float u = along / uWalker.w;
+  float wide = mix(0.11, 0.22, smoothstep(0.0, 0.3, u)) - 0.1 * smoothstep(0.6, 1.0, u);
+  return 1.0 - uWalker.z * (1.0 - smoothstep(wide, wide + 0.06, r));
 }
 
 // What the ground gets of the sun: the open sky, less anyone's shadow.

@@ -62,9 +62,18 @@ export class Animator {
     this.ik = { l: 0, r: 0, pelvis: 0, on: true };
     this.debug = {};
     this.idleClip = setup.idle;
-    this.spineRest = ['spine_01', 'spine_02', 'spine_03'].map((n) => this.bones[n].quaternion.clone()); // bind pose
+    // the spine's rest as the clips know it: their T-pose (the starter man's bind pose; a figure fitted to his skeleton
+    // rests in a pose of its own, and measuring the spine's bend from that put a kink in her waist)
+    const tpose = man.raw.TPose;
+    this.spineRest = ['spine_01', 'spine_02', 'spine_03'].map((n) => {
+      const tr = tpose?.tracks.find((t) => t.name === `${n}.quaternion`);
+      return tr ? new THREE.Quaternion().fromArray(tr.values, 0) : this.bones[n].quaternion.clone();
+    });
     this.object.updateMatrixWorld(true);
-    this.restShoulderX = Math.abs(this.bones.upperarm_l.getWorldPosition(new THREE.Vector3()).x - this.object.position.x); // T-pose, before any clip
+    // half the width between the shoulder joints, before any clip (not from the object's origin: a figure need not
+    // stand centred on it)
+    const sl = this.bones.upperarm_l.getWorldPosition(new THREE.Vector3()), sr = this.bones.upperarm_r.getWorldPosition(new THREE.Vector3());
+    this.restShoulderX = Math.abs(sl.x - sr.x) / 2;
     this.enter(this.locoState({ strafe: false }));
   }
 

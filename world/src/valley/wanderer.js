@@ -1,4 +1,5 @@
-// The wanderer in the valley: Patch's starter man under a wide straw hat and a long blue cloak. The land is painted
+// The drawn wanderer: Patch's starter man dressed in paint as Lumina (lilac gown, silver hair). Lumina's own sculpted
+// figure (lumina.js) walks the valley now; this one comes back with ?figure=drawn. The land is painted
 // like a film's backgrounds, and he is drawn the way a film draws the people who walk in front of them: flat colour
 // in two tones, light and shade, with a clean turn between them and an inked line round every part. The colour is
 // here; the line is drawn by the frame's last pass (src/lib/frame.js), round whatever writes one of the small

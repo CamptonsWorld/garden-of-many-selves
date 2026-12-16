@@ -64,13 +64,14 @@ The site above stays the main experience. `world/` adds an optional walkable 3D 
   **E** and the Tree speaks in a gilded text box, with choices that lead into the site (Intention Plot, Daily
   Tending, the Tree of Self room, the map). **M** opens the Living Map; every other place links to its page on
   the painted map. **Leave 3D** returns to the Tree of Self entrance.
-- Keys: WASD walk, Shift run, Space jump, mouse look (click to lock), wheel zoom, V first person, E speak,
+- Keys: WASD run (Caps Lock or Alt to walk), Shift sprint, Space jump, mouse look (click to lock), wheel zoom, V first person, E speak,
   M map, T time of day, Esc to free the mouse or close a panel. A gamepad works too.
 - Built from the Painted Valley block of Flint Engine (MIT code, CC0 art; see world/LICENCE-NOTES.md) and
   three.js r186 (world/vendor/three). No build step: plain ES modules, so it needs the site to be served
   (GitHub Pages, or `python -m http.server`); opened from disk it points you to the painted map instead.
 - Garden layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),
-  world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/wanderer.js.
+  world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
+  world/src/valley/wanderer.js).
 
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
