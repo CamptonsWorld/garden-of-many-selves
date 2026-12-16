@@ -36,6 +36,10 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
   object.updateMatrixWorld(true);
   const legs = fitted ? bones.thigh_l.getWorldPosition(new THREE.Vector3()).y / STARTER_HIP : 1;
   const rest = bones.pelvis?.position;
+  // and her soles sit on his floor: the rig measured how far her hips must come down for her flattened soles to touch
+  // it in his rest pose (the root's +Z is up, so it goes on the track's third value)
+  let ground = 0;
+  object.traverse((o) => { if (typeof o.userData?.groundOffset === 'number') ground = o.userData.groundOffset; });
   out.legScale = legs;
   for (const source of c.animations) {
     const clip = !fitted ? source : new THREE.AnimationClip(source.name, source.duration, source.tracks.map((t) => {
@@ -44,7 +48,7 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
         for (let i = 0; i < v.length; i += 3) {
           v[i] = rest.x + (v[i] - STARTER_PELVIS[0]) * legs;
           v[i + 1] = rest.y + (v[i + 1] - STARTER_PELVIS[1]) * legs;
-          v[i + 2] = rest.z + (v[i + 2] - STARTER_PELVIS[2]) * legs;
+          v[i + 2] = rest.z + (v[i + 2] - STARTER_PELVIS[2]) * legs + ground;
         }
         return new THREE.VectorKeyframeTrack(t.name, t.times, v);
       }

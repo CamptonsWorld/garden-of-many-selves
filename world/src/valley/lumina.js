@@ -20,8 +20,10 @@ const vertex = /* glsl */ `
 out vec3 vWorld;
 out vec3 vN;
 out vec2 vUv;
+out float vRestY;
 void main() {
   vUv = uv;
+  vRestY = position.y; // how high on her this point is, as sculpted (her soles at 0)
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
@@ -41,6 +43,8 @@ uniform vec4 uInk;
 in vec3 vWorld;
 in vec3 vN;
 in vec2 vUv;
+in float vRestY;
+uniform vec3 uSole;
 layout(location = 0) out vec4 outC;
 void main() {
   vec3 N = normalize(vN);
@@ -53,6 +57,10 @@ void main() {
   vec3 broad = texture(uMap, vUv, 4.5).rgb;
   float hi = max(broad.r, max(broad.g, broad.b));
   float sat = (hi - min(broad.r, min(broad.g, broad.b))) / max(hi, 1e-3);
+  // the display base she was sculpted on left its pale stone in the texture under her feet: up there it is her
+  // silver hair, down here it is the sole of her foot
+  bool stone = vRestY < 0.16 && hi > 0.5 && sat < 0.13;
+  if (stone) { base = uSole; broad = uSole; hi = max(uSole.r, max(uSole.g, uSole.b)); sat = 0.25; }
   bool hair = hi > 0.62 && sat < 0.13;
   float bhi = max(base.r, max(base.g, base.b));
   bool gold = base.r > 0.55 && base.g > 0.45 && base.b < base.g * 0.7 && (bhi - base.b) / bhi > 0.35;
@@ -98,6 +106,8 @@ export async function createLumina(field, onProgress) {
       ...field.uniforms,
       uMap: { value: map },
       uInk: { value: new THREE.Vector4(INK.HAIR, INK.SKIN, INK.ROBE, INK.GOLD) },
+      // the skin of her feet (the texture's own, linear), for the soles
+      uSole: { value: new THREE.Vector3(0.69, 0.45, 0.38) },
     },
     vertexShader: vertex,
     fragmentShader: fragment,

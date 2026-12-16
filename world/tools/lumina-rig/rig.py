@@ -76,6 +76,55 @@ NOR = glb.acc(lj, lb, prim['attributes']['NORMAL']).astype(np.float32)
 UV = glb.acc(lj, lb, prim['attributes']['TEXCOORD_0']).astype(np.float32)
 IDX = glb.acc(lj, lb, prim['indices']).ravel().astype(np.uint32)
 nv = len(POS)
+
+# --- feet: turned so her soles lie flat when his do ---------------------------------------------------------------
+# The sculpt stands mid-stride on a display base: the base took the bottom of both feet with it (each forefoot ends in
+# a flat cut on the floor) and both heels are raised, the left one high, as in a push-off. Matching bone directions
+# (as for the other bones) left her standing on raised heels with her toes in the ground. Instead each foot turns
+# so the line from the bottom of her heel to the bottom of her ball lies flat when his foot does (his feet are flat in
+# his rest, and in the idle), and her toes, which lie flat on the floor in the sculpt, stay flat when his do.
+def frame(h, up=np.array([0, 1.0, 0])):
+    h = h * [1, 0, 1]; h = h / np.linalg.norm(h)
+    x = np.cross(up, h)
+    return R.from_matrix(np.column_stack([x, up, h])), x
+def segd(X, a, b):
+    ab = b - a; t = np.clip(((X - a) @ ab) / (ab @ ab), 0, 1); return np.linalg.norm(X - (a + t[:, None] * ab), axis=1)
+SOLE = {}
+for s in 'lr':
+    f, bl, tp = P[f'foot_{s}'], P[f'ball_{s}'], P[f'toe_{s}']
+    st, _ = frame(Sq[f'foot_{s}'].apply([0, 1, 0]))
+    her, x = frame(tp - f)
+    h = (tp - f) * [1, 0, 1]; h /= np.linalg.norm(h)
+    near = (np.minimum(segd(POS, f, bl), segd(POS, bl, tp)) < 0.07) & (POS[:, 1] < f[1] + 0.02)
+    X = POS[near]; u = (X - f) @ h; y = X[:, 1]
+    ub = (bl - f) @ h
+    yb = y[(u > ub - 0.03) & (u < ub + 0.01)].min()
+    heel = (u > -0.07) & (u <= 0.0)
+    # the sole line: from the ball's bottom, the steepest line that still passes under every point of the heel
+    tilt = float(np.min(np.arctan2(y[heel] - yb, ub - u[heel])))
+    sole = R.from_rotvec(x * tilt) * her
+    B[f'foot_{s}'] = sole * st.inv()
+    # toes: flat on the floor in the sculpt, flat in his rest
+    tst, _ = frame(Sq[f'ball_{s}'].apply([0, 1, 0]))
+    ther, _ = frame(tp - bl)
+    B[f'ball_{s}'] = B[f'ball_leaf_{s}'] = ther * tst.inv()
+    # how far below her ankle the sole lies once flat (for the hip height the clips are played at)
+    n = sole.apply([0, 1.0, 0])  # the sole's up, in the sculpt
+    pts = X[heel | ((u > ub - 0.03) & (u < ub + 0.01))]
+    SOLE[s] = float(np.max((f - pts) @ n))
+    print(f'foot_{s}: sole tilt {np.degrees(tilt):.1f} deg, sole {SOLE[s]:.3f} m below the ankle')
+for n_ in names: T[n_] = B[n_] * Sq[n_]
+T['root'] = Sq['root']
+# In his rest (and idle) her legs take his directions with her own lengths, from her own hips: where her soles end up
+# then, against his floor, is how far the game must lower her hips (figure/man.js reads it from the Armature's extras)
+def tpose(n):
+    if n == 'pelvis': return P['pelvis']
+    q = parent[n]
+    return tpose(q) + B[q].inv().apply(P[n] - P[q])
+soles = [tpose(f'foot_{s}')[1] - SOLE[s] for s in 'lr']
+GROUND = -float(np.mean(soles))
+print('soles in his rest at', np.round(soles, 3), '-> hips move', round(GROUND, 3))
+
 # vertex class from the colour map: 0 hair, 1 skin, 2 cloth
 from PIL import Image
 tex = lj['textures'][lj['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]
@@ -131,6 +180,31 @@ ug = np.zeros(nu, bool); np.logical_or.at(ug, inv, col[:, 1] > col[:, 0] + 0.015
 low_skin = (us & (y < 0.26)) | ((footd < 0.09) & (y < 0.2) & ~ug)
 allow(low_skin, ['calf_l', 'calf_r', 'foot_l', 'foot_r', 'ball_l', 'ball_r'])
 for n in feet: W[~low_skin, col_of[n]] = 0
+# each foot is a piece of the mesh of its own, and all of it follows its own leg: in the sculpt her right heel stands
+# by her left toes, and by distance alone its back was given to the left foot (a spike off the heel as they part)
+from scipy.sparse import csgraph
+tri_ = inv[IDX].reshape(-1, 3)
+e_ = np.concatenate([tri_[:, [0, 1]], tri_[:, [1, 2]], tri_[:, [2, 0]]])
+e_ = e_[low_skin[e_[:, 0]] & low_skin[e_[:, 1]]]
+_, piece = csgraph.connected_components(sparse.coo_matrix((np.ones(len(e_)), (e_[:, 0], e_[:, 1])), shape=(nu, nu)), directed=False)
+# (her heel too: a short bone of its own for this, from the ankle back and down to the bottom of the heel)
+def heel_d(s_):
+    f_ = P[f'foot_{s_}']; h_ = (P[f'toe_{s_}'] - f_) * [1, 0, 1]; h_ /= np.linalg.norm(h_)
+    return segdist(UP, f_, np.array([f_[0], 0.02, f_[2]]) - h_ * 0.06)
+side_d = {s_: np.minimum(np.min(dist[:, [col_of[f'calf_{s_}'], col_of[f'foot_{s_}'], col_of[f'ball_{s_}']]], 1), heel_d(s_)) for s_ in 'lr'}
+near_l = side_d['l'] < side_d['r']
+own_l = near_l.copy()
+for pc in np.unique(piece[low_skin]):
+    m = low_skin & (piece == pc)
+    share = near_l[m].mean()
+    if m.sum() >= 20 and (share > 0.97 or share < 0.03): own_l[m] = share > 0.5
+for s_, mine in (('l', own_l), ('r', ~own_l)):
+    for p_ in ('calf', 'foot', 'ball'): W[low_skin & ~mine, col_of[f'{p_}_{s_}']] = 0
+# and only the foot itself rides the foot: brown bits of the hem low down read as skin by colour, and hung off a
+# foot they stretched between it and the leg
+off_foot = (np.minimum(side_d['l'], side_d['r']) > 0.085) | (~us & (y > 0.03) & (np.minimum(side_d['l'], side_d['r']) > 0.045))
+for n in feet: W[off_foot, col_of[n]] = 0
+print('feet pieces:', [(int(pc), int((low_skin & (piece == pc)).sum())) for pc in np.unique(piece[low_skin]) if (low_skin & (piece == pc)).sum() > 50])
 # cloth near an arm follows it, fading out with distance so a sleeve's hanging edge is shared with the body
 cloth = ~uh & ~us
 cloth &= ~low_skin
@@ -199,6 +273,9 @@ W[uh][:, [col_of[n] for n in arms + legs + feet]] = 0
 Wt = W.copy()
 for n in arms + legs + feet: Wt[uh, col_of[n]] = 0
 for n in feet: Wt[~low_skin, col_of[n]] = 0
+for s_, mine in (('l', own_l), ('r', ~own_l)):
+    for p_ in ('foot', 'ball'): Wt[low_skin & ~mine, col_of[f'{p_}_{s_}']] = 0
+for n in feet: Wt[off_foot, col_of[n]] = 0
 W = Wt
 W /= W.sum(1, keepdims=True)
 # top four
@@ -214,6 +291,64 @@ print('scrap triangles', scrap.sum())
 IDX = t3[~scrap].ravel()
 JOINTS = jidx[inv].astype(np.uint8)
 WEIGHTS = tw[inv].astype(np.float32)
+
+# --- the soles: where the display base met her feet, the points under each foot still carry the base's grey-white
+# stone in the texture (a pale heel when she lifts a foot), and the cut left holes in the soles. Triangles touching
+# the stone get points of their own painted with the skin of her own feet (a new point for each, so no triangle
+# stretches across the texture from skin to stone), and each hole is closed with a fan from its middle, painted the same.
+add = {'p': [], 'n': [], 'uv': [], 'j': [], 'w': []}
+def new_points(src_idx, uv_, pos=None, nor=None):
+    k = len(POS) + sum(len(x) for x in add['p'])
+    add['p'].append((POS[src_idx] if pos is None else pos).astype(np.float32))
+    add['n'].append((NOR[src_idx] if nor is None else nor).astype(np.float32))
+    add['uv'].append(np.tile(uv_, (len(src_idx), 1)).astype(np.float32))
+    add['j'].append(JOINTS[src_idx]); add['w'].append(WEIGHTS[src_idx])
+    return np.arange(k, k + len(src_idx))
+t3 = IDX.reshape(-1, 3).copy()
+fans = []
+for s_ in 'lr':
+    f_, bl_, tp_ = P[f'foot_{s_}'], P[f'ball_{s_}'], P[f'toe_{s_}']
+    sk_ = np.where((jidx[inv][:, 0] == idx[f'foot_{s_}']) & skinc)[0]
+    med = np.median(col[sk_], 0); uv_ = UV[sk_[np.argmin(np.linalg.norm(col[sk_] - med, axis=1))]]
+    d = np.minimum(segd(POS, f_, bl_), segd(POS, bl_, tp_))
+    stone = (d < 0.07) & (POS[:, 1] < 0.15) & (sat < 0.08)
+    hit = np.where(stone[IDX.reshape(-1, 3)].any(1))[0]
+    for ti in hit: t3[ti] = new_points(IDX.reshape(-1, 3)[ti], uv_)
+    # holes: closed loops of open edges, low on the foot
+    dW = np.minimum(segd(UP, f_, bl_), segd(UP, bl_, tp_))
+    t3w = inv[IDX].reshape(-1, 3)
+    Ew = np.sort(np.concatenate([t3w[:, [0, 1]], t3w[:, [1, 2]], t3w[:, [2, 0]]]), axis=1)
+    ue, ce = np.unique(Ew, axis=0, return_counts=True)
+    be = ue[(ce == 1) & (dW[ue[:, 0]] < 0.07) & (dW[ue[:, 1]] < 0.07)]
+    nb = {}
+    for a_, b_ in be: nb.setdefault(a_, []).append(b_); nb.setdefault(b_, []).append(a_)
+    seen = set(); closed = 0
+    for v0 in list(nb):
+        if v0 in seen or len(nb[v0]) != 2: continue
+        loop = [v0]; prev, cur = None, v0; ok = True
+        while True:
+            seen.add(cur)
+            if len(nb[cur]) != 2: ok = False; break
+            nxt = nb[cur][0] if nb[cur][0] != prev else nb[cur][1]
+            prev, cur = cur, nxt
+            if cur == v0: break
+            if cur in seen: ok = False; break
+            loop.append(cur)
+        if not ok or len(loop) < 3: continue
+        L = UP[loop]
+        if L[:, 1].max() > 0.06 or np.linalg.norm(L - np.roll(L, 1, 0), axis=1).sum() > 0.35: continue
+        orig = np.array([weld[w_] for w_ in loop])
+        nrm = NOR[orig].mean(0); nrm /= np.linalg.norm(nrm) + 1e-9
+        ring = new_points(orig, uv_, nor=np.tile(nrm, (len(orig), 1)))
+        c_ = new_points(orig[:1], uv_, pos=L.mean(0, keepdims=True), nor=nrm[None])[0]
+        fan = np.stack([np.full(len(ring), c_), ring, np.roll(ring, -1)], 1)
+        tri_n = np.cross(L - L.mean(0), np.roll(L, -1, 0) - L.mean(0)).sum(0)
+        if tri_n @ nrm < 0: fan = fan[:, [0, 2, 1]]
+        fans.append(fan); closed += 1
+    print(f'sole {s_}: {len(hit)} triangles repainted from the base\'s stone to skin, {closed} holes closed')
+IDX = np.concatenate([t3.ravel()] + [f.ravel() for f in fans]).astype(np.uint32)
+POS = np.concatenate([POS] + add['p']); NOR = np.concatenate([NOR] + add['n']); UV = np.concatenate([UV] + add['uv'])
+JOINTS = np.concatenate([JOINTS] + add['j']); WEIGHTS = np.concatenate([WEIGHTS] + add['w'])
 print('verts', nv, 'welded', nu, 'hair', uh.sum(), 'skin', us.sum(), 'unassigned', bad.sum())
 for n in D: print(f'  {n:12s} {(W[:, col_of[n]] > 0.5).sum():6d} verts mostly')
 np.save('weights_dom.npy', np.array([D[c] for c in order[:, 0]])[inv])
@@ -224,7 +359,8 @@ j = w.j
 bone_node = {n: 1 + k for k, n in enumerate(names)}
 mesh_node = 1 + len(names)
 j['nodes'] = [{'name': 'Armature', 'children': [bone_node['root'], mesh_node],
-               'extras': {'source': 'Lumina, rigged for the Garden of Many Selves on the Universal Animation Library skeleton'}}]
+               'extras': {'source': 'Lumina, rigged for the Garden of Many Selves on the Universal Animation Library skeleton',
+                          'groundOffset': round(GROUND, 4)}}]
 Tm = {}
 for n in names:
     q = T[n]; p = P[n]

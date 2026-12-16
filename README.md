@@ -69,6 +69,9 @@ The site above stays the main experience. `world/` adds an optional walkable 3D 
 - Built from the Painted Valley block of Flint Engine (MIT code, CC0 art; see world/LICENCE-NOTES.md) and
   three.js r186 (world/vendor/three). No build step: plain ES modules, so it needs the site to be served
   (GitHub Pages, or `python -m http.server`); opened from disk it points you to the painted map instead.
+- **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
+  self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
+  to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.
 - Garden layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),
   world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
   world/src/valley/wanderer.js).
