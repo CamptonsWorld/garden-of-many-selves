@@ -43,6 +43,7 @@ body{overflow-x:hidden}
 .door h1::before,.door h1::after{content:"";position:absolute;pointer-events:none;opacity:0;animation:t-frame 1.6s var(--g-ease) .9s forwards}
 .door h1::before{inset:0;z-index:-1;border:1px solid rgba(233,201,131,.75);background:radial-gradient(120% 140% at 50% 50%,rgba(6,14,11,.42),rgba(6,14,11,.12) 70%,transparent);box-shadow:0 0 30px -8px rgba(244,184,96,.45)}
 .door h1::after{inset:7px;border:1px solid rgba(233,201,131,.32)}
+.door h1::before,.door h1::after{display:none} /* no frame round the heading: just the gold letters */
 /* embossed gold lettering: a metal gradient clipped to the letters, a light top edge and a dark bevel below,
    a sheen that sweeps across the words every few seconds, and three small glints */
 .door h1 .w{color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;
