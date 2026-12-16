@@ -281,7 +281,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   btn.onclick=()=>toggle();bubble.onclick=()=>toggle(true);
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
-  panel.innerHTML='<div class="g-guide-hero"><button class="g-guide-x" type="button" aria-label="Close">×</button><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><p class="g-guide-say"></p><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
+  panel.innerHTML='<div class="g-guide-hero"><button class="g-guide-x" type="button" aria-label="Close">×</button><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p><div class="g-guide-links"></div></div><div class="g-guide-sound"></div></div>';
   panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"A soft, generated soundscape for each place."}));
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
   document.body.append(panel);render();

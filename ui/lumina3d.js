@@ -73,7 +73,8 @@ void main() {
 const FRAMES = {
   face: { fov: 28, height: 0.0, distance: 1.2, side: 0.18, follow: 'Head', look: [0, -0.07, 0] },
   // close in (head to knee) in her guide, beside her speech bubble
-  guide: { fov: 30, height: 1.12, distance: 2.45, side: -0.3, follow: null, look: [-0.05, 1.12, 0] },
+  // in her guide panel: head to knee, standing on the panel itself (no backdrop of her own)
+  guide: { fov: 30, height: 1.02, distance: 3.0, side: -0.2, follow: null, look: [0.04, 1.02, 0], clear: true },
   // standing, head to toe, in the guide panel that opens when you click her
   stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
@@ -277,7 +278,9 @@ export async function mountLumina3D() {
     canvas.className = 'lumi3d';
     canvas.setAttribute('aria-hidden', 'true');
     host.append(canvas);
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    const f0 = FRAMES[frame] ?? FRAMES.face;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!f0.clear, powerPreference: 'low-power' });
+    if (f0.clear) renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const f = FRAMES[frame] ?? FRAMES.face;
     const camera = new THREE.PerspectiveCamera(f.fov, 1, 0.05, 20);
@@ -289,7 +292,7 @@ export async function mountLumina3D() {
   }
   const _h = new THREE.Vector3();
   function render(view, now = false) {
-    const r = view.host.getBoundingClientRect();
+    const r = view.canvas.getBoundingClientRect(); // (the canvas's own size: in the guide panel it fills only a corner)
     const dpr = Math.min(2, devicePixelRatio || 1);
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
     if (w !== view.w || h !== view.h) { view.renderer.setSize(w, h, false); view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); view.w = w; view.h = h; }
@@ -300,7 +303,10 @@ export async function mountLumina3D() {
     view.at.lerp(_h, now ? 1 : 0.12);
     view.camera.position.set(view.at.x + f.side, view.at.y + 0.04, view.at.z + f.distance);
     view.camera.lookAt(view.at);
+    const bg = scene.background;
+    if (f.clear) scene.background = null;
     view.renderer.render(scene, view.camera);
+    scene.background = bg;
     if (!view.ready) { view.ready = true; view.host.classList.add('lumi3d-on'); }
   }
 

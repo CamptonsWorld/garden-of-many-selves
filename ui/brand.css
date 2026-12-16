@@ -71,7 +71,7 @@ html.g .chapter-card>svg{opacity:.85}
 #g-stage::after{background:radial-gradient(120% 90% at 70% 30%,transparent 0 30%,#06100dcc 100%),linear-gradient(90deg,#06100dcc 0%,#06100d66 38%,transparent 70%),linear-gradient(180deg,#06100d99 0%,transparent 22%,#06100d55 60%,#06100df0 100%)!important}
 
 /* ---------- map and place screens ---------- */
-html.g .w-intro,html.g .w-panel,html.g .w-objects,html.g .w-card,html.g #g-guide .g-guide-body{
+html.g .w-intro,html.g .w-panel,html.g .w-objects,html.g .w-card,html.g #g-guide{
  background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.9),rgba(8,19,15,0.95))!important;border:1px solid rgba(233,201,131,.48)!important;
  box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 80px -26px #000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.g .w-panel{padding:clamp(22px,2.6vw,36px) clamp(22px,2.8vw,40px);border-radius:22px}
@@ -82,7 +82,7 @@ html.g .w-card{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-r
 html.g .w-card-img{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
 html.g .w-card-img::after{background:linear-gradient(180deg,transparent 60%,rgba(8,19,15,.65))}
 html.g .w-intro{padding:26px 28px;border-radius:22px}
-html.g #g-guide .g-guide-hero{overflow:hidden;border:1px solid rgba(233,201,131,.45)}
+html.g #g-guide .g-guide-hero{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
 html.g .g-bubble{background:linear-gradient(180deg,rgba(17,35,28,.95),rgba(8,19,15,.97))!important;border:1px solid rgba(233,201,131,.5)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -16px #000!important;font:italic 500 1.08rem/1.4 var(--g-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.g .w-obj{background:rgba(255,246,227,.04);border-color:rgba(233,201,131,.26)}
 html.g .w-obj b{font-family:var(--g-text)}
