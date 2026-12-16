@@ -38,6 +38,29 @@ body{overflow-x:hidden}
 .door h1{grid-row:1;align-self:start;margin:clamp(150px,22vh,230px) 0 0;font:400 clamp(2.4rem,5.6vw,5.6rem)/1 var(--g-display);letter-spacing:.02em;color:#fff1cf;text-shadow:0 3px 30px #000,0 0 50px #f4b86044}
 .door h1 .w{display:inline-block;opacity:0;transform:translateY(18px);filter:blur(8px);animation:t-word 1.2s var(--g-ease) forwards;animation-delay:calc(.25s + var(--i)*.14s)}
 @keyframes t-word{to{opacity:1;transform:none;filter:none}}
+/* welcome frame: a hairline gold border with a second, fainter inset line */
+.door h1{position:relative;padding:.32em .78em .36em;isolation:isolate}
+.door h1::before,.door h1::after{content:"";position:absolute;pointer-events:none;opacity:0;animation:t-frame 1.6s var(--g-ease) .9s forwards}
+.door h1::before{inset:0;z-index:-1;border:1px solid rgba(233,201,131,.75);background:radial-gradient(120% 140% at 50% 50%,rgba(6,14,11,.42),rgba(6,14,11,.12) 70%,transparent);box-shadow:0 0 30px -8px rgba(244,184,96,.45)}
+.door h1::after{inset:7px;border:1px solid rgba(233,201,131,.32)}
+/* embossed gold lettering: a metal gradient clipped to the letters, a light top edge and a dark bevel below,
+   a sheen that sweeps across the words every few seconds, and three small glints */
+.door h1 .w{color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;
+ background-image:linear-gradient(105deg,transparent 0 38%,rgba(255,252,236,.95) 47%,rgba(255,252,236,.95) 50%,transparent 60%),
+  linear-gradient(180deg,#fffbe8 0%,#fbe3a6 18%,#e9c477 38%,#b8862f 52%,#7f5518 57%,#c99b4a 68%,#f4d692 86%,#fff3cc 100%);
+ background-size:320% 100%,100% 100%;background-position:130% 0,0 0;background-repeat:no-repeat;
+ animation:t-word-gold 1.2s var(--g-ease) forwards,t-sheen 7s ease-in-out infinite;
+ animation-delay:calc(.25s + var(--i)*.14s),calc(2.4s + var(--i)*.16s)}
+@keyframes t-word-gold{to{opacity:1;transform:none;filter:drop-shadow(0 -1px 0 rgba(255,250,225,.55)) drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 3px 1px #1d1204) drop-shadow(0 8px 18px rgba(0,0,0,.75)) drop-shadow(0 0 26px rgba(244,184,96,.35))}}
+@keyframes t-sheen{0%,62%{background-position:130% 0,0 0}100%{background-position:-30% 0,0 0}}
+.door h1 .glint{position:absolute;width:.32em;height:.32em;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,#fff 0 12%,rgba(255,240,200,.85) 22%,transparent 60%),linear-gradient(0deg,transparent 46%,rgba(255,246,214,.95) 50%,transparent 54%),linear-gradient(90deg,transparent 46%,rgba(255,246,214,.95) 50%,transparent 54%);
+ animation:t-glint 4.8s ease-in-out infinite;filter:drop-shadow(0 0 6px #fbe7b4)}
+.door h1 .glint:nth-of-type(1){left:13%;top:16%;animation-delay:3.2s}
+.door h1 .glint:nth-of-type(2){left:57%;top:12%;animation-delay:4.9s}
+.door h1 .glint:nth-of-type(3){left:86%;top:58%;animation-delay:6.4s}
+@keyframes t-glint{0%,100%{opacity:0;transform:scale(.2) rotate(0)}8%{opacity:1;transform:scale(1) rotate(45deg)}18%{opacity:0;transform:scale(.3) rotate(90deg)}}
+@keyframes t-frame{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .door .low{grid-row:2;display:flex;flex-direction:column;align-items:center;padding-bottom:clamp(26px,6vh,70px);animation:t-up 1.4s var(--g-ease) 1s both}
 @keyframes t-up{from{opacity:0;transform:translateY(24px)}}
 .door .lede{margin:0 0 clamp(14px,2.4vh,26px)}
@@ -228,7 +251,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  .hm-piles{gap:8px}.hm-pile{width:28vw}
 }
 @media (prefers-reduced-motion:reduce){.hm-place,.hm-place img,.hm-pile,.hm-arch img{transition:none!important;transform:none!important}}
-@media (prefers-reduced-motion:reduce){.scene,.door h1 .w,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+@media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
 <script defer src="ui/garden-ui.js"></script>
@@ -255,7 +278,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  </header>
 
  <section class="door" aria-labelledby="door-title">
-  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Threshold</span></h1>
+  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
   <button class="orb-hit" type="button" aria-label="Step through the arch into the Garden"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
