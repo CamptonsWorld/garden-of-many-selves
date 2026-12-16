@@ -191,3 +191,10 @@ html.g main img:not(.g-card img){border-radius:14px}
  html.g *,html.g *::before,html.g *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  html.g .g-rev{opacity:1;transform:none}
 }
+
+/* Lumina alive in her bubbles (ui/lumina3d.js): her 3D figure over her picture, once it's ready */
+.g-lumi-btn canvas.lumi3d,.hm-lumi-portrait canvas.lumi3d{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);border-radius:50%;opacity:0;transition:opacity .9s var(--g-ease);pointer-events:none}
+.hm-lumi-portrait canvas.lumi3d{inset:1px;width:calc(100% - 2px);height:calc(100% - 2px)}
+.lumi3d-on canvas.lumi3d{opacity:1}
+.g-lumi-btn .g-dot{z-index:1}
+

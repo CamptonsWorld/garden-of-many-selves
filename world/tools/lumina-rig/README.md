@@ -20,3 +20,8 @@ Her hair and robe swing on their own. The clips have no bones for them, so the r
 
 Three things the swinging needed in the mesh. Her legs: the sculpt has none under the robe (its own surface was the leg's shape), so each leg gets a simple tapered thigh and calf of her skin on its own bones, which show only below the robe's hem. Tears: where a triangle's points hang from quite different bones and one hangs from a chain (the robe fused to her ankles and her right hand, sleeve tatters against the robe, hair on the collar), the triangle goes with the majority of its points, so the surface parts there instead of stretching into a strip. And the leg colliders are a little larger than the new legs, so the robe stays outside them.
 
+Her guide bubble on the site's pages (`ui/lumina3d.js`) uses a lighter copy, `figure/lumina-bubble.glb` (26k triangles, textures at 1024/512/256, weights as bytes; 1.5 MB), on the same skeleton, and `figure/bubble-clips.glb` with only the clips it plays:
+   `blender -b --factory-startup -P bubble-decimate.py -- ../../figure/lumina.glb dec.npz 26000`
+   `python bubble-build.py ../../figure/lumina.glb dec.npz ../../figure/starter-man-clips.glb lumina-bubble.glb bubble-clips.glb`
+(both beside `glb.py` from this folder's rig work)
+

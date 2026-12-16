@@ -1,0 +1,375 @@
+// Lumina, alive in her bubble: the same figure that walks the 3D valley (a lighter copy of her, 26k triangles and
+// smaller textures, about 2.5 MB with her clips), standing in the round portrait on the home page and in the guide
+// button on every page. Her hair and robe swing on their springs, a few gold motes drift off her, and she does
+// things: waves hello, talks while her words are up, lays a hand on her heart when you open her guide, looks
+// toward your pointer, thinks while you choose, cheers, and grows sleepy when nothing happens for a while.
+//
+//   const lumina = await mountLumina3D();           // loads her (after the page) and starts the loop
+//   lumina.mount(buttonEl, { frame: 'face' });       // a view of her inside an element (its <img> stays under it)
+//   lumina.mount(portraitEl, { frame: 'bust' });
+//   lumina.act('wave');                              // wave | talk | heart | joy | think | nod | bow | arrive
+//
+// Nothing here is needed for the page to work: if WebGL or the files aren't there, the picture stays.
+import * as THREE from '../world/vendor/three/three.module.js';
+import { loadMan } from '../world/src/figure/man.js';
+import { createSprings } from '../world/src/figure/springs.js';
+import { BODY, ROBE, HAIR } from '../world/src/figure/lumina-body.js';
+import { createTrails } from '../world/src/valley/trails.js';
+
+const FIGURE = new URL('../world/figure/', import.meta.url).href;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+// her paint, as in the valley but in a light of her own: a low warm sun from the front left, a lilac sky in the
+// shade, a gold rim from behind, and the light at her throat glowing on its own
+const vertex = /* glsl */ `
+#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vN;
+varying vec3 vView;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <skinning_vertex>
+  vec4 w = modelMatrix * vec4(transformed, 1.0);
+  vN = normalize(mat3(modelMatrix) * objectNormal);
+  vView = cameraPosition - w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}
+`;
+const fragment = /* glsl */ `
+uniform sampler2D uMap;
+uniform vec3 uSun;
+uniform vec3 uSunColor;
+uniform vec3 uSky;
+varying vec3 vN;
+varying vec3 vView;
+varying vec2 vUv;
+void main() {
+  vec3 N = normalize(vN);
+  vec3 V = normalize(vView);
+  bool back = dot(N, V) < 0.0;
+  if (back) N = -N;
+  vec3 base = texture2D(uMap, vUv, 0.6).rgb;
+  float hi = max(base.r, max(base.g, base.b));
+  bool gold = base.r > 0.55 && base.g > 0.45 && base.b < base.g * 0.7 && (hi - base.b) / hi > 0.35;
+  float lit = smoothstep(-0.05, 0.25, dot(N, uSun));
+  if (back) lit *= 0.25;
+  vec3 litCol = base * uSunColor * 1.05;
+  vec3 shadeCol = pow(base, vec3(1.1)) * uSky;
+  vec3 col = mix(shadeCol, litCol, lit);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  col += vec3(1.0, 0.78, 0.45) * base * rim * 0.9;
+  if (gold) col = max(col, base * vec3(1.3, 1.12, 0.8));
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+// what each view shows: her face and shoulders in the small guide button, head to thigh in the portrait
+const FRAMES = {
+  face: { fov: 28, height: 0.0, distance: 1.2, side: 0.18, follow: 'Head', look: [0, -0.07, 0] },
+  bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
+};
+
+function backdrop() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(150, 92, 10, 128, 128, 190);
+  r.addColorStop(0, '#f6d8a4');
+  r.addColorStop(0.35, '#b99ac9');
+  r.addColorStop(0.75, '#3d3a5c');
+  r.addColorStop(1, '#141a24');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function glow() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,236,170,1)');
+  r.addColorStop(0.3, 'rgba(255,200,110,0.5)');
+  r.addColorStop(1, 'rgba(255,170,80,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+// in, held, out: 0 to 1 and back over a gesture's length
+const envelope = (t, dur, inn = 0.35, out = 0.45) => Math.min(ease(t / inn), ease((dur - t) / out));
+
+export async function mountLumina3D() {
+  if (!window.WebGL2RenderingContext || navigator.connection?.saveData) throw new Error('no 3D here');
+  const man = await loadMan({ base: FIGURE, man: 'lumina-bubble.glb', clips: 'bubble-clips.glb' });
+  const map = man.meshes[0]?.material?.map;
+  if (map) map.colorSpace = THREE.SRGBColorSpace;
+  const paint = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: {
+      uMap: { value: map },
+      uSun: { value: new THREE.Vector3(0.55, 0.45, 0.7).normalize() },
+      uSunColor: { value: new THREE.Color(1.25, 1.05, 0.85) },
+      uSky: { value: new THREE.Color(0.52, 0.48, 0.7) },
+    },
+    vertexShader: vertex,
+    fragmentShader: fragment,
+  });
+  for (const m of man.meshes) { m.material = paint; m.frustumCulled = false; }
+
+  const scene = new THREE.Scene();
+  scene.background = backdrop();
+  const body = man.object;
+  scene.add(body);
+  const bones = man.bones;
+
+  const heart = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
+  heart.scale.setScalar(0.11);
+  heart.position.set(0.072, 1.452, 0.095);
+  body.add(heart);
+  body.updateMatrixWorld(true);
+  (bones.spine_03 ?? bones.Head).attach(heart);
+
+  let chains = null;
+  body.traverse((o) => { if (o.userData?.chains) chains = o.userData.chains; });
+  const springs = chains ? createSprings(body, bones, [
+    ...(chains.robe ?? []).map((names) => ({ names, ...ROBE })),
+    ...(chains.hair ?? []).map((names) => ({ names, ...HAIR })),
+  ], BODY) : null;
+  const trails = createTrails(man, springs, heart);
+  scene.add(trails.group);
+  // a breath of air, so her hair lifts now and then
+  const air = (x, y, z, out) => out.set(0.25 + 0.2 * Math.sin(clock * 0.7), 0, 0.1 * Math.sin(clock * 0.43));
+
+  // --- her clips: idle under everything, and a few whole moves the clips already have ---
+  const mixer = new THREE.AnimationMixer(body);
+  const clip = (n) => man.clips[n] && mixer.clipAction(man.clips[n]);
+  const idle = clip('Idle');
+  idle?.play();
+  let playing = idle;
+  function crossTo(action, fade = 0.5, once = false) {
+    if (!action || action === playing) return;
+    action.reset();
+    action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+    action.clampWhenFinished = once;
+    action.play();
+    playing?.crossFadeTo(action, fade, false);
+    playing = action;
+  }
+  mixer.addEventListener('finished', (e) => { if (e.action === playing && playing !== idle) { idle.reset().play(); playing.crossFadeTo(idle, 0.6, false); playing = idle; } });
+
+  // --- gestures laid over the clips: each turns a few bones toward where they should point (in her own space:
+  // she faces +Z, her right hand is on -X), blended in and out ---
+  const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
+  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _pq = new THREE.Quaternion();
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+  function setWorld(bone, q) {
+    bone.parent.getWorldQuaternion(_pq).invert();
+    bone.quaternion.copy(_pq.multiply(q));
+    bone.updateMatrixWorld(true);
+  }
+  function aim(name, childName, dir, w) {
+    const bone = bones[name], child = bones[childName];
+    if (!bone || !child || w <= 0.001) return;
+    bone.getWorldPosition(_a); child.getWorldPosition(_b);
+    _q.setFromUnitVectors(_b.sub(_a).normalize(), _d.copy(dir).normalize());
+    _q2.identity().slerp(_q, w);
+    setWorld(bone, bone.getWorldQuaternion(_wq).premultiply(_q2));
+  }
+  function toward(name, childName, point, w) {
+    const bone = bones[name];
+    if (!bone || w <= 0.001) return;
+    bone.getWorldPosition(_a);
+    aim(name, childName, _d.copy(point).sub(_a), w);
+  }
+  function turn(name, axis, angle) {
+    const bone = bones[name];
+    if (!bone || Math.abs(angle) < 1e-4) return;
+    _q2.setFromAxisAngle(axis, angle);
+    setWorld(bone, bone.getWorldQuaternion(_wq).premultiply(_q2));
+  }
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  const CHEST = v(-0.02, 1.36, 0.16), CHIN = v(0.0, 1.5, 0.12);
+  const GESTURES = {
+    // a wave of her right hand, forearm up and swinging
+    wave: { dur: 2.6, pose(t, k) {
+      aim('upperarm_r', 'lowerarm_r', v(-0.5, 0.08, 0.62), k);
+      aim('lowerarm_r', 'hand_r', v(-0.08 + 0.32 * Math.sin(t * 9), 1, 0.35), k);
+      turn('Head', Z, -0.08 * k);
+    } },
+    // talking: an open hand, small nods and tilts
+    talk: { dur: 3.6, pose(t, k) {
+      aim('upperarm_l', 'lowerarm_l', v(0.4, -0.78, 0.4), k);
+      aim('lowerarm_l', 'hand_l', v(0.5, 0.18 + 0.12 * Math.sin(t * 3.1), 0.9), k);
+      turn('Head', X, 0.07 * k * Math.sin(t * 4.6));
+      turn('Head', Z, 0.06 * k * Math.sin(t * 1.7));
+    } },
+    // a hand on her heart and a small bow, when you open her guide
+    heart: { dur: 2.4, pose(t, k) {
+      for (const s of ['spine_01', 'spine_02', 'spine_03']) turn(s, X, 0.07 * k);
+      turn('Head', X, 0.14 * k);
+      aim('upperarm_r', 'lowerarm_r', v(-0.3, -0.75, 0.55), k);
+      toward('lowerarm_r', 'hand_r', CHEST, k);
+    } },
+    bow: { dur: 2.2, pose(t, k) {
+      for (const s of ['spine_01', 'spine_02', 'spine_03']) turn(s, X, 0.12 * k);
+      turn('Head', X, 0.2 * k);
+    } },
+    // a cheer: both arms up and a little hop, twice
+    joy: { dur: 1.9, pose(t, k) {
+      for (const [s, x] of [['l', 1], ['r', -1]]) {
+        aim(`upperarm_${s}`, `lowerarm_${s}`, v(0.62 * x, 0.5, 0.35), k);
+        aim(`lowerarm_${s}`, `hand_${s}`, v(0.12 * x, 1, 0.3), k);
+      }
+      turn('Head', X, -0.12 * k);
+      body.position.y = 0.06 * Math.abs(Math.sin(Math.min(t, 1.4) * Math.PI / 0.7)) * k;
+    } },
+    // thinking: a hand to her chin, her head tipped
+    think: { dur: 3.0, pose(t, k) {
+      aim('upperarm_l', 'lowerarm_l', v(0.22, -0.85, 0.5), k);
+      toward('lowerarm_l', 'hand_l', CHIN, k);
+      turn('Head', Z, 0.14 * k);
+      turn('Head', X, -0.08 * k);
+    } },
+    // yes: two nods
+    nod: { dur: 1.3, pose(t, k) {
+      turn('neck_01', X, 0.1 * k * Math.max(0, Math.sin(t * 9.5)));
+      turn('Head', X, 0.12 * k * Math.max(0, Math.sin(t * 9.5)));
+    } },
+  };
+
+  // --- what she is doing ---
+  let gesture = null, gt = 0, clock = 0, quiet = 0, nextFlourish = 8 + Math.random() * 6, sleepy = false;
+  let arrive = null; // { t, dur }: walking in from the side
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  function act(name) {
+    if (name === 'arrive') { arrive = { t: 0, dur: 2.2 }; crossTo(clip('Walk'), 0.2); return; }
+    if (name === 'lookaround') { crossTo(clip('Idle_LookAround'), 0.5, true); return; }
+    if (!GESTURES[name]) return;
+    wake();
+    gesture = GESTURES[name]; gt = 0;
+  }
+  function wake() {
+    quiet = 0;
+    if (sleepy) { sleepy = false; crossTo(idle, 0.8); }
+  }
+
+  // --- views ---
+  const views = [];
+  function mount(host, { frame = 'face' } = {}) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'lumi3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.append(canvas);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const f = FRAMES[frame] ?? FRAMES.face;
+    const camera = new THREE.PerspectiveCamera(f.fov, 1, 0.05, 20);
+    const view = { host, canvas, renderer, camera, f, on: true, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
+    new IntersectionObserver(([e]) => { view.on = e.isIntersecting; }).observe(host);
+    views.push(view);
+    render(view, true);
+    return view;
+  }
+  const _h = new THREE.Vector3();
+  function render(view, now = false) {
+    const r = view.host.getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (w !== view.w || h !== view.h) { view.renderer.setSize(w, h, false); view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); view.w = w; view.h = h; }
+    const f = view.f;
+    // the button follows her face; the portrait holds still
+    if (f.follow && bones[f.follow]) bones[f.follow].getWorldPosition(_h).add(_a.fromArray(f.look));
+    else _h.fromArray(f.look);
+    view.at.lerp(_h, now ? 1 : 0.12);
+    view.camera.position.set(view.at.x + f.side, view.at.y + 0.04, view.at.z + f.distance);
+    view.camera.lookAt(view.at);
+    view.renderer.render(scene, view.camera);
+    if (!view.ready) { view.ready = true; view.host.classList.add('lumi3d-on'); }
+  }
+
+  // --- the loop: 30 frames a second while a view is on screen and the page is in front ---
+  const LOOK_X = new THREE.Vector3(1, 0, 0);
+  function pose(dt) {
+    clock += dt;
+    quiet += dt;
+    body.position.y = 0;
+    if (arrive) {
+      arrive.t += dt;
+      const k = ease(arrive.t / arrive.dur);
+      body.position.x = -0.9 * (1 - k);
+      body.rotation.y = (Math.PI / 2) * (1 - ease((arrive.t - arrive.dur * 0.55) / (arrive.dur * 0.45)));
+      if (arrive.t >= arrive.dur) { arrive = null; body.position.x = 0; body.rotation.y = 0; crossTo(idle, 0.4); act('wave'); }
+    }
+    mixer.update(dt);
+    body.updateMatrixWorld(true);
+    // a flourish now and then, and sleepy when nothing has happened for a long while
+    if (!gesture && !arrive && !sleepy) {
+      nextFlourish -= dt;
+      if (nextFlourish <= 0) { nextFlourish = 12 + Math.random() * 10; act(Math.random() < 0.6 ? 'lookaround' : 'nod'); }
+      if (quiet > 50 && playing === idle) { sleepy = true; crossTo(clip('Idle_Tired') ?? idle, 1.2); }
+    }
+    if (gesture) {
+      gt += dt;
+      const k = envelope(gt, gesture.dur);
+      gesture.pose(gt, k);
+      if (gt >= gesture.dur) gesture = null;
+    }
+    // she looks toward your pointer (a little, and not while sleepy)
+    look.x += (look.tx - look.x) * Math.min(1, dt * 4);
+    look.y += (look.ty - look.y) * Math.min(1, dt * 4);
+    const lk = sleepy ? 0.3 : 1;
+    turn('neck_01', Y, look.x * 0.25 * lk);
+    turn('Head', Y, look.x * 0.4 * lk);
+    turn('Head', LOOK_X, look.y * 0.25 * lk);
+    springs?.update(dt, air, () => 0);
+    trails.update(dt, { speed: 0, grounded: body.position.y < 0.02, air, heightAt: () => 0 });
+    heart.material.opacity = 0.55 + 0.25 * Math.sin(clock * 2.4);
+  }
+  let last = performance.now(), acc = 0, raf = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    acc += dt;
+    if (acc < 1 / 31) return;
+    const step = Math.min(acc, 0.1);
+    acc = 0;
+    const shown = views.filter((x) => x.on);
+    if (!shown.length || document.hidden) return;
+    pose(step);
+    for (const x of shown) render(x);
+  }
+  function start() { if (!raf && !reduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  // still, for those who'd rather nothing moved: her idle pose, drawn once
+  pose(1 / 30);
+  start();
+  reduce.addEventListener?.('change', () => (reduce.matches ? stop() : start()));
+  // looking toward the pointer from the biggest view on screen
+  addEventListener('pointermove', (e) => {
+    const view = views.filter((x) => x.on).sort((p, q) => q.w - p.w)[0];
+    if (!view) return;
+    const r = view.host.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(innerWidth, 1);
+    const dy = (e.clientY - (r.top + r.height / 2)) / Math.max(innerHeight, 1);
+    // her own left is +X; a pointer to the viewer's right is to her left
+    look.tx = THREE.MathUtils.clamp(dx * 1.6, -0.6, 0.6);
+    look.ty = THREE.MathUtils.clamp(dy * 1.2, -0.4, 0.5);
+    wake();
+  }, { passive: true });
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('keydown', wake);
+  return { mount, act, views, render: () => views.forEach((x) => render(x, true)) };
+}

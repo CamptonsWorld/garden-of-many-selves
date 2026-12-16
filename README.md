@@ -86,6 +86,11 @@ The site above stays the main experience. `world/` adds an optional walkable 3D 
   cloth forward rather than slipping through it. **Trails** (world/src/valley/trails.js): gold motes shed from her
   hair and hem, bursts where her running feet land, and a gold wisp from the light at her throat when she sprints
   or jumps. All of it costs well under a millisecond a frame.
+- **Lumina alive in her bubble** (ui/lumina3d.js): her 3D figure, a lighter copy, in the home page portrait and
+  the guide button on every page, loaded after the page (her picture stays until she's ready, or if there's no
+  WebGL, or Save-Data is on). She waves hello, talks while her words are up, lays a hand on her heart when her
+  guide opens, looks toward the pointer, thinks and nods, cheers, looks around, and grows sleepy if left alone.
+  Pages can ask for a move with `Garden.lumina.act('wave' | 'talk' | 'heart' | 'joy' | 'think' | 'nod' | 'bow')`.
 - **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
   self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
   to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.
