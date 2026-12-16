@@ -38,6 +38,12 @@ body{overflow-x:hidden}
 .door h1{grid-row:1;align-self:start;margin:clamp(150px,22vh,230px) 0 0;font:400 clamp(2.4rem,5.6vw,5.6rem)/1 var(--g-display);letter-spacing:.02em;color:#fff1cf;text-shadow:0 3px 30px #000,0 0 50px #f4b86044}
 .door h1 .w{display:inline-block;opacity:0;transform:translateY(18px);filter:blur(8px);animation:t-word 1.2s var(--g-ease) forwards;animation-delay:calc(.25s + var(--i)*.14s)}
 @keyframes t-word{to{opacity:1;transform:none;filter:none}}
+/* welcome frame: a hairline gold border with a second, fainter inset line */
+.door h1{position:relative;padding:.32em .78em .36em;isolation:isolate}
+.door h1::before,.door h1::after{content:"";position:absolute;pointer-events:none;opacity:0;animation:t-frame 1.6s var(--g-ease) .9s forwards}
+.door h1::before{inset:0;z-index:-1;border:1px solid rgba(233,201,131,.75);background:radial-gradient(120% 140% at 50% 50%,rgba(6,14,11,.42),rgba(6,14,11,.12) 70%,transparent);box-shadow:0 0 30px -8px rgba(244,184,96,.45)}
+.door h1::after{inset:7px;border:1px solid rgba(233,201,131,.32)}
+@keyframes t-frame{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .door .low{grid-row:2;display:flex;flex-direction:column;align-items:center;padding-bottom:clamp(26px,6vh,70px);animation:t-up 1.4s var(--g-ease) 1s both}
 @keyframes t-up{from{opacity:0;transform:translateY(24px)}}
 .door .lede{margin:0 0 clamp(14px,2.4vh,26px)}
@@ -228,7 +234,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  .hm-piles{gap:8px}.hm-pile{width:28vw}
 }
 @media (prefers-reduced-motion:reduce){.hm-place,.hm-place img,.hm-pile,.hm-arch img{transition:none!important;transform:none!important}}
-@media (prefers-reduced-motion:reduce){.scene,.door h1 .w,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+@media (prefers-reduced-motion:reduce){.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
 <script defer src="ui/garden-ui.js"></script>
@@ -255,7 +261,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  </header>
 
  <section class="door" aria-labelledby="door-title">
-  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Threshold</span></h1>
+  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span></h1>
   <button class="orb-hit" type="button" aria-label="Step through the arch into the Garden"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
