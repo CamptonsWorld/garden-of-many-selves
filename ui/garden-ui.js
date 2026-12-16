@@ -265,7 +265,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled; the
  // pictures stay if it can't be (ui/lumina3d.js)
  function act(name){if(live)live.act(name);else pending=name}
- function alive(btn){const go=()=>import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>{live=L;L.mount(btn,{frame:"face"});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+ function alive(btn){const go=()=>import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>{live=L;L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"stand",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
    if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
    document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{});
@@ -289,7 +289,14 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
- function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();act(open?"heart":"bow");if(open){render();Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
+  // her words written out as she says them; aloud too, softly, when the garden's sound is on
+ let typing=0;function speak(text){const el=panel.querySelector(".g-guide-say");clearInterval(typing);if(reduce.matches){el.textContent=text;return}
+  const secs=Math.min(9,Math.max(2.5,text.length/34));el.textContent="";el.classList.add("typing");let i=0;const step=Math.max(1,Math.round(text.length/(secs*30)));
+  live?live.act("talk",secs+.4):pending="talk";
+  typing=setInterval(()=>{i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30);
+  try{if(Sound.on&&"speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch{}}
+ function hush(){clearInterval(typing);panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
+ function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){render();speak(content()[0]);Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
  return{build,tease,toggle,act,set(s){custom=s;if(panel&&panel.classList.contains("open"))render()}};
 })();
 

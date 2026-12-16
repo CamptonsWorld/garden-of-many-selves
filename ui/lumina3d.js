@@ -72,6 +72,8 @@ void main() {
 // what each view shows: her face and shoulders in the small guide button, head to thigh in the portrait
 const FRAMES = {
   face: { fov: 28, height: 0.0, distance: 1.2, side: 0.18, follow: 'Head', look: [0, -0.07, 0] },
+  // standing, head to toe, in the guide panel that opens when you click her
+  stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
 };
 
@@ -250,15 +252,16 @@ export async function mountLumina3D() {
   };
 
   // --- what she is doing ---
-  let gesture = null, gt = 0, clock = 0, quiet = 0, nextFlourish = 8 + Math.random() * 6, sleepy = false;
+  let gesture = null, gt = 0, gdur = 0, clock = 0, quiet = 0, nextFlourish = 8 + Math.random() * 6, sleepy = false;
   let arrive = null; // { t, dur }: walking in from the side
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
-  function act(name) {
+  // a move by name; `seconds` holds one for as long as it's wanted (she talks while her words are written out)
+  function act(name, seconds) {
     if (name === 'arrive') { arrive = { t: 0, dur: 2.2 }; crossTo(clip('Walk'), 0.2); return; }
     if (name === 'lookaround') { crossTo(clip('Idle_LookAround'), 0.5, true); return; }
     if (!GESTURES[name]) return;
     wake();
-    gesture = GESTURES[name]; gt = 0;
+    gesture = GESTURES[name]; gt = 0; gdur = seconds ?? gesture.dur;
   }
   function wake() {
     quiet = 0;
@@ -267,7 +270,7 @@ export async function mountLumina3D() {
 
   // --- views ---
   const views = [];
-  function mount(host, { frame = 'face' } = {}) {
+  function mount(host, { frame = 'face', active = null } = {}) {
     const canvas = document.createElement('canvas');
     canvas.className = 'lumi3d';
     canvas.setAttribute('aria-hidden', 'true');
@@ -276,7 +279,7 @@ export async function mountLumina3D() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     const f = FRAMES[frame] ?? FRAMES.face;
     const camera = new THREE.PerspectiveCamera(f.fov, 1, 0.05, 20);
-    const view = { host, canvas, renderer, camera, f, on: true, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
+    const view = { host, canvas, renderer, camera, f, on: true, active, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
     new IntersectionObserver(([e]) => { view.on = e.isIntersecting; }).observe(host);
     views.push(view);
     render(view, true);
@@ -322,9 +325,9 @@ export async function mountLumina3D() {
     }
     if (gesture) {
       gt += dt;
-      const k = envelope(gt, gesture.dur);
+      const k = envelope(gt, gdur);
       gesture.pose(gt, k);
-      if (gt >= gesture.dur) gesture = null;
+      if (gt >= gdur) gesture = null;
     }
     // she looks toward your pointer (a little, and not while sleepy)
     look.x += (look.tx - look.x) * Math.min(1, dt * 4);
@@ -346,7 +349,7 @@ export async function mountLumina3D() {
     if (acc < 1 / 31) return;
     const step = Math.min(acc, 0.1);
     acc = 0;
-    const shown = views.filter((x) => x.on);
+    const shown = views.filter((x) => x.on && (!x.active || x.active()));
     if (!shown.length || document.hidden) return;
     pose(step);
     for (const x of shown) render(x);
@@ -359,7 +362,7 @@ export async function mountLumina3D() {
   reduce.addEventListener?.('change', () => (reduce.matches ? stop() : start()));
   // looking toward the pointer from the biggest view on screen
   addEventListener('pointermove', (e) => {
-    const view = views.filter((x) => x.on).sort((p, q) => q.w - p.w)[0];
+    const view = views.filter((x) => x.on && (!x.active || x.active())).sort((p, q) => q.w - p.w)[0];
     if (!view) return;
     const r = view.host.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(innerWidth, 1);
@@ -371,5 +374,7 @@ export async function mountLumina3D() {
   }, { passive: true });
   addEventListener('scroll', wake, { passive: true });
   addEventListener('keydown', wake);
-  return { mount, act, views, render: () => views.forEach((x) => render(x, true)) };
+  // stop talking (when the panel closes before her words are done)
+  function hush() { if (gesture === GESTURES.talk) gdur = Math.min(gdur, gt + 0.45); }
+  return { mount, act, hush, views, render: () => views.forEach((x) => render(x, true)) };
 }
