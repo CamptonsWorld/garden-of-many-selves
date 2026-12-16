@@ -53,6 +53,17 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
   if the full one is slow, and the full-screen blur animations are gone.
 - Links straight to a place (map.html#arrive-self) no longer wait for the 3D map to build.
 
+## Quest pages (round 3)
+- **ui/quest-kit.css + ui/quest-kit.js + ui/quest-icons.js** (loaded after brand.css on the quest and journal pages):
+  one narrow reading column, questions in sentence case with a small icon and an "optional" tag, short dropdowns
+  turned into picture chips (the original `<select>` stays hidden and in charge, so saving is unchanged), − / +
+  steppers for numbers, spoons you can tap, and a painted medallion cut from each room's own painting.
+- **Daily Tending** is a short path: one question at a time (dawn or dusk, feeling faces, spoons, card, dream,
+  practice, today's question, stillness timer, keep it), with a vine of steps to jump around and a
+  "show every question on one page" switch that is remembered.
+- Icons are hand-drawn line SVGs in ui/quest-icons.js (`GardenIcons.pick(text)` chooses one for a label).
+- Brand rules in ui/brand.css skip anything with the `qk` class so the kit's buttons keep their own look.
+
 ## Walk the Garden in 3D (optional)
 The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
 **Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
