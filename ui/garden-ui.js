@@ -261,13 +261,20 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null;
- // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled; the
- // pictures stay if it can't be (ui/lumina3d.js)
- function act(name){if(live)live.act(name);else pending=name}
- function alive(btn){const go=()=>import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>{live=L;L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+// her welcome, the first time someone comes to the home page (or any time with #welcome): each line has a clip
+// in her own voice in ui/voice, like her guide lines
+const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
+ "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
+ "Keep what you find in your Atlas, and take a quest only if it calls to you. Nothing here is graded, and there's no wrong way to wander.",
+ "Whenever you need me, I'll be right here in the corner, with my lantern. Come in."];
+const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
+ // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
+ // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
+ function act(name,secs){if(live)live.act(name,secs);else pending=name}
+ function figure(){return fig||(fig=import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>live=L))}
+ function alive(btn){const go=()=>figure().then(L=>{L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
-   if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
+   if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!welcoming){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
    document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{});
   "requestIdleCallback" in window?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
  function img(spec){const [id,k]=spec.split(":");return thumb(id,k||"path")}
@@ -286,6 +293,8 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
   document.body.append(panel);render();
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
+  let met=false;try{met=localStorage.getItem(WKEY)}catch{}
+  if(page==="index"&&(!met||location.hash==="#welcome")){welcome();seen=true}
   if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
@@ -294,9 +303,9 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   // for a line that has no clip yet
  let typing=0,clip=null;
  function voiceKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,"0")}
- function write(text,secs){const el=panel.querySelector(".g-guide-say");clearInterval(typing);el.textContent="";el.classList.add("typing");let i=0;const step=Math.max(1,Math.round(text.length/(secs*30)));
+ function write(text,secs){const el=panel.querySelector(".g-guide-say");clearInterval(typing);el.textContent="";el.classList.add("typing");const t0=performance.now();
   live?live.act("talk",secs+.4):pending="talk";
-  typing=setInterval(()=>{i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30)}
+  typing=setInterval(()=>{const i=Math.min(text.length,Math.ceil(text.length*(performance.now()-t0)/(secs*1000)));el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30)}
  function browserVoice(text){try{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch{}}
  function stopClip(){if(clip){clip.pause();clip=null}}
  function speak(text){clearInterval(typing);stopClip();if(reduce.matches){panel.querySelector(".g-guide-say").textContent=text;return}
@@ -306,6 +315,35 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   a.addEventListener("loadedmetadata",()=>{if(clip===a&&isFinite(a.duration))write(text,Math.max(secs,a.duration*.92))},{once:true});
   a.addEventListener("error",fallback,{once:true});a.play().catch(fallback)}
  function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
+ // the welcome: the Garden opens on her alone in the grove, head and shoulders; she says hello in her own voice
+ // (on a tap, since browsers only let sound start from one), then slips down into her place at the bottom right
+ // as the page comes in. Skip, or Escape, sends her there at once.
+ function welcome(){welcoming=true;
+  const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
+  el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-lumi"><img src="'+asset("ui/lumina.webp")+'" alt=""></div><div class="g-wel-words"><p class="g-wel-kicker">Garden of Many Selves</p><p class="g-wel-say" aria-live="polite">Welcome, traveller.</p><div class="g-wel-acts"><button type="button" class="g-wel-go">Hear Lumina\'s welcome</button><button type="button" class="g-wel-skip">Skip</button></div></div>';
+  document.body.append(el);document.body.style.overflow="hidden";requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
+  const host=el.querySelector(".g-wel-lumi"),sayEl=el.querySelector(".g-wel-say");let view=null,voice=null,timer=0,typer=0,done=false;
+  figure().then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.act("wave")}).catch(()=>{});
+  function type(text,secs){clearInterval(typer);if(reduce.matches){sayEl.textContent=text;return}sayEl.textContent="";const t0=performance.now();
+   typer=setInterval(()=>{const i=Math.min(text.length,Math.ceil(text.length*(performance.now()-t0)/(secs*1000)));sayEl.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typer)},1000/30)}
+  // one line at a time, each typed out over its clip; one audio element for them all, started by the tap
+  function line(n){if(done)return;if(n>=WELCOME.length){timer=setTimeout(leave,1100);return}
+   const text=WELCOME[n],guess=Math.max(3,text.length/11);let moved=false;const next=ms=>{if(!moved&&!done){moved=true;timer=setTimeout(()=>line(n+1),ms)}};
+   type(text,guess);act("talk",guess);
+   voice.onloadedmetadata=()=>{if(isFinite(voice.duration)){type(text,voice.duration*.92);act("talk",voice.duration)}};
+   voice.onended=()=>next(450);voice.onerror=()=>next(guess*1000);
+   voice.src=asset("ui/voice/"+voiceKey(text)+".mp3");voice.play().catch(()=>next(guess*1000))}
+  function leave(){if(done)return;done=true;clearTimeout(timer);clearInterval(typer);if(voice){voice.onended=voice.onerror=null;voice.pause()}
+   try{localStorage.setItem(WKEY,"1")}catch{}
+   const btn=wrap.querySelector(".g-lumi-btn"),a=host.getBoundingClientRect(),b=btn.getBoundingClientRect();
+   // her face (about a third of the way down her view) lands on the button
+   host.style.transform="translate("+(b.left+b.width/2-a.left-a.width/2)+"px,"+(b.top+b.height/2-a.top-a.height*.34)+"px) scale("+(b.width/(a.height*.45))+")";
+   el.classList.add("out");document.body.style.overflow="";
+   setTimeout(()=>{if(view&&live){const i=live.views.indexOf(view);if(i>=0)live.views.splice(i,1);view.renderer.dispose()}
+    el.remove();welcoming=false;btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true})},reduce.matches?0:1250)}
+  el.querySelector(".g-wel-go").onclick=()=>{el.classList.add("talking");voice=new Audio();line(0);el.querySelector(".g-wel-skip").focus()};
+  el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave()});
+  setTimeout(()=>el.querySelector(".g-wel-go").focus({preventScroll:true}),80)}
  function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){render();speak(content()[0]);Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
  return{build,tease,toggle,act,set(s){custom=s;if(panel&&panel.classList.contains("open"))render()}};
 })();

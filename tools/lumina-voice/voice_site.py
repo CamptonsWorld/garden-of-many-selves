@@ -1,7 +1,7 @@
 """Render every line Lumina speaks on the site in her chosen voice (Hush) as small MP3s.
 
 Usage: python tools/lumina-voice/voice_site.py .   (from the repo root, with Voicebox open)
-Reads the lines from ui/garden-ui.js (SAY) and ui/journey.js (lumina, mapSay), renders each
+Reads the lines from ui/garden-ui.js (SAY, WELCOME) and ui/journey.js (lumina, mapSay), renders each
 through the local Voicebox API with the "Lumina · Hush" profile, and writes
 <site>/ui/voice/<fnv1a hash of the line>.mp3. Lines that already have a clip are skipped;
 clips for lines the site no longer says are removed. Needs lameenc, numpy, soundfile.
@@ -76,6 +76,8 @@ def lines(site):
     first = re.compile(r'^ "?[\w-]+"?:\["((?:[^"\\]|\\.)*)"', re.M)
     out = first.findall(block(ui, "const SAY={")) + first.findall(block(jr, "const lumina={"))
     out += re.findall(r'const mapSay=\["((?:[^"\\]|\\.)*)"', jr)
+    w = ui[ui.index("WELCOME=["):]
+    out += re.findall(r'"((?:[^"\\]|\\.)*)"', w[:w.index("];")])
     return list(dict.fromkeys(t.replace('\\"', '"') for t in out))
 
 

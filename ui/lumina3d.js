@@ -78,6 +78,8 @@ const FRAMES = {
   // standing, head to toe, in the guide panel that opens when you click her
   stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
+  // the welcome on the home page: head and shoulders, facing you, in the grove (no backdrop of her own)
+  welcome: { fov: 30, height: 1.3, distance: 2.35, side: 0, follow: null, look: [0, 1.3, 0], clear: true },
 };
 
 function backdrop() {

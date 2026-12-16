@@ -14,7 +14,7 @@ the clip for a line, and falls back to the browser's own voice for a line with n
 
 ## After changing what Lumina says
 
-Her lines live in `SAY` in `ui/garden-ui.js` and in `lumina` and `mapSay` in `ui/journey.js`.
+Her lines live in `SAY` and `WELCOME` in `ui/garden-ui.js` and in `lumina` and `mapSay` in `ui/journey.js`.
 A changed line has no clip until it is rendered again, so it is spoken by the browser voice.
 To render it, open Voicebox (with the "Lumina · Hush" profile), then from the repo root:
 
