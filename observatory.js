@@ -14,6 +14,7 @@ const signs=[
 ["Pisces","♓","Imagination","What image would you use to describe how you feel today?","Where could a little quiet help you tell imagination and obligation apart?"]
 ];
 window.GardenZodiacPrompts=Object.freeze(signs);
+if(!document.getElementById("signs"))return; // (the 3D observatory uses the prompts and draws its own wheel)
 const get=id=>document.getElementById(id),group=get("signs"),sel=get("sign-select"),next=get("another-prompt"),prompt=get("reflection-prompt");
 let active=-1,alternate=false;
 const btns=signs.map(([name,symbol],i)=>{

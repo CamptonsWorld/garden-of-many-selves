@@ -110,6 +110,10 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   counts, words and safety note; it fills and fades with the breath) and the Moon Aster (kept in the Herbarium).
 - **Reflection Pool** (world/pool.html): write a moment down by the water, find the ones you kept as lights floating on
   it, or press a violet.
+- **Moon Garden** (world/moon.html): the site's dream questions at the bench, moonflowers that open when you come to
+  them, and a basin where each dream you kept is a blossom on the water.
+- **Star Observatory** (world/observatory.html): the site's own birth chart, marked on a wheel of signs in the sky; a
+  zodiac wheel with the site's questions; and the same Observation Notes. Birth details are never saved or sent.
 - Notes and flowers go into the site's own saved lists (`atlas-reflection-pool-v1`, `garden-flower-keepsakes-v1`) and
   only when someone presses the button that says so. Each place is reached from **Sit here in 3D** at its entrance on
   the map; **Garden paths** inside a place leads to the others.

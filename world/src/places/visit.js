@@ -43,7 +43,7 @@ export const PLACES = [
   ['moon', 'Moon Garden', './moon.html'], ['intuition', 'Star Observatory', './observatory.html'], ['water', 'Healing Waters', './water.html'], ['sun', 'Sun Terrace', './sun.html'],
   ['library', 'Wisdom Library', './library.html'], ['atlas', 'Personal Atlas', './atlas.html'], ['crypt', 'The Shadow Crypt', './crypt.html'], ['labyrinth', 'The Labyrinth', './labyrinth.html'],
 ];
-export const BUILT = new Set(['self', 'oracle', 'grove', 'pool']);
+export const BUILT = new Set(['self', 'oracle', 'grove', 'pool', 'moon', 'intuition']);
 
 export async function visit(def) {
   // ---- what sits over the picture ------------------------------------------------------------------------------------

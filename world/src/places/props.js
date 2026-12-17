@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import {
   bloomTexture, boulder, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
-  mergeGeometries, motes, noise, paints, rng, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
+  mergeGeometries, motes, noise, paints, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
 } from './kit.js';
 
 const hex = (c) => new THREE.Color(c);
@@ -56,6 +56,16 @@ export function workshop({ phone = false } = {}) {
     /** Bark with its own vertex tints (moss on the weather side). */
     get mossBark() { return once('mossBark', () => std({ map: paints.bark(2), vertexColors: true })); },
     get stone() { return once('stone', () => std({ map: paints.stone(3), vertexColors: true, roughness: 0.92 })); },
+    /** Dressed stone: speckled, with no grain to it. Give it geometry that has been through `planar`. */
+    get masonry() { return once('masonry', () => std({ vertexColors: true, roughness: 0.95, map: canvasTexture(256, 256, (g, W, H) => {
+      const q = rng(14);
+      g.fillStyle = '#cfc6c4';
+      g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 900; i++) { const x = q() * W, y = q() * H, t = q.in(2, 15); g.globalAlpha = q.in(0.05, 0.22); g.fillStyle = q.pick(['#f3ecea', '#a79a9c', '#8d8088', '#e4d9d2', '#b5a7a2']); for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { if (x + ox < -20 || x + ox > W + 20 || y + oy < -20 || y + oy > H + 20) continue; g.beginPath(); g.ellipse(x + ox, y + oy, t, t * q.in(0.5, 0.9), q() * 3, 0, TAU); g.fill(); } }
+      g.globalAlpha = 0.5;
+      g.fillStyle = '#6d6068';
+      for (let i = 0; i < 120; i++) g.fillRect(q() * W, q() * H, q.in(1, 3), q.in(1, 3));
+    }, { repeat: [1, 1] }) })); },
     get brass() { return once('brass', () => std({ color: '#b98a3e', metalness: 0.75, roughness: 0.34, emissive: '#3a2206', emissiveIntensity: 0.5 })); },
     get iron() { return once('iron', () => std({ color: '#2b2522', metalness: 0.5, roughness: 0.5 })); },
     get birch() {
@@ -77,7 +87,7 @@ export function workshop({ phone = false } = {}) {
   const leaf = (kind, color, o = {}) => once(`leaf|${kind}|${color}|${JSON.stringify(o)}`, () => leafMaterial(leafTexture(kind, { spray: 5, ivy: 3, fern: 7, grass: 8 }[kind] ?? 5), { color, sway: kind === 'ivy' ? 0.006 : 0.03, all: kind === 'spray' || kind === 'ivy', glow: 1.2, ...o }));
   const BLOOMS = {
     violet: [5, '#e9dcff', '#8a63cf', '#f5d66b', 0.62], white: [6, '#fffdf2', '#efe8d0', '#e6c04e', 0.5], pink: [5, '#ffe3ef', '#c9699c', '#f2d27a', 0.62], lilac: [4, '#f3e6ff', '#a884d8', '#e8d9a0', 0.75],
-    aster: [13, '#f1e4ff', '#b28be0', '#eec04a', 0.26], clematis: [6, '#e8ccf5', '#9a5fc4', '#f3e3b0', 0.6], magnolia: [6, '#fff3f6', '#f0c6d6', '#d9a94f', 0.55], gold: [6, '#fff0bd', '#e0a43c', '#8d5a1c', 0.5], lupin: [4, '#f5d7f5', '#b362b8', '#f3e3b0', 0.8],
+    aster: [13, '#f1e4ff', '#b28be0', '#eec04a', 0.26], clematis: [6, '#e8ccf5', '#9a5fc4', '#f3e3b0', 0.6], magnolia: [6, '#fff3f6', '#f0c6d6', '#d9a94f', 0.55], lavender: [4, '#d9c4ff', '#7d5fc4', '#b9a0ee', 0.8], gold: [6, '#fff0bd', '#e0a43c', '#8d5a1c', 0.5], lupin: [4, '#f5d7f5', '#b362b8', '#f3e3b0', 0.8],
   };
   const bloom = (kind, o = {}) => once(`bloom|${kind}|${JSON.stringify(o)}`, () => leafMaterial(bloomTexture(...BLOOMS[kind]), { sway: 0.013, all: true, glow: 0.8, ...o }));
   // cards of one paint go into one mesh
@@ -456,6 +466,17 @@ export function workshop({ phone = false } = {}) {
       c.lerp(m, ease((n.y * 0.75 + (f - 0.5) * 1.4 + moss - 0.85) * 3) * 0.85);
     };
   };
+  /** Lays paint flat on each face by where it is, so nothing stretches. */
+  function planar(g, k = 1.1) {
+    const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, a = V(), b = V();
+    for (let i = 0; i < p.count; i += 3) {
+      a.set(0, 0, 0);
+      for (let j = 0; j < 3; j++) a.add(b.fromBufferAttribute(n, i + j));
+      const x = Math.abs(a.x), y = Math.abs(a.y), z = Math.abs(a.z);
+      for (let j = i; j < i + 3; j++) { if (y > x && y > z) uv.setXY(j, p.getX(j) * k, p.getZ(j) * k); else if (x > z) uv.setXY(j, p.getZ(j) * k, p.getY(j) * k); else uv.setXY(j, p.getX(j) * k, p.getY(j) * k); }
+    }
+    return g;
+  }
   /** A cut stone, worn, its own shade. */
   const block = (w, high, d, seed, o = {}) => {
     const g = hewn(w, high, d, seed, o.wear ?? 0.022), k = 0.86 + 0.28 * (((seed * 37) % 17) / 17), t = stoneTint(o.color, o.moss, seed);
@@ -503,6 +524,43 @@ export function workshop({ phone = false } = {}) {
     const r = rng(71), end = points[points.length - 1], list = [];
     for (let i = 0; i < 24; i++) { const p = V(...end).addScaledVector(s, (i / 23 - 0.5) * wide * 1.12); list.push(taperTube([p, p.clone().add(V(r.in(-0.01, 0.01), -0.05, r.in(-0.01, 0.01))), p.clone().add(V(r.in(-0.02, 0.02), -0.1, r.in(-0.02, 0.02)))], [0.005, 0.004, 0.002], { seg: 4, round: 5 })); }
     add(mergeGeometries(list), once(`fringe|${fringe}`, () => std({ color: fringe })), { to });
+  }
+  /** A turned wooden chair with a bowed back. */
+  function chair(at, yaw, { arms = false, cushion, scale = 1, to = root } = {}) {
+    const c = group(at, yaw, to), parts = [], tube = (pts, rad, o = {}) => parts.push(taperTube(pts.map((p) => V(...p)), rad, { seg: 16, round: 9, uvLen: 0.8, ...o }));
+    c.scale.setScalar(scale);
+    const seat = new THREE.ExtrudeGeometry(rounded(0.5, 0.48, 0.14), { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, 0.43, 0);
+    for (const [x, z] of [[-0.22, 0.2], [0.22, 0.2], [-0.2, -0.2], [0.2, -0.2]]) tube([[x * 0.8, 0.45, z * 0.8], [x * 0.93, 0.25, z * 0.93], [x * 1.08, 0, z * 1.08]], (t) => 0.021 + 0.008 * Math.sin(t * 9) * (1 - t) - t * 0.004);
+    tube([[-0.2, 0.2, 0.19], [0, 0.205, 0.17], [0.2, 0.2, 0.19]], () => 0.011);
+    tube([[-0.2, 0.22, 0], [0.2, 0.22, 0]], () => 0.011);
+    const lean = (y) => -0.2 - (y - 0.45) * 0.24, bow = (x) => 0.45 + 0.56 * Math.sqrt(Math.max(0, 1 - (Math.abs(x) / 0.25) ** 3.2));
+    tube([[-0.21, 0.45, lean(0.45)], [-0.25, 0.7, lean(0.7)], [-0.2, 0.93, lean(0.93)], [0, 1.02, lean(1.02)], [0.2, 0.93, lean(0.93)], [0.25, 0.7, lean(0.7)], [0.21, 0.45, lean(0.45)]], () => 0.017, { seg: 40 });
+    for (let i = -3; i <= 3; i++) { const x = i * 0.055, y = bow(x * 1.18) - 0.005; tube([[x, 0.45, -0.2], [x * 1.18, y, lean(y)]], (t) => 0.0085 + 0.003 * Math.sin(t * 3.14), { seg: 6, round: 6 }); }
+    if (arms) for (const s of [-1, 1]) {
+      tube([[s * 0.25, 0.71, lean(0.71)], [s * 0.3, 0.7, -0.05], [s * 0.29, 0.69, 0.14], [s * 0.26, 0.685, 0.24]], (t) => 0.016 + 0.01 * ease((t - 0.6) * 2.5));
+      tube([[s * 0.28, 0.69, 0.14], [s * 0.24, 0.45, 0.13]], () => 0.013, { seg: 8 });
+    }
+    add(mergeGeometries([seat, ...parts.map((g) => g.toNonIndexed())]), mats.dark, { to: c });
+    if (cushion) add(pillow(0.4, 0.38, 0.16), cushion, { to: c, at: V(0.01, 0.65, -0.15), turn: [-0.26, 0, 0.06] });
+    return c;
+  }
+  /** A brass table lamp with a painted cloth shade. Its flame stands inside the shade. */
+  function tableLamp(at, { scale = 1, strength = 2.4, reach = 5, shadow = false } = {}) {
+    const p = Array.isArray(at) ? V(...at) : at, g = group(p);
+    g.scale.setScalar(scale);
+    add(turned([[0.09, 0], [0.095, 0.015], [0.06, 0.035], [0.025, 0.05], [0.02, 0.09], [0.034, 0.13], [0.022, 0.17], [0.014, 0.24], [0.014, 0.36]], 28), mats.brass, { to: g });
+    const cloth = canvasTexture(512, 256, (c, W, H) => {
+      const r = rng(88), f = c.createLinearGradient(0, 0, 0, H);
+      f.addColorStop(0, '#c9772a'); f.addColorStop(0.6, '#ffc877'); f.addColorStop(1, '#e79a43');
+      c.fillStyle = f; c.fillRect(0, 0, W, H);
+      strokes(c, W, H, r, 260, ['#ffe2a6', '#d98a3a', '#f3b35e'], { len: [10, 50], wide: [2, 6], angle: 1.57, spread: 0.1, alpha: [0.1, 0.3] });
+      c.strokeStyle = c.fillStyle = 'rgba(122,60,20,.6)';
+      for (let i = 0; i < 8; i++) { const x = i * 64 + 32; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 18, 236); c.quadraticCurveTo(x + 14, 150, x + 4, 48); c.stroke(); for (let j = 0; j < 9; j++) { const y = 215 - j * 18, s = j % 2 ? 1 : -1; c.beginPath(); c.ellipse(x + s * 13, y, 11, 5, -s * 0.7, 0, TAU); c.fill(); } }
+      c.fillRect(0, 0, W, 8); c.fillRect(0, 246, W, 10);
+    });
+    add(turned([[0.2, 0], [0.175, 0.09], [0.13, 0.18], [0.1, 0.22]], 36, 4), new THREE.MeshStandardMaterial({ map: cloth, emissiveMap: cloth, emissive: '#ffb765', emissiveIntensity: 1.15, side: THREE.DoubleSide, roughness: 0.8 }), { to: g, at: V(0, 0.3, 0), cast: false, get: false });
+    const f = flame(p.clone().add(V(0, 0.37 * scale, 0)), { strength, reach, size: 1.1, halo: 0.45, shadow });
+    return { group: g, flame: f };
   }
   /** A jug with a bunch of flowers in it. */
   function jug(at, { scale = 1, to = root, kinds = ['lilac', 'white'], seed = 93, high = [0.36, 0.56] } = {}) {
@@ -644,7 +702,7 @@ export function workshop({ phone = false } = {}) {
   const foam = (at, size = 0.5) => { const s = []; for (let i = 0; i < 3; i++) { const g = glow(V(...at), size, '#f4fbf5', 0.3); g.scale.set(size * 1.6, size * 0.5, 1); root.add(g); s.push(g); } updates.push(() => s.forEach((g, i) => { const k = (time.value * 0.7 + i / 3) % 1; g.scale.set(size * (0.6 + k * 1.6), size * (0.25 + k * 0.3), 1); g.material.opacity = 0.34 * Math.sin(k * Math.PI); })); };
 
   return {
-    root, phone, add, group, std, mats, leaf, bloom, deck, once, join, stoneTint, block, arch, wall, round, weave, knit, throwOver, jug, bookRow, bookMat,
+    root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, bookRow, bookMat,
     land, flags, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
