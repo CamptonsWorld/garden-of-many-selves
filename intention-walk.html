@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18221b">
+  <title>The Intention Garden · Garden of Many Selves</title>
+  <meta name="description" content="Walk through the English cottage garden, tend a living intention, and find a quiet space beneath the trees.">
+  <link rel="stylesheet" href="intention-walk.css">
+  <script defer src="intention-model.js"></script>
+  <script defer src="intention-walk.js"></script>
+</head>
+<body>
+  <header class="walk-top">
+    <a href="index.html">Garden of Many Selves</a>
+    <a href="map.html#arrive-self">Back to the Tree of Self ↗</a>
+  </header>
+  <main id="walk">
+    <div class="walk-intro">
+      <span class="kicker">A path from the Tree of Self</span>
+      <h1>The Intention Garden</h1>
+      <p>Walk through the gate. You can plant something, or come just as you are.</p>
+      <details class="walk-field-note"><summary>A note about the garden and the forest</summary>
+        <p>Inside the wall, you choose what to tend. Beyond it, the forest grows in its own way. Neither place is better. Both belong here.</p>
+        <p>Start with one thing you can give a little attention today. Roots can grow before anything shows. Fallen leaves can make compost, but you don’t have to turn what hurts into a lesson. You can water a seed without having to command the weather.</p>
+        <p class="small">The garden is a metaphor, not a measure of anyone’s healing. Read more: <a href="https://www.gutenberg.org/ebooks/113">The Secret Garden</a> · <a href="https://michaelpollan.com/books/second-nature/">Second Nature</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/23538911/">A study of attention</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/24145331/">A study of reframing in context</a>.</p>
+      </details>
+    </div>
+    <section class="scene" aria-labelledby="scene-title">
+      <div class="picture">
+        <img id="scene-picture" src="art/intention-walk/gate.webp" width="1536" height="1024" alt="An iron gate opens onto a curving English cottage garden path.">
+        <a class="hotspot" id="picture-link" hidden href="#guide" aria-label="Walk through the gate"><span aria-hidden="true">✧</span></a>
+        <span id="scene-marker" aria-hidden="true">01 / 10</span>
+      </div>
+      <div class="scene-content">
+        <p class="kicker" id="scene-area">The entrance</p>
+        <h2 id="scene-title" tabindex="-1">The open gate</h2>
+        <p id="scene-copy">The garden is already growing along the edges. The soil closer to the path is yours to fill.</p>
+        <nav id="scene-actions" class="actions" aria-label="Walk from this spot"></nav>
+        <noscript><p>This walk uses JavaScript. You can still <a href="intentions.html">open the illustrated plots</a>.</p></noscript>
+        <section id="walk-optional" aria-label="A little more here" hidden>
+          <section id="plot-status" hidden aria-label="Your intention beds">
+            <h3>Your intention beds</h3>
+            <p id="plot-count"></p>
+            <a class="quiet-link" href="intentions.html">Plant, tend, harvest, or release in the illustrated plot ↗</a>
+            <p class="small">The views here show how a bed might look at different stages. Your actual plants are in the illustrated plot.</p>
+          </section>
+          <section id="quiet-choices" hidden aria-label="Quiet clearing activities">
+            <h3>What would feel right here?</h3>
+            <div class="actions" id="quiet-actions"></div>
+            <p id="quiet-note" aria-live="polite">You can stay without choosing anything.</p>
+            <section id="quiet-video" aria-labelledby="quiet-video-title">
+              <h3 id="quiet-video-title">Reiki with Dani</h3>
+              <p class="small">An optional one-minute video. Loading it connects to YouTube. You can stay here without playing anything.</p>
+              <button type="button" class="action" id="quiet-video-load">Load Dani’s Reiki video from YouTube</button>
+              <button type="button" class="action" id="quiet-video-remove" hidden>Remove video</button>
+              <div id="quiet-video-player"></div>
+            </section>
+          </section>
+        </section>
+      </div>
+    </section>
+    <nav id="view-menu" class="view-menu" aria-label="All ten garden views" hidden>
+      <h2>Pause anywhere along the way</h2>
+      <ol id="all-views"></ol>
+    </nav>
+  </main>
+</body>
+</html>
