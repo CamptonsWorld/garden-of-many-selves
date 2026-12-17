@@ -332,7 +332,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  const WEL_BEATS=[["wave",1,0],["joy",1.12,-.05],["heart",.92,.05],["nod",.86,0]];
  function welcome(){welcoming=true;
   const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
-  el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-glow"></div>'+
+  el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("door.webp")+')"></div><div class="g-wel-glow"></div>'+
    '<div class="g-wel-lights" aria-hidden="true">'+WEL_LIGHTS.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;transition-delay:'+i*150+'ms;animation-delay:'+(i%5)*-.7+'s"></i>').join("")+'</div>'+
    '<div class="g-wel-lumi"><img src="'+asset("ui/lumina.webp")+'" alt=""></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
    '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
@@ -346,7 +346,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   function level(){if(n<0||n>=WELCOME.length||voice.paused)return -1;const env=mouths&&mouths[voiceKey(WELCOME[n])];if(!env)return -1;const i=Math.floor(voice.currentTime*25);return i<env.length?+env[i]/9:0}
   const big=!(navigator.connection&&/(^|-)[23]g$/.test(navigator.connection.effectiveType||""));
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const ready=figure(big).then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.voice(level);L.act("wave")}).catch(()=>{});
+  const ready=figure(big).then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.voice(level);L.act(reduce.matches?"wave":"threshold");if(!reduce.matches)return wait(1900)}).catch(()=>{});
   // her words, one at a time as she says them (keeping pace with her clip once it plays)
   function words(text,secs){clearInterval(ticker);const parts=text.split(" ");let at=0;
    sayEl.innerHTML=parts.map(w=>{const s=at;at+=w.length+1;return'<span data-at="'+s/text.length+'"'+(WEL_GOLD.test(w)?' class="lit"':"")+">"+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>"}).join(" ");

@@ -29,7 +29,7 @@ const approachSpot={pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],sel
 const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
  moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
  crypt:{t:"arch",x:70,y:42,w:12,h:22},labyrinth:{t:"arch",x:51,y:42,w:22,h:40},atlas:{t:"arch",x:50,y:47,w:16,h:34},pool:{t:"water",x:50,y:34,w:30,h:10}};
-const doorstep={door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
+const doorstep=window.gardenMap?.doorsteps||{door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
 const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["Moonstone Walk","Branching hedge maze","Color & Shape","Wayside Trials"],sun:["Sun Terrace reflection","Showing up in small ways"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Fairy House","Inner-child play","Intention Plot"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","How to choose a practice"],water:["Signs of growth","Personal readings","Reiki"],oracle:["Pick a reading pile","One-card pull","Tarot reflection"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
 const roomPurpose={pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring an image from a dream into the light for a moment.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
 const scenes={pool:"water",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
@@ -297,6 +297,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.el.hidden&&st
 
 /* ------------------------------------------------------------------- boot */
 async function boot(){
+ const image=window.gardenMap?.image||"art/world.webp";
+ if($("w-flat-img").getAttribute("src")!==image)$("w-flat-img").src=image;
  buildPins();
  const deep=/^(arrive|room)-/.test(location.hash.slice(1));
  // a link straight to a place shows the place first, then builds the 3D map quietly behind it
@@ -305,7 +307,7 @@ async function boot(){
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){
   try{const mod=window.GardenWorld||await import(new URL("ui/world3d.js",document.baseURI).href);
-   let texture;
+   let texture=image;
    if(location.protocol==="file:"){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="ui/world-tex.js";s.onload=ok;s.onerror=no;document.head.append(s)});texture=window.GARDEN_WORLD_TEX}
    world=await mod.createWorld({texture,canvas:$("w-gl"),container:worldBox,places:gardenPlaces.filter(p=>p[0]!=="atlas").map(p=>({id:p[0],x:p[8],y:p[9]}))});
    worldBox.classList.add("gl");
