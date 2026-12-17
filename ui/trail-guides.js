@@ -1,9 +1,9 @@
 /* Wayside encounters, independent of places and saves. */
 (() => {
   const guides = [
-    {name:'Fox at Fern Bend', symbol:'fox', x:26.7, y:44.6, note:'A russet fox slips between the ferns, then stops on a sun-warmed stone.', invitation:'Trace one curving fern frond with your eyes. The fox has a little time to spare, and so do you.', nearby:[['Quiet Grove','grove'],['Reflection Pool','pool']]},
-    {name:'Owl at Lantern Fork', symbol:'owl', x:41.9, y:23.8, note:'An owl settles on the forked branch above a little brass lantern.', invitation:'Let your eyes drift to one thing in the distance. What detail comes into view when you give it a second look?', nearby:[['Star Observatory','intuition'],['Sun Terrace','sun']]},
-    {name:'Frog at Reed Crossing', symbol:'frog', x:77.4, y:86.5, note:'A green frog sits beside the path where the reeds brush the stones.', invitation:'Imagine the frog taking one enormous leap. If you felt like being a little silly today, what would you try?', nearby:[['Moon Garden','moon'],['Healing Waters','water']]}
+    {name:'Fox at Fern Bend', symbol:'fox', x:19.5, y:32.9, note:'A russet fox slips between the ferns, then stops on a sun-warmed stone.', invitation:'Trace one curving fern frond with your eyes. The fox has a little time to spare, and so do you.', nearby:[['Quiet Grove','grove'],['Reflection Pool','pool']]},
+    {name:'Owl at Lantern Fork', symbol:'owl', x:38.1, y:23.8, note:'An owl settles on the forked branch above a little brass lantern.', invitation:'Let your eyes drift to one thing in the distance. What detail comes into view when you give it a second look?', nearby:[['Star Observatory','intuition'],['Sun Terrace','sun']]},
+    {name:'Frog at Reed Crossing', symbol:'frog', x:76.3, y:85.1, note:'A green frog sits beside the path where the reeds brush the stones.', invitation:'Imagine the frog taking one enormous leap. If you felt like being a little silly today, what would you try?', nearby:[['Moon Garden','moon'],['Healing Waters','water']]}
   ];
   const draw = {
     fox:'<path fill="#efae70" d="M4 3l6 4a8 8 0 0 1 4 0l6-4-1 9c-1 5-4 8-7 9-3-1-6-4-7-9z"/><path fill="#fff2c1" d="M5 12l7 4 7-4c-1 5-4 8-7 9-3-1-6-4-7-9"/><path fill="#352520" d="M7 11h2v2H7zm8 0h2v2h-2zm-5 5h4l-2 2z"/>',

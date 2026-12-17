@@ -58,21 +58,6 @@ if(params.get("from")==="door"){here="door";try{sessionStorage.removeItem("garde
 const isMist=id=>!visited.has(id)&&!starter.has(id)&&id!=="atlas";
 
 /* ---------------------------------------------------------- flat fallback */
-let pathTexture;
-async function pathArtwork(){
- if(pathTexture)return pathTexture;
- return pathTexture=(async()=>{
-  const original="art/world.webp";
-  if(location.protocol==="file:")return original;
-  try{
-    const [base,paths]=await Promise.all([load(original),load("art/world-pathways.svg")]);
-    if(!base.naturalWidth||!paths.naturalWidth)return original;
-    const c=Object.assign(document.createElement("canvas"),{width:base.naturalWidth,height:base.naturalHeight});
-    const ctx=c.getContext("2d");ctx.drawImage(base,0,0);ctx.drawImage(paths,0,0,c.width,c.height);
-    return c.toDataURL("image/webp",.94);
-  }catch{return original;}
- })();
-}
 function flatWorld(){
  const box=$("w-world"),img=$("w-flat-img");let s=1,ox=0,oy=0,base=1,busy=false;
  const nat={w:2400,h:1600};
@@ -95,7 +80,7 @@ function flatWorld(){
   intro(ms=1600){s=base*2.4;apply();return this.overview(ms)},
   pause(){},wasDrag(){return !!(drag&&drag.moved)},zoomed:false,onframe:null
  };
- if(location.protocol!=="file:")pathArtwork().then(src=>{if(src!==img.getAttribute("src"))img.src=src;return img.decode?.()}).catch(()=>{}).finally(fit);else img.decode?.().catch(()=>{}).finally(fit);fit();return api;
+ img.decode?.().catch(()=>{}).finally(fit);fit();return api;
 }
 
 /* -------------------------------------------------------------- the world */
@@ -322,7 +307,7 @@ async function boot(){
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){
   try{const mod=window.GardenWorld||await import(new URL("ui/world3d.js",document.baseURI).href);
-   let texture=await pathArtwork();
+   let texture="art/world-trails.webp";
    if(location.protocol==="file:"){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="ui/world-tex.js";s.onload=ok;s.onerror=no;document.head.append(s)});texture=window.GARDEN_WORLD_TEX}
    world=await mod.createWorld({texture,canvas:$("w-gl"),container:worldBox,places:gardenPlaces.filter(p=>p[0]!=="atlas").map(p=>({id:p[0],x:p[8],y:p[9]}))});
    worldBox.classList.add("gl");
