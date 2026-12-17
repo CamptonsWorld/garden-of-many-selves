@@ -2,6 +2,7 @@
 // open, the same in every place. A place gives its build, its views and its spots (see grove.js for the shape).
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
+import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
 import { visited } from './keep.js';
 
@@ -37,13 +38,21 @@ export function choices(label, items, onpick, chosen) {
   return g;
 }
 
-/** The other places, for "Garden paths". */
-export const PLACES = [
-  ['self', 'Tree of Self', './index.html'], ['oracle', 'Oracle Nook', './oracle.html'], ['grove', 'Quiet Grove', './grove.html'], ['pool', 'Reflection Pool', './pool.html'],
-  ['moon', 'Moon Garden', './moon.html'], ['intuition', 'Star Observatory', './observatory.html'], ['water', 'Healing Waters', './water.html'], ['sun', 'Sun Terrace', './sun.html'],
-  ['library', 'Wisdom Library', './library.html'], ['atlas', 'Personal Atlas', './atlas.html'], ['crypt', 'The Shadow Crypt', './crypt.html'], ['labyrinth', 'The Labyrinth', './labyrinth.html'],
-];
-export const BUILT = new Set(['self', 'oracle', 'grove', 'pool', 'moon', 'intuition', 'water', 'sun', 'library', 'atlas', 'crypt', 'labyrinth']);
+export { BUILT, PLACES };
+
+/** "Garden paths": the way to every other place. Returns { button, isOpen(), show(on) }. */
+export function gardenPaths(mine) {
+  const paths = h('div.paths', { hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Garden paths' });
+  const open = button('Garden paths', () => showPaths(true), 'quiet');
+  const pathsClose = button('Close', () => showPaths(false), 'quiet');
+  paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
+    h('ul', ...PLACES.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
+    h('div.reader-row', link('The painted map', '../map.html'), pathsClose)));
+  document.body.append(paths);
+  function showPaths(on) { paths.hidden = !on; for (const x of document.body.children) if (x !== paths) x.inert = on; (on ? paths.querySelector('a') : open).focus({ preventScroll: true }); }
+  paths.onclick = (e) => { if (e.target === paths) showPaths(false); };
+  return { button: open, isOpen: () => !paths.hidden, show: showPaths };
+}
 
 export async function visit(def) {
   // ---- what sits over the picture ------------------------------------------------------------------------------------
@@ -246,16 +255,8 @@ export async function visit(def) {
   }
 
   // ---- garden paths: the other places -------------------------------------------------------------------------------------
-  const paths = h('div.paths', { hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Garden paths' });
-  const pathsButton = button('Garden paths', () => showPaths(true), 'quiet');
-  const pathsClose = button('Close', () => showPaths(false), 'quiet');
-  paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('ul', ...PLACES.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === def.id ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
-    h('div.reader-row', link('The painted map', '../map.html'), pathsClose)));
-  document.body.append(paths);
-  function showPaths(on) { paths.hidden = !on; (on ? paths.querySelector('a') : pathsButton).focus({ preventScroll: true }); }
-  paths.onclick = (e) => { if (e.target === paths) showPaths(false); };
-  $('actions').prepend(pathsButton);
+  const paths = gardenPaths(def.id);
+  $('actions').prepend(paths.button);
 
   // ---- pointer and keys ----------------------------------------------------------------------------------------------------
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
@@ -287,7 +288,7 @@ export async function visit(def) {
   });
   canvas.addEventListener('pointercancel', () => (drag = null));
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (!paths.hidden) showPaths(false); else if (state === 'panel') close(); return; }
+    if (e.key === 'Escape') { if (paths.isOpen()) paths.show(false); else if (state === 'panel') close(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button,a,video,audio,input,textarea,select')) return;
     if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
     else if (state === 'here' && spots[Number(e.key) - 1]) openSpot(spots[Number(e.key) - 1].id);

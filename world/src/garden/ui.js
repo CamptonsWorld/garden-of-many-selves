@@ -1,6 +1,8 @@
 // The Garden's layer over the walk: the Tree of Self's text box, the Living Map, the prompt to speak, and the
 // links back into the rest of the site. Plain DOM, styled by world/garden.css.
 
+import { PLACES } from '../places/list.js';
+
 const $ = (id) => document.getElementById(id);
 const SITE = '../';
 
@@ -64,10 +66,11 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
     onPanel(which);
   }
 
-  function go(href) {
+  const go = (href) => leave(SITE + href);
+  function leave(href) {
     document.body.style.transition = 'opacity .5s';
     document.body.style.opacity = '0';
-    setTimeout(() => (location.href = SITE + href), 420);
+    setTimeout(() => (location.href = href), 420);
   }
 
   // ---- the text box ----------------------------------------------------------------------------------------------
@@ -154,14 +157,15 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
     a.className = `pin${here ? ' here' : ''}`;
     a.style.left = `${x}%`;
     a.style.top = `${y}%`;
-    a.href = here ? '#' : `${SITE}map.html#arrive-${id}`;
+    const way = PLACES.find(([q]) => q === id)?.[2] ?? `${SITE}map.html#arrive-${id}`;
+    a.href = here ? '#' : way;
     a.innerHTML = '<i></i><span></span><em></em>';
     a.querySelector('span').textContent = here ? `${name} · you are here` : name;
-    a.querySelector('em').textContent = here ? 'Walkable now in 3D' : line;
+    a.querySelector('em').textContent = here ? 'The door is open' : line;
     a.onclick = (e) => {
       e.preventDefault();
       if (here) closeMap();
-      else go(`map.html#arrive-${id}`);
+      else leave(way);
     };
     pins.append(a);
   }

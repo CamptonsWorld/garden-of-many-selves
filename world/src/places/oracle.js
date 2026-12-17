@@ -2,6 +2,7 @@
 // opens. The things themselves are in oracle-scene.js; the readings are the site's own (oracle-readings.js).
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
+import { gardenPaths } from './visit.js';
 import { BALL, buildOracle, CARD, LAMP, PILES, SUN } from './oracle-scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -304,7 +305,10 @@ canvas.addEventListener('pointerup', (e) => {
   else if (state === 'seat') { const n = pileAt(e); if (n) choose(n); }
 });
 canvas.addEventListener('pointercancel', () => (drag = null));
+const paths = gardenPaths('oracle');
+document.querySelector('.hud-actions').prepend(paths.button);
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && paths.isOpen()) { paths.show(false); return; }
   if (e.target.closest?.('button,a,video,input')) { if (e.key !== 'Escape') return; }
   if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
   else if (state === 'seat' && /^[1-3]$/.test(e.key)) choose(Number(e.key));
