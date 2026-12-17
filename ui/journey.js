@@ -310,10 +310,11 @@ async function boot(){
  let gl=null;
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){
-  try{const mod=window.GardenWorld||await import(new URL("ui/world3d.js",document.baseURI).href);
+  try{const liveCoast=location.protocol!=="file:"&&image!==window.gardenMap?.referenceImage;
+   const mod=liveCoast?await import(new URL("ui/world3d.js",document.baseURI).href):(window.GardenWorld||await import(new URL("ui/world3d.js",document.baseURI).href));
    let texture=image;
    if(location.protocol==="file:"){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="ui/world-tex.js";s.onload=ok;s.onerror=no;document.head.append(s)});texture=window.GARDEN_WORLD_TEX}
-   world=await mod.createWorld({texture,canvas:$("w-gl"),container:worldBox,places:gardenPlaces.filter(p=>p[0]!=="atlas").map(p=>({id:p[0],x:p[8],y:p[9]}))});
+   world=await mod.createWorld({texture,referenceTexture:liveCoast?window.gardenMap?.referenceImage:null,referencePlaces:liveCoast?window.gardenMap?.referencePlaces:null,canvas:$("w-gl"),container:worldBox,places:gardenPlaces.filter(p=>p[0]!=="atlas").map(p=>({id:p[0],x:p[8],y:p[9]}))});
    worldBox.classList.add("gl");
   }catch(err){console.warn("3D map unavailable, using the painted map",err);world=null}
  }

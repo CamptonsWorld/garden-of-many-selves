@@ -14,8 +14,11 @@ window.gardenPlaces=[
 ];
 
 // Keep offline file:// playback aligned to its existing embedded classic-map texture.
+const classicPinPositions=window.gardenPlaces.map(p=>({id:p[0],x:p[8],y:p[9]})).filter(p=>p.id!=="atlas");
 const coastalPins = {pool:[24.67,20.02],intuition:[50.72,12.89],sun:[81.05,15.14],grove:[16.28,42.77],self:[40.56,38.87],moon:[82.36,43.36],library:[20.05,63.77],water:[63.02,67.19],oracle:[84.96,62.60],crypt:[40.82,65.23],labyrinth:[63.15,44.14]};
 window.gardenMap={
+ referenceImage:"art/world.webp",
+ referencePlaces:classicPinPositions,
  image:location.protocol==="file:"?"art/world.webp":"art/world-coastal-map.webp",
  doorsteps:location.protocol==="file:"?null:{door:[47.98,92.09],pool:[23.50,31.74],intuition:[50.65,25.00],sun:[76.69,27.34],grove:[17.84,48.73],self:[42.19,51.66],moon:[82.94,51.86],library:[20.31,73.73],water:[60.22,75.98],oracle:[79.17,71.19],crypt:[40.17,75.88],labyrinth:[60.61,52.93]}
 };

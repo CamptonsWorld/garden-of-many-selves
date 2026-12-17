@@ -276,13 +276,7 @@ export async function mountLumina3D({ detail = false } = {}) {
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   // a move by name; `seconds` holds one for as long as it's wanted (she talks while her words are written out)
   function act(name, seconds) {
-    if (name === 'arrive' || name === 'threshold') {
-      const through = name === 'threshold';
-      wake();
-      arrive = { t: 0, dur: through ? 1.85 : 2.2, through };
-      crossTo(clip('Walk'), 0.2);
-      return;
-    }
+    if (name === 'arrive') { arrive = { t: 0, dur: 2.2 }; crossTo(clip('Walk'), 0.2); return; }
     if (name === 'lookaround') { crossTo(clip('Idle_LookAround'), 0.5, true); return; }
     if (!GESTURES[name]) return;
     wake();
@@ -377,15 +371,9 @@ export async function mountLumina3D({ detail = false } = {}) {
     if (arrive) {
       arrive.t += dt;
       const k = ease(arrive.t / arrive.dur);
-      if (arrive.through) {
-        body.position.x = -0.1 * (1 - k);
-        body.position.z = -1.22 * (1 - k);
-        body.rotation.y = .075 * (1-k);
-      } else {
-        body.position.x = -0.9 * (1 - k);
-        body.rotation.y = (Math.PI / 2) * (1 - ease((arrive.t - arrive.dur * 0.55) / (arrive.dur * 0.45)));
-      }
-      if (arrive.t >= arrive.dur) { arrive = null; body.position.x = 0; body.position.z = 0; body.rotation.y = 0; crossTo(idle, 0.4); act('wave'); }
+      body.position.x = -0.9 * (1 - k);
+      body.rotation.y = (Math.PI / 2) * (1 - ease((arrive.t - arrive.dur * 0.55) / (arrive.dur * 0.45)));
+      if (arrive.t >= arrive.dur) { arrive = null; body.position.x = 0; body.rotation.y = 0; crossTo(idle, 0.4); act('wave'); }
     }
     mixer.update(dt);
     body.updateMatrixWorld(true);

@@ -33,7 +33,7 @@ function axis(half,seg,reach){const step=half*2/seg,a=[];for(let i=0;i<=seg;i++)
  let s=step,x=half;const out=[];while(x<reach){s*=1.17;x+=s;out.push(Math.min(x,reach))}
  return [...out.slice().reverse().map(v=>-v),...a,...out]}
 
-export async function createWorld({canvas,container,places,texture="art/world.webp"}){
+export async function createWorld({canvas,container,places,texture="art/world.webp",referenceTexture=null,referencePlaces=null}){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
  renderer.setPixelRatio(Math.min(1.75,devicePixelRatio||1));
  renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
@@ -42,12 +42,19 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  const camera=new THREE.PerspectiveCamera(38,1,.1,600);
 
  // decode the painting off the main thread where the browser allows it, so the page never freezes on it
- let tex,src=null;
- try{const blob=await (await fetch(texture)).blob();src=await createImageBitmap(blob);const up=await createImageBitmap(src,{imageOrientation:"flipY"});
-  tex=new THREE.Texture(up);tex.flipY=false;tex.needsUpdate=true}
- catch(e){tex=await new THREE.TextureLoader().loadAsync(texture);src=tex.image}
+ async function decodePainting(url){
+  let tex,src=null;
+  try{const response=await fetch(url);if(!response.ok)throw new Error("map image unavailable");
+   src=await createImageBitmap(await response.blob());const up=await createImageBitmap(src,{imageOrientation:"flipY"});
+   tex=new THREE.Texture(up);tex.flipY=false;tex.needsUpdate=true}
+  catch(e){tex=await new THREE.TextureLoader().loadAsync(url);src=tex.image}
+  tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.colorSpace=THREE.NoColorSpace;tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;
+  return {tex,src};
+ }
+ const [painting,reference]=await Promise.all([decodePainting(texture),referenceTexture&&referenceTexture!==texture?decodePainting(referenceTexture).catch(()=>null):null]);
+ const {tex}=painting;
+ const {src,tex:woodTex}=reference||painting;
  const breathe=()=>new Promise(r=>setTimeout(r,0));
- tex.anisotropy=renderer.capabilities.getMaxAnisotropy();tex.colorSpace=THREE.NoColorSpace;tex.generateMipmaps=true;tex.minFilter=THREE.LinearMipmapLinearFilter;
 
  // ---------- relief: read the painting's light and dark into a soft height field ----------
  const RX=240,RZ=160;let lum=null;
@@ -55,7 +62,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   const c2=document.createElement("canvas");c2.width=RX+1;c2.height=RZ+1;const x2=c2.getContext("2d",{willReadFrequently:true});x2.filter="blur(2px)";x2.drawImage(c1,0,0,RX+1,RZ+1);
   const d=x2.getImageData(0,0,RX+1,RZ+1).data;lum=new Float32Array((RX+1)*(RZ+1));for(let i=0;i<lum.length;i++){const r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255;lum[i]=.3*r+.55*g+.15*b-Math.max(0,b-Math.max(r,g))*.8}
  }catch(e){lum=null}
- const spots=places.map(pl=>[(pl.x/100-.5)*W,(pl.y/100-.5)*H]);
+ const spots=(reference?referencePlaces||places:places).map(pl=>[(pl.x/100-.5)*W,(pl.y/100-.5)*H]);
  function relief(x,z){if(!lum)return 0;const u=(x/W+.5)*RX,v=(z/H+.5)*RZ;const i=clamp(Math.round(u),0,RX),j=clamp(Math.round(v),0,RZ);
   let r=(.42-lum[j*(RX+1)+i])*1.05;
   const ex=Math.min(x+W/2,W/2-x)/W,ez=Math.min(z+H/2,H/2-z)/H;r*=clamp(Math.min(ex,ez)*9,0,1); // settle into the edges
@@ -85,11 +92,11 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   const y=(ii,jj)=>pos[(jj*nx+ii)*3+1];return lerp(lerp(y(i,j),y(i+1,j),tx),lerp(y(i,j+1),y(i+1,j+1),tx),tz)}
 
  const MIST_N=12;
- const uni={map:{value:tex},t:{value:0},mist:{value:Array.from({length:MIST_N},()=>new THREE.Vector3(0,0,0))},hover:{value:new THREE.Vector2(-1,-1)},hoverAmt:{value:0},
+ const uni={map:{value:tex},classicWood:{value:woodTex},t:{value:0},mist:{value:Array.from({length:MIST_N},()=>new THREE.Vector3(0,0,0))},hover:{value:new THREE.Vector2(-1,-1)},hoverAmt:{value:0},
   dark:{value:DARK},haze:{value:HAZE},reveal:{value:0},sun:{value:new THREE.Vector3(-.55,.75,-.38).normalize()}};
  const land=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:uni,
   vertexShader:`varying vec2 vUv;varying vec3 vPos,vN;varying float vDepth;void main(){vUv=uv;vPos=position;vN=normal;vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform sampler2D map;uniform float t,hoverAmt,reveal;uniform vec3 mist[${MIST_N}];uniform vec2 hover;uniform vec3 dark,haze,sun;varying vec2 vUv;varying vec3 vPos,vN;varying float vDepth;
+  fragmentShader:`uniform sampler2D map,classicWood;uniform float t,hoverAmt,reveal;uniform vec3 mist[${MIST_N}];uniform vec2 hover;uniform vec3 dark,haze,sun;varying vec2 vUv;varying vec3 vPos,vN;varying float vDepth;
   ${NOISE}
   vec3 wood(vec2 p,vec3 tc,float beyond){
    float n=fbm3(p*.3);
@@ -103,7 +110,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
    float beyond=max(max(-uv.x,uv.x-1.)*${W}.,max(-uv.y,uv.y-1.)*${H}.);         // world units beyond the painting
    float e=smoothstep(0.,.06,uv.x)*smoothstep(1.,.94,uv.x)*smoothstep(0.,.09,uv.y)*smoothstep(1.,.91,uv.y);
    // texture reads stay outside the branches
-   vec2 um=1.-abs(1.-mod(uv,2.));vec3 tc=texture2D(map,um,4.5).rgb;
+   vec2 um=1.-abs(1.-mod(uv,2.));vec3 tc=texture2D(classicWood,um,4.5).rgb;
    vec3 c0=texture2D(map,uv).rgb;
    float water=smoothstep(.04,.16,c0.b-max(c0.r,c0.g*.94))*smoothstep(.15,.35,c0.b);
    vec2 w=water*vec2(sin(uv.y*140.+t*1.4)+sin(uv.x*90.-t*.9),cos(uv.x*120.+t*1.2))*.0009;
