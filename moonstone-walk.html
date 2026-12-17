@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>The Moonstone Walk · Garden of Many Selves</title><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="moonstone-walk.css"><script defer src="moonstone-walk.js"></script></head>
+<body><header><a href="labyrinth.html">‹ Back to the Labyrinth</a><a href="map.html">Garden map</a></header>
+<main><div class="opening"><p class="kicker">The Labyrinth · A quieter path</p><h1>The Moonstone Walk</h1><p>Follow one winding path through the night garden. There are no wrong turns. Stop at a lantern if you like, or keep walking to the center.</p></div>
+<section class="walking" aria-label="The walk">
+  <svg id="walk" viewBox="0 0 640 640" role="img" aria-label="A single winding stone path, lined with lanterns, leads inward to a moonflower">
+    <defs><radialGradient id="lawn"><stop stop-color="#344763"/><stop offset=".47" stop-color="#213d39"/><stop offset="1" stop-color="#111b23"/></radialGradient><radialGradient id="lamp"><stop stop-color="#fff3c6" stop-opacity=".9"/><stop offset="1" stop-color="#f8ca74" stop-opacity="0"/></radialGradient></defs>
+    <rect width="640" height="640" rx="30" fill="url(#lawn)"/><g id="leaves"></g>
+    <path class="stone-foot" id="edging"/><path class="stone-path" id="trail"/><path class="stone-studs" id="studs"/>
+    <g id="stops"></g><path d="M320 306q18 14 0 28q-18-14 0-28m-14 14q14-18 28 0q-14 18-28 0" fill="#e5c7f2" opacity=".82"/>
+    <circle id="walker" r="7.5" fill="#dafaef" stroke="#3b6e83" stroke-width="2.5"/>
+  </svg>
+  <div class="walk-panel"><p class="kicker" id="walk-marker">At the threshold</p><p id="walk-story" role="status">The first stone is cool and silver. Walk when you’re ready.</p>
+  <div class="actions"><button id="walk-back" type="button" disabled>Step back</button><button id="walk-forward" type="button">Walk toward the first lantern</button></div>
+  <button class="minor" id="walk-reset" type="button" hidden>Return to the entrance</button>
+  <div id="grail" hidden><button id="grail-open" type="button" aria-expanded="false" aria-controls="grail-story">Look closer at the silver cup</button>
+  <article id="grail-story" hidden><p class="kicker">A Garden retelling</p><h2>The Lantern Grail</h2><p>The cup holds a little rain. A moth alights on its rim, and the water catches a star. The old stories ask what a traveler would do with such a vessel. Here the question is smaller: <em>What would you fill it with, and who would you share it with?</em></p><p class="source">Inspired by <a href="https://www.cambridge.org/core/books/abs/companion-to-chretien-de-troyes/arthurian-legend-before-chretien/E37C5CE5589547F78408AA5C21ECD2DE" rel="noopener">stories of the Grail</a>.</p></article></div>
+  </div>
+</section>
+<details class="sources"><summary>About this path</summary><p>This is an original Garden spiral, not a replica of a historic design. Compare <a href="https://labyrinthsociety.org/make-a-labyrinth/">examples from The Labyrinth Society</a> and the <a href="https://www.cathedrale-chartres.org/en/cathedrale/monument/le-labyrinthe/">labyrinth at Chartres Cathedral</a>.</p></details>
+</main></body></html>

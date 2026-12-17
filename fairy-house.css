@@ -1,0 +1,39 @@
+:root{color-scheme:dark;--night:#161322;--panel:#211c29;--amber:#f2d499;--ink:#fff6e4;--muted:#e2d3ce;--line:#8c6f85}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 0,#3b2d28,#1d1827 43%,var(--night) 82%);font:1rem/1.6 system-ui,sans-serif}
+a{color:var(--amber)}
+:focus-visible{outline:3px solid #f9dc8e;outline-offset:4px}
+.house-bar,.house{width:min(100% - 2rem,1040px);margin-inline:auto}
+.house-bar{padding:1rem 0 .65rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.house-bar a{display:inline-flex;align-items:center;min-height:44px}
+.house-bar nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
+.house-brand{font-family:Georgia,serif;font-weight:bold}
+.house-intro{max-width:42rem;margin:2rem auto 1.8rem;text-align:center}
+.house-kicker{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.house-intro h1{font:clamp(2.65rem,8vw,5.2rem)/1.05 Georgia,serif;margin:.2em 0}
+.house-intro p:last-child,.house-foot,figcaption{color:var(--muted)}
+.house-scene{margin:0}
+.house-art{position:relative;isolation:isolate;border-radius:1rem;overflow:hidden;border:1px solid var(--line);box-shadow:0 15px 60px #0008;aspect-ratio:3/2;background:#392724}
+.house-art img{display:block;width:100%;height:100%;object-fit:cover}
+.house-spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:clamp(44px,5vw,58px);aspect-ratio:1;display:grid;place-items:center;text-decoration:none;color:#fff1bf;background:#251b29e6;border:1px solid #efd69e;box-shadow:0 0 21px #ffd482c9;z-index:1}
+.house-spot:where(:hover,:focus-visible){background:#4d2c53;box-shadow:0 0 25px 4px #ffd482da}
+.house-spot span{font-size:1.25rem;line-height:1}
+.house-spot-lantern{--x:28%;--y:55%}.house-spot-table{--x:50%;--y:69%}.house-spot-heart{--x:73%;--y:53%}
+figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
+.house-objects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.8rem}
+.house-objects details{scroll-margin-top:1rem;background:var(--panel);border:1px solid var(--line);border-radius:.75rem}
+.house-objects summary{cursor:pointer;min-height:44px;padding:.8rem 1rem;color:var(--amber);font-weight:650}
+.house-objects summary span{font:700 1.2rem Georgia,serif}
+.house-objects summary small{display:block;color:var(--muted);font-weight:400;margin-left:1.05em}
+.house-body{padding:0 1rem .7rem}
+.house-tea:not([hidden]){display:flex;gap:.45rem;flex-wrap:wrap}
+.house-tea button{font:inherit;min-height:44px;color:var(--ink);background:#352640;border:1px solid #ad89ae;border-radius:.55rem;padding:.4rem .65rem;cursor:pointer}
+.house-tea button[aria-pressed=true]{background:#f2d499;border-color:#f2d499;color:#23172c}
+.house-guest{color:var(--amber)}
+.house-foot{text-align:center;margin:1.4rem 0 2rem}
+@media(max-width:640px){.house-objects{grid-template-columns:1fr}.house-intro{margin-top:1rem}.house-bar{justify-content:center}.house-bar nav{justify-content:center}}
+@media(prefers-reduced-motion:no-preference){
+  .house-spot:not(:hover):not(:focus-visible){animation:house-breathe 3.8s ease-in-out infinite}
+  .house-spot-table{animation-delay:.75s!important}.house-spot-heart{animation-delay:1.5s!important}
+  @keyframes house-breathe{50%{box-shadow:0 0 28px 3px #ffd482ef}}
+}

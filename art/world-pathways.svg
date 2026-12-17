@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560">
+<title>The Garden's woodland pathways</title>
+<defs>
+  <path id="paths" d="M481 528Q484 505 499 489Q512 473 526 458M481 528Q446 516 416 501Q378 481 341 479Q319 479 302 494Q309 484 324 473Q339 465 351 447M302 494Q274 469 225 463Q182 450 162 439M162 439Q146 441 129 450Q111 450 100 436Q86 412 103 381Q115 347 131 315Q134 302 123 285M131 315Q169 322 208 321Q239 319 251 300Q281 327 307 334Q337 344 356 339M123 285Q130 269 151 261Q176 249 206 250Q197 211 205 171M205 171Q222 182 250 176Q277 169 302 158Q332 151 352 155Q387 156 413 141Q432 133 436 121M352 155Q335 177 315 184Q291 202 296 225Q302 248 323 268Q340 290 356 307Q364 320 356 339M436 121Q458 138 477 142Q499 163 533 168Q554 166 585 163Q616 154 631 159Q642 146 656 134M356 339Q396 346 419 327Q429 313 452 304Q477 295 494 298Q515 300 528 284Q541 274 537 264M537 264Q540 234 561 215Q601 179 631 159M537 264Q558 275 575 290Q599 306 626 317Q652 322 674 306Q693 285 687 271M674 306Q648 325 662 351Q672 370 681 389Q690 414 720 418M720 418Q699 434 672 448Q647 466 611 459Q571 447 543 469Q535 475 526 458M494 298Q512 321 522 350Q536 382 521 416Q513 437 526 458M356 339Q363 362 369 385Q371 416 351 447"/>
+  <filter id="edges" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".15" numOctaves="3" seed="22" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6.3" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <linearGradient id="dirt" x2=".95" y2="1"><stop stop-color="#a08668"/><stop offset=".45" stop-color="#877259"/><stop offset="1" stop-color="#b69b73"/></linearGradient>
+</defs>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#edges)">
+  <use href="#paths" stroke="#534b36" opacity=".82" stroke-width="8.2"/>
+  <use href="#paths" stroke="url(#dirt)" opacity=".47" stroke-width="7.4"/>
+  <use href="#paths" stroke="#d6c496" opacity=".67" stroke-width="2.8" stroke-dasharray="1.4 5 2.2 6 .7 4 1.5 7"/>
+  <use href="#paths" stroke="#473d2b" opacity=".36" stroke-width=".8" stroke-dasharray="2 5.7 2 4.4" stroke-dashoffset="3.2" transform="translate(.4 1)"/>
+</g>
+</svg>

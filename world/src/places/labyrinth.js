@@ -291,7 +291,7 @@ visit({
           next.textContent = table.turn === 4 ? 'Play another set' : 'Next turn'; next.hidden = false; next.focus({ preventScroll: true });
         };
         const tabs = choices('Choose a symbol', SYMBOLS.map((s, i) => [i, s]), reveal, -1);
-        body.append(h('p', 'Take up to four turns. Notice your first choice before revealing a randomly picked symbol. Every symbol has an equal chance each turn; a match is not evidence of psychic ability.'), tabs, status, row(next), h('p.reader-note', 'The Labyrinth doesn’t save your choices or grade your intuition. Want to see how chance varies across more turns? ', h('a', { href: '../explore.html#intuition' }, 'Try 20 turns at the Symbol Table'), '.'));
+        body.append(row(link('Take the single-path Moonstone Walk', '../moonstone-walk.html'), link('Play the Wayside Trials', '../labyrinth-trials.html'), link('Visit the Prism Well', '../labyrinth.html#color-game'), link('Visit the Shape Reliquary', '../labyrinth.html#shape-game'), link('Explore the longer painted walk', '../labyrinth.html#lantern-walk')), h('p', 'Take up to four turns. Notice your first choice before revealing a randomly picked symbol. Every symbol has an equal chance each turn; a match is not evidence of psychic ability.'), tabs, status, row(next), h('p.reader-note', 'The Labyrinth doesn’t save your choices or grade your intuition. Want to see how chance varies across more turns? ', h('a', { href: '../explore.html#intuition' }, 'Try 20 turns at the Symbol Table'), '.'));
         table.turn = 1; draw(); status.textContent = 'Take a breath. Choose whichever symbol catches your attention.';
         world.onpick({ token: reveal });
         return () => { world.onpick(null); world.table(-1, -1); };

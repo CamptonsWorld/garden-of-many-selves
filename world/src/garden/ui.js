@@ -16,7 +16,7 @@ const TALK = {
     choices: [
       { label: 'Plant an intention', hint: 'Intention Plot', href: 'intentions.html' },
       { label: 'Open today’s Daily Tending', hint: 'a short prompt', href: 'explore.html#daily' },
-      { label: 'Step through the fairy door', hint: 'the Tree of Self room', href: 'map.html#room-self' },
+      { label: 'Step through the fairy door', hint: 'a little house for play and comfort', href: 'fairy-house.html?from=world' },
       { label: 'Where do the other paths lead?', go: 'paths' },
       { label: 'Just rest here a while', go: 'rest' },
     ],

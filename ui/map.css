@@ -199,3 +199,7 @@ body:has(#location:not([hidden])) .w-pins,body:has(#location:not([hidden])) .w-h
 @keyframes p-rip{0%{opacity:.9;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
 @media (hover:none){.w-portal .p-label{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.w-portal .p-light,.w-portal.door::after{animation:none}}
+
+/* Open-scroll edge: the illustration and its markers still own the map. */
+.w-world::after{content:"";position:absolute;z-index:1;inset:clamp(4px,.7vw,10px);pointer-events:none;border:1px solid rgba(179,152,95,.43);border-radius:1.5% 1.5% 3% 3%;box-shadow:inset 0 0 8px rgba(125,95,61,.52),inset 0 0 36px rgba(36,29,14,.58),0 0 0 1px rgba(15,24,18,.85)}
+@media (max-width:620px){.w-world::after{box-shadow:inset 0 0 10px rgba(36,29,14,.5)}}

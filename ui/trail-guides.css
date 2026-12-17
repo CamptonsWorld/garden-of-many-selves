@@ -1,0 +1,6 @@
+.trail-guide-pin.w-pin{display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:1px solid #c7cf9d;border-radius:50%;background:#1b3129;box-shadow:0 0 0 3px #162c2050,0 2px 16px #08170fcc;color:#fff7d9}
+.trail-guide-pin.w-pin[hidden]{display:none}
+.trail-guide-pin.w-pin:hover,.trail-guide-pin.w-pin:focus-visible{border-color:#fff1ac;background:#2d4a37}
+.trail-guide-pin svg{width:25px;height:25px;pointer-events:none}
+.trail-dialog{width:min(34rem,calc(100% - 2rem));max-height:85svh;overflow:auto;color:#fcf3db;background:#192c24;border:1px solid #bdc796;border-radius:1rem;padding:1.2rem 1.4rem;box-shadow:0 16px 60px #0009}
+.trail-dialog::backdrop{background:#091411bd}.trail-dialog h2{font:500 1.65rem var(--g-serif);margin:.4rem 0 .75rem}.trail-dialog form{text-align:right;margin-top:1rem}.trail-dialog p{line-height:1.45}.trail-dialog .button{margin:.2rem .36rem .2rem 0}.trail-dialog-icon{float:right;width:4rem;height:4rem;border-radius:50%;background:#253d30;border:1px solid #a5ad86;margin:.15rem 0 .55rem .8rem;padding:.55rem}

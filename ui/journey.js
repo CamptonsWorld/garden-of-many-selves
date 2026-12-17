@@ -12,15 +12,15 @@ const params=new URLSearchParams(location.search);
 const objects={
  pool:[["The water","Record a reflection","pool","≋",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","❀",70,86]],
  intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","✦",59,29],["Observation Notes","Read or keep a note here","observatory:notes","✎",77,82]],
- labyrinth:[["Lantern path","Walk the Labyrinth","labyrinth","◉",50,41],["Stone tokens","Play the Hidden Symbols game","labyrinth:symbols","◇",86,66]],
- sun:[["Terrace seat","Meet the self you show the world","sun","☀",24,66],["Open terrace","Try guided breathing","meditation:breathing","◌",63,68]],
+ labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","◉",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","❧",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","◇",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","✦",69,54]],
+ sun:[["Terrace seat","Meet the self you show the world","sun","☀",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","◌",63,68]],
  grove:[["Stone bench","Take a moment of rest","grove","❧",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","✦",76,31],["Moon Aster","Keep a rest flower","flowers:rest","❀",58,75]],
- self:[["Fairy door","Plant an intention","self","◇",49,70],["Garden steps","Open a Daily Tending prompt","daily","✎",80,59]],
+ self:[["Fairy door","Step inside the fairy house","fairy-house","◇",49,70],["Garden steps","Plant an intention outside","intention-plot","❧",80,59]],
  moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26]],
- library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Open Daily Tending","daily","✎",52,56]],
- water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Quiet bank","Take an unpaced pause","grove","❧",82,76],["Still water","Reflect on a healing or growth moment","pool","✎",48,62]],
- oracle:[["Tarot cards","Choose a reading pile","reading","◇",51,64],["Reading journal","Record what the reading brought up","pool","✎",79,58]],
- crypt:[["Hooded statue","A seam in the wall hints at a hidden passage","crypt-chamber","✧",70,29],["Wooden chest","Open the shadow journal","crypt","▤",82,54],["Lantern at the steps","Pause in Quiet Grove","grove","❧",14,23]],
+ library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Learn how to choose a practice","library:folio","✎",52,56]],
+ water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62]],
+ oracle:[["Tarot cards","Choose a reading pile","reading","◇",51,64],["Reading journal","Try a reflection on your reading","oracle:reading-note","✦",79,58]],
+ crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","✧",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","❧",14,23]],
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
 const worlds={self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
@@ -30,20 +30,21 @@ const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x
  moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
  crypt:{t:"arch",x:70,y:42,w:12,h:22},labyrinth:{t:"arch",x:51,y:42,w:22,h:40},atlas:{t:"arch",x:50,y:47,w:16,h:34},pool:{t:"water",x:50,y:34,w:30,h:10}};
 const doorstep={door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
-const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["First hunches","Lantern maze","Hidden Symbols"],sun:["Sun Terrace reflection","Gentle breathwork"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Intention Plot","Daily Tending"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","Reflection prompts"],water:["Reflection","Personal readings","Reiki"],oracle:["Pick a card pile","Reading journal"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
+const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["Moonstone Walk","Branching hedge maze","Color & Shape","Wayside Trials"],sun:["Sun Terrace reflection","Showing up in small ways"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Fairy House","Inner-child play","Intention Plot"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","How to choose a practice"],water:["Signs of growth","Personal readings","Reiki"],oracle:["Pick a reading pile","One-card pull","Tarot reflection"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
+const roomPurpose={pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring an image from a dream into the light for a moment.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
 const scenes={pool:"water",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
 const lumina={
  pool:["Still water shows what's already in you. Sit a moment, then write what rises.",["explore.html#pool","pool:room","Keep a reflection","Write it while it's fresh."]],
  intuition:["The telescope points both ways: up at the sky, and inward.",["observatory.html","intuition:room","Open the Star Observatory","Your birth sky, in 3D."]],
  sun:["On the terrace, notice the self you bring into the light. Is it the one you'd choose?",["explore.html#sun","sun:room","A Sun Terrace prompt","How do you show up?"]],
  grove:["No task here. The bench is the whole destination.",["index.html#grove","grove:room","Take a quiet moment","Nothing to finish."]],
- self:["The fairy door opens to whatever you want to grow. Small is perfect.",["intentions.html","self:room","Plant an intention","A seed for this season."]],
+ self:["There is a little room for your younger self behind the fairy door. You can also plant an intention up the steps.",["fairy-house.html","self:room","Step through the fairy door","A little room for play and comfort."]],
  moon:["Dreams leave images, not instructions. Write one down before it fades.",["explore.html#moon","moon:room","Open a dream prompt","Catch an image."]],
  library:["Everything on these shelves is free. Take a practice, leave the rest.",["explore.html#library","library:room","Browse free practices","Meditation, movement, prompts."]],
  water:["Rest by the shrine, or open Dani's offerings when you feel ready.",["services.html?from=water","water:room","Sessions with Dani","Readings and Reiki."]],
  oracle:["Three piles, one choice. Trust whichever your eye returns to.",["explore.html#reading","oracle:room","Choose a card pile","See what it stirs."]],
- crypt:["Shadows are only the parts we haven't met yet. Go gently.",["crypt-chamber.html","crypt:room","The Hidden Chamber","Three books in the lamplight."]],
- labyrinth:["In the maze, the first turn you want is the one worth noticing.",["labyrinth.html","labyrinth:room","Enter the Labyrinth","Hunches, maze, symbols."]],
+ crypt:["Shadows are only the parts we haven't met yet. Go gently.",["crypt-chamber.html","crypt:room","The Hidden Library","Ten books by theme, with optional prompts."]],
+ labyrinth:["In the maze, the first turn you want is the one worth noticing.",["labyrinth.html","labyrinth:room","Enter the Labyrinth","Hunches, lantern walk, color and shape."]],
  atlas:["Your manuscript waits on the desk. Every page is optional.",["atlas.html","atlas:room","Open the Personal Atlas","Everything you've kept."]]
 };
 const mapSay=["This is the whole Garden from above. Drag to look around, scroll to lean closer, and choose a light. Places under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]];
@@ -57,6 +58,21 @@ if(params.get("from")==="door"){here="door";try{sessionStorage.removeItem("garde
 const isMist=id=>!visited.has(id)&&!starter.has(id)&&id!=="atlas";
 
 /* ---------------------------------------------------------- flat fallback */
+let pathTexture;
+async function pathArtwork(){
+ if(pathTexture)return pathTexture;
+ return pathTexture=(async()=>{
+  const original="art/world.webp";
+  if(location.protocol==="file:")return original;
+  try{
+    const [base,paths]=await Promise.all([load(original),load("art/world-pathways.svg")]);
+    if(!base.naturalWidth||!paths.naturalWidth)return original;
+    const c=Object.assign(document.createElement("canvas"),{width:base.naturalWidth,height:base.naturalHeight});
+    const ctx=c.getContext("2d");ctx.drawImage(base,0,0);ctx.drawImage(paths,0,0,c.width,c.height);
+    return c.toDataURL("image/webp",.94);
+  }catch{return original;}
+ })();
+}
 function flatWorld(){
  const box=$("w-world"),img=$("w-flat-img");let s=1,ox=0,oy=0,base=1,busy=false;
  const nat={w:2400,h:1600};
@@ -72,14 +88,14 @@ function flatWorld(){
   project(id){const p=places[id];return{x:ox+p[8]/100*nat.w*s,y:oy+p[9]/100*nat.h*s,on:true}},
   projectPct(x,y){return{x:ox+x/100*nat.w*s,y:oy+y/100*nat.h*s}},
   hover(){},setMist(){},
-  overview(ms=900){const w=box.clientWidth,h=box.clientHeight;return anim(base,(w-nat.w*base)/2,(h-nat.h*base)/2,ms)},
-  closer(ms=900,id){const p=places[id||"self"];return anim(...to(p[8],p[9],1.9),ms)},
+  overview(ms=900){api.zoomed=false;api.onzoom?.(false);const w=box.clientWidth,h=box.clientHeight;return anim(base,(w-nat.w*base)/2,(h-nat.h*base)/2,ms)},
+  closer(ms=900,id){api.zoomed=true;api.onzoom?.(true);const p=places[id||"self"];const at=here==="door"?doorstep.door:[p[8],p[9]];return anim(...to(...at,1.9),ms)},
   flyTo(id,ms=1200){const p=places[id];return anim(...to(p[8],p[9],4.2),ms)},
   fromPlace(id,ms=1200){const p=places[id];[s,ox,oy]=to(p[8],p[9],4.2);apply();return this.overview(ms)},
   intro(ms=1600){s=base*2.4;apply();return this.overview(ms)},
   pause(){},wasDrag(){return !!(drag&&drag.moved)},zoomed:false,onframe:null
  };
- img.decode?.().catch(()=>{}).finally(fit);fit();return api;
+ if(location.protocol!=="file:")pathArtwork().then(src=>{if(src!==img.getAttribute("src"))img.src=src;return img.decode?.()}).catch(()=>{}).finally(fit);else img.decode?.().catch(()=>{}).finally(fit);fit();return api;
 }
 
 /* -------------------------------------------------------------- the world */
@@ -110,6 +126,7 @@ function positionPins(){
  for(const id in pinEls){const s=world.project(id);const el=pinEls[id];if(!s||!s.on||s.x<-60||s.x>w+60||s.y<-60||s.y>h+60){el.style.transform="translate3d(-999px,-999px,0)";continue}el.style.transform="translate3d("+(s.x-el.offsetWidth/2).toFixed(1)+"px,"+(s.y-13).toFixed(1)+"px,0)"}
  const hm=$("w-here");if(world.zoomed&&here){const [x,y]=doorstep[here];const s=world.projectPct(x,y);hm.hidden=false;hm.style.transform="translate3d("+(s.x-40)+"px,"+(s.y-10)+"px,0)"}else hm.hidden=true;
  $("find-me").hidden=!world.zoomed;
+ window.GardenTrailGuides?.position(world,w,h);
 }
 
 /* ------------------------------------------------------------- preview card */
@@ -143,7 +160,7 @@ function load(src){if(cache.has(src))return cache.get(src);const pr=new Promise(
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const smallOf=src=>src.replace(/\.webp$/,"-small.webp");
 // warm the pictures for a place before they're needed
-function prefetch(id){if(!places[id])return;load("art/"+id+"-path.webp");if(id!=="atlas")load("art/"+id+"-aerial.webp");load("art/"+(id==="crypt"?"crypt-statue":id+"-room")+".webp")}
+function prefetch(id){if(!places[id])return;load("art/"+id+"-path.webp");if(id!=="atlas")load("art/"+id+"-aerial.webp");load("art/"+(id==="crypt"?"crypt-goddess":id+"-room")+".webp")}
 async function show(src,cls,focus,opts={}){
  let i=await Promise.race([load(src),wait(opts.patience??220).then(()=>null)]),used=src;
  if(!i||!i.naturalWidth){i=await load(smallOf(src));used=smallOf(src)}
@@ -170,10 +187,11 @@ function placePortal(layer,id,box,src){
 }
 let portalBusy=false,skipZoom=false;
 async function openPortal(id){
- if(portalBusy)return;if(stage!=="arrive"||!active||active[0]!==id){location.hash="room-"+id;return}
+ if(portalBusy)return; if(stage!=="arrive"||!active||active[0]!==id){location.hash="room-"+id;return}
  const L=layers[front],P=portals[id],btn=L.querySelector(".w-portal");
+ const proceed=()=>{if(id!=="self"){location.hash="room-"+id;return;} remember(id);try{sessionStorage.setItem("garden-map-here",id)}catch{}; G.go?G.go("fairy-house.html?from=entrance"):location.assign("fairy-house.html?from=entrance");};
  prefetch(id);
- if(reduce.matches||!P||!btn){location.hash="room-"+id;return}
+ if(reduce.matches||!P||!btn){proceed();return}
  portalBusy=true;loc.classList.add("portal");
  const near=Math.min(4.6,Math.max(1.5,38/Math.max(P.h,P.w*.6)));
  L.style.setProperty("--ox",P.x+"%");L.style.setProperty("--oy",P.y+"%");L.style.setProperty("--near",near);
@@ -185,7 +203,7 @@ async function openPortal(id){
  const r=btn.getBoundingClientRect(),f=$("w-flash");f.style.setProperty("--fx",(r.left+r.width/2)+"px");f.style.setProperty("--fy",(r.top+r.height/2)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");
  L.classList.add("through");G.sound.ui("whoosh");
  await wait(560);
- skipZoom=true;portalBusy=false;location.hash="room-"+id;
+ skipZoom=true;portalBusy=false;proceed();
 }
 function layoutSpots(box){const s=$("room-hotspots");s.style.left=box.left+"px";s.style.top=box.top+"px";s.style.width=box.w+"px";s.style.height=box.h+"px"}
 addEventListener("resize",()=>{const L=layers[front];if(L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);const pb=L.querySelector(".w-pbox");if(pb)pb.style.cssText="left:"+b.left+"px;top:"+b.top+"px;width:"+b.w+"px;height:"+b.h+"px"}});
@@ -200,17 +218,21 @@ function act(destination,label,control){
  const go=h=>{G.go?G.go(h):location.href=h};
  if(destination==="observatory:notes")return go("observatory.html#observation-notes");
  if(destination==="observatory")return go("observatory.html");
+ if(destination==="moonstone-walk")return go("moonstone-walk.html");
+ if(destination==="labyrinth-trials")return go("labyrinth-trials.html");
  if(destination.startsWith("labyrinth"))return go("labyrinth.html"+(destination.includes(":")?"#symbol-table":""));
  if(destination==="reading")return go("explore.html"+from+"#reading");
- if(destination==="self")return go("intentions.html");
+ if(destination==="fairy-house")return go("fairy-house.html");
+ if(destination==="intention-plot")return go("intentions.html");
  if(destination==="crypt-chamber")return go("crypt-chamber.html");
  if(destination==="booking")return go("services.html"+from);
+ const roomPractice=/^(sun:show-up|library:folio|water:growth|oracle:reading-note|crypt:pause)$/.test(destination);
  const [section,option]=destination.split(":");
  document.querySelectorAll(".room-object-active").forEach(n=>n.classList.remove("room-object-active"));
  activeObject=control;document.querySelectorAll("[data-room-object]").forEach(n=>{if(n.dataset.roomObject===control.dataset.roomObject)n.classList.add("room-object-active")});
  const q=new URLSearchParams();q.set("room",section);q.set("from",active[0]);if(option)q.set("view",option);
- const href=section==="grove"?"index.html#grove":"explore.html?"+q+"#"+section;q.set("embed","1");
- const frameHref=section==="grove"?"index.html?embed=1#grove":"explore.html?"+q+"#"+section;
+ const href=roomPractice?"room-practice.html?practice="+encodeURIComponent(option):section==="grove"?"index.html#grove":"explore.html?"+q+"#"+section;q.set("embed","1");
+ const frameHref=roomPractice?href+"&embed=1":section==="grove"?"index.html?embed=1#grove":"explore.html?"+q+"#"+section;
  $("activity").hidden=false;$("activity-title").textContent=label;$("activity-frame").title=label;$("activity-frame").src=frameHref;$("practice-link").hidden=false;$("practice-link").href=href;
  $("activity-title").focus({preventScroll:true});G.sound.ui("open");
 }
@@ -234,7 +256,7 @@ async function enterPlace(id,{walk=false}={}){
  $("location-stage").textContent="Entrance";$("location-title").textContent=p[1];$("location-copy").textContent=p[3];$("location-note").textContent=p[4];$("location-note").hidden=false;
  $("scene-main").textContent=p[5];$("entrance-actions").hidden=false;$("w-objects").hidden=true;$("room-hotspots").hidden=true;
  $("return-map").hidden=false;
- const quick=$("location-quick");quick.hidden=!["water","library"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}
+ const quick=$("location-quick");quick.hidden=!["water","library","self"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="intentions.html";quick.textContent="Intention Plot"}
  const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk it in 3D ✦":"Sit here in 3D ✦"}
  dismissActivity();G.sound.scene(scenes[id]);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
  if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(800)}
@@ -244,18 +266,18 @@ async function enterPlace(id,{walk=false}={}){
  $("location-title").focus({preventScroll:true});
 }
 async function enterRoom(id,{animate=true}={}){
- const p=places[id];active=p;
+ const p=places[id];active=p;dismissActivity();
  if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];img.style.setProperty("--ox",ax+"%");img.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");
   const f=$("w-flash"),b=img.getBoundingClientRect();f.style.setProperty("--fx",(b.left+b.width*ax/100)+"px");f.style.setProperty("--fy",(b.top+b.height*ay/100)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");G.sound.ui("whoosh");
   await new Promise(r=>setTimeout(r,720))}
  skipZoom=false;loc.classList.remove("portal");
  stage="room";loc.hidden=false;loc.className="w-loc room";$("map").hidden=true;
- $("location-stage").textContent="Inside";$("location-title").textContent=p[1];$("location-copy").textContent="Look for a soft glow, or choose from the list.";$("location-note").hidden=true;
+ $("location-stage").textContent="Inside";$("location-title").textContent=p[1];$("location-copy").textContent=roomPurpose[id]||"Look for a soft glow, or choose from the list.";$("location-note").hidden=true;
  $("entrance-actions").hidden=true;$("w-objects").hidden=false;$("return-map").hidden=false;
  remember(id);if(doorstep[id]){here=id;try{sessionStorage.setItem("garden-map-here",id)}catch{}}
  drawObjects(id);G.sound.scene(scenes[id]);G.sound.ui("arrive");G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
- const asset=id==="crypt"?"crypt-statue":id+"-room";
- const box=await show("art/"+asset+".webp","rise",focusFor(id,true),{alt:id==="crypt"?"A hooded stone statue above a carved bench, with a wooden chest and a lantern beside the stairs.":p[1]+" illustrated space with interactive objects"});
+ const asset=id==="crypt"?"crypt-goddess":id+"-room";
+ const box=await show("art/"+asset+".webp","rise",focusFor(id,true),{alt:id==="crypt"?"A hooded stone goddess holds a glowing amethyst flower beside a seam in the wall.":p[1]+" illustrated space with interactive objects"});
  layoutSpots(box);$("room-hotspots").hidden=false;world?.pause(true);$("location-title").focus({preventScroll:true});
 }
 $("scene-main").onclick=()=>{if(active)openPortal(active[0])};
@@ -292,6 +314,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.el.hidden&&st
 /* ------------------------------------------------------------------- boot */
 async function boot(){
  buildPins();
+ window.GardenTrailGuides?.build(travel);
  const deep=/^(arrive|room)-/.test(location.hash.slice(1));
  // a link straight to a place shows the place first, then builds the 3D map quietly behind it
  if(deep){await route();await new Promise(r=>window.requestIdleCallback?requestIdleCallback(r,{timeout:1800}):setTimeout(r,900))}
@@ -299,7 +322,7 @@ async function boot(){
  try{const c=document.createElement("canvas");gl=c.getContext("webgl2")||c.getContext("webgl")}catch{}
  if(gl&&!params.has("flat")){
   try{const mod=window.GardenWorld||await import(new URL("ui/world3d.js",document.baseURI).href);
-   let texture;
+   let texture=await pathArtwork();
    if(location.protocol==="file:"){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="ui/world-tex.js";s.onload=ok;s.onerror=no;document.head.append(s)});texture=window.GARDEN_WORLD_TEX}
    world=await mod.createWorld({texture,canvas:$("w-gl"),container:worldBox,places:gardenPlaces.filter(p=>p[0]!=="atlas").map(p=>({id:p[0],x:p[8],y:p[9]}))});
    worldBox.classList.add("gl");
@@ -307,7 +330,7 @@ async function boot(){
  }
  if(!world)world=flatWorld();
  const fore=$("w-fore");if(fore&&!reduce.matches)worldBox.addEventListener("pointermove",e=>{fore.style.setProperty("--lx",(e.clientX/innerWidth*2-1).toFixed(3));fore.style.setProperty("--ly",(e.clientY/innerHeight*2-1).toFixed(3))});
-  world.onframe=positionPins;world.onzoom=setZoomUI;syncMist();
+  world.onframe=positionPins;world.onzoom=setZoomUI;syncMist();positionPins();
  if(deep){if(!loc.hidden)world.pause(true);return}
  if(!reduce.matches){document.body.classList.add("w-intro-play");worldBox.classList.add("flying");await world.intro(params.get("from")==="door"?3400:2400);worldBox.classList.remove("flying");document.body.classList.remove("w-intro-play");if(!store("garden-map-tip")){G.lumina.tease?.("Hover a light to preview it. Drag to look around.");store("garden-map-tip",1)}}
  route();
