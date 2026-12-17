@@ -120,3 +120,11 @@
  .flower svg{width:96px;height:96px}
 }
 @media (max-width:480px){.place .hud-title{padding:8px 14px;flex:0 1 auto}.place .hud-title img{display:none}.place .hud-title span{font-size:.8rem;letter-spacing:.05em}.place .hud-actions .gbtn{letter-spacing:.06em}}
+/* the four ways the lantern can go */
+.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 5.6rem)); gap: .4rem; margin: .7rem 0; }
+.pad[hidden] { display: none; }
+.pad button { min-height: 44px; justify-content: center; text-align: center; }
+.pad .to-up { grid-area: 1 / 2; }
+.pad .to-left { grid-area: 2 / 1; }
+.pad .to-down { grid-area: 2 / 2; }
+.pad .to-right { grid-area: 2 / 3; }

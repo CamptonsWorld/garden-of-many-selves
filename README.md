@@ -120,6 +120,8 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   kind line each time the gong rings, and free movement links at the mats.
 - `world/library.html`: the Wisdom Library. The site's free practices on the shelves, Daily Tending at the open folio, and three herb cards with the site's plant notes.
 - `world/atlas.html`: the Personal Atlas. A book that turns its seven pages and shows what was kept in each, field notes for today, and a flower to press for the Herbarium.
+- **Shadow Crypt** (`world/crypt.html`): a stone room under the roots. The chest holds the shadow journal, and behind the hooded statue are the three Shadow Books. Nothing is kept unless you press the button that says so.
+- **The Labyrinth** (`world/labyrinth.html`): a moonlit hedge maze grown by the same rule as `labyrinth.js`, walked with a lantern by tap, button or arrow key. Also the symbol table on four stone tokens, and the first-hunch crossroads.
 - Notes and flowers go into the site's own saved lists (`atlas-reflection-pool-v1`, `garden-flower-keepsakes-v1`) and
   only when someone presses the button that says so. Each place is reached from **Sit here in 3D** at its entrance on
   the map; **Garden paths** inside a place leads to the others.

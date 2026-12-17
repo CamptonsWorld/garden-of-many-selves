@@ -771,9 +771,11 @@ export function workshop({ phone = false } = {}) {
   /** Foam where water lands. */
   const foam = (at, size = 0.5) => { const s = []; for (let i = 0; i < 3; i++) { const g = glow(V(...at), size, '#f4fbf5', 0.3); g.scale.set(size * 1.6, size * 0.5, 1); root.add(g); s.push(g); } updates.push(() => s.forEach((g, i) => { const k = (time.value * 0.7 + i / 3) % 1; g.scale.set(size * (0.6 + k * 1.6), size * (0.25 + k * 0.3), 1); g.material.opacity = 0.34 * Math.sin(k * Math.PI); })); };
 
+  /** A leaf of `n` lobes cut in stone, as lines pushed onto `list`: on the face of a wall at z, or lying `flat` at height y. */
+  const carve = (list, x, y, z, k, n = 5, flat = false) => { const line = (pts, r) => list.push(taperTube(pts.map(([a, b]) => (flat ? V(x + a * k, y, z - b * k) : V(x + a * k, y + b * k, z))), () => r * k, { seg: 14, round: 6 }).toNonIndexed()); for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 2.5, l = 1 - Math.abs(a) * 0.28, c = Math.cos(a), s = Math.sin(a), p = (u, v) => [s * u + c * v, c * u - s * v]; line([p(0.1, 0), p(l * 0.45, 0.17), p(l * 0.85, 0.1), p(l, 0)], 0.022); line([p(0.1, 0), p(l * 0.45, -0.17), p(l * 0.85, -0.1), p(l, 0)], 0.022); line([p(0.1, 0), p(l * 0.5, 0.01), p(l * 0.82, 0)], 0.016); } line([[0, -0.34], [0.02, -0.1], [0, 0.1]], 0.026); };
   return {
     root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, openBook, tabletop, lieFlat, bookcase, bookRow, bookMat,
-    land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
+    carve, land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
     /** Makes the meshes for everything collected in cards. */
