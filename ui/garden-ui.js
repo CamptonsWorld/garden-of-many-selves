@@ -228,11 +228,12 @@ const Menu=(()=>{let el,lastFocus;
    {href:"intentions.html",img:thumb("self","room"),name:"Intention Plot",line:"Plant something you want to nurture."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."}]],
   ["Sessions & play",[
+   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
-   {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Three books in the lamplight."}]]
+   {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."}]]
  ];
  function build(){
   el=document.createElement("div");el.id="g-menu";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Garden menu");
@@ -258,7 +259,7 @@ const SAY={
  character:["This page is a portrait of this chapter of you. Change it as often as you change.",["atlas.html","atlas:room","Back to the Atlas","Your living manuscript."]],
  intentions:["Plant one small seed. It won't wilt if you forget it. Come back when something has shifted, and tend it then.",["explore.html#daily","self:room","Daily Tending","A short prompt for today."],["map.html#room-self","self:room","Back to the Tree of Self","The fairy door is still open."]],
  observatory:["Look up. Your birth sky is a mirror for questions, not a forecast. Turn the heavens with your hand and see which lights feel like yours.",["observatory.html#birth-chart","intuition:room","Make my chart","Date, time and place."],["observatory.html#observation-notes","intuition:path","Observation Notes","Keep what you noticed."]],
- "crypt-chamber":["Three books, three doorways inward. Open whichever one speaks to you, and close it again whenever you need.",["map.html#room-crypt","crypt:room","Back to the crypt","Up toward the light."],["index.html#grove","grove:room","Rest in the Quiet Grove","Breathe after the deep work."]],
+ "crypt-chamber":["Ten books wait behind the carved flower. Open whichever one speaks to you, and close it again whenever you need.",["map.html#room-crypt","crypt:room","Back to the crypt","Up toward the light."],["index.html#grove","grove:room","Rest in the Quiet Grove","Breathe after the deep work."]],
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };

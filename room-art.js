@@ -22,6 +22,11 @@ function update(){
  const returnId=Object.hasOwn(places,from)?from:id;
  back.hidden=embedded||from==="map";
  back.href=book?"crypt-chamber.html#"+book[1]:from==="atlas"?"atlas.html#atlas-features":"map.html#room-"+returnId;
+ if(from==="campfire"){
+   const via=params.get("via");
+   back.href="campfire.html"+(via?"?from="+encodeURIComponent(via):"");
+   back.textContent="Back to the fire";back.title="Return to the Campfire";return;
+ }
  back.textContent="Back";back.title=book?"Back to the Hidden Chamber":from==="atlas"?"Back to the Personal Atlas":"Back to "+places[returnId];
 }
 window.addEventListener("hashchange",update);update();

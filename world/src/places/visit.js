@@ -85,7 +85,8 @@ export function gardenPaths(mine) {
   const pathsClose = button('Close', () => showPaths(false), 'quiet');
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
     h('ul', ...PLACES.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
-    h('div.reader-row', link('The painted map', '../map.html'), pathsClose)));
+    h('div.reader-row', link('The painted map', '../map.html'),
+      link('The Campfire', '../campfire.html?from=world-' + (mine === 'intuition' ? 'observatory' : mine === 'self' ? 'index' : mine)), pathsClose)));
   document.body.append(paths);
   function showPaths(on) { paths.hidden = !on; for (const x of document.body.children) if (x !== paths) x.inert = on; (on ? paths.querySelector('a') : open).focus({ preventScroll: true }); }
   paths.onclick = (e) => { if (e.target === paths) showPaths(false); };

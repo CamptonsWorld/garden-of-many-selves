@@ -16,7 +16,7 @@ const objects={
  sun:[["Terrace seat","Meet the self you show the world","sun","☀",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","◌",63,68]],
  grove:[["Stone bench","Take a moment of rest","grove","❧",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","✦",76,31],["Moon Aster","Keep a rest flower","flowers:rest","❀",58,75]],
  self:[["Fairy door","Step inside the fairy house","fairy-house","◇",49,70],["Garden steps","Walk through the Intention Garden","intention-walk","❧",80,59],["Planting bed","Plant or tend an intention","intention-plot","✿",73,76]],
- moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26]],
+ moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26],["Lantern by the bench","Follow the light to the Campfire","campfire","☽",80,33]],
  library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Learn how to choose a practice","library:folio","✎",52,56]],
  water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62],["Faint glint in the rocks","Look behind the spring","heart-cave","✧",12,54]],
  oracle:[["Tarot cards","Choose a reading pile","reading","◇",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","✦",74,55]],
@@ -31,7 +31,7 @@ const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x
  crypt:{t:"arch",x:70,y:42,w:12,h:22},labyrinth:{t:"arch",x:51,y:42,w:22,h:40},atlas:{t:"arch",x:50,y:47,w:16,h:34},pool:{t:"water",x:50,y:34,w:30,h:10}};
 const doorstep=window.gardenMap?.doorsteps||{door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
 const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["Moonstone Walk","Branching hedge maze","Color & Shape","Wayside Trials"],sun:["Sun Terrace reflection","Showing up in small ways"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Fairy House","Inner-child play","Intention Plot"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","How to choose a practice"],water:["Signs of growth","Personal readings","Reiki"],oracle:["Pick a reading pile","One-card pull","Tarot reflection"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
-const roomPurpose={pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring an image from a dream into the light for a moment.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
+const roomPurpose={pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring a dream to the bench, or follow the lantern to the Campfire.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
 const scenes={pool:"water",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
 const lumina={
  pool:["Still water shows what's already in you. Sit a moment, then write what rises.",["explore.html#pool","pool:room","Keep a reflection","Write it while it's fresh."]],
@@ -97,6 +97,13 @@ function buildPins(){
   const li=document.createElement("li"),c=document.createElement("button");c.type="button";c.className="w-chip";c.dataset.place=id;c.style.backgroundImage="url('"+G.thumb(id,"path")+"')";c.innerHTML="<small>"+n+"</small><span>"+name+"</span>";c.setAttribute("aria-label",name+". "+p[3]);
   c.addEventListener("pointerenter",()=>preview(id));c.addEventListener("focus",()=>preview(id));c.addEventListener("click",()=>travel(id,c));li.append(c);$("destinations").append(li);
  }
+ // The Campfire is an evening stop. Keep the map's numbered places and their mist unchanged.
+ const fire=document.createElement("li"),night=document.createElement("a");
+ night.className="w-chip";night.href="campfire.html";night.style.backgroundImage="url('art/campfire-small.webp')";
+ night.innerHTML='<small aria-hidden="true">☾</small><span>The Campfire</span>';
+ fire.append(night);
+ const dock=$("destinations"),moon=dock.querySelector('[data-place="moon"]')?.closest("li");
+ if(moon)moon.after(fire);else dock.append(fire);
  const li=document.createElement("li"),c=document.createElement("a");c.className="w-chip";c.href="atlas.html?from=map";c.style.backgroundImage="url('"+G.thumb("atlas","room")+"')";c.innerHTML="<small>✦</small><span>Personal Atlas</span>";li.append(c);$("destinations").append(li);
  document.querySelectorAll(".w-dock-arrow").forEach(a=>a.onclick=()=>$("destinations").scrollBy({left:+a.dataset.dir*360,behavior:"smooth"}));
  syncMist();
@@ -202,6 +209,7 @@ function focusFor(id,inside){const o=objects[id];if(!inside||!o)return approachS
 function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
  const go=h=>{G.go?G.go(h):location.href=h};
+ if(destination==="campfire")return go("campfire.html"+from);
  if(destination==="observatory:notes")return go("observatory.html#observation-notes");
  if(destination==="observatory")return go("observatory.html");
  if(destination==="moonstone-walk")return go("moonstone-walk.html");
@@ -238,14 +246,17 @@ function drawObjects(id){
  });
 }
 
+function setRoomLinks(id){
+ const quick=$("location-quick");quick.hidden=!["water","library","self"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="intention-walk.html";quick.textContent="Walk the Intention Garden"}
+ const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk it in 3D ✦":"Sit here in 3D ✦"}
+}
 async function enterPlace(id,{walk=false}={}){
  const p=places[id];active=p;stage="arrive";
  loc.hidden=false;loc.className="w-loc arrive";$("map").hidden=true;prefetch(id);
  $("location-stage").textContent="Entrance";$("location-title").textContent=p[1];$("location-copy").textContent=p[3];$("location-note").textContent=p[4];$("location-note").hidden=false;
  $("scene-main").textContent=p[5];$("entrance-actions").hidden=false;$("w-objects").hidden=true;$("room-hotspots").hidden=true;
  $("return-map").hidden=false;
- const quick=$("location-quick");quick.hidden=!["water","library","self"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="intention-walk.html";quick.textContent="Walk the Intention Garden"}
- const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk it in 3D ✦":"Sit here in 3D ✦"}
+ setRoomLinks(id);
  dismissActivity();G.sound.scene(scenes[id]);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
  if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(800)}
  if(active!==p)return;
@@ -263,7 +274,7 @@ async function enterRoom(id,{animate=true}={}){
  $("location-stage").textContent="Inside";$("location-title").textContent=p[1];$("location-copy").textContent=roomPurpose[id]||"Look for a soft glow, or choose from the list.";$("location-note").hidden=true;
  $("entrance-actions").hidden=true;$("w-objects").hidden=false;$("return-map").hidden=false;
  remember(id);if(doorstep[id]){here=id;try{sessionStorage.setItem("garden-map-here",id)}catch{}}
- drawObjects(id);G.sound.scene(scenes[id]);G.sound.ui("arrive");G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
+ setRoomLinks(id);drawObjects(id);G.sound.scene(scenes[id]);G.sound.ui("arrive");G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
  const asset=roomArt(id);
  const box=await show("art/"+asset+".webp","rise",focusFor(id,true),{alt:id==="crypt"?"A hooded stone goddess holds a glowing amethyst flower beside a seam in the wall.":p[1]+" illustrated space with interactive objects"});
  layoutSpots(box);$("room-hotspots").hidden=false;world?.pause(true);$("location-title").focus({preventScroll:true});
