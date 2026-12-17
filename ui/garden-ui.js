@@ -261,7 +261,8 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-// her welcome, the first time someone comes to the home page (or any time with #welcome): each line has a clip
+// her welcome, the first time someone comes to the home page (or any time with #meet-lumina; #welcome is the
+// home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
  "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
@@ -294,7 +295,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   document.body.append(panel);render();
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
   let met=false;try{met=localStorage.getItem(WKEY)}catch{}
-  if(page==="index"&&(!met||location.hash==="#welcome")){welcome();seen=true}
+  if(page==="index"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}

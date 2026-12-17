@@ -115,14 +115,18 @@ body.inside-grove .t-top,body.inside-grove #g-lumina{display:none!important}
 .about .x{float:right}
 
 /* welcome clearing (index.html#welcome) */
+.clearing .bar{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(14px,2.4vw,34px) clamp(16px,4vw,60px)}
+.clearing .brand{display:flex;align-items:center;gap:12px;font:600 clamp(.9rem,1.4vw,1.1rem)/1.05 var(--g-display);letter-spacing:.08em;text-transform:uppercase;color:var(--g-cream);text-decoration:none}
+.clearing .brand::before{content:"";flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--g-line);background:url(ui/emblem.svg) center/62% no-repeat,radial-gradient(circle,#163126cc,#08120fcc)}
+.clearing .brand:hover{color:var(--g-gold-hi)}
 .clearing{min-height:100svh;padding:120px clamp(16px,4vw,60px) 60px;position:relative;isolation:isolate}
 .clearing::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#050b09aa,#050b09ee),url(art/world-overview.webp) center/cover}
 .clearing h1{font-size:clamp(2.4rem,5vw,4.4rem);margin:.2rem 0 .6rem}
 .clearing>p{max-width:60ch;font:1.25rem/1.5 var(--g-serif);color:var(--g-mist)}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:34px 0}
-.way{position:relative;min-height:340px;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--g-cream);text-decoration:none;border:1px solid var(--g-line-soft);transition:transform .5s var(--g-ease),border-color .3s,box-shadow .4s}
+.way{position:relative;isolation:isolate;min-height:340px;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:var(--g-cream);text-decoration:none;border:1px solid var(--g-line-soft);transition:transform .5s var(--g-ease),border-color .3s,box-shadow .4s}
 .way img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;border-radius:0!important;transition:transform 1.2s var(--g-ease)}
-.way::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 25%,#050b09f0 85%)}
+.way::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 12%,#050b09b8 42%,#050b09f2 78%)}
 .way:hover{transform:translateY(-6px);border-color:var(--g-gold);box-shadow:0 30px 60px -24px #000,0 0 40px -14px #f4b860}
 .way:hover img{transform:scale(1.07)}
 .way h2{margin:.2rem 0 .4rem}
