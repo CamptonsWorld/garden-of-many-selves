@@ -37,7 +37,7 @@ const EXPLORE={pool:"pool",intuition:"labyrinth",sun:"sun",meditation:"grove",se
 
 /* =================================================================== SOUND */
 const Sound=(()=>{
- let ctx=null,master,verb,dry,layers={},timers=[],scene="threshold",on=store.get("garden-sound-v2")==="on",started=false,lastHover=0;
+ let ctx=null,master,verb,dry,layers={},timers=[],scene="threshold",on=store.get("garden-sound-v2")!=="off",started=false,lastHover=0;
  const PROFILES={
   threshold:{wind:.32,birds:0,crickets:.5,stream:.18,waves:0,pad:.5,chimes:.55,drips:0},
   map:{wind:.45,birds:.35,crickets:0,stream:0,waves:.45,pad:.4,chimes:.4,drips:0},
@@ -147,11 +147,12 @@ function fireflies(target){
  const c=target||document.createElement("canvas");if(!target){c.id="g-flies";document.body.prepend(c)}
  const x=c.getContext("2d");let w,h,dpr,flies=[],mx=-999,my=-999,run=true;
  const spr=document.createElement("canvas");spr.width=spr.height=64;const s=spr.getContext("2d"),gr=s.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,248,210,1)");gr.addColorStop(.18,"rgba(255,214,120,.85)");gr.addColorStop(.5,"rgba(244,184,96,.18)");gr.addColorStop(1,"rgba(244,184,96,0)");s.fillStyle=gr;s.fillRect(0,0,64,64);
- function size(){dpr=Math.min(2,devicePixelRatio||1);w=c.clientWidth||innerWidth;h=c.clientHeight||innerHeight;c.width=w*dpr;c.height=h*dpr;const n=Math.round(Math.min(60,Math.max(18,w*h/26000)));while(flies.length<n)flies.push({x:Math.random()*w,y:Math.random()*h,vx:0,vy:0,p:Math.random()*6.28,s:6+Math.random()*12,sp:.15+Math.random()*.35});flies.length=n}
+ function size(){dpr=1;w=c.clientWidth||innerWidth;h=c.clientHeight||innerHeight;c.width=w*dpr;c.height=h*dpr;const n=Math.round(Math.min(60,Math.max(18,w*h/26000)));while(flies.length<n)flies.push({x:Math.random()*w,y:Math.random()*h,vx:0,vy:0,p:Math.random()*6.28,s:6+Math.random()*12,sp:.15+Math.random()*.35});flies.length=n}
  size();addEventListener("resize",size);addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
- document.addEventListener("visibilitychange",()=>{run=!document.hidden;if(run)requestAnimationFrame(f)});
+ let seen=true;const wake=()=>{const was=run;run=!document.hidden&&seen;if(run&&!was){last=performance.now();requestAnimationFrame(f)}};
+ document.addEventListener("visibilitychange",wake);new IntersectionObserver(es=>{seen=es[0].isIntersecting;wake()}).observe(c);
  let last=performance.now();
- function f(t){if(!run)return;const dt=Math.min(50,t-last)/16.7;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ function f(t){if(!run||!c.isConnected)return;const dt=Math.min(50,t-last)/16.7;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
   for(const p of flies){p.p+=.012*dt;p.vx+=(Math.cos(p.p*1.3)*.02+(Math.random()-.5)*.03)*dt;p.vy+=(Math.sin(p.p)*.02-.004+(Math.random()-.5)*.03)*dt;
    const dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;if(d2<16000){const k=(1-d2/16000)*.25;p.vx+=dx/Math.sqrt(d2+1)*k;p.vy+=dy/Math.sqrt(d2+1)*k}
    p.vx*=.96;p.vy*=.96;p.x+=p.vx*p.sp*dt*2;p.y+=p.vy*p.sp*dt*2;if(p.x<-20)p.x=w+20;if(p.x>w+20)p.x=-20;if(p.y<-20)p.y=h+20;if(p.y>h+20)p.y=-20;
@@ -273,10 +274,13 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
  function act(name,secs){if(live)live.act(name,secs);else pending=name}
  function figure(){return fig||(fig=import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D()).then(L=>live=L))}
- function alive(btn){const go=()=>figure().then(L=>{L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+ let afterWelcome=null;
+ // (not on a connection that's asked to save data, or a very slow one: her figure is about 2.5 MB)
+ const thrifty=(c=>!!c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))(navigator.connection);
+ function alive(btn){if(thrifty)return;const go=()=>{if(welcoming){afterWelcome=go;return}figure().then(L=>{L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
    if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!welcoming){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
-   document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{});
+   document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{})};
   "requestIdleCallback" in window?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
  function img(spec){const [id,k]=spec.split(":");return thumb(id,k||"path")}
  function content(){const s=custom||SAY[page]||SAY.explore;return s}
@@ -289,7 +293,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   btn.onclick=()=>toggle();bubble.onclick=()=>toggle(true);
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
-  panel.innerHTML='<div class="g-guide-hero"><button class="g-guide-x" type="button" aria-label="Close">×</button><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p><div class="g-guide-links"></div></div><div class="g-guide-sound"></div></div>';
+  panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close">×</button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
   panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"A soft, generated soundscape for each place."}));
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
   document.body.append(panel);render();
@@ -316,35 +320,62 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   a.addEventListener("loadedmetadata",()=>{if(clip===a&&isFinite(a.duration))write(text,Math.max(secs,a.duration*.92))},{once:true});
   a.addEventListener("error",fallback,{once:true});a.play().catch(fallback)}
  function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
- // the welcome: the Garden opens on her alone in the grove, head and shoulders; she says hello in her own voice
- // (on a tap, since browsers only let sound start from one), then slips down into her place at the bottom right
- // as the page comes in. Skip, or Escape, sends her there at once.
+ // the welcome: the Garden opens on her painted portrait, filling the screen and alive (ui/lumina-portrait.js:
+ // she breathes, blinks, her hair drifts, and her lips move with her voice); the place's name comes first, then
+ // she says hello in four lines, each with its own light and framing, her words arriving big at the bottom as
+ // she says them. Browsers only let sound start after a tap, so if hers is held back she waits for one. Then she
+ // shrinks, face first, into her place at the bottom right. Skip, or Escape, sends her there at once.
+ const WEL_LIGHTS=[[7,30],[15,64],[23,16],[29,80],[71,18],[79,66],[87,32],[93,74],[12,46],[86,50],[37,10],[63,86]];
+ const WEL_GOLD=/^(Lumina|lanterns?|Garden|Many|Selves|rest|reflect|play|map|Atlas|quest|corner)\W*$/i;
  function welcome(){welcoming=true;
-  const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
-  el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-lumi"><img src="'+asset("ui/lumina.webp")+'" alt=""></div><div class="g-wel-words"><p class="g-wel-kicker">Garden of Many Selves</p><p class="g-wel-say" aria-live="polite">Welcome, traveller.</p><div class="g-wel-acts"><button type="button" class="g-wel-go">Hear Lumina\'s welcome</button><button type="button" class="g-wel-skip">Skip</button></div></div>';
+  const P=asset("ui/lumina-portrait.webp"),el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
+  el.innerHTML='<div class="g-wel-bg" style="background-image:url('+P+')"></div><div class="g-wel-fly"><div class="g-wel-stage"><img src="'+P+'" alt="" decoding="async"><canvas aria-hidden="true"></canvas></div><div class="g-wel-glow"></div></div>'+
+   '<div class="g-wel-lights" aria-hidden="true">'+WEL_LIGHTS.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;transition-delay:'+i*150+'ms;animation-delay:'+(i%5)*-.7+'s"></i>').join("")+'</div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
+   '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
+   '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+"</div></div></div>";
   document.body.append(el);document.body.style.overflow="hidden";requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
-  const host=el.querySelector(".g-wel-lumi"),sayEl=el.querySelector(".g-wel-say");let view=null,voice=null,timer=0,typer=0,done=false;
-  figure().then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.act("wave")}).catch(()=>{});
-  function type(text,secs){clearInterval(typer);if(reduce.matches){sayEl.textContent=text;return}sayEl.textContent="";const t0=performance.now();
-   typer=setInterval(()=>{const i=Math.min(text.length,Math.ceil(text.length*(performance.now()-t0)/(secs*1000)));sayEl.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typer)},1000/30)}
-  // one line at a time, each typed out over its clip; one audio element for them all, started by the tap
-  function line(n){if(done)return;if(n>=WELCOME.length){timer=setTimeout(leave,1100);return}
-   const text=WELCOME[n],guess=Math.max(3,text.length/11);let moved=false;const next=ms=>{if(!moved&&!done){moved=true;timer=setTimeout(()=>line(n+1),ms)}};
-   type(text,guess);act("talk",guess);
-   voice.onloadedmetadata=()=>{if(isFinite(voice.duration)){type(text,voice.duration*.92);act("talk",voice.duration)}};
-   voice.onended=()=>next(450);voice.onerror=()=>next(guess*1000);
-   voice.src=asset("ui/voice/"+voiceKey(text)+".mp3");voice.play().catch(()=>next(guess*1000))}
-  function leave(){if(done)return;done=true;clearTimeout(timer);clearInterval(typer);if(voice){voice.onended=voice.onerror=null;voice.pause()}
+  const fly=el.querySelector(".g-wel-fly"),stage=el.querySelector(".g-wel-stage"),sayEl=el.querySelector(".g-wel-say"),dots=[...el.querySelectorAll(".g-wel-dots i")];
+  let voice=new Audio(),n=-1,timer=0,ticker=0,done=false,tapped=false,portrait=null,mouths=null;voice.preload="auto";
+  fireflies(el.querySelector(".g-wel-motes"));
+  fetch(asset("ui/voice/mouth.json")).then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>{});
+  // how open her mouth is now: from her clip's loudness, frame by frame (or a soft guess for a line with none)
+  function mouthNow(){if(n<0||n>=WELCOME.length||voice.paused)return 0;const env=mouths&&mouths[voiceKey(WELCOME[n])],t=voice.currentTime;
+   if(!env){const s=performance.now()/1000;return Math.max(0,.45*Math.sin(s*9)*Math.sin(s*3.1)+.2)}const i=Math.floor(t*25);return i<env.length?+env[i]/9:0}
+  if(!reduce.matches)import(new URL(asset("ui/lumina-portrait.js"),location.href).href).then(m=>m.livePortrait(stage.querySelector("canvas"),stage.querySelector("img"),{mouth:mouthNow}))
+   .then(p=>{if(done){p.dispose();return}portrait=p;stage.classList.add("gl")}).catch(()=>{});
+  // her words, one at a time as she says them (keeping pace with her clip once it plays)
+  function words(text,secs){clearInterval(ticker);const parts=text.split(" ");let at=0;
+   sayEl.innerHTML=parts.map(w=>{const s=at;at+=w.length+1;return'<span data-at="'+s/text.length+'"'+(WEL_GOLD.test(w)?' class="lit"':"")+">"+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>"}).join(" ");
+   const spans=[...sayEl.children];if(reduce.matches){spans.forEach(s=>s.classList.add("on"));return}const t0=performance.now();
+   ticker=setInterval(()=>{const t=!voice.paused&&voice.currentTime>0?voice.currentTime:(performance.now()-t0)/1000,k=t/secs;let left=0;spans.forEach(s=>{if(+s.dataset.at<=k+.02)s.classList.add("on");else left++});if(!left)clearInterval(ticker)},50)}
+  function line(i){if(done)return;n=i;clearTimeout(timer);
+   if(i>=WELCOME.length){timer=setTimeout(leave,1300);return}
+   el.classList.remove("beat-0","beat-1","beat-2","beat-3");el.classList.add("talking","beat-"+i);el.classList.toggle("lights",i>=1);dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
+   const text=WELCOME[i],guess=Math.max(3,text.length/12);let moved=false;const next=ms=>{if(!moved&&!done){moved=true;timer=setTimeout(()=>line(i+1),ms)}};
+   words(text,guess);
+   voice.onloadedmetadata=()=>{if(n===i&&isFinite(voice.duration))words(text,voice.duration*.9)};
+   voice.onended=()=>next(500);voice.onerror=()=>next(guess*1000);
+   voice.muted=!Sound.on;voice.src=asset("ui/voice/"+voiceKey(text)+".mp3");
+   voice.play().catch(e=>{if(done)return;
+    // sound held back until a tap: she waits, alive, for one
+    if(e&&e.name==="NotAllowedError"&&!tapped){clearInterval(ticker);n=-1;sayEl.textContent="";el.classList.remove("talking","beat-0");el.classList.add("waiting");dots.forEach(d=>d.classList.remove("on"));return}
+    next(guess*1000)})}
+  function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0)}
+  function leave(){if(done)return;done=true;clearTimeout(timer);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();
    try{localStorage.setItem(WKEY,"1")}catch{}
-   const btn=wrap.querySelector(".g-lumi-btn"),a=host.getBoundingClientRect(),b=btn.getBoundingClientRect();
-   // her face (about a third of the way down her view) lands on the button
-   host.style.transform="translate("+(b.left+b.width/2-a.left-a.width/2)+"px,"+(b.top+b.height/2-a.top-a.height*.34)+"px) scale("+(b.width/(a.height*.45))+")";
+   const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect(),s=stage.getBoundingClientRect();
+   // her face (the middle of it is about half way across the painting and 40% down) lands on the button
+   const fx=s.left+s.width*.51,fy=s.top+s.height*.4,r=s.width*.17;
+   fly.style.transformOrigin=fx+"px "+fy+"px";fly.style.clipPath="circle(150vmax at "+fx+"px "+fy+"px)";
    el.classList.add("out");document.body.style.overflow="";
-   setTimeout(()=>{if(view&&live){const i=live.views.indexOf(view);if(i>=0)live.views.splice(i,1);view.renderer.dispose()}
-    el.remove();welcoming=false;btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true})},reduce.matches?0:1250)}
-  el.querySelector(".g-wel-go").onclick=()=>{el.classList.add("talking");voice=new Audio();line(0);el.querySelector(".g-wel-skip").focus()};
+   requestAnimationFrame(()=>{fly.style.clipPath="circle("+r+"px at "+fx+"px "+fy+"px)";fly.style.transform="translate("+(b.left+b.width/2-fx)+"px,"+(b.top+b.height/2-fy)+"px) scale("+(b.width/(2*r))+")"});
+   setTimeout(()=>{portrait&&portrait.dispose();el.remove();welcoming=false;btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true});
+    if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
+  el.addEventListener("click",e=>{if(!e.target.closest(".g-wel-skip"))begin()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave()});
-  setTimeout(()=>el.querySelector(".g-wel-go").focus({preventScroll:true}),80)}
+  // the place's name first, and her coming into the light; then she speaks
+  timer=setTimeout(()=>{if(!done)line(0)},reduce.matches?300:2600);
+  setTimeout(()=>(el.classList.contains("waiting")?el.querySelector(".g-wel-tap"):el.querySelector(".g-wel-skip")).focus({preventScroll:true}),2700)}
  function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){render();speak(content()[0]);Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
  return{build,tease,toggle,act,set(s){custom=s;if(panel&&panel.classList.contains("open"))render()}};
 })();
@@ -386,7 +417,7 @@ function init(){
  if(cfg.scene)Sound.scene(cfg.scene);
  if(cfg.art||page==="explore"){const dimmer=()=>root.classList.toggle("g-dim",!!cfg.dim||scrollY>innerHeight*.4);addEventListener("scroll",dimmer,{passive:true});dimmer()}
  if(page!=="map"&&page!=="index")fireflies();
- topbar();links();feel();Lumina.build();cardThumbs();heroCue();trail();
+ for(const f of [topbar,links,feel,Lumina.build,cardThumbs,heroCue,trail]){try{f()}catch(e){console.error(e)}}
  requestAnimationFrame(()=>{glassify();reveal()});
  let mt;new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(()=>glassify(),120)}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","open"]});
 }

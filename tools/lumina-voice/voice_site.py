@@ -5,6 +5,10 @@ Reads the lines from ui/garden-ui.js (SAY, WELCOME) and ui/journey.js (lumina, m
 through the local Voicebox API with the "Lumina · Hush" profile, and writes
 <site>/ui/voice/<fnv1a hash of the line>.mp3. Lines that already have a clip are skipped;
 clips for lines the site no longer says are removed. Needs lameenc, numpy, soundfile.
+
+It also writes ui/voice/mouth.json: for each clip, how open her mouth is 25 times a second (one digit 0-9 per
+frame, from the clip's loudness), which her talking portrait in the welcome follows. Voicebox is only needed
+when a line has no clip yet.
 """
 import io
 import re
@@ -93,11 +97,29 @@ def to_mp3(wav_bytes):
     return enc.encode(pcm) + enc.flush()
 
 
+FPS = 25
+
+
+def mouth(mp3):
+    """How open her mouth is through a clip: a digit 0-9 per 1/25 s, from the loudness against the clip's peak."""
+    data, rate = sf.read(str(mp3), dtype="float32", always_2d=True)
+    mono = data.mean(axis=1)
+    hop = rate // FPS
+    n = len(mono) // hop
+    rms = np.sqrt(np.square(mono[: n * hop]).reshape(n, hop).mean(axis=1) + 1e-12)
+    db = 20 * np.log10(rms)
+    open_ = np.clip((db - np.percentile(db, 95) + 24) / 22, 0, 1)
+    # lips close a little more slowly than they open
+    for i in range(1, n):
+        open_[i] = max(open_[i], open_[i - 1] * 0.55)
+    return "".join(str(min(9, int(x * 10))) for x in open_)
+
+
 def main():
     site = Path(sys.argv[1]).resolve()
     out = site / "ui" / "voice"
     out.mkdir(parents=True, exist_ok=True)
-    pid = {p["name"]: p["id"] for p in call("GET", "/profiles")}[PROFILE]
+    pid = None
     want = {}
     for text in lines(site):
         key = fnv1a(text)
@@ -105,6 +127,8 @@ def main():
         mp3 = out / f"{key}.mp3"
         if mp3.exists():
             continue
+        if pid is None:
+            pid = {p["name"]: p["id"] for p in call("GET", "/profiles")}[PROFILE]
         tmp = out / f"{key}.wav"
         render(pid, VOICE, {"text": text}, tmp)
         mp3.write_bytes(to_mp3(tmp.read_bytes()))
@@ -114,6 +138,8 @@ def main():
         if old.stem not in want:
             old.unlink()
             print("removed", old.name)
+    mouths = {key: mouth(out / f"{key}.mp3") for key in sorted(want)}
+    (out / "mouth.json").write_text(json.dumps(mouths, separators=(",", ":")), encoding="utf-8")
     print(len(want), "lines voiced")
 
 

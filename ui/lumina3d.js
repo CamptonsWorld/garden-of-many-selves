@@ -74,7 +74,7 @@ const FRAMES = {
   face: { fov: 28, height: 0.0, distance: 1.2, side: 0.18, follow: 'Head', look: [0, -0.07, 0] },
   // close in (head to knee) in her guide, beside her speech bubble
   // in her guide panel: head to knee, standing on the panel itself (no backdrop of her own)
-  guide: { fov: 30, height: 1.02, distance: 3.0, side: -0.2, follow: null, look: [0.04, 1.02, 0], clear: true },
+  guide: { fov: 26, height: 0.0, distance: 1.32, side: 0.1, follow: 'Head', look: [0.03, -0.01, 0], clear: true },
   // standing, head to toe, in the guide panel that opens when you click her
   stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
@@ -274,30 +274,52 @@ export async function mountLumina3D() {
   }
 
   // --- views ---
+  // One WebGL renderer draws every view, each into a corner of its own off-page canvas, and each view's canvas on
+  // the page copies its picture from there. (A renderer per view meant a WebGL context per view: opening each one
+  // froze the page for most of a second, and each held its own copy of her textures and shaders.)
+  const gl = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true, powerPreference: 'low-power' });
+  gl.outputColorSpace = THREE.SRGBColorSpace;
+  gl.setPixelRatio(1);
+  gl.setScissorTest(true);
+  let glW = 0, glH = 0;
+  function fitBuffer() {
+    // big enough for the largest view on the page now (it shrinks again once a big view is gone)
+    const w = Math.max(1, ...views.map((x) => x.w)), h = Math.max(1, ...views.map((x) => x.h));
+    if (w !== glW || h !== glH) { gl.setSize(w, h, false); glW = w; glH = h; }
+  }
   const views = [];
   function mount(host, { frame = 'face', active = null } = {}) {
     const canvas = document.createElement('canvas');
     canvas.className = 'lumi3d';
     canvas.setAttribute('aria-hidden', 'true');
     host.append(canvas);
-    const f0 = FRAMES[frame] ?? FRAMES.face;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!f0.clear, powerPreference: 'low-power' });
-    if (f0.clear) renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const ctx = canvas.getContext('2d');
     const f = FRAMES[frame] ?? FRAMES.face;
     const camera = new THREE.PerspectiveCamera(f.fov, 1, 0.05, 20);
-    const view = { host, canvas, renderer, camera, f, on: true, active, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
-    new IntersectionObserver(([e]) => { view.on = e.isIntersecting; }).observe(host);
+    const view = { host, canvas, ctx, camera, f, on: true, active, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
+    view.io = new IntersectionObserver(([e]) => { view.on = e.isIntersecting; });
+    view.io.observe(host);
     views.push(view);
     render(view, true);
     return view;
   }
+  // a view that is no longer wanted (its element is leaving the page)
+  function unmount(view) {
+    const i = views.indexOf(view);
+    if (i < 0) return;
+    views.splice(i, 1);
+    view.io.disconnect();
+    view.canvas.remove();
+    fitBuffer();
+  }
   const _h = new THREE.Vector3();
   function render(view, now = false) {
     const r = view.canvas.getBoundingClientRect(); // (the canvas's own size: in the guide panel it fills only a corner)
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    if (r.width < 1 || r.height < 1) return;
+    // sharp on high-density screens, but no more than about two million pixels for a big view
+    const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.1e6 / (r.width * r.height)));
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-    if (w !== view.w || h !== view.h) { view.renderer.setSize(w, h, false); view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); view.w = w; view.h = h; }
+    if (w !== view.w || h !== view.h) { view.canvas.width = w; view.canvas.height = h; view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); view.w = w; view.h = h; fitBuffer(); }
     const f = view.f;
     // the button follows her face; the portrait holds still
     if (f.follow && bones[f.follow]) bones[f.follow].getWorldPosition(_h).add(_a.fromArray(f.look));
@@ -307,8 +329,15 @@ export async function mountLumina3D() {
     view.camera.lookAt(view.at);
     const bg = scene.background;
     if (f.clear) scene.background = null;
-    view.renderer.render(scene, view.camera);
+    // drawn into the bottom-left corner of the shared buffer (WebGL counts rows from the bottom), then copied over
+    gl.setViewport(0, 0, w, h);
+    gl.setScissor(0, 0, w, h);
+    gl.setClearColor(0x000000, 0);
+    gl.clear();
+    gl.render(scene, view.camera);
     scene.background = bg;
+    view.ctx.clearRect(0, 0, w, h);
+    view.ctx.drawImage(gl.domElement, 0, glH - h, w, h, 0, 0, w, h);
     if (!view.ready) { view.ready = true; view.host.classList.add('lumi3d-on'); }
   }
 
@@ -386,5 +415,5 @@ export async function mountLumina3D() {
   addEventListener('keydown', wake);
   // stop talking (when the panel closes before her words are done)
   function hush() { if (gesture === GESTURES.talk) gdur = Math.min(gdur, gt + 0.45); }
-  return { mount, act, hush, views, render: () => views.forEach((x) => render(x, true)) };
+  return { mount, unmount, act, hush, views, render: () => views.forEach((x) => render(x, true)) };
 }
