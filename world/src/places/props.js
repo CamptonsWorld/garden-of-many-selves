@@ -629,6 +629,34 @@ export function workshop({ phone = false } = {}) {
     for (const y of [12, 18, 46, 106, 112]) g.fillRect(0, y, W, 2.4);
     g.fillRect(22, 28, 20, 8);
   }) }));
+  /** A worn table top of boards. Its picture lies flat: give the shape to `lieFlat` with the top's size in metres. */
+  const tabletop = () => once('tabletop', () => std({ map: canvasTexture(1024, 1024, (g, W) => { const r = rng(3); for (let i = 0; i < 7; i++) { g.fillStyle = r.pick(['#8a6844', '#94714b', '#80603e']); g.fillRect(0, (i * W) / 7, W, W / 7 + 1); for (let j = 0; j < 130; j++) { g.globalAlpha = r.in(0.08, 0.3); g.strokeStyle = r.pick(['#b59468', '#5c4128', '#a58257']); g.lineWidth = r.in(1, 4); const y = ((i + r()) * W) / 7, x = r() * W; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 80, y + r.in(-5, 5), x + 160, y + r.in(-5, 5), x + r.in(160, 420), y); g.stroke(); } g.globalAlpha = 1; g.fillStyle = 'rgba(60,34,14,.75)'; g.fillRect(0, (i * W) / 7, W, 4); } }), roughness: 0.55 }));
+  function lieFlat(g, size) { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / size + 0.5, p.getZ(i) / size + 0.5); return g; }
+  /**
+   * A book lying open. `left` and `right` are painted pages (maps). Returns the group and both page materials.
+   * In the group: x along the open width, +z towards the reader, the spine at 0.
+   */
+  function openBook(at, yaw, { w: wide = 0.3, d = 0.4, high = 0.045, left, right, cover = '#4f3a2a', to = root } = {}) {
+    const g = group(at, yaw, to), lift = (t) => high * (0.28 + 0.72 * Math.sin(Math.PI * Math.min(1, 0.06 + t * 0.8)) ** 0.75) * (t < 0.06 ? 0.55 + t * 7.5 : 1);
+    const paper = (map) => std({ map: map ?? null, color: map ? '#ffffff' : '#f3e6c8', roughness: 0.95, side: THREE.DoubleSide }), mats2 = [paper(left), paper(right)];
+    [-1, 1].forEach((s, i) => {
+      add(sheet(30, 6, (u, v, q) => q.set((s < 0 ? u - 1 : u) * wide, lift(s < 0 ? 1 - u : u) + 0.006, (v - 0.5) * d)), mats2[i], { to: g, cast: false });
+      const edge = new THREE.Shape(); edge.moveTo(0, 0.004); for (let j = 0; j <= 20; j++) edge.lineTo(s * wide * (j / 20), lift(j / 20) + 0.003); edge.lineTo(s * wide * 1.0, 0.004);
+      add(new THREE.ExtrudeGeometry(edge, { depth: d * 0.992, bevelEnabled: false }).translate(0, 0, -d * 0.496), once('pageEdge', () => std({ color: '#cdb88f', roughness: 1, side: THREE.DoubleSide, map: canvasTexture(64, 64, (c) => { c.fillStyle = '#f1e2c2'; c.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 4) { c.fillStyle = 'rgba(120,88,50,.35)'; c.fillRect(0, y, 64, 1.4); } }, { repeat: [1, 14] }) })), { to: g });
+    });
+    add(new THREE.BoxGeometry(wide * 2.08, 0.008, d * 1.05), std({ color: cover, roughness: 0.7 }), { to: g, at: [0, 0.003, 0] });
+    return { group: g, pages: mats2, lift: (x) => lift(Math.abs(x) / wide) + 0.006 };
+  }
+  /** A wooden bookcase full of books, its front towards +z. `gaps`: {row: [[x0, x1]]} kept free for other things. */
+  function bookcase(at, yaw, { wide = 1.2, rows = 5, step = 0.42, seed = 1, gaps = {}, cols, deep = 0.32, to = root, empty = [] } = {}) {
+    const g = group(at, yaw, to), r = rng(seed), books = [], high = 0.1 + rows * step, wood = [], box = (a, b, c, x, y, z) => wood.push(new THREE.BoxGeometry(a, b, c).translate(x, y, z));
+    for (const s of [-1, 1]) box(0.055, high, deep, s * (wide / 2 - 0.0275), high / 2, 0);
+    for (let i = 0; i <= rows; i++) { const y = 0.1 + i * step; box(wide - 0.06, 0.04, deep - 0.02, 0, y, 0); if (i < rows && !empty.includes(i)) bookRow(books, r, -wide / 2 + 0.06, wide / 2 - 0.06, y + 0.02, 0.03, { tall: [step * 0.55, step * 0.82], gaps: gaps[i] ?? [], ...(cols ? { cols } : {}) }); }
+    box(wide - 0.06, high - 0.1, 0.02, 0, high / 2 + 0.05, -deep / 2 + 0.012); box(wide, 0.1, 0.03, 0, 0.05, deep / 2 - 0.03); box(wide + 0.07, 0.055, deep + 0.07, 0, high + 0.02, 0.01);
+    add(join(wood), mats.wood, { to: g });
+    if (books.length) add(join(books), bookMat(), { to: g });
+    return { group: g, top: high + 0.048, shelf: (i) => 0.12 + i * step };
+  }
   function bookRow(list, r, x0, x1, y, z = 0.02, { cols = ['#7a2f2a', '#3d5a3a', '#8a5a2c', '#6b2c4b', '#34506a', '#8f7440', '#5d3a2a', '#4d4a6b', '#944a35'], gaps = [], tall = [0.22, 0.33], deep = [0.17, 0.22] } = {}) {
     for (let x = x0; x < x1 - 0.06;) {
       const gap = gaps.find(([a, b]) => x > a && x < b);
@@ -744,7 +772,7 @@ export function workshop({ phone = false } = {}) {
   const foam = (at, size = 0.5) => { const s = []; for (let i = 0; i < 3; i++) { const g = glow(V(...at), size, '#f4fbf5', 0.3); g.scale.set(size * 1.6, size * 0.5, 1); root.add(g); s.push(g); } updates.push(() => s.forEach((g, i) => { const k = (time.value * 0.7 + i / 3) % 1; g.scale.set(size * (0.6 + k * 1.6), size * (0.25 + k * 0.3), 1); g.material.opacity = 0.34 * Math.sin(k * Math.PI); })); };
 
   return {
-    root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, bookRow, bookMat,
+    root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, openBook, tabletop, lieFlat, bookcase, bookRow, bookMat,
     land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z),
     each: (f) => updates.push(f), first: (f) => befores.push(f),

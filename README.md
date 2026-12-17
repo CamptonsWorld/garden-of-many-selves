@@ -118,6 +118,8 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   Downloads), an unpaced pause on the bank, and a healing or growth moment kept at the water's edge.
 - **Sun Terrace** (world/sun.html): the three sun questions at the seat, guided breathing with the lotus in the floor, a
   kind line each time the gong rings, and free movement links at the mats.
+- `world/library.html`: the Wisdom Library. The site's free practices on the shelves, Daily Tending at the open folio, and three herb cards with the site's plant notes.
+- `world/atlas.html`: the Personal Atlas. A book that turns its seven pages and shows what was kept in each, field notes for today, and a flower to press for the Herbarium.
 - Notes and flowers go into the site's own saved lists (`atlas-reflection-pool-v1`, `garden-flower-keepsakes-v1`) and
   only when someone presses the button that says so. Each place is reached from **Sit here in 3D** at its entrance on
   the map; **Garden paths** inside a place leads to the others.
