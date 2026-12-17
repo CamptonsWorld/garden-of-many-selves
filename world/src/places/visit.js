@@ -233,12 +233,13 @@ export async function visit(def) {
     const back = button(s.back ?? `Back to ${def.short ?? def.name}`, close, 'quiet');
     reader.replaceChildren(h('p.eyebrow', s.eyebrow ?? def.name), title, body, h('div.reader-row.reader-foot', back));
     reader.classList.toggle('bare', !!s.bare);
-    closing = s.open?.(body, { ...ctx, spot: s, foot: back.parentElement, title }) ?? null;
-    if (closing && typeof closing.then === 'function') closing = await closing;
+    const end = (await s.open?.(body, { ...ctx, spot: s, foot: back.parentElement, title })) ?? null;
+    if (state !== 'panel' || opened !== s) { end?.(); return; } // closed, or another opened, while this one was loading
+    closing = end;
     reader.hidden = false;
     reader.scrollTop = 0;
     goTo(s.view ?? 'seat', 2, s.bare ? 0 : 1);
-    requestAnimationFrame(() => { reader.classList.add('on'); title.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { if (state !== 'panel' || opened !== s) return; reader.classList.add('on'); title.focus({ preventScroll: true }); });
     if (calm) reader.classList.add('on');
   }
   async function close() {
