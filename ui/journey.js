@@ -18,7 +18,7 @@ const objects={
  self:[["Fairy door","Step inside the fairy house","fairy-house","◇",49,70],["Garden steps","Walk through the Intention Garden","intention-walk","❧",80,59],["Planting bed","Plant or tend an intention","intention-plot","✿",73,76]],
  moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26]],
  library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Learn how to choose a practice","library:folio","✎",52,56]],
- water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62]],
+ water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62],["Faint glint in the rocks","Look behind the spring","heart-cave","✧",12,54]],
  oracle:[["Tarot cards","Choose a reading pile","reading","◇",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","✦",74,55]],
  crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","✧",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","❧",14,23]],
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
@@ -213,6 +213,7 @@ function act(destination,label,control){
  if(destination==="intention-walk")return go("intention-walk.html");
  if(destination==="crypt-chamber")return go("crypt-chamber.html");
  if(destination==="booking")return go("services.html"+from);
+ if(destination==="heart-cave")return go("heart-cave.html");
  const roomPractice=/^(sun:show-up|library:folio|water:growth|oracle:reading-note|crypt:pause)$/.test(destination);
  const [section,option]=destination.split(":");
  document.querySelectorAll(".room-object-active").forEach(n=>n.classList.remove("room-object-active"));

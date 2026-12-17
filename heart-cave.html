@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A hidden cave beneath Healing Waters. Visit three heart crystals, reflect on one, or rest beside the water.">
+  <title>The Heart Crystal Cave · Garden of Many Selves</title>
+  <link rel="stylesheet" href="heart-cave.css">
+  <script defer src="heart-cave.js"></script>
+</head>
+<body>
+  <header><a href="map.html#room-water">‹ Back to Healing Waters</a></header>
+  <main>
+    <section class="opening" aria-labelledby="cave-title">
+      <p class="kicker">A secret beneath Healing Waters</p>
+      <h1 id="cave-title">The Heart Crystal Cave</h1>
+      <p>Light from the pool ripples over the stone. Three rose-colored hearts have caught it. Touch one in the picture, choose by name below, or stay by the water a while.</p>
+    </section>
+    <figure>
+      <div class="cave-art">
+        <img src="art/heart-crystal-cave.webp" width="1440" height="810" alt="A mossy cave with a turquoise pool, a falling curtain of water, and three rose-quartz hearts on dry ledges.">
+        <a class="heart" data-heart href="#gentleness" aria-label="Visit the Lantern Heart, a reflection on gentleness" style="--x:21.7%;--y:63.5%"><span aria-hidden="true">✧</span></a>
+        <a class="heart" data-heart href="#room" aria-label="Visit the Stillwater Heart, a reflection on giving feelings room" style="--x:52.3%;--y:42%"><span aria-hidden="true">✧</span></a>
+        <a class="heart" data-heart href="#receive" aria-label="Visit the Cascade Heart, a reflection on receiving care" style="--x:78.8%;--y:66.5%"><span aria-hidden="true">✧</span></a>
+      </div>
+      <figcaption>Nothing here asks you to tell your story. Open only what you want.</figcaption>
+    </figure>
+    <section class="reflections" aria-label="Crystal reflections">
+      <details id="gentleness" data-reflection>
+        <summary><span>The Lantern Heart</span><small>Gentleness toward yourself</small></summary>
+        <div class="response">
+          <p>Its light warms one small patch of stone, and that is enough. <em>If someone you cared about felt as you do today, what would you say to them?</em></p>
+          <p>If those words feel too big for yourself, borrow just one.</p>
+        </div>
+      </details>
+      <details id="room" data-reflection>
+        <summary><span>The Stillwater Heart</span><small>Giving a feeling some room</small></summary>
+        <div class="response">
+          <p>The pool holds both the lantern’s gleam and the ceiling’s shadow. <em>Is there a feeling you could let be here for a moment without having to explain it?</em></p>
+          <p>It’s fine to leave the question unanswered.</p>
+        </div>
+      </details>
+      <details id="receive" data-reflection>
+        <summary><span>The Cascade Heart</span><small>Receiving care</small></summary>
+        <div class="response">
+          <p>For a moment, the falling water rests in the pool. <em>What kind of care would you welcome today if you didn’t have to earn it first?</em></p>
+          <p>It can be as ordinary as a glass of water, a quiet minute, or the company of someone you trust.</p>
+        </div>
+      </details>
+    </section>
+    <footer><p>These are symbolic reflections, not treatment. <a href="map.html#room-water">Return to Healing Waters</a> whenever you’re ready.</p></footer>
+  </main>
+</body>
+</html>

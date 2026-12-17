@@ -185,7 +185,7 @@ visit({
         return () => world.lift(false);
       } },
     { id: 'bank', label: 'Quiet bank', hint: 'Take an unpaced pause', at: [1.75, 0.55, 2.35], hit: [1.3, 0.4, 2.5], size: [1.2, 0.8, 1.0], aura: 1.4, view: 'bank', bare: true, title: 'Nothing to finish', back: 'I’m ready to leave the water',
-      open(body) { world.rest(true); body.append(h('p', 'Let the moment be as short or as long as you need. You don’t have to count, breathe a certain way, or feel any different.'), h('p.soft', 'Watch the water, or follow the soft light over it.')); return () => world.rest(false); } },
+      open(body) { world.rest(true); body.append(h('p', 'Let the moment be as short or as long as you need. You don’t have to count, breathe a certain way, or feel any different.'), h('p.soft', 'Watch the water, or follow the soft light over it.'), row(link('Follow a faint glint behind the spring','../heart-cave.html?from=water-3d'))); return () => world.rest(false); } },
     { id: 'still', label: 'Still water', hint: 'Reflect on a healing or growth moment', at: [-0.5, 0.35, 0.75], hit: [0, 0.3, 0.2], size: [3.2, 0.12, 2.8], aura: 1.5, color: '#bff0d8', view: 'water', title: 'A moment of healing or growth',
       open(body) {
         let kind = 'Rest';
