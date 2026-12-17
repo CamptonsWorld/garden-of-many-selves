@@ -218,36 +218,29 @@ html.g body #g-guide{background-color:#0b1713!important}
 @media (max-width:600px){#g-guide .g-guide-hero{width:46%;height:216px}.g-guide-bubble{width:56%;min-height:120px}.g-guide-say{font-size:1rem}.g-guide-name h2{font-size:1.3rem!important}.g-guide-sound span{display:none}}
 
 
-/* ---- Lumina's welcome on the home page: her painted portrait fills the screen and talks, then she flies down
-   into her place at the bottom right ---- */
+/* ---- Lumina's welcome on the home page: her 3D figure filling the screen in the grove, close on her head and
+   shoulders, then she flies down into her place at the bottom right ---- */
 #g-welcome{position:fixed;inset:0;z-index:300;overflow:hidden;background:#050b09;color:var(--g-cream);opacity:0;transition:opacity 1.1s var(--g-ease);cursor:default}
 #g-welcome.in{opacity:1}
 #g-welcome.waiting{cursor:pointer}
-/* behind her: the same painting, wide and soft, so the screen is filled edge to edge */
-.g-wel-bg{position:absolute;inset:-8%;background:center 30%/cover no-repeat;filter:blur(26px) brightness(.5) saturate(1.15);transform:scale(1.1);transition:opacity 1s var(--g-ease)}
-/* the portrait: as tall as the screen, its sides melting into the background */
-.g-wel-fly{position:absolute;inset:0;transform-origin:50% 40%;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
-.g-wel-stage{position:absolute;top:0;left:50%;height:100%;aspect-ratio:1;translate:-50% 0;transform:scale(1.18) translateY(3%);opacity:0;transform-origin:51% 38%;
- transition:transform 7s var(--g-ease-soft),opacity 2.2s var(--g-ease);
- -webkit-mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(to right,transparent,#000 16%,#000 84%,transparent)}
-#g-welcome.in .g-wel-stage{opacity:1;transform:scale(1.04)}
-#g-welcome.beat-0 .g-wel-stage{transform:scale(1.1) translate(0,2%)}
-#g-welcome.beat-1 .g-wel-stage{transform:scale(1.07) translate(-2.2%,1%)}
-#g-welcome.beat-2 .g-wel-stage{transform:scale(1.12) translate(2%,2.5%)}
-#g-welcome.beat-3 .g-wel-stage{transform:scale(1.2) translate(0,4%)}
-.g-wel-stage img,.g-wel-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.g-wel-stage img{animation:g-wel-breathe 6s ease-in-out infinite}
-.g-wel-stage.gl img{visibility:hidden;animation:none}
-@keyframes g-wel-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012) translateY(-.3%)}}
-/* light: a warm glow, the lanterns of the map that wake for her second line, and drifting motes */
-.g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 50% at 50% 42%,rgba(255,214,150,.14),transparent 70%);mix-blend-mode:screen;opacity:.6;transition:opacity 2s}
+.g-wel-bg{position:absolute;inset:-5%;background:center 40%/cover no-repeat;filter:brightness(.6) saturate(1.05);animation:g-wel-drift 30s ease-in-out infinite alternate;transition:opacity 1s var(--g-ease)}
+@keyframes g-wel-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,-1%)}}
+/* warm light behind her, stronger as she says hello and goodbye */
+.g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 46% at 50% 36%,rgba(255,214,150,.22),transparent 70%);opacity:.65;transition:opacity 2s}
 #g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-3 .g-wel-glow{opacity:1}
+/* her: the whole screen (her picture, round, until her figure is ready) */
+.g-wel-lumi{position:absolute;inset:0;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
+.g-wel-lumi img{position:absolute;left:50%;top:42%;width:min(36vh,64vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;object-fit:cover;box-shadow:0 0 80px rgba(244,184,96,.35);transition:opacity 1s var(--g-ease)}
+.g-wel-lumi canvas.lumi3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--g-ease)}
+.g-wel-lumi.lumi3d-on canvas.lumi3d{opacity:1}
+.g-wel-lumi.lumi3d-on img{opacity:0}
+/* the lanterns of the map, waking around her for her second line; drifting motes */
 .g-wel-lights{position:absolute;inset:0;pointer-events:none}
 .g-wel-lights i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff8dc 0,#ffd27a 35%,rgba(244,184,96,0) 70%);box-shadow:0 0 18px 6px rgba(244,184,96,.35);opacity:0;transform:scale(.3);transition:opacity 1s var(--g-ease),transform 1.4s var(--g-ease)}
 #g-welcome.lights .g-wel-lights i{opacity:1;transform:scale(1);animation:g-wel-twinkle 3s ease-in-out infinite alternate}
 @keyframes g-wel-twinkle{from{filter:brightness(1)}to{filter:brightness(1.6)}}
 .g-wel-motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
-#g-welcome::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(5,11,9,.55),transparent 22%,transparent 52%,rgba(5,11,9,.72) 74%,#050b09 100%)}
+#g-welcome::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(5,11,9,.5),transparent 20%,transparent 56%,rgba(5,11,9,.7) 78%,rgba(5,11,9,.94) 100%)}
 /* the name of the place, before she speaks */
 .g-wel-title{position:absolute;z-index:2;left:0;right:0;top:clamp(26px,7vh,80px);margin:0;text-align:center;font:600 clamp(1rem,2.2vw,1.6rem)/1.2 var(--g-display);letter-spacing:.42em;text-transform:uppercase;color:var(--g-gold-hi);text-shadow:0 0 24px rgba(244,184,96,.55),0 2px 10px #000;transition:opacity 1.6s var(--g-ease),letter-spacing 3.5s var(--g-ease),transform 1.6s var(--g-ease)}
 .g-wel-title small{display:block;margin-top:.7em;font:italic 500 clamp(1rem,1.8vw,1.35rem)/1.2 var(--g-serif);letter-spacing:.06em;text-transform:none;color:var(--g-mist)}
@@ -272,7 +265,7 @@ html.g body #g-guide{background-color:#0b1713!important}
 /* leaving: everything fades but her, and she shrinks into the round button, face first */
 #g-welcome.out{pointer-events:none;background:transparent;transition:background .9s var(--g-ease)}
 #g-welcome.out .g-wel-bg,#g-welcome.out::after,#g-welcome.out .g-wel-words,#g-welcome.out .g-wel-title,#g-welcome.out .g-wel-skip,#g-welcome.out .g-wel-lights,#g-welcome.out .g-wel-motes,#g-welcome.out .g-wel-glow{opacity:0;transition:opacity .7s var(--g-ease)}
-#g-welcome.out .g-wel-fly{opacity:0}
+#g-welcome.out .g-wel-lumi{opacity:0}
 .g-lumi-btn.g-pop{animation:g-pop .9s var(--g-ease)}
 @keyframes g-pop{0%{transform:scale(.55)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media (max-width:640px){.g-wel-say{min-height:3.9em}.g-wel-title{top:74px;letter-spacing:.26em}}

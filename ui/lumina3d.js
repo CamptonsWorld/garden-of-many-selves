@@ -78,8 +78,10 @@ const FRAMES = {
   // standing, head to toe, in the guide panel that opens when you click her
   stand: { fov: 30, height: 0.92, distance: 3.75, side: -0.35, follow: null, look: [-0.25, 0.92, 0] },
   bust: { fov: 30, height: 1.3, distance: 1.95, side: -0.3, follow: null, look: [0, 1.3, 0] },
-  // the welcome on the home page: head and shoulders, facing you, in the grove (no backdrop of her own)
-  welcome: { fov: 30, height: 1.3, distance: 2.35, side: 0, follow: null, look: [0, 1.3, 0], clear: true },
+  // the welcome on the home page: the whole screen, close on her head and shoulders, facing you, in the grove (no
+  // backdrop of her own); on a tall phone screen the camera steps back until she's at least this wide (metres);
+  // sharper than the small views (more pixels allowed)
+  welcome: { fov: 28, height: 1.47, distance: 1.55, side: 0, follow: null, look: [0, 1.47, 0], clear: true, minWidth: 0.46, maxPixels: 4.6e6 },
 };
 
 function backdrop() {
@@ -117,9 +119,11 @@ const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 // in, held, out: 0 to 1 and back over a gesture's length
 const envelope = (t, dur, inn = 0.35, out = 0.45) => Math.min(ease(t / inn), ease((dur - t) / out));
 
-export async function mountLumina3D() {
+// detail: her full figure (lumina.glb: 90k triangles and full-size paint, about 7 MB) instead of the light copy, for
+// her welcome, where she fills the screen; the same skeleton, so the same clips play on both
+export async function mountLumina3D({ detail = false } = {}) {
   if (!window.WebGL2RenderingContext || navigator.connection?.saveData) throw new Error('no 3D here');
-  const man = await loadMan({ base: FIGURE, man: 'lumina-bubble.glb', clips: 'bubble-clips.glb' });
+  const man = await loadMan({ base: FIGURE, man: detail ? 'lumina.glb' : 'lumina-bubble.glb', clips: 'bubble-clips.glb' });
   const map = man.meshes[0]?.material?.map;
   if (map) map.colorSpace = THREE.SRGBColorSpace;
   const paint = new THREE.ShaderMaterial({
@@ -207,6 +211,14 @@ export async function mountLumina3D() {
     setWorld(bone, bone.getWorldQuaternion(_wq).premultiply(_q2));
   }
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  // how loud her voice is now (0..1), or -1 when nothing is playing to follow
+  let voiceLevel = null, lvSmooth = 0;
+  function level() {
+    const l = voiceLevel ? voiceLevel() : -1;
+    if (l < 0) return -1;
+    lvSmooth += (l - lvSmooth) * (l > lvSmooth ? 0.6 : 0.3);
+    return lvSmooth;
+  }
   const CHEST = v(-0.02, 1.36, 0.16), CHIN = v(0.0, 1.5, 0.12);
   const GESTURES = {
     // a wave of her right hand, forearm up and swinging
@@ -215,11 +227,13 @@ export async function mountLumina3D() {
       aim('lowerarm_r', 'hand_r', v(-0.08 + 0.32 * Math.sin(t * 9), 1, 0.35), k);
       turn('Head', Z, -0.08 * k);
     } },
-    // talking: an open hand, small nods and tilts
+    // talking: an open hand, small nods and tilts (with her voice, when one is playing: her head dips on each
+    // syllable, as far as it's loud)
     talk: { dur: 3.6, pose(t, k) {
+      const lv = level();
       aim('upperarm_l', 'lowerarm_l', v(0.4, -0.78, 0.4), k);
-      aim('lowerarm_l', 'hand_l', v(0.5, 0.18 + 0.12 * Math.sin(t * 3.1), 0.9), k);
-      turn('Head', X, 0.07 * k * Math.sin(t * 4.6));
+      aim('lowerarm_l', 'hand_l', v(0.5, 0.18 + 0.12 * Math.sin(t * 3.1) + 0.1 * lv, 0.9), k);
+      turn('Head', X, k * (lv >= 0 ? 0.03 * Math.sin(t * 2.3) + 0.075 * lv : 0.07 * Math.sin(t * 4.6)));
       turn('Head', Z, 0.06 * k * Math.sin(t * 1.7));
     } },
     // a hand on her heart and a small bow, when you open her guide
@@ -296,7 +310,8 @@ export async function mountLumina3D() {
     const ctx = canvas.getContext('2d');
     const f = FRAMES[frame] ?? FRAMES.face;
     const camera = new THREE.PerspectiveCamera(f.fov, 1, 0.05, 20);
-    const view = { host, canvas, ctx, camera, f, on: true, active, w: 0, h: 0, ready: false, at: new THREE.Vector3() };
+    // zoom and pan: a view's owner can move its camera in or across (eased there)
+    const view = { host, canvas, ctx, camera, f, on: true, active, w: 0, h: 0, ready: false, at: new THREE.Vector3(), zoom: 1, pan: 0, z: 1, x: 0 };
     view.io = new IntersectionObserver(([e]) => { view.on = e.isIntersecting; });
     view.io.observe(host);
     views.push(view);
@@ -312,12 +327,13 @@ export async function mountLumina3D() {
     view.canvas.remove();
     fitBuffer();
   }
-  const _h = new THREE.Vector3();
+  const _h = new THREE.Vector3(), _p = new THREE.Vector3();
   function render(view, now = false) {
     const r = view.canvas.getBoundingClientRect(); // (the canvas's own size: in the guide panel it fills only a corner)
     if (r.width < 1 || r.height < 1) return;
-    // sharp on high-density screens, but no more than about two million pixels for a big view
-    const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.1e6 / (r.width * r.height)));
+    // sharp on high-density screens, but no more than about two million pixels for a big view (or the frame's own
+    // allowance)
+    const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt((view.f.maxPixels || 2.1e6) / (r.width * r.height)));
     const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
     if (w !== view.w || h !== view.h) { view.canvas.width = w; view.canvas.height = h; view.camera.aspect = w / h; view.camera.updateProjectionMatrix(); view.w = w; view.h = h; fitBuffer(); }
     const f = view.f;
@@ -325,8 +341,13 @@ export async function mountLumina3D() {
     if (f.follow && bones[f.follow]) bones[f.follow].getWorldPosition(_h).add(_a.fromArray(f.look));
     else _h.fromArray(f.look);
     view.at.lerp(_h, now ? 1 : 0.12);
-    view.camera.position.set(view.at.x + f.side, view.at.y + 0.04, view.at.z + f.distance);
-    view.camera.lookAt(view.at);
+    view.z += (view.zoom - view.z) * (now ? 1 : 0.025);
+    view.x += (view.pan - view.x) * (now ? 1 : 0.025);
+    let dist = f.distance * view.z;
+    if (f.minWidth) dist = Math.max(dist, f.minWidth / 2 / (Math.tan(THREE.MathUtils.degToRad(f.fov / 2)) * view.camera.aspect));
+    _p.copy(view.at).x += view.x;
+    view.camera.position.set(_p.x + f.side, _p.y + 0.04, _p.z + dist);
+    view.camera.lookAt(_p);
     const bg = scene.background;
     if (f.clear) scene.background = null;
     // drawn into the bottom-left corner of the shared buffer (WebGL counts rows from the bottom), then copied over
@@ -415,5 +436,17 @@ export async function mountLumina3D() {
   addEventListener('keydown', wake);
   // stop talking (when the panel closes before her words are done)
   function hush() { if (gesture === GESTURES.talk) gdur = Math.min(gdur, gt + 0.45); }
-  return { mount, unmount, act, hush, views, render: () => views.forEach((x) => render(x, true)) };
+  // where a bone is on the page, for a view: in page pixels, a point `lift` metres above it (her face sits about
+  // 7 cm above her head bone, which is at the top of her neck) and the size of a 0.16 m circle round it
+  const _s = new THREE.Vector3();
+  function screen(view, name = 'Head', lift = 0.07) {
+    const r = view.canvas.getBoundingClientRect(), bone = bones[name];
+    if (!bone) return null;
+    bone.getWorldPosition(_s).y += lift;
+    const d = _s.distanceTo(view.camera.position);
+    _s.project(view.camera);
+    const px = r.height / 2 / Math.tan(THREE.MathUtils.degToRad(view.camera.fov / 2)) / d;
+    return { x: r.left + (_s.x + 1) / 2 * r.width, y: r.top + (1 - _s.y) / 2 * r.height, r: 0.16 * px };
+  }
+  return { mount, unmount, act, hush, views, screen, voice: (fn) => { voiceLevel = fn; }, render: () => views.forEach((x) => render(x, true)) };
 }
