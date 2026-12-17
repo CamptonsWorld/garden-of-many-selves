@@ -26,3 +26,12 @@
 #reading .status {flex-basis:100%;font-size:.95rem}
 #reading .source-note {font-size:.95rem;margin:0}
 @media (prefers-reduced-motion:reduce) {#reading .flip-inner {transition:none}}
+#reading .oracle-modes{display:flex;justify-content:center;flex-wrap:wrap;gap:.55rem;margin:1rem 0 .4rem}
+#reading .oracle-modes .reading-btn,#pull-card{min-height:44px}
+#reading .oracle-modes [aria-pressed=true]{background:#f1d590;color:#232318;border-color:#f1d590}
+#reading .oracle-mode-note{text-align:center;color:#eee1ed;font-size:.95rem}
+#reading .oracle-card{text-align:center;max-width:32rem;margin:1.25rem auto}
+#reading .oracle-reveal{margin:.8rem auto 0;padding:1.25rem;font:1.15rem/1.5 Georgia,serif;border:1px solid #b29bc7;border-radius:1rem;background:radial-gradient(ellipse at 50% 20%,#593b74,#292137 70%);color:#fff0e4}
+#reading .oracle-reveal h3{color:#fff0e4;margin:.2rem}
+#reading .card-sigil{font-size:1.6rem;color:#f9dfa7}
+#reading [hidden]{display:none!important}

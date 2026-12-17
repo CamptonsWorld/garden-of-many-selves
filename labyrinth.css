@@ -11,3 +11,33 @@ body>header.frame .brand{margin-inline-end:auto}
 .hunch-options button[aria-pressed=true]{background:#443659;border-color:#dfbbea}
 #hunch-response{margin-top:.8rem;max-width:45rem}
 #hunch-response button{min-height:44px}
+
+/* Lantern Walk: painted-looking hedges, trail lights, and two play stations. */
+.maze-layout{align-items:start}
+.map-wrap{background:radial-gradient(ellipse at 40% 0,#4b4350,#202c24 63%);border-color:#b8aa85}
+.map-key{justify-content:center;flex-wrap:wrap;gap:.3rem 1.15rem}
+.map-key span:nth-child(1){color:#ffe0a2}.map-key span:nth-child(n+2){color:#f4d5fa}
+#maze-art .step:hover{fill:#ffdf9933}
+.pad [aria-disabled=true]{opacity:.55;cursor:default}
+.maze-aside{margin-top:1rem;color:var(--muted)}
+.encounter{padding:1rem;background:linear-gradient(140deg,#392b3e,#192621);border:1px solid #9f84aa;border-radius:.7rem}
+.encounter .button{margin:.15rem 0}
+#collect-artifact[aria-disabled=true]{background:#283b31;color:#e6eed7;cursor:default}
+.artifact-note:empty{display:none}.artifact-note{margin:.8rem 0;color:#ffe7af}
+#satchel{margin-top:1rem;border-top:1px solid var(--rim);padding-top:.3rem}
+#satchel summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;color:#ffe3b7}
+#satchel ul:empty{display:none}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch}
+.game{padding:clamp(1rem,3vw,1.65rem);border:1px solid #9f84aa;border-radius:1rem;background:radial-gradient(ellipse at 50% 28%,#3b2e49 5%,#202d26 64%);scroll-margin-top:1rem}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.game-options .button{min-height:62px;padding:.35rem}
+.rune{font-size:1.45em;line-height:1.15;color:#edc9ff}
+.game .reveal{width:5.5rem;height:5.5rem;border:1px solid #c8a6d5;border-radius:50%;display:grid;place-items:center;margin:1rem auto;background:radial-gradient(circle,#463755,#1d2228);color:var(--rune,#edccff);font:3.3rem/1 Georgia,serif}
+.game-status{min-height:3em}.game.is-match .game-status{color:#fff0ad;font-weight:700}
+.game.is-match .reveal{border-color:#ffe4a1;box-shadow:0 0 1.5rem #ffcf746b;animation:well-celebrate .65s ease-out}
+.game .button[aria-disabled=true]{cursor:default}
+.lantern-halo{animation:lantern-glow 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lantern-glow{50%{opacity:.67}}
+@keyframes well-celebrate{45%{transform:scale(1.18);box-shadow:0 0 2.7rem #ffe5a9b0}}
+@media(max-width:730px){.game-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lantern-halo,.game.is-match .reveal{animation:none}}

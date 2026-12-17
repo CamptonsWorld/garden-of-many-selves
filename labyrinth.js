@@ -1,107 +1,165 @@
-(()=>{"use strict";
-const size=7,start=42,goal=24,dirs={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]},keys={ArrowUp:"up",ArrowLeft:"left",ArrowDown:"down",ArrowRight:"right"};
-function near(cell,[dx,dy]){
-  const x=cell%size+dx,y=Math.floor(cell/size)+dy;
-  return x>=0&&x<size&&y>=0&&y<size?y*size+x:-1;
-}
-function generate(seed){
-  const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const paths=Array.from({length:size*size},()=>new Set()),visited=new Set([start]),todo=[start];
-  while(todo.length){
-    const cell=todo[todo.length-1],choices=Object.values(dirs).map(d=>near(cell,d)).filter(n=>n>=0&&!visited.has(n));
-    if(!choices.length){todo.pop();continue;}
-    const next=choices[Math.floor(rng()*choices.length)];paths[cell].add(next);paths[next].add(cell);visited.add(next);todo.push(next);
-  }
-  return paths;
-}
-function nextOnPath(paths,from){
-  const next=[from],parent=new Map([[from,null]]);
-  for(let i=0;i<next.length;i++){
-    const n=next[i];if(n===goal)break;
-    for(const q of paths[n])if(!parent.has(q)){parent.set(q,n);next.push(q);}
-  }
-  if(!parent.has(goal)||from===goal)return from;
-  let here=goal;while(parent.get(here)!==from)here=parent.get(here);return here;
-}
-if(typeof module!=="undefined"&&module.exports)module.exports={generate,near,nextOnPath,start,goal};
-if(typeof document==="undefined")return;
-const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll("[data-move]")],svg=$("maze-art"),maze=$("maze");
-const center=n=>[50+100*(n%size),50+100*Math.floor(n/size)];
-let paths,cell,visited,hint,finished,walk=0;
-function render(message){
-  let output='<defs><radialGradient id="hedge"><stop stop-color="#587c55"/><stop offset="1" stop-color="#253d2e"/></radialGradient><filter id="lanternLight"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="700" height="700" fill="#23372b"/>';
-  for(let i=0;i<169;i++){
-    const x=21+((i*173)%658),y=21+((i*293)%658),rx=12+((i*19)%28),ry=10+((i*13)%17);
-    output+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="url(#hedge)" transform="rotate('+(i*19%90)+' '+x+' '+y+')" opacity=".8"/>';
-    if(i%8===0)output+='<circle cx="'+(x+6)+'" cy="'+(y-3)+'" r="3.2" fill="'+(["#d0a7c9","#e4bd80","#b7c99c"][i%3])+'" opacity=".65"/>';
-  }
-  for(let i=0;i<paths.length;i++){
-    const [x,y]=center(i);
-    for(const j of paths[i])if(j>i){
-      const [tx,ty]=center(j);
-      output+='<path d="M'+x+' '+y+'L'+tx+' '+ty+'" stroke="'+(visited.has(i)&&visited.has(j)?"#8d725a":"#635144")+'" stroke-width="42" stroke-linecap="round"/>';
-    }
-  }
-  for(let i=0;i<paths.length;i++){
-    const [x,y]=center(i);
-    output+='<circle cx="'+x+'" cy="'+y+'" r="22" fill="'+(visited.has(i)?"#8d725a":"#635144")+'"/>';
-  }
-  const [gx,gy]=center(goal),[cx,cy]=center(cell);
-  output+='<circle cx="'+gx+'" cy="'+gy+'" r="19" fill="#3d2c42" stroke="#ddafd8" stroke-width="2"/><text x="'+gx+'" y="'+(gy+9)+'" text-anchor="middle" fill="#f9d8ee" font-size="26">✿</text>';
-  if(hint&&!finished){
-    const [hx,hy]=center(nextOnPath(paths,cell));
-    output+='<path d="M'+cx+' '+cy+'L'+hx+' '+hy+'" fill="none" stroke="#e8c992" stroke-width="4" stroke-dasharray="10 5"/><circle cx="'+hx+'" cy="'+hy+'" r="10" fill="#e8c992"/>';
-  }
-  output+='<circle cx="'+cx+'" cy="'+cy+'" r="21" fill="#ffd083" filter="url(#lanternLight)"/><path d="M'+cx+' '+(cy-13)+'l13 13-13 13-13-13Z" fill="#ffdc97" stroke="#412c1c" stroke-width="2"/>';
-  for(const j of paths[cell]){
-    if(finished)break;
-    const [x,y]=center(j);
-    output+='<circle class="step" data-step="'+j+'" cx="'+x+'" cy="'+y+'" r="33" fill="transparent" stroke="#f0d19b" stroke-opacity=".44" stroke-width="2"/>';
-  }
-  svg.innerHTML=output;
-  const available=Object.entries(dirs).filter(([,d])=>paths[cell].has(near(cell,d))).map(([label])=>label);
-  buttons.forEach(b=>{b.disabled=finished||!available.includes(b.dataset.move);});
-  $("next-step").disabled=finished;$("moonflower-message").hidden=!finished;
-  $("maze-status").textContent=finished?"You reached the moonflower. The lantern can rest.":(message||"Lantern lit.")+" Row "+(Math.floor(cell/size)+1)+", column "+(cell%size+1)+". Open paths: "+available.join(", ")+".";
-}
-function walkTo(n){
-  if(finished||!paths[cell].has(n))return;
-  cell=n;visited.add(n);finished=n===goal;render("Lantern moved.");
-}
-function reset(){
-  paths=generate((20789+walk++*5981)>>>0);cell=start;visited=new Set([cell]);hint=false;finished=false;
-  $("next-step").setAttribute("aria-pressed","false");render("The walk begins.");
-}
-buttons.forEach(b=>b.addEventListener("click",()=>{walkTo(near(cell,dirs[b.dataset.move]));maze.focus({preventScroll:true});}));
-maze.addEventListener("keydown",ev=>{if(keys[ev.key]){ev.preventDefault();walkTo(near(cell,dirs[keys[ev.key]]));}});
-svg.addEventListener("click",ev=>{const step=ev.target.closest("[data-step]");if(step)walkTo(Number(step.dataset.step));});
-$("next-step").addEventListener("click",()=>{
-  hint=!hint;$("next-step").setAttribute("aria-pressed",String(hint));$("next-step").textContent=hint?"Hide next step":"Show next step";render(hint?"Suggested path: "+Object.keys(dirs).find(d=>near(cell,dirs[d])===nextOnPath(paths,cell))+".":"Suggestion hidden.");
-});
-$("restart-walk").addEventListener("click",()=>{$("next-step").textContent="Show next step";reset();});reset();
-
-const words=["Moon","Star","Flower","Crystal"],choices=[...document.querySelectorAll("[data-symbol]")],status=$("symbol-status"),advance=$("symbol-next");
-let turn=1,target=null,locked=false;
-function selectTarget(){
-  target=window.crypto.getRandomValues(new Uint8Array(1))[0]%4;locked=false;
-  for(const b of choices){b.disabled=false;b.setAttribute("aria-pressed","false");}
-  advance.hidden=true;
-}
-function reveal(chosen){
-  if(locked)return;locked=true;
-  for(const b of choices){b.disabled=true;b.setAttribute("aria-pressed",String(Number(b.dataset.symbol)===chosen));}
-  status.textContent="Turn "+turn+" of 4. You chose "+words[chosen]+". The table drew "+words[target]+". "+(turn===4?"Take a moment to notice how you chose.":"Continue whenever you’re ready.");
-  advance.textContent=turn===4?"Play another set":"Next turn";advance.hidden=false;advance.focus({preventScroll:true});
-}
-choices.forEach(b=>b.addEventListener("click",()=>reveal(Number(b.dataset.symbol))));
-advance.addEventListener("click",()=>{
-  turn=turn===4?1:turn+1;selectTarget();status.textContent="Turn "+turn+" of 4. What catches your attention this time?";choices[0].focus({preventScroll:true});
-});
-selectTarget();
-})();
-
 (()=>{
-"use strict";
+'use strict';
+const m=window.LabyrinthModel,{links,stops}=m.makeMaze();
+const $=id=>document.getElementById(id), svg=$('maze-art'), maze=$('maze');
+const buttons=[...document.querySelectorAll('[data-move]')];
+const keys={ArrowUp:'up',ArrowLeft:'left',ArrowDown:'down',ArrowRight:'right'};
+const center=i=>m.xy(i).map(k=>40+52*k);
+const line=(a,b)=>'M'+center(a).join(' ')+'L'+center(b).join(' ');
+const coord=(x,y)=>y*m.width+x;
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const random=m.seeded(91);
+const round=x=>x.toFixed(1);
+const pathAttr=(d,stroke,w,more='')=>'<path d="'+d+'" stroke="'+stroke+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" '+more+'/>';
+function mapArtwork(){
+ let art=`<defs>
+   <radialGradient id="soil"><stop stop-color="#433641"/><stop offset=".72" stop-color="#192927"/><stop offset="1" stop-color="#111c1c"/></radialGradient>
+   <radialGradient id="hedge" cx=".3" cy=".2"><stop stop-color="#668567"/><stop offset=".45" stop-color="#3e624e"/><stop offset="1" stop-color="#172c2b"/></radialGradient>
+   <radialGradient id="glimmer"><stop stop-color="#fff1b6" stop-opacity=".85"/><stop offset="1" stop-color="#ffc16c" stop-opacity="0"/></radialGradient>
+   <radialGradient id="well"><stop stop-color="#7aa79e"/><stop offset="1" stop-color="#283d48"/></radialGradient>
+   <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".45" numOctaves="3" stitchTiles="stitch"/></filter>
+   <linearGradient id="pebble" x2=".5" y2="1"><stop stop-color="#bca998"/><stop offset="1" stop-color="#5a5157"/></linearGradient>
+ </defs><rect width="704" height="704" fill="url(#soil)"/>
+ <rect x="14" y="14" width="676" height="676" rx="14" fill="none" stroke="#9a8b6d" stroke-opacity=".6"/>
+ <rect x="20" y="20" width="664" height="664" rx="12" fill="none" stroke="#6d7964" stroke-opacity=".5"/>`;
+ const all=links.flatMap((a,i)=>a.filter(j=>j>i).map(j=>line(i,j))).join('');
+ art+=pathAttr(all,'#111d1e',40)+pathAttr(all,'#768477',31)+pathAttr(all,'#a18a73',25)+pathAttr(all,'#77634f',14,'opacity=".75"');
+ for(let i=0;i<links.length;i++){
+   const [x,y]=center(i);
+   for(const j of links[i])if(j>i){
+     const [u,v]=mid([x,y],center(j));
+     for(let k=0;k<4;k++)art+='<ellipse cx="'+round(u+(random()-.5)*11)+'" cy="'+round(v+(random()-.5)*11)+'" rx="'+round(1+random()*2.4)+'" ry="1.2" fill="#d1b59b" opacity=".56"/>';
+   }
+   const [cx,cy]=m.xy(i);
+   const blocked=[];
+   if(cx<m.width-1&&!links[i].includes(coord(cx+1,cy)))blocked.push([x+26,y,90]);
+   if(cy<m.height-1&&!links[i].includes(coord(cx,cy+1)))blocked.push([x,y+26,0]);
+   if(cx<m.width-1&&cy<m.height-1)blocked.push([x+26,y+26,40]);
+   for(const [a,b,angle] of blocked){
+     const wide=7+random()*8;
+     art+='<g transform="translate('+a+' '+b+') rotate('+angle+')"><ellipse cy="3" rx="'+round(wide+3)+'" ry="9" fill="#111c1d"/>';
+     art+='<ellipse rx="'+round(wide)+'" ry="8" fill="url(#hedge)"/>';
+     for(let k=0;k<4;k++)art+='<path d="M'+round((random()-.5)*20)+' '+round((random()-.5)*8)+'q4 -5 7 -1q-3 4 -7 1Z" fill="'+['#adc692','#93b779','#768e94','#afacc0'][k]+'" opacity=".44"/>';
+     if(random()<.14)art+='<circle cx="4" cy="-2" r="2.1" fill="#eac0e2"/>';
+     art+='</g>';
+   }
+ }
+ art+='<rect x="20" y="20" width="664" height="664" fill="#ccc" filter="url(#grain)" opacity=".12" pointer-events="none" style="mix-blend-mode:soft-light"/>';
+ for(const s of stops){
+   const [x,y]=center(s.at), rim=s.id==='finish'?'#f6c6ed':'#d9c0e1';
+   art+='<g transform="translate('+x+' '+y+')"><circle r="23" fill="#211c29" stroke="#1a2320" stroke-width="4"/><circle r="19" fill="'+(s.id==='color'?'url(#well)':'#473b4c')+'" stroke="'+rim+'" stroke-width="2"/><circle r="14" fill="none" stroke="'+rim+'" stroke-opacity=".42" stroke-dasharray="1 3"/><text y="7" text-anchor="middle" fill="#fff2e4" font-size="21" font-family="Georgia, serif">'+s.icon+'</text></g>';
+ }
+ art+='<g fill="#e4c39b" font-size="10" letter-spacing="3" font-family="Georgia, serif"><text x="352" y="12" text-anchor="middle">THE LANTERN WALK</text><text x="352" y="700" text-anchor="middle">GARDEN OF MANY SELVES</text></g>';
+ return art;
+}
+svg.innerHTML=mapArtwork()+'<g id="trail-layer"></g><g id="lantern-layer"></g><g id="movement-layer"></g>';
+let cell=m.start, traveled=new Set(), items=new Set(), hint=false;
+const edge=(a,b)=>a<b?a+':'+b:b+':'+a;
+const stopAt=()=>stops.find(s=>s.at===cell);
+function targets(){
+ const map=new Map();
+ for(const dir of Object.keys(m.steps)){
+  let cur=cell,next;const steps=[];
+  while((next=m.neighbor(links,cur,dir))!==null){
+    steps.push(next);map.set(next,[...steps]);cur=next;
+    if(stops.some(s=>s.at===cur))break;
+  }
+ }
+ return map;
+}
+function render(prefix){
+ let panes='';
+ for(const e of traveled){const [a,b]=e.split(':').map(Number);panes+=pathAttr(line(a,b),'#e3b775',4,'opacity=".58"');}
+ if(hint&&cell!==m.goal){const dest=m.route(links,cell,m.goal)[1];panes+=pathAttr(line(cell,dest),'#ffe4aa',5,'stroke-dasharray="4 8"');}
+ $('trail-layer').innerHTML=panes;
+ const [x,y]=center(cell);
+ $('lantern-layer').innerHTML='<g transform="translate('+x+' '+y+')"><circle class="lantern-halo" r="37" fill="url(#glimmer)"/><path d="M0 -15L11 0L0 15L-11 0Z" fill="#ffe2a6" stroke="#50352c" stroke-width="2"/><circle r="4.2" fill="#fff8db"/></g>';
+ $('movement-layer').innerHTML=[...targets()].map(([i,route])=>{
+   const [x,y]=center(i);
+   return '<circle class="step" data-step="'+i+'" cx="'+x+'" cy="'+y+'" r="24" fill="transparent" '+(route.length===1?'stroke="#fff2c2" stroke-opacity=".72" stroke-width="1.8"':'')+'/>';
+ }).join('');
+ const dirs=buttons.filter(b=>m.neighbor(links,cell,b.dataset.move)!==null).map(b=>b.dataset.move);
+ for(const b of buttons)b.setAttribute('aria-disabled',String(!dirs.includes(b.dataset.move)));
+ const [col,row]=m.xy(cell),stop=stopAt();
+ $('maze-status').textContent=[prefix,stop?'At '+stop.name+'.':'Row '+(row+1)+', column '+(col+1)+'.','Open: '+dirs.join(', ')+'.'].filter(Boolean).join(' ');
+ $('encounter').hidden=!stop;
+ if(stop){
+   $('encounter-name').textContent=stop.name;$('encounter-text').textContent=stop.text;
+   const add=$('collect-artifact');
+   add.textContent=items.has(stop.id)?'In your satchel: '+stop.artifact:'Collect '+stop.artifact;
+   add.setAttribute('aria-disabled',String(items.has(stop.id)));
+   const a=$('play-at-stop');a.hidden=!stop.game;
+   if(stop.game){a.href='#'+stop.game;a.textContent=stop.id==='color'?'Play the color game':'Play the shape game';}
+ }
+ $('satchel-count').textContent='('+items.size+')';
+ $('satchel-empty').hidden=items.size>0;
+ $('artifact-list').replaceChildren(...stops.filter(s=>items.has(s.id)).map(s=>{const li=document.createElement('li');li.textContent=s.artifact;return li}));
+}
+function follow(seq){
+ if(!seq?.length)return;
+ for(const next of seq){if(!links[cell].includes(next))break;traveled.add(edge(cell,next));cell=next;}
+ hint=false;$('next-step').setAttribute('aria-pressed','false');$('next-step').textContent='Show one step';
+ $('artifact-note').textContent='';render();
+}
+function move(dir){const n=m.neighbor(links,cell,dir);if(n!==null)follow([n]);}
+ for(const b of buttons)b.onclick=()=>move(b.dataset.move);
+ maze.addEventListener('keydown',e=>{if(keys[e.key]){e.preventDefault();move(keys[e.key]);}});
+ svg.addEventListener('click',e=>{const marker=e.target.closest('[data-step]');if(marker)follow(targets().get(+marker.dataset.step));});
+ $('collect-artifact').onclick=()=>{
+   const s=stopAt();if(!s||items.has(s.id))return;
+   items.add(s.id);$('artifact-note').textContent=s.artifact+' kept in your trail satchel.';render();
+ };
+ $('next-step').onclick=()=>{
+   if(cell===m.goal){render('You’re already at the center. You can keep exploring.');return}
+   hint=!hint;$('next-step').setAttribute('aria-pressed',String(hint));$('next-step').textContent=hint?'Hide hint':'Show one step';
+   const next=m.route(links,cell,m.goal)[1];
+   const dir=Object.keys(m.steps).find(d=>m.neighbor(links,cell,d)===next);
+   render(hint?'One step toward the center: '+dir+'.':'Hint hidden.');
+ };
+ $('restart-walk').onclick=()=>{
+   if((traveled.size||items.size)&&!window.confirm('Restart the walk and empty this visit’s satchel?'))return;
+   cell=m.start;traveled.clear();items.clear();hint=false;$('next-step').setAttribute('aria-pressed','false');$('next-step').textContent='Show one step';
+   $('artifact-note').textContent='';render('Lantern lit.');
+ };
+ $('play-at-stop').onclick=()=>{
+   const id=stopAt()?.game;
+   if(id) requestAnimationFrame(()=>$(id).querySelector('h3').focus({preventScroll:true}));
+ };
+ for(const a of document.querySelectorAll('.rejoin'))a.addEventListener('click',()=>requestAnimationFrame(()=>maze.focus({preventScroll:true})));
+ render('Lantern lit.');
+
+ const decks={
+   color:[['Emerald','●','#79d899'],['Amethyst','●','#c7a1ff'],['Amber','●','#ffcb6c'],['Moon Blue','●','#a2d7ff']],
+   shape:[['Circle','○'],['Triangle','△'],['Square','□'],['Diamond','◇']]
+ };
+ for(const game of document.querySelectorAll('[data-game]')){
+  const deck=decks[game.dataset.game], panel=game.querySelector('.game-options'), reveal=game.querySelector('.reveal'), status=game.querySelector('.game-status'), replay=game.querySelector('.replay');
+  let target,locked;
+  function next(focus){
+   target=globalThis.crypto.getRandomValues(new Uint8Array(1))[0]&3;
+   locked=false;game.classList.remove('is-match');reveal.textContent='?';reveal.style.removeProperty('--rune');
+   for(const b of panel.children){b.removeAttribute('aria-disabled');b.removeAttribute('aria-pressed');}
+   replay.hidden=true;status.textContent='The answer is set. Choose whenever you’re ready.';
+   if(focus)panel.firstElementChild.focus({preventScroll:true});
+  }
+  function choose(i){
+   if(locked)return;locked=true;
+   const correct=i===target,[name,glyph,color]=deck[target];
+   for(const [j,b] of [...panel.children].entries()){b.setAttribute('aria-disabled','true');b.setAttribute('aria-pressed',String(i===j));}
+   reveal.textContent=glyph;reveal.style.setProperty('--rune',color||'#efcbff');
+   game.classList.toggle('is-match',correct);
+   status.textContent=correct?'You matched! '+name+' lights up the clearing.':'The reveal was '+name+'. You chose '+deck[i][0]+'. Try again if you like.';
+   replay.hidden=false;replay.focus({preventScroll:true});
+  }
+  deck.forEach(([name,glyph,color],i)=>{
+   const b=document.createElement('button'), icon=document.createElement('span');b.className='button';b.type='button';icon.className='rune';icon.textContent=glyph;icon.setAttribute('aria-hidden','true');if(color)icon.style.color=color;
+   b.append(icon,document.createTextNode(name));b.onclick=()=>choose(i);panel.append(b);
+  });
+  replay.onclick=()=>next(true);next(false);
+ }
+})();
+(()=>{
+'use strict';
 const $=id=>document.getElementById(id),choices=[...document.querySelectorAll("[data-hunch]")];
 const beats={
  moss:["Moss Gate","Beyond the gate, a path narrows beside a sun-warmed wall. It looks familiar, but there’s a birdcall you don’t recognize."],

@@ -206,7 +206,7 @@ visit({
         const box = h('div', { 'aria-live': 'polite' });
         const show = (i) => { const b = books[KEYS[i]]; if (!b) return; [...tabs.children].forEach((x, j) => x.setAttribute('aria-pressed', String(i === j))); world.read(i); goTo(`book${i}`, 1.4, 1); box.replaceChildren(h('h3', b.title), h('p.ask', b.prompt)); writing(box, { ...KEEP }); box.append(row(link('Open in the shadow journal', `../explore.html?from=crypt-chamber#crypt/${KEYS[i]}`))); };
         const tabs = choices('Open a book', KEYS.map((k, i) => [i, books[k].title]), show, -1);
-        body.append(h('p', 'Past the statue, three books wait in the lamplight. Open whichever one speaks to you.'), KEYS.length ? tabs : row(link('Open the painted chamber', '../crypt-chamber.html')), box, care(h));
+        body.append(h('p', 'Three books are on the 3D pedestals. The painted Hidden Library has ten themed books and thirty optional prompts.'), row(link('Browse the full Hidden Library', '../crypt-chamber.html#books-title'), link('Pause or find support', '../crypt-chamber.html#support')), KEYS.length ? tabs : row(link('Open the painted chamber', '../crypt-chamber.html')), box, care(h));
         world.onpick(show);
         return () => { world.onpick(null); world.read(-1); world.passage(false); };
       } },
