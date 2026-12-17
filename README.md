@@ -106,10 +106,21 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   table and choose one of Dani's three piles. The cards rise, the veil slips off the crystal ball, and Dani's own
   recorded reading opens. It uses the same three recordings as explore.html and invents no card meanings. Reached
   from **Sit here in 3D** at the Oracle Nook entrance (map.html#arrive-oracle).
+- **Quiet Grove** (world/grove.html): the mossy bench (rest, unpaced), the hanging lantern (the site's own breathing
+  counts, words and safety note; it fills and fades with the breath) and the Moon Aster (kept in the Herbarium).
+- **Reflection Pool** (world/pool.html): write a moment down by the water, find the ones you kept as lights floating on
+  it, or press a violet.
+- Notes and flowers go into the site's own saved lists (`atlas-reflection-pool-v1`, `garden-flower-keepsakes-v1`) and
+  only when someone presses the button that says so. Each place is reached from **Sit here in 3D** at its entrance on
+  the map; **Garden paths** inside a place leads to the others.
 - Tap, click or keys (Enter to sit, 1 to 3 to choose, Esc to put the cards back). Drag to look about. With reduced
   motion on, nothing glides or sways; add `?calm` to the address to see that version.
 - `world/src/places/kit.js` is the shared kit: everything is drawn from seeds in the page, with no model or texture
   files apart from Lumina and the card tops. `oracle-scene.js` builds the place, `oracle.js` runs the visit.
+- Later places are one file each (`grove.js`, `pool.js` ...) on three shared ones: `visit.js` (loading, the seat, things
+  to touch, panels, keys, the loop), `props.js` (the workshop: ground, woods, sky, stone, lanterns, flowers, water) and
+  `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
+  design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
 
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,

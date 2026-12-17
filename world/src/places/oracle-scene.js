@@ -2,7 +2,7 @@
 // toward +z. This file makes the things; oracle.js runs the visit.
 import * as THREE from '../../vendor/three/three.module.js';
 import {
-  boulder, bloomTexture, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
+  boulder, bloomTexture, rounded, fitUV, sheet, pillow, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
   mergeGeometries, motes, noise, paints, rng, strokes, taperTube, TAU, time, tinted, turned, V,
 } from './kit.js';
 
@@ -26,41 +26,6 @@ function pathDistance(x, z) {
 export function ground(x, z) {
   const d = pathDistance(x, z), off = ease((d - 0.6) / 2.6), far = Math.hypot(x, z);
   return off * ((fbm(x * 0.35 + 7, z * 0.35) - 0.35) * 0.55 + (fbm(x * 1.6, z * 1.6 + 3) - 0.5) * 0.1) + ease((far - 10) / 18) * off * 2.2 - 0.015;
-}
-
-/** A rounded card or slab shape. */
-function rounded(w, h, r) {
-  const s = new THREE.Shape(), x = w / 2, y = h / 2;
-  s.moveTo(-x + r, -y);
-  s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r);
-  s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y);
-  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r);
-  s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y);
-  return s;
-}
-const fitUV = (g, w, h) => {
-  const p = g.attributes.position, u = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
-  return g;
-};
-/** A grid of points from a function of two numbers 0..1, as one sheet. */
-function sheet(nu, nv, fn, uvFn) {
-  const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, u = g.attributes.uv, q = V();
-  for (let j = 0, k = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, k++) {
-    fn(i / nu, j / nv, q);
-    p.setXYZ(k, q.x, q.y, q.z);
-    if (uvFn) { const [a, b] = uvFn(i / nu, j / nv); u.setXY(k, a, b); }
-  }
-  g.computeVertexNormals();
-  return g;
-}
-function pillow(w, h, d) {
-  const face = (s) => sheet(16, 16, (u, v, q) => {
-    const x = u * 2 - 1, y = v * 2 - 1, puff = (1 - x ** 4) * (1 - y ** 4);
-    const pinch = 1 - 0.07 * (1 - x * x * y * y);
-    q.set(s * x * w * 0.5 * (Math.abs(x) > 0.9 ? pinch + 0.03 : 1), -y * h * 0.5, s * d * 0.5 * Math.sqrt(puff));
-  }, (u, v) => [u * 0.8, v * 0.8]);
-  return mergeGeometries([face(1), face(-1)]);
 }
 
 export async function buildOracle({ phone = false } = {}) {

@@ -419,6 +419,42 @@ export function flagstone(seed, rx, rz) {
   });
 }
 
+/** A rounded card or slab shape. */
+export function rounded(w, h, r) {
+  const s = new THREE.Shape(), x = w / 2, y = h / 2;
+  s.moveTo(-x + r, -y);
+  s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r);
+  s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y);
+  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r);
+  s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y);
+  return s;
+}
+export const fitUV = (g, w, h) => {
+  const p = g.attributes.position, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  return g;
+};
+/** A grid of points from a function of two numbers 0..1, as one sheet. */
+export function sheet(nu, nv, fn, uvFn) {
+  const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position, u = g.attributes.uv, q = V();
+  for (let j = 0, k = 0; j <= nv; j++) for (let i = 0; i <= nu; i++, k++) {
+    fn(i / nu, j / nv, q);
+    p.setXYZ(k, q.x, q.y, q.z);
+    if (uvFn) { const [a, b] = uvFn(i / nu, j / nv); u.setXY(k, a, b); }
+  }
+  g.computeVertexNormals();
+  return g;
+}
+/** A stuffed cushion, standing on its edge, facing z. */
+export function pillow(w, h, d) {
+  const face = (s) => sheet(16, 16, (u, v, q) => {
+    const x = u * 2 - 1, y = v * 2 - 1, puff = (1 - x ** 4) * (1 - y ** 4);
+    const pinch = 1 - 0.07 * (1 - x * x * y * y);
+    q.set(s * x * w * 0.5 * (Math.abs(x) > 0.9 ? pinch + 0.03 : 1), -y * h * 0.5, s * d * 0.5 * Math.sqrt(puff));
+  }, (u, v) => [u * 0.8, v * 0.8]);
+  return mergeGeometries([face(1), face(-1)]);
+}
+
 // ---- trees ----------------------------------------------------------------------------------------------------------
 /**
  * A woodland tree: a bent, flared trunk with roots, forked limbs and a crown of leaf cards in clumps.

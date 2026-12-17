@@ -23,6 +23,7 @@ const objects={
  crypt:[["Hooded statue","A seam in the wall hints at a hidden passage","crypt-chamber","✧",70,29],["Wooden chest","Open the shadow journal","crypt","▤",82,54],["Lantern at the steps","Pause in Quiet Grove","grove","❧",14,23]],
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
+const worlds={self:"index",oracle:"oracle",grove:"grove",pool:"pool"}; // places that can be visited in 3D: world/<page>.html
 const approachSpot={pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
 // the painted entrance in each path picture: centre and size, as % of the picture
 const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
@@ -233,7 +234,8 @@ async function enterPlace(id,{walk=false}={}){
  $("location-stage").textContent="Entrance";$("location-title").textContent=p[1];$("location-copy").textContent=p[3];$("location-note").textContent=p[4];$("location-note").hidden=false;
  $("scene-main").textContent=p[5];$("entrance-actions").hidden=false;$("w-objects").hidden=true;$("room-hotspots").hidden=true;
  $("return-map").hidden=false;
- const quick=$("location-quick");quick.hidden=!["water","library","self","oracle"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="world/index.html";quick.textContent="Walk it in 3D ✦"}else if(id==="oracle"){quick.href="world/oracle.html";quick.textContent="Sit here in 3D ✦"}
+ const quick=$("location-quick");quick.hidden=!["water","library"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}
+ const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk it in 3D ✦":"Sit here in 3D ✦"}
  dismissActivity();G.sound.scene(scenes[id]);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
  if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(800)}
  if(active!==p)return;
