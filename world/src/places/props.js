@@ -128,6 +128,46 @@ export function workshop({ phone = false } = {}) {
     add(g, std({ map: paints.ground(4), vertexColors: true, roughness: 1 }), { cast: false });
     return ground;
   }
+  /**
+   * A floor of fitted, many-sided stones, painted: lay the material on a flat shape whose uv covers `size` metres square.
+   * `tones`: the stones' colours; `gap`: the joint's colour; `moss`: how often a joint is green.
+   */
+  function paving({ size = 9, step = 0.8, seed = 1, tones = ['#dcbf98', '#e6cdaa', '#cfae86', '#d8b78f'], gap = '#7c5c40', moss = 0.3, px = phone ? 1024 : 2048, rough = 0.92 } = {}) {
+    const r = rng(seed), n = Math.ceil(size / step) + 2, at = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) at.push([(i - 0.5 + (j % 2) * 0.5 + r.in(-0.27, 0.27)) * step, (j - 0.5 + r.in(-0.27, 0.27)) * step]);
+    const cells = at.map(([x, y], k) => {
+      let poly = [[x - step * 1.6, y - step * 1.6], [x + step * 1.6, y - step * 1.6], [x + step * 1.6, y + step * 1.6], [x - step * 1.6, y + step * 1.6]];
+      at.forEach(([u, v], q) => {
+        const dx = u - x, dy = v - y, d = Math.hypot(dx, dy);
+        if (q === k || d > step * 2.6) return;
+        const side = (p) => (p[0] - x) * (dx / d) + (p[1] - y) * (dy / d) - d / 2 + 0.011, out = [];
+        poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length], sa = side(a), sb = side(b); if (sa <= 0) out.push(a); if (sa * sb < 0) { const t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } });
+        poly = out;
+      });
+      return poly;
+    });
+    const shades = cells.map(() => [r.pick(tones), r.in(-0.09, 0.09)]);
+    const draw = (relief) => (g, W) => {
+      const k = W / size, q = rng(seed + 5), path = (poly, grow = 0) => { const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length; g.beginPath(); poly.forEach((p, i) => { const b = poly[(i + 1) % poly.length], s = 1 + grow, mx = cx + ((p[0] + b[0]) / 2 - cx) * s, my = cy + ((p[1] + b[1]) / 2 - cy) * s, px1 = cx + (b[0] - cx) * s, py1 = cy + (b[1] - cy) * s, c = poly[(i + 2) % poly.length], nx = cx + ((b[0] + c[0]) / 2 - cx) * s, ny = cy + ((b[1] + c[1]) / 2 - cy) * s; if (!i) g.moveTo(mx * k, my * k); const t = 0.82; g.lineTo((mx + (px1 - mx) * t) * k, (my + (py1 - my) * t) * k); g.quadraticCurveTo(px1 * k, py1 * k, (nx + (px1 - nx) * t) * k, (ny + (py1 - ny) * t) * k); }); g.closePath(); };
+      g.fillStyle = relief ? '#303030' : gap; g.fillRect(0, 0, W, W);
+      if (!relief) for (let i = 0; i < 900 * moss * 3; i++) { g.globalAlpha = 0.4; g.fillStyle = q.pick(['#64713a', '#4f5c30', '#7b8446']); g.beginPath(); g.arc(q() * W, q() * W, q.in(2, 12) * (k / 230), 0, TAU); g.fill(); }
+      g.globalAlpha = 1;
+      cells.forEach((poly, i) => {
+        if (poly.length < 3) return;
+        if (relief) { path(poly); g.fillStyle = '#9a9a9a'; g.fill(); path(poly, -0.05); g.fillStyle = '#c4c4c4'; g.fill(); return; }
+        const c = new THREE.Color(shades[i][0]).offsetHSL(0, 0, shades[i][1] * 0.5), css = (v, m) => `#${c.clone().lerp(hex(v), m).getHexString()}`;
+        path(poly); g.fillStyle = css('#4b3320', 0.3); g.fill();
+        path(poly, -0.02); g.fillStyle = css('#fff3d8', 0.22); g.fill();
+        path(poly, -0.045); g.fillStyle = `#${c.getHexString()}`; g.fill();
+        g.save(); path(poly, -0.045); g.clip();
+        const xs = poly.map((p) => p[0] * k), ys = poly.map((p) => p[1] * k), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), a = q() * 3;
+        for (let j = 0; j < 46; j++) { g.globalAlpha = q.in(0.05, 0.17); g.strokeStyle = q.pick(['#fff0d0', '#7a5535', '#f3d9ae', '#a67a52']); g.lineWidth = q.in(2, 9) * (k / 230); const x = q.in(x0, x1), y = q.in(y0, y1), l = q.in(10, 60) * (k / 230), e = a + q.in(-0.4, 0.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(e) * l, y + Math.sin(e) * l); g.stroke(); }
+        if (q() < 0.3) { g.globalAlpha = 0.5; g.strokeStyle = '#6b4a30'; g.lineWidth = 2 * (k / 230); g.beginPath(); let x = q.in(x0, x1), y = y0; g.moveTo(x, y); while (y < y1) { x += q.in(-9, 9) * (k / 230); y += q.in(6, 16) * (k / 230); g.lineTo(x, y); } g.stroke(); }
+        g.restore(); g.globalAlpha = 1;
+      });
+    };
+    return std({ map: canvasTexture(px, px, draw(false)), bumpMap: canvasTexture(px / 2, px / 2, draw(true), { srgb: false }), bumpScale: 2.4, roughness: rough });
+  }
   /** Flagstones in the soil wherever `inside(x, z, jitter)` says. */
   function flags(box, inside, { step = 0.44, size = [0.215, 0.262], seed = 21, lift = 0, mat, tone } = {}) {
     const r = rng(seed), slabs = [];
@@ -280,7 +320,7 @@ export function workshop({ phone = false } = {}) {
 
   // ---- the far distance --------------------------------------------------------------------------------------------------------
   /** The far woods, painted once round the edge with light coming through. */
-  function farWoods({ sky = ['#48624a', '#8fa583', '#75895c', '#33452a'], layers = [['#8ea07c', '#a6b088', '#6f866e'], ['#5f7753', '#7d8a55', '#4c654c'], ['#3b5230', '#546634', '#2d4227']], sun, sunColor = ['rgba(255,232,165,1)', 'rgba(240,186,98,.6)', 'rgba(120,100,50,0)'], sunSize = 420, birch = 0, mist: low, radius = 29, high = 22, seed = 5 } = {}) {
+  function farWoods({ sky = ['#48624a', '#8fa583', '#75895c', '#33452a'], layers = [['#8ea07c', '#a6b088', '#6f866e'], ['#5f7753', '#7d8a55', '#4c654c'], ['#3b5230', '#546634', '#2d4227']], sun, sunColor = ['rgba(255,232,165,1)', 'rgba(240,186,98,.6)', 'rgba(120,100,50,0)'], sunSize = 420, birch = 0, thick = 1, mist: low, radius = 29, high = 22, seed = 5 } = {}) {
     // (eye level is a fifth of the way up the sheet, so the trunks' feet are painted there and the mist lies over them)
     const map = canvasTexture(4096, 1024, (g, W, H) => {
       const r = rng(seed), f = g.createLinearGradient(0, 0, 0, H), foot = H * 0.86;
@@ -299,7 +339,7 @@ export function workshop({ phone = false } = {}) {
       layers.forEach((cols, layer) => {
         const k = layer / Math.max(1, layers.length - 1), far = 1 - k, base = foot - far * H * 0.035;
         for (let i = 0; i < 120 - layer * 30; i++) {
-          const x = r() * W, wide = r.in(3, 7 + layer * 9), lean = r.in(-34, 34), white = r() < birch, mid = r.in(-12, 12), at = (t) => x + lean * t * t + mid * Math.sin(t * Math.PI);
+          const x = r() * W, wide = r.in(3, 7 + layer * 9) * thick, lean = r.in(-34, 34), white = r() < birch, mid = r.in(-12, 12), at = (t) => x + lean * t * t + mid * Math.sin(t * Math.PI);
           g.globalAlpha = 0.7 + k * 0.3;
           g.fillStyle = white ? ['#b9b2b6', '#cfc8c0', '#e2dbcd'][Math.min(2, layer)] : cols[2];
           g.beginPath();
@@ -494,7 +534,7 @@ export function workshop({ phone = false } = {}) {
   }
   /** A straight or round wall of coursed stones. Round: give `radius` and angles; straight: x from a to b. `skip(x, y, w, h)` leaves openings. */
   function wall({ from, to, y0 = 0, y1 = 2.4, row = 0.3, long = 0.55, deep = 0.35, radius, seed = 1, color, moss = 0.3, skip }) {
-    const list = [], r = rng(seed), len = radius ? (to - from) * radius : to - from, rows = Math.round((y1 - y0) / row), high = (y1 - y0) / rows;
+    const list = [], r = rng(seed), len = radius ? (to - from) * radius : to - from, rows = Math.max(1, Math.round((y1 - y0) / row)), high = (y1 - y0) / rows;
     for (let j = 0; j < rows; j++) for (let x = j % 2 ? -long * 0.4 : 0; x < len;) {
       const w0 = long * r.in(0.65, 1.35), a = Math.max(0, x), b = Math.min(len, x + w0);
       x += w0;
@@ -607,10 +647,10 @@ export function workshop({ phone = false } = {}) {
   // ---- water ------------------------------------------------------------------------------------------------------------------------------------
   /**
    * Still or running water at height `y`, over the ground you've dug. `outline`: a THREE.Shape in x and -z. Where the ground
-   * lies close below, it clears to the bed. Returns { ripple(x, z, strength), uniforms }.
+   * lies close below, it clears to the bed. `plain`: a colour to shine with instead of a mirror, for running water. Returns { ripple(x, z, strength), uniforms }.
    */
-  function water(outline, { y = 0, deep = '#16343a', shallow = '#4f7d6c', mirror = 0.85, flow = [0.02, 0.012], chop = 1, tint = '#ffffff', amber = 0, res = 0.5, murk = 0.45, bed = ground } = {}) {
-    const g = new THREE.ShapeGeometry(outline, 40).rotateX(-Math.PI / 2), target = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, samples: 0 });
+  function water(outline, { y = 0, deep = '#16343a', shallow = '#4f7d6c', mirror = 0.85, flow = [0.02, 0.012], chop = 1, tint = '#ffffff', amber = 0, res = 0.5, murk = 0.45, bed = ground, plain } = {}) {
+    const g = new THREE.ShapeGeometry(outline, 40).rotateX(-Math.PI / 2), target = plain ? null : new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, samples: 0 });
     // the depth under each point, from a picture of the ground
     g.computeBoundingBox();
     const b = g.boundingBox, N = 96, data = new Float32Array(N * N * 4);
@@ -622,7 +662,7 @@ export function workshop({ phone = false } = {}) {
     depth.image.data = Uint16Array.from(data, (v) => THREE.DataUtils.toHalfFloat(v));
     depth.minFilter = depth.magFilter = THREE.LinearFilter;
     const rings = Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -100, 0));
-    const u = { tMirror: { value: target.texture }, tDepth: { value: depth }, uM: { value: new THREE.Matrix4() }, uBox: { value: new THREE.Vector4(b.min.x, b.min.z, b.max.x - b.min.x, b.max.z - b.min.z) }, uDeep: { value: hex(deep) }, uShallow: { value: hex(shallow) }, uTint: { value: hex(tint) }, uFlow: { value: new THREE.Vector2(...flow) },
+    const u = { tMirror: { value: target?.texture ?? canvasTexture(64, 64, (c) => { const f = c.createLinearGradient(0, 0, 0, 64); f.addColorStop(0, plain); f.addColorStop(1, `#${hex(plain).multiplyScalar(0.35).getHexString()}`); c.fillStyle = f; c.fillRect(0, 0, 64, 64); for (let i = 0; i < 40; i++) { c.globalAlpha = 0.25; c.fillStyle = i % 2 ? '#ffffff' : '#20301c'; c.fillRect((i * 23) % 64, (i * 37) % 64, 7, 2); } }) }, tDepth: { value: depth }, uM: { value: new THREE.Matrix4() }, uBox: { value: new THREE.Vector4(b.min.x, b.min.z, b.max.x - b.min.x, b.max.z - b.min.z) }, uDeep: { value: hex(deep) }, uShallow: { value: hex(shallow) }, uTint: { value: hex(tint) }, uFlow: { value: new THREE.Vector2(...flow) },
       uMirror: { value: mirror }, uChop: { value: chop }, uAmber: { value: amber }, uMurk: { value: murk }, uTime: time, uRings: { value: rings }, uGlow: { value: new THREE.Color(0, 0, 0) } };
     const mesh = add(g, new THREE.ShaderMaterial({ transparent: true, uniforms: u,
       vertexShader: 'varying vec3 vW; varying vec4 vM; uniform mat4 uM; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = uM * w; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -649,7 +689,9 @@ export function workshop({ phone = false } = {}) {
     u.uBox.value.set(b.min.x, b.min.z, b.max.x - b.min.x, b.max.z - b.min.z);
     const cam = new THREE.PerspectiveCamera(), nrm = V(0, 1, 0), eye = V(), tar = V(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2(), level = y;
     let turnAt = 0;
-    befores.push((renderer, scene, camera) => {
+    // (plain water still needs to know where the eye is, to shine)
+    if (plain) { const spread = new THREE.Matrix4().set(0.16, 0, 0.05, 0.5, 0, 0, 0.16, 0.5, 0, 0, 0, 0, 0, 0, 0, 1); u.uM.value.copy(spread); }
+    else befores.push((renderer, scene, camera) => {
       // (no mirror until the first picture has made its shadows; a phone then paints it every other picture)
       turnAt++;
       if (turnAt === 1 || (phone && turnAt % 2)) return;
@@ -703,7 +745,7 @@ export function workshop({ phone = false } = {}) {
 
   return {
     root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, bookRow, bookMat,
-    land, flags, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
+    land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
     /** Makes the meshes for everything collected in cards. */

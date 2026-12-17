@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Healing Waters · The Garden in 3D</title>
+    <meta name="description" content="Come to the spring in 3D: rest by the water, keep a moment of healing or growth, or look at Dani's sessions." />
+    <link rel="icon" href="../ui/emblem.svg" />
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./places.css" />
+  </head>
+  <body class="place" style="--veil: url(../art/water-path.webp)">
+    <canvas id="view" aria-label="Healing Waters: a clear pool under an ivy-covered stone with a glowing sign, beside a creek in the woods"></canvas>
+
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>Healing Waters</h1>
+        <p class="veil-line" id="loading-line">Finding the path</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <header class="hud-top">
+      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+        <img src="../ui/emblem.svg" alt="" />
+        <span><small>Garden of Many Selves</small>Healing Waters</span>
+      </a>
+      <nav class="hud-actions" id="actions"><a class="gbtn" href="../map.html#arrive-water">Leave 3D</a></nav>
+    </header>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../map.html#arrive-water" style="color:#fbe7b4">Open the painted page instead</a>.';
+    </script>
+    <script type="module" src="./src/places/water.js"></script>
+  </body>
+</html>
