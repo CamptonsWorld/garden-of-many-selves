@@ -599,6 +599,24 @@ function setWind(speed) {
   field.setWind(wind.angle, wind.speed);
 }
 
+// the music button shows what the music is doing; N or a click turns it (a click also lets sound begin)
+const musicBtn = $('btn-music');
+function showMusic() {
+  musicBtn.setAttribute('aria-pressed', String(sounds.music));
+  musicBtn.classList.toggle('quiet', !sounds.music);
+}
+function toggleMusic() {
+  if (!sounds.hasMusic) return;
+  sounds.setMusic(!sounds.music);
+  sounds.start();
+  showMusic();
+  note(sounds.music ? 'Music on' : 'Music off');
+}
+musicBtn.onclick = (e) => {
+  e.currentTarget.blur();
+  toggleMusic();
+};
+
 canvas.addEventListener('click', () => {
   sounds.start();
   if (ui.open) return;
@@ -628,6 +646,7 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'Comma') setHour(sky.hour - 0.25);
   if (e.code === 'Period') setHour(sky.hour + 0.25);
   if (e.code === 'KeyP') frame.paint = frame.paint ? 0 : paintWas;
+  if (e.code === 'KeyN' && !e.repeat) toggleMusic();
   if (ui.open) return;
   if (e.code === 'KeyV') {
     setThird(!third);
@@ -708,6 +727,8 @@ await gpuDone();
 mark('clouds');
 await stage(0.78, 'Mixing paint');
 await Promise.all([frame.compile(scene, camera), soundsReady]);
+musicBtn.hidden = !sounds.hasMusic;
+showMusic();
 mark('sceneShaders');
 await stage(0.9, 'Warming up');
 // real frames, each waited for, so the first the walker sees isn't the one that compiles: a full turn of the

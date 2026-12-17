@@ -3,6 +3,7 @@
 - The grass, flowers and frame finish come from Patch's grass block (`blendi/touch-grass`), restyled here.
 - Ground048 and Ground103 by ambientCG (https://ambientcg.com), CC0 1.0. The earth of the footpaths.
 - Footsteps on grass: Kenney's Impact Sounds (https://kenney.nl), CC0 1.0.
+- Music: "Golden Hour Grove" (`audio/golden-hour-grove.ogg`), an ambient loop made for the Garden. Every sound in it is synthesized in code (`tools/music/golden-hour-grove.py`); no samples or recordings are used.
 - three.js: MIT, the three.js authors.
 - The wanderer: Patch's starter man, a MakeHuman figure (CC0 1.0), on the skeleton of Quaternius' Universal Animation Library. His hat, cloak and the way he is drawn are Patch's.
 - His clips: Quaternius' Universal Animation Library 1 and 2 (CC0 1.0) and Patch's own (CC0 1.0).

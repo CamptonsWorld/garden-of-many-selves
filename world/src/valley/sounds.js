@@ -3,11 +3,19 @@
 // from the Sonniss GDC bundles, which may be used in a game but not passed on as files: they are in the released
 // demo and not in this repo. MISSING_ASSETS.md says which recordings they are and how to put them back.
 //
+// Music: "Golden Hour Grove" (./audio/golden-hour-grove.ogg), an ambient loop made in code for the Garden
+// (tools/music/golden-hour-grove.py rebuilds it). It is 128 s long and loops with no seam, so it plays as one looping
+// buffer under the valley's own sounds. It is fetched by name, not through the manifest, and can be turned off (N);
+// the choice is kept in localStorage.
+//
 // The build writes ./audio/manifest.json listing the recordings that are there, so nothing is asked for that isn't.
 // Sound starts on the first click, as browsers ask; everything is fetched and decoded before that, so the click
 // itself costs nothing.
 
 const LOOPS = ['grass', 'leaves', 'summer', 'lake', 'crickets'];
+const MUSIC = 'golden-hour-grove';
+const MUSIC_LEVEL = 0.4; // under the world, not over it
+const MUSIC_KEY = 'garden-3d-music';
 
 export function createSounds(base = './audio/') {
   let ctx = null;
@@ -17,39 +25,62 @@ export function createSounds(base = './audio/') {
   const loops = {};
   let begun = false;
   let lastStep = -1;
+  let music = null; // { buffer, gain }
+  let musicOn = true;
+  try {
+    musicOn = localStorage.getItem(MUSIC_KEY) !== 'off';
+  } catch {
+    // storage may be blocked; music stays on
+  }
+  const fadeMusic = (to, seconds) => {
+    if (!music?.gain) return;
+    const g = music.gain.gain;
+    const now = ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(to, now + seconds);
+  };
 
   return {
     /** Fetches and decodes the recordings. Call while loading; resolves whether or not there is any sound to have. */
     async load() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      let names;
-      try {
-        const res = await fetch(`${base}manifest.json`);
-        if (!res.ok) return;
-        names = await res.json();
-      } catch {
-        return;
-      }
       try {
         ctx = new Ctx();
         master = ctx.createGain();
         master.gain.value = 0.8;
         master.connect(ctx.destination);
-        await Promise.all(
-          names.map(async (name) => {
-            try {
-              const buffer = await ctx.decodeAudioData(await (await fetch(`${base}${name}.ogg`)).arrayBuffer());
-              if (name.startsWith('footstep')) steps.push(buffer);
-              else buffers[name] = buffer;
-            } catch {
-              // a missing recording is just a missing sound
-            }
-          }),
-        );
       } catch {
         ctx = null;
+        return;
       }
+      let names = [];
+      try {
+        const res = await fetch(`${base}manifest.json`);
+        if (res.ok) names = await res.json();
+      } catch {
+        // no manifest: no recordings, but the music may still be there
+      }
+      const decode = async (name) => ctx.decodeAudioData(await (await fetch(`${base}${name}.ogg`)).arrayBuffer());
+      await Promise.all([
+        ...names.map(async (name) => {
+          try {
+            const buffer = await decode(name);
+            if (name.startsWith('footstep')) steps.push(buffer);
+            else buffers[name] = buffer;
+          } catch {
+            // a missing recording is just a missing sound
+          }
+        }),
+        (async () => {
+          try {
+            music = { buffer: await decode(MUSIC), gain: null };
+          } catch {
+            music = null; // no music file: the valley plays without it
+          }
+        })(),
+      ]);
     },
     /** Call from a click. */
     start() {
@@ -69,6 +100,35 @@ export function createSounds(base = './audio/') {
         source.start(0, Math.random() * source.buffer.duration);
         loops[name] = gain;
       }
+      if (music) {
+        const source = ctx.createBufferSource();
+        source.buffer = music.buffer;
+        source.loop = true;
+        music.gain = ctx.createGain();
+        music.gain.gain.value = 0;
+        source.connect(music.gain).connect(master);
+        source.start(); // from the top: it opens on its home chord
+        if (musicOn) fadeMusic(MUSIC_LEVEL, 4);
+      }
+    },
+    /** Whether there is music at all (known once loaded). */
+    get hasMusic() {
+      return Boolean(music);
+    },
+    /** Whether the music is on (and there is music to have). */
+    get music() {
+      return Boolean(music) && musicOn;
+    },
+    /** Turns the music on or off, gently; remembered for the next visit. */
+    setMusic(on) {
+      musicOn = on;
+      try {
+        localStorage.setItem(MUSIC_KEY, on ? 'on' : 'off');
+      } catch {
+        // not remembered, still turned
+      }
+      fadeMusic(on ? MUSIC_LEVEL : 0, on ? 2.5 : 1.2);
+      return on;
     },
     /** One footfall, 0 to 1 loud. Never the same recording twice running. */
     step(volume) {
