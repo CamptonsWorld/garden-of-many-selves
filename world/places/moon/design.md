@@ -22,3 +22,5 @@
 - The bench: the site's three dream questions, and a page. The page is kept only when asked, as a Dream reflection.
 - The moonflowers: they open when you come to them. Keep one as a dream flower in the Herbarium.
 - The basin: a blossom on the water for each dream already kept. Choose to read them back.
+
+**Walking it as Lumina.** Through the arch and in among the beds; the same bench and flowers, met on foot.

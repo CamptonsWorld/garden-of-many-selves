@@ -181,6 +181,7 @@ visit({
   id: 'library', name: 'Wisdom Library', short: 'the library', painted: '../map.html#room-library', sit: 'Step inside', hello: 'Everything on these shelves is free. Take a practice, leave the rest.',
   lines: ['Pushing the door open', 'Letting the morning find the shelves'], background: '#a9ad86', fog: ['#b0b290', 0.02], exposure: 1.04, finish: { warmth: 0.09, saturation: 1.1 }, build,
   lumina: { at: [-1.0, 0.02, -2.25], toward: [0.3, 5], sun: SUN.toArray(), sunColor: '#ffdca0', sky: '#b7a98c', lamp: [0.4, 2, 1.2], lampColor: '#ffe2b4', lampStrength: 3 },
+  roam: { from: [0.25, 9], face: [0, 0], at: [0, 1.2], reach: 8.8, eye: 2.7, light: 1.15 },
   views: {
     far: { at: [1.0, 1.2, 14.6], to: [0, 1.4, 4], wide: 62 }, path: { at: [0.45, 1.5, 12.9], to: [0, 1.5, 4], wide: 62 },
     seat: { at: [0.05, 1.72, 5.35], to: [0.02, 1.3, -0.6], wide: 76, tall: 0.66 }, shelves: { at: [0.5, 1.6, -0.2], to: [-0.25, 1.35, -3.8], wide: 66 },

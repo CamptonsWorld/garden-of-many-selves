@@ -24,3 +24,5 @@
 - The mats: the site's free movement links, and a place to remember a practice.
 
 **Never.** No promise about what breathing or movement will do.
+
+**Walking it as Lumina.** Over the whole terrace, between the pillars, to the seat, the gong and the mats.

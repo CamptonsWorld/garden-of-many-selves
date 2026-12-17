@@ -24,3 +24,5 @@ what happens next.
 - Observation Notes: the same notes as the painted page, in the same list.
 
 **Never.** No predictions. The sky wheel shows positions; the meanings are questions.
+
+**Walking it as Lumina.** Up the steps and round the table under the open sky, as far as the balustrade.

@@ -23,3 +23,6 @@ bench, to the left. Shadows are blue-violet, never black.
 - The lantern: the site's own breathing practice (its counts, its words, its safety note). The lantern fills and fades
   with the breath, and the mist leans in and out with it.
 - The Moon Aster: keep the rest flower in the Herbarium. It opens when you lean in and lights when it is kept.
+
+**Walking it as Lumina.** Off the path, round the bench and between the birches. Beside the bench, the lantern or the
+aster, it opens as it does from the seat.

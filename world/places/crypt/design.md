@@ -22,3 +22,6 @@
 - The lantern at the steps: up to the Quiet Grove.
 
 **Never.** No frights, no sudden sounds or movement. No diagnosis. Nothing is kept unless the person presses the button that says so. Support is one press away in every panel.
+
+**Walking it as Lumina.** Down the steps and in. Speak to the statue and the slab stays open; walk at the gap and she
+goes over the bench into the hidden chamber, and back the same way.

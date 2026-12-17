@@ -128,3 +128,16 @@
 .pad .to-left { grid-area: 2 / 1; }
 .pad .to-down { grid-area: 2 / 2; }
 .pad .to-right { grid-area: 2 / 3; }
+/* walking it as Lumina: the way to change over, the hint, and the ring for a thumb */
+#begin{gap:12px;flex-wrap:wrap;align-items:center}
+#modes{position:fixed;left:max(2vw,16px);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:16px;max-width:calc(100vw - 32px);opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;pointer-events:none}
+.seated #modes,.walking #modes{opacity:1;visibility:visible;transition:opacity .5s}
+.seated #modes .gbtn,.walking #modes .gbtn{pointer-events:auto;flex:none}
+.how{margin:0;max-width:34em;font-size:.95rem;line-height:1.35;color:var(--ink);text-shadow:0 1px 3px #000,0 0 12px #000;display:none}
+.walking .how{display:block;animation:how 14s forwards}
+@keyframes how{0%,80%{opacity:.95}100%{opacity:0}}
+.walking .pile-label.near{opacity:1;visibility:visible;pointer-events:auto}
+.place canvas:focus{outline:none}
+.stick{position:fixed;left:max(5vw,20px);bottom:calc(84px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:1.5px solid rgba(233,201,131,.55);background:radial-gradient(circle,rgba(233,201,131,.12),rgba(8,19,15,.42));touch-action:none;display:none;place-items:center}
+.stick i{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f7e3ac,#b98a3e);opacity:.85;pointer-events:none}
+@media (pointer:coarse),(max-width:600px){.walking .stick{display:grid}.how{font-size:.85rem}}

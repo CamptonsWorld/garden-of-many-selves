@@ -22,3 +22,5 @@
 - The herb cards: the site's three plant notes, with what is known, what isn't, and a caution.
 
 **Never.** No health claim beyond the site's own notes. Every page can be left blank.
+
+**Walking it as Lumina.** In at the door, round the table and along the shelves.

@@ -18,24 +18,29 @@ void main() { vUv = uv;
   #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * objectNormal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const fragment = /* glsl */ `
-uniform sampler2D uMap; uniform vec3 uSun, uSunColor, uSky, uLamp, uLampColor; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
+uniform sampler2D uMap; uniform vec3 uSun, uSunColor, uSky, uLamp, uLampColor; uniform float uLampMost; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 void main() { vec3 N = normalize(vN), Vw = normalize(cameraPosition - vW); bool back = dot(N, Vw) < 0.0; if (back) N = -N;
   vec3 base = texture2D(uMap, vUv, 0.4).rgb; float hi = max(base.r, max(base.g, base.b));
   bool gold = base.r > 0.55 && base.g > 0.45 && base.b < base.g * 0.7 && (hi - base.b) / hi > 0.35;
   vec3 toLamp = uLamp - vW; float d2 = dot(toLamp, toLamp);
   float lamp = smoothstep(-0.2, 0.5, dot(N, normalize(toLamp))) / (0.5 + d2 * 0.45), sun = smoothstep(0.0, 0.35, dot(N, uSun));
   if (back) { lamp *= 0.35; sun *= 0.2; }
+  lamp = min(lamp, uLampMost);
   vec3 col = base * (uSky * (0.75 + 0.25 * N.y) + uLampColor * lamp + uSunColor * sun * 0.5);
   float rim = pow(1.0 - max(dot(N, Vw), 0.0), 3.0) * smoothstep(-0.4, 0.6, dot(-Vw, uSun)); col += uSunColor * base * rim * 1.1;
   if (gold) col = max(col, base * vec3(1.6, 1.3, 0.8));
   gl_FragColor = vec4(col, 1.0); }`;
 
-export async function standIn({ at, face, sun, sunColor, sky, lamp, lampColor }) {
-  const man = await loadMan({ base: './figure/', man: 'lumina-bubble.glb', clips: 'bubble-clips.glb' });
+/**
+ * Her figure, painted for the light of the place (`lit`: sun, sunColor, sky, lamp, lampColor), standing at the origin, with
+ * her hair and robe on their springs and the light at her throat. `clips`: the file of her moves.
+ */
+export async function figure({ sun, sunColor, sky, lamp, lampColor, lampMost = 2 }, clips = 'bubble-clips.glb', onProgress) {
+  const man = await loadMan({ base: './figure/', man: 'lumina-bubble.glb', clips, onProgress });
   const map = man.meshes[0].material.map;
   map.colorSpace = THREE.SRGBColorSpace;
   const paint = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertex, fragmentShader: fragment, uniforms: {
-    uMap: { value: map }, uSun: { value: sun }, uSunColor: { value: sunColor }, uSky: { value: sky }, uLamp: { value: lamp }, uLampColor: { value: lampColor } } });
+    uMap: { value: map }, uSun: { value: sun }, uSunColor: { value: sunColor }, uSky: { value: sky }, uLamp: { value: lamp }, uLampColor: { value: lampColor }, uLampMost: { value: lampMost } } });
   for (const m of man.meshes) { m.material = paint; m.frustumCulled = false; m.receiveShadow = false; }
   const body = man.object, bones = man.bones;
   // (at rest, at the origin: the springs and the light at her throat take their places from it)
@@ -46,6 +51,11 @@ export async function standIn({ at, face, sun, sunColor, sky, lamp, lampColor })
   let chains = null;
   body.traverse((o) => { if (o.userData?.chains) chains = o.userData.chains; });
   const springs = chains ? createSprings(body, bones, [...(chains.robe ?? []).map((names) => ({ names, ...ROBE })), ...(chains.hair ?? []).map((names) => ({ names, ...HAIR }))], BODY) : null;
+  return { man, heart, springs };
+}
+
+export async function standIn({ at, face, ...lit }) {
+  const { man, heart, springs } = await figure(lit), body = man.object, bones = man.bones;
   body.position.copy(at);
   body.rotation.y = face;
   const mixer = new THREE.AnimationMixer(body);

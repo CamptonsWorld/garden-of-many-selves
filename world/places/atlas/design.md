@@ -22,3 +22,5 @@
 - The ribbon: the latest things kept, from every page.
 
 **Never.** No streaks, no scores, no totals to beat. An empty page is a fine page. Personal words stay in the panel and in this browser, never painted on the book.
+
+**Walking it as Lumina.** In through the arch to the desk, and out round the cottage.

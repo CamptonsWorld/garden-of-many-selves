@@ -17,8 +17,13 @@ a small place (a clearing or a room, 10 to 40 m) needs.
 8. **Something always moves:** leaves, motes, flame, water. `prefers-reduced-motion` gets a still place and no glides.
 9. **The activity is the site's own.** Same recordings, prompts and saved notes; no new meanings or claims are invented.
    Every action is also a real button, so keyboard and screen readers can do all of it.
-10. **Small and quick.** Textures are painted in the page from a seed. Phones: one tap to act, no walking keys.
+10. **Small and quick.** Textures are painted in the page from a seed. The seat needs no walking: one tap to act.
+11. **Two ways to be there.** You sit (the first button), or you walk it as Lumina (the second, loaded only when asked
+    for). Everything in the place works either way. So build it solid all round: steps of 30 cm at most, ways through at
+    least 80 cm wide, and no bare back to anything she can walk behind. `roam` in the place's file says where she starts
+    and how far she may go; mark a mesh `userData.pass` if she should pass through it.
 
-Check: from the path, from the seat, at phone size, and beside the painting.
+Check: from the path, from the seat, walking (round the back too), at phone size, and beside the painting.
 
-Shared code: `world/src/places/kit.js` (paint, plants, stones, finish), `world/src/places/lumina.js` (her, standing in).
+Shared code: `world/src/places/kit.js` (paint, plants, stones, finish), `world/src/places/lumina.js` (her, standing in),
+`world/src/places/walk.js` (walking as her).

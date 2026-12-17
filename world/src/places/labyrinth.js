@@ -92,7 +92,7 @@ async function build(w) {
   trod.frustumCulled = false; maze.add(trod);
   const ringShape = new THREE.RingGeometry(0.2, 0.222, 40).rotateX(-Math.PI / 2), rings = Array.from({ length: 4 }, () => { const m = add(ringShape, new THREE.MeshBasicMaterial({ color: '#ffd79a', transparent: true, opacity: 0.7, depthWrite: false }), { to: maze, cast: false, get: false }); m.visible = false; return m; });
   const beads = Array.from({ length: 5 }, () => { const m = add(new THREE.CircleGeometry(0.05, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffdb96').multiplyScalar(1.6), transparent: true, depthWrite: false }), { to: maze, cast: false, get: false }); m.visible = false; return m; });
-  const carried = w.lantern([0, 0, 0], { scale: 1.55, strength: 3.4, reach: 3.6, gold: true });
+  const carried = w.lantern([0, 0, 0], { scale: 1.55, strength: 3.4, reach: 3.6, gold: true }); carried.group.userData.pass = true;
   // the moonflower in the middle
   const bud = w.group([0, 0.0, -0.2], 0, maze), bloom = w.group([0, 0.34, 0.02], 0, bud), white = std({ color: '#fffaf2', side: THREE.DoubleSide, roughness: 0.6, emissive: '#b9a5d8', emissiveIntensity: 0.22, map: canvasTexture(320, 64, (c) => { const f = c.createLinearGradient(0, 64, 0, 0); f.addColorStop(0, '#c9d68a'); f.addColorStop(0.45, '#f6edf6'); f.addColorStop(1, '#e8d2f2'); c.fillStyle = f; c.fillRect(0, 0, 320, 64); c.fillStyle = 'rgba(150,120,176,.8)'; for (let i = 0; i <= 5; i++) { c.beginPath(); c.moveTo(i * 64 - 6, 64); c.lineTo(i * 64, 4); c.lineTo(i * 64 + 6, 64); c.fill(); } }) });
   bloom.rotation.x = 0.5;
@@ -184,8 +184,15 @@ async function build(w) {
   // ---- moving things ------------------------------------------------------------------------------------------------------------------------
   const rest = (n) => cellAt(n).add(V(n === GOAL ? 0.2 : 0, 0, n === GOAL ? 0.26 : 0)), here = cellAt(START), from = here.clone(), to = here.clone(), plane = new THREE.Plane(V(0, 1, 0), -M.y), hitAt = V(); let hop = 1, grow = 1, old = [], set = [], bright = 0, happy = 0, showing = null, pick = null;
   const lay = (k) => { const m = new THREE.Object3D(); set.forEach(([x, z, yaw], i) => { m.position.set(x, 0, z); m.rotation.y = yaw; m.scale.set(1, Math.max(0.02, k), 1); m.updateMatrix(); for (const q of walls) q.setMatrixAt(i, m.matrix); }); for (const q of walls) { q.count = set.length; q.instanceMatrix.needsUpdate = true; } };
+  walls[0].userData.pass = true;
   const api = {
     cellAt,
+    // (walking it, the hedges are what they are in the game: she goes only where the maze is open, and cannot hop them)
+    roam: { block: (x, z) => {
+      const px = x - M.x, pz = z - M.z, l = C / 2 + 0.12;
+      if (Math.abs(px) > 4.5 || Math.abs(pz) > 4.5) return false;
+      return set.some(([sx, sz, yaw]) => { const on = Math.abs(Math.sin(yaw)) > 0.5; return Math.abs(px - sx) < (on ? 0.3 : l) && Math.abs(pz - sz) < (on ? l : 0.3); });
+    } },
     /** Sets the hedges down wherever the maze has no way through. */
     plant(paths) {
       const half = (SIZE * C) / 2; old = set; set = [];
@@ -204,8 +211,16 @@ async function build(w) {
     onpick(f) { pick = f; },
     table(chosen, drawn) { tokens.forEach((t, i) => { t.want = i === chosen || i === drawn ? 1 : 0; t.aura.material.color.set(i === drawn ? '#c9a6ff' : '#ffd08a'); t.drawn = i === drawn; }); },
     tap(ray) { if (!pick) return; const i = tokens.findIndex((t) => ray.ray.intersectsBox(new THREE.Box3().setFromObject(t.hit))); if (pick.token) { if (i >= 0) pick.token(i); return; } if (pick.cell && ray.ray.intersectPlane(plane, hitAt)) { const x = Math.round((hitAt.x - M.x) / C) + 3, y = Math.round((hitAt.z - M.z) / C) + 3; if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) pick.cell(y * SIZE + x); } },
-    update(dt) {
+    update(dt, ctx) {
       const t = time.value, k = calm ? 1 : Math.min(1, dt * 3);
+      if (ctx.walking && ctx.state === 'walk' && !run.done) {
+        const x = Math.round((ctx.feet.x - M.x) / C) + 3, y = Math.round((ctx.feet.z - M.z) / C) + 3, n = y * SIZE + x;
+        if (x >= 0 && x < SIZE && y >= 0 && y < SIZE && n !== run.cell) {
+          run.cell = n; run.visited.add(n); run.done = n === GOAL; api.step(n);
+          api.show({ cell: n, visited: run.visited, open: [], hint: null, done: run.done });
+          if (run.done) ctx.say('You reached the moonflower. The lantern can rest.');
+        }
+      }
       if (grow < 1) { grow = Math.min(1, grow + dt / 1.3); lay(ease(grow)); }
       if (hop < 1) { hop = Math.min(1, hop + dt / 0.55); here.lerpVectors(from, to, ease(hop)); }
       const up = hop < 1 ? Math.sin(hop * Math.PI) * 0.16 : 0; carried.group.position.set(here.x, here.y + up, here.z); carried.flame.light.position.set(here.x, here.y + 0.5 + up, here.z); carried.flame.halo.position.set(here.x, here.y + 0.2 + up, here.z + 0.02);
@@ -224,7 +239,7 @@ const BEATS = [
   ['River Stones', 'The stepping stones look steady from here. Then a little ripple shows which one is just below the surface.', 'river'],
   ['Amber Lantern', 'The lantern makes the next few steps clear, not the whole path. You can take one step, or pause where you are.', 'amber'],
 ];
-const run = { paths: null, cell: START, visited: new Set([START]), hint: false, done: false, walk: 0, close: false };
+const run = { paths: generate(20789), cell: START, visited: new Set([START]), hint: false, done: false, walk: 1, close: false };
 const table = { turn: 1, target: null };
 const follow = (n) => { const p = cellAt(n); return { at: p.clone().add(V(0, 2.5, 2.3)), to: p.clone().add(V(0, 0.1, -0.45)), wide: 66, tall: 0.62, shift: 0 }; };
 
@@ -232,13 +247,14 @@ visit({
   id: 'labyrinth', name: 'The Labyrinth', short: 'the lantern', painted: '../labyrinth.html', sit: 'Step through the arch', hello: 'In the maze, the first turn you want is the one worth noticing.',
   lines: ['Finding the arch by moonlight', 'Setting the lantern down'], background: '#4a4179', fog: ['#4e447c', 0.024], exposure: 1.14, finish: { warmth: 0.03, saturation: 1.14 }, build,
   lumina: { at: [-1.22, null, 0.75], toward: [0.2, 5], sun: [4.2, 7.2, -5.5], sunColor: '#bcb4ff', sky: '#7c74b4', lamp: [0.5, 1.5, 2.6], lampColor: '#ffc890', lampStrength: 3 },
+  roam: { from: [0.1, 9], face: [0, 0], at: [0, -4.2], reach: 14, eye: 3, light: 1.7 },
   views: {
     far: { at: [0.2, 1.7, 13.4], to: [0.15, 1.5, 4], wide: 60 }, path: { at: [-0.1, 1.55, 10.6], to: [0.1, 1.5, 4], wide: 62 },
     seat: { at: [0.1, 1.95, 4.35], to: [0.05, 0.62, -1.7], wide: 78 }, maze: { at: [0, 10.4, -6.2], to: [0, 0.4, -12.7], wide: 84, tall: 0.75 }, tokens: { at: [1.18, 2.0, 3.2], to: [1.7, 0.62, 2.02], wide: 80 },
     cross: { at: [0, 2.3, 2.6], to: [0, 0.5, -2.4], wide: 92 }, gate: { at: [-2.35, 1.35, -0.75], to: [-5.0, 0.6, -1.65], wide: 66 }, river: { at: [2.75, 1.5, -0.55], to: [4.95, -0.1, -1.75], wide: 66 }, amber: { at: [0.35, 1.35, -2.75], to: [1.05, 0.95, -5.3], wide: 64 },
   },
   spots: ({ world, h, button, link, row, choices, goTo }) => [
-    { id: 'walk', label: 'Lantern path', hint: 'Walk the hedge maze', at: [0.1, 1.15, -7.6], hit: [0, 0.9, -9.5], size: [7, 1.6, 4], aura: 1.5, view: 'maze', title: 'Find the moonflower', back: 'Back to the arch',
+    { id: 'walk', label: 'Lantern path', hint: 'Walk the hedge maze', at: [0.1, 1.15, -7.6], hit: [0, 0.9, -9.5], size: [7, 1.6, 4], foot: [-3.3, -8.5], near: 0.9, aura: 1.5, view: 'maze', title: 'Find the moonflower', back: 'Back to the arch',
       open(body) {
         const status = h('p.ask', { 'aria-live': 'polite' }), pad = h('div.pad', { role: 'group', 'aria-label': 'Move the lantern' }), center = h('div', h('h3', 'A place to pause'), h('p', 'Which turn felt clear to you? Which one became clearer after trying it? No answer needs to be saved.'));
         const keys = Object.fromEntries(Object.keys(DIRS).map((d) => [d, button(d[0].toUpperCase() + d.slice(1), () => go(near(run.cell, DIRS[d])), 'quiet')]));

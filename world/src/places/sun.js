@@ -219,6 +219,7 @@ visit({
   id: 'sun', name: 'Sun Terrace', short: 'the terrace', painted: '../map.html#room-sun', sit: 'Step onto the terrace', hello: 'On the terrace, notice the self you bring into the light. Is it the one you’d choose?',
   lines: ['Climbing towards the light', 'Waiting for the sun to clear the hills'], background: '#e0b49a', fog: ['#dcae94', 0.0145], exposure: 1.03, finish: { warmth: 0.08, saturation: 1.08 }, build,
   lumina: { at: [0.6, 0.04, -2.35], toward: [0.1, 5], sun: SUN.toArray(), sunColor: '#ffc27c', sky: '#c9a6a8', lamp: [0.2, 1.6, 1.6], lampColor: '#ffdcb0', lampStrength: 4 },
+  roam: { from: [0, 9], face: [0, 0], at: [0, 2.2], reach: 8.2, block: (x, z) => z < 3.6 && Math.hypot(x, z) > R - 0.5 },
   views: {
     far: { at: [1.1, 1.5, 15.2], to: [0, 1.4, 2], wide: 62 }, path: { at: [0.5, 1.3, 12.6], to: [0, 1.75, 2], wide: 62 },
     seat: { at: [0.05, 1.78, 6.3], to: [0.05, 1.12, -1.2], wide: 72 }, rest: { at: [-0.35, 1.45, 3.1], to: [-2.0, 0.72, 0.6], wide: 60 },

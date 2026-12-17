@@ -26,3 +26,6 @@ veil slips away, the ball wakes, the middle card turns over, and Dani's recorded
 - The piles are Dani's own decks, taken from `media/choice-*.jpg`, each with the crystal that lies by it in the photo.
 - The turned card shows a pressed-fern drawing and no tarot figure, so the place never gives a reading of its own.
 - "Choose another pile" puts everything back. The reading journal is the Reflection Pool's, as on the site.
+
+**Walking it as Lumina.** Up the path and round the table. The piles are always chosen sitting down, so coming to the
+table seats you.

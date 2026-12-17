@@ -250,6 +250,7 @@ visit({
   id: 'atlas', name: 'Personal Atlas', short: 'the desk', painted: '../atlas.html', sit: 'Open the manuscript', hello: 'Your manuscript waits on the desk. Every page is optional.',
   lines: ['Lighting the lantern over the door', 'Finding the page where you left the ribbon'], background: '#8a76a6', fog: ['#8d7ba6', 0.019], exposure: 1.06, finish: { warmth: 0.05, saturation: 1.12 }, build,
   lumina: { at: [-1.5, null, -5.0], toward: [0.6, 3], sun: [-6, 7, 8], sunColor: '#ffc3a4', sky: '#a08fc0', lamp: [-0.6, 1.2, -3.6], lampColor: '#ffd3a0', lampStrength: 1.9 },
+  roam: { from: [0.45, 8.8], face: [0, 0], at: [0, 2.4], reach: 7.4, eye: 2.4, light: 1.1 },
   views: {
     far: { at: [0.9, 1.0, 13.4], to: [0, 1.2, 1], wide: 58 }, path: { at: [0.5, 0.95, 9.9], to: [0, 1.15, 1], wide: 60 },
     seat: { at: [0.1, 1.56, 0.06], to: [0.1, 0.99, -1.6], wide: 76, tall: 0.6 }, book: { at: [0.1, 1.66, -0.56], to: [0.1, 0.78, -1.22], wide: 84 }, notes: { at: [-0.5, 1.36, -0.5], to: [-0.6, 0.77, -1.1], wide: 58 }, flower: { at: [0.82, 1.32, -0.5], to: [0.88, 0.77, -1.05], wide: 54 },

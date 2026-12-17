@@ -216,6 +216,7 @@ visit({
   id: 'moon', name: 'Moon Garden', short: 'the garden', painted: '../explore.html#moon', sit: 'Step up to the gate', hello: 'Dreams leave images, not instructions. Write one down before it fades.',
   lines: ['Finding the gate by moonlight', 'Waiting for the flowers to open'], background: '#4b4384', fog: ['#4d4488', 0.026], exposure: 1.16, finish: { warmth: 0.02, saturation: 1.14 }, build,
   lumina: { at: [-0.32, null, -4.15], toward: [0, 3], sun: [3.4, 5.2, -6.5], sunColor: '#b9b4ff', sky: '#7d74b8', lamp: [0.9, 1.6, -3], lampStrength: 2.6 },
+  roam: { from: [0.45, 7.8], face: [0.3, 0], at: [0, 0.8], reach: 8.2, light: 1.7, block: (x, z) => x > 4.2 + Math.max(0, z) * 0.12 || Math.hypot((x + 1.9) / 1.6, (z + 8.2) / 1.05) < 1 },
   views: {
     far: { at: [0.3, 1.85, 12.4], to: [0.5, 1.6, 0], wide: 62 }, path: { at: [0.15, 1.7, 8.2], to: [0.6, 1.5, 0], wide: 66 },
     seat: { at: [-0.02, 1.5, 2.75], to: [0.12, 1.22, -3], wide: 74 }, bench: { at: [0.75, 1.3, -1.55], to: [1.75, 0.82, -3.5], wide: 62 },

@@ -130,6 +130,7 @@ visit({
   id: 'grove', name: 'Quiet Grove', short: 'the grove', painted: '../index.html#grove', sit: 'Come and sit', hello: 'No task here. The bench is the whole destination.',
   lines: ['Following the stones in', 'Letting the morning through'], background: '#8f7dab', fog: ['#8f7dab', 0.034], exposure: 1.08, finish: { warmth: 0.09, saturation: 1.1 }, build,
   lumina: { at: [0.85, null, -1.7], toward: [0.8, 4.4], sun: [-5, 6.2, -9], sunColor: '#ffb870', sky: '#8f86a8', lamp: [1.6, 1.7, -0.2], lampStrength: 2.6 },
+  roam: { from: [0.35, 8.6], face: [0.1, 0], at: [0.4, 2.6], reach: 8.4 },
   views: {
     far: { at: [0.4, 1.75, 13.2], to: [0.1, 1.35, 0], wide: 62 }, path: { at: [0.35, 1.62, 10.6], to: [0.1, 1.3, 0], wide: 64 },
     seat: { at: [1.0, 1.28, 4.25], to: [0.42, 0.92, -0.6], wide: 70 }, rest: { at: [0.55, 1.12, 3.7], to: [0.1, 1.15, -0.8], wide: 74 },

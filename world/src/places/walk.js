@@ -1,0 +1,200 @@
+// Walking a place as Lumina: the same steps she has at the Tree of Self, in the small places. It is loaded only when
+// someone asks to walk. What she can stand on and bump into is read from the place itself (its ground, stones, trunks,
+// walls and furniture); leaves, flowers and light she passes through.
+//
+// A place says where with `roam` (see visit.js):
+//   { from: [x, z], face: [x, z], at: [x, z], reach, block(x, z), level, solids: [[x, z, r, height]], eye }
+// `level`: she goes no deeper than this (the water's edge). A thing to touch can say where her feet go for it: `foot: [x, z]`.
+import * as THREE from '../../vendor/three/three.module.js';
+import RAPIER from '../figure/rapier/rapier.mjs';
+import { Animator } from '../figure/animator.js';
+import { Player, TUNING } from '../figure/player.js';
+import { figure } from './lumina.js';
+import { clamp, lerp, V } from './kit.js';
+
+const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
+const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+const UP = V(0, 1, 0);
+
+/** Can she touch it? Solid paint only: no leaves (cut out), no light or water (see-through), nothing marked `pass`. */
+function solid(m) {
+  if (!m.isMesh || m.isSkinnedMesh || m.userData.pass) return false;
+  const t = Array.isArray(m.material) ? m.material[0] : m.material;
+  if (!t?.isMeshStandardMaterial || t.transparent || t.alphaTest) return false;
+  for (let o = m; o; o = o.parent) if (!o.visible || o.userData.pass) return false;
+  return true;
+}
+
+/** The place's own shapes as one set of colliders. */
+function solids(world, root, at, reach) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3(), size = V(), p = V(), m4 = new THREE.Matrix4();
+  let triangles = 0;
+  const put = (g, matrix) => {
+    g.boundingBox ?? g.computeBoundingBox();
+    box.copy(g.boundingBox).applyMatrix4(matrix).getSize(size);
+    if (Math.max(size.x, size.y, size.z) < 0.16 || box.min.y > 6) return;
+    if (Math.hypot(Math.max(box.min.x - at[0], 0, at[0] - box.max.x), Math.max(box.min.z - at[1], 0, at[1] - box.max.z)) > reach + 3) return;
+    const src = g.attributes.position, points = new Float32Array(src.count * 3);
+    for (let i = 0; i < src.count; i++) p.fromBufferAttribute(src, i).applyMatrix4(matrix).toArray(points, i * 3);
+    const all = g.index ? g.index.array : Uint32Array.from({ length: src.count }, (_, i) => i), index = [];
+    // only what is within her reach, and no higher than the eye goes
+    const near = (i) => Math.hypot(points[i * 3] - at[0], points[i * 3 + 2] - at[1]) < reach + 3 && points[i * 3 + 1] < 7;
+    for (let i = 0; i < all.length; i += 3) if (near(all[i]) || near(all[i + 1]) || near(all[i + 2])) index.push(all[i], all[i + 1], all[i + 2]);
+    if (!index.length) return;
+    triangles += index.length / 3;
+    world.createCollider(RAPIER.ColliderDesc.trimesh(points, new Uint32Array(index), RAPIER.TriMeshFlags?.FIX_INTERNAL_EDGES).setFriction(0));
+  };
+  root.traverse((m) => {
+    if (!solid(m)) return;
+    if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, m4); put(m.geometry, m4.premultiply(m.matrixWorld)); }
+    else put(m.geometry, m.matrixWorld);
+  });
+  return triangles;
+}
+
+// (she is mostly seen from behind, on her shaded side, so the sky's light on her is stronger than when she stands waiting)
+export async function createWalk({ w, scene, camera, lit, roam, spots, onProgress }) {
+  const [{ man, heart, springs }] = await Promise.all([figure({ ...lit, sky: lit.sky.clone().multiplyScalar(roam.light ?? 1.45), lampColor: lit.lampColor.clone().multiplyScalar(0.6), lampMost: 0.55 }, 'starter-man-clips.glb', onProgress), RAPIER.init()]);
+  const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+  const centre = roam.at ?? [0, 0], reach = roam.reach ?? 10;
+  const triangles = solids(physics, w.root, centre, reach);
+  for (const [x, z, r, high = 3] of roam.solids ?? []) physics.createCollider(RAPIER.ColliderDesc.cylinder(high / 2, r).setTranslation(x, w.ground(x, z) + high / 2, z).setFriction(0));
+  physics.step();
+
+  let walker = null;
+  // where the floor is under a point, from as high as `from`
+  const down = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
+  const floor = (x, z, from) => { down.origin = { x, y: from, z }; const hit = physics.castRay(down, 12, true, undefined, undefined, undefined, walker?.body); return hit ? from - hit.timeOfImpact : w.ground(x, z); };
+  const [sx, sz] = roam.from, spawn = V(sx, floor(sx, sz, (roam.y ?? w.ground(sx, sz)) + 1.2), sz);
+  const face = roam.face ?? [0, 0], yaw0 = Math.atan2(face[0] - sx, face[1] - sz);
+
+  const body = man.object;
+  scene.add(body);
+  const animator = new Animator(man);
+  walker = new Player({ RAPIER, world: physics, man, animator, spawn, yaw: yaw0, tuning: { ...TUNING, radius: 0.24, height: 1.7, stepHeight: 0.32, jumpHeight: 0.5 } });
+  physics.step();
+
+  // ---- the eye behind her --------------------------------------------------------------------------------------------------
+  const eye = { yaw: yaw0, pitch: 0.16, want: roam.eye ?? 3.3, far: roam.eye ?? 3.3, pivot: V(), still: 0 };
+  const back = V(), right = V(), from = V(), goal = V();
+  function cast(a, d, max) { const t = walker.castRay(a, d, max); return t ?? max; }
+  function follow(dt) {
+    const at = body.position;
+    goal.set(at.x, at.y + 1.32, at.z);
+    if (eye.pivot.lengthSq() === 0) eye.pivot.copy(goal);
+    eye.pivot.x = damp(eye.pivot.x, goal.x, 12, dt);
+    eye.pivot.z = damp(eye.pivot.z, goal.z, 12, dt);
+    eye.pivot.y = damp(eye.pivot.y, goal.y, 6, dt);
+    // left alone, the eye comes round behind her as she goes
+    eye.still += dt;
+    const off = wrap(walker.yaw - eye.yaw);
+    if (eye.still > 1 && walker.speed > 0.4 && Math.abs(off) < 2.3) eye.yaw += off * Math.min(1, dt * 0.9);
+    const c = Math.cos(eye.pitch), tall = innerHeight > innerWidth;
+    back.set(-Math.sin(eye.yaw) * c, Math.sin(eye.pitch), -Math.cos(eye.yaw) * c);
+    right.set(-Math.cos(eye.yaw), 0, Math.sin(eye.yaw));
+    const want = eye.want * (tall ? 1.15 : 1), side = tall ? 0 : 0.42 * Math.min(1, want / 3);
+    from.copy(eye.pivot).addScaledVector(right, side ? Math.max(0, Math.min(side, cast(eye.pivot, right, side + 0.25) - 0.25)) : 0);
+    const free = Math.max(0.55, cast(from, back, want + 0.3) - 0.3);
+    eye.far = free < eye.far ? damp(eye.far, free, 18, dt) : damp(eye.far, free, 3, dt);
+    camera.position.copy(from).addScaledVector(back, eye.far);
+    camera.up.copy(UP);
+    camera.lookAt(from.x - back.x * 6, from.y - back.y * 6 + 0.12, from.z - back.z * 6);
+    camera.fov = tall ? 66 : 54;
+    camera.aspect = innerWidth / innerHeight;
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    body.visible = !hidden && camera.position.distanceTo(eye.pivot) > 0.6;
+  }
+
+  // ---- what she is asked to do --------------------------------------------------------------------------------------------
+  const keys = new Set(), stick = { x: 0, y: 0 };
+  let jump = false, aim = null, hidden = false, clock = 0, stuck = 0, nearest = null, arrived = null;
+  const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+  function asked(dt) {
+    let x = stick.x, y = stick.y, heading = eye.yaw, quick = false, device = 'pad';
+    for (const k of keys) if (KEYS[k]) { x += KEYS[k][0]; y += KEYS[k][1]; }
+    let far = Math.hypot(x, y);
+    if (far > 0.05) { aim = null; quick = keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(stick.x, stick.y) > 0.97; if (far > 1) { x /= far; y /= far; } }
+    else if (aim) {
+      const dx = aim.at.x - walker.feet.x, dz = aim.at.z - walker.feet.z, d = Math.hypot(dx, dz);
+      if (d < aim.best - 0.12) { aim.best = d; stuck = 0; } else stuck += dt;
+      // (something in the way of a thing she was sent to: from there it is opened all the same)
+      const there = aim.spot ? close(aim.spot) : d < 0.3;
+      if (there || stuck > 1.1) { const s = aim.spot; aim = null; stuck = 0; if (s) arrived = s; x = y = 0; }
+      else { heading = Math.atan2(dx, dz); x = 0; y = 1; quick = d > 6; }
+    }
+    // (a walk is the pace here; a run is a light one, for a small place)
+    const pace = quick ? 0.78 : 0.6;
+    const s = { move: { x: x * pace, y: y * pace }, walk: !quick, sprint: false, strafe: false, jump, look: { x: 0, y: 0 }, zoom: 0, device, heading };
+    if (!quick) { s.move.x = x; s.move.y = y; }
+    jump = false;
+    return s;
+  }
+  for (const s of spots) { const [a = 0.6, , c = 0.6] = s.foot ? [0, 0, 0] : s.size ?? []; s.reachX = a / 2; s.reachZ = c / 2; s.stand = s.foot ? V(s.foot[0], 0, s.foot[1]) : s.hitMesh.position; }
+  const dist = (s) => Math.hypot(Math.max(0, Math.abs(s.stand.x - walker.feet.x) - s.reachX), Math.max(0, Math.abs(s.stand.z - walker.feet.z) - s.reachZ));
+  const close = (s) => dist(s) < (s.near ?? 1.25);
+
+  const air = (x, y, z, out) => out.set(0.3 + 0.25 * Math.sin(clock * 0.6), 0, 0.12 * Math.sin(clock * 0.43)), local = V(), gaze = V(), was = V();
+  const out = (x, z) => !!roam.block?.(x, z, walker.feet.y) || (roam.level !== undefined && floor(x, z, walker.feet.y + 0.6) < roam.level);
+  function put(x, z, y = walker.feet.y) {
+    walker.body.setTranslation({ x, y: y + walker.t.radius + walker.halfHeight() + 0.02, z }, true);
+    physics.propagateModifiedBodyPositionsToColliders();
+    walker.feet.set(x, y, z);
+  }
+  function step(dt, frozen) {
+    clock += dt;
+    const ask = frozen ? { move: { x: 0, y: 0 }, walk: true, look: { x: 0, y: 0 }, device: 'pad', heading: eye.yaw } : asked(dt);
+    was.copy(walker.feet);
+    walker.update(dt, ask, ask.heading);
+    // the water's edge and the end of the place: she slides along them
+    const f = walker.feet, ex = f.x - centre[0], ez = f.z - centre[1], away = Math.hypot(ex, ez);
+    if (away > reach) put(centre[0] + (ex / away) * reach, centre[1] + (ez / away) * reach);
+    if (out(f.x, f.z) && !out(was.x, was.z)) { if (!out(f.x, was.z)) put(f.x, was.z); else if (!out(was.x, f.z)) put(was.x, f.z); else put(was.x, was.z); walker.speed *= 0.9; }
+    // (nothing here is a fall: if she ever drops through, she is back where she came in)
+    if (f.y < -6) { put(spawn.x, spawn.z, spawn.y + 0.05); walker.vel.set(0, 0, 0); }
+    const at = walker.visualRoot(dt);
+    body.position.copy(at);
+    body.rotation.set(0, walker.yaw, 0);
+    body.updateMatrixWorld(true);
+    const grounded = walker.grounded && walker.mode !== 'jump' && walker.mode !== 'air';
+    local.copy(walker.vel).applyAxisAngle(UP, -walker.yaw);
+    animator.update(dt, { speed: walker.mode === 'move' ? walker.speed : Math.hypot(local.x, local.z), moveAngle: walker.moveAngle, grounded });
+    animator.relaxHands(walker.speed);
+    animator.uprightTrunk(dt, walker.speed, grounded ? 1 : 0.3);
+    if (nearest && !frozen) gaze.copy(nearest.hitMesh.position).sub(at).setY(nearest.hitMesh.position.y - at.y - 1.5).normalize(); else camera.getWorldDirection(gaze);
+    animator.lookToward(dt, gaze, walker.mode === 'move' || walker.mode === 'idleExtra' ? clamp(1 - (walker.speed - 1.5) / 2) : 0);
+    animator.armClearance(dt);
+    if (walker.mode === 'move') animator.leanInto(dt, walker.turnRate, walker.speed, walker.accelF); else animator.leanInto(dt, 0, 0, 0);
+    animator.placeFeet(dt, (x, z, y) => walker.ground(x, z, y, 1.4), at.y, grounded ? 1 : 0);
+    body.updateMatrixWorld(true);
+    springs?.update(dt, air, () => at.y);
+    heart.material.opacity = 0.5 + 0.2 * Math.sin(clock * 2.4);
+    nearest = null;
+    let best = 99;
+    for (const s of spots) { const d = dist(s); if (d < best && close(s)) { best = d; nearest = s; } }
+  }
+
+  return {
+    body, walker, eye, stick, keys, triangles,
+    /** Is someone asking her to go somewhere, rather than letting her stand? */
+    get asked() { return !!(aim || stick.x || stick.y || [...keys].some((k) => KEYS[k])); },
+    get near() { return nearest; },
+    /** The thing she was sent to and has reached, told once. */
+    reached() { const s = arrived; arrived = null; return s; },
+    /** A key went down or up. True if it is one of hers. */
+    key(code, on) { if (code === 'Space') { if (on) jump = true; return true; } if (!KEYS[code] && !/^Shift/.test(code)) return false; if (on) keys.add(code); else keys.delete(code); return true; },
+    still() { keys.clear(); stick.x = stick.y = 0; aim = null; },
+    /** Sends her to a point on the ground, or to one of the things to touch. */
+    go(at, spot = null) { aim = { at: (spot?.stand ?? at).clone(), spot, best: Infinity }; stuck = 0; },
+    /** Where a line from the eye meets the place: for a tap on the ground. */
+    hit(ray) { const { origin: o, direction: d } = ray, t = walker.castRay(o, d, 30); return t === null ? null : V().copy(d).multiplyScalar(t).add(o); },
+    look(dx, dy) { eye.yaw -= dx; eye.pitch = clamp(eye.pitch + dy, -0.5, 1.1); eye.still = 0; },
+    zoom(k) { eye.want = clamp(eye.want + k * 0.35, 1.6, 6); },
+    hide(on) { hidden = on; body.visible = !on; },
+    /** Back at the way in, or wherever she is put. */
+    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { put(x, z, floor(x, z, (roam.y ?? w.ground(x, z)) + 1.2)); walker.visualY = walker.feet.y; walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
+    step, follow,
+  };
+}

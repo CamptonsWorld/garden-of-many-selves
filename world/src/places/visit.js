@@ -40,6 +40,44 @@ export function choices(label, items, onpick, chosen) {
 
 export { BUILT, PLACES };
 
+/** Eases the camera over from where it is now to wherever it is put each frame. Call it after placing; true when it is there. */
+export function carryOver(camera, seconds = 1.3) {
+  const at = camera.position.clone(), turn = camera.quaternion.clone(), fov = camera.fov;
+  let t = 0;
+  return (dt) => {
+    const k = ease(clamp((t += dt / seconds)));
+    camera.position.lerpVectors(at, camera.position, k);
+    camera.quaternion.slerpQuaternions(turn, camera.quaternion, k);
+    camera.fov = lerp(fov, camera.fov, k);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    return k >= 1;
+  };
+}
+/** The hint and the thumb's ring for walking; the wheel brings the eye nearer. (The keys are the page's own.) */
+export function walkControls({ canvas, phone, walk, on }) {
+  const how = h('p.how', phone ? 'Slide the ring to walk, drag to look round, or tap where you want to go.' : 'Arrow keys or W A S D to walk, Shift to hurry, drag to look round. Or click where you want to go.');
+  const knob = h('i'), ring = h('div.stick', { 'aria-hidden': 'true' }, knob);
+  let hold = null;
+  const slide = (e) => {
+    const b = ring.getBoundingClientRect(), half = b.width / 2;
+    let x = (e.clientX - b.left - half) / (half * 0.72), y = (e.clientY - b.top - half) / (half * 0.72);
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    walk().stick.x = x;
+    walk().stick.y = -y;
+    knob.style.transform = `translate(${x * half * 0.6}px,${y * half * 0.6}px)`;
+  };
+  const rest = () => { hold = null; if (walk()) walk().stick.x = walk().stick.y = 0; knob.style.transform = ''; };
+  ring.addEventListener('pointerdown', (e) => { if (!walk()) return; hold = e.pointerId; ring.setPointerCapture(hold); slide(e); });
+  ring.addEventListener('pointermove', (e) => { if (hold === e.pointerId) slide(e); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) ring.addEventListener(n, rest);
+  addEventListener('blur', () => walk()?.still());
+  addEventListener('keyup', (e) => walk()?.key(e.code, false));
+  canvas.addEventListener('wheel', (e) => { if (on()) { e.preventDefault(); walk().zoom(Math.sign(e.deltaY)); } }, { passive: false });
+  return { how, ring, rest };
+}
+
 /** "Garden paths": the way to every other place. Returns { button, isOpen(), show(on) }. */
 export function gardenPaths(mine) {
   const paths = h('div.paths', { hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Garden paths' });
@@ -64,7 +102,11 @@ export async function visit(def) {
   const lineText = h('p'), line = h('div.plaque.line', { 'aria-hidden': 'true' }, h('p.eyebrow', 'Lumina'), lineText), live = h('p.sr', { role: 'status' });
   const labelBox = h('div', { id: 'piles', role: 'group', 'aria-label': `Things to touch in ${def.name}` });
   const reader = h('section.plaque.reader', { 'aria-label': 'Open panel', hidden: true });
-  document.body.append(h('div', { id: 'begin' }, sitButton), line, live, labelBox, reader);
+  // (walking is a second way to be here, where the place has room for it: `roam`, see walk.js)
+  const walkIn = def.roam && button('Walk in as Lumina', () => setOut('path'), 'quiet'), change = def.roam && button('Walk as Lumina', () => (state === 'walk' ? sitDown() : setOut('seat')), 'quiet');
+  const controls = def.roam && walkControls({ canvas, phone, walk: () => walk, on: () => state === 'walk' }), how = controls?.how;
+  document.body.append(h('div', { id: 'begin' }, sitButton, walkIn || null), line, live, labelBox, reader);
+  if (def.roam) document.body.append(h('div', { id: 'modes' }, change, how), controls.ring);
 
   let renderer;
   try {
@@ -98,13 +140,14 @@ export async function visit(def) {
   w.finish();
   scene.add(w.root);
   await stage(0.7, 'Asking Lumina in');
-  let her = null;
+  let her = null, light = null;
   if (def.lumina) {
     try {
       const { standIn } = await import('./lumina.js');
       const lit = def.lumina, at = V(lit.at[0], lit.at[1] ?? w.ground(lit.at[0], lit.at[2]) + 0.015, lit.at[2]);
-      her = await standIn({ at, face: lit.face ?? Math.atan2(lit.toward[0] - at.x, lit.toward[1] - at.z), sun: V(...lit.sun).normalize(), sunColor: new THREE.Color(lit.sunColor).multiplyScalar(lit.sunStrength ?? 1.6),
-        sky: new THREE.Color(lit.sky), lamp: V(...lit.lamp), lampColor: new THREE.Color(lit.lampColor ?? '#ffa550').multiplyScalar(lit.lampStrength ?? 2) });
+      light = { sun: V(...lit.sun).normalize(), sunColor: new THREE.Color(lit.sunColor).multiplyScalar(lit.sunStrength ?? 1.6),
+        sky: new THREE.Color(lit.sky), lamp: V(...lit.lamp), lampColor: new THREE.Color(lit.lampColor ?? '#ffa550').multiplyScalar(lit.lampStrength ?? 2) };
+      her = await standIn({ at, face: lit.face ?? Math.atan2(lit.toward[0] - at.x, lit.toward[1] - at.z), ...light });
       scene.add(her.object);
     } catch (e) {
       console.warn('Lumina could not come', e);
@@ -141,6 +184,11 @@ export async function visit(def) {
   const look = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, px: 0, py: 0 };
   const dir = V();
   function placeCamera(dt) {
+    if (state === 'walk') {
+      walk.follow(dt);
+      if (blend?.(dt)) blend = null;
+      return;
+    }
     stepGlide(dt);
     const k = Math.min(1, dt * 5);
     look.yaw += (look.tyaw - look.yaw) * k;
@@ -177,9 +225,10 @@ export async function visit(def) {
   }
 
   // ---- the things to touch -----------------------------------------------------------------------------------------------
-  let state = 'path'; // path | going | here | panel
+  let state = 'path'; // path | going | here | walk | panel
+  let walk = null, blend = null, home = 'seat', told = null; // (home: where a panel closes to, the seat or her feet)
   let hover = null, closing = null, opened = null;
-  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
+  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
   const spots = def.spots(ctx).map((s) => {
     const at = V(...s.at), el = h('button.pile-label', { type: 'button', 'aria-label': `${s.label}. ${s.hint}` }, h('b', s.label), h('small', s.hint));
     const hit = new THREE.Mesh(new THREE.BoxGeometry(...(s.size ?? [0.6, 0.6, 0.6])), new THREE.MeshBasicMaterial({ visible: false }));
@@ -220,9 +269,10 @@ export async function visit(def) {
 
   async function openSpot(id) {
     const s = spots.find((x) => x.id === id);
-    if (!s || (state !== 'here' && state !== 'panel')) return;
+    if (!s || (state !== 'here' && state !== 'panel' && state !== 'walk')) return;
     if (state === 'panel') { closing?.(); closing = null; }
     if (s.href) { location.href = s.href; return; }
+    if (state === 'walk') { walk.still(); eyeFromCamera(); document.body.classList.remove('walking'); }
     state = 'panel';
     opened = s;
     document.body.classList.remove('seated');
@@ -251,8 +301,106 @@ export async function visit(def) {
     setTimeout(() => { if (state !== 'panel') { reader.hidden = true; reader.replaceChildren(); } }, calm ? 0 : 450);
     const s = opened;
     opened = null;
+    if (home === 'walk') { if (glide) { const g = glide; glide = null; g.done(); } walking(); return; }
     await goTo('seat', 1.8);
     if (state === 'going') here(s);
+  }
+
+  // ---- walking it as Lumina ------------------------------------------------------------------------------------------------
+  /** The glide's eye, put where the camera is now. */
+  function eyeFromCamera() {
+    camera.getWorldDirection(dir);
+    eye.at.copy(camera.position);
+    eye.to.copy(camera.position).addScaledVector(dir, 4);
+    eye.wide = (2 * Math.atan((Math.tan((camera.fov * Math.PI) / 360) * Math.max(camera.aspect, 0.01)) / (camera.aspect < 1 ? eye.tall : 1)) * 180) / Math.PI;
+    eye.shift = 0;
+    look.yaw = look.pitch = look.tyaw = look.tpitch = 0;
+  }
+  function walking() {
+    blend = calm ? null : carryOver(camera);
+    state = 'walk';
+    document.body.classList.add('walking');
+    setHover(null);
+    canvas.focus({ preventScroll: true });
+  }
+  /** Out of the seat, or in from the path, on her own feet. */
+  async function setOut(from) {
+    if (!def.roam || (state !== 'path' && state !== 'here')) return;
+    const asking = from === 'path' ? walkIn : change, label = asking.textContent;
+    state = 'going';
+    if (!walk) {
+      asking.disabled = true;
+      asking.textContent = 'Lumina is getting ready';
+      live.textContent = 'Lumina is getting ready to walk.';
+      try {
+        const { createWalk } = await import('./walk.js');
+        walk = await createWalk({ w, scene, camera, lit: light, roam: { ...def.roam, ...world.roam }, spots });
+      } catch (e) {
+        console.warn('Walking could not start', e);
+        asking.textContent = 'She can’t walk here just now';
+        state = from === 'path' ? 'path' : 'here';
+        return;
+      }
+      asking.disabled = false;
+      asking.textContent = label;
+    }
+    visited(def.id);
+    say('');
+    document.body.classList.add('begun');
+    document.body.classList.remove('seated');
+    if (from === 'path' || !her) walk.stand();
+    else walk.stand(...(def.roam.rise ?? [her.object.position.x, her.object.position.z]), her.object.rotation.y);
+    if (her) her.object.visible = false;
+    walk.hide(false);
+    home = 'walk';
+    change.textContent = 'Sit down';
+    if (glide) { const g = glide; glide = null; g.done(); }
+    walking();
+    live.textContent = how.textContent;
+  }
+  async function sitDown() {
+    if (state !== 'walk') return;
+    state = 'going';
+    home = 'seat';
+    walk.still();
+    eyeFromCamera();
+    document.body.classList.remove('walking');
+    change.textContent = 'Walk as Lumina';
+    walk.hide(true);
+    if (her) her.object.visible = true;
+    await goTo('seat', 2.4);
+    if (state === 'going') { here(); change.focus({ preventScroll: true }); }
+  }
+  const mark = glow(V(0, -9, 0), 0.5, '#ffd27a', 0);
+  if (def.roam) scene.add(mark);
+  /** Sends her where you tapped. */
+  function send(e) {
+    let s = spotAt(e);
+    const at = walk.hit(ray.ray);
+    // (not through a wall)
+    if (s && s !== walk.near && at && camera.position.distanceTo(at) < camera.position.distanceTo(s.hitMesh.position) - Math.max(1, ...(s.size ?? []))) s = null;
+    if (s && s === walk.near) return openSpot(s.id);
+    const to = s ? s.hitMesh.position : at;
+    if (!to) return;
+    walk.go(to, s);
+    mark.position.copy(s ? to : at).y += 0.06;
+    mark.userData.life = 1;
+  }
+  function walkTick(dt) {
+    walk.step(dt, state !== 'walk' || paths.isOpen());
+    mark.material.opacity = 0.75 * (mark.userData.life = Math.max(0, (mark.userData.life ?? 0) - dt * 0.9));
+    if (state === 'panel') {
+      // she steps out of the picture if she is between the eye and the thing
+      const b = walk.body.position, ax = eye.at.x, az = eye.at.z, dx = eye.to.x - ax, dz = eye.to.z - az, k = clamp(((b.x - ax) * dx + (b.z - az) * dz) / (dx * dx + dz * dz || 1));
+      walk.hide(Math.hypot(b.x - ax - dx * k, b.z - az - dz * k) < 0.75);
+      return;
+    }
+    if (state !== 'walk') return;
+    walk.hide(false);
+    const s = walk.near;
+    if (s !== told) { told = s; setHover(s); if (s) live.textContent = `${s.label}. ${s.hint}. Press E to open.`; }
+    const there = walk.reached();
+    if (there) openSpot(there.id);
   }
 
   // ---- garden paths: the other places -------------------------------------------------------------------------------------
@@ -268,13 +416,15 @@ export async function visit(def) {
     return ray.intersectObjects(spots.map((s) => s.hitMesh))[0]?.object.userData.spot ?? null;
   };
   let drag = null;
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: look.tyaw, pitch: look.tpitch, far: 0 }; canvas.setPointerCapture(e.pointerId); });
+  canvas.tabIndex = -1;
+  canvas.addEventListener('pointerdown', (e) => { drag = { lx: e.clientX, ly: e.clientY,  x: e.clientX, y: e.clientY, yaw: look.tyaw, pitch: look.tpitch, far: 0 }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     look.px = (e.clientX / innerWidth) * 2 - 1;
     look.py = (e.clientY / innerHeight) * 2 - 1;
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = 2.2 / innerHeight, reach = def.reach ?? [0.9, 0.5];
       drag.far = Math.max(drag.far, Math.hypot(dx, dy));
+      if (state === 'walk') { walk.look((e.clientX - drag.lx) * k * 1.6, (e.clientY - drag.ly) * k * 1.1); drag.lx = e.clientX; drag.ly = e.clientY; return; }
       look.tyaw = clamp(drag.yaw + dx * k * 0.55, -reach[0], reach[0]);
       look.tpitch = clamp(drag.pitch + dy * k * 0.4, -0.35, reach[1]);
     } else if (state === 'here') setHover(spotAt(e));
@@ -284,13 +434,21 @@ export async function visit(def) {
     drag = null;
     if (!tap) return;
     if (state === 'path') sit();
+    else if (state === 'walk') send(e);
     else if (state === 'here') { const s = spotAt(e); if (s) openSpot(s.id); else world.tap?.(ray, ctx); }
     else if (state === 'panel') { ray.setFromCamera(mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera); world.tap?.(ray, ctx); }
   });
   canvas.addEventListener('pointercancel', () => (drag = null));
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (paths.isOpen()) paths.show(false); else if (state === 'panel') close(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button,a,video,audio,input,textarea,select')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state === 'walk' && !paths.isOpen()) {
+      const pressing = e.target.closest?.('button,a') && (e.code === 'Space' || e.code === 'Enter');
+      if (!pressing && walk.key(e.code, true)) return e.preventDefault();
+      if (!pressing && (e.code === 'KeyE' || e.code === 'Enter') && walk.near) { e.preventDefault(); openSpot(walk.near.id); }
+      return;
+    }
+    if (e.target.closest?.('button,a,video,audio,input,textarea,select')) return;
     if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
     else if (state === 'here' && spots[Number(e.key) - 1]) openSpot(spots[Number(e.key) - 1].id);
   });
@@ -308,9 +466,19 @@ export async function visit(def) {
   function placeLabels() {
     const placed = [];
     for (const s of spots) {
+      s.el.classList.toggle('near', state === 'walk' && walk.near === s);
+      if (state === 'walk') {
+        // (on her feet there is one label, for what she is beside, always in the same spot: clear of her and of the thumb)
+        if (walk.near !== s) continue;
+        const tall = innerHeight > innerWidth, w2 = s.el.offsetWidth / 2, x = tall ? innerWidth - w2 - 16 : innerWidth / 2, y = innerHeight - s.el.offsetHeight - (tall ? 120 : 92);
+        s.el.style.transform = `translate(-50%,0) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+        s.el.classList.add('lit');
+        s.el.classList.remove('off');
+        continue;
+      }
       spotPos.copy(s.at).project(camera);
       const wide = s.el.offsetWidth, high = s.el.offsetHeight, off = spotPos.z > 1;
-      let x = clamp(((spotPos.x + 1) / 2) * innerWidth, wide / 2 + 10, innerWidth - wide / 2 - 10), y = clamp(((1 - spotPos.y) / 2) * innerHeight, innerHeight * 0.2, innerHeight - high - 16);
+      let x = clamp(((spotPos.x + 1) / 2) * innerWidth, wide / 2 + 10, innerWidth - wide / 2 - 10), y = clamp(((1 - spotPos.y) / 2) * innerHeight, innerHeight * 0.2, innerHeight - high - (def.roam ? 84 : 16));
       // two that would touch: the later one steps down out of the way
       for (let n = 0; n < 4; n++) for (const p of placed) if (Math.abs(p.x - x) < (p.wide + wide) / 2 + 8 && Math.abs(p.y - y) < high + 8) y = p.y + high + 10;
       if (y > innerHeight - high - 10) y = placed.reduce((m, p) => Math.min(m, p.y), y) - high - 10;
@@ -324,18 +492,19 @@ export async function visit(def) {
   function tick(dt) {
     if (!calm) time.value += dt;
     for (const s of spots) {
-      s.lit += ((state === 'here' && hover === s ? 1 : 0) - s.lit) * Math.min(1, dt * 7);
-      s.auraSprite.material.opacity = s.lit * 0.42 + (state === 'here' ? 0.06 + 0.04 * Math.sin(time.value * 1.5 + s.at.x * 3) : 0);
+      s.lit += (((state === 'here' || state === 'walk') && hover === s ? 1 : 0) - s.lit) * Math.min(1, dt * 7);
+      s.auraSprite.material.opacity = s.lit * 0.42 + (state === 'here' || state === 'walk' ? 0.06 + 0.04 * Math.sin(time.value * 1.5 + s.at.x * 3) : 0);
     }
     w.update(dt);
     world.update?.(dt, ctx);
-    if (her && (!calm || frames < 3)) her.update(dt);
+    if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
+    if (walk && home === 'walk') walkTick(dt);
     placeCamera(dt);
-    if (frames === 0 || (!calm && frames % (phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
+    if (frames === 0 || (home === 'walk' && frames % (phone ? 4 : 2) === 0) || (!calm && frames % (phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
     world.before?.(renderer, scene, camera);
     w.before(renderer, scene, camera);
     finish.render(scene, camera);
-    if (state === 'here') placeLabels();
+    if (state === 'here' || state === 'walk') placeLabels();
     frames++;
   }
   // a slow device gets a softer picture rather than a slow one
@@ -365,9 +534,10 @@ export async function visit(def) {
   her?.lookAt(VIEWS.path.at);
   her?.act('welcome', 4);
   // (for checking the place by eye: step it by hand)
-  window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, get state() { return state; }, frames: () => frames, sharp: () => sharp };
+  window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, frames: () => frames, sharp: () => sharp };
   requestAnimationFrame(loop);
   sitButton.focus({ preventScroll: true });
   if (params.has('seat')) sit();
+  else if (params.has('walk')) setOut('path');
   return ctx;
 }

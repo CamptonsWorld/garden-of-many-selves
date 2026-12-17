@@ -23,3 +23,6 @@
 - The crossroads: a first hunch, then a new detail.
 
 **Never.** No timer, no score, no rank. Nothing here is saved. A match is never called a gift or a sign.
+
+**Walking it as Lumina.** Through the arch, and then the maze itself: the hedges hold, the lantern comes along, and
+the stones she has trodden light up. Walk and the buttons share one path.

@@ -65,7 +65,8 @@ async function build(w) {
   const L1 = w.lantern([1.8, 1.22, -2.5], { scale: 1.45, strength: 2.4, reach: 4.6 }), L2 = w.lantern([-1.5, 0.62, -2.6], { scale: 1.15, strength: 1.6, reach: 3.2 });
 
   // ---- the hooded statue on the slab that moves ----------------------------------------------------------------------------------------------------------------------------------------------------
-  const door = w.group([0, 0, BACK + 0.12]), grey = std({ map: stone.map, color: '#8a7a98', roughness: 0.95, side: THREE.DoubleSide });
+  const door = w.group([0, 0, BACK + 0.12]); door.userData.pass = true;
+  const grey = std({ map: stone.map, color: '#8a7a98', roughness: 0.95, side: THREE.DoubleSide });
   { const q = SEAM, s = new THREE.Shape(); s.moveTo(-q.half, q.sill - 0.5); s.lineTo(q.half, q.sill - 0.5); s.lineTo(q.half, q.spring); s.absarc(0, q.spring, q.half, 0, Math.PI); s.closePath(); add(cut(painted(new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1, curveSegments: 26 }), '#75667f', '#56504a')), std({ map: stone.map, vertexColors: true, roughness: 1 }), { to: door, at: [0, 0, -0.16] });
     const folds = (a) => 1 + 0.055 * Math.sin(a * 9) + 0.03 * Math.sin(a * 17 + 1), robe = sheet(90, 30, (u, v, p) => { const a = u * TAU, t = v, r = lerp(0.42, 0.16, ease(t * 1.05)) * (1 + 0.1 * Math.sin(t * 3.1)) * folds(a * (1 - t * 0.2)); p.set(Math.sin(a) * r * 1.06, t * 0.7, Math.cos(a) * r * 0.62); });
     const hood = sheet(60, 36, (u, v, p) => { const a = (u - 0.5) * TAU * 0.8, t = v * Math.PI * 0.94, open = Math.cos(a) > 0 ? 1 : 1, r = 0.235 * Math.sin(Math.min(Math.PI * 0.97, t + 0.22)) ** 0.8; p.set(-Math.sin(a + Math.PI) * r * 0.86 * open, 0.98 - 0.36 * (t / Math.PI) + 0.06 * Math.cos(t) + (Math.abs(a) > 2 ? 0.02 : 0), -Math.cos(a) * r * 0.95 + 0.02 + 0.06 * Math.max(0, Math.abs(a) - 1.6)); });
@@ -155,15 +156,25 @@ async function build(w) {
   const room = w.flame(V(0.1, 2.2, -0.4), { color: '#ffcf9c', strength: 2.2, reach: 5.2, size: 0.1, halo: 0 }), far = w.flame(V(D.x, 1.7, D.z + 1.5), { color: '#ffce9c', strength: 1.9, reach: 4, size: 0.1, halo: 0 });
   w.dust([[-2.6, 0.2, -8], [2.6, 2.4, 3]], { count: 120, color: '#ffd9a0', size: 0.016, reach: 0.4 });
 
-  let way2 = 0, want = 0, lidUp = 0, wantLid = 0, book = -1, pick = null;
+  let way2 = 0, want = 0, asked = false, found = false, lidUp = 0, wantLid = 0, book = -1, pick = null;
   return {
     /** The slab with the statue slides into the rock, and the way stands open. */
-    passage(on) { want = on ? 1 : 0; if (calm) { way2 = want; } },
+    passage(on) { asked = on; if (on) found = true; },
+    // (walking it, the slab is in her way until she has found the seam; after that it stays open for her)
+    roam: { block: (x, z) => way2 < 0.95 && Math.abs(x) < 1.3 && z < BACK + 0.5 && z > BACK - 0.6 },
     chest(on) { wantLid = on ? 1 : 0; }, read(i) { book = i; }, onpick(f) { pick = f; },
     tap(ray) { if (!pick) return; const i = tomes.findIndex((t) => ray.intersectObject(t.hit, false).length); if (i >= 0) pick(i); },
     update(dt, ctx) {
       stair.visible = ctx.camera.position.z < 5; // its daylight is a picture, only for eyes inside
       const t = time.value, k = calm ? 1 : Math.min(1, dt * 2.2);
+      if (!asked && !ctx.walking) found = false;
+      want = asked || found ? 1 : 0;
+      // (the bench stands in the niche: walking at the open wall, from either side, takes her over it and through)
+      if (found && way2 === 1 && ctx.going && ctx.state === 'walk') {
+        const { x, z } = ctx.feet, way = Math.cos(ctx.facing);
+        if (z < -2.7 && z > BACK && Math.abs(x) < 0.75 && way < -0.6) ctx.step(0, BACK - 1.1, Math.PI);
+        else if (z < BACK && z > BACK - 0.75 && Math.abs(x) < 1 && way > 0.6) ctx.step(0, -2.2, 0);
+      }
       way2 = calm ? want : Math.max(0, Math.min(1, way2 + Math.sign(want - way2) * dt / 2.2)); if (Math.abs(way2 - want) < 0.01) way2 = want;
       const e = ease(way2); door.position.set(-e * 2.3, 0, BACK + 0.12 - ease(Math.min(1, way2 * 4)) * 0.24); door.visible = way2 < 1;
       halo.material.opacity = (0.26 + (calm ? 0 : 0.07 * Math.sin(t * 0.9))) * (1 - e); seam.forEach((g) => (g.material.opacity = Math.sin(Math.PI * Math.min(1, way2 * 1.3)) * 0.6));
@@ -182,6 +193,7 @@ visit({
   id: 'crypt', name: 'Shadow Crypt', short: 'the bench', painted: '../explore.html#crypt', sit: 'Step down inside', hello: 'Shadows are only the parts we haven’t met yet. Go gently.',
   lines: ['Following the roots down', 'Lighting the lanterns, one by one'], background: '#8d7690', fog: ['#957d98', 0.021], exposure: 1.08, finish: { warmth: 0.06, saturation: 1.12 }, build,
   lumina: { at: [-1.02, 0, -1.9], toward: [0.5, 5], sun: [-5, 8, 9], sunColor: '#ffcf9e', sky: '#8f7aa4', lamp: [0.1, 1.9, 0.3], lampColor: '#ffd6a6', lampStrength: 1.8 },
+  roam: { from: [-0.4, 9.2], face: [0, 0], at: [0, -0.4], reach: 10.4, eye: 2.6, light: 1.05 },
   views: {
     far: { at: [-2.6, 1.3, 14.2], to: [0.1, 1.1, 3], wide: 60 }, path: { at: [-1.5, 1.2, 11.4], to: [0.1, 1.25, 3.4], wide: 60 },
     seat: { at: [0.1, 1.52, 2.5], to: [0, 1.0, -3.4], wide: 78, tall: 0.66 }, chest: { at: [0.62, 1.3, -1.6], to: [1.08, 0.66, -3.0], wide: 62 }, chamber: { at: [0, 1.62, BACK - 0.25], to: [0, 0.8, D3()], wide: 104 },

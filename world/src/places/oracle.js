@@ -2,8 +2,8 @@
 // opens. The things themselves are in oracle-scene.js; the readings are the site's own (oracle-readings.js).
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
-import { gardenPaths } from './visit.js';
-import { BALL, buildOracle, CARD, LAMP, PILES, SUN } from './oracle-scene.js';
+import { carryOver, gardenPaths, walkControls } from './visit.js';
+import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scene.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -45,10 +45,11 @@ const nook = await buildOracle({ phone });
 scene.add(nook.root);
 await stage(0.7, 'Asking Lumina in');
 let her = null;
+const light = { sun: SUN, sunColor: new THREE.Color('#ffc678').multiplyScalar(1.7), sky: new THREE.Color('#8d8f7c'), lamp: LAMP, lampColor: nook.lampColor.clone().multiplyScalar(2.2) };
 try {
   const { standIn } = await import('./lumina.js');
   const at = V(1.0, 0.02, -1.5);
-  her = await standIn({ at, face: Math.atan2(0.1 - at.x, 2.2 - at.z), sun: SUN, sunColor: new THREE.Color('#ffc678').multiplyScalar(1.7), sky: new THREE.Color('#8d8f7c'), lamp: LAMP, lampColor: nook.lampColor.clone().multiplyScalar(2.2) });
+  her = await standIn({ at, face: Math.atan2(0.1 - at.x, 2.2 - at.z), ...light });
   scene.add(her.object);
 } catch (e) {
   console.warn('Lumina could not come', e);
@@ -87,6 +88,7 @@ function stepGlide(dt) {
 const look = { yaw: 0, pitch: 0, tyaw: 0, tpitch: 0, px: 0, py: 0 };
 const dir = V();
 function placeCamera(dt) {
+  if (state === 'walk') { walk.follow(dt); if (blend?.(dt)) blend = null; return; }
   stepGlide(dt);
   const k = Math.min(1, dt * 5);
   look.yaw += (look.tyaw - look.yaw) * k;
@@ -112,7 +114,8 @@ function placeCamera(dt) {
 }
 
 // ---- the piles --------------------------------------------------------------------------------------------------------
-let state = 'path'; // path | going | seat | rising | reading
+let state = 'path'; // path | going | seat | rising | reading | walk
+let walk = null, blend = null;
 let chosen = 0;
 let hover = 0;
 let rise = 0; // 0 at rest, to 1 when the cards stand over the ball
@@ -230,6 +233,78 @@ async function sit() {
 }
 $('sit').onclick = sit;
 
+// ---- walking it as Lumina (see walk.js): a second way to be here; the reading itself is always from the seat ---------------
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? '' });
+const walkIn = el('button', 'gbtn quiet', 'Walk in as Lumina'), change = el('button', 'gbtn quiet', 'Walk as Lumina'), modes = el('div', ''), table = el('button', 'pile-label', '');
+walkIn.type = change.type = table.type = 'button';
+modes.id = 'modes';
+table.innerHTML = '<b>Three piles</b><small>Sit down to choose one</small>';
+const controls = walkControls({ canvas, phone, walk: () => walk, on: () => state === 'walk' });
+modes.append(change, controls.how);
+$('begin').append(walkIn);
+$('piles').append(table);
+document.body.append(modes, controls.ring);
+const tableSpot = { id: 'table', hitMesh: { position: V(0, 0.8, 0) }, size: [1.9, 1, 1.9], near: 0.75 };
+walkIn.onclick = () => setOut('path');
+change.onclick = () => (state === 'walk' ? sitDown() : setOut('seat'));
+table.onclick = () => sitDown();
+async function setOut(from) {
+  if (state !== 'path' && state !== 'seat') return;
+  const asking = from === 'path' ? walkIn : change, label = asking.textContent;
+  state = 'going';
+  if (!walk) {
+    asking.disabled = true;
+    asking.textContent = 'Lumina is getting ready';
+    try {
+      const { createWalk } = await import('./walk.js');
+      walk = await createWalk({ w: { root: nook.root, ground }, scene, camera, lit: light, spots: [tableSpot], roam: { from: [0.2, 7.2], face: [0, 0], at: [0, 0.6], reach: 8, eye: 2.8, light: 1.3 } });
+    } catch (e) {
+      console.warn('Walking could not start', e);
+      asking.textContent = 'She can’t walk here just now';
+      state = from;
+      return;
+    }
+    asking.disabled = false;
+    asking.textContent = label;
+  }
+  say('');
+  document.body.classList.add('begun', 'walking');
+  document.body.classList.remove('seated');
+  if (from === 'path' || !her) walk.stand(); else walk.stand(her.object.position.x, her.object.position.z, her.object.rotation.y);
+  if (her) her.object.visible = false;
+  walk.hide(false);
+  change.textContent = 'Sit down';
+  if (glide) { const g = glide; glide = null; g.done(); }
+  blend = calm ? null : carryOver(camera);
+  state = 'walk';
+  canvas.focus({ preventScroll: true });
+  $('line-live').textContent = controls.how.textContent;
+}
+async function sitDown() {
+  if (state !== 'walk') return;
+  state = 'going';
+  walk.still();
+  camera.getWorldDirection(dir);
+  eye.at.copy(camera.position);
+  eye.to.copy(camera.position).addScaledVector(dir, 3);
+  look.yaw = look.pitch = look.tyaw = look.tpitch = 0;
+  document.body.classList.remove('walking');
+  change.textContent = 'Walk as Lumina';
+  walk.hide(true);
+  if (her) her.object.visible = true;
+  await goTo('seat', 2.4);
+  seated();
+  labels[0].focus({ preventScroll: true });
+}
+function walkTick(dt) {
+  walk.step(dt, paths.isOpen());
+  table.classList.toggle('near', !!walk.near);
+  const tall = innerHeight > innerWidth;
+  table.style.transform = `translate(-50%,0) translate(${tall ? innerWidth - table.offsetWidth / 2 - 16 : innerWidth / 2}px,${innerHeight - table.offsetHeight - (tall ? 120 : 92)}px)`;
+  if (walk.reached()) sitDown();
+}
+canvas.tabIndex = -1;
+
 // ---- the reading ---------------------------------------------------------------------------------------------------------
 const reader = $('reader'), video = $('video'), status = $('status');
 let part = 0;
@@ -286,13 +361,14 @@ const pileAt = (e) => {
   return ray.intersectObjects(nook.piles.map((p) => p.hit))[0]?.object.userData.pile ?? 0;
 };
 let drag = null;
-canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: look.tyaw, pitch: look.tpitch, far: 0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', (e) => { drag = { lx: e.clientX, ly: e.clientY, x: e.clientX, y: e.clientY, yaw: look.tyaw, pitch: look.tpitch, far: 0 }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', (e) => {
   look.px = (e.clientX / innerWidth) * 2 - 1;
   look.py = (e.clientY / innerHeight) * 2 - 1;
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y, k = 2.2 / innerHeight;
     drag.far = Math.max(drag.far, Math.hypot(dx, dy));
+    if (state === 'walk') { walk.look((e.clientX - drag.lx) * k * 1.6, (e.clientY - drag.ly) * k * 1.1); drag.lx = e.clientX; drag.ly = e.clientY; return; }
     look.tyaw = clamp(drag.yaw + dx * k * 0.5, -0.75, 0.75);
     look.tpitch = clamp(drag.pitch + dy * k * 0.4, -0.35, 0.5);
   } else if (state === 'seat') setHover(pileAt(e));
@@ -302,6 +378,7 @@ canvas.addEventListener('pointerup', (e) => {
   drag = null;
   if (!tap) return;
   if (state === 'path') sit();
+  else if (state === 'walk') { const n = pileAt(e), at = walk.hit(ray.ray); if (n) walk.go(tableSpot.hitMesh.position, tableSpot); else if (at) walk.go(at); }
   else if (state === 'seat') { const n = pileAt(e); if (n) choose(n); }
 });
 canvas.addEventListener('pointercancel', () => (drag = null));
@@ -309,6 +386,12 @@ const paths = gardenPaths('oracle');
 document.querySelector('.hud-actions').prepend(paths.button);
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && paths.isOpen()) { paths.show(false); return; }
+  if (state === 'walk' && !paths.isOpen() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const pressing = e.target.closest?.('button,a') && (e.code === 'Space' || e.code === 'Enter');
+    if (!pressing && walk.key(e.code, true)) return e.preventDefault();
+    if (!pressing && (e.code === 'KeyE' || e.code === 'Enter') && walk.near) { e.preventDefault(); sitDown(); }
+    return;
+  }
   if (e.target.closest?.('button,a,video,input')) { if (e.key !== 'Escape') return; }
   if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
   else if (state === 'seat' && /^[1-3]$/.test(e.key)) choose(Number(e.key));
@@ -345,10 +428,11 @@ function tick(dt) {
     l.halo.material.opacity = l.halo.userData.base * f;
   }
   nook.rays.forEach((r, i) => (r.material.opacity = r.userData.base * (0.75 + 0.25 * Math.sin(time.value * 0.3 + i))));
-  if (her && (!calm || frames < 3)) her.update(dt);
+  if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
+  if (state === 'walk') walkTick(dt);
   placeCamera(dt);
   // the leaves' shadows drift, slowly enough to draw only now and then
-  if (!calm && frames % (phone ? 12 : 5) === 0) renderer.shadowMap.needsUpdate = true;
+  if ((state === 'walk' && frames % (phone ? 4 : 2) === 0) || (!calm && frames % (phone ? 12 : 5) === 0)) renderer.shadowMap.needsUpdate = true;
   if (frames === 0) renderer.shadowMap.needsUpdate = true;
   if (frames === 1) nook.look(renderer, scene);
   finish.render(scene, camera);
@@ -380,7 +464,8 @@ document.body.classList.add('ready');
 goTo('path', 4);
 her?.act('welcome', 4);
 // (for checking the place by eye: go to a view, step it by hand)
-window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, tick, get state() { return state; }, frames: () => frames };
+window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot], tick, get state() { return state; }, frames: () => frames };
 requestAnimationFrame(loop);
 $('sit').focus({ preventScroll: true });
 if (params.has('seat')) sit();
+else if (params.has('walk')) setOut('path');

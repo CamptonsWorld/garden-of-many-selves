@@ -127,6 +127,11 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   the map; **Garden paths** inside a place leads to the others.
 - Tap, click or keys (Enter to sit, 1 to 3 to choose, Esc to put the cards back). Drag to look about. With reduced
   motion on, nothing glides or sways; add `?calm` to the address to see that version.
+- **Walk in as Lumina**: every place can also be walked, as a second mode beside sitting. The button is next to the sit
+  button, and **Walk as Lumina** / **Sit down** swaps between the two at any time. Arrow keys or W A S D, Shift to hurry,
+  drag to look, or click where she should go; on a phone, a thumb ring or a tap. `?walk` starts there. The same things
+  open in the same panels. `world/src/places/walk.js` does it with Rapier and her walking figure, about 7 MB loaded only
+  when someone asks; each place's `roam` says where she may go.
 - `world/src/places/kit.js` is the shared kit: everything is drawn from seeds in the page, with no model or texture
   files apart from Lumina and the card tops. `oracle-scene.js` builds the place, `oracle.js` runs the visit.
 - Later places are one file each (`grove.js`, `pool.js` ...) on three shared ones: `visit.js` (loading, the seat, things

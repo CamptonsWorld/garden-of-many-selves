@@ -23,3 +23,5 @@
 - The still water: write a moment of healing or growth. When it is kept, a light goes over the spill and down the creek.
 
 **Never.** No claims about what Reiki does. It is a complementary wellness practice, not medical care, and the panel says so.
+
+**Walking it as Lumina.** Up the steps and round the spring. The water itself stays clear of feet.

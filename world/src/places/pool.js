@@ -101,6 +101,7 @@ visit({
   id: 'pool', name: 'Reflection Pool', short: 'the pool', painted: '../explore.html#pool', sit: 'Sit by the water', hello: 'Still water shows what’s already in you. Sit a moment, then write what rises.',
   lines: ['Walking down to the water', 'Waiting for the water to settle'], background: '#5f667a', fog: ['#626a80', 0.03], exposure: 1.12, finish: { warmth: 0.06, saturation: 1.12 }, build,
   lumina: { at: [3.55, null, -2.95], toward: [0.6, 6], sun: [2.5, 3.2, -9], sunColor: '#ffb980', sky: '#8d90ac', lamp: [2.5, 1.9, -1.2], lampColor: '#ffcf9a', lampStrength: 2.4 },
+  roam: { from: [0.1, 9], face: [0.1, 0], at: [0, 1.2], reach: 8.2, level: -0.24 },
   views: {
     far: { at: [0.2, 1.8, 12.6], to: [0, 0.6, 0], wide: 62 }, path: { at: [0.1, 1.65, 10.2], to: [0.1, 0.55, 0], wide: 64 },
     seat: { at: [0.25, 1.42, 6.9], to: [0.25, 0.28, 0], wide: 70 }, water: { at: [0.1, 1.35, 4.6], to: [0, -0.1, 0.6], wide: 66 }, lights: { at: [0, 1.75, 4.3], to: [0, -0.1, 0.5], wide: 62 }, violets: { at: [2.5, 0.95, 6.75], to: [2.95, 0.22, 5.1], wide: 56 },
@@ -112,7 +113,7 @@ visit({
         body.append(h('p', 'What would you like to remember?'), choices('What kind of moment', KINDS.map((k) => [k, k]), (k) => (kind = k), kind));
         writing(body, { kind: () => kind, label: 'Optional reflection', kept: () => world.rise(moments()[0]), saveLabel: 'Keep this moment on this device', note: 'Only entries you choose to keep are stored, in this browser. Local browser storage is not encrypted; do not save sensitive material on shared devices.' });
       } },
-    { id: 'lights', label: 'Lights on the water', hint: 'Revisit what you kept', at: [1.35, 0.16, 0.2], hit: [1.35, 0, 0.2], size: [0.01, 0.01, 0.01], aura: 1.2, view: 'lights', title: 'Your saved journey',
+    { id: 'lights', label: 'Lights on the water', hint: 'Revisit what you kept', at: [1.35, 0.16, 0.2], hit: [1.35, 0, 0.2], size: [0.01, 0.01, 0.01], foot: [-0.8, 2.85], near: 0.6, aura: 1.2, view: 'lights', title: 'Your saved journey',
       open(body) {
         const list = h('ul.kept'), all = moments(), more = button('Show more', () => { n += 12; fill(); }, 'quiet');
         let n = 12;

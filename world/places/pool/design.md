@@ -20,3 +20,6 @@
 - The water: write a reflection. It is kept in the Reflection Pool's own list, and a ring goes out over the water.
 - The lights on the water: one for each moment already kept. Choose one to read it.
 - The violets: press a flower into the Herbarium, or look at the ones you have.
+
+**Walking it as Lumina.** All along the bank and over the stones, wading to the ankle at the edge and no deeper. The
+kept lights are met from the stones by the bank.

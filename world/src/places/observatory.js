@@ -236,6 +236,7 @@ visit({
   id: 'intuition', name: 'Star Observatory', short: 'the table', painted: '../observatory.html', sit: 'Climb to the dome', hello: 'The telescope points both ways: up at the sky, and inward.',
   lines: ['Climbing the hill', 'Waiting for the stars'], background: '#3a3470', fog: ['#4c437f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
   lumina: { at: [-1.35, 0.05, -1.75], toward: [0, 3], sun: [-5, 4.4, -4.2], sunColor: '#c79be0', sky: '#6f6aa8', lamp: [0.9, 1.4, 0.3], lampStrength: 3.2 },
+  roam: { from: [0.1, 9.6], face: [0, 0], at: [0, 2], reach: 8.8, eye: 2.8, light: 1.6, block: (x, z) => z < -1.1 && Math.hypot(x, z) > R - 0.5 },
   views: {
     far: { at: [0.5, 0.2, 17], to: [0, 1.1, 0], wide: 60 }, path: { at: [0.35, 0.3, 12.9], to: [0, 1.35, 0], wide: 62 },
     seat: { at: [0.1, 1.62, 3.15], to: [0.25, 1.15, -1.6], wide: 80 }, sky: { at: [0.55, 1.45, 1.35], to: [0.8, 7.9, -7.9], wide: 82 },

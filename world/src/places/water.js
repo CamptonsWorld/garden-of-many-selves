@@ -167,6 +167,7 @@ visit({
   id: 'water', name: 'Healing Waters', short: 'the spring', painted: '../map.html#room-water', sit: 'Come to the spring', hello: 'Rest by the shrine, or open Dani’s offerings when you feel ready.',
   lines: ['Following the sound of water', 'Letting the spring fill'], background: '#8f9a56', fog: ['#939c58', 0.027], exposure: 1.02, finish: { warmth: 0.1, saturation: 1.12 }, build,
   lumina: { at: [-2.15, null, -1.65], toward: [0.4, 5], sun: [-3.4, 7.4, -5.4], sunColor: '#ffdd95', sky: '#a5b088', lamp: [-1.2, 1.2, -1], lampStrength: 2.4 },
+  roam: { from: [0.4, 9], face: [0.2, 0], at: [-0.4, 1.4], reach: 8, block: (x, z) => Math.hypot(x, z) < R || creekAt(x, z) < 0.12 },
   views: {
     far: { at: [0.7, 1.9, 12.6], to: [0.5, 0.9, 0], wide: 62 }, path: { at: [0.25, 1.75, 8.9], to: [0.55, 0.85, 0], wide: 64 },
     seat: { at: [0.15, 1.6, 5.9], to: [0.55, 0.92, -0.6], wide: 72 }, shrine: { at: [0.05, 1.35, 1.2], to: [0.02, 1.32, -2.4], wide: 64 },
