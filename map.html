@@ -2,8 +2,8 @@
 <title>The Living Map · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="preload" href="art/world-coastal-map.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/map.css">
-<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/world3d.bundle.js"></script><script defer src="ui/journey.js"></script>
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
+<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/world3d.bundle.js"></script><script defer src="ui/journey.js?v=welcome-map-help"></script>
 <link rel="stylesheet" href="ui/brand.css">
 </head>
 <body class="w-body">
@@ -19,9 +19,11 @@
 
 <main id="map" class="w-hud">
  <section class="w-intro" aria-labelledby="map-heading">
-  <p class="eyebrow">The Living Map</p>
-  <h1 id="map-heading" tabindex="-1">Explore the Garden</h1>
-  <p>Drag to look around. Hover a light to preview a place, then travel down into it. Mist lifts from the places you visit.</p>
+  <h1 id="map-heading" class="g-sr" tabindex="-1">Explore the Garden</h1>
+  <div class="w-map-help" id="map-help">
+   <button type="button" class="button w-help-toggle" id="map-help-toggle" aria-expanded="false" aria-controls="map-help-copy"><span aria-hidden="true">?</span> Garden Map</button>
+   <div class="w-help-copy" id="map-help-copy" hidden><p>Drag to look around. Hover a light to preview a place, or select one to travel there. Mist lifts as you visit.</p></div>
+  </div>
   <div class="w-ctrl" role="group" aria-label="Map view"><button type="button" class="button" id="overview" aria-pressed="true">Whole garden</button><button type="button" class="button" id="zoom" aria-pressed="false">Closer</button><button type="button" class="button" id="find-me" hidden>Find me</button></div>
  </section>
  <aside class="w-card" id="w-card" aria-live="polite" hidden>

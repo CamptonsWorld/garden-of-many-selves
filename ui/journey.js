@@ -297,6 +297,20 @@ $("return-entry").onclick=()=>{
  if(params.get("from")==="quest"){location.href="quests.html";return}
  location.hash="map";
 };
+const mapHelp=$("map-help"),helpToggle=$("map-help-toggle"),helpCopy=$("map-help-copy");
+if(mapHelp&&helpToggle&&helpCopy){
+ const showHelp=open=>{helpCopy.hidden=!open;helpToggle.setAttribute("aria-expanded",String(open))};
+ mapHelp.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showHelp(true)});
+ mapHelp.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")showHelp(false)});
+ let input="";
+ helpToggle.addEventListener("pointerdown",e=>{input=e.pointerType});
+ helpToggle.addEventListener("click",e=>showHelp(e.detail>0&&input==="mouse"?true:helpCopy.hidden));
+ helpToggle.addEventListener("blur",()=>{if(!mapHelp.matches(":hover"))showHelp(false)});
+ document.addEventListener("pointerdown",e=>{if(!mapHelp.contains(e.target))showHelp(false)},{capture:true,passive:true});
+ worldBox.addEventListener("wheel",()=>showHelp(false),{passive:true});
+ addEventListener("hashchange",()=>showHelp(false));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpCopy.hidden)showHelp(false)});
+}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!card.el.hidden&&stage==="map")$("w-card-x").click()});
 
 /* ------------------------------------------------------------------- boot */

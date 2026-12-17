@@ -228,12 +228,12 @@ html.g body #g-guide{background-color:#0b1713!important}
 /* warm light behind her, stronger as she says hello and goodbye */
 .g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 46% at 50% 36%,rgba(255,214,150,.22),transparent 70%);opacity:.65;transition:opacity 2s}
 #g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-3 .g-wel-glow{opacity:1}
-/* her: the whole screen (her picture, round, until her figure is ready) */
+/* Only the animated guide appears in the welcome. Keep her landing target laid out. */
+#g-lumina.g-welcome-in-flight{visibility:hidden}
 .g-wel-lumi{position:absolute;inset:0;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
-.g-wel-lumi img{position:absolute;left:50%;top:42%;width:min(36vh,64vw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;object-fit:cover;box-shadow:0 0 80px rgba(244,184,96,.35);transition:opacity 1s var(--g-ease)}
+.g-wel-lumi img{display:none}
 .g-wel-lumi canvas.lumi3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--g-ease)}
 .g-wel-lumi.lumi3d-on canvas.lumi3d{opacity:1}
-.g-wel-lumi.lumi3d-on img{opacity:0}
 /* the lanterns of the map, waking around her for her second line; drifting motes */
 .g-wel-lights{position:absolute;inset:0;pointer-events:none}
 .g-wel-lights i{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle,#fff8dc 0,#ffd27a 35%,rgba(244,184,96,0) 70%);box-shadow:0 0 18px 6px rgba(244,184,96,.35);opacity:0;transform:scale(.3);transition:opacity 1s var(--g-ease),transform 1.4s var(--g-ease)}
