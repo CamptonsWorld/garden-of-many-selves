@@ -1,0 +1,54 @@
+/* The Garden's small 3D places: what sits over the picture. Loaded after garden.css, which holds the brand. */
+.place #loading{background:radial-gradient(60% 50% at 50% 45%,rgba(244,184,96,.16),transparent 70%),linear-gradient(180deg,rgba(8,18,15,.72),rgba(8,18,15,.92)),var(--veil) center/cover}
+.place canvas{position:fixed;inset:0;touch-action:none}
+.place canvas:active{cursor:grabbing}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gbtn:focus-visible,.pile-label:focus-visible{outline:2px solid var(--gold-hi);outline-offset:4px}
+.gbtn.big{min-height:52px;padding:.5em 2em;font-size:.95rem}
+
+#begin{position:fixed;inset:auto 0 max(7vh,28px);display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .7s}
+.ready:not(.begun) #begin{opacity:1}
+.ready:not(.begun) #begin .gbtn{pointer-events:auto}
+.begun #begin{visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+
+.line{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));width:min(540px,calc(100vw - 32px));box-sizing:border-box;padding:14px 30px 16px;text-align:center;pointer-events:none;
+ transform:translate(-50%,-10px);opacity:0;transition:opacity .6s,transform .6s}
+.line.on{opacity:1;transform:translate(-50%,0)}
+.line p:last-child{margin:.2em 0 0;min-height:1.5em;font-size:1.15rem;line-height:1.4}
+
+#piles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pile-label{position:absolute;left:0;top:0;min-width:96px;min-height:44px;padding:6px 16px 7px;border-radius:14px;border:1px solid rgba(233,201,131,.5);cursor:pointer;color:var(--ink);background:rgba(8,19,15,.78);
+ font:500 .86rem/1.2 var(--text);text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,background .25s,border-color .25s,box-shadow .25s,visibility 0s .5s}
+.pile-label b{display:block;font:600 .74rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi);white-space:nowrap}
+.pile-label small{font-size:.86rem;opacity:.85;white-space:nowrap}
+.seated .pile-label{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .5s,background .25s,border-color .25s,box-shadow .25s}
+.pile-label.lit{background:rgba(40,30,12,.9);border-color:var(--gold-hi);box-shadow:0 0 30px -6px #f4b860}
+
+.reader{position:fixed;right:max(3vw,20px);top:50%;width:min(46vw,640px);box-sizing:border-box;padding:24px 28px 20px;transform:translate(24px,-50%);opacity:0;transition:opacity .6s,transform .6s}
+.reader.on{opacity:1;transform:translate(0,-50%)}
+.reader h2{margin:.15em 0 .5em;font:400 1.5rem var(--display);letter-spacing:.05em;color:var(--gold-hi);outline:none}
+.reader video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#050a08;border:1px solid rgba(233,201,131,.35)}
+.reader-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.reader-row a.gbtn{box-sizing:border-box}
+#parts{display:contents}
+#parts [aria-current=true]{border-color:var(--gold-hi);background:rgba(60,44,16,.9)}
+.reader-status{flex:1 1 160px;font-style:italic;opacity:.9}
+.reader-note{margin:14px 0 0;font-size:.95rem;opacity:.75}
+
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ .place .hud-top{padding:calc(10px + env(safe-area-inset-top)) 10px 10px}
+ .place .hud-title{padding:6px 14px 6px 8px}
+ .place .hud-title small{display:none}
+ .place .hud-title span{font-size:.9rem}
+ .line{top:calc(70px + env(safe-area-inset-top));padding:12px 20px 13px}
+ .line p:last-child{font-size:1.05rem;min-height:2.8em}
+ .pile-label{min-width:0;padding:6px 9px 7px}
+ .pile-label b{font-size:.62rem;letter-spacing:.06em}
+ .pile-label small{font-size:.78rem}
+ .reader{left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-height:62svh;overflow:auto;padding:18px 18px 14px;transform:translateY(24px)}
+ .reader.on{transform:none}
+ .reader h2{font-size:1.2rem}
+ .reader .gbtn{font-size:.68rem;padding:.35em .95em}
+ .reader-note{display:none}
+}
+@media (prefers-reduced-motion:reduce){.place *{transition-duration:.01s!important}}

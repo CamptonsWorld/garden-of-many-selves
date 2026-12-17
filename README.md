@@ -98,6 +98,19 @@ The site above stays the main experience. `world/` adds an optional walkable 3D 
   world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
   world/src/valley/wanderer.js).
 
+### A 3D world for each place (world/places/)
+Each place gets a small world of its own, made the way Flint Engine makes worlds: a design file first, the painting
+as the reference, then the build. The shared rules are in `world/places/PLACES.md`.
+
+- **The Oracle Nook** (world/oracle.html, brief in `world/places/oracle/design.md`): come up the path, sit at the
+  table and choose one of Dani's three piles. The cards rise, the veil slips off the crystal ball, and Dani's own
+  recorded reading opens. It uses the same three recordings as explore.html and invents no card meanings. Reached
+  from **Sit here in 3D** at the Oracle Nook entrance (map.html#arrive-oracle).
+- Tap, click or keys (Enter to sit, 1 to 3 to choose, Esc to put the cards back). Drag to look about. With reduced
+  motion on, nothing glides or sways; add `?calm` to the address to see that version.
+- `world/src/places/kit.js` is the shared kit: everything is drawn from seeds in the page, with no model or texture
+  files apart from Lumina and the card tops. `oracle-scene.js` builds the place, `oracle.js` runs the visit.
+
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
 ui/journey.js, ui/world3d.js (map), ui/sky3d.js (observatory), ui/emblem.svg, ui/lumina*.webp,
