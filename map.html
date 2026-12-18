@@ -3,10 +3,10 @@
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="preload" href="art/world-coastal-map.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
-<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=woodland"></script><script defer src="ui/paths.js"></script><script defer src="ui/journey.js?v=woodland"></script>
+<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=woodland"></script><script defer src="ui/paths.js"></script><script defer src="ui/journey.js?v=cohesion-art-1"></script>
 <link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/way.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-</head>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
 <body class="w-body">
 <header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
 
@@ -69,6 +69,9 @@
   <p class="eyebrow" id="location-stage"></p>
   <h1 tabindex="-1" id="location-title"></h1>
   <p id="location-copy"></p>
+  <details class="cohesion-scene" id="cohesion-scene" hidden>
+    <summary></summary><figure><img decoding="async" alt=""><figcaption></figcaption></figure>
+  </details>
   <p class="w-note" id="location-note"></p>
   <div class="w-enter" id="entrance-actions"><button class="button primary w-big" id="scene-main" type="button"></button></div>
  </div>

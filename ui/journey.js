@@ -175,6 +175,29 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const smallOf=src=>src.replace(/\.webp$/,"-small.webp");
 // warm the pictures for a place before they're needed
 function pathArt(id){return id==="oracle"?"oracle-refined-path":id+"-path"}
+const cohesionArt={
+ "room-sun":["sun","Notice the rainbow","On the Sun Terrace, friends catch a rainbow between a prism and an open hand.","A little daylight, passed from hand to hand."],
+ "room-grove":["grove","Look toward the bench","A quiet bench waits in a leafy grove.","You can sit for a moment without doing anything else."],
+ "room-self":["self","Look through the fairy door","A tiny woodland door opens toward a garden.","The smallest doorway in the Garden has quite a view."],
+ "room-crypt":["crypt","Look beyond the secret door","Purple crystals and books line a hidden stone chamber.","The chamber is here when you’re ready to explore."],
+ "room-labyrinth":["labyrinth","Look into the brass mirror","A brass mirror stands in a winding woodland labyrinth.","Take a moment to notice what catches your eye."],
+ "room-atlas":["atlas","Look at the pressed aster","A pressed flower rests in the pages of an illustrated atlas.","A small thing kept for another day."],
+ "arrive-pool":["pool-path","Look along the lantern path","A lantern lights a woodland path toward the Reflection Pool.","Follow the glow around the last bend."],
+ "room-pool":["pool-detail","Look closer at the water","A golden leaf sends ripples across a deep blue pool.","Stay a moment with the still water."],
+ "room-oracle":["oracle","Meet Dani","Dani sits amid moonflowers at her woodland reading table.","Settle in at Dani’s table, then choose a pile when you’re ready."],
+ "room-water":["water","Meet Dani","Dani and a tiny winged Lumina sit beside the moonlit springs.","Dani tends this corner of the Garden. Stay by the spring or explore her sessions."],
+ "room-moon":["moon","Meet Sparky","A tiny golden dragon meets Dani and Lumina among the moonflowers.","Sparky has other plans for his first lesson."],
+ "room-library":["library","Sparky’s bookmark heist","Lumina rides a golden dragon through the bookshelves.","One missing bookmark. One rather suspicious dragon."],
+ "room-intuition":["intuition","The owl at the other end","Dani grins as Campton finds an owl at the end of a telescope.","Campton was looking for a constellation. The owl was looking for a perch."]
+};
+function setCohesionScene(key){
+ const scene=cohesionArt[key], panel=$("cohesion-scene"),img=panel.querySelector("img");
+ panel.open=false;panel.hidden=!scene;img.removeAttribute("src");
+ panel.querySelector("summary").textContent=scene?.[1]||"";
+ img.alt=scene?.[2]||"";
+ panel.querySelector("figcaption").textContent=scene?.[3]||"";
+ panel.ontoggle=scene?()=>{if(panel.open&&!img.hasAttribute("src"))img.src="art/cohesion/"+scene[0]+".webp";}:null;
+}
 function roomArt(id){return id==="crypt"?"crypt-goddess":id==="oracle"?"oracle-refined-room":id+"-room"}
 function prefetch(id){if(!places[id])return;load("art/"+pathArt(id)+".webp");if(id!=="atlas")load("art/"+id+"-aerial.webp");load("art/"+roomArt(id)+".webp")}
 async function show(src,cls,focus,opts={}){
@@ -341,6 +364,7 @@ function route(){
  worldBox.classList.remove("flying");
  const m=location.hash.slice(1).match(/^(arrive|room)-([a-z]+)$/),id=m?.[2];
  const walk=location.hash==="#walk",target=Object.hasOwn(places,id);
+ setCohesionScene(target?m[1]+"-"+id:null);
  $("woodland").hidden=!walk;
  $("map").hidden=walk||target;
  worldBox.inert=!!(walk||target);

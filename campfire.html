@@ -12,7 +12,7 @@
 <script defer src="fire-music.js"></script>
 <script defer src="campfire.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-</head>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -39,6 +39,7 @@
   <button id="quiet" class="control" aria-label="Hide controls and rest" aria-pressed="false" title="Hide controls and rest"><svg aria-hidden="true"><use href="#eye"/></svg></button>
  </header>
  <section class="invitation" aria-label="The night sky">
+  <p><a class="cohesion-trail" href="#camp-stroll">Illustrated lantern trail</a></p>
   <h1>The Campfire</h1>
   <p>Choose a constellation to meet the <em>Ancestors beyond the Ages</em></p>
  </section>
@@ -83,6 +84,12 @@
  <button id="resume" class="control" hidden>Show controls</button>
  <noscript>Turn on JavaScript for music and activities, or enjoy the view.</noscript>
 </main>
+ <details class="cohesion-scene camp-stroll" id="camp-stroll">
+ <summary>Take the lantern path</summary>
+ <figure><img src="art/cohesion/camp-path.webp" loading="lazy" alt="A forest path leading toward the distant campfire"><figcaption>Follow the glow out of the woods.</figcaption></figure>
+ <details><summary>See the clearing</summary><figure><img src="art/cohesion/camp-view.webp" loading="lazy" alt="A campfire by a mountain lake beneath an aurora"><figcaption>The fire’s already lit.</figcaption></figure>
+ <details><summary>Look beside the fire</summary><figure><img src="art/cohesion/camp-detail.webp" loading="lazy" alt="A tiny glowing dragon watches a marshmallow roast"><figcaption>Sparky takes marshmallow duty very seriously.</figcaption></figure></details></details></details>
+
 <dialog id="story" aria-labelledby="story-title">
  <div class="paper">
   <button class="close" id="close" aria-label="Close and return to the fire"><svg aria-hidden="true"><use href="#cross"/></svg></button>
