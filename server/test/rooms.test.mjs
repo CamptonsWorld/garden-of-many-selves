@@ -1,4 +1,5 @@
-// Pretend visitors in a room: run `npm run dev` first (or set GARDEN_ROOMS to a deployed address).
+// Pretend visitors in a room: run `npm run dev` first (or set GARDEN_ROOMS to a deployed address, GARDEN_ORIGIN to a
+// page address it allows, and GARDEN_CIRCLE to keep the pretend visitors in a private circle of their own).
 import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
 const BASE = process.env.GARDEN_ROOMS || 'ws://127.0.0.1:8787', ORIGIN = process.env.GARDEN_ORIGIN || 'http://localhost:8000';
 const b64u = (b) => Buffer.from(b).toString('base64url');
@@ -6,7 +7,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 const check = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
 
-async function visitor(name, { room = 'sun', circle = '', badSig = false, blocks = [] } = {}) {
+async function visitor(name, { room = 'sun', circle = process.env.GARDEN_CIRCLE || '', badSig = false, blocks = [] } = {}) {
   const seed = crypto.getRandomValues(new Uint8Array(32)), pub = b64u(await getPublicKeyAsync(seed));
   const ws = new WebSocket(`${BASE}/room/${room}${circle ? '?circle=' + circle : ''}`, { headers: { Origin: ORIGIN } });
   const got = [];

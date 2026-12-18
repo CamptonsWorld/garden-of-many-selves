@@ -11,6 +11,14 @@
     document.body.dataset.view = id;
     scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
+  // (coming from a 3D place's Together button: back there afterwards, walking together)
+  const back = (() => { const b = new URLSearchParams(location.search).get('back') || ''; return /^\/(?![\/\\])[\w\-./%?=&~+]*$/.test(b) ? b : ''; })();
+  function goBack() {
+    if (!back) return false;
+    try { const s = JSON.parse(localStorage.getItem('garden-together-v1')) || {}; s.on = true; localStorage.setItem('garden-together-v1', JSON.stringify(s)); } catch {}
+    location.href = back;
+    return true;
+  }
   const dateWords = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); };
 
   // ---- the key, the first time ---------------------------------------------------------------------------------------------
@@ -32,7 +40,7 @@
   }
   $('pf-make').onclick = make;
   $('pf-kept').onchange = () => { $('pf-step-in').disabled = !$('pf-kept').checked; };
-  $('pf-step-in').onclick = () => { G.update({ keyKept: true }); home(); };
+  $('pf-step-in').onclick = () => { G.update({ keyKept: true }); if (!goBack()) home(); };
   $('pf-copy').onclick = async () => {
     const words = (fresh || G.profile()?.words.split(' ') || []).join(' ');
     try { await navigator.clipboard.writeText(words); $('pf-c-status').textContent = 'Copied. Paste them somewhere private, such as a password manager.'; }
@@ -92,7 +100,7 @@
   $('pf-enter-back').onclick = () => show('pf-welcome');
   $('pf-enter-go').onclick = async () => {
     $('pf-enter-go').disabled = true; $('pf-enter-status').textContent = 'Finding your seal…';
-    try { await G.join(typed.value); G.update({ keyKept: true }); home(); }
+    try { await G.join(typed.value); G.update({ keyKept: true }); if (!goBack()) home(); }
     catch (e) { $('pf-enter-status').textContent = e.message; $('pf-enter-go').disabled = false; }
   };
   $('pf-open-file').onclick = () => G.openKeep('open');
@@ -110,6 +118,7 @@
     $('pf-pronouns').value = p.pronouns;
     $('pf-quiet').checked = p.quiet;
     paintShows(); paintPreview(); paintPeople();
+    if (back && !$('pf-back')) $('pf-home').prepend(node('p', { id: 'pf-back', className: 'pf-row' }, node('a', { className: 'button primary', href: back, textContent: 'Back to where you were', onclick: (e) => { e.preventDefault(); goBack(); } })));
     if (document.body.dataset.view !== 'pf-home') show('pf-home');
   }
   $('pf-save').onclick = () => G.openKeep('save');
@@ -173,7 +182,7 @@
     }));
   }
 
-  addEventListener('garden-profile', (e) => { if (e.detail?.what === 'opened') home(); });
+  addEventListener('garden-profile', (e) => { if (e.detail?.what === 'opened') { const p = G.profile(); if (!(p?.keyKept && goBack())) home(); } });
   addEventListener('storage', (e) => { if (!e.key || /^garden-(profile|character)/.test(e.key)) home(); });
   addEventListener('pageshow', (e) => { if (e.persisted) home(); });
   home();

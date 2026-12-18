@@ -50,8 +50,14 @@ jobs:
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
+          set -o pipefail
           npm ci
           npx wrangler deploy 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          echo "::notice title=Garden rooms::Deployed to ${url:-the account's workers.dev address}"
+          echo "::notice title=Garden rooms::Deployed to ${url:-the workers.dev address of the account}"
           echo "Garden rooms are at ${url}" >> "$GITHUB_STEP_SUMMARY"
+          # (and it answers)
+          ok=''; for i in 1 2 3 4 5 6; do if curl -fsS "${url}/health"; then ok=1; break; fi; sleep 5; done
+          [ -n "$ok" ] || { echo "::error title=Garden rooms::${url}/health did not answer"; exit 1; }
+          # pretend visitors try the live rooms, in a private circle of their own
+          GARDEN_ROOMS="wss://${url#https://}" GARDEN_ORIGIN=https://gardenofmanyselves.com GARDEN_CIRCLE=deploy-check npm test
