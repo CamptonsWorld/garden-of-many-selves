@@ -1,0 +1,100 @@
+// Pretend visitors in a room: run `npm run dev` first (or set GARDEN_ROOMS to a deployed address).
+import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
+const BASE = process.env.GARDEN_ROOMS || 'ws://127.0.0.1:8787', ORIGIN = process.env.GARDEN_ORIGIN || 'http://localhost:8000';
+const b64u = (b) => Buffer.from(b).toString('base64url');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = 0;
+const check = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
+
+async function visitor(name, { room = 'sun', circle = '', badSig = false, blocks = [] } = {}) {
+  const seed = crypto.getRandomValues(new Uint8Array(32)), pub = b64u(await getPublicKeyAsync(seed));
+  const ws = new WebSocket(`${BASE}/room/${room}${circle ? '?circle=' + circle : ''}`, { headers: { Origin: ORIGIN } });
+  const got = [];
+  const v = { name, pub, ws, got, closed: null, you: null,
+    send: (m) => ws.send(JSON.stringify(m)),
+    last: (t) => [...got].reverse().find((m) => m.t === t),
+    all: (t) => got.filter((m) => m.t === t) };
+  ws.onclose = (e) => { v.closed = e.code; };
+  await new Promise((res, rej) => {
+    ws.onerror = () => rej(new Error('socket error'));
+    ws.onmessage = async (e) => {
+      const m = JSON.parse(e.data); got.push(m);
+      if (m.t === 'challenge') {
+        const sig = await signAsync(new TextEncoder().encode(`garden-together/v1|${m.room}|${m.n}`), seed);
+        if (badSig) sig[0] ^= 1;
+        v.send({ t: 'hello', pub, sig: b64u(sig), card: { id: name + '-ID', name, familiar: { kind: 'fox', name: 'Ember', color: '#e0703a' }, look: { cloak: '#336655', bad: 'x' }, atlas: { sun: 'Leo' }, secret: 'journal' }, at: { p: [1, 0, 2], r: 0.5, a: 'idle' }, blocks });
+      }
+      if (m.t === 'welcome') { v.you = m.you; res(); }
+      if (m.t === 'full' || m.t === 'err') res();
+    };
+    setTimeout(res, 3000);
+  });
+  return v;
+}
+
+const health = await fetch(BASE.replace(/^ws/, 'http') + '/health').then((r) => r.json()).catch(() => null);
+check(health?.ok, 'the server answers');
+
+const refused = await new Promise((res) => { const w = new WebSocket(`${BASE}/room/sun`, { headers: { Origin: 'https://example.com' } }); w.onopen = () => { w.close(); res(false); }; w.onerror = () => res(true); setTimeout(() => res(false), 3000); });
+check(refused, 'another website may not open a room');
+
+const ana = await visitor('Ana'), ben = await visitor('Ben');
+check(!!ana.you && !!ben.you, 'two visitors are welcomed after signing the challenge');
+check(ben.last('welcome').peers.some((p) => p.card.name === 'Ana'), 'the second sees the first already there');
+await wait(150);
+const join = ana.last('join');
+check(join?.card?.name === 'Ben' && !('secret' in join.card) && !('bad' in join.card.look), 'the first hears the second arrive, with only the card fields allowed');
+
+ana.send({ t: 'm', p: [3.2, 0.1, -1.4], r: 1.2, a: 'walk', v: 1.4 });
+await wait(150);
+const moved = ben.last('m');
+check(moved?.s === ana.you && moved.p[0] === 3.2 && moved.a === 'walk', 'movement is passed on');
+check(!ana.last('m'), 'nobody hears their own movement back');
+
+ben.send({ t: 'e', e: 'wave' }); ben.send({ t: 'e', e: 'explode' });
+ben.send({ t: 'c', text: '  hello\u0000 there \u202e friend  ' });
+await wait(150);
+check(ana.all('e').length === 1 && ana.last('e').e === 'wave', 'waves are passed on and unknown gestures are not');
+check(ana.last('c')?.text === 'hello there friend', 'messages are cleaned of control characters');
+
+for (let i = 0; i < 12; i++) ben.send({ t: 'c', text: 'spam ' + i });
+await wait(250);
+check(ana.all('c').length <= 8 && ben.last('slow'), 'a flood of messages is slowed');
+
+const eve = await visitor('Eve', { badSig: true });
+check(eve.last('err')?.why === 'key' && !eve.you, 'a wrong signature is turned away');
+
+// the flow
+ana.send({ t: 'flow', do: 'start', flow: 'sun-salutation' });
+await wait(200);
+const f = ben.last('flow');
+check(f?.state?.flow === 'sun-salutation' && f.state.lead === 'Ana', 'one person starts the Sun Salutation and everyone hears it');
+ben.send({ t: 'flow', do: 'stop' }); await wait(150);
+check(ana.last('flow')?.state?.flow === 'sun-salutation', 'only the leader can stop it');
+ana.send({ t: 'flow', do: 'pause' }); await wait(150);
+check(ben.last('flow')?.state?.paused > 0, 'the leader can pause it');
+ana.send({ t: 'flow', do: 'resume' }); await wait(150);
+check(ben.last('flow')?.state?.paused === 0, 'and carry on');
+const cal = await visitor('Cal');
+check(cal.last('welcome')?.flow?.flow === 'sun-salutation', 'someone arriving late joins the flow in time');
+ana.ws.close(); await wait(400);
+check(ben.last('leave')?.s === ana.you, 'leaving is passed on');
+check(ben.last('flow')?.state?.lead === 'Ben' || ben.last('flow')?.state?.lead === 'Cal', 'when the leader leaves, someone still there leads');
+
+// blocking: neither sees the other
+const dee = await visitor('Dee', { blocks: [cal.pub] });
+check(!dee.last('welcome').peers.some((p) => p.pub === cal.pub), 'a blocked person is not shown on arrival');
+await wait(100);
+check(!cal.all('join').some((j) => j.pub === dee.pub), 'and does not see the one who blocked them arrive');
+dee.send({ t: 'c', text: 'hi all' }); await wait(150);
+check(ben.last('c')?.text === 'hi all' && cal.last('c')?.text !== 'hi all', 'messages skip blocked people both ways');
+
+// a private circle is a different room
+const fay = await visitor('Fay', { circle: 'moon-friends' });
+check(fay.last('welcome').peers.length === 0, 'a private circle is a room of its own');
+
+// full rooms (ROOM_SIZE in wrangler.jsonc; the test fills a small room only when ROOM_SIZE is small)
+for (const v of [ben, cal, dee, fay]) v.ws.close();
+await wait(300);
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);
