@@ -29,7 +29,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 /* page → backdrop art + sound scene */
 const PAGE={
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},profile:{art:"atlas-room",scene:"library"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -194,7 +194,8 @@ const Menu=(()=>{let el,lastFocus;
   ["Your own pages",[
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and your character page."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
-   {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."}]],
+   {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."},
+   {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your Garden key, what others see, save it all."}]],
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
@@ -224,6 +225,7 @@ const SAY={
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a free card pile first","Pick a pile and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["explore.html#daily","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
  quests:["Quests are invitations, never obligations. Choose one, bend it to fit your day, or leave it for tomorrow.",["map.html","grove","Wander the map instead","Find your own way."],["atlas.html","atlas:room","Open your Atlas","See what you've gathered."]],
+ profile:["Your Garden key is nine words, and only you hold them. Choose what others see when you walk together, and save your Garden to a file whenever you like.",["character.html","atlas:path","My Character","Your look and familiar."],["atlas.html","atlas:room","Personal Atlas","Your living manuscript."]],
  character:["This page is a portrait of this chapter of you. Change it as often as you change.",["atlas.html","atlas:room","Back to the Atlas","Your living manuscript."]],
  intentions:["Plant one small seed. It won't wilt if you forget it. Come back when something has shifted, and tend it then.",["explore.html#daily","self:room","Daily Tending","A short prompt for today."],["map.html#room-self","self:room","Back to the Tree of Self","The fairy door is still open."]],
  observatory:["Look up. Your birth sky is a mirror for questions, not a forecast. Turn the heavens with your hand and see which lights feel like yours.",["observatory.html#birth-chart","intuition:room","Make my chart","Date, time and place."],["observatory.html#observation-notes","intuition:path","Observation Notes","Keep what you noticed."]],
