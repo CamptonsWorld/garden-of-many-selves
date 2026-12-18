@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Tending · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<meta name="description" content="Daily Tending: a dawn or dusk page in your Personal Atlas. How you feel, your spoons, a card, a dream, a practice and a few words. Kept only in this browser.">
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css">
+<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
+<link rel="stylesheet" href="ui/compass.css">
+<script defer src="ui/character-model.js"></script>
+<script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script defer src="tending.js"></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="atlas.html">Back to the Atlas</a></nav></header>
+<main class="sheet-page tend g-noglass g-norev" id="tending" data-phase="dawn">
+
+<section class="tend-hero" aria-labelledby="tend-title">
+ <div class="sky" aria-hidden="true">
+  <img class="dawn" src="art/sheets/tending-dawn.webp" srcset="art/sheets/tending-dawn-small.webp 800w, art/sheets/tending-dawn.webp 1600w" sizes="100vw" alt="">
+  <img class="dusk" src="art/sheets/tending-dusk.webp" srcset="art/sheets/tending-dusk-small.webp 800w, art/sheets/tending-dusk.webp 1600w" sizes="100vw" alt="" loading="lazy">
+ </div>
+ <div class="sh-rise hero-in">
+  <p class="sheet-kicker">Personal Atlas · A daily ritual</p>
+  <h1 class="sheet-title" id="tend-title">Daily Tending</h1>
+  <p class="sheet-lead">Meet yourself where you are, one moment at a time. Every question can be left blank.</p>
+  <div class="phase-switch" role="group" aria-label="Ritual time">
+   <button type="button" id="phase-dawn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 18h20M5 15a7 7 0 0 1 14 0M12 3v3M4 7l2 2M20 7l-2 2"/></svg>Dawn</button>
+   <button type="button" id="phase-dusk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>Dusk</button>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+ </div>
+</section>
+
+<form id="tend-form" autocomplete="off" class="tend-grid">
+ <section class="folio prompt-card sh-rise" aria-labelledby="tend-date">
+  <div class="orb" aria-hidden="true"></div>
+  <div>
+   <h2 id="tend-date">Today</h2>
+   <p class="big" id="tend-prompt">What do you need to feel supported today?</p>
+   <p class="muted" id="tend-state" role="status" aria-live="polite"></p>
+  </div>
+ </section>
+
+ <section class="folio span-7 sh-rise" aria-labelledby="mood-title">
+  <h2 id="mood-title">How are you feeling?</h2>
+  <div class="moods" id="moods" role="radiogroup" aria-labelledby="mood-title"></div>
+ </section>
+
+ <section class="folio span-5 sh-rise" aria-labelledby="spoon-title">
+  <h2 id="spoon-title">Spoons</h2>
+  <div class="spoon-jar">
+   <div class="jar" id="jar" aria-hidden="true"></div>
+   <div>
+    <p id="spoon-label">Available spoons or energy, on your own scale.</p>
+    <div class="spoon-ctrl"><button type="button" class="round" id="spoon-less" aria-label="One spoon fewer">−</button><output id="spoon-out" for="spoons">–</output><button type="button" class="round" id="spoon-more" aria-label="One spoon more">+</button></div>
+    <label class="sr" for="spoons">Spoons</label><input type="number" id="spoons" name="spoons" min="0" max="999" step="1" class="sr" tabindex="-1">
+    <p class="muted">There is no ideal count. <button type="button" class="sh-btn ghost small" id="spoon-clear">Leave blank</button></p>
+   </div>
+  </div>
+ </section>
+
+ <section class="folio span-5 sh-rise" aria-labelledby="card-title">
+  <h2 id="card-title">Card of the day</h2>
+  <div class="card-slot">
+   <div class="face" id="card-face" aria-hidden="true">YOUR CARD</div>
+   <div>
+    <label class="field sr" for="card">Card of the day</label>
+    <input type="text" id="card" name="card" maxlength="200" placeholder="e.g. The Star, upright">
+    <p class="muted" id="card-hint">Record a card from your own deck or reading.</p>
+    <datalist id="tarot-names"></datalist>
+   </div>
+  </div>
+ </section>
+
+ <section class="folio folio-dark dream-card span-7 sh-rise" aria-labelledby="dream-title">
+  <h2 id="dream-title">Dream recall or symbols</h2>
+  <label class="sr" for="dream">Dream recall or symbols</label>
+  <textarea id="dream" name="dream" placeholder="A dream, feeling, image or fragment…" style="background:rgba(10,18,30,.72);color:#f3ecdc;border-color:rgba(233,201,131,.45)"></textarea>
+  <p class="muted">Write in pieces if that's how it came. <a href="map.html#arrive-moon" style="color:#e9d29a">The Moon Garden</a> has more dream questions.</p>
+ </section>
+
+ <section class="folio span-7 sh-rise" aria-labelledby="practice-title">
+  <h2 id="practice-title">Practice today</h2>
+  <div class="practice-grid moods" id="practices" role="radiogroup" aria-labelledby="practice-title"></div>
+  <div class="mins"><label for="minutes" class="muted">Minutes, if you'd like to note them</label><input type="number" id="minutes" name="minutes" min="0" max="1440" step="1" style="max-width:110px"></div>
+ </section>
+
+ <section class="folio span-5 sh-rise" aria-labelledby="still-title">
+  <h2 id="still-title">A moment of stillness</h2>
+  <div class="stillness">
+   <div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#13241d" stroke="rgba(107,79,56,.35)" stroke-width="6"/><circle id="ring-arc" cx="50" cy="50" r="44" fill="none" stroke="#c99a45" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><span class="t" id="quiet-time">0:00</span></div>
+   <div>
+    <div class="sh-row"><button type="button" class="sh-btn small" data-quiet="60">1 min</button><button type="button" class="sh-btn small" data-quiet="180">3 min</button><button type="button" class="sh-btn small" data-quiet="300">5 min</button><button type="button" class="sh-btn ghost small" id="quiet-stop">Stop</button></div>
+    <p class="muted" id="quiet-status" role="status">A silent timer. Rest however is comfortable.</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="folio span-12 sh-rise" aria-labelledby="notes-title">
+  <h2 id="notes-title">A few words</h2>
+  <label class="muted" for="notes" id="notes-label">Intention or journal reflection</label>
+  <textarea id="notes" name="notes" rows="5" placeholder="What would you like to nurture today?"></textarea>
+ </section>
+
+ <div class="tend-foot sh-rise">
+  <div class="sh-row">
+   <button type="submit" class="sh-btn gold" id="save">Keep this page on this device</button>
+   <button type="button" class="sh-btn" id="delete">Delete this page</button>
+  </div>
+  <div class="sh-row">
+   <a class="sh-btn" href="world/character.html#tending">Tend it in 3D</a>
+   <a class="sh-btn" href="explore.html#daily">One question at a time</a>
+  </div>
+ </div>
+ <p class="sheet-status" id="tend-status" role="status" aria-live="polite" style="grid-column:1/-1"></p>
+
+ <section class="folio span-7 sh-rise" aria-labelledby="hist-title">
+  <h2 id="hist-title">Pages kept</h2>
+  <ul class="history" id="history"></ul>
+ </section>
+ <section class="folio folio-dark span-5 sh-rise" aria-labelledby="priv-title">
+  <h2 id="priv-title">Private by default</h2>
+  <p>Nothing is sent to a server. Pages stay in this browser on this device, not in an encrypted account, and others using the same browser may be able to read them.</p>
+  <p>To keep a copy, use <a href="atlas.html#keep" style="color:#e9d29a">Keep my Atlas</a>, or download just this journal.</p>
+  <div class="sh-row"><label class="toggle" style="color:#f3ecdc"><span>I prefer</span><select id="preference" style="width:auto;background:rgba(5,12,9,.7);color:#f3ecdc;border:1px solid rgba(233,201,131,.4);border-radius:10px;padding:.35em .6em;font:1rem var(--g-text)"><option value="both">Morning &amp; evening</option><option value="dawn">Morning only</option><option value="dusk">Evening only</option></select></label></div>
+  <div class="sh-row" style="margin-top:12px"><button type="button" class="sh-btn small" id="export">Download my journal</button><button type="button" class="sh-btn small" id="clear-all">Delete every page</button></div>
+ </section>
+</form>
+</main>
+</body>
+</html>
