@@ -4,70 +4,138 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Character · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<meta name="description" content="An optional character page in your Personal Atlas.">
-<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="character.css">
-<script defer src="quest.js"></script><script defer src="character.js"></script>
-<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
-<link rel="stylesheet" href="ui/brand.css">
-<link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
-<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<meta name="description" content="Your character sheet in the Personal Atlas: a portrait, a familiar, your stars, your satchel and the moments you've marked.">
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css">
+<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
+<link rel="stylesheet" href="ui/compass.css">
+<script defer src="ui/character-model.js"></script><script defer src="botanical-notes.js"></script><script defer src="quest.js"></script>
+<script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script defer src="character.js"></script>
 </head>
-<body><main class="wrap character-page">
-<header class="bar">
-  <a class="brand" href="index.html">Garden of Many Selves</a>
-  <nav class="character-nav" aria-label="Garden navigation"><a class="button" href="atlas.html#atlas-features">Back</a><a class="button" href="map.html">Back to map</a></nav>
-</header>
-<section class="chapter-card" aria-labelledby="character-title">
- <div><p class="eyebrow">Personal Atlas</p><h1 id="character-title">My Character</h1>
- <p id="chapter-lead">A page for this chapter of your life. Keep what feels like you today and change it whenever you like.</p>
- <p class="character-display-name" id="display-name" hidden></p>
- <p class="chapter-banner" id="display-chapter" hidden></p>
- <a href="#edit-profile" class="button primary" id="character-edit-link">Make my page</a>
+<body>
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="atlas.html">Back to the Atlas</a></nav></header>
+<main class="sheet-page char-page g-noglass g-norev" id="character">
+
+<section class="char-hero" aria-labelledby="character-title">
+ <div class="cameo-wrap sh-rise">
+  <div class="cameo" id="cameo"></div>
+  <div class="medal none" id="cameo-familiar"><img alt="" id="cameo-familiar-img"></div>
+  <div class="cameo-plaque"><b id="display-name">A Garden wanderer</b><span id="display-chapter">This chapter is still being written</span></div>
  </div>
- <svg viewBox="0 0 180 180" class="chapter-emblem" aria-hidden="true">
-  <circle cx="90" cy="90" r="72" fill="#1a3027" stroke="#c8aa71" stroke-width="1.5"/>
-  <circle cx="90" cy="90" r="61" fill="none" stroke="#ccbbdf" stroke-dasharray="2 5"/>
-  <path d="M90 31l11 47 45 12-45 12-11 47-11-47-45-12 45-12z" fill="#cbb4e1" fill-opacity=".22" stroke="#e2c9f1"/>
-  <path d="M90 56v68M56 90h68M66 66l48 48m0-48-48 48" stroke="#bda084" stroke-opacity=".63"/>
-  <circle cx="90" cy="90" r="9" fill="#e8d2a1"/>
- </svg>
-</section>
-<section aria-labelledby="satchel-title"><h2 id="satchel-title">My satchel</h2>
- <ul class="satchel">
-  <li><span class="slot-emblem" aria-hidden="true">✦</span><h3>Astrology</h3><p id="slot-astrology">Not chosen</p></li>
-  <li><span class="slot-emblem" aria-hidden="true">❧</span><h3>Animal guide</h3><p id="slot-guide">Not chosen</p></li>
-  <li><span class="slot-emblem" aria-hidden="true">✿</span><h3>Favorite herb</h3><p id="slot-herb">Not chosen</p></li>
-  <li><span class="slot-emblem" aria-hidden="true">▤</span><h3>Tarot card</h3><p id="slot-tarot">Not chosen</p></li>
- </ul>
-</section>
-<section aria-labelledby="badge-title"><h2 id="badge-title">Moments I’ve marked</h2>
- <p class="quiet-copy">Your badges reflect this browser’s saves and current quests. There are no streaks or locked areas.</p>
- <ul id="badges" class="badges" aria-label="Earned badges"></ul>
- <p id="no-badges">No badges yet. A visit or a moment of rest counts.</p>
-</section>
-<details class="character-editor" id="edit-profile"><summary>Make or edit my page</summary>
- <p id="profile-privacy">All fields are optional. Pick symbols, not personal details. Your page stays in this browser; there is no account, subscription, or cross-device saving in this preview.</p>
- <form id="character-form" aria-describedby="profile-privacy">
-  <div class="character-fields">
-    <label>Garden name <small>(a nickname works)</small><input id="field-name" name="name" maxlength="38" autocomplete="off"></label>
-    <label>Current chapter<input id="field-chapter" name="chapter" maxlength="65" placeholder="e.g. The season of starting over" autocomplete="off"></label>
+ <div class="char-intro sh-rise" style="--d:120ms">
+  <p class="sheet-kicker">Personal Atlas · Character sheet</p>
+  <h1 class="sheet-title" id="character-title">My Character</h1>
+  <p class="sheet-lead" id="chapter-lead">A portrait of this chapter of your life. Keep what feels like you today and change it whenever you like.</p>
+  <div class="char-tags" id="char-tags"></div>
+  <div class="sh-row">
+   <a href="#edit-profile" class="sh-btn gold" id="character-edit-link">Make my character</a>
+   <a href="world/character.html" class="sh-btn" id="character-3d">Meet them in 3D</a>
+   <a href="tending.html" class="sh-btn">Daily Tending</a>
   </div>
-  <fieldset><legend>Astrology <small>(optional)</small></legend>
-   <p>Choose the signs you already know. No birth date, time, or location needed.</p>
-   <div class="character-fields signs">
-    <label>Sun sign<select id="field-sun" name="sun"><option value="">Not chosen</option></select></label>
-    <label>Moon sign<select id="field-moon" name="moon"><option value="">Not chosen</option></select></label>
-    <label>Rising sign<select id="field-rising" name="rising"><option value="">Not chosen</option></select></label>
-   </div>
-   <p><a href="observatory.html#zodiac-wheel-section">Explore the Zodiac Wheel</a> for optional reflection.</p>
-  </fieldset>
-  <div class="character-fields">
-   <label>Animal guide or familiar<input id="field-guide" name="guide" maxlength="38" placeholder="e.g. A silver fox" autocomplete="off"></label>
-   <label>Favorite herb<select id="field-herb" name="herb"><option value="">Not chosen</option></select></label>
-   <label>Tarot card for this chapter<select id="field-tarot" name="tarot"><option value="">Not chosen</option></select></label>
+  <p class="sheet-status" id="character-status" role="status" aria-live="polite"></p>
+ </div>
+</section>
+
+<div class="sheet-grid" id="sheet">
+ <section class="folio span-7 sh-rise" style="--d:150ms" aria-labelledby="fam-title">
+  <h2 id="fam-title">Familiar</h2>
+  <div class="fam-card">
+   <div class="medal" id="fam-medal"><span class="glyph" aria-hidden="true">?</span></div>
+   <div><h3 id="fam-name">No familiar yet<small id="fam-kind">Choose one in the dressing room</small></h3><p id="fam-line" class="muted">A companion for this chapter: a fox, an owl, a little gold dragon, a snail who takes its time.</p></div>
   </div>
-  <div class="character-actions"><button type="submit" class="button primary">Save on this browser</button><button id="clear-character" type="button" hidden>Clear my character page</button></div>
+ </section>
+ <section class="folio span-5 sh-rise" style="--d:200ms" aria-labelledby="stars-title">
+  <h2 id="stars-title">Stars</h2>
+  <div class="stars-card"><div id="wheel"></div><ul class="stars-list" id="stars-list"></ul></div>
+  <p class="muted"><a href="observatory.html#zodiac-wheel-section">Explore the Zodiac Wheel</a> for optional reflection.</p>
+ </section>
+ <section class="folio span-6 sh-rise" style="--d:150ms" aria-labelledby="satchel-title">
+  <h2 id="satchel-title">My satchel</h2>
+  <div class="satchel-card">
+   <div class="satchel-slot" id="slot-herb-box"><b>Favorite herb</b><div id="herb-art"></div><span id="slot-herb">Not chosen</span><p id="herb-note" class="muted"></p></div>
+   <div class="satchel-slot" id="slot-tarot-box"><b>Card for this chapter</b><div id="tarot-art"></div><span id="slot-tarot">Not chosen</span><p class="muted">A card to keep beside you, not a prediction.</p></div>
+  </div>
+ </section>
+ <section class="folio span-6 sh-rise" style="--d:200ms" aria-labelledby="gifts-title">
+  <h2 id="gifts-title">Element and gifts</h2>
+  <p class="muted">Qualities you're growing, chosen by you. Nothing to level up, nothing to earn.</p>
+  <div class="gift-seals" id="gift-seals"></div>
+ </section>
+ <section class="folio span-12 sh-rise" aria-labelledby="badge-title">
+  <h2 id="badge-title">Moments I’ve marked</h2>
+  <p class="muted">These reflect what this browser keeps. There are no streaks or locked areas.</p>
+  <ul id="badges" class="badge-row" aria-label="Moments marked"></ul>
+  <p id="no-badges" class="muted">No moments yet. A visit or a moment of rest counts.</p>
+ </section>
+ <section class="folio span-12 sh-rise" aria-labelledby="places-title">
+  <h2 id="places-title">Places I’ve walked</h2>
+  <div class="places-row" id="places"></div>
+ </section>
+</div>
+
+<section class="dress folio" id="edit-profile" hidden aria-labelledby="dress-title">
+ <div class="dress-preview">
+  <div class="cameo" id="dress-cameo"></div>
+  <div class="medal none" id="dress-familiar"><img alt="" id="dress-familiar-img"></div>
+  <p class="muted">Your character stays in this browser. Nothing is sent anywhere.</p>
+ </div>
+ <form id="character-form" autocomplete="off" aria-describedby="profile-privacy">
+  <h2 id="dress-title">The dressing room</h2>
+  <p id="profile-privacy" class="muted">Every choice is optional. Pick symbols, not personal details.</p>
+  <div class="dress-tabs" role="tablist" aria-label="Parts of your character">
+   <button type="button" role="tab" id="tab-look" aria-controls="pane-look" aria-selected="true">Look</button>
+   <button type="button" role="tab" id="tab-familiar" aria-controls="pane-familiar" aria-selected="false" tabindex="-1">Familiar</button>
+   <button type="button" role="tab" id="tab-name" aria-controls="pane-name" aria-selected="false" tabindex="-1">Name</button>
+   <button type="button" role="tab" id="tab-stars" aria-controls="pane-stars" aria-selected="false" tabindex="-1">Stars</button>
+   <button type="button" role="tab" id="tab-satchel" aria-controls="pane-satchel" aria-selected="false" tabindex="-1">Satchel</button>
+   <button type="button" role="tab" id="tab-gifts" aria-controls="pane-gifts" aria-selected="false" tabindex="-1">Gifts</button>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-look" aria-labelledby="tab-look">
+   <fieldset><legend>Hair</legend><div class="hair-grid" id="pick-hairStyle" role="radiogroup" aria-label="Hair style"></div></fieldset>
+   <fieldset><legend>Hair colour</legend><div class="swatches" id="pick-hair" role="radiogroup" aria-label="Hair colour"></div></fieldset>
+   <fieldset><legend>Skin</legend><div class="swatches" id="pick-skin" role="radiogroup" aria-label="Skin tone"></div></fieldset>
+   <fieldset><legend>Cloak</legend><div class="swatches" id="pick-cloak" role="radiogroup" aria-label="Cloak colour"></div></fieldset>
+   <fieldset><legend>Scarf</legend><div class="swatches" id="pick-scarf" role="radiogroup" aria-label="Scarf colour"></div></fieldset>
+   <fieldset><legend>Your light</legend><div class="swatches" id="pick-glow" role="radiogroup" aria-label="Colour of your light"></div></fieldset>
+   <fieldset><legend>Little things</legend><label class="toggle"><input type="checkbox" id="look-glasses"> Glasses</label><label class="toggle"><input type="checkbox" id="look-flowers"> Violets in my hair</label></fieldset>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-familiar" aria-labelledby="tab-familiar" hidden>
+   <fieldset><legend>Choose a familiar</legend><div class="fam-grid" id="pick-familiar" role="radiogroup" aria-label="Familiar"></div></fieldset>
+   <label class="field">Their name<input type="text" id="field-famname" maxlength="38" placeholder="e.g. Ember"></label>
+   <label class="field">Something else? Describe your own<input type="text" id="field-guide" maxlength="38" placeholder="e.g. A silver hare"></label>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-name" aria-labelledby="tab-name" hidden>
+   <label class="field">Garden name <small>(a nickname works)</small><input type="text" id="field-name" maxlength="38"></label>
+   <label class="field">Current chapter<input type="text" id="field-chapter" maxlength="65" placeholder="e.g. The season of starting over"></label>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-stars" aria-labelledby="tab-stars" hidden>
+   <p class="muted">Choose the signs you already know. No birth date, time or place needed.</p>
+   <label class="field">Sun sign<select id="field-sun"><option value="">Not chosen</option></select></label>
+   <label class="field">Moon sign<select id="field-moon"><option value="">Not chosen</option></select></label>
+   <label class="field">Rising sign<select id="field-rising"><option value="">Not chosen</option></select></label>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-satchel" aria-labelledby="tab-satchel" hidden>
+   <fieldset><legend>Favorite herb</legend><div class="chips" id="pick-herb" role="radiogroup" aria-label="Favorite herb"></div></fieldset>
+   <div class="tarot-pick"><label class="field">Card for this chapter<select id="field-tarot"><option value="">Not chosen</option></select></label><div id="tarot-preview" aria-hidden="true"></div></div>
+  </div>
+
+  <div class="dress-pane" role="tabpanel" id="pane-gifts" aria-labelledby="tab-gifts" hidden>
+   <fieldset><legend>Element</legend><div class="chips" id="pick-element" role="radiogroup" aria-label="Element"></div></fieldset>
+   <fieldset><legend>Up to three gifts you're growing</legend><div class="chips" id="pick-gifts" role="group" aria-label="Gifts"></div></fieldset>
+  </div>
+
+  <div class="dress-foot">
+   <button type="submit" class="sh-btn gold">Save on this browser</button>
+   <button type="button" class="sh-btn ghost" id="cancel-edit">Close without saving</button>
+   <button type="button" class="sh-btn ghost" id="clear-character" hidden>Clear my character</button>
+  </div>
  </form>
-</details>
-<p id="character-status" role="status" aria-live="polite"></p>
-</main></body></html>
+</section>
+</main>
+</body>
+</html>

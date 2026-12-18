@@ -11,7 +11,7 @@ const trail=window.GardenTrail;
 
 /* ------------------------------------------------------------ data (from v1) */
 const objects={
- pool:[["The water","Record a reflection","pool","≋",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","❀",70,86]],
+ pool:[["The water","Record a reflection","pool","≋",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","❀",70,86],["Fox tracks","Meet the Fox Guide","fox-guide","✦",37,80]],
  intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","✦",59,29],["Observation Notes","Read or keep a note here","observatory:notes","✎",77,82]],
  labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","◉",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","❧",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","◇",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","✦",69,54]],
  sun:[["Terrace seat","Meet the self you show the world","sun","☀",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","◌",63,68]],
@@ -275,6 +275,7 @@ function act(destination,label,control){
  if(destination==="crypt-chamber")return go("crypt-chamber.html");
  if(destination==="booking")return go("services.html"+from);
  if(destination==="heart-cave")return go("heart-cave.html");
+ if(destination==="fox-guide")return go("fox-guide.html");
  const roomPractice=/^(sun:show-up|library:folio|water:growth|oracle:reading-note|crypt:pause)$/.test(destination);
  const [section,option]=destination.split(":");
  document.querySelectorAll(".room-object-active").forEach(n=>n.classList.remove("room-object-active"));

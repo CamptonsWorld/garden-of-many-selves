@@ -29,7 +29,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 /* page → backdrop art + sound scene */
 const PAGE={
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},profile:{art:"atlas-room",scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -186,7 +186,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Find your way",[
    {href:"map.html#walk",img:thumb("self","path"),name:"Walk with Lumina",line:"Follow the lanterns into the woods."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place or resume the trail."},
-   {href:"explore.html#daily",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
+   {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
    {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina’s wardrobe",line:"See her looks for each room."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
@@ -224,11 +224,12 @@ const SAY={
  index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["map.html","grove","Open the Garden map","Fly over every place at once."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a free card pile first","Pick a pile and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
- atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["explore.html#daily","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
+ atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
  quests:["Quests are invitations, never obligations. Choose one, bend it to fit your day, or leave it for tomorrow.",["map.html","grove","Wander the map instead","Find your own way."],["atlas.html","atlas:room","Open your Atlas","See what you've gathered."]],
+ tending:["Dawn or dusk, a single word is a whole page. Nothing here is graded, and nothing expires.",["character.html","atlas:path","My Character","Your portrait and familiar."],["atlas.html","atlas:room","Your Atlas","Everything you have kept."]],
  profile:["Your Garden key is nine words, and only you hold them. Choose what others see when you walk together, and save your Garden to a file whenever you like.",["character.html","atlas:path","My Character","Your look and familiar."],["atlas.html","atlas:room","Personal Atlas","Your living manuscript."]],
  character:["This page is a portrait of this chapter of you. Change it as often as you change.",["atlas.html","atlas:room","Back to the Atlas","Your living manuscript."]],
- intentions:["Plant one small seed. It won't wilt if you forget it. Come back when something has shifted, and tend it then.",["explore.html#daily","self:room","Daily Tending","A short prompt for today."],["map.html#room-self","self:room","Back to the Tree of Self","The fairy door is still open."]],
+ intentions:["Plant one small seed. It won't wilt if you forget it. Come back when something has shifted, and tend it then.",["tending.html","self:room","Daily Tending","A short prompt for today."],["map.html#room-self","self:room","Back to the Tree of Self","The fairy door is still open."]],
  observatory:["Look up. Your birth sky is a mirror for questions, not a forecast. Turn the heavens with your hand and see which lights feel like yours.",["observatory.html#birth-chart","intuition:room","Make my chart","Date, time and place."],["observatory.html#observation-notes","intuition:path","Observation Notes","Keep what you noticed."]],
  "crypt-chamber":["Ten books wait behind the carved flower. Open whichever one speaks to you, and close it again whenever you need.",["map.html#room-crypt","crypt:room","Back to the crypt","Up toward the light."],["index.html#grove","grove:room","Rest in the Quiet Grove","Breathe after the deep work."]],
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],

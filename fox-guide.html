@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Borrowed Key · Garden of Many Selves</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13201a;color:#fbf2e2;font:1.08rem/1.55 system-ui,sans-serif}main{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}figure{margin:0 0 1.5rem;border-radius:1rem;overflow:hidden;background:#302834}img{display:block;width:100%;height:auto}img[hidden]{display:none}.region{color:#e1cbef}h1,h2{font-family:Georgia,serif;line-height:1.13}h1{font-size:clamp(2.4rem,7vw,4rem);margin:.2em 0}h2{font-size:1.65rem}p{max-width:55ch}.actions{display:flex;flex-wrap:wrap;gap:.65rem}button{font:inherit;color:#fff7e9;background:#2f4839;border:1px solid #b0a46d;padding:.7rem 1rem;min-height:48px;border-radius:.6rem;cursor:pointer}button:hover{background:#405d4b}button:focus-visible,h2:focus-visible{outline:3px solid #ffd982;outline-offset:4px}.secondary{background:#272c26}.return{color:#f5dcaa;display:inline-flex;align-items:center;min-height:48px}.return:focus-visible{outline:3px solid #ffd982;outline-offset:4px}.guide{width:clamp(76px,18vw,116px);height:auto;float:right;margin:0 0 .5rem .8rem}footer{clear:both;margin-top:2rem;border-top:1px solid #8e8171;padding-top:1rem;color:#e3d6c4}
+</style>
+<main>
+<p class="region">Garden of Many Selves · Reflection Pool</p>
+<h1>The Borrowed Key</h1>
+<p><a class="return" href="map.html#room-pool">‹ Return to Reflection Pool</a></p>
+<figure><img src="art/fox/borrowed-key.webp" width="1400" height="788" alt="A copper fox turns back at a birch-lined pool; a little brass key glints in its reflection."></figure>
+<section aria-labelledby="beat">
+<img id="fox-guide" class="guide" src="art/fox/guide.webp" alt="" width="120" height="120" hidden>
+<h2 id="beat" tabindex="-1">Meet the Fox Guide</h2>
+<p id="story">A copper fox sits where the path bends toward the rose gate. It tips an ear toward the water, then waits to see what catches your eye.</p>
+<div class="actions" id="actions"></div>
+</section>
+<footer>The optional keepsake lasts only for this visit.</footer>
+</main>
+<script>
+const beats={
+ start:["Meet the Fox Guide","A copper fox sits where the path bends toward the rose gate. It tips an ear toward the water, then waits to see what catches your eye.",[["Watch the water","water"],["Follow the prints","prints"],["Not now","leave"]]],
+ water:["What the water sees","From here the bank looks empty. But in the pool, one small shape shines through a birch leaf: a little sun with teeth.",[["Look beneath the birch leaf","key"],["Back to the fox","start"],["Not now","leave"]]],
+ prints:["Three prints and a pause","Three damp pawprints end beside a birch leaf. At the fox’s eye level, you can see a little sun with teeth reflected beneath it.",[["Look beneath the birch leaf","key"],["Back to the fox","start"],["Not now","leave"]]],
+ key:["The brass sun key","You lift the leaf and find a brass sun key on the stone. It fits the rose gate. The fox slips through first, then looks back to see if you’ll follow.",[["Peek through the rose gate","gate"],["Not now","leave"]]],
+ gate:["A quiet discovery","Beyond the gate, a single rose has opened under the arch. The fox noses the key into a nook beside the gate, ready for the next traveler.",[["Keep a sun-key token","kept"],["Leave it here","done"]]],
+ kept:["Sun-key token kept","For this visit, you have a little reminder that another angle can reveal what you missed. The key itself is still waiting at the gate.",[["Play again","start"]]],
+ done:["Leave it here","You leave without a token, and lose nothing. The fox is already watching the light move across the pool.",[["Play again","start"]]],
+ leave:["There’s no hurry","The fox folds its tail around its feet. You can go on your way or come back to the pool whenever you like.",[["Return to the fox","start"]]]
+};
+const title=document.querySelector('#beat'),story=document.querySelector('#story'),actions=document.querySelector('#actions');
+function go(next,focus=true){const [t,s,a]=beats[next];title.textContent=t;story.textContent=s;document.querySelector("#fox-guide").hidden=!["kept","done","leave"].includes(next);actions.replaceChildren(...a.map(([label,dest],index)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(index)b.className='secondary';b.addEventListener('click',()=>go(dest));return b}));if(focus)title.focus()}
+go('start',false);
+</script>
+</html>
