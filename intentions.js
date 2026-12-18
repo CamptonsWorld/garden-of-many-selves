@@ -46,7 +46,7 @@ function art(p){
    }
   }
  }
- return '<svg aria-hidden="true" focusable="false" viewBox="0 0 180 124"><ellipse cx="90" cy="102" rx="72" ry="16" fill="#101b17" opacity=".58"/><path d="M21 88q7 16 69 19q62-3 69-19v12q-4 15-69 17q-65-2-69-17z" fill="#675e47" stroke="#a89a74"/><ellipse cx="90" cy="89" rx="69" ry="17" fill="#514234" stroke="#a9996e"/><ellipse cx="90" cy="87" rx="60" ry="12" fill="#463229"/><path d="M49 87q15-6 28-3m20 11q13 1 29-3m-78 4 13 1m61-12 13 1" fill="none" stroke="#a97d51" stroke-width="1.05" stroke-linecap="round"/><path d="M28 92l13 4m97-1 16-5m-88 15 12 2m23 1 14-3" fill="none" stroke="#91a373" stroke-width="2.5" stroke-linecap="round"/>'+top+'</svg>';
+ return '<svg aria-hidden="true" focusable="false" viewBox="0 0 180 124">'+top+'</svg>';
 }
 function renderBeds(){
  beds.replaceChildren();
@@ -56,7 +56,9 @@ function renderBeds(){
    "aria-label":p?"Plot "+n+": "+p.name+", "+M.species[p.type].name+", "+M.species[p.type].stages[p.stage]:"Open plot "+n+"; plant an intention"});
   // Markup is assembled only from fixed drawing strings, never from visitor text.
   b.innerHTML=art(p);
-  b.append(node("strong",p?p.name:"Open plot "+n),node("small",p?M.species[p.type].name+" · "+M.species[p.type].stages[p.stage]:"Choose a seed"));
+  const caption=node("span",null,{class:"bed-label"});
+  b.append(caption);
+  caption.append(node("strong",p?p.name:"Open plot "+n),node("small",p?M.species[p.type].name+" · "+M.species[p.type].stages[p.stage]:"Choose a seed"));
   beds.append(b);
  });
 }
@@ -65,7 +67,7 @@ function startEditor(title,sub){
  editor.replaceChildren(node("p","Plot "+(selected+1),{class:"eyebrow"}),node("h3",title,{id:"plot-editor-title",tabindex:"-1"}));
  if(sub)editor.append(node("p",sub));
 }
-function focusEditor(){ $("plot-editor-title")?.focus(); }
+function focusEditor(){ $("plot-editor-title")?.focus({preventScroll:true});editor.scrollIntoView({block:"start"}); }
 function closeEditor(message){
  const last=selected;selected=null;mode="";editor.hidden=true;editor.replaceChildren();renderBeds();
  if(last!==null)$("plot-"+(last+1))?.focus();

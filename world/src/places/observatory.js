@@ -307,7 +307,7 @@ visit({
             const head = h('h3', { tabindex: '-1' }, 'Your birth sky');
             form.hidden = true;
             result.replaceChildren(head, h('p', why), h('ul.kept', ...cards), row(button('Change the details', () => { result.replaceChildren(); form.hidden = false; world.chart(null); date.focus(); }, 'quiet')),
-              h('p.reader-note', 'Tropical astrology; city centers are approximate and historical time-zone records can vary. The chart calculates sky positions; the meanings are symbolic and not predictions.'));
+              h('p.reader-note', 'Tropical astrology; city centers are approximate and historical time-zone records can vary. The chart calculates sky positions; the meanings are symbolic.'));
             head.focus({ preventScroll: true });
             head.scrollIntoView({ block: 'nearest' });
           } catch (e) { status.textContent = e instanceof RangeError ? e.message : 'The chart could not be calculated from those details. Check the date and place, or explore the wheel on the table.'; }

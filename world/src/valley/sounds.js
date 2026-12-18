@@ -1,20 +1,23 @@
-// The valley's sound: recordings only, nothing synthesized. Footsteps are five recordings by Kenney (CC0), which are
+// The valley uses the Garden's woodland sounds when the extra field recordings
+// are unavailable. Footsteps are five recordings by Kenney (CC0), which are
 // in this repo. The five ambiences (grass in the wind, leaves, a summer evening, water at a bank, crickets) are cut
 // from the Sonniss GDC bundles, which may be used in a game but not passed on as files: they are in the released
 // demo and not in this repo. MISSING_ASSETS.md says which recordings they are and how to put them back.
 //
 // Music: "Golden Hour Grove" (./audio/golden-hour-grove.ogg), an ambient loop made in code for the Garden
 // (tools/music/golden-hour-grove.py rebuilds it). It is 128 s long and loops with no seam, so it plays as one looping
-// buffer under the valley's own sounds. It is fetched by name, not through the manifest, and can be turned off (N);
+// buffer under the valley's own sounds. It is fetched by name, not through the manifest, and can be turned on (N);
 // the choice is kept in localStorage.
 //
 // The build writes ./audio/manifest.json listing the recordings that are there, so nothing is asked for that isn't.
 // Sound starts on the first click, as browsers ask; everything is fetched and decoded before that, so the click
 // itself costs nothing.
 
+import { roomSound } from '../../../ui/woodland.js';
+
 const LOOPS = ['grass', 'leaves', 'summer', 'lake', 'crickets'];
 const MUSIC = 'golden-hour-grove';
-const MUSIC_LEVEL = 0.4; // under the world, not over it
+const MUSIC_LEVEL = 0.20; // under the world, not over it
 const MUSIC_KEY = 'garden-3d-music';
 
 export function createSounds(base = './audio/') {
@@ -26,11 +29,12 @@ export function createSounds(base = './audio/') {
   let begun = false;
   let lastStep = -1;
   let music = null; // { buffer, gain }
-  let musicOn = true;
+  let nature = null, nextMix = 0;
+  let musicOn = false;
   try {
-    musicOn = localStorage.getItem(MUSIC_KEY) !== 'off';
+    musicOn = localStorage.getItem(MUSIC_KEY) === 'on';
   } catch {
-    // storage may be blocked; music stays on
+    // Music is opt-in even if storage is unavailable.
   }
   const fadeMusic = (to, seconds) => {
     if (!music?.gain) return;
@@ -61,6 +65,11 @@ export function createSounds(base = './audio/') {
         if (res.ok) names = await res.json();
       } catch {
         // no manifest: no recordings, but the music may still be there
+      }
+      if (!LOOPS.some(name => names.includes(name))) {
+        nature = roomSound('self', document.querySelector('.hud-actions'), {
+          ctx, volume: on => master.gain.setTargetAtTime(on ? .8 : 0, ctx.currentTime, .1),
+        });
       }
       const decode = async (name) => ctx.decodeAudioData(await (await fetch(`${base}${name}.ogg`)).arrayBuffer());
       await Promise.all([
@@ -122,6 +131,7 @@ export function createSounds(base = './audio/') {
     /** Turns the music on or off, gently; remembered for the next visit. */
     setMusic(on) {
       musicOn = on;
+      if (on) nature?.unmute();
       try {
         localStorage.setItem(MUSIC_KEY, on ? 'on' : 'off');
       } catch {
@@ -152,6 +162,10 @@ export function createSounds(base = './audio/') {
      */
     update(dt, here) {
       if (!begun) return;
+      if (nature && (nextMix -= dt) <= 0) {
+        nextMix = .25;
+        nature.valley(here.tarn, here.dusk);
+      }
       const ease = Math.min(1, dt * 1.6);
       const to = (name, value) => {
         if (loops[name]) loops[name].gain.value += (value - loops[name].gain.value) * ease;

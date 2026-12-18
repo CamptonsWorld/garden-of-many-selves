@@ -187,7 +187,7 @@ async function build(w) {
 
 // the site's own prompts (rooms.js and shadow-books.js)
 const TOPICS = [['Conflict or disagreement', 'What happened, what did you feel, and what need or boundary might be asking for attention?'], ['Fear or uncertainty', 'What feels uncertain? What would make the next small step feel more supported?'], ['Anger or frustration', 'What value or boundary might your anger be pointing toward?'], ['Grief or loss', 'What do you miss? What would feel kind to yourself today?'], ['A repeating pattern', 'When does this pattern show up? What might you try differently next time?']];
-const care = (h) => h('p.reader-note', 'These are optional reflective prompts, not therapy or diagnosis. Skip anything that feels too intense. ', h('a', { href: '../explore.html#support' }, 'Find support if you need it.'));
+const care = (h) => h('p.reader-note', h('a', { href: '../explore.html#support' }, 'Find support if you need it.'));
 const KEEP = { kind: 'Shadow reflection', label: 'Reflection (optional)', placeholder: 'Nothing is saved unless you choose to.', saveLabel: 'Keep this in my Reflection Pool', note: 'Keeping it is your choice. It stays in this browser, which isn’t encrypted, so don’t keep anything sensitive on a shared device.' };
 visit({
   id: 'crypt', name: 'Shadow Crypt', short: 'the bench', painted: '../explore.html#crypt', sit: 'Step down inside', hello: 'Shadows are only the parts we haven’t met yet. Go gently.',

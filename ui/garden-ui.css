@@ -260,11 +260,14 @@ html.g body #g-guide{background-color:#0b1713!important}
 .g-wel-tap svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #g-welcome.waiting .g-wel-tap{display:inline-flex}
 @keyframes g-wel-call{0%,100%{box-shadow:0 0 22px rgba(244,184,96,.35)}50%{box-shadow:0 0 46px rgba(244,184,96,.75)}}
+#g-welcome>.g-sound{position:absolute;z-index:3;top:clamp(14px,2.6vh,30px);left:clamp(14px,2.6vw,34px);min-height:42px;background:var(--g-glass-strong)}
+#g-welcome>.g-sound .g-lbl{display:inline;font:600 .78rem/1 var(--g-sans);letter-spacing:.03em}
+#g-welcome>.g-sound[aria-pressed="false"] .g-wave{display:none}
 .g-wel-skip{position:absolute;z-index:3;top:clamp(14px,2.6vh,30px);right:clamp(14px,2.6vw,34px);cursor:pointer;padding:.7rem 1.15rem;border-radius:999px;border:1px solid var(--g-line);background:var(--g-glass-strong);color:var(--g-cream);font:600 .8rem/1 var(--g-sans);letter-spacing:.08em;transition:border-color .25s,transform .25s var(--g-ease)}
 .g-wel-skip:hover,.g-wel-skip:focus-visible{border-color:var(--g-gold);transform:translateY(-1px)}
 /* leaving: everything fades but her, and she shrinks into the round button, face first */
 #g-welcome.out{pointer-events:none;background:transparent;transition:background .9s var(--g-ease)}
-#g-welcome.out .g-wel-bg,#g-welcome.out::after,#g-welcome.out .g-wel-words,#g-welcome.out .g-wel-title,#g-welcome.out .g-wel-skip,#g-welcome.out .g-wel-lights,#g-welcome.out .g-wel-motes,#g-welcome.out .g-wel-glow{opacity:0;transition:opacity .7s var(--g-ease)}
+#g-welcome.out>.g-sound,#g-welcome.out .g-wel-bg,#g-welcome.out::after,#g-welcome.out .g-wel-words,#g-welcome.out .g-wel-title,#g-welcome.out .g-wel-skip,#g-welcome.out .g-wel-lights,#g-welcome.out .g-wel-motes,#g-welcome.out .g-wel-glow{opacity:0;transition:opacity .7s var(--g-ease)}
 #g-welcome.out .g-wel-lumi{opacity:0}
 .g-lumi-btn.g-pop{animation:g-pop .9s var(--g-ease)}
 @keyframes g-pop{0%{transform:scale(.55)}55%{transform:scale(1.14)}100%{transform:scale(1)}}

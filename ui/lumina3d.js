@@ -1,3 +1,4 @@
+import { fabric, robeTint } from '../world/src/figure/wardrobe.js';
 // Lumina, alive in her bubble: the same figure that walks the 3D valley (a lighter copy of her, 26k triangles and
 // smaller textures, about 2.5 MB with her clips), standing in the round portrait on the home page and in the guide
 // button on every page. Her hair and robe swing on their springs, a few gold motes drift off her, and she does
@@ -11,6 +12,7 @@
 //
 // Nothing here is needed for the page to work: if WebGL or the files aren't there, the picture stays.
 import * as THREE from '../world/vendor/three/three.module.js';
+import { finishPortrait, lipUniforms, moveLips, shadeMouth } from '../world/src/figure/portrait.js';
 import { loadMan } from '../world/src/figure/man.js';
 import { createSprings } from '../world/src/figure/springs.js';
 import { BODY, ROBE, HAIR } from '../world/src/figure/lumina-body.js';
@@ -22,17 +24,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 // her paint, as in the valley but in a light of her own: a low warm sun from the front left, a lilac sky in the
 // shade, a gold rim from behind, and the light at her throat glowing on its own
 const vertex = /* glsl */ `
+attribute float lipSide;
 #include <common>
 #include <skinning_pars_vertex>
+${lipUniforms}
+varying vec3 vClothPos;
+uniform vec3 uCloth;
 varying vec3 vN;
 varying vec3 vView;
 varying vec2 vUv;
 void main() {
-  vUv = uv;
+  vUv = uv; vClothPos = position;
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
+  ${moveLips}
   #include <skinning_vertex>
   vec4 w = modelMatrix * vec4(transformed, 1.0);
   vN = normalize(mat3(modelMatrix) * objectNormal);
@@ -45,6 +52,9 @@ uniform sampler2D uMap;
 uniform vec3 uSun;
 uniform vec3 uSunColor;
 uniform vec3 uSky;
+${lipUniforms}
+varying vec3 vClothPos;
+uniform vec3 uCloth;
 varying vec3 vN;
 varying vec3 vView;
 varying vec2 vUv;
@@ -54,16 +64,18 @@ void main() {
   bool back = dot(N, V) < 0.0;
   if (back) N = -N;
   vec3 base = texture2D(uMap, vUv, 0.6).rgb;
+  ${fabric}
   float hi = max(base.r, max(base.g, base.b));
   bool gold = base.r > 0.55 && base.g > 0.45 && base.b < base.g * 0.7 && (hi - base.b) / hi > 0.35;
-  float lit = smoothstep(-0.05, 0.25, dot(N, uSun));
-  if (back) lit *= 0.25;
+  float lit = smoothstep(-0.42, 0.55, dot(N, uSun));
+  if (back) lit *= 0.63;
   vec3 litCol = base * uSunColor * 1.05;
   vec3 shadeCol = pow(base, vec3(1.1)) * uSky;
   vec3 col = mix(shadeCol, litCol, lit);
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  col += vec3(1.0, 0.78, 0.45) * base * rim * 0.9;
+  col += vec3(1.0, 0.78, 0.45) * base * rim * 0.48;
   if (gold) col = max(col, base * vec3(1.3, 1.12, 0.8));
+  ${shadeMouth}
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }
@@ -130,14 +142,18 @@ export async function mountLumina3D({ detail = false } = {}) {
     side: THREE.DoubleSide,
     uniforms: {
       uMap: { value: map },
+      uCloth: { value: robeTint() }, uVoice: { value: 0 }, uRound: { value: 0 },
       uSun: { value: new THREE.Vector3(0.55, 0.45, 0.7).normalize() },
-      uSunColor: { value: new THREE.Color(1.25, 1.05, 0.85) },
-      uSky: { value: new THREE.Color(0.52, 0.48, 0.7) },
+      uSunColor: { value: new THREE.Color(1.13, 1.01, 0.90) },
+      uSky: { value: new THREE.Color(0.60, 0.55, 0.79) },
     },
     vertexShader: vertex,
     fragmentShader: fragment,
   });
-  for (const m of man.meshes) { m.material = paint; m.frustumCulled = false; }
+  const changeLook = () => { paint.uniforms.uCloth.value = robeTint(); };
+  addEventListener('garden:look',changeLook);
+  addEventListener('hashchange',changeLook);
+  for (const m of man.meshes) { finishPortrait(m, true); m.material = paint; m.frustumCulled = false; }
 
   const scene = new THREE.Scene();
   scene.background = backdrop();
@@ -156,7 +172,7 @@ export async function mountLumina3D({ detail = false } = {}) {
   body.traverse((o) => { if (o.userData?.chains) chains = o.userData.chains; });
   const springs = chains ? createSprings(body, bones, [
     ...(chains.robe ?? []).map((names) => ({ names, ...ROBE })),
-    ...(chains.hair ?? []).map((names) => ({ names, ...HAIR })),
+    ...(chains.hair ?? []).map((names) => ({ names, ...HAIR, drag: 0.54, wind: 0.045, carry: 0.95 })),
   ], BODY) : null;
   const trails = createTrails(man, springs, heart);
   scene.add(trails.group);
@@ -211,13 +227,17 @@ export async function mountLumina3D({ detail = false } = {}) {
     setWorld(bone, bone.getWorldQuaternion(_wq).premultiply(_q2));
   }
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
-  // how loud her voice is now (0..1), or -1 when nothing is playing to follow
-  let voiceLevel = null, lvSmooth = 0;
-  function level() {
-    const l = voiceLevel ? voiceLevel() : -1;
-    if (l < 0) return -1;
-    lvSmooth += (l - lvSmooth) * (l > lvSmooth ? 0.6 : 0.3);
-    return lvSmooth;
+  // Sample the recorded or captioned phrase once per frame across all views.
+  let voiceLevel = null, lvSmooth = 0, speaking = false;
+  function articulate(dt) {
+    const sample = voiceLevel?.();
+    speaking = !!sample;
+    const open = sample?.open ?? 0;
+    const voice = paint.uniforms.uVoice, round = paint.uniforms.uRound;
+    // Read the clip even while waving, bowing or pausing between lines.
+    voice.value = THREE.MathUtils.damp(voice.value, open, open > voice.value ? 39 : 30, dt);
+    round.value = THREE.MathUtils.damp(round.value, sample?.round ?? 0, 22, dt);
+    lvSmooth = THREE.MathUtils.damp(lvSmooth, open, 11, dt);
   }
   const CHEST = v(-0.02, 1.36, 0.16), CHIN = v(0.0, 1.5, 0.12);
   const GESTURES = {
@@ -230,7 +250,7 @@ export async function mountLumina3D({ detail = false } = {}) {
     // talking: an open hand, small nods and tilts (with her voice, when one is playing: her head dips on each
     // syllable, as far as it's loud)
     talk: { dur: 3.6, pose(t, k) {
-      const lv = level();
+      const lv = speaking ? lvSmooth : -1;
       aim('upperarm_l', 'lowerarm_l', v(0.4, -0.78, 0.4), k);
       aim('lowerarm_l', 'hand_l', v(0.5, 0.18 + 0.12 * Math.sin(t * 3.1) + 0.1 * lv, 0.9), k);
       turn('Head', X, k * (lv >= 0 ? 0.03 * Math.sin(t * 2.3) + 0.075 * lv : 0.07 * Math.sin(t * 4.6)));
@@ -366,6 +386,7 @@ export async function mountLumina3D({ detail = false } = {}) {
   const LOOK_X = new THREE.Vector3(1, 0, 0);
   function pose(dt) {
     clock += dt;
+    articulate(dt);
     quiet += dt;
     body.position.y = 0;
     if (arrive) {
@@ -398,7 +419,7 @@ export async function mountLumina3D({ detail = false } = {}) {
     turn('Head', LOOK_X, look.y * 0.25 * lk);
     springs?.update(dt, air, () => 0);
     trails.update(dt, { speed: 0, grounded: body.position.y < 0.02, air, heightAt: () => 0 });
-    heart.material.opacity = 0.55 + 0.25 * Math.sin(clock * 2.4);
+    heart.material.opacity = 0.36 + 0.1 * Math.sin(clock * 1.7);
   }
   let last = performance.now(), acc = 0, raf = 0;
   function frame(now) {

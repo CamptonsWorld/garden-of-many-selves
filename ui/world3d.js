@@ -93,7 +93,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
 
  const MIST_N=12;
  const uni={map:{value:tex},classicWood:{value:woodTex},t:{value:0},mist:{value:Array.from({length:MIST_N},()=>new THREE.Vector3(0,0,0))},hover:{value:new THREE.Vector2(-1,-1)},hoverAmt:{value:0},
-  dark:{value:DARK},haze:{value:HAZE},reveal:{value:0},sun:{value:new THREE.Vector3(-.55,.75,-.38).normalize()}};
+  dark:{value:DARK},haze:{value:HAZE},reveal:{value:1},sun:{value:new THREE.Vector3(-.55,.75,-.38).normalize()}};
  const land=new THREE.Mesh(geo,new THREE.ShaderMaterial({uniforms:uni,
   vertexShader:`varying vec2 vUv;varying vec3 vPos,vN;varying float vDepth;void main(){vUv=uv;vPos=position;vN=normal;vec4 mv=modelViewMatrix*vec4(position,1.);vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform sampler2D map,classicWood;uniform float t,hoverAmt,reveal;uniform vec3 mist[${MIST_N}];uniform vec2 hover;uniform vec3 dark,haze,sun;varying vec2 vUv;varying vec3 vPos,vN;varying float vDepth;
@@ -192,7 +192,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  // ---------- camera rig ----------
  const rig={tx:0,tz:.6,d:30,phi:.62,theta:0};let fitD=30,zoomed=false,PHI=.62;const look={x:0,y:0};
  function fit(){const w=container.clientWidth,h=container.clientHeight,a=w/h;camera.aspect=a;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
-  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1?.22:a<1.3?.45:.62;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=a<1?(H*.5*Math.cos(PHI))/tan*.98:Math.min(dW,dH)*.93;if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1.28?.17:.28;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=Math.max(dW,dH)*.96;if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
  function clampRig(){const s=Math.max(0,1-rig.d/fitD);const mx=W*.5*((camera.aspect<1?.7:.12)+s*.85),mz=H*.5*(.14+s*.8);rig.tx=Math.max(-mx,Math.min(mx,rig.tx));rig.tz=Math.max(-mz+.6,Math.min(mz+.6,rig.tz))}
  function place(){const ph=rig.phi+look.y*.035,th=rig.theta+look.x*.06;const ty=curve(rig.tx,rig.tz);
   camera.position.set(rig.tx+rig.d*Math.sin(ph)*Math.sin(th),ty+rig.d*Math.cos(ph),rig.tz+rig.d*Math.sin(ph)*Math.cos(th));camera.lookAt(rig.tx,ty,rig.tz)}
@@ -224,7 +224,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   uni.hoverAmt.value+=((hoverId?1:0)-uni.hoverAmt.value)*Math.min(1,dt*6);
   const camH=camera.position.y,hiK=Math.max(0,Math.min(1,(rig.d/fitD-1.25)/1.2));for(const c of clouds){const u=c.userData;c.position.x+=u.sp*dt;if(c.position.x>W*.8)c.position.x=-W*.8;const near=Math.abs(camH-c.position.y);c.material.opacity=u.base*hiK*Math.min(1,Math.max(0,(near-1.5)/5))}
   place();renderer.render(scene,camera);api.onframe?.();requestAnimationFrame(frame)}
- addEventListener("resize",fit);fit();place();
+ if(window.ResizeObserver)new ResizeObserver(fit).observe(container);else addEventListener("resize",fit);fit();place();
 
  const api={
   project(id,lift=.25){const o=byId[id];if(!o)return null;tmp.copy(o.v);tmp.y+=lift;tmp.project(camera);return{x:(tmp.x*.5+.5)*container.clientWidth,y:(-tmp.y*.5+.5)*container.clientHeight,on:tmp.z<1&&tmp.z>-1}},

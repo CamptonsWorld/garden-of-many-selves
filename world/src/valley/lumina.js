@@ -7,6 +7,7 @@
 // last pass round her and between her hair, skin and robe (each writes its own small alpha, below anything else
 // in the valley, which also tells the paint finish to leave her as she is).
 import * as THREE from '../../vendor/three/three.module.js';
+import { finishPortrait } from '../figure/portrait.js';
 import { loadMan } from '../figure/man.js';
 import { createSprings } from '../figure/springs.js';
 import { BODY, ROBE, HAIR } from '../figure/lumina-body.js';
@@ -117,6 +118,7 @@ export async function createLumina(field, onProgress) {
     fragmentShader: fragment,
   });
   for (const mesh of man.meshes) {
+    finishPortrait(mesh);
     mesh.material = paint;
     mesh.frustumCulled = false;
   }

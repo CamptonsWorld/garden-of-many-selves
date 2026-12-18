@@ -203,7 +203,7 @@ async function putBack() {
 // ---- what Lumina says ----------------------------------------------------------------------------------------------------
 let typing = 0;
 function say(text) {
-  clearInterval(typing);
+  clearInterval(typing); her?.caption();
   const el = $('line'), p = $('line-text');
   el.classList.toggle('on', !!text);
   if (!text) return;
@@ -214,7 +214,7 @@ function say(text) {
   her?.act('talk', Math.min(6, 1 + text.length * 0.035));
   typing = setInterval(() => {
     p.textContent = text.slice(0, (i += 1));
-    if (i >= text.length) clearInterval(typing);
+    her?.caption(text[i - 1]); if (i >= text.length) { clearInterval(typing); her?.caption(); }
   }, 32);
 }
 function seated(was = 0) {

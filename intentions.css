@@ -39,3 +39,28 @@ button.plot-bed{display:grid;grid-template-columns:1fr;gap:.28rem;min-height:162
 @media(max-width:370px){.plot-bed svg{height:63px}.plot-bed{min-height:126px!important}.plot-bed small{font-size:.7rem}.plot-editor .actions button{flex:1 1 auto}}
 
 .plot-hero{border:0}
+
+html.g .intention-page{padding-top:90px!important;margin-top:0!important}
+html.g .earth{max-width:880px;margin:0 auto;padding:clamp(12px,2.3vw,26px);border:1px solid #f0c98285;background:linear-gradient(135deg,#122820ef,#0a1815f7);box-shadow:0 24px 60px #03130c9c;border-radius:20px;text-align:center}
+html.g .earth h1{margin:4px auto 10px!important;font:500 clamp(34px,5vw,56px)/1.04 var(--g-serif)!important;letter-spacing:0!important;text-transform:none}
+html.g .earth p{margin:5px auto 12px;max-width:54ch}
+html.g .earth #plots{display:grid;position:relative;width:100%;aspect-ratio:1.5;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;border-radius:16px;background:url(art/intention-walk/three-beds.png) center/100% 100%,#203628;isolation:isolate;scroll-margin-top:260px}
+html.g #plots button.plot-bed{position:relative;width:100%;height:100%;min-height:0;display:block;padding:0;margin:0;border:none;border-radius:12px;background:transparent!important;box-shadow:none!important;overflow:hidden;transform:none!important}
+html.g #plots button.plot-bed svg{position:absolute;left:0;bottom:30%;width:100%;height:auto;filter:drop-shadow(0 2px 3px #140a02) drop-shadow(0 0 6px #fddb8f88)}
+#plots button .bed-label{position:absolute;inset:auto 4% 4%;display:grid;justify-items:center;gap:2px;text-align:center;padding:8px 4px;background:#091d17ec;border:1px solid #d2b37f;border-radius:11px;color:#ffe3a0;font:500 clamp(15px,2vw,21px)/1.16 var(--g-serif);text-transform:none;letter-spacing:0}
+#plots button .bed-label small{font:400 13px/1.2 var(--g-sans)}
+#plots button:is(:hover,[aria-expanded=true],:focus-visible) .bed-label{box-shadow:0 0 18px #ffd789ca;border-color:#fff0b2;background:#324c32}
+html.g .earth #plot-privacy{font:400 14px/1.4 var(--g-sans);color:#d9e5d5;margin:14px auto}
+#bed-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px}
+#bed-links a{color:#f3cf8c;font:500 14px/1.4 var(--g-sans);text-underline-offset:4px;padding:6px}
+#plot-editor{scroll-margin-top:92px}
+@media(max-width:650px){
+ html.g main.intention-page{max-width:100%!important;width:100%!important;padding:76px 8px 86px!important}
+ html.g .earth #plots{margin-inline:-10px;width:calc(100% + 20px);margin-bottom:45px}
+ html.g #plots button.plot-bed{overflow:visible}
+ #plots button .bed-label{inset:81% 3% auto;min-height:50px;padding:6px 3px}
+ #plots button .bed-label small{font-size:11px;line-height:1.15}
+ html.g #plots button.plot-bed svg{bottom:31%}
+ html.g .earth>p{line-height:1.36!important}
+ #bed-links{gap:2px 9px}
+}

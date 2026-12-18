@@ -11,7 +11,7 @@ const asset=p=>base+p;
 
 /* ------------------------------------------------------------------ places */
 const PLACES={
- pool:{name:"Reflection Pool",line:"Write or revisit a reflection.",href:"map.html#arrive-pool",scene:"water"},
+ pool:{name:"Reflection Pool",line:"Write or revisit a reflection.",href:"map.html#arrive-pool",scene:"pool"},
  intuition:{name:"Star Observatory",line:"A birth chart and the sky you were born under.",href:"map.html#arrive-intuition",scene:"stars"},
  sun:{name:"Sun Terrace",line:"How you show up in the world.",href:"map.html#arrive-sun",scene:"day"},
  grove:{name:"Quiet Grove",line:"Rest, breathe, keep a flower.",href:"map.html#arrive-grove",scene:"forest"},
@@ -37,94 +37,56 @@ const EXPLORE={pool:"pool",intuition:"labyrinth",sun:"sun",meditation:"grove",se
 
 /* =================================================================== SOUND */
 const Sound=(()=>{
- let ctx=null,master,verb,dry,layers={},timers=[],scene="threshold",on=store.get("garden-sound-v2")!=="off",started=false,lastHover=0;
- const PROFILES={
-  threshold:{wind:.32,birds:0,crickets:.5,stream:.18,waves:0,pad:.5,chimes:.55,drips:0},
-  map:{wind:.45,birds:.35,crickets:0,stream:0,waves:.45,pad:.4,chimes:.4,drips:0},
-  forest:{wind:.4,birds:.55,crickets:0,stream:.12,waves:0,pad:.42,chimes:.45,drips:0},
-  day:{wind:.38,birds:.75,crickets:0,stream:0,waves:.15,pad:.38,chimes:.35,drips:0},
-  night:{wind:.3,birds:0,crickets:.7,stream:0,waves:0,pad:.55,chimes:.5,drips:0},
-  water:{wind:.22,birds:.25,crickets:0,stream:.75,waves:0,pad:.45,chimes:.55,drips:0},
-  stars:{wind:.18,birds:0,crickets:.35,stream:0,waves:0,pad:.75,chimes:.7,drips:0},
-  library:{wind:.12,birds:.15,crickets:0,stream:0,waves:0,pad:.55,chimes:.35,drips:0},
-  cave:{wind:.25,birds:0,crickets:0,stream:0,waves:0,pad:.6,chimes:.25,drips:.7}
- };
- function noiseBuffer(kind){
-  const len=ctx.sampleRate*4,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let last=0;
-  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}
-  return b;
+ let ctx=null,woods=null,loading=null,sleep=0,scene="threshold",speaking=false;
+ let on=store.get("garden-sound-v2")!=="off";
+ const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1";
+ function sync(){
+  clearTimeout(sleep);
+  const enabled=on&&!document.hidden;
+  woods?.play(enabled);
+  if(ctx&&!enabled)sleep=setTimeout(()=>{if(!on||document.hidden)ctx.suspend()?.catch(()=>{})},500);
  }
- function impulse(sec=3.2){const len=ctx.sampleRate*sec,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}return b}
- function loopNoise(kind){const s=ctx.createBufferSource();s.buffer=kind==="brown"?ctx._brown:ctx._white;s.loop=true;s.start(ctx.currentTime+Math.random());return s}
- function layer(name){const g=ctx.createGain();g.gain.value=0;g.connect(dry);const send=ctx.createGain();send.gain.value=.35;g.connect(send).connect(verb);layers[name]=g;return g}
- function build(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  ctx._white=noiseBuffer("white");ctx._brown=noiseBuffer("brown");
-  master=ctx.createGain();master.gain.value=0;
-  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;
-  master.connect(comp).connect(ctx.destination);
-  dry=ctx.createGain();dry.connect(master);
-  verb=ctx.createConvolver();verb.buffer=impulse();const vg=ctx.createGain();vg.gain.value=.55;verb.connect(vg).connect(master);
-  // wind: brown noise through a slowly wandering low-pass
-  {const g=layer("wind"),f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=500;f.Q.value=.7;loopNoise("brown").connect(f).connect(g);
-   const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.07;lg.gain.value=260;lfo.connect(lg).connect(f.frequency);lfo.start();
-   const lfo2=ctx.createOscillator(),lg2=ctx.createGain(),amp=ctx.createGain();amp.gain.value=.55;lfo2.frequency.value=.11;lg2.gain.value=.35;lfo2.connect(lg2).connect(amp.gain);lfo2.start();g.disconnect();g.connect(amp).connect(dry);const s=ctx.createGain();s.gain.value=.2;amp.connect(s).connect(verb)}
-  // stream: band-passed white noise with fluttering amplitude
-  {const g=layer("stream");[900,1700,2900].forEach((fr,i)=>{const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=fr;f.Q.value=1.4;const a=ctx.createGain();a.gain.value=.22;loopNoise("white").connect(f).connect(a).connect(g);
-   const o=ctx.createOscillator(),og=ctx.createGain();o.type="triangle";o.frequency.value=3.1+i*2.3;og.gain.value=.12;o.connect(og).connect(a.gain);o.start()})}
-  // waves: low noise with slow swells (scheduled)
-  {const g=layer("waves"),f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=700;const sw=ctx.createGain();sw.gain.value=.1;loopNoise("brown").connect(f).connect(sw).connect(g);ctx._swell=sw}
-  // pad: slow pentatonic chords
-  {const g=layer("pad"),f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;f.connect(g);ctx._padIn=f}
-  layer("birds");layer("crickets");layer("chimes");layer("drips");layer("ui").gain.value=1;
+ function listenState(){
+  if(on && ctx?.state==="running")try{sessionStorage.setItem("garden-sound-started","1")}catch{}
+  const waiting=on && !!ctx && ctx.state!=="running";
+  document.querySelectorAll(".g-sound").forEach(b=>{
+   b.classList.toggle("needs-tap",waiting);
+   b.title=waiting?"Tap for sound":on?"Mute the Garden":"Listen to the Garden";
+   const label=b.querySelector(".g-lbl");if(label)label.textContent=waiting?"Tap for sound":on?"Sound on":"Sound off";
+  });
  }
- const pick=a=>a[Math.floor(Math.random()*a.length)];
- const SCALE=[220,246.94,277.18,329.63,369.99,440,493.88,554.37,659.25,739.99,880,987.77];
- function bell(freq,dest,vol=.12,decay=3.2,when=0){
-  const t=ctx.currentTime+when,p=ctx.createStereoPanner?ctx.createStereoPanner():null;
-  const out=ctx.createGain();out.gain.value=vol;if(p){p.pan.value=Math.random()*1.4-.7;out.connect(p).connect(dest)}else out.connect(dest);
-  [[1,1],[2.76,.35],[5.4,.12],[8.93,.05]].forEach(([m,a])=>{const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.value=freq*m;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+decay/m**.4);o.connect(e).connect(out);o.start(t);o.stop(t+decay+.1)});
- }
- function chirp(dest){const t=ctx.currentTime,o=ctx.createOscillator(),e=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():ctx.createGain();if(p.pan)p.pan.value=Math.random()*1.6-.8;
-  const base=2200+Math.random()*1800,n=2+Math.floor(Math.random()*4);o.type="sine";o.connect(e).connect(p).connect(dest);e.gain.value=0;
-  for(let i=0;i<n;i++){const s=t+i*(.09+Math.random()*.07);o.frequency.setValueAtTime(base*(.85+Math.random()*.3),s);o.frequency.exponentialRampToValueAtTime(base*(1.25+Math.random()*.4),s+.06);e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(.07,s+.012);e.gain.exponentialRampToValueAtTime(.0005,s+.075)}
-  o.start(t);o.stop(t+n*.17+.2)}
- function cricket(dest){const t=ctx.currentTime,o=ctx.createOscillator(),e=ctx.createGain(),am=ctx.createOscillator(),ag=ctx.createGain();o.frequency.value=4300+Math.random()*700;am.type="square";am.frequency.value=28+Math.random()*12;ag.gain.value=.5;am.connect(ag).connect(e.gain);
-  o.connect(e).connect(dest);e.gain.setValueAtTime(0,t);const reps=2+Math.floor(Math.random()*3);const out=ctx.createGain();out.gain.value=0;e.disconnect();e.connect(out).connect(dest);
-  for(let i=0;i<reps;i++){const s=t+i*.32;out.gain.setValueAtTime(0,s);out.gain.linearRampToValueAtTime(.025,s+.03);out.gain.linearRampToValueAtTime(0,s+.2)}
-  o.start(t);am.start(t);o.stop(t+reps*.32+.3);am.stop(t+reps*.32+.3)}
- function drip(dest){const t=ctx.currentTime,o=ctx.createOscillator(),e=ctx.createGain();const f=900+Math.random()*700;o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.05);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.12,t+.005);e.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(e).connect(dest);o.start(t);o.stop(t+.3)}
- let chordIx=0;const CHORDS=[[110,164.81,220,277.18,329.63],[123.47,185,246.94,293.66,369.99],[98,146.83,196,246.94,329.63],[110,164.81,207.65,277.18,369.99]];
- function padChord(){const t=ctx.currentTime,ch=CHORDS[chordIx++%CHORDS.length];
-  ch.forEach(f=>{[-6,0,7].forEach(d=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type=d?"sine":"triangle";o.frequency.value=f;o.detune.value=d;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.018,t+4);e.gain.setValueAtTime(.018,t+10);e.gain.linearRampToValueAtTime(0,t+15);o.connect(e).connect(ctx._padIn);o.start(t);o.stop(t+15.2)})})}
- function swell(){const t=ctx.currentTime,g=ctx._swell.gain,d=6+Math.random()*4;g.cancelScheduledValues(t);g.setTargetAtTime(.9,t,d*.35);g.setTargetAtTime(.12,t+d*.55,d*.3)}
- function every(fn,min,max){let stop=false;const tick=()=>{if(stop)return;fn();timers.push(setTimeout(tick,(min+Math.random()*(max-min))*1000))};timers.push(setTimeout(tick,Math.random()*min*1000));return()=>stop=true}
- function startLoops(){
-  every(()=>{if(layers.birds.gain.value>.01)chirp(layers.birds)},1.4,5.5);
-  every(()=>{if(layers.crickets.gain.value>.01)cricket(layers.crickets)},.6,2.2);
-  every(()=>{if(layers.chimes.gain.value>.01){bell(pick(SCALE)*2,layers.chimes,.07,4);if(Math.random()<.4)bell(pick(SCALE)*2,layers.chimes,.05,4,.18)}},3.5,9);
-  every(()=>{if(layers.drips.gain.value>.01)drip(layers.drips)},.9,3.5);
-  every(padChord,11,11);every(swell,8,12);
- }
- function apply(fade=2.5){if(!ctx)return;const p=PROFILES[scene]||PROFILES.forest,t=ctx.currentTime;for(const k of Object.keys(p))layers[k]&&layers[k].gain.setTargetAtTime(p[k],t,fade/3)}
  function start(){
-  if(!ctx){build();startLoops()}
-  if(ctx.state!=="running")ctx.resume();
-  master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.85,ctx.currentTime,.9);apply(1.5);started=true;
+  if(!on||embedded||document.hidden)return;
+  // Unlock audio on the gesture itself, including on iOS. Loading the sound
+  // module later must never re-enable sound someone switched off in the meantime.
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  try{ctx??=new Audio()}catch{return}
+  ctx.onstatechange=listenState;listenState();
+  if(ctx.state!=="running")ctx.resume()?.catch(()=>{});
+  if(!loading)loading=import(new URL(asset("ui/woodland.js"),location.href).href).then(m=>{
+   woods=m.createWoodland(ctx);woods.place(scene);woods.speech(speaking);sync();
+  }).catch(()=>{loading=null});
+  sync();
  }
- function stop(){if(!ctx)return;master.gain.setTargetAtTime(0,ctx.currentTime,.35)}
- function set(v){on=v;store.set("garden-sound-v2",v?"on":"off");if(v)start();else stop();document.querySelectorAll(".g-sound").forEach(b=>{b.setAttribute("aria-pressed",String(v));b.classList.remove("g-nudge");b.querySelector(".g-lbl")&&(b.querySelector(".g-lbl").textContent=v?"Sound on":"Sound off")});window.dispatchEvent(new CustomEvent("garden:sound",{detail:v}))}
- function ui(kind){
-  if(!on||!ctx||ctx.state!=="running")return;const d=layers.ui,t=ctx.currentTime;
-  if(kind==="hover"){const now=performance.now();if(now-lastHover<90)return;lastHover=now;const o=ctx.createOscillator(),e=ctx.createGain();o.frequency.value=1650+Math.random()*250;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.018,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(e).connect(d);o.start(t);o.stop(t+.1)}
-  else if(kind==="click"){bell(pick([880,987.77,1108.73,1318.51]),d,.09,1.6)}
-  else if(kind==="open"){[659.25,880,1108.73,1318.51].forEach((f,i)=>bell(f,d,.06,2.2,i*.07))}
-  else if(kind==="whoosh"){const s=loopNoise("white"),f=ctx.createBiquadFilter(),e=ctx.createGain();f.type="bandpass";f.Q.value=.9;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3200,t+.9);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.22,t+.35);e.gain.exponentialRampToValueAtTime(.0001,t+1.2);s.connect(f).connect(e).connect(d);s.stop(t+1.3);const v=ctx.createGain();v.gain.value=.5;e.connect(v).connect(verb)}
-  else if(kind==="door"){const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),e=ctx.createGain();o.type="sawtooth";o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(122,t+.5);o.frequency.linearRampToValueAtTime(84,t+.9);f.type="bandpass";f.frequency.value=900;f.Q.value=6;e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.05,t+.08);e.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(f).connect(e).connect(d);o.start(t);o.stop(t+1.05);[523.25,783.99,1046.5].forEach((fr,i)=>bell(fr,d,.05,2.4,.55+i*.09))}
-  else if(kind==="ripple"){[0,.18,.36].forEach((dl,i)=>{const o=ctx.createOscillator(),e=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(900-i*120,t+dl);o.frequency.exponentialRampToValueAtTime(380-i*40,t+dl+.18);e.gain.setValueAtTime(.0001,t+dl);e.gain.exponentialRampToValueAtTime(.06,t+dl+.01);e.gain.exponentialRampToValueAtTime(.0001,t+dl+.3);o.connect(e).connect(d);o.start(t+dl);o.stop(t+dl+.32)})}
-  else if(kind==="arrive"){[440,554.37,659.25,880].forEach((f,i)=>bell(f,d,.05,3,i*.11))}
+ function set(value){
+  on=!!value;store.set("garden-sound-v2",on?"on":"off");
+  if(on)start();else sync();
+  document.querySelectorAll(".g-sound").forEach(b=>{
+   b.setAttribute("aria-pressed",String(on));b.classList.remove("g-nudge");
+   const label=b.querySelector(".g-lbl");if(label)label.textContent=on?"Sound on":"Sound off";
+  });
+  listenState();window.dispatchEvent(new CustomEvent("garden:sound",{detail:on}));
  }
- return{get on(){return on},set,start,ui,scene(s){if(s&&s!==scene){scene=s;apply()}},get current(){return scene},resumeIfOn(){if(on&&!started)start();else if(on&&ctx&&ctx.state!=="running")ctx.resume()}};
+ document.addEventListener("visibilitychange",()=>{if(ctx&&on&&!document.hidden)start();else sync()});
+ return{get on(){return on},set,start,resumeIfOn:start,
+  get waiting(){return !!ctx&&on&&ctx.state!=="running"},
+  volume(v){woods?.volume(v);store.set("garden-ambience",String(v))},
+  ui(kind){if(on)woods?.cue(kind)},
+  scene(name){if(name&&name!==scene){scene=name;woods?.place(scene)}},
+  get current(){return scene},
+  speech(active){speaking=active;woods?.speech(active)}
+ };
 })();
 
 /* ============================================================== STAGE ART */
@@ -204,7 +166,7 @@ const ICON={
  menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'
 };
-function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
+function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
 function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m);return t}
 function topbar(){
  if(page==="index")return;
@@ -221,11 +183,17 @@ function topbar(){
 /* ================================================================= MENU */
 const Menu=(()=>{let el,lastFocus;
  const GROUPS=[
+  ["Find your way",[
+   {href:"map.html#walk",img:thumb("self","path"),name:"Walk with Lumina",line:"Follow the lanterns into the woods."},
+   {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place or resume the trail."},
+   {href:"explore.html#daily",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
+   {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
+   {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina’s wardrobe",line:"See her looks for each room."},
+   {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
   ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
   ["Your own pages",[
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and your character page."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
-   {href:"intentions.html",img:thumb("self","room"),name:"Intention Plot",line:"Plant something you want to nurture."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."}]],
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
@@ -274,11 +242,11 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
  function act(name,secs){if(live)live.act(name,secs);else pending=name}
- function figure(detail){return fig||(fig=import(new URL(asset("ui/lumina3d.js"),location.href).href).then(m=>m.mountLumina3D({detail})).then(L=>live=L))}
+ function figure(detail){return fig||(fig=import(new URL(asset("ui/lumina3d.js?v=woodland"),location.href).href).then(m=>m.mountLumina3D({detail})).then(L=>{live=L;L.voice(readVoice);return L}))}
  let afterWelcome=null;
  // (not on a connection that's asked to save data, or a very slow one: her figure is about 2.5 MB)
  const thrifty=(c=>!!c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))(navigator.connection);
- function alive(btn){if(thrifty)return;const go=()=>{if(welcoming){afterWelcome=go;return}figure().then(L=>{L.mount(btn,{frame:"face"});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+ function alive(btn){if(thrifty)return;const go=()=>{if(welcoming){afterWelcome=go;return}figure().then(L=>{L.mount(btn,{frame:"face",active:()=>!panel.classList.contains("open")});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
    if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!welcoming){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
    document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{})};
@@ -286,6 +254,8 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  function img(spec){const [id,k]=spec.split(":");return thumb(id,k||"path")}
  function content(){const s=custom||SAY[page]||SAY.explore;return s}
  function render(){const [text,...links]=content();panel.querySelector(".g-guide-say").textContent=text;
+  const room=location.hash.match(/^#(?:arrive|room)-([a-z]+)$/)?.[1];
+  links.push(["wardrobe.html#"+(room||"self"),"self:path","Lumina’s wardrobe","See her look for "+(PLACES[room]?.name||"the Tree of Self")+"."]);
   panel.querySelector(".g-guide-links").innerHTML=links.map(([href,im,b,sm])=>'<a href="'+asset(href)+'"><img src="'+img(im)+'" alt=""><span><b>'+b+'</b><small>'+sm+"</small></span></a>").join("")}
  function build(){
   wrap=document.createElement("div");wrap.id="g-lumina";
@@ -295,9 +265,16 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
   panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close">×</button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
-  panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"A soft, generated soundscape for each place."}));
+  panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"Leaves, birdsong and the occasional twinkle. Water by the pools."}));
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
   document.body.append(panel);render();
+  const level=document.createElement("label");level.className="forest-volume";
+  level.innerHTML='Garden sounds <input type="range" aria-label="Garden sound level" min="10" max="145" step="5"><output></output>';
+  const range=level.querySelector("input"),value=level.querySelector("output");
+  range.value=String((Number(store.get("garden-ambience"))||1)*100);
+  value.textContent=range.value+"%";
+  range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
+  panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
   let met=false;try{met=localStorage.getItem(WKEY)}catch{}
   if(page==="index"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
@@ -307,24 +284,71 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice
   // (ui/voice/<voiceKey>.mp3, each line rendered ahead of time; see ui/voice/README.md), or the browser's voice
   // for a line that has no clip yet
- let typing=0,clip=null;
+ let typing=0,clip=null,utterance=null,mouths=null,loadingMouths=null,readVoice=null;
+ function follow(fn){
+  readVoice=fn;Sound.speech(!!fn&&Sound.on);
+  live?.voice(fn);
+  if(fn&&!loadingMouths)loadingMouths=fetch(asset("ui/voice/mouth.json?v=woodland")).then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>{});
+ }
+ // The media clock also works when her welcome is captioned and muted. Interpolate
+ // between the 25 Hz samples, leading a fraction of a frame to allow for jaw easing.
+ function movingLips(audio,key){
+  if(audio.paused||audio.ended||audio.readyState<2)return null;
+  const t=audio.currentTime,env=mouths?.[key];
+  if(!env)return estimate(t);
+  const frame=t*25+.38,i=Math.floor(frame),mix=frame-i;
+  const sample=track=>((track?.[i]||0)*(1-mix)+(track?.[i+1]||0)*mix)/9;
+  return {open:sample(env),round:sample(mouths._round?.[key])};
+ }
+ // For caption-only lines, browser speech and recordings without timing data.
+ function estimate(t){return {open:Math.max(0,.30+.29*Math.sin(t*23)+.18*Math.sin(t*14)),round:.19+.16*Math.cos(t*10)}}
  function voiceKey(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,"0")}
  function write(text,secs){const el=panel.querySelector(".g-guide-say");clearInterval(typing);el.textContent="";el.classList.add("typing");const t0=performance.now();
   live?live.act("talk",secs+.4):pending="talk";
   typing=setInterval(()=>{const i=Math.min(text.length,Math.ceil(text.length*(performance.now()-t0)/(secs*1000)));el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.classList.remove("typing")}},1000/30)}
- function browserVoice(text){try{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}}catch{}}
- function stopClip(){if(clip){clip.pause();clip=null}}
+ function browserVoice(text){
+  if(!("speechSynthesis" in window))return;
+  try{
+   const u=utterance=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.12;
+   const v=speechSynthesis.getVoices().find(v=>/female|samantha|aria|jenny|zira|libby|sonia/i.test(v.name)&&/^en/i.test(v.lang));if(v)u.voice=v;
+   u.onstart=()=>{if(utterance===u){const start=performance.now();follow(()=>speechSynthesis.speaking&&!speechSynthesis.paused?estimate((performance.now()-start)/1000):null)}};
+   u.onend=u.onerror=()=>{if(utterance===u){utterance=null;follow(null)}};
+   speechSynthesis.speak(u);
+  }catch{}
+ }
+ function stopClip(){
+  if(clip){clip.pause();clip=null}
+  if(utterance){utterance=null;try{speechSynthesis.cancel()}catch{}}
+  follow(null);
+ }
+ window.addEventListener("garden:sound",e=>{if(!welcoming)stopClip()});
  function speak(text){clearInterval(typing);stopClip();if(reduce.matches){panel.querySelector(".g-guide-say").textContent=text;return}
-  const secs=Math.min(9,Math.max(2.5,text.length/34));write(text,secs);if(!Sound.on)return;
-  const a=clip=new Audio(asset("ui/voice/"+voiceKey(text)+".mp3")),fallback=()=>{if(clip===a){clip=null;browserVoice(text)}};
+  const secs=Math.min(9,Math.max(2.5,text.length/34)),key=voiceKey(text);
+  write(text,secs);
+  if(!Sound.on){
+   // A silent visit needs no MP3. Follow the caption, coming to rest on punctuation.
+   const started=performance.now();
+   follow(()=>{
+    const t=(performance.now()-started)/1000;
+    if(t>=secs)return null;
+    const letter=text[Math.floor(text.length*t/secs)];
+    return /[a-z]/i.test(letter)?estimate(t):null;
+   });
+   return;
+  }
+  if(mouths&&!mouths[key]){browserVoice(text);return}
+  const a=clip=new Audio(asset("ui/voice/"+key+".mp3"));
+  const fallback=()=>{if(clip===a){stopClip();browserVoice(text)}};
+  follow(()=>movingLips(a,key));
+  a.onended=()=>{if(clip===a)stopClip()};
   // she speaks slowly: once the clip's length is known, the words are written out over the same time
   a.addEventListener("loadedmetadata",()=>{if(clip===a&&isFinite(a.duration))write(text,Math.max(secs,a.duration*.92))},{once:true});
   a.addEventListener("error",fallback,{once:true});a.play().catch(fallback)}
- function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");try{speechSynthesis.cancel()}catch{};live&&live.hush()}
+ function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");live&&live.hush()}
  // the welcome: the Garden opens on her alone in the grove, filling the screen, close on her head and shoulders
  // (her full figure where the screen and connection can take it: lumina.glb). The place's name comes first, then
- // she says hello in four lines in her own voice, each with its own move and its own framing, her head and hand
- // keeping time with her voice (ui/voice/mouth.json: each clip's loudness), her words arriving big at the bottom
+ // she says hello in four lines in her own voice, each with its own move and its own framing, her lips, head and hand
+ // keeping time with her voice (ui/voice/mouth.json), her words arriving big at the bottom
  // as she says them. Browsers only let sound start after a tap, so if hers is held back she waits for one. Then
  // she shrinks, face first, into her place at the bottom right. Skip, or Escape, sends her there at once.
  const WEL_LIGHTS=[[7,30],[15,64],[23,16],[29,80],[71,18],[79,66],[87,32],[93,74],[12,46],[86,50],[37,10],[63,86]];
@@ -338,16 +362,25 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    '<div class="g-wel-lumi" aria-hidden="true"></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
    '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
    '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+"</div></div></div>";
+  const sound=soundButton();
+  sound.classList.remove("g-nudge");
+  sound.setAttribute("aria-label","Lumina’s voice and Garden sounds");
+  el.querySelector(".g-wel-skip").before(sound);
   document.body.append(el);document.body.style.overflow="hidden";requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
   const host=el.querySelector(".g-wel-lumi"),sayEl=el.querySelector(".g-wel-say"),dots=[...el.querySelectorAll(".g-wel-dots i")];
-  let voice=new Audio(),n=-1,timer=0,ticker=0,lead=0,done=false,tapped=false,view=null,mouths=null;voice.preload="auto";
+  let voice=new Audio(),n=-1,timer=0,ticker=0,lead=0,done=false,tapped=false,view=null,voiceId=null;voice.preload="auto";
   fireflies(el.querySelector(".g-wel-motes"));
-  fetch(asset("ui/voice/mouth.json")).then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>{});
-  // how loud her voice is now, 0..1 (-1 when she isn't speaking)
-  function level(){if(n<0||n>=WELCOME.length||voice.paused)return -1;const env=mouths&&mouths[voiceKey(WELCOME[n])];if(!env)return -1;const i=Math.floor(voice.currentTime*25);return i<env.length?+env[i]/9:0}
+  function soundChanged(){
+   voice.muted=!Sound.on;
+   Sound.speech(Sound.on);
+   el.querySelector(".g-wel-tap").lastChild.textContent=Sound.on?"Tap to hear Lumina":"Tap to begin";
+  }
+  soundChanged();
+  window.addEventListener("garden:sound",soundChanged);
+  follow(()=>n<0||n>=WELCOME.length?null:movingLips(voice,voiceId));
   const big=!(navigator.connection&&/(^|-)[23]g$/.test(navigator.connection.effectiveType||""));
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const ready=figure(big).then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.voice(level);L.act("wave")}).catch(()=>{});
+  const ready=figure(big).then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.act("wave")}).catch(()=>{});
   // her words, one at a time as she says them (keeping pace with her clip once it plays)
   function words(text,secs){clearInterval(ticker);const parts=text.split(" ");let at=0;
    sayEl.innerHTML=parts.map(w=>{const s=at;at+=w.length+1;return'<span data-at="'+s/text.length+'"'+(WEL_GOLD.test(w)?' class="lit"':"")+">"+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>"}).join(" ");
@@ -362,13 +395,13 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    words(text,guess);
    voice.onloadedmetadata=()=>{if(n===i&&isFinite(voice.duration))words(text,voice.duration*.9)};
    voice.onended=()=>next(500);voice.onerror=()=>next(guess*1000);
-   voice.muted=!Sound.on;voice.src=asset("ui/voice/"+voiceKey(text)+".mp3");
+   voiceId=voiceKey(text);voice.muted=!Sound.on;voice.src=asset("ui/voice/"+voiceId+".mp3");
    voice.play().catch(e=>{if(done)return;
     // sound held back until a tap: she waits for one
     if(e&&e.name==="NotAllowedError"&&!tapped){clearInterval(ticker);clearTimeout(lead);live&&live.hush();n=-1;sayEl.textContent="";el.classList.remove("talking","beat-0");el.classList.add("waiting");dots.forEach(d=>d.classList.remove("on"));return}
     next(guess*1000)})}
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0)}
-  function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();live&&live.voice(null);
+  function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
    try{localStorage.setItem(WKEY,"1")}catch{}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
@@ -378,7 +411,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    requestAnimationFrame(()=>{host.style.clipPath="circle("+f.r+"px at "+f.x+"px "+f.y+"px)";host.style.transform="translate("+(b.left+b.width/2-f.x)+"px,"+(b.top+b.height/2-f.y)+"px) scale("+(b.width/(2*f.r))+")"});
    setTimeout(()=>{if(view&&live)live.unmount(view);el.remove();welcoming=false;wrap.classList.remove("g-welcome-in-flight");btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true});
     if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
-  el.addEventListener("click",e=>{if(!e.target.closest(".g-wel-skip"))begin()});
+  el.addEventListener("click",e=>{if(!e.target.closest(".g-wel-skip,.g-sound"))begin()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave()});
   // the place's name first, while she comes into the light; she speaks once she's there (or soon, without her)
   Promise.all([wait(reduce.matches?300:2600),Promise.race([ready,wait(9000)])]).then(()=>{if(!done)line(0)});
@@ -405,11 +438,9 @@ function links(){
 
 /* ========================================================== BUTTON FEEL */
 function feel(){
- const sel="a.button,button,.quest-button,.g-btn,.g-card,[role=button],summary,.g-guide-links a";
- document.addEventListener("pointerover",e=>{const t=e.target.closest(sel);if(t&&!t.contains(e.relatedTarget))Sound.ui("hover")});
- document.addEventListener("pointerdown",e=>{Sound.resumeIfOn();const t=e.target.closest("a.button,button.button,.button,.quest-button,.g-btn");if(!t||reduce.matches)return;const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");d.className="g-ripple";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left)+"px;top:"+(e.clientY-r.top)+"px";t.append(d);setTimeout(()=>d.remove(),800)},{passive:true});
- document.addEventListener("click",e=>{if(e.target.closest(sel))Sound.ui("click")});
- document.addEventListener("keydown",()=>Sound.resumeIfOn(),{once:true});
+ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn();const t=e.target.closest("a.button,button.button,.button,.quest-button,.g-btn");if(!t||reduce.matches)return;const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");d.className="g-ripple";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left)+"px;top:"+(e.clientY-r.top)+"px";t.append(d);setTimeout(()=>d.remove(),800)},{passive:true});
+ document.addEventListener("keydown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn()});
+ document.addEventListener("click",()=>Sound.resumeIfOn(),{passive:true});
 }
 
 /* ================================================================ TOAST */
@@ -422,6 +453,7 @@ function init(){
  if(embedded){root.classList.add("g-embedded");feel();requestAnimationFrame(()=>glassify());return}
  if(cfg.art||page==="explore"){buildStage();setArt(cfg.art,cfg.dim);if(page==="explore"){exploreArt();addEventListener("hashchange",exploreArt)}}
  if(cfg.scene)Sound.scene(cfg.scene);
+ try{if(sessionStorage.getItem("garden-sound-started"))Sound.start()}catch{}
  if(cfg.art||page==="explore"){const dimmer=()=>root.classList.toggle("g-dim",!!cfg.dim||scrollY>innerHeight*.4);addEventListener("scroll",dimmer,{passive:true});dimmer()}
  if(page!=="map"&&page!=="index")fireflies();
  for(const f of [topbar,links,feel,Lumina.build,cardThumbs,heroCue,trail]){try{f()}catch(e){console.error(e)}}

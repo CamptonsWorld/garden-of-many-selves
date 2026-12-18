@@ -3,7 +3,7 @@ window.gardenPlaces=[
 ["intuition","Star Observatory","Observatory","Make a birth chart or reflect on an astrology prompt.","Follow the steps to a room for looking up and looking inward.","Approach the telescope","Make a birth chart","intuition",52,12],
 ["sun","Sun Terrace","Sun Terrace","Reflect on how you show up in the world.","Pass between the columns to the open terrace.","Step onto the terrace","Explore a Sun Terrace prompt","sun",79,17],
 ["grove","Quiet Grove","Quiet Grove","Rest, breathe, or keep a flower.","The path leads to a bench beneath the trees.","Sit on the bench","Take a moment of rest","grove",15,43],
-["self","Tree of Self","Tree of Self","Find the fairy house tucked between the roots, or plant an intention outside.","The small fairy door is nestled between the roots at the crossroads.","Open the fairy door","Plant an intention","self",44,46],
+["self","Tree of Self","Tree of Self","Your garden plot is here, beside the little fairy house.","Follow the stone path under the oak to plant or tend a seed.","Explore the Tree of Self","Plant an intention","self",44,46],
 ["moon","Moon Garden","Moon Garden","Write down a dream or an image you remember.","Follow the stone steps down to the moon gate below the cliff.","Enter the moon gate","Open a dream prompt","moon",82,44],
 ["library","Wisdom Library","Library","Browse free prompts and grounding practices.","Follow the woodland path to the warmly lit library door.","Go to the reading table","Browse the free practices","library",19,69],
 ["water","Healing Waters","Healing Waters","Reflect by the spring or see Dani’s services.","Follow the path to the shrine, where a shallow pool spills into the creek.","Approach the water shrine","Explore Reiki","booking",66,73],

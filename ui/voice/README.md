@@ -25,3 +25,13 @@ python tools/lumina-voice/voice_site.py .
 
 The script renders only lines that have no clip, and removes clips for lines the site no
 longer says.
+
+## Lip movement
+
+The welcome and guide use the clip's playback time to follow two curves in
+`mouth.json`. The main digit strings control jaw opening. The `_round` strings
+estimate lip rounding. Each digit represents 40 ms. Both curves are derived
+locally from the audio, so they approximate the sounds without phoneme labels.
+To update only these curves after changing recordings, run
+`python tools/lumina-voice/voice_site.py . --measure-only`. This requires the
+same Python packages as above and works with Voicebox closed.

@@ -145,7 +145,7 @@ visit({
         return () => world.rest(false);
       } },
     { id: 'lantern', label: 'Hanging lantern', hint: 'Follow the breathing light', at: [2.02, 1.34, 0.35], hit: [2.02, 1.7, 0.35], size: [0.5, 0.7, 0.5], aura: 1.5, view: 'lantern', title: 'Find your rhythm',
-      open(body) { body.append(h('p', 'Choose how you want to feel, not a diagnosis. Let your breath remain gentle and comfortable. The lantern fills as you breathe in and settles as you breathe out.')); return breathing(body, { follow: world.breathe, what: 'the lantern' }); } },
+      open(body) { body.append(h('p', 'Choose how you want to feel. Let your breath remain gentle and comfortable. The lantern fills as you breathe in and settles as you breathe out.')); return breathing(body, { follow: world.breathe, what: 'the lantern' }); } },
     { id: 'aster', label: 'Moon Aster', hint: 'Keep a rest flower', at: [0.98, 0.3, 2.35], hit: [0.98, 0.6, 2.25], size: [0.4, 0.45, 0.4], aura: 0.8, color: '#d9b6ff', view: 'aster', title: 'Rest deserves a flower, too',
       open(body) {
         world.aster.want = 1;

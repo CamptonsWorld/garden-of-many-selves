@@ -5,6 +5,7 @@ import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
 import { visited } from './keep.js';
+import { roomSound } from '../../../ui/woodland.js';
 
 const params = new URLSearchParams(location.search);
 export const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -80,11 +81,24 @@ export function walkControls({ canvas, phone, walk, on }) {
 
 /** "Garden paths": the way to every other place. Returns { button, isOpen(), show(on) }. */
 export function gardenPaths(mine) {
+  roomSound(mine, document.querySelector('.hud-actions'));
+  const host = ['water','oracle'].includes(mine);
+  if (host) {
+    const url = mine==='water' ? '../services.html?from=water' : '../explore.html?from=oracle#reading';
+    const label = mine==='water' ? 'Sessions with Dani' : 'Readings with Dani';
+    const invite = h('a.dani-visit',{href:url},h('img',{src:'../art/dani.webp',alt:''}),h('span',label));
+    document.getElementById('begin')?.append(invite);
+  }
   const paths = h('div.paths', { hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Garden paths' });
   const open = button('Garden paths', () => showPaths(true), 'quiet');
   const pathsClose = button('Close', () => showPaths(false), 'quiet');
+  const trail = window.GardenTrail;
+  const byId = new Map(PLACES.map(p => [p[0],p]));
+  const destinations = trail ? [...trail.loop, 'atlas'].map(id => byId.get(id)) : PLACES;
+  const next = trail && byId.get(trail.adjacent(mine,1));
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('ul', ...PLACES.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
+    h('ul', ...destinations.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
       link('The Campfire', '../campfire.html?from=world-' + (mine === 'intuition' ? 'observatory' : mine === 'self' ? 'index' : mine)), pathsClose)));
   document.body.append(paths);
@@ -214,7 +228,7 @@ export async function visit(def) {
   // ---- what Lumina says --------------------------------------------------------------------------------------------------
   let typing = 0;
   function say(text) {
-    clearInterval(typing);
+    clearInterval(typing); her?.caption();
     line.classList.toggle('on', !!text);
     live.textContent = text || '';
     if (!text) return;
@@ -222,7 +236,11 @@ export async function visit(def) {
     let i = 0;
     lineText.textContent = '';
     her?.act('talk', Math.min(6, 1 + text.length * 0.035));
-    typing = setInterval(() => { lineText.textContent = text.slice(0, (i += 1)); if (i >= text.length) clearInterval(typing); }, 30);
+    typing = setInterval(() => {
+      lineText.textContent = text.slice(0, ++i);
+      her?.caption(text[i - 1]);
+      if (i >= text.length) { clearInterval(typing); her?.caption(); }
+    }, 30);
   }
 
   // ---- the things to touch -----------------------------------------------------------------------------------------------

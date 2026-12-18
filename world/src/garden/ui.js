@@ -14,7 +14,7 @@ const TALK = {
   ask: {
     text: 'What would you like to tend today?',
     choices: [
-      { label: 'Plant an intention', hint: 'Intention Plot', href: 'intentions.html' },
+      { label: 'My garden plot', hint: 'plant or tend an intention', href: 'intentions.html#plots' },
       { label: 'Walk the Intention Garden', hint: 'view the English cottage garden', href: 'intention-walk.html' },
       { label: 'Open today’s Daily Tending', hint: 'a short prompt', href: 'explore.html#daily' },
       { label: 'Step through the fairy door', hint: 'a little house for play and comfort', href: 'fairy-house.html?from=world' },

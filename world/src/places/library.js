@@ -208,7 +208,7 @@ visit({
         const plants = globalThis.GardenBotany?.plants ?? {}, ids = ['lavender', 'chamomile', 'peppermint'].filter((k) => plants[k]), box = h('div', { 'aria-live': 'polite' });
         const show = (id) => { const p = plants[id]; world.herb(['lavender', 'chamomile', 'peppermint'].indexOf(id)); box.replaceChildren(h('div.flower', { html: flowerArt(id) }), h('h3', p.name), h('p.soft', p.latin), h('p', p.shape), h('p', h('b', 'Tradition. '), p.tradition), h('p', h('b', 'Evidence. '), p.evidence), h('p', h('b', 'Take care. '), p.caution), row(link('About the plant ↗', p.plant), link('About the evidence ↗', p.health))); };
         if (!ids.length) { body.append(h('p', 'The cards couldn’t be read just now. The Herbarium has them too.'), row(link('Open the Herbarium', '../explore.html#flowers'))); return undefined; }
-        body.append(choices('Choose a card', ids.map((k) => [k, plants[k].name]), show, ids[0]), box, h('p.reader-note', 'For learning, not medical advice.'));
+        body.append(choices('Choose a card', ids.map((k) => [k, plants[k].name]), show, ids[0]), box);
         show(ids[0]);
         return () => world.herb(-1);
       } },

@@ -160,8 +160,8 @@ async function build(w) {
 // the offerings, in the site's own words (services.html)
 const BOOK = 'https://planoly.store/danidownloads';
 const OFFERS = [
-  ['Reiki Sessions', 'Complementary wellness', 'A quiet space to pause and receive. See Dani Downloads for current session details or availability.', [['Arrive', 'Settle in. There’s nothing you need to prepare.'], ['Receive', 'A quiet session of Reiki with Dani.'], ['Return gently', 'Take a moment before stepping back into your day.']], 'Check Reiki availability', 'Reiki is a complementary wellness practice, not medical care.'],
-  ['General Question Reading', 'Personal reading', 'Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.', [['Bring a question', 'Choose one question or situation that’s on your mind.'], ['The reading', 'Dani offers a reading around what you brought.'], ['Take it with you', 'Keep what resonates. Note it in your Atlas if you like.']], 'Check reading availability', 'Readings are for reflection and perspective, not predictions or professional advice.'],
+  ['Reiki Sessions', 'Complementary wellness', 'A quiet space to pause and receive. See Dani Downloads for current session details or availability.', [['Arrive', 'Settle in. There’s nothing you need to prepare.'], ['Receive', 'A quiet session of Reiki with Dani.'], ['Return gently', 'Take a moment before stepping back into your day.']], 'Check Reiki availability'],
+  ['General Question Reading', 'Personal reading', 'Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.', [['Bring a question', 'Choose one question or situation that’s on your mind.'], ['The reading', 'Dani offers a reading around what you brought.'], ['Take it with you', 'Keep what resonates. Note it in your Atlas if you like.']], 'Check reading availability'],
 ];
 visit({
   id: 'water', name: 'Healing Waters', short: 'the spring', painted: '../map.html#room-water', sit: 'Come to the spring', hello: 'Rest by the shrine, or open Dani’s offerings when you feel ready.',
@@ -178,7 +178,7 @@ visit({
       open(body) {
         world.lift(true);
         const box = h('div');
-        const show = (i) => { const [name, kind, say, steps, go, fine] = OFFERS[i]; box.replaceChildren(h('p.eyebrow', kind), h('h3', name), h('p', say), h('ol.kept', ...steps.map(([a, b]) => h('li', h('b', a), h('p', b)))), row(link(`${go} ↗`, BOOK, 'primary')), h('p.reader-note', fine)); };
+        const show = (i) => { const [name, kind, say, steps, go] = OFFERS[i]; box.replaceChildren(h('p.eyebrow', kind), h('h3', name), h('p', say), h('ol.kept', ...steps.map(([a, b]) => h('li', h('b', a), h('p', b)))), row(link(`${go} ↗`, BOOK, 'primary'))); };
         body.append(h('p', 'Personal readings and Reiki, offered beside the spring where the Garden’s water runs clear.'), choices('Choose an offering', OFFERS.map(([n], i) => [i, n]), show, 0), box,
           h('p.reader-note', 'Current prices, availability and booking details are handled at Dani Downloads, outside the Garden.'), row(link('All offerings', '../services.html?from=water'), link('Try a free card pile', './oracle.html')));
         show(0);

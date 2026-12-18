@@ -105,3 +105,20 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
  .talk-choices small{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Keep the 3D sound switch reachable without crowding the place name. */
+.hud-actions .garden-sound{padding:0;min-width:40px;min-height:40px;justify-content:center}
+.garden-sound[aria-pressed="true"] .sound-cross,.garden-sound[aria-pressed="false"] .sound-waves{display:none}
+@media(max-width:600px){
+ .hud-actions:has(.garden-sound){gap:5px;flex:1 0 235px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+ .hud-actions:has(.garden-sound) kbd{display:none}
+ .hud-top:has(.garden-sound){gap:6px;align-items:flex-start;padding-inline:9px}
+ .hud-top:has(.garden-sound) .hud-title{padding:8px 10px;min-width:0}
+ .hud-top:has(.garden-sound) .hud-title img,.hud-top:has(.garden-sound) .hud-title small{display:none}
+ .hud-top:has(.garden-sound) .hud-title span{font-size:.78rem}
+}
+@media(max-width:359px){
+ .hud-top:has(.garden-sound) .hud-title span{display:none}
+ .hud-top:has(.garden-sound) .hud-title img{display:block;width:26px;height:26px}
+ .hud-top:has(.garden-sound) .hud-title{padding:6px;flex-shrink:0}
+}

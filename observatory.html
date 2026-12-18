@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="observatory.css"><script defer src="vendor/astronomy-engine-2.1.19.js"></script><script defer src="star-chart-model.js"></script><script defer src="observatory.js"></script><script defer src="star-observatory.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script><script defer src="ui/sky3d.bundle.js"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
 <body><main class="wrap observatory">
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><a class="button" href="map.html#room-intuition">Back</a><a class="button" href="map.html">Back to map</a></header>
@@ -45,7 +46,7 @@
 <section class="chart-workbench chart-results" id="chart-results" hidden aria-labelledby="chart-result-title">
  <h2 id="chart-result-title" tabindex="-1">Your birth sky</h2><p id="result-explanation"></p>
  <div id="result-placements" class="result-placements"></div>
- <p class="note">Tropical astrology; city centers are approximate and historical time-zone records can vary. The chart calculates sky positions; the meanings are symbolic and not predictions.</p>
+ <p class="note">Tropical astrology; city centers are approximate and historical time-zone records can vary. The chart calculates sky positions; the meanings are symbolic.</p>
 </section>
 <details class="wheel-drawer" id="zodiac-wheel-section"><summary>Explore the Zodiac Wheel without birth details</summary>
 <div class="observatory-workbench">
@@ -69,7 +70,7 @@
 </section>
 <details class="chart-sources"><summary>How this works and data sources</summary>
  <p>Planet positions are calculated by <a href="https://github.com/cosinekitty/astronomy/tree/master/source/js">Astronomy Engine</a> (<a href="vendor/astronomy-engine-LICENSE.txt">MIT license</a>). This is a Big Three chart, not a full chart of houses, aspects, or transits. <a href="https://aa.usno.navy.mil/faq/GAST">USNO explains sidereal time</a>.</p>
- <p>City-center coordinates and time zones come from <a href="https://www.geonames.org/export/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the local index omits unrelated fields and rounds coordinates. Confirm the actual birth time and zone if the result is near a sign boundary. Nothing on this page is a substitute for professional advice.</p>
+ <p>City-center coordinates and time zones come from <a href="https://www.geonames.org/export/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the local index omits unrelated fields and rounds coordinates. Confirm the actual birth time and zone if the result is near a sign boundary.</p>
 </details>
 <noscript><p>A chart needs JavaScript. You can still <a href="map.html#room-intuition">return to the observatory room</a>.</p></noscript>
 </main></body></html>

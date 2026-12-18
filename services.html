@@ -96,6 +96,7 @@ body{margin:0}
 <script defer src="services-return.js"></script>
 <script defer src="ui/garden-ui.js"></script>
 <link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
 <body>
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" id="services-back" href="index.html">Back</a><a class="button" href="map.html">Map</a><a class="button" href="atlas.html">My Atlas</a></nav></header>
@@ -152,11 +153,11 @@ const OFFERS=[
  {id:"reading",kicker:"Personal reading",title:"General Question Reading",img:"art/oracle-room.webp",thumb:"art/oracle-room-small.webp",short:"Bring one question or situation you’d like to explore.",
   say:"Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.",
   steps:[["Bring a question","Choose one question or situation that’s on your mind."],["The reading","Dani offers a reading around what you brought."],["Take it with you","Keep what resonates. Note it in your Atlas if you like."]],
-  cta:"Check reading availability",fine:"Readings are for reflection and perspective, not predictions or professional advice."},
+  cta:"Check reading availability",fine:""},
  {id:"reiki",kicker:"Complementary wellness",title:"Reiki Sessions",img:"art/water-room.webp",thumb:"art/water-room-small.webp",short:"A quiet space to pause and receive.",
   say:"A quiet space to pause and receive. See Dani Downloads for current session details or availability.",
   steps:[["Arrive","Settle in. There’s nothing you need to prepare."],["Receive","A quiet session of Reiki with Dani."],["Return gently","Take a moment before stepping back into your day."]],
-  cta:"Check Reiki availability",fine:"Reiki is a complementary wellness practice, not medical care."},
+  cta:"Check Reiki availability",fine:""},
  {id:"recordings",kicker:"In development",title:"Guided Recordings",img:"art/moon-room.webp",thumb:"art/moon-room-small.webp",short:"Room for Dani’s original audio and self-paced practices as they’re ready.",soon:true,
   say:"Room for Dani’s original audio and self-paced practices as they’re ready.",steps:[],cta:"",fine:"Not bookable here yet."},
  {id:"future",kicker:"Future offerings",title:"More ways to work together",img:"art/sun-room.webp",thumb:"art/sun-room-small.webp",short:"Space for new sessions and experiences as the Garden grows.",soon:true,
@@ -181,7 +182,7 @@ function open(id,from){const o=OFFERS.find(x=>x.id===id);last=from;
  $("sheet-img").src=o.img;$("sheet-img").alt=o.title;$("sheet-kicker").textContent=o.kicker;$("sheet-title").textContent=o.title;$("sheet-say").textContent=o.say;
  $("sheet-steps").innerHTML=o.steps.map(([b,t])=>"<li><b>"+b+"</b>"+t+"</li>").join("");$("sheet-steps").hidden=!o.steps.length;
  $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+' ↗</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a free card pile</a>';
- $("sheet-fine").textContent=o.fine;
+ $("sheet-fine").hidden=!o.fine;$("sheet-fine").textContent=o.fine;
  $("sheet").classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>$("sheet-title").focus({preventScroll:true}),80);
  if(window.Garden){Garden.sound.ui("open");Garden.lumina.set([id==="reiki"?"Rest is a practice too. Let the water hold the rest of the day for a while.":id==="reading"?"Hold your question lightly. The cards tend to answer the one underneath it.":"Some things are still growing here. Check back as the Garden fills in.",["explore.html#reading","oracle:room","Try a free card pile","See what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water."]])}
 }
