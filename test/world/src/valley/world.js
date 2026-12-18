@@ -18,6 +18,65 @@ export function fromValley(u, v) {
   return [u * DX - v * DZ, u * DZ + v * DX];
 }
 
+/** The hour the Garden holds: late golden hour (?hour= for another). */
+export const HOUR0 = (() => {
+  const p = new URLSearchParams(globalThis.location?.search ?? '');
+  return p.has('hour') ? Number(p.get('hour')) : 20.18;
+})();
+/**
+ * The way from the Tree of Self to where the walk begins, a unit (x, z): the evening sun stands behind the Tree and
+ * well to one side, so its light rakes across bark and grass. (The sun's own place is worked out as the sky does.)
+ */
+export const APPROACH = (() => {
+  const t = Math.min(1, Math.max(0, (HOUR0 - 12) / 8.5));
+  const left = ((88 - 64 * t) * Math.PI) / 180;
+  const hx = Math.cos(left) * DX + Math.sin(left) * DZ;
+  const hz = Math.cos(left) * DZ - Math.sin(left) * DX;
+  const a = Math.atan2(-hx, -hz) + 1.15;
+  return [Math.sin(a), Math.cos(a)];
+})();
+/**
+ * The Garden's other places, each with the way it lies from the Tree of Self: [id, name, x, z] (a unit vector). The
+ * ways are read off the Garden's painted map (its `map-positions.json`), turned so that the map's entry trail is the
+ * walk in. A worn path leaves the Tree for each.
+ */
+export const WAYS = (() => {
+  const self = [34.38, 40.04];
+  const on = (p) => [(p[0] - self[0]) * 15.36, (p[1] - self[1]) * 10.24];
+  const entry = on([44, 91]);
+  const turn = Math.atan2(APPROACH[0], APPROACH[1]) - Math.atan2(entry[0], entry[1]);
+  const places = [
+    ['pool', 'Reflection Pool', [18.68, 20.61]], ['intuition', 'Star Observatory', [42.12, 10.94]], ['sun', 'Sun Terrace', [69.27, 11.82]],
+    ['grove', 'Quiet Grove', [11.78, 42.87]], ['moon', 'Moon Garden', [86.72, 29.59]], ['library', 'Wisdom Library', [16.99, 66.21]],
+    ['water', 'Healing Waters', [58.85, 71.19]], ['oracle', 'Oracle Nook', [83.59, 69.14]], ['crypt', 'The Shadow Crypt', [34.51, 65.92]],
+    ['labyrinth', 'The Labyrinth', [54.04, 34.67]], ['campfire', 'The Campfire', [68.75, 49.8]],
+  ];
+  return places.map(([id, name, p]) => {
+    const d = on(p), a = Math.atan2(d[0], d[1]) + turn;
+    return [id, name, Math.sin(a), Math.cos(a)];
+  });
+})();
+const WAY_ANGLES = [Math.atan2(APPROACH[0], APPROACH[1]), ...WAYS.map((w) => Math.atan2(w[2], w[3]))];
+/** How far (x, z) is from the paths beaten round the Tree of Self: a ring about its roots, and a way out to each place. */
+function treePaths(x, z) {
+  const dx = x - TREE[0], dz = z - TREE[1], r = Math.hypot(dx, dz);
+  if (r > 150 || r < 7) return 1e3;
+  const a = Math.atan2(dx, dz);
+  // the ring, trodden wide
+  let best = Math.abs(r - (25 + 2.2 * Math.sin(a * 3 + 0.7))) * 0.5;
+  for (let k = 0; k < WAY_ANGLES.length; k++) {
+    // the walk in is the broadest, and runs right to the gateway; the others leave from the ring
+    const from = k ? 24 : 9, to = k ? 128 : 140;
+    if (r < from || r > to) continue;
+    let da = a - WAY_ANGLES[k] - (k ? 0.07 * Math.sin(r / 19 + k * 1.7) : 0.025 * Math.sin(r / 23));
+    da = Math.abs(da - Math.round(da / (Math.PI * 2)) * Math.PI * 2);
+    if (da > 0.6) continue;
+    const ends = Math.max(0, 12 - (to - r)) * 0.12;
+    best = Math.min(best, Math.sin(da) * r * (k ? 0.62 : 0.34) + ends);
+  }
+  return best;
+}
+
 function hash(ix, iz, seed) {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(seed, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -172,14 +231,14 @@ export function heightAt(x, z) {
 export function pathDistance(x, z) {
   const u = x * DX + z * DZ;
   const v = -x * DZ + z * DX;
-  let best = 1e3;
+  let best = treePaths(x, z);
   // one runs from the tree down to the tarn
   if (u >= -60 && u <= 372) {
     const pv = -4 + 30 * Math.sin(u / 95) + 9 * Math.sin(u / 37 + 1.3) + (u / 372) * 22;
     const slope = (30 / 95) * Math.cos(u / 95) + (9 / 37) * Math.cos(u / 37 + 1.3) + 22 / 372;
     // it peters out at both ends
     const ends = Math.max(0, 14 - (u + 60), 14 - (372 - u)) * 0.12;
-    best = Math.abs(v - pv) / Math.sqrt(1 + slope * slope) + ends;
+    best = Math.min(best, Math.abs(v - pv) / Math.sqrt(1 + slope * slope) + ends);
   }
   // a second crosses it on the slope, from the groves on one side of the valley to those on the other
   if (v > -250 && v < 280) {
