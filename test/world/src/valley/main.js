@@ -24,6 +24,7 @@ import { createTarn } from './water.js';
 import { APPROACH, fromValley, heightAt, HERO, HOUR0, paint, START, tarnDistance, TREE, WAYS } from './world.js';
 import { createTreeOfSelf } from '../garden/tree-of-self.js';
 import { createFairyClearing } from '../garden/fairy-clearing.js';
+import { stepThrough, warm } from '../places/step.js';
 import { createGardenUI } from '../garden/ui.js';
 
 const params = new URLSearchParams(location.search);
@@ -711,7 +712,10 @@ function tick(dt) {
   ui.setDistance(toBark);
   treeOfSelf.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), Math.max(0, 1 - toBark / 9));
   // walking in at the opening takes you inside, to the hall of doors
-  if (!entering && !ui.open && Math.hypot(player.x - treeOfSelf.door.x, player.z - treeOfSelf.door.z) < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; ui.go('world/heart.html?walk'); }
+  // the gateway: near it, the hall is fetched ahead; in it, the hall's own picture comes up and you are through
+  const toDoor = Math.hypot(player.x - treeOfSelf.door.x, player.z - treeOfSelf.door.z);
+  if (toDoor < 34) warm('./heart.html?walk&via=meadow', './places/vistas/heart.webp');
+  if (!entering && !ui.open && toDoor < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; stepThrough('./heart.html?walk&via=meadow', ['./places/vistas/heart.webp', '../art/self-room.webp']); }
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
   frame.render(scene, camera);
@@ -789,6 +793,18 @@ run();
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1000);
 document.body.classList.add('ready');
+addEventListener('pageshow', (e) => { if (e.persisted) entering = false; });
+if (params.has('via')) {
+  // (stepped out of the Tree: no need to be asked to begin again)
+  document.body.classList.add('begun');
+  setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
+}
+if (params.has('shot')) {
+  // (?shot: the meadow alone, without her, for tools/shots)
+  document.documentElement.classList.add('shot');
+  wanderer.group.visible = false;
+  setTimeout(() => (window.__shotReady = true), 5000);
+}
 block.ready();
 // for the measuring tools
 window.__block = { ready: true, block, timings };

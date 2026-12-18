@@ -172,6 +172,12 @@ export async function visit(def) {
 
   // ---- where the eye is ------------------------------------------------------------------------------------------------
   const VIEWS = Object.fromEntries(Object.entries(def.views).map(([k, v]) => [k, { at: V(...v.at), to: V(...v.to), wide: v.wide ?? 68, tall: v.tall ?? 0.62, shift: v.shift ?? 0 }]));
+  if (def.roam) {
+    // (the eye behind her as she steps in: the picture tools/shots takes of a place, and what a doorway shows of it)
+    const roam = { ...def.roam, ...world.roam }, [sx, sz] = roam.from, f = roam.face ?? [0, 0], yaw = Math.atan2(f[0] - sx, f[1] - sz), c = Math.cos(0.16), far = roam.eye ?? 3.3;
+    const from = V(sx - Math.cos(yaw) * 0.42, (roam.y ?? w.ground(sx, sz)) + 1.32, sz + Math.sin(yaw) * 0.42);
+    VIEWS.walk = { at: from.clone().add(V(-Math.sin(yaw) * c * far, Math.sin(0.16) * far, -Math.cos(yaw) * c * far)), to: V(from.x + Math.sin(yaw) * c * 6, from.y - Math.sin(0.16) * 6 + 0.12, from.z + Math.cos(yaw) * c * 6), wide: 84.4, tall: 0.62, shift: 0 };
+  }
   const first = VIEWS.far ?? VIEWS.path;
   const eye = { at: first.at.clone(), to: first.to.clone(), wide: first.wide, tall: first.tall, shift: 0 };
   let glide = null, place = 'path';
@@ -247,7 +253,7 @@ export async function visit(def) {
   let state = 'path'; // path | going | here | walk | panel
   let walk = null, blend = null, home = 'seat', told = null; // (home: where a panel closes to, the seat or her feet)
   let hover = null, closing = null, opened = null;
-  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
+  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, walkTo: (x, z) => walk?.go(V(x, 0, z)), step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
   const spots = def.spots(ctx).map((s) => {
     const at = V(...s.at), el = h('button.pile-label', { type: 'button', 'aria-label': `${s.label}. ${s.hint}` }, h('b', s.label), h('small', s.hint));
     const hit = new THREE.Mesh(new THREE.BoxGeometry(...(s.size ?? [0.6, 0.6, 0.6])), new THREE.MeshBasicMaterial({ visible: false }));
@@ -290,7 +296,7 @@ export async function visit(def) {
     const s = spots.find((x) => x.id === id);
     if (!s || (state !== 'here' && state !== 'panel' && state !== 'walk')) return;
     if (state === 'panel') { closing?.(); closing = null; }
-    if (s.href) { location.href = s.href; return; }
+    if (s.href) { if (s.enter) s.enter(ctx); else location.href = s.href; return; }
     if (state === 'walk') { walk.still(); eyeFromCamera(); document.body.classList.remove('walking'); }
     state = 'panel';
     opened = s;
@@ -544,18 +550,39 @@ export async function visit(def) {
   };
   placeCamera(0);
   await finish.ready(scene, camera);
+  const shot = params.get('shot');
+  // (come in through a doorway: she is on her feet before the veil lifts, so the picture you walked into is the one you are in)
+  const arriving = !!def.roam && shot === null && params.has('walk') && params.has('via');
+  if (arriving) { await setOut('path'); blend = null; }
   tick(0.016);
   tick(0.016);
   await stage(1);
   $('loading').classList.add('gone');
   document.body.classList.add('ready');
+  setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
+  if (arriving && state === 'walk') {
+    // ...and she carries on in, a few steps, as she was walking
+    const [sx, sz] = def.roam.from, f = def.roam.face ?? [0, 0], l = Math.hypot(f[0] - sx, f[1] - sz) || 1, far = Math.min(2.6, l * 0.5);
+    walk.go(V(sx + ((f[0] - sx) / l) * far, 0, sz + ((f[1] - sz) / l) * far));
+  }
+  // (?shot or ?shot=<view>: the place alone, held still at one of its views, for tools/shots)
+  if (shot !== null) {
+    document.documentElement.classList.add('shot');
+    if (her) her.object.visible = false;
+    goTo(VIEWS[shot] ?? first, 0);
+    for (let i = 0; i < 3; i++) tick(0.016);
+    window.__place = { VIEWS, eye, world, w, renderer, scene, camera, tick, goTo };
+    requestAnimationFrame(loop);
+    setTimeout(() => (window.__shotReady = true), 600);
+    return ctx;
+  }
   goTo('path', 4);
   her?.lookAt(VIEWS.path.at);
   her?.act('welcome', 4);
   // (for checking the place by eye: step it by hand)
   window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, frames: () => frames, sharp: () => sharp };
   requestAnimationFrame(loop);
-  sitButton.focus({ preventScroll: true });
+  if (!arriving) sitButton.focus({ preventScroll: true });
   if (params.has('seat')) sit();
   else if (params.has('walk')) setOut('path');
   return ctx;
