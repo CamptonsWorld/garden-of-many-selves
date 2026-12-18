@@ -211,7 +211,7 @@ const stones = createStones(field);
 scene.add(stones.group);
 // the Tree of Self: the great tree, with its fairy door turned to where the walk begins
 // (how far out the bark is, toward the start, measured off the trunk itself at the door's height)
-const SPAWN_FROM_TREE = 30;
+const SPAWN_FROM_TREE = 54;
 // You come to the tree with the evening sun behind it and a little to the right, as the Garden's painting of it is
 // lit: the crown edged in gold, the door glowing in the shade of the trunk.
 const towardStart = (() => {
@@ -223,13 +223,13 @@ const SPAWN = [TREE[0] + towardStart[0] * SPAWN_FROM_TREE, TREE[1] + towardStart
 const trunkRadius = (() => {
   trees.group.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
-  const far = 14;
+  const far = 30;
   const g = field.heightAt(TREE[0], TREE[1]);
   const at = (h) => {
     ray.set(new THREE.Vector3(TREE[0] + towardStart[0] * far, g + h, TREE[1] + towardStart[1] * far), new THREE.Vector3(-towardStart[0], 0, -towardStart[1]));
     ray.far = far;
     const hit = ray.intersectObjects(trees.group.children, false)[0];
-    return hit ? far - hit.distance : 2.4;
+    return hit ? far - hit.distance : 5.4;
   };
   return Math.max(at(1.1), at(1.6));
 })();

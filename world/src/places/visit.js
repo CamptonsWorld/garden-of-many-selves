@@ -97,7 +97,7 @@ export function gardenPaths(mine) {
   const destinations = trail ? [...trail.loop, 'atlas'].map(id => byId.get(id)) : PLACES;
   const next = trail && byId.get(trail.adjacent(mine,1));
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
     h('ul', ...destinations.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
       link('The Campfire', '../campfire.html?from=world-' + (mine === 'intuition' ? 'observatory' : mine === 'self' ? 'index' : mine)), pathsClose)));

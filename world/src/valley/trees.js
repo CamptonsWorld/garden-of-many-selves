@@ -357,10 +357,10 @@ void main() {
 /** Where the trees stand: [x, z, kind, scale, turn]. Kind 0 is the great tree. */
 function plant() {
   const random = mulberry(20);
-  const trees = [[TREE[0], TREE[1], 0, 1.75, 2.4]]; // the Tree of Self, far bigger than the valley's own
+  const trees = [[TREE[0], TREE[1], 0, 3.9, 2.4]]; // the Tree of Self, far bigger than the valley's own
   const clear = (x, z, gap) => {
     if (tarnDistance(x, z) < 1.75 || pathDistance(x, z) < 6) return false;
-    for (const t of trees) if (Math.hypot(t[0] - x, t[1] - z) < gap * (t[2] === 0 ? 5 : 1)) return false;
+    for (const t of trees) if (Math.hypot(t[0] - x, t[1] - z) < gap * (t[2] === 0 ? 10 : 1)) return false;
     return true;
   };
   /**

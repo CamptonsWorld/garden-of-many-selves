@@ -56,8 +56,8 @@ export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
   for (let i = 0; i < 11; i++) {
     // (the two either side of the door rise highest, so it sits between them as in the painting)
     const a = face + 0.5 + (i / 10) * (TAU - 1.0) + Math.sin(i * 5.1) * 0.1;
-    const len = 4 + 2.6 * Math.abs(Math.sin(i * 2.3));
-    const thick = 0.75 + 0.25 * Math.sin(i * 1.7) + (i === 0 || i === 10 ? 0.35 : 0);
+    const big = Math.max(1, girth / 2.4), len = (4 + 2.6 * Math.abs(Math.sin(i * 2.3))) * big;
+    const thick = (0.75 + 0.25 * Math.sin(i * 1.7) + (i === 0 || i === 10 ? 0.35 : 0)) * big;
     const root = new THREE.Mesh(new THREE.CylinderGeometry(0.08, thick, len, 8), i % 2 ? bark : barkHi);
     // lying outward from the trunk and down into the ground
     const mid = girth * 0.62 + len * 0.42;
