@@ -275,7 +275,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 @media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
-<script defer src="ui/garden-ui.js?v=woodland"></script>
+<script defer src="ui/garden-ui.js?v=arrival1"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
@@ -289,7 +289,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  <header class="t-top">
   <button class="t-brand" id="garden-masthead" type="button" aria-expanded="false" aria-controls="garden-explanation"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></button>
   <nav class="t-nav" aria-label="Threshold">
-   <button type="button" class="t-link" id="t-enter" aria-label="Walk with Lumina"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Enter</span></button>
+   <button type="button" class="t-link" id="t-enter" aria-label="Enter the Garden"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Enter</span></button>
    <button type="button" class="t-link" id="t-menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
   </nav>
   <section class="about" id="garden-explanation" aria-label="About the Garden of Many Selves" hidden>
@@ -301,10 +301,10 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 
  <section class="door" aria-labelledby="door-title">
   <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
-  <button class="orb-hit" type="button" aria-label="Walk with Lumina through the arch into the Garden"></button>
+  <button class="orb-hit" type="button" aria-label="Enter the Garden map through the arch"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
-   <button class="calling" id="main-door" type="button" aria-label="Your quest is calling. Walk with Lumina."><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg>Your quest is calling<svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg></button>
+   <button class="calling" id="main-door" type="button" aria-label="Your quest is calling. Enter the Garden."><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg>Your quest is calling<svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg></button>
    <nav class="paths" id="threshold-links" aria-label="Choose your path">
     <a href="map.html?from=door" style="--d:0s" data-enter><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
     <a href="atlas.html" style="--d:.12s"><span class="shine"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 6.5L8 16l2.5-6.5z"/></svg>Personal Atlas</a>
@@ -406,7 +406,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   <button type="button" class="hm-lumi-portrait g-reveal" id="hm-lumi-open" aria-label="Ask Lumina where to begin"><img src="ui/lumina.webp" alt="" loading="lazy"></button>
   <div class="g-reveal"><p class="eyebrow">Your guide</p><h2 id="hm-lumi">Meet Lumina</h2>
    <blockquote>There’s no wrong way to wander. I keep the lanterns lit, so follow whichever one catches your eye.</blockquote>
-   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door#walk" data-enter-more>Step through the arch</a></div>
+   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door" data-enter-more>Step through the arch</a></div>
   </div>
  </section>
 
@@ -467,9 +467,9 @@ function cross(href){
  if(reduce){location.assign(href);return}
  w.classList.add("crossing");setTimeout(()=>location.assign(href),1350);
 }
-$("main-door").addEventListener("click",()=>cross("map.html?from=door#walk"));
-document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door#walk"));
-$("t-enter").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("main-door").addEventListener("click",()=>cross("map.html?from=door"));
+document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door"));
+$("t-enter").addEventListener("click",()=>cross("map.html?from=door"));
 document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cross("map.html?from=door")},true);
 $("t-menu").addEventListener("click",()=>window.Garden&&Garden.menu.open());
 $("main-action").addEventListener("click",()=>{
