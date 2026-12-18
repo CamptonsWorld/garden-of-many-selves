@@ -85,7 +85,7 @@ const EXTENT = 1280;
 const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
 const FLOOR_SIZE = quality === 'low' ? 1024 : 1536;
 // the Garden's hour: late gold light, as the Tree of Self is painted
-const hour0 = params.has('hour') ? Number(params.get('hour')) : 19.85;
+const hour0 = params.has('hour') ? Number(params.get('hour')) : 20.18;
 const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
 const floorJob = offThread({ job: 'floor', size: FLOOR_SIZE }, () => ({ pixels: paintFloor(FLOOR_SIZE) }));
 await stage(0.04, 'Painting the sky');
@@ -211,29 +211,30 @@ const stones = createStones(field);
 scene.add(stones.group);
 // the Tree of Self: the great tree, with its fairy door turned to where the walk begins
 // (how far out the bark is, toward the start, measured off the trunk itself at the door's height)
-const SPAWN_FROM_TREE = 54;
+const SPAWN_FROM_TREE = params.has('out') ? 24 : 66; // ?out: you have just stepped out of the Tree
 // You come to the tree with the evening sun behind it and a little to the right, as the Garden's painting of it is
 // lit: the crown edged in gold, the door glowing in the shade of the trunk.
 const towardStart = (() => {
   const sun = sunDirection(hour0);
-  const a = Math.atan2(-sun.x, -sun.z) + 0.6;
+  const a = Math.atan2(-sun.x, -sun.z) + 1.15; // the low sun rakes across from the side, gold on bark and grass
   return [Math.sin(a), Math.cos(a)];
 })();
 const SPAWN = [TREE[0] + towardStart[0] * SPAWN_FROM_TREE, TREE[1] + towardStart[1] * SPAWN_FROM_TREE];
 const trunkRadius = (() => {
   trees.group.updateMatrixWorld(true);
   const ray = new THREE.Raycaster();
-  const far = 30;
+  const far = 60;
   const g = field.heightAt(TREE[0], TREE[1]);
   const at = (h) => {
     ray.set(new THREE.Vector3(TREE[0] + towardStart[0] * far, g + h, TREE[1] + towardStart[1] * far), new THREE.Vector3(-towardStart[0], 0, -towardStart[1]));
     ray.far = far;
     const hit = ray.intersectObjects(trees.group.children, false)[0];
-    return hit ? far - hit.distance : 5.4;
+    return hit ? far - hit.distance : 9.7;
   };
   return Math.max(at(1.1), at(1.6));
 })();
-const treeOfSelf = createTreeOfSelf(field, TREE, SPAWN, trunkRadius, SPAWN_FROM_TREE);
+let entering = false;
+const treeOfSelf = createTreeOfSelf(field, TREE, SPAWN, trunkRadius, 66);
 scene.add(treeOfSelf.group);
 if (quality !== 'low' && params.get('seeds') !== '0') scene.add(createFluff(field, quality === 'medium' ? 200 : 320));
 // time passes: the afternoon you start in is sunset twenty minutes later. ?drift=0 holds the hour; T and 1 to 4
@@ -261,7 +262,7 @@ const player = {
   vy: 0,
   vx: 0,
   vz: 0,
-  yaw: Math.atan2(towardStart[0], towardStart[1]), // facing the Tree of Self
+  yaw: Math.atan2(towardStart[0], towardStart[1]) + (params.has('out') ? Math.PI : 0), // facing the Tree of Self (or away, coming out of it)
   pitch: 0.04,
   onGround: true,
   walked: 0,
@@ -704,8 +705,11 @@ function tick(dt) {
   const gust = 0.5 + 0.5 * Math.sin(clock * 0.23) * Math.sin(clock * 0.37 + 1);
   sounds.update(dt, { wind: wind.speed, gust, tree, tarn, dusk: Math.min(1, Math.max(0, (sky.hour - 18.8) / 1.4)) });
   const toTree = treeOfSelf.distance(player.x, player.z);
-  ui.setDistance(toTree);
-  treeOfSelf.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), Math.max(0, 1 - toTree / 9));
+  const toBark = Math.max(0, toTree - trunkRadius);
+  ui.setDistance(toBark);
+  treeOfSelf.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), Math.max(0, 1 - toBark / 9));
+  // walking in at the opening takes you inside, to the hall of doors
+  if (!entering && !ui.open && Math.hypot(player.x - treeOfSelf.door.x, player.z - treeOfSelf.door.z) < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; ui.go('world/heart.html?walk'); }
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
   frame.render(scene, camera);
@@ -744,7 +748,7 @@ await stage(0.9, 'Warming up');
   }
   keys.clear();
   input.keys.clear();
-  Object.assign(player, { x: x0, z: z0, vx: 0, vz: 0, walked: 0, stride: 0, bob: 0, yaw: Math.atan2(towardStart[0], towardStart[1]), pitch: 0.04 });
+  Object.assign(player, { x: x0, z: z0, vx: 0, vz: 0, walked: 0, stride: 0, bob: 0, yaw: Math.atan2(towardStart[0], towardStart[1]) + (params.has('out') ? Math.PI : 0), pitch: 0.04 });
   if (third) setThird(true);
   field.reset();
   clock = 0;

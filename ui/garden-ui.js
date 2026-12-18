@@ -362,7 +362,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    '<div class="g-wel-lights" aria-hidden="true">'+WEL_LIGHTS.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;transition-delay:'+i*150+'ms;animation-delay:'+(i%5)*-.7+'s"></i>').join("")+'</div>'+
    '<div class="g-wel-lumi" aria-hidden="true"></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
    '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
-   '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+"</div></div></div>";
+   '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+'</div><button type="button" class="g-wel-next" aria-label="Next line">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>';
   const sound=soundButton();
   sound.classList.remove("g-nudge");
   sound.setAttribute("aria-label","Lumina’s voice and Garden sounds");
@@ -390,17 +390,21 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   function line(i){if(done)return;n=i;clearTimeout(timer);clearTimeout(lead);
    if(i>=WELCOME.length){walked=true;act("bow");timer=setTimeout(leave,1500);return}
    const [move,zoom,pan]=WEL_BEATS[i];if(view){view.zoom=zoom;view.pan=pan}
-   el.classList.remove("beat-0","beat-1","beat-2","beat-3","beat-4");el.classList.add("talking","beat-"+i);el.classList.toggle("lights",i>=1);dots.forEach((d,k)=>d.classList.toggle("on",k<=i));
+   el.classList.remove("beat-0","beat-1","beat-2","beat-3","beat-4");el.classList.add("talking","beat-"+i);el.classList.toggle("lights",i>=1);dots.forEach((d,k)=>d.classList.toggle("on",k<=i));nextBtn.firstChild.textContent=i===WELCOME.length-1?"Enter":"Next";nextBtn.setAttribute("aria-label",i===WELCOME.length-1?"Enter the Garden":"Next line");
    if(i)act(move);lead=setTimeout(()=>act("talk",60),i?1300:400);
    const text=WELCOME[i],guess=Math.max(3,text.length/12);let moved=false;const next=ms=>{if(!moved&&!done){moved=true;live&&live.hush();timer=setTimeout(()=>line(i+1),ms)}};
    words(text,guess);
    voice.onloadedmetadata=()=>{if(n===i&&isFinite(voice.duration))words(text,voice.duration*.9)};
    voice.onended=()=>next(500);voice.onerror=()=>next(guess*1000);
    voiceId=voiceKey(text);voice.muted=!Sound.on;voice.src=asset("ui/voice/"+voiceId+".mp3");
-   voice.play().catch(e=>{if(done)return;
+   voice.play().catch(e=>{if(done||n!==i)return;
     // sound held back until a tap: she waits for one
     if(e&&e.name==="NotAllowedError"&&!tapped){clearInterval(ticker);clearTimeout(lead);live&&live.hush();n=-1;sayEl.textContent="";el.classList.remove("talking","beat-0");el.classList.add("waiting");dots.forEach(d=>d.classList.remove("on"));return}
     next(guess*1000)})}
+  // moving on without hearing a line out: the Next button, a tap on the picture, or the right arrow, Enter or Space
+  const nextBtn=el.querySelector(".g-wel-next");
+  function onward(){if(done||n<0)return;voice.onended=voice.onerror=null;voice.pause();live&&live.hush();line(n+1)}
+  nextBtn.onclick=onward;
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0)}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
    try{localStorage.setItem(WKEY,"1")}catch{}
@@ -414,8 +418,8 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
     // she leaves you at the threshold, where the two ways in are (painted or 3D): the choice is the visitor's
     if(walked){const ways=document.getElementById("ways");if(ways){ways.classList.add("lit");ways.querySelector("button").focus({preventScroll:true})}}
     if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
-  el.addEventListener("click",e=>{if(!e.target.closest(".g-wel-skip,.g-sound"))begin()});
-  el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave()});
+  el.addEventListener("click",e=>{if(e.target.closest(".g-wel-skip,.g-sound,.g-wel-next"))return;el.classList.contains("waiting")?begin():onward()});
+  el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave();else if((e.key==="ArrowRight"||e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();el.classList.contains("waiting")?begin():onward()}});
   // the place's name first, while she comes into the light; she speaks once she's there (or soon, without her)
   Promise.all([wait(reduce.matches?300:2600),Promise.race([ready,wait(9000)])]).then(()=>{if(!done)line(0)});
   setTimeout(()=>{if(!done)(el.classList.contains("waiting")?el.querySelector(".g-wel-tap"):el.querySelector(".g-wel-skip")).focus({preventScroll:true})},2800)}

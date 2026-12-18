@@ -88,7 +88,30 @@ export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
   const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(arch(W + 0.36, H + 0.22), { depth: 0.7, bevelEnabled: false, curveSegments: 20 }), flat(0xb9ab92));
   frame.position.z = -0.66;
   // the light inside, where the door stands ajar
-  const inside = new THREE.Mesh(new THREE.ShapeGeometry(arch(W, H), 18), flat(0xffd27a));
+  const hall = (() => {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 448;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2a1708'; g.fillRect(0, 0, 256, 448);
+    let grad = g.createRadialGradient(128, 150, 0, 128, 150, 240);
+    grad.addColorStop(0, '#fff0c4'); grad.addColorStop(0.16, '#ffcf7c'); grad.addColorStop(0.5, '#a8642a'); grad.addColorStop(1, 'rgba(42,23,8,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 256, 448);
+    // the floor's round of light, and the far doorways
+    grad = g.createRadialGradient(128, 400, 0, 128, 400, 170);
+    grad.addColorStop(0, 'rgba(255,214,140,.9)'); grad.addColorStop(1, 'rgba(120,70,30,0)');
+    g.save(); g.scale(1, 0.32); g.fillStyle = grad; g.beginPath(); g.arc(128, 400 / 0.32, 170, 0, TAU); g.fill(); g.restore();
+    [[46, '#c9b6ff'], [100, '#ffe9b0'], [156, '#bfe6c4'], [210, '#ffc6d6']].forEach(([x, col], i) => {
+      const h0 = 46 + (i === 1 || i === 2 ? 8 : 0);
+      g.fillStyle = '#5b4128'; g.beginPath(); g.moveTo(x - 17, 356); g.lineTo(x - 17, 356 - h0); g.arc(x, 356 - h0, 17, Math.PI, 0); g.lineTo(x + 17, 356); g.fill();
+      g.fillStyle = col; g.beginPath(); g.moveTo(x - 12, 356); g.lineTo(x - 12, 356 - h0); g.arc(x, 356 - h0, 12, Math.PI, 0); g.lineTo(x + 12, 356); g.fill();
+    });
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const insideGeo = new THREE.ShapeGeometry(arch(W, H), 18);
+  { const p = insideGeo.attributes.position, uv = insideGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + 0.5, p.getY(i) / H); }
+  const inside = new THREE.Mesh(insideGeo, new THREE.MeshBasicMaterial({ map: hall }));
   inside.position.z = 0.045;
   // the door itself, planks of warm wood, swung a little open on its left hinge
   const leaf = new THREE.Group();
@@ -106,7 +129,7 @@ export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
   knob.position.set(W * 0.85, H * 0.45, 0.09);
   leaf.add(panel, planks, window_, knob);
   leaf.position.set(-W / 2, 0, 0.06);
-  leaf.rotation.y = -0.38;
+  leaf.rotation.y = -1.95; // thrown wide: the way in stands open
   door.add(frame, inside, leaf);
   // two stone steps up to it
   for (let i = 0; i < 2; i++) {
@@ -114,20 +137,24 @@ export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
     step.position.set(0, -0.04 + i * 0.13, 0.62 - i * 0.36);
     door.add(step);
   }
-  const doorX = tx + dir.x * (girth - 0.06);
-  const doorZ = tz + dir.y * (girth - 0.06);
+  // the opening grows with the tree: on the great trunk it is a gateway Lumina walks straight into
+  const gate = Math.max(1, girth / 2.3);
+  door.scale.setScalar(gate);
+  for (const c of door.children) if (c.geometry?.type === 'BoxGeometry') { c.scale.y = 1.4 / gate; c.position.y = -0.02 + (c.position.y > 0 ? 0.1 / gate : 0); }
+  const doorX = tx + dir.x * (girth + 0.05 * gate);
+  const doorZ = tz + dir.y * (girth + 0.05 * gate);
   door.position.set(doorX, ground(doorX, doorZ) + 0.04, doorZ);
   door.rotation.y = face;
   group.add(door);
   const doorGlowAt = new THREE.Vector3(0, H * 0.45, 0.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), face).add(door.position);
-  const doorGlow = addGlow(doorGlowAt, 4.2, 0xffc36e, 0.75);
+  const doorGlow = addGlow(doorGlowAt.clone().sub(door.position).multiplyScalar(gate).add(door.position), 4.2 * gate, 0xffc36e, 0.6);
 
   // ---- the lanterns on the path ---------------------------------------------------------------------------------
   const side = new THREE.Vector2(dir.y, -dir.x);
   const lanterns = [];
   for (const s of [-1, 1]) {
-    const lx = tx + dir.x * (girth + 3.4) + side.x * s * 1.9;
-    const lz = tz + dir.y * (girth + 3.4) + side.y * s * 1.9;
+    const lx = tx + dir.x * (girth + 3.4 + gate) + side.x * s * (1.2 + 0.75 * gate);
+    const lz = tz + dir.y * (girth + 3.4 + gate) + side.y * s * (1.2 + 0.75 * gate);
     const ly = ground(lx, lz);
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.9, 8), flat(0x3b2a1d));
     post.position.set(lx, ly + 0.95, lz);
@@ -207,7 +234,7 @@ export function createTreeOfSelf(field, tree, toward, girth = 2.4, walk = 30) {
   return {
     group,
     /** Where the door stands and the way it faces, for the camera and the talk. */
-    door: { x: doorX, z: doorZ, face },
+    door: { x: doorX, z: doorZ, face, wide: W * gate },
     /** How far a point is from the tree's middle, metres. */
     distance: (x, z) => Math.hypot(x - tx, z - tz),
     /** `dusk` 0 by day to 1 at sunset: the lights grow as the light goes; `near` 0..1 how close the walker is. */

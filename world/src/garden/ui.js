@@ -17,7 +17,7 @@ const TALK = {
       { label: 'My garden plot', hint: 'plant or tend an intention', href: 'intentions.html#plots' },
       { label: 'Walk the Intention Garden', hint: 'view the English cottage garden', href: 'intention-walk.html' },
       { label: 'Open today’s Daily Tending', hint: 'a short prompt', href: 'explore.html#daily' },
-      { label: 'Go inside the Tree', hint: 'a door to every place in the Garden', href: 'world/heart.html' },
+      { label: 'Go inside the Tree', hint: 'a door to every place in the Garden', href: 'world/heart.html?walk' },
       { label: 'Step through the fairy door', hint: 'a little house for play and comfort', href: 'fairy-house.html?from=world' },
       { label: 'Where do the other paths lead?', go: 'paths' },
       { label: 'Just rest here a while', go: 'rest' },
@@ -217,6 +217,7 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
       return open;
     },
     /** Called each frame: how far the walker is from the Tree, metres. */
+    go,
     setDistance(d) {
       const now = d < 9;
       if (now !== near) {

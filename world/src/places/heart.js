@@ -101,6 +101,6 @@ visit({
   },
   spots: ({ world }) => WAYS.map((q) => {
     const d = world.doors.find((x) => x.q === q);
-    return { id: 'door-' + q.id, label: q.out ? 'The Garden outside' : q.name, hint: q.out ? 'Walk out under the Tree' : 'Step through', at: [d.at.x, DOOR.spring + DOOR.half + 0.2, d.at.z], hit: [d.at.x, 1.4, d.at.z], size: [1.9, 2.8, 1.9], aura: 2.2, href: q.out ? './index.html' : q.href };
+    return { id: 'door-' + q.id, label: q.out ? 'The Garden outside' : q.name, hint: q.out ? 'Walk out under the Tree' : 'Step through', at: [d.at.x, DOOR.spring + DOOR.half + 0.2, d.at.z], hit: [d.at.x, 1.4, d.at.z], size: [1.9, 2.8, 1.9], aura: 2.2, href: q.out ? './index.html?out' : q.href };
   }),
 });
