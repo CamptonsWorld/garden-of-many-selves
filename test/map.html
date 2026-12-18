@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="description" content="Fly over the illustrated Garden of Many Selves, then travel down into each of its places and rooms.">
+<title>The Living Map · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="preload" href="art/world-coastal-map.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="ui/garden-ui.css?v=arch"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
+<script defer src="garden-data.js"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=arch"></script><script defer src="ui/paths.js"></script><script defer src="ui/journey.js?v=arch"></script>
+<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/way.css?v=arch">
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
+<body class="w-body">
+<header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
+
+<div class="w-world" id="w-world" aria-hidden="false">
+ <canvas id="w-gl" aria-hidden="true"></canvas>
+ <div class="w-flat" id="w-flat" aria-hidden="true"><img id="w-flat-img" src="art/world-coastal-map.webp" alt=""></div>
+ <div class="w-fore" id="w-fore" aria-hidden="true"><img class="f-tl" src="ui/orn/branch-l.svg" alt=""><img class="f-tr" src="ui/orn/branch-r.svg" alt=""><img class="f-bl" src="ui/orn/ferns-l.svg" alt=""><img class="f-br" src="ui/orn/ferns-r.svg" alt=""></div>
+ <svg id="lantern-line" width="100%" height="100%" aria-hidden="true"><path id="lantern-shadow"/><path id="lantern-path"/><path id="lantern-next"/></svg>
+ <div class="w-pins" id="w-pins" role="group" aria-label="Places on the map"></div>
+ <div class="w-here" id="w-here" hidden><i></i><span>You are here</span></div>
+</div>
+
+<section id="woodland" hidden aria-labelledby="wood-title">
+  <a href="#room-self" class="wood-painting" aria-label="Follow Lumina along the woodland path to the Tree of Self"><span id="wood-lumina" aria-hidden="true"></span></a>
+  <div class="wood-words"><p class="eyebrow">Lumina · Just beyond the arch</p>
+   <h1 tabindex="-1" id="wood-title">Walk with me</h1>
+   <p>See the little door in that oak? Your garden plot is just beside it. Let’s plant something together.</p>
+   <a class="button primary" id="take-path" href="#room-self">Follow the path to the Tree of Self →</a>
+   <nav><a href="intentions.html#plots">My garden plot</a><a href="#map">See the whole map</a></nav>
+  </div>
+ </section>
+ <main id="map" class="w-hud">
+ <section class="w-intro" aria-labelledby="map-heading">
+  <h1 id="map-heading" class="g-sr" tabindex="-1">Explore the Garden</h1>
+  <div class="w-map-help" id="map-help">
+   <button type="button" class="button w-help-toggle" id="map-help-toggle" aria-expanded="false" aria-controls="map-help-copy"><span aria-hidden="true">?</span> Garden Map</button>
+   <div class="w-help-copy" id="map-help-copy" hidden><p>Choose a numbered light to walk there, or choose a place from the list to go straight inside. The gold line connects the stops in order. Choose Closer to zoom and drag.</p></div>
+  </div>
+  <div class="w-ctrl" role="group" aria-label="Map view"><button type="button" class="button" id="overview" aria-pressed="true">Whole garden</button><button type="button" class="button" id="zoom" aria-pressed="false">Closer</button><button type="button" class="button" id="terrain" aria-pressed="false">3D</button><button type="button" class="button" id="find-me" hidden>Find me</button></div>
+ </section>
+ <aside class="w-card" id="w-card" aria-live="polite" hidden>
+  <div class="w-card-img"><img id="w-card-img" alt=""><span class="w-card-n" id="w-card-n"></span></div>
+  <div class="w-card-body"><p class="eyebrow" id="w-card-kind"></p><h2 id="w-card-title"></h2><p id="w-card-copy"></p><ul id="w-card-offer"></ul>
+  <div class="w-card-act"><button type="button" class="button primary" id="w-card-go">Travel here</button><button type="button" class="button" id="w-card-x">Close</button></div></div>
+ </aside>
+ <nav class="w-dock" id="w-dock" aria-labelledby="legend-title">
+  <div class="way-start">
+   <div class="way-heading"><h2 id="legend-title" tabindex="-1">Garden paths</h2><a href="#walk">Walk with Lumina →</a></div>
+   <div class="way-favorites"><a href="explore.html#daily"><span aria-hidden="true">☀</span> Daily Tending</a><a href="intentions.html#plots"><span aria-hidden="true">❧</span> My garden plot</a></div>
+   <p id="where-now" aria-live="polite"></p>
+  </div>
+  <button type="button" class="w-dock-arrow" data-dir="-1" aria-label="Scroll places left">‹</button>
+  <ul id="destinations" class="w-dock-list"></ul>
+  <button type="button" class="w-dock-arrow" data-dir="1" aria-label="Scroll places right">›</button>
+ </nav>
+</main>
+
+<section id="location" class="w-loc" hidden aria-labelledby="location-title">
+ <div class="w-scene" id="scene">
+  <div class="w-layer" id="w-layer-a"><img alt=""></div>
+  <div class="w-layer" id="w-layer-b"><img alt=""></div>
+  <div class="w-spots" id="room-hotspots" role="group" aria-label="Interactive objects" hidden></div>
+  <a id="host-dani" hidden><img src="art/dani.webp" alt=""><span></span></a>
+  <div class="w-flash" id="w-flash"></div>
+ </div>
+ <nav class="w-crumbs" aria-label="Garden navigation"><button class="button" id="return-entry" type="button">‹ Back</button><button class="button" id="return-map" type="button">Map</button><a class="button" id="location-quick" hidden></a><a class="button" id="location-3d" hidden></a></nav>
+ <div id="field-book">
+ <div class="w-panel" id="w-panel">
+  <a id="room-look" href="wardrobe.html"><span class="look-frame" role="img"></span><span>Lumina</span></a>
+  <p class="eyebrow" id="location-stage"></p>
+  <h1 tabindex="-1" id="location-title"></h1>
+  <p id="location-copy"></p>
+  <details class="cohesion-scene" id="cohesion-scene" hidden>
+    <summary></summary><figure><img decoding="async" alt=""><figcaption></figcaption></figure>
+  </details>
+  <p class="w-note" id="location-note"></p>
+  <div class="w-enter" id="entrance-actions"><button class="button primary w-big" id="scene-main" type="button"></button></div>
+ </div>
+ <aside class="w-objects" id="w-objects" hidden aria-labelledby="room-key-title">
+  <h2 id="room-key-title">In this space</h2>
+  <div id="room-key" class="w-key"></div>
+ </aside>
+ </div>
+ <nav id="walk-next" aria-label="Walk between places"><a id="walk-back"></a><a id="walk-on"></a></nav>
+ <section id="activity" class="w-activity" hidden aria-labelledby="activity-title" role="dialog" aria-modal="true">
+  <div class="w-activity-bar"><h2 id="activity-title" tabindex="-1">Garden activity</h2><a id="practice-link" class="button" hidden>Open full page</a><button type="button" class="button" id="activity-close">Close</button></div>
+  <iframe class="w-activity-frame" id="activity-frame" title="Garden activity"></iframe>
+ </section>
+</section>
+<div class="w-tip" id="map-tip" hidden></div>
+</body></html>

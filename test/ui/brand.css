@@ -1,0 +1,137 @@
+/* Garden of Many Selves · brand layer (round 1)
+   Loaded last on every page. EB Garamond text, Cinzel buttons, gilded framed panels with
+   drawn botanical art, legible hero plaques, firefly cursor. Ornaments live in ui/orn/. */
+
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+:root{--g-serif:"EB Garamond","Cormorant",Georgia,serif;--g-text:"EB Garamond",Georgia,serif;--g-ink:#f3ecdc}
+
+/* ---------- cursor: a small firefly; a star over anything you can open ---------- */
+@media (pointer:fine){
+ html.g,html.g body{cursor:url(orn/cursor.svg) 9 9,auto}
+ html.g :is(a,button,summary,label,select,[role="button"],.w-pin,.w-chip,.w-spot,.w-portal,.offer,.way,.g-card,.field-card,.orb-hit){cursor:url(orn/cursor-hand.svg) 10 10,pointer}
+ html.g :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea){cursor:text}
+ html.g .w-world{cursor:url(orn/cursor.svg) 9 9,grab}html.g .w-world.dragging{cursor:grabbing}
+}
+#g-trail{position:fixed;inset:0;z-index:400;pointer-events:none;mix-blend-mode:screen}
+
+/* ---------- type ---------- */
+html.g h2,html.g h3{font-family:var(--g-serif);font-weight:500;letter-spacing:0}
+html.g :is(main,.g-glass,.w-panel,.w-card,.w-intro,#g-guide,.g-plaque,.home) :is(p,li,dd):not(.eyebrow):not(.kicker):not(.quest-kicker):not(.field-kicker):not(.g-hero-cue){font-family:var(--g-text);font-size:max(1.08rem,1em);line-height:1.55;color:var(--g-ink)}
+html.g :is(small,.save-note,.s-note,.fine,.flower-status,.state,.review-note){font-family:var(--g-sans)}
+html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker){display:inline-flex;align-items:center;gap:10px;color:#ecd08f;text-shadow:0 1px 8px #000}
+html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker)::before{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat}
+html.g :is(.g-glass,.g-plaque,.w-panel,.w-intro,.w-objects) h2:not(.g-no-orn){padding-bottom:16px;background:url(orn/divider.svg) left bottom/150px 13px no-repeat}
+html.g [style*="text-align:center"] h2,html.g .center h2{background-position:center bottom}
+
+/* ---------- buttons: Cinzel lettering, enamel pills, gilded primary ---------- */
+html.g :is(a.button,button.button,.button,.quest-button,.g-btn){
+ font:600 .8rem/1.15 var(--g-display)!important;letter-spacing:.1em!important;text-transform:uppercase;border-radius:999px!important;padding:.85em 1.6em!important;min-height:46px;
+ color:#fbe7b4!important;background:linear-gradient(180deg,#1f3d30,#0f241b)!important;border:1px solid rgba(233,201,131,.62)!important;
+ box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(233,201,131,.26),inset 0 10px 18px -10px rgba(255,240,200,.25),0 10px 24px -12px #000!important;text-shadow:0 1px 2px #000}
+html.g :is(a.button,button.button,.button,.quest-button,.g-btn):hover{border-color:#fff0c8!important;color:#fff8e6!important;box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(251,231,180,.5),inset 0 10px 18px -10px rgba(255,240,200,.35),0 0 28px -6px #f4b86099,0 14px 28px -12px #000!important}
+html.g :is(.button.primary,.button.gold,.g-btn.gold,button.primary,a.primary){
+ color:#241804!important;text-shadow:0 1px 0 rgba(255,246,214,.6)!important;border-color:#fff1c8!important;
+ background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),inset 0 -3px 6px rgba(120,80,20,.35),0 0 30px -6px #f4b860aa,0 12px 26px -12px #000!important}
+html.g :is(.button.primary,.button.gold,.g-btn.gold,button.primary,a.primary):hover{color:#1a1103!important;box-shadow:inset 0 0 0 3px rgba(255,245,215,.4),inset 0 0 0 4px rgba(130,90,25,.4),inset 0 -3px 6px rgba(120,80,20,.35),0 0 46px -4px #f4b860dd,0 16px 30px -12px #000!important}
+html.g .g-topbar :is(.button,.quest-button){min-height:38px!important;padding:.55em 1.15em!important;font-size:.72rem!important}
+html.g .g-icon-btn{font:600 .72rem var(--g-display);letter-spacing:.1em;text-transform:uppercase;border-color:rgba(233,201,131,.45);background:rgba(10,22,18,.8)}
+html.g .w-big{font-size:.86rem!important;border-radius:999px!important}
+
+/* ---------- framed panels: gilded corners, drawn botany, grain ---------- */
+html.g .g-glass,html.g .g-plaque{
+ background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important;
+ border:1px solid rgba(233,201,131,.44)!important;border-radius:20px;
+ box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 70px -28px #000,0 0 60px -34px #f4b86066!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.g :is(.g-glass,.g-plaque).g-art-vine{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/vine.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important}
+html.g :is(.g-glass,.g-plaque).g-art-moons{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/moons.svg) right -10px top -10px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important}
+html.g :is(.g-glass,.g-plaque).g-art-sprig{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/sprig.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important}
+html.g .g-glass .g-glass{background:radial-gradient(120% 80% at 50% 0%,rgba(84,124,92,.18),transparent 60%),rgba(255,246,227,.035)!important;border-color:rgba(233,201,131,.26)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.35)!important}
+html.g .g-glass>*,html.g .g-plaque>*{position:relative}
+
+/* ---------- hero plaques: copy never sits bare on a painting ---------- */
+html.g :is(.field-hero,.quest-hero,.chapter-card)>div,html.g .plot-hero>.plot-intro,html.g body>main>.hero>.frame,html.g main.observatory>.observatory-hero,html.g .chamber .details{
+ width:auto!important;max-width:min(720px,100%)!important;padding:clamp(26px,3.2vw,44px) clamp(24px,3.4vw,48px)!important;border-radius:22px!important;
+ background:url(orn/corner-tl.svg) top 6px left 6px/58px 58px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/58px 58px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/58px 58px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/58px 58px no-repeat,url(orn/sprig.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.88),rgba(8,19,15,0.93))!important;
+ border:1px solid rgba(233,201,131,.5)!important;box-shadow:inset 0 0 0 6px rgba(6,14,11,.45),inset 0 0 0 7px rgba(233,201,131,.16),0 40px 90px -30px #000!important}
+html.g body>main>.hero>.frame{margin:0!important}
+html.g body>main>.hero{width:min(1320px,94vw);margin-inline:auto!important}
+html.g main.observatory>.observatory-hero,html.g .chamber .details{min-height:0!important;margin-top:max(28svh,150px)!important;display:block!important}
+html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) h1,html.g body>main>.hero h1,html.g .chamber .details h1{font-size:clamp(2.4rem,4.6vw,4.3rem)!important;max-width:none!important}
+html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) p:not(.eyebrow):not(.quest-kicker),html.g body>main>.hero p:not(.eyebrow),html.g .chamber .details p:not(.eyebrow){font:400 clamp(1.15rem,1.5vw,1.35rem)/1.5 var(--g-text)!important;color:#f6efdf!important;text-shadow:none!important;max-width:52ch!important}
+html.g .g-hero-cue{bottom:-6px!important}
+html.g .observatory-hero::after{display:none}
+html.g .chapter-card>svg{opacity:.85}
+/* the stage art behind pages: darker on the reading side */
+#g-stage::after{background:radial-gradient(120% 90% at 70% 30%,transparent 0 30%,#06100dcc 100%),linear-gradient(90deg,#06100dcc 0%,#06100d66 38%,transparent 70%),linear-gradient(180deg,#06100d99 0%,transparent 22%,#06100d55 60%,#06100df0 100%)!important}
+
+/* ---------- map and place screens ---------- */
+html.g .w-intro,html.g .w-panel,html.g .w-objects,html.g .w-card,html.g #g-guide{
+ background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.9),rgba(8,19,15,0.95))!important;border:1px solid rgba(233,201,131,.48)!important;
+ box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 80px -26px #000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.g .w-panel{padding:clamp(22px,2.6vw,36px) clamp(22px,2.8vw,40px);border-radius:22px}
+html.g .w-panel p{text-shadow:none!important}
+html.g .w-loc.room .w-panel{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/vine.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.9),rgba(8,19,15,0.95))!important}
+html.g .w-objects{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/sprig.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.92),rgba(8,19,15,0.96))!important;border-radius:22px;padding:22px}
+html.g .w-card{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.94),rgba(8,19,15,0.97))!important;border-radius:22px}
+html.g .w-card-img{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
+html.g .w-card-img::after{background:linear-gradient(180deg,transparent 60%,rgba(8,19,15,.65))}
+html.g .w-intro{padding:26px 28px;border-radius:22px}
+html.g #g-guide .g-guide-hero{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
+html.g .g-bubble{background:linear-gradient(180deg,rgba(17,35,28,.95),rgba(8,19,15,.97))!important;border:1px solid rgba(233,201,131,.5)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -16px #000!important;font:italic 500 1.08rem/1.4 var(--g-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.g .w-obj{background:rgba(255,246,227,.04);border-color:rgba(233,201,131,.26)}
+html.g .w-obj b{font-family:var(--g-text)}
+html.g .w-chip span,html.g .w-pin b{font-family:var(--g-text)!important}
+html.g .w-spot span{font-family:var(--g-text)!important;font-weight:500}
+
+/* the menu, toasts and small chips */
+html.g .g-card{border-color:rgba(233,201,131,.35);box-shadow:inset 0 0 0 1px rgba(6,14,11,.6),0 16px 40px -20px #000}
+html.g .g-card b{font-family:var(--g-text)}
+html.g #g-toast{background:linear-gradient(180deg,rgba(17,35,28,.96),rgba(8,19,15,.98));border-color:rgba(233,201,131,.5);font-family:var(--g-text);font-size:1rem}
+
+/* lighter, steadier page transitions (no full-screen blur, which made some hang) */
+::view-transition-old(root){animation:g-vt-out2 .38s ease-in both}
+::view-transition-new(root){animation:g-vt-in2 .5s var(--g-ease) both}
+@keyframes g-vt-out2{to{opacity:0;transform:scale(1.025)}}
+@keyframes g-vt-in2{from{opacity:0;transform:scale(.99)}}
+html.g-leaving body{animation:g-leave2 .32s ease-in forwards!important}
+@keyframes g-leave2{to{opacity:0;transform:scale(1.02)}}
+html.g-arrive body{animation:g-arrive2 .5s var(--g-ease) both!important}
+@keyframes g-arrive2{from{opacity:0}}
+
+@media (max-width:720px){
+ html.g :is(.field-hero,.quest-hero,.chapter-card)>div,html.g .plot-hero>.plot-intro,html.g body>main>.hero>.frame,html.g main.observatory>.observatory-hero,html.g .chamber .details{padding:22px 20px!important;background-size:40px 40px,40px 40px,40px 40px,40px 40px,180px auto,auto,auto,auto!important}
+ html.g :is(a.button,button.button,.button,.quest-button,.g-btn){font-size:.74rem!important;padding:.8em 1.2em!important}
+}
+html.g .g-glass.g-slim{background:url(orn/grain.svg),radial-gradient(120% 80% at 50% 0%,rgba(84,124,92,.22),transparent 62%),linear-gradient(180deg,rgba(17,35,28,.93),rgba(8,19,15,.96))!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -20px #000!important}
+
+/* ---------- explore rooms: framed panels, brand buttons ---------- */
+html.g .realm-wrap>.panel{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important;border:1px solid rgba(233,201,131,.44)!important;border-radius:22px!important;box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 70px -28px #000!important}
+html.g .realm-wrap>.panel :is(.well,.room,.herbarium-door){background:rgba(255,240,200,.045)!important;border:1px solid rgba(233,201,131,.22)!important;border-radius:16px!important;box-shadow:none!important}
+html.g .realm-wrap :is(.btn,button:not(.pile):not(.g-icon-btn):not(.g-lumi-btn):not(.g-guide-x):not(.g-sound):not(.qk)){
+ font:600 .78rem/1.15 var(--g-display)!important;letter-spacing:.1em!important;text-transform:uppercase;border-radius:999px!important;padding:.85em 1.5em!important;min-height:44px;
+ color:#241804!important;text-shadow:0 1px 0 rgba(255,246,214,.6)!important;border:1px solid #fff1c8!important;background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%)!important;
+ box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),0 10px 22px -12px #000!important}
+html.g .realm-wrap :is(.btn.secondary,button.secondary:not(.qk),.btn.services-shortcut~.btn){color:#fbe7b4!important;text-shadow:0 1px 2px #000!important;background:linear-gradient(180deg,#1f3d30,#0f241b)!important;border-color:rgba(233,201,131,.62)!important;box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(233,201,131,.26),0 10px 22px -12px #000!important}
+html.g .realm-wrap :is(.btn,button:not(.qk)):hover{filter:brightness(1.08);box-shadow:inset 0 0 0 3px rgba(255,245,215,.3),0 0 28px -6px #f4b860aa,0 12px 24px -12px #000!important}
+html.g .realm-wrap button[aria-pressed="true"]:not(.qk){color:#241804!important;background:linear-gradient(180deg,#fff0c4,#e4bd6c)!important;text-shadow:none!important}
+html.g .realm-wrap :is(input,select,textarea){background:rgba(5,12,9,.7)!important;border:1px solid rgba(233,201,131,.32)!important;border-radius:12px!important;color:#f3ecdc!important;font:1.05rem var(--g-text)!important}
+html.g .realm-wrap :is(input,select,textarea):focus{outline:2px solid #e9c98399;outline-offset:2px}
+html.g .realm-wrap label{font:600 .72rem var(--g-display);letter-spacing:.12em;text-transform:uppercase;color:#e9d29a}
+html.g .realm-wrap .prompt{font:italic 500 1.3rem/1.45 var(--g-serif)!important;color:#fbf1da!important;border-left:2px solid #e9c983;padding-left:16px}
+html.g .review-note{display:inline-block;margin:0 0 10px!important;padding:6px 14px!important;border-radius:999px;background:rgba(6,14,11,.82)!important;border:1px solid rgba(233,201,131,.3);color:#e9dfc9!important;font-size:.8rem!important}
+
+/* ---------- services: bands sit on a dark veil so copy never floats on bright foliage ---------- */
+html.g .s-band{position:relative;isolation:isolate}
+html.g .s-band::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,11,9,0) 0,rgba(5,11,9,.86) 110px,rgba(5,11,9,.86) calc(100% - 110px),rgba(5,11,9,0) 100%)}
+html.g .s-hero{isolation:isolate}
+html.g .s-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 60% at 14% 82%,rgba(5,11,9,.86),rgba(5,11,9,.35) 60%,transparent 80%)}
+html.g .s-head p:not(.eyebrow){color:#ece3cf!important;font-family:var(--g-text)!important}
+html.g .chooser button{font:500 1.02rem var(--g-text)!important;background:linear-gradient(180deg,rgba(31,61,48,.92),rgba(15,36,27,.95))!important;border:1px solid rgba(233,201,131,.45)!important;color:#f6ecd6!important}
+html.g .chooser button[aria-pressed="true"]{background:linear-gradient(180deg,#fff0c4,#e4bd6c)!important;color:#241804!important}
+@media (max-width:760px){html.g .s-scroll{display:none}}
