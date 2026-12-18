@@ -238,7 +238,7 @@ const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I
  "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
  "Nothing here is graded, and there's no wrong way to wander. What you keep stays on your own device, yours alone to tend.",
  "You can wander the painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
- "I'll walk with you the whole way. Come through the arch with me."];
+ "I'll walk with you the whole way. Choose your path at the arch, and come in."];
 const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
@@ -411,8 +411,8 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    el.classList.add("out");document.body.style.overflow="";
    requestAnimationFrame(()=>{host.style.clipPath="circle("+f.r+"px at "+f.x+"px "+f.y+"px)";host.style.transform="translate("+(b.left+b.width/2-f.x)+"px,"+(b.top+b.height/2-f.y)+"px) scale("+(b.width/(2*f.r))+")"});
    setTimeout(()=>{if(view&&live)live.unmount(view);el.remove();welcoming=false;wrap.classList.remove("g-welcome-in-flight");btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true});
-    // she said "come through the arch with me": the threshold opens and she is waiting on the other side (Skip stays here)
-    if(walked){const door=document.getElementById("main-door");if(door){door.click();return}}
+    // she leaves you at the threshold, where the two ways in are (painted or 3D): the choice is the visitor's
+    if(walked){const ways=document.getElementById("ways");if(ways){ways.classList.add("lit");ways.querySelector("button").focus({preventScroll:true})}}
     if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
   el.addEventListener("click",e=>{if(!e.target.closest(".g-wel-skip,.g-sound"))begin()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave()});

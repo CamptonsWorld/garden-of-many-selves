@@ -71,6 +71,15 @@ body{overflow-x:hidden}
 .calling svg:last-child{transform:scaleX(-1)}
 .calling:hover{color:#fff8e2}
 .calling:hover svg{stroke:#fff3cc}
+.ways{display:flex;flex-wrap:wrap;width:100%;justify-content:center;gap:clamp(10px,1.6vw,22px);margin:0 0 clamp(12px,2vh,22px)}
+.ways button{display:grid;gap:2px;justify-items:center;min-width:clamp(210px,19vw,290px);padding:12px 22px 13px;cursor:pointer;color:#1c1407;border:1px solid #fff1c4;border-radius:14px;background:linear-gradient(180deg,#f6dc9c,#d9a94f);box-shadow:inset 0 0 0 3px #fff3cf55,0 14px 30px -12px #000,0 0 34px -8px #f4b860;transition:transform .25s var(--g-ease),box-shadow .25s}
+.ways button:hover,.ways button:focus-visible{transform:translateY(-3px);box-shadow:inset 0 0 0 3px #fff3cf88,0 18px 34px -12px #000,0 0 46px -4px #f4b860}
+.ways small{font:700 .72rem var(--g-sans);letter-spacing:.18em}
+.ways b{font:600 clamp(1.15rem,1.5vw,1.45rem)/1.15 var(--g-serif)}
+.ways span{font:500 .86rem var(--g-sans);opacity:.8}
+.ways.lit button{animation:waysLit 1.6s ease 2}
+@keyframes waysLit{50%{box-shadow:inset 0 0 0 3px #fff,0 0 0 6px #ffe9a866,0 0 60px 6px #f4b860}}
+@media (prefers-reduced-motion:reduce){.ways.lit button{animation:none}}
 .paths{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,22px)}
 .paths a{--d:0s;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:clamp(180px,15vw,230px);min-height:60px;padding:0 22px;color:var(--g-cream);text-decoration:none;font:500 1.05rem var(--g-sans);
  background:linear-gradient(180deg,rgba(28,52,40,.82),rgba(10,24,18,.9));border:1px solid #e9c983aa;border-radius:6px;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(233,201,131,.35),0 10px 30px -10px #000,0 0 24px -8px #f4b86066;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -304,6 +313,10 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   <button class="orb-hit" type="button" aria-label="Walk with Lumina through the arch into the Garden"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
+   <div class="ways" id="ways" role="group" aria-label="Choose how to enter the Garden">
+    <button type="button" id="way-2d"><small>2D</small><b>The painted Garden</b><span>Storybook rooms, map and journal</span></button>
+    <button type="button" id="way-3d"><small>3D</small><b>Walk the Garden</b><span>Step inside as Lumina</span></button>
+   </div>
    <button class="calling" id="main-door" type="button" aria-label="Your quest is calling. Walk with Lumina."><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg>Your quest is calling<svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg></button>
    <nav class="paths" id="threshold-links" aria-label="Choose your path">
     <a href="map.html?from=door" style="--d:0s" data-enter><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
@@ -468,6 +481,8 @@ function cross(href){
  w.classList.add("crossing");setTimeout(()=>location.assign(href),1350);
 }
 $("main-door").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("way-2d").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("way-3d").addEventListener("click",()=>cross("world/index.html"));
 document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door#walk"));
 $("t-enter").addEventListener("click",()=>cross("map.html?from=door#walk"));
 document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cross("map.html?from=door")},true);
