@@ -1,0 +1,158 @@
+# Technical guide · how the Garden is built
+
+> Moved from the top-level README on 18 Dec 2026. Paths below are from the repository root.
+
+Static site. Unzip it and double-click index.html, or serve the folder:
+
+    python -m http.server 8000      # then http://localhost:8000/
+
+Both work, including the 3D map and the star sky. When opened from disk the map loads its ground
+painting from ui/world-tex.js (the same image as a data URL), because browsers block image files from
+WebGL on file://. Add ?flat to map.html to force the painted 2D map.
+
+## What's new
+- **Threshold (index.html)**: rebuilt to match the reference look. Emblem + Cinzel wordmark, Enter and
+  Menu top right, title in the arch, glowing orb, ornate path buttons, fireflies. "Enter" zooms through
+  the arch into the map.
+- **Living Map (map.html)**: full-screen 3D world (Three.js, vendor/three.module.min.js r170). Animated
+  water, cloud shadows, mist over unvisited places, lantern beacons, fireflies, a descent from the clouds
+  on arrival, drag/scroll/pinch to explore. Hover a light for a preview card with a thumbnail; travelling
+  flies the camera down into the place, then the aerial, path and room paintings play full screen.
+  Rooms have glowing hotspots and an "In this space" list; activities open in a full-screen sheet.
+  Same URLs as before: map.html#arrive-<place>, map.html#room-<place>. Add ?flat to force the 2D map.
+- **Services (services.html)**: full-screen hero, a "help me choose" picker, large tilt cards with
+  artwork, and a detail sheet per offering (what to expect, booking link to Dani Downloads, disclaimers).
+- **Every other page**: full-bleed art behind the page that drifts slowly and dims as you scroll, glass
+  panels, wider columns, thumbnails on Atlas cards, scroll reveals, Cinzel / Cormorant / Inter type.
+- **Star Observatory**: a turnable 3D night sky (stars, Milky Way, ecliptic with zodiac glyphs,
+  shooting stars) behind the page.
+- **Lumina**: the guide lives bottom right on every page, greets once per page, and opens a card with
+  advice and links for wherever you are (including each map place).
+- **Soundscape**: generated live with Web Audio (wind, birds, crickets, stream, waves, cave drips, pad
+  chords, chimes), different for each place, plus soft UI sounds. Off by default; the choice is
+  remembered. No audio files.
+- **Menu**: full-screen menu with thumbnails of every place and page.
+- **Page transitions**: cross-page view transitions (Chrome/Edge/Safari 18+), fade fallback elsewhere.
+- Fixed the original "v is not defined" error on explore.html.
+
+## Brand pass (round 2)
+- **ui/brand.css** (loaded last on every page): framed plaques with gold filigree corners and a faint
+  botanical drawing (fern, vine, moons, sprig) behind every text box, EB Garamond body text, Cinzel
+  capital buttons (gilded primary, enamel secondary), hero plaques so copy never sits bare on a painting,
+  lighter page transitions, and a garden cursor (a firefly; a gold star over anything clickable) with a
+  short trail of gold motes. The ornaments are SVGs in ui/orn/.
+- **Home**: the welcome line sits on a small plaque. Below the unchanged hero there is now an optional
+  scroll: the twelve places (tilt cards that travel straight there), Sessions with Dani, take-home pieces
+  and Dani Downloads, free things to try (the three card piles), a little about Dani, and Lumina.
+  The "About Dani" painting can be swapped for a photo (see the comment in index.html).
+- **Map depth**: the painting is lifted into soft relief and lit by a low sun, a wider wood runs past its
+  edges into a hazy distance with far ridges, mist hugs the island and drifts in two layers above it,
+  and dark leaves frame the corners in the foreground.
+- **Painted portals**: on every place's path picture the entrance itself is the way in. The fairy door at
+  the Tree of Self swings open with light spilling out; arches and gates glow, water ripples. The button
+  under the title runs the same animation. Portal positions live in `portals` in ui/journey.js.
+- **Smoother travel**: pictures for a place start loading when you hover it, a smaller copy shows at once
+  if the full one is slow, and the full-screen blur animations are gone.
+- Links straight to a place (map.html#arrive-self) no longer wait for the 3D map to build.
+
+## Quest pages (round 3)
+- **ui/quest-kit.css + ui/quest-kit.js + ui/quest-icons.js** (loaded after brand.css on the quest and journal pages):
+  one narrow reading column, questions in sentence case with a small icon and an "optional" tag, short dropdowns
+  turned into picture chips (the original `<select>` stays hidden and in charge, so saving is unchanged), − / +
+  steppers for numbers, spoons you can tap, and a painted medallion cut from each room's own painting.
+- **Daily Tending** is a short path: one question at a time (dawn or dusk, feeling faces, spoons, card, dream,
+  practice, today's question, stillness timer, keep it), with a vine of steps to jump around and a
+  "show every question on one page" switch that is remembered.
+- Icons are hand-drawn line SVGs in ui/quest-icons.js (`GardenIcons.pick(text)` chooses one for a label).
+- Brand rules in ui/brand.css skip anything with the `qk` class so the kit's buttons keep their own look.
+
+## Walk the Garden in 3D (optional)
+The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
+**Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
+
+- **The Tree of Self** is the first walkable place: you play as Lumina, her own sculpted figure (wild silver
+  hair, a moss-green robe in tatters, bare feet, a gold light at her throat), rigged on the starter man's
+  skeleton so she walks, runs, jumps and turns with all of its clips (`world/tools/lumina-rig/`), on a painted meadow held at golden hour, the sun
+  low behind the tree. The tree is a giant with a fairy door as tall as she is. Walk up the stones to it, press
+  **E** and the Tree speaks in a gilded text box, with choices that lead into the site (Intention Plot, Daily
+  Tending, the Tree of Self room, the map). **M** opens the Living Map; every other place links to its page on
+  the painted map. **Leave 3D** returns to the Tree of Self entrance.
+- Keys: WASD run (Caps Lock or Alt to walk), Shift sprint, Space jump, mouse look (click to lock), wheel zoom, V first person, E speak,
+  M map, T time of day, Esc to free the mouse or close a panel. A gamepad works too.
+- Built from the Painted Valley block of Flint Engine (MIT code, CC0 art; see world/LICENCE-NOTES.md) and
+  three.js r186 (world/vendor/three). No build step: plain ES modules, so it needs the site to be served
+  (GitHub Pages, or `python -m http.server`); opened from disk it points you to the painted map instead.
+- **Her hair and robe swing**: chains of bones in her hair and round her robe, moved after the clips by springs,
+  gravity and the wind (world/src/figure/springs.js, in the manner of VRM spring bones), and pushed aside by
+  capsules on her legs, arms, back and head. The robe's chains are held to their neighbours, so a knee carries the
+  cloth forward rather than slipping through it. **Trails** (world/src/valley/trails.js): gold motes shed from her
+  hair and hem, bursts where her running feet land, and a gold wisp from the light at her throat when she sprints
+  or jumps. All of it costs well under a millisecond a frame.
+- **Lumina alive in her bubble** (ui/lumina3d.js): her 3D figure, a lighter copy, in the home page portrait and
+  the guide button on every page, loaded after the page (her picture stays until she's ready, or if there's no
+  WebGL, or Save-Data is on). She waves hello, talks while her words are up, lays a hand on her heart when her
+  guide opens, looks toward the pointer, thinks and nods, cheers, looks around, and grows sleepy if left alone.
+  Pages can ask for a move with `Garden.lumina.act('wave' | 'talk' | 'heart' | 'joy' | 'think' | 'nod' | 'bow')`.
+- **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
+  self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
+  to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.
+- Garden layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),
+  world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
+  world/src/valley/wanderer.js).
+
+### A 3D world for each place (world/places/)
+Each place gets a small world of its own, made the way Flint Engine makes worlds: a design file first, the painting
+as the reference, then the build. The shared rules are in `world/places/PLACES.md`.
+
+- **The Oracle Nook** (world/oracle.html, brief in `world/places/oracle/design.md`): come up the path, sit at the
+  table and choose one of Dani's three piles. The cards rise, the veil slips off the crystal ball, and Dani's own
+  recorded reading opens. It uses the same three recordings as explore.html and invents no card meanings. Reached
+  from **Sit here in 3D** at the Oracle Nook entrance (map.html#arrive-oracle).
+- **Quiet Grove** (world/grove.html): the mossy bench (rest, unpaced), the hanging lantern (the site's own breathing
+  counts, words and safety note; it fills and fades with the breath) and the Moon Aster (kept in the Herbarium).
+- **Reflection Pool** (world/pool.html): write a moment down by the water, find the ones you kept as lights floating on
+  it, or press a violet.
+- **Moon Garden** (world/moon.html): the site's dream questions at the bench, moonflowers that open when you come to
+  them, and a basin where each dream you kept is a blossom on the water.
+- **Star Observatory** (world/observatory.html): the site's own birth chart, marked on a wheel of signs in the sky; a
+  zodiac wheel with the site's questions; and the same Observation Notes. Birth details are never saved or sent.
+- **Healing Waters** (world/water.html): Dani's offerings at the shrine in the site's words (booking opens Dani
+  Downloads), an unpaced pause on the bank, and a healing or growth moment kept at the water's edge.
+- **Sun Terrace** (world/sun.html): the three sun questions at the seat, guided breathing with the lotus in the floor, a
+  kind line each time the gong rings, and free movement links at the mats.
+- `world/library.html`: the Wisdom Library. The site's free practices on the shelves, Daily Tending at the open folio, and three herb cards with the site's plant notes.
+- `world/atlas.html`: the Personal Atlas. A book that turns its seven pages and shows what was kept in each, field notes for today, and a flower to press for the Herbarium.
+- **Shadow Crypt** (`world/crypt.html`): a stone room under the roots. The chest holds the shadow journal, and behind the hooded statue are the three Shadow Books. Nothing is kept unless you press the button that says so.
+- **The Labyrinth** (`world/labyrinth.html`): a moonlit hedge maze grown by the same rule as `labyrinth.js`, walked with a lantern by tap, button or arrow key. Also the symbol table on four stone tokens, and the first-hunch crossroads.
+- Notes and flowers go into the site's own saved lists (`atlas-reflection-pool-v1`, `garden-flower-keepsakes-v1`) and
+  only when someone presses the button that says so. Each place is reached from **Sit here in 3D** at its entrance on
+  the map; **Garden paths** inside a place leads to the others.
+- Tap, click or keys (Enter to sit, 1 to 3 to choose, Esc to put the cards back). Drag to look about. With reduced
+  motion on, nothing glides or sways; add `?calm` to the address to see that version.
+- **Walk in as Lumina**: every place can also be walked, as a second mode beside sitting. The button is next to the sit
+  button, and **Walk as Lumina** / **Sit down** swaps between the two at any time. Arrow keys or W A S D, Shift to hurry,
+  drag to look, or click where she should go; on a phone, a thumb ring or a tap. `?walk` starts there. The same things
+  open in the same panels. `world/src/places/walk.js` does it with Rapier and her walking figure, about 7 MB loaded only
+  when someone asks; each place's `roam` says where she may go.
+- `world/src/places/kit.js` is the shared kit: everything is drawn from seeds in the page, with no model or texture
+  files apart from Lumina and the card tops. `oracle-scene.js` builds the place, `oracle.js` runs the visit.
+- Later places are one file each (`grove.js`, `pool.js` ...) on three shared ones: `visit.js` (loading, the seat, things
+  to touch, panels, keys, the loop), `props.js` (the workshop: ground, woods, sky, stone, lanterns, flowers, water) and
+  `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
+  design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
+
+## New files
+ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
+ui/journey.js, ui/world3d.js (map), ui/sky3d.js (observatory), ui/emblem.svg, ui/lumina*.webp,
+ui/thumbs/*, vendor/three.module.min.js, vendor/fonts/* (OFL licences included).
+
+ui/world3d.bundle.js and ui/sky3d.bundle.js are the pages' copies of world3d.js and sky3d.js with
+Three.js bundled in, so they run without a server. After editing world3d.js or sky3d.js, rebuild them:
+
+    npx esbuild@0.24.0 ui/src/world-entry.js --bundle --format=iife --minify --outfile=ui/world3d.bundle.js
+    npx esbuild@0.24.0 ui/sky3d.js --bundle --format=iife --minify --outfile=ui/sky3d.bundle.js
+
+ui/world-tex.js is art/world.webp as base64; regenerate it if that painting changes.
+
+All saved data (journal, flowers, quests, intentions, visited places) uses the same localStorage keys as
+before, so nothing a visitor saved is lost.
