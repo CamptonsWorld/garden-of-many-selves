@@ -94,8 +94,18 @@ check(ben.last('c')?.text === 'hi all' && cal.last('c')?.text !== 'hi all', 'mes
 const fay = await visitor('Fay', { circle: 'moon-friends' });
 check(fay.last('welcome').peers.length === 0, 'a private circle is a room of its own');
 
-// full rooms (ROOM_SIZE in wrangler.jsonc; the test fills a small room only when ROOM_SIZE is small)
-for (const v of [ben, cal, dee, fay]) v.ws.close();
+// Garden chat remembers its last messages for someone arriving later; other places don't
+const circle = (process.env.GARDEN_CIRCLE || 'test') + '-' + Math.random().toString(36).slice(2, 7);
+const gil = await visitor('Gil', { room: 'chat', circle });
+gil.send({ t: 'c', text: 'first light' }); gil.send({ t: 'c', text: 'is anyone here?' }); await wait(200);
+const hal = await visitor('Hal', { room: 'chat', circle });
+const recent = hal.last('welcome').recent || [];
+check(recent.length === 2 && recent[1].text === 'is anyone here?' && recent[0].card?.id && recent[0].pub === gil.pub, 'the chat shows someone arriving its last messages, with who wrote them');
+const ivy = await visitor('Ivy', { room: 'chat', circle, blocks: [gil.pub] });
+check((ivy.last('welcome').recent || []).length === 0, 'but not messages from someone they blocked');
+check(!('recent' in ben.last('welcome')), 'and other places keep nothing');
+
+for (const v of [ben, cal, dee, fay, gil, hal, ivy]) v.ws.close();
 await wait(300);
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

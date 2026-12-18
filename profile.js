@@ -12,7 +12,7 @@
     scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   // (coming from a 3D place's Together button: back there afterwards, walking together)
-  const back = (() => { const b = new URLSearchParams(location.search).get('back') || ''; return /^\/(?![\/\\])[\w\-./%?=&~+]*$/.test(b) ? b : ''; })();
+  const back = (() => { const b = new URLSearchParams(location.search).get('back') || ''; return /^\/(?![\/\\])[\w\-./%?=&~+:]*$/.test(b) ? b : ''; })();
   function goBack() {
     if (!back) return false;
     try { const s = JSON.parse(localStorage.getItem('garden-together-v1')) || {}; s.on = true; localStorage.setItem('garden-together-v1', JSON.stringify(s)); } catch {}
