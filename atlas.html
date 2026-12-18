@@ -1,20 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Discover the Personal Atlas, the living manuscript of you. Open your journal, reflections, quests, and Herbarium."><title>Personal Atlas · Garden of Many Selves</title><link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="field-pages.css"><script defer src="atlas-back.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal Atlas · Garden of Many Selves</title>
+<meta name="description" content="Discover the Personal Atlas, the living manuscript of you. Open your character, Daily Tending, reflections, quests, Herbarium and Intention Plot, and keep a copy of it all.">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<link rel="stylesheet" href="ui/brand.css">
-<link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
-<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css">
+<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
+<link rel="stylesheet" href="ui/compass.css">
+<script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
+<script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script defer src="atlas-sheet.js"></script>
 </head>
-<body><main class="wrap field-page"><header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="field-nav" aria-label="Garden navigation"><a class="button" id="atlas-back" href="index.html">Back</a><a class="button" href="map.html">Back to map</a></nav></header>
-<section class="field-hero" aria-labelledby="atlas-title"><div><p class="eyebrow">Your field book</p><h1 id="atlas-title">Personal Atlas</h1><p>The living manuscript of you.</p><p>Keep your reflections, quests, and flowers in one place.</p><div class="actions"><a class="button primary" href="#atlas-features">Open my Atlas</a><a class="button" href="character.html">My character page</a></div></div><img src="art/atlas-room.webp" srcset="art/atlas-room-small.webp 720w, art/atlas-room.webp 1440w" sizes="(max-width:650px) 86vw, 440px" alt="An illustrated personal atlas with a pressed flower tucked into a page"></section>
-<section id="atlas-features" aria-labelledby="atlas-features-title"><h2 class="field-section-title" id="atlas-features-title">Your Atlas pages</h2><div class="field-grid">
-<article class="field-card"><h3>My Character</h3><p>Choose a familiar, bring a favorite card or herb, and see the moments you’ve marked.</p><a class="button" href="character.html">Open My Character</a></article>
-<article class="field-card"><h3>Daily Tending</h3><p>Start or end the day with a prompt, a check-in, or a few words in your journal.</p><a class="button" href="explore.html?from=atlas#daily">Open Daily Tending</a></article>
-<article class="field-card"><h3>Reflection Pool</h3><p>Revisit a moment you chose to keep or make space for a new reflection.</p><a class="button" href="explore.html?from=atlas#pool">Open the Reflection Pool</a></article>
-<article class="field-card"><h3>My Quests and Notes</h3><p>Keep a thought for later or set a quest of your own, without a deadline or a streak.</p><a class="button" href="quests.html?from=atlas#my-quests">Open My Quests and Notes</a></article>
-<article class="field-card"><h3>The Herbarium</h3><p>Press a flower for a milestone, a small moment, or a day spent resting.</p><a class="button" href="explore.html?from=atlas#flowers">Open the Herbarium</a></article>
-<article class="field-card"><h3>Intention Plot</h3><p>Plant an intention, tend it at your pace, and harvest or release it when you’re ready.</p><a class="button" href="intentions.html?from=atlas">Visit the Intention Plot</a></article>
-<article class="field-card"><h3>Quiet Grove</h3><p>Take an unhurried pause with an optional breathing practice or a moment of rest.</p><a class="button" href="index.html?from=atlas#grove">Visit Quiet Grove</a></article>
-</div></section>
-<section class="subscription-panel" id="subscription" aria-labelledby="review-title"><h2 id="review-title">Open during the Garden preview</h2><p>Try the Atlas without an account or payment.</p><p class="services-note">Entries and keepsakes stay in this browser. They aren’t sent to the Garden or synced across devices, and anyone using the same browser profile may be able to see them. Avoid keeping sensitive entries on a shared device. Use a private browser profile if you share your device.</p><p class="services-note"><strong>Want to keep your logs across devices?</strong> Optional account saves aren’t available yet. For now, keep exploring without an account. Nothing will be moved to an account automatically.</p></section>
-<footer class="field-foot"><a href="explore.html#library">Free resources</a></footer></main></body></html>
+<body>
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="field-nav" aria-label="Garden navigation"><a class="button" id="atlas-back" href="index.html">Back</a><a class="button" href="map.html">Back to map</a></nav></header>
+<main class="sheet-page atlas-page g-noglass g-norev" id="atlas">
+
+<section class="atlas-hero" aria-labelledby="atlas-title">
+ <img class="paint" src="art/sheets/atlas-secret.webp" srcset="art/sheets/atlas-secret-small.webp 800w, art/sheets/atlas-secret.webp 1600w" sizes="100vw" alt="Friends lean over a great open Atlas in the Wisdom Library while Lumina, the Garden's guide, holds up a golden key above a painted map">
+ <div class="hero-in sh-rise">
+  <p class="sheet-kicker">Your field book</p>
+  <h1 class="sheet-title" id="atlas-title">Personal Atlas</h1>
+  <p class="sheet-lead">The living manuscript of you. Your character, your days, the moments you kept and the flowers you pressed, in one book that never leaves this browser unless you carry it.</p>
+  <div class="sh-row">
+   <a class="sh-btn gold" href="#atlas-features">Open my Atlas</a>
+   <a class="sh-btn" href="character.html">My character</a>
+   <a class="sh-btn" href="world/atlas.html">Walk into it in 3D</a>
+   <a class="sh-btn" href="#keep">Keep my Atlas</a>
+  </div>
+ </div>
+</section>
+
+<section id="atlas-features" aria-labelledby="atlas-features-title">
+ <h2 class="sr" id="atlas-features-title">Your Atlas pages</h2>
+ <div class="book sh-rise">
+  <nav class="folio toc" aria-label="Chapters of my Atlas">
+   <h2>Chapters</h2>
+   <ol role="tablist" aria-orientation="vertical" id="toc"></ol>
+  </nav>
+  <article class="folio page" id="page" role="tabpanel" aria-live="polite"></article>
+ </div>
+</section>
+
+<section class="keep-panel folio folio-dark sh-rise" id="keep" aria-labelledby="keep-title">
+ <div>
+  <h2 id="keep-title">Keep my Atlas</h2>
+  <p>Everything you keep in the Garden lives only in this browser. It isn't sent anywhere, it doesn't sync, and clearing the browser clears it.</p>
+  <p>Save it to a file to keep it safe or carry it to another device, and open that file here to bring it back. You can lock the file with a password when the account panel is available.</p>
+  <div class="sh-row">
+   <button type="button" class="sh-btn gold" id="keep-save">Save my Atlas to a file</button>
+   <button type="button" class="sh-btn" id="keep-open">Open a saved Atlas</button>
+   <button type="button" class="sh-btn" id="keep-read" hidden>A printable copy</button>
+  </div>
+  <input type="file" id="keep-file" accept=".garden,.json,application/json" hidden>
+  <p class="sheet-status" id="keep-status" role="status" aria-live="polite"></p>
+  <p class="muted">Entries can be read by anyone using this browser profile. On a shared device, avoid keeping sensitive entries, or use a private profile.</p>
+ </div>
+ <div class="seal-big" aria-hidden="true">
+  <div><svg viewBox="0 0 64 64" fill="none" stroke="#fbe7b4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6c-14 0-22 8-22 18 0 14 22 34 22 34s22-20 22-34c0-10-8-18-22-18Z"/><path d="M32 40V22M32 30l-8-7M32 26l8-7M26 40h12"/></svg>Never sent.<br>Only kept.</div>
+ </div>
+</section>
+<p class="muted" style="text-align:center;margin-top:28px"><a href="explore.html#library" style="color:#e9d29a">Free resources</a></p>
+</main>
+</body>
+</html>
