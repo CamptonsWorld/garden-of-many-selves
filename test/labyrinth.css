@@ -1,0 +1,43 @@
+:root{color-scheme:dark;--ink:#f7ece0;--muted:#ddd3c5;--gold:#f2d18d;--rim:#cdb3806a;--night:#101b16;--paper:#1c2922}*{box-sizing:border-box}html{scroll-padding-top:1rem}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 80% 0,#2a302e,var(--night) 48%);font:1rem/1.55 system-ui,sans-serif}a{color:inherit}h1,h2,h3{font:400 clamp(2rem,5vw,3.5rem)/1.08 Georgia,serif;margin:0 0 .65rem}h1{font-size:clamp(3rem,8vw,6rem)}h3{font-size:1.55rem}p{margin:0 0 1rem}.frame{width:min(74rem,100%);margin:auto;padding:1.25rem clamp(1rem,4vw,3rem)}body>header{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand,.eyebrow{text-transform:uppercase;color:var(--gold);font-size:.86rem;letter-spacing:.12em}.hero{min-height:23rem;display:grid;align-items:end;background:linear-gradient(0deg,#101b16 1%,#181a1bc9 27%,#111c1810 100%),linear-gradient(90deg,#101810ad 0%,transparent 95%),url(art/labyrinth-room.webp) center 53%/cover;border-top:1px solid var(--rim)}.hero>.frame{padding-block:4rem 2rem}.hero p:not(.eyebrow){max-width:36rem;font-size:1.12rem}.hero nav,.maze-options{display:flex;flex-wrap:wrap;gap:.6rem}.button{font:inherit;text-decoration:none;padding:.55rem 1rem;min-height:44px;color:var(--ink);background:#202b25;border:1px solid var(--rim);border-radius:9px;cursor:pointer;text-align:center;display:inline-grid;place-content:center}.button:hover:not(:disabled){border-color:var(--gold);background:#343129}.button.gold{background:var(--gold);color:#272112;font-weight:680}.button.gold:hover{background:#ffe5b4}.button:disabled{opacity:.55;cursor:default}.button[aria-pressed="true"]{border-color:var(--gold);background:#463547}.button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffe098;outline-offset:4px}.chamber{scroll-margin-top:1rem;margin-bottom:1rem}.chamber>header{max-width:43rem}.maze-layout,.symbol-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:center}.map-wrap{border:1px solid var(--rim);border-radius:1.1rem;background:#1a2820;padding:.67rem;min-width:0}#maze{border-radius:.75rem;aspect-ratio:1;background:#1d2a22;overflow:hidden;touch-action:manipulation}#maze-art{width:100%;height:100%;display:block}#maze-art .step{cursor:pointer}.map-key{display:flex;justify-content:space-between;padding:.55rem .25rem 0;color:var(--muted)}.map-key b,.symbols span{color:var(--gold)}.map-key b:last-child{color:var(--gold)}.controls,.symbol-wrap{border:1px solid var(--rim);border-radius:1rem;background:linear-gradient(140deg,#272d27,#1d2822);padding:clamp(1rem,3vw,1.5rem)}.status{padding:.75rem 1rem;background:#121d17;border-left:2px solid #bb9b5b;border-radius:.2rem;color:var(--ink)}.pad{display:grid;grid-template-columns:repeat(3,minmax(54px,1fr));gap:.45rem;max-width:21rem;margin:0 0 1rem}.pad>[data-move=up]{grid-column:2}.pad>[data-move=left]{grid-column:1;grid-row:2}.pad>[data-move=down]{grid-column:2;grid-row:2}.pad>[data-move=right]{grid-column:3;grid-row:2}.pad button{padding-inline:.3rem}.reflection{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--rim)}.reflection p:last-child{margin-bottom:0}.symbols{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.65rem}.symbols .button{min-height:3.6rem}.symbols span{font-size:1.4rem}.symbols [aria-pressed=true]{border-color:var(--gold);opacity:1}footer{border-top:1px solid var(--rim)}footer p{color:var(--muted);padding-top:.65rem}[hidden]{display:none!important}@media(max-width:730px){.maze-layout,.symbol-wrap{grid-template-columns:1fr}.hero{min-height:20rem}.controls{padding:.9rem}.chamber{padding-top:.75rem}}
+@media(max-width:650px){.hero{background-image:linear-gradient(0deg,#101b16 1%,#181a1bc9 36%,#111c1810 100%),linear-gradient(90deg,#101810ad 0%,transparent 95%),url(art/labyrinth-room-small.webp);background-position:center 50%}}
+
+.hero{border-top:0}
+body>header.frame{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+body>header.frame .brand{margin-inline-end:auto}
+
+.hunch-options{display:flex;gap:.55rem;flex-wrap:wrap;margin:.8rem 0}
+.hunch-options .button{min-height:48px}
+.hunch-options b{color:#dfbcf1}
+.hunch-options button[aria-pressed=true]{background:#443659;border-color:#dfbbea}
+#hunch-response{margin-top:.8rem;max-width:45rem}
+#hunch-response button{min-height:44px}
+
+/* Lantern Walk: painted-looking hedges, trail lights, and two play stations. */
+.maze-layout{align-items:start}
+.map-wrap{background:radial-gradient(ellipse at 40% 0,#4b4350,#202c24 63%);border-color:#b8aa85}
+.map-key{justify-content:center;flex-wrap:wrap;gap:.3rem 1.15rem}
+.map-key span:nth-child(1){color:#ffe0a2}.map-key span:nth-child(n+2){color:#f4d5fa}
+#maze-art .step:hover{fill:#ffdf9933}
+.pad [aria-disabled=true]{opacity:.55;cursor:default}
+.maze-aside{margin-top:1rem;color:var(--muted)}
+.encounter{padding:1rem;background:linear-gradient(140deg,#392b3e,#192621);border:1px solid #9f84aa;border-radius:.7rem}
+.encounter .button{margin:.15rem 0}
+#collect-artifact[aria-disabled=true]{background:#283b31;color:#e6eed7;cursor:default}
+.artifact-note:empty{display:none}.artifact-note{margin:.8rem 0;color:#ffe7af}
+#satchel{margin-top:1rem;border-top:1px solid var(--rim);padding-top:.3rem}
+#satchel summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;color:#ffe3b7}
+#satchel ul:empty{display:none}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch}
+.game{padding:clamp(1rem,3vw,1.65rem);border:1px solid #9f84aa;border-radius:1rem;background:radial-gradient(ellipse at 50% 28%,#3b2e49 5%,#202d26 64%);scroll-margin-top:1rem}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1rem 0}
+.game-options .button{min-height:62px;padding:.35rem}
+.rune{font-size:1.45em;line-height:1.15;color:#edc9ff}
+.game .reveal{width:5.5rem;height:5.5rem;border:1px solid #c8a6d5;border-radius:50%;display:grid;place-items:center;margin:1rem auto;background:radial-gradient(circle,#463755,#1d2228);color:var(--rune,#edccff);font:3.3rem/1 Georgia,serif}
+.game-status{min-height:3em}.game.is-match .game-status{color:#fff0ad;font-weight:700}
+.game.is-match .reveal{border-color:#ffe4a1;box-shadow:0 0 1.5rem #ffcf746b;animation:well-celebrate .65s ease-out}
+.game .button[aria-disabled=true]{cursor:default}
+.lantern-halo{animation:lantern-glow 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lantern-glow{50%{opacity:.67}}
+@keyframes well-celebrate{45%{transform:scale(1.18);box-shadow:0 0 2.7rem #ffe5a9b0}}
+@media(max-width:730px){.game-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lantern-halo,.game.is-match .reveal{animation:none}}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Star Observatory · The Garden in 3D</title>
+    <meta name="description" content="Sit under the open dome in 3D: see your birth sky, turn the zodiac wheel to a question, and keep observation notes." />
+    <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./places.css" />
+  <link rel="stylesheet" href="../ui/compass.css"><script defer src="../garden-data.js"></script><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
+</head>
+  <body class="place" style="--veil: url(../art/intuition-path.webp)">
+    <canvas id="view" aria-label="The Star Observatory: a round stone room open to the stars, with a brass telescope and a lamplit table"></canvas>
+
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>Star Observatory</h1>
+        <p class="veil-line" id="loading-line">Finding the path</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <header class="hud-top">
+      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+        <img src="../ui/emblem.svg" alt="" />
+        <span><small>Garden of Many Selves</small>Star Observatory</span>
+      </a>
+      <nav class="hud-actions" id="actions"><a class="gbtn" href="../map.html#arrive-intuition">Leave 3D</a></nav>
+    </header>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../map.html#arrive-intuition" style="color:#fbe7b4">Open the painted page instead</a>.';
+    </script>
+    <script src="../star-chart-model.js"></script>
+    <script src="../observatory.js"></script>
+    <script type="module" src="./src/places/observatory.js"></script>
+  </body>
+</html>

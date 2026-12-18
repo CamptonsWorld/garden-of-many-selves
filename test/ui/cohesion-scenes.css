@@ -1,0 +1,12 @@
+.cohesion-scene{max-inline-size:36rem;margin:.9rem 0;color:inherit}
+.cohesion-scene[hidden]{display:none}
+.cohesion-scene summary{display:list-item;cursor:pointer;width:fit-content;padding:.55rem .75rem;background:#202b27;color:#f6e9cc;border:1px solid #cdad7890;border-radius:.6rem}
+.cohesion-scene summary:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
+.cohesion-scene figure{margin:.65rem 0}
+.cohesion-scene img{display:block;inline-size:100%;height:auto;border-radius:.6rem}
+.cohesion-scene figcaption{margin-block-start:.45rem}
+.camp-stroll{margin-inline:auto}
+.camp-stroll{margin-block:1.4rem;padding-inline:1rem 1rem;scroll-margin-block:1rem}
+.cohesion-trail{display:inline-block;color:#fff0d1;border-bottom:1px solid #e3be80}
+
+.cohesion-trail{pointer-events:auto}

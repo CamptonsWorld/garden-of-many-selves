@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A little room under the Tree of Self for imagination, gentleness, and play.">
+  <title>The Fairy House · Garden of Many Selves</title>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="stylesheet" href="fairy-house.css">
+  <script src="fairy-house.js" defer></script>
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+</head>
+<body>
+<header class="house-bar">
+  <a class="house-brand" href="index.html">Garden of Many Selves</a>
+  <nav aria-label="Garden navigation">
+    <a id="house-back" href="map.html#room-self">Back to the tree</a>
+    <a href="map.html#map">Back to map</a>
+  </nav>
+</header>
+<main class="house">
+  <header class="house-intro">
+    <p class="house-kicker">Through the fairy door · Tree of Self</p>
+    <h1>The Fairy House</h1>
+    <p>The chairs are toadstools, the cups are acorns, and there’s room at the table for the younger you. Touch a glow to play, find a little comfort, or leave a kind word.</p>
+  </header>
+  <figure class="house-scene">
+    <div class="house-art">
+      <img src="art/fairy-house.webp" width="1440" height="960" fetchpriority="high" alt="Inside a tree-root fairy house, an acorn lantern lights a moss seat, an acorn-cup tea table, and a rose stone beside a toadstool chair.">
+      <a class="house-spot house-spot-lantern" href="#lantern" aria-label="Acorn Lantern: Find a little comfort"><span aria-hidden="true">✦</span></a>
+      <a class="house-spot house-spot-table" href="#tea-table" aria-label="Tiny Tea Table: Play pretend"><span aria-hidden="true">✧</span></a>
+      <a class="house-spot house-spot-heart" href="#heart-stone" aria-label="Rose Stone: Leave a kind word"><span aria-hidden="true">♥</span></a>
+    </div>
+    <figcaption>Choose an object in the room, or open it below.</figcaption>
+  </figure>
+  <section class="house-objects" aria-label="Things to touch">
+    <details id="lantern">
+      <summary><span>Acorn Lantern</span><small>Find a little comfort</small></summary>
+      <div class="house-body">
+        <p>If your younger self could visit this room, what might help them feel a little more at ease: a light left on, a blanket, someone nearby, or a little space?</p>
+        <p>Pick whatever is kind to you right now. You don’t need to remember or revisit anything difficult.</p>
+      </div>
+    </details>
+    <details id="tea-table">
+      <summary><span>Tiny Tea Table</span><small>Play pretend</small></summary>
+      <div class="house-body">
+        <p>Choose a guest. Then imagine the silliest thing you could serve in an acorn cup.</p>
+        <div class="house-tea" role="group" aria-label="Choose a tiny tea guest" hidden>
+          <button type="button" data-guest="moth" aria-pressed="false">Velvet moth</button>
+          <button type="button" data-guest="frog" aria-pressed="false">Puddle frog</button>
+          <button type="button" data-guest="mouse" aria-pressed="false">Pocket mouse</button>
+        </div>
+        <p id="house-guest" class="house-guest" role="status" hidden></p>
+      </div>
+    </details>
+    <details id="heart-stone">
+      <summary><span>Rose Stone</span><small>Leave a kind word</small></summary>
+      <div class="house-body">
+        <p>Imagine setting one sentence beside the stone that your younger self might like to hear. “You don’t have to get it right to be welcome” is a place to start.</p>
+        <p>If words don’t come, choose a color for the window instead.</p>
+      </div>
+    </details>
+  </section>
+</main>
+</body>
+</html>
