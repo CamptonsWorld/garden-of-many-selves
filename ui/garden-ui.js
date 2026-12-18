@@ -29,7 +29,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 /* page → backdrop art + sound scene */
 const PAGE={
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},profile:{art:"atlas-room",scene:"library"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},profile:{art:"atlas-room",scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -198,6 +198,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your Garden key, what others see, save it all."}]],
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
+   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"Talk by the fire with friends, under your Garden ID."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},

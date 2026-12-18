@@ -11,6 +11,7 @@ const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
+const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const enc = new TextEncoder();
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
@@ -123,7 +124,10 @@ export class Room extends DurableObject {
         if (!this.allow(ws, 'c', 6)) return send(ws, { t: 'slow' });
         const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) return;
-        return this.pass(ws, a, { t: 'c', s: a.s, text, at: Date.now() });
+        const out = { t: 'c', s: a.s, text, at: Date.now() };
+        this.pass(ws, a, out);
+        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] });
+        return;
       }
       case 'card': {
         if (!this.allow(ws, 'card', 4)) return;
@@ -161,7 +165,10 @@ export class Room extends DurableObject {
     const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room };
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !blocks.includes(b.pub) && !b.blocks?.includes(me.pub)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
-    send(ws, { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size });
+    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
+    // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
+    if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !blocks.includes(m.pub) && !m.blocks.includes(me.pub)).map(({ blocks: _, ...m }) => m);
+    send(ws, welcome);
     this.pass(ws, me, { t: 'join', s: me.s, pub: me.pub, card: me.card, at: me.at });
   }
 
@@ -180,6 +187,16 @@ export class Room extends DurableObject {
     if (next) await this.ctx.storage.put('flow', next); else await this.ctx.storage.delete('flow');
     const out = JSON.stringify({ t: 'flow', state: next, now });
     for (const [other] of this.people()) send(other, out);
+  }
+
+  // Garden chat keeps its last messages for a while, then lets them go.
+  async recent() {
+    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - KEEP_HOURS * 3600e3;
+    return keep.filter((m) => m.at > since);
+  }
+  async keep(m) {
+    const list = [...(await this.recent()), m].slice(-KEEP_LAST);
+    await this.ctx.storage.put('recent', list);
   }
 
   async webSocketClose(ws) { await this.gone(ws); try { ws.close(1000, 'bye'); } catch {} }

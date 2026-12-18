@@ -10,7 +10,8 @@ export function roomsAddress(fallback) {
   return fallback;
 }
 
-export function connect({ base, place, circle = '', on }) {
+/** stay: keep the line open while the page is out of sight (a chat, where a reply may come while you're in another tab). */
+export function connect({ base, place, circle = '', on, stay = false }) {
   const G = window.GardenProfile;
   let ws = null, n = 1, stopped = false, tries = 0, timer = 0, pingTimer = 0, last = null, sent = null, lastSent = 0, offset = 0, you = null;
   const emit = (type, data) => { try { on(type, data); } catch (e) { console.error('[together]', e); } };
@@ -41,7 +42,7 @@ export function connect({ base, place, circle = '', on }) {
       }
     };
     ws.onopen = () => { clearInterval(pingTimer); pingTimer = setInterval(() => { if (ws?.readyState === 1) ws.send('ping'); }, 25000); };
-    ws.onclose = (e) => { if (mine !== ws) return; clearInterval(pingTimer); you = null; emit('gone', { code: e.code }); if (document.hidden) return; if (e.code === 4001) return open(); again(); };
+    ws.onclose = (e) => { if (mine !== ws) return; clearInterval(pingTimer); you = null; emit('gone', { code: e.code }); if (document.hidden && !stay) return; if (e.code === 4001) return open(); again(); };
     ws.onerror = () => {};
   }
   function again() {
@@ -53,7 +54,7 @@ export function connect({ base, place, circle = '', on }) {
   function send(m) { if (ws?.readyState === 1 && you) { ws.send(JSON.stringify(m)); return true; } return false; }
   function stop() { stopped = true; clearTimeout(timer); clearInterval(pingTimer); try { ws?.send(JSON.stringify({ t: 'bye' })); ws?.close(1000); } catch {} ws = null; }
   // a page put away (a phone's screen off) leaves the room; coming back comes back in
-  const vis = () => { if (document.hidden) { try { ws?.close(1000); } catch {} } else if (!stopped && (!ws || ws.readyState > 1)) { tries = 0; open(); } };
+  const vis = () => { if (stay) { if (!document.hidden && !stopped && (!ws || ws.readyState > 1)) { tries = 0; open(); } return; } if (document.hidden) { try { ws?.close(1000); } catch {} } else if (!stopped && (!ws || ws.readyState > 1)) { tries = 0; open(); } };
   document.addEventListener('visibilitychange', vis);
   addEventListener('pagehide', stop);
   open();
