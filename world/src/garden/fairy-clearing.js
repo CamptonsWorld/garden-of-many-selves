@@ -256,7 +256,7 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   if (perches.length > 3) { owl(perches[3], Math.atan2(tx - perches[3].x, tz - perches[3].z)); }
 
   // ---- fairies: quick lights on trails, looping the trunk, the arches and the lanterns --------------------------------
-  const FAIRIES = 18, TRAIL = 14, HUES = [0xffe9a6, 0xffc6e0, 0xc9b6ff, 0xb9f0d0, 0xfff3d0];
+  const FAIRIES = 26, TRAIL = 22, HUES = [0xffe9a6, 0xffc6e0, 0xc9b6ff, 0xb9f0d0, 0xfff3d0];
   const fairies = [];
   for (let i = 0; i < FAIRIES; i++) {
     const near = i % 3 === 0; // every third keeps to the walk in, weaving through the arches
@@ -275,7 +275,7 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
     return out.set(x, ground(x, z) + f.h0 + f.h1 * Math.sin(f.wh * t + f.p * 2), z);
   };
   const headPos = new Float32Array(FAIRIES * 3), headCol = new Float32Array(FAIRIES * 3), trailPos = new Float32Array(FAIRIES * TRAIL * 3), trailCol = new Float32Array(FAIRIES * TRAIL * 3);
-  fairies.forEach((f, i) => { headCol.set([f.c.r, f.c.g, f.c.b], i * 3); for (let k = 0; k < TRAIL; k++) { const fade = (1 - k / TRAIL) ** 2 * 0.7; trailCol.set([f.c.r * fade, f.c.g * fade, f.c.b * fade], (i * TRAIL + k) * 3); } });
+  fairies.forEach((f, i) => { headCol.set([f.c.r, f.c.g, f.c.b], i * 3); for (let k = 0; k < TRAIL; k++) { const fade = (1 - k / TRAIL) ** 1.6 * 0.85; trailCol.set([f.c.r * fade, f.c.g * fade, f.c.b * fade], (i * TRAIL + k) * 3); } });
   const cloud = (pos, col, size) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -284,7 +284,7 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
     p.frustumCulled = false; group.add(p);
     return g;
   };
-  const headGeo = cloud(headPos, headCol, 1.25), trailGeo = cloud(trailPos, trailCol, 0.5);
+  const headGeo = cloud(headPos, headCol, 2.1), trailGeo = cloud(trailPos, trailCol, 0.95);
 
   // ---- put the gathered things in ---------------------------------------------------------------------------------
   const flags = new THREE.BufferGeometry();
@@ -312,7 +312,7 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
       for (let i = 0; i < FAIRIES; i++) {
         const f = fairies[i];
         fairyAt(f, t, v); headPos.set([v.x, v.y, v.z], i * 3);
-        for (let k = 0; k < TRAIL; k++) { fairyAt(f, t - (k + 1) * 0.045, v); trailPos.set([v.x, v.y, v.z], (i * TRAIL + k) * 3); }
+        for (let k = 0; k < TRAIL; k++) { fairyAt(f, t - (k + 1) * 0.034, v); trailPos.set([v.x, v.y, v.z], (i * TRAIL + k) * 3); }
       }
       headGeo.attributes.position.needsUpdate = trailGeo.attributes.position.needsUpdate = true;
       for (const c of critters) {
