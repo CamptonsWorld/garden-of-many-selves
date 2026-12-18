@@ -21,8 +21,9 @@ import { createTrees } from './trees.js';
 import { createWanderer } from './wanderer.js';
 import { createLumina } from './lumina.js';
 import { createTarn } from './water.js';
-import { fromValley, heightAt, HERO, paint, START, tarnDistance, TREE } from './world.js';
+import { APPROACH, fromValley, heightAt, HERO, HOUR0, paint, START, tarnDistance, TREE, WAYS } from './world.js';
 import { createTreeOfSelf } from '../garden/tree-of-self.js';
+import { createFairyClearing } from '../garden/fairy-clearing.js';
 import { createGardenUI } from '../garden/ui.js';
 
 const params = new URLSearchParams(location.search);
@@ -85,7 +86,7 @@ const EXTENT = 1280;
 const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
 const FLOOR_SIZE = quality === 'low' ? 1024 : 1536;
 // the Garden's hour: late gold light, as the Tree of Self is painted
-const hour0 = params.has('hour') ? Number(params.get('hour')) : 20.18;
+const hour0 = HOUR0;
 const groundJob = offThread({ job: 'ground', ...GROUND }, () => bakeGround({ heightAt, paint, ...GROUND }));
 const floorJob = offThread({ job: 'floor', size: FLOOR_SIZE }, () => ({ pixels: paintFloor(FLOOR_SIZE) }));
 await stage(0.04, 'Painting the sky');
@@ -214,11 +215,7 @@ scene.add(stones.group);
 const SPAWN_FROM_TREE = params.has('out') ? 24 : 66; // ?out: you have just stepped out of the Tree
 // You come to the tree with the evening sun behind it and a little to the right, as the Garden's painting of it is
 // lit: the crown edged in gold, the door glowing in the shade of the trunk.
-const towardStart = (() => {
-  const sun = sunDirection(hour0);
-  const a = Math.atan2(-sun.x, -sun.z) + 1.15; // the low sun rakes across from the side, gold on bark and grass
-  return [Math.sin(a), Math.cos(a)];
-})();
+const towardStart = APPROACH;
 const SPAWN = [TREE[0] + towardStart[0] * SPAWN_FROM_TREE, TREE[1] + towardStart[1] * SPAWN_FROM_TREE];
 const trunkRadius = (() => {
   trees.group.updateMatrixWorld(true);
@@ -236,6 +233,10 @@ const trunkRadius = (() => {
 let entering = false;
 const treeOfSelf = createTreeOfSelf(field, TREE, SPAWN, trunkRadius, 66);
 scene.add(treeOfSelf.group);
+// the clearing round it: arbours, flags, toadstools, signposts, fairies and the small creatures who live here
+const clearing = createFairyClearing(field, TREE, towardStart, trunkRadius, WAYS);
+scene.add(clearing.group);
+const stillness = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (quality !== 'low' && params.get('seeds') !== '0') scene.add(createFluff(field, quality === 'medium' ? 200 : 320));
 // time passes: the afternoon you start in is sunset twenty minutes later. ?drift=0 holds the hour; T and 1 to 4
 // pick a time of day and hold it there, 0 lets it pass again, and , and . nudge it.
@@ -705,6 +706,7 @@ function tick(dt) {
   const gust = 0.5 + 0.5 * Math.sin(clock * 0.23) * Math.sin(clock * 0.37 + 1);
   sounds.update(dt, { wind: wind.speed, gust, tree, tarn, dusk: Math.min(1, Math.max(0, (sky.hour - 18.8) / 1.4)) });
   const toTree = treeOfSelf.distance(player.x, player.z);
+  clearing.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), stillness);
   const toBark = Math.max(0, toTree - trunkRadius);
   ui.setDistance(toBark);
   treeOfSelf.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), Math.max(0, 1 - toBark / 9));

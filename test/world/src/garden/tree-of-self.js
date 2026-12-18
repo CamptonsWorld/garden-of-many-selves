@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 
 const TAU = Math.PI * 2;
 
-function glowTexture(inner, outer) {
+export function glowTexture(inner, outer) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -21,7 +21,7 @@ function glowTexture(inner, outer) {
 }
 
 // light added over the picture, leaving the frame's alpha (the paint finish and the inked lines read it) alone
-const ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+export const ADD = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 
 const flat = (hex) => new THREE.MeshBasicMaterial({ color: hex });
 
