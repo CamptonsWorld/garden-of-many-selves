@@ -73,7 +73,11 @@ body[data-place-id=oracle] #host-dani{left:2%;right:auto}
 #location .w-spot span{font-size:16px;top:calc(100% + 6px)}
 #location .w-spot::after{inset:-4px}
 #location #activity{padding-top:0;z-index:12;background:#06140fec}
-#woodland .wood-painting{position:absolute;inset:0;display:block;background:url(../art/wardrobe/beckon.png) center 26%/cover no-repeat,url(../art/self-path.webp) center/cover}
+#woodland .wood-painting{position:absolute;inset:0;display:block;background:url(../art/self-path.webp) center/cover}
+#wood-lumina{position:absolute;left:clamp(0px,9vw,18%);bottom:0;width:min(48vw,700px);height:100%;opacity:0;transition:opacity .9s ease}
+#wood-lumina.alive{opacity:1}
+#wood-lumina .lumi3d{position:absolute;inset:0;width:100%;height:100%}
+#wood-lumina.painted{inset:0;width:auto;height:auto;opacity:1;background:url(../art/wardrobe/beckon.png) center 26%/cover no-repeat}
 #woodland .wood-painting:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#04110ffc,transparent 46%)}
 #woodland .wood-words{position:absolute;bottom:0;width:min(700px,100%);padding:24px 20px calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;color:#fff1cf;text-shadow:0 2px 7px #000,0 0 32px #000}
 html.g #woodland h1{font:500 clamp(40px,5.6vw,78px)/1 var(--g-serif);color:#ffeac0;margin:6px 0}
@@ -122,7 +126,8 @@ body.w-body [hidden]{display:none!important}
  #walk-next a{font-size:17px;gap:4px}
  #host-dani{right:2%;height:78%;max-width:34%}
  #host-dani span{padding:7px 9px;font-size:12px}
- #woodland .wood-painting{background-size:auto max(68%, 67vw),cover;background-position:50% top,center}
+ #wood-lumina{left:50%;transform:translateX(-50%);width:min(100vw,520px);height:64%;bottom:auto;top:0}
+ #wood-lumina.painted{transform:none;left:0;background-size:auto max(68%, 67vw);background-position:50% top}
  #woodland .wood-painting:after{background:linear-gradient(0deg,#061711 34%,transparent 54%)}
  #woodland .wood-words{padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
  #woodland p{font-size:18px}

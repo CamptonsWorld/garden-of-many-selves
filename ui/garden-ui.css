@@ -227,7 +227,7 @@ html.g body #g-guide{background-color:#0b1713!important}
 @keyframes g-wel-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,-1%)}}
 /* warm light behind her, stronger as she says hello and goodbye */
 .g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 46% at 50% 36%,rgba(255,214,150,.22),transparent 70%);opacity:.65;transition:opacity 2s}
-#g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-3 .g-wel-glow{opacity:1}
+#g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-4 .g-wel-glow{opacity:1}
 /* Only the animated guide appears in the welcome. Keep her landing target laid out. */
 #g-lumina.g-welcome-in-flight{visibility:hidden}
 .g-wel-lumi{position:absolute;inset:0;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
