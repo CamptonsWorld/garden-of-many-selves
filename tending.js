@@ -47,7 +47,7 @@ const now=new Date(),today=ymd(now);
 let date=today,phase=state.preference==="both"?(now.getHours()<12?"dawn":"dusk"):state.preference,dirty=false;
 const hash=location.hash.match(/^#(\d{4}-\d{2}-\d{2})(?:\/(dawn|dusk))?$/);if(hash){date=hash[1];if(hash[2])phase=hash[2]}
 const key=()=>date+"|"+phase;
-function write(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true}catch{storageOK=false;return false}}
+function write(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;try{dispatchEvent(new CustomEvent("garden-tending"))}catch{}return true}catch{storageOK=false;return false}}
 
 /* ------------------------------------------------------------------ building */
 function picker(box,items,name){

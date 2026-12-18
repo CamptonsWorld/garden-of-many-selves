@@ -61,6 +61,7 @@ export function keepRitual(phase, fields) {
     if (!state.entries || typeof state.entries !== 'object') state.entries = {};
     state.entries[key] = { ...state.entries[key], ...fields, savedAt: new Date().toISOString() };
     localStorage.setItem(DAILY, JSON.stringify(state));
+    try { dispatchEvent(new CustomEvent('garden-tending', { detail: { phase } })); } catch { /* fine */ }
     return true;
   } catch { return false; }
 }
