@@ -4,6 +4,7 @@
 // Plain flat colour throughout (the paint finish rounds it into strokes like the rest of the valley).
 import * as THREE from '../../vendor/three/three.module.js';
 import { ADD, glowTexture } from './tree-of-self.js';
+import { makeCritters } from './critters.js';
 
 const TAU = Math.PI * 2;
 const flat = (hex, o = {}) => new THREE.MeshBasicMaterial({ color: hex, ...o });
@@ -199,54 +200,11 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   }
 
   // ---- small creatures ------------------------------------------------------------------------------------------------
-  const ball = new THREE.SphereGeometry(1, 10, 8), cone = new THREE.ConeGeometry(1, 1, 6), leg = new THREE.CylinderGeometry(1, 0.8, 1, 6).translate(0, -0.5, 0);
-  const part = (to, geo, mat, x, y, z, sx, sy, sz, rx = 0, rz = 0) => { const m = add(geo, mat, new THREE.Vector3(x, y, z), to); m.scale.set(sx, sy, sz); m.rotation.set(rx, 0, rz); return m; };
-  const critters = [];
-  function rabbit(at, colourHex) {
-    const g = new THREE.Group(), fur = flat(colourHex), pale = flat(0xf1e9dc);
-    part(g, ball, fur, 0, 0.2, 0, 0.16, 0.17, 0.25);
-    part(g, ball, fur, 0, 0.36, 0.2, 0.11, 0.11, 0.13);
-    const ears = [part(g, ball, fur, -0.05, 0.56, 0.17, 0.03, 0.13, 0.045, -0.2), part(g, ball, fur, 0.05, 0.56, 0.17, 0.03, 0.13, 0.045, -0.2)];
-    part(g, ball, pale, 0, 0.22, -0.24, 0.07, 0.07, 0.07);
-    part(g, ball, flat(0x241812), -0.07, 0.39, 0.29, 0.018, 0.018, 0.018); part(g, ball, flat(0x241812), 0.07, 0.39, 0.29, 0.018, 0.018, 0.018);
-    g.scale.setScalar(1.25); group.add(g);
-    critters.push({ kind: 'rabbit', g, ears, home: at.clone(), r: 1.6 + rnd() * 2.6, p: rnd() * TAU, speed: 0.25 + rnd() * 0.3 });
-  }
-  function deer(at, yaw, small) {
-    const g = new THREE.Group(), coat = flat(small ? 0xb98556 : 0xa8754a), dark = flat(0x5a3d28), pale = flat(0xf1e4cf), k = small ? 0.62 : 1;
-    part(g, ball, coat, 0, 1.0, 0, 0.3, 0.3, 0.62);
-    for (const [x, z] of [[-0.17, 0.42], [0.17, 0.42], [-0.17, -0.42], [0.17, -0.42]]) part(g, leg, dark, x, 0.82, z, 0.055, 0.84, 0.055);
-    const neck = new THREE.Group(); neck.position.set(0, 1.12, 0.5); g.add(neck);
-    part(neck, ball, coat, 0, 0.3, 0.12, 0.13, 0.36, 0.14, 0.5);
-    part(neck, ball, coat, 0, 0.62, 0.34, 0.11, 0.12, 0.2);
-    part(neck, ball, dark, 0, 0.6, 0.53, 0.035, 0.035, 0.035);
-    part(neck, ball, coat, -0.13, 0.76, 0.26, 0.035, 0.1, 0.06, 0, 0.5); part(neck, ball, coat, 0.13, 0.76, 0.26, 0.035, 0.1, 0.06, 0, -0.5);
-    if (!small) for (const s of [-1, 1]) { part(neck, leg, dark, s * 0.07, 1.1, 0.26, 0.018, 0.34, 0.018, 0, -s * 0.35); part(neck, leg, dark, s * 0.2, 1.05, 0.26, 0.014, 0.2, 0.014, 0, -s * 0.9); }
-    part(g, ball, pale, 0, 1.1, -0.62, 0.08, 0.1, 0.06);
-    if (small) for (let i = 0; i < 5; i++) part(g, ball, pale, (rnd() - 0.5) * 0.3, 1.22 + rnd() * 0.06, (rnd() - 0.5) * 0.7, 0.03, 0.02, 0.03);
-    g.scale.setScalar(k * 1.15); g.position.copy(at); g.rotation.y = yaw; group.add(g);
-    critters.push({ kind: 'deer', g, neck, p: rnd() * TAU });
-  }
-  function squirrel(a) {
-    const g = new THREE.Group(), fur = flat(0xb5582e);
-    part(g, ball, fur, 0, 0.14, 0, 0.08, 0.1, 0.13);
-    part(g, ball, fur, 0, 0.26, 0.11, 0.06, 0.06, 0.07);
-    const tail = part(g, ball, flat(0xc9703c), 0, 0.3, -0.16, 0.07, 0.19, 0.08, -0.35);
-    part(g, cone, fur, -0.035, 0.34, 0.1, 0.02, 0.05, 0.02); part(g, cone, fur, 0.035, 0.34, 0.1, 0.02, 0.05, 0.02);
-    g.scale.setScalar(1.5); group.add(g);
-    critters.push({ kind: 'squirrel', g, tail, a, p: rnd() * TAU });
-  }
-  function owl(at, yaw) {
-    const g = new THREE.Group(), feather = flat(0x8a7358);
-    part(g, ball, feather, 0, 0.3, 0, 0.19, 0.3, 0.17);
-    const head = new THREE.Group(); head.position.y = 0.62; g.add(head);
-    part(head, ball, flat(0x9c8566), 0, 0, 0, 0.19, 0.16, 0.16);
-    for (const s of [-1, 1]) { part(head, ball, flat(0xffe9a8), s * 0.075, 0.02, 0.135, 0.05, 0.05, 0.02); part(head, ball, flat(0x1c130d), s * 0.075, 0.02, 0.152, 0.022, 0.022, 0.012); part(head, cone, feather, s * 0.12, 0.17, 0, 0.04, 0.1, 0.04); }
-    part(head, cone, flat(0xd9a03c), 0, -0.03, 0.16, 0.025, 0.06, 0.025, Math.PI / 2);
-    part(g, ball, flat(0xcbb793), 0, 0.26, 0.1, 0.13, 0.2, 0.09);
-    g.position.copy(at); g.rotation.y = yaw; g.scale.setScalar(1.3); group.add(g);
-    critters.push({ kind: 'owl', g, head, p: rnd() * TAU });
-  }
+  const make = makeCritters(flat), critters = [];
+  const rabbit = (at, fur) => { const c = make.rabbit(fur); c.g.scale.setScalar(1.25); group.add(c.g); critters.push({ kind: 'rabbit', ...c, home: at.clone(), r: 1.6 + rnd() * 2.6, p: rnd() * TAU, speed: 0.25 + rnd() * 0.3 }); };
+  const deer = (at, yaw, small) => { const c = make.deer(small); c.g.scale.multiplyScalar(1.15); c.g.position.copy(at); c.g.rotation.y = yaw; group.add(c.g); critters.push({ kind: 'deer', ...c, p: rnd() * TAU }); };
+  const squirrel = (a) => { const c = make.squirrel(); c.g.scale.setScalar(1.5); group.add(c.g); critters.push({ kind: 'squirrel', ...c, a, p: rnd() * TAU }); };
+  const owl = (at, yaw) => { const c = make.owl(); c.g.position.copy(at); c.g.rotation.y = yaw; c.g.scale.setScalar(1.3); group.add(c.g); critters.push({ kind: 'owl', ...c, p: rnd() * TAU }); };
   [[girth + 52, 6.5, 0xb89a7a], [girth + 45, -7.5, 0xe9e0d2], [girth + 30, 8, 0x8f7558], [girth + 18, -7, 0xb89a7a], [girth + 9, 9, 0xe9e0d2]].forEach(([d, s, c]) => rabbit(along(d, s), c));
   rabbit(polar(walkIn + 2.2, 34), 0xb89a7a); rabbit(polar(walkIn - 1.7, 36), 0x8f7558);
   { const a = walkIn + 0.62, p = polar(a, 52); deer(p, a + Math.PI * 0.75, false); deer(polar(a + 0.06, 49.5), a + Math.PI * 0.6, true); }

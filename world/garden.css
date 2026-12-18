@@ -122,3 +122,16 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
  .hud-top:has(.garden-sound) .hud-title img{display:block;width:26px;height:26px}
  .hud-top:has(.garden-sound) .hud-title{padding:6px;flex-shrink:0}
 }
+
+/* ?shot: the scene alone, for tools/shots */
+html.shot body > :not(#view){display:none !important}
+/* come in through a doorway: the veil is the place's own picture, and only the bar shows over it */
+html.arriving #loading{background:#120c08 var(--vista) center/cover no-repeat !important;transition:opacity .9s ease}
+html.arriving #loading .veil-inner > :not(.veil-bar){display:none}
+html.arriving #loading .veil-inner{position:absolute;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom))}
+html.arriving #begin,html.arriving #start{display:none !important}
+
+/* stepping through a doorway: the next place's own picture comes up over this one */
+#step{position:fixed;inset:0;z-index:60;background:#120c08 center/cover no-repeat;opacity:0;transition:opacity .5s ease;pointer-events:none}
+#step.on{opacity:1}
+html.calm #step{transition:none}
