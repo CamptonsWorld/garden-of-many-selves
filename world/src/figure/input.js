@@ -1,6 +1,8 @@
 // Keyboard, mouse and gamepad, read once a frame into one plain state.
 //   move: {x, y} (x right, y forward, length 0..1), walk, sprint, strafe (held),
-//   jump (pressed this frame), look: {x, y} (radians this frame), zoom (wheel steps this frame)
+//   jump (pressed this frame), look: {x, y} (radians this frame), zoom (wheel steps this frame),
+//   and from the Garden's shared controls (ui/garden-controls.js) when the page has them: the thumb stick, a drag
+//   or pinch on a phone, and fly (pressed this frame), up and down (held, for flight)
 export class Input {
   constructor(el, { pads = true } = {}) {
     this.el = el;
@@ -80,6 +82,22 @@ export class Input {
       if (btn(13)) s.zoom += 4 * dt;
       this.pad.a = btn(0); this.pad.l3 = btn(10);
       if (rx || ry || pl > 0.01 || btn(0)) s.device = 'pad';
+    }
+
+    // the shared controls: a thumb on the stick moves her as a tilted gamepad stick would (its tilt sets the pace)
+    const gc = window.GardenControls;
+    s.fly = false;
+    s.up = s.down = false;
+    if (gc) {
+      const t = gc.read(dt);
+      if (t.active) { s.move = t.move; s.walk = false; s.device = 'pad'; }
+      s.look.x += t.look.x;
+      s.look.y += t.look.y;
+      s.zoom += t.zoom;
+      s.jump = s.jump || t.jump;
+      s.fly = t.fly;
+      s.up = t.up;
+      s.down = t.down;
     }
     return s;
   }

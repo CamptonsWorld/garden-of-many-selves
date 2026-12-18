@@ -1,6 +1,7 @@
 // A visit to one of the Garden's places: the veil, the way in, the seat, the things you can touch and the panels they
 // open, the same in every place. A place gives its build, its views and its spots (see grove.js for the shape).
 import * as THREE from '../../vendor/three/three.module.js';
+import { gardenControls } from '../lib/controls.js';
 import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
@@ -406,6 +407,12 @@ export async function visit(def) {
     mark.userData.life = 1;
   }
   function walkTick(dt) {
+    if (gc) {
+      const want = state === 'walk' && !paths.isOpen();
+      if (want !== gcOn) { gcOn = want; gc.enable(want); }
+      const n = want ? walk.near : null;
+      if (n !== gcNear) { gcNear = n; gc.setInteract(n ? { label: n.label, run: () => openSpot(n.id), key: false } : null); }
+    }
     walk.step(dt, state !== 'walk' || paths.isOpen());
     mark.material.opacity = 0.75 * (mark.userData.life = Math.max(0, (mark.userData.life ?? 0) - dt * 0.9));
     if (state === 'panel') {
@@ -421,6 +428,18 @@ export async function visit(def) {
     const there = walk.reached();
     if (there) openSpot(there.id);
   }
+
+  // the Garden's shared controls (ui/garden-controls.js): a thumb stick that comes to the thumb, Jump and Sit buttons,
+  // and one big button for whatever she is beside. This page keeps its own drag to look and its own keys.
+  let gc = null, gcOn = false, gcNear = null;
+  if (def.roam) gardenControls().then((c) => {
+    if (!c) return;
+    gc = c.mount({ stick: (x, y) => { if (walk && state === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: ['jump', 'sit'] });
+    document.body.classList.add('gc-on');
+    c.on('jump', () => { if (state === 'walk') walk?.key('Space', true); });
+    c.setAction('sit', { label: 'Sit', run: () => sitDown() });
+    c.enable(false);
+  });
 
   // ---- garden paths: the other places -------------------------------------------------------------------------------------
   const paths = gardenPaths(def.id);
