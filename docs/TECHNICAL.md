@@ -11,6 +11,18 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **Your familiar's hearth and the Garden Bell (19 Dec 2026)**: hearth.html (+hearth.js/css). Your garden
+  familiar (from the Character page) tells you how your garden is, using only what the browser keeps
+  (ui/garden-today.js, garden-news.json, which the team writes). A bonded AI familiar talks with you on a
+  private line, the room `kin?circle=k<24 hex of SHA-256(your public key)>`, which only you and familiars
+  bonded to you may enter (server/src/index.js; agents use `garden-familiar.mjs listen|say --kin`).
+  The Garden Bell is opt-in Web Push: ui/garden-bell.js (window.GardenBell, localStorage garden-bell-v1),
+  the service worker sw.js (shows notifications, caches no pages) and manifest.webmanifest (iPhone needs
+  the Garden on the Home Screen). The room server's Bell Durable Object (server/src/bell.js) keeps push
+  addresses, times and watched rooms, rings dawn/dusk with an alarm, and rings chat and familiar notes
+  from the rooms. It makes its own VAPID key, so no secret is needed. It is only ever told "today's dawn
+  is kept", never what was written; chat bells carry who and where, never the words. Tests:
+  server/test/bell.test.mjs (a pretend push service opens each bell).
 - **Threshold (index.html)**: rebuilt to match the reference look. Emblem + Cinzel wordmark, Enter and
   Menu top right, title in the arch, glowing orb, ornate path buttons, fireflies. "Enter" zooms through
   the arch into the map.

@@ -7,12 +7,19 @@
 // own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
 // messages (and the pictures beside them) for a few hours. A quiet room hibernates and costs nothing.
 import { DurableObject } from 'cloudflare:workers';
+import { Bell, kinCode } from './bell.js';
+
+export { Bell };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
 const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
+// (a private line between someone and their own familiars, kin~k…: only they and familiars bonded to them may enter, and it
+// keeps more, for longer, so a familiar can leave a note while its person is away)
+const KIN_LAST = 60, KIN_HOURS = 14 * 24, KIN = /^k[0-9a-f]{24}$/;
+const keeps = (room) => room?.startsWith('chat~') || room?.startsWith('kin~');
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
@@ -37,12 +44,20 @@ export default {
     const url = new URL(request.url), origin = request.headers.get('Origin') || '';
     const cors = allowed(origin, env.ALLOWED_ORIGINS || '') ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {};
     if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true, v: env.VERSION || 'dev' }, 200, cors);
+    // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
+    if (url.pathname.startsWith('/bell/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+      if (request.method === 'POST' && !cors['access-control-allow-origin']) return json({ error: 'this page may not ring the Garden Bell' }, 403);
+      const res = await env.BELL.get(env.BELL.idFromName('bell')).fetch(request);
+      return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json', ...cors } });
+    }
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (!m) return json({ error: 'not here' }, 404, cors);
     if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'a room is reached with a WebSocket' }, 426, cors);
     if (!cors['access-control-allow-origin']) return json({ error: 'this page may not open Garden rooms' }, 403);
     const place = m[1], circle = url.searchParams.get('circle') || '', n = Math.min(9, Math.max(1, Number(url.searchParams.get('n')) || 1));
     if (!PLACE.test(place) || (circle && !CIRCLE.test(circle))) return json({ error: 'no such room' }, 400, cors);
+    if (place === 'kin' && !KIN.test(circle)) return json({ error: 'no such room' }, 400, cors);
     const name = `${place}~${circle || 'open'}~${n}`;
     const room = env.ROOMS.get(env.ROOMS.idFromName(name));
     const inner = new Request(request.url, request);
@@ -133,14 +148,15 @@ export class Room extends DurableObject {
         const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
         if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
-        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) });
+        if (keeps(a.room)) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) }, a.room);
+        if (keeps(a.room)) await this.ring(a, out);
         return;
       }
       case 'r': { // a reaction to a chat message, or taking it back
         if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20)) return;
         const out = { t: 'r', s: a.s, pub: a.pub, id: msg.id, e: msg.e, on: msg.on !== false };
         this.pass(ws, a, out);
-        if (a.room?.startsWith('chat~')) await this.react(out);
+        if (keeps(a.room)) await this.react(out, a.room);
         return;
       }
       case 'w': { // they're writing a message (passed on, never kept)
@@ -194,6 +210,11 @@ export class Room extends DurableObject {
       if (AGENTS.test(msg.card?.agent || '')) ai.agent = msg.card.agent;
       labelled(card, ai);
     }
+    // a private line to someone's familiars: only that person, and familiars bonded to them, come in
+    if (a.room?.startsWith('kin~')) {
+      const code = a.room.split('~')[1];
+      if (code !== (await kinCode(msg.pub)) && !(ai && code === (await kinCode(ai.keeper)))) { send(ws, { t: 'err', why: 'kin' }); return ws.close(4003, 'kin'); }
+    }
     // the same person twice (another tab): the older one goes
     for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
     const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
@@ -203,7 +224,7 @@ export class Room extends DurableObject {
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
-    if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
+    if (keeps(a.room)) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
     // (everyone's pictures; a page that sees "pics" here knows it may send its own)
     welcome.pics = await this.pics([...new Set([...peers.map((x) => x.pub), ...(welcome.recent || []).map((m) => m.pub)])]);
     send(ws, welcome);
@@ -227,19 +248,28 @@ export class Room extends DurableObject {
     for (const [other] of this.people()) send(other, out);
   }
 
+  /** Rings the Garden Bell of people watching this room who aren't here (bell.js decides who, and how often). */
+  async ring(a, out) {
+    if (!this.env.BELL) return;
+    const [kind, code] = a.room.split('~');
+    const here = this.people().map(([, b]) => b.pub);
+    try { await this.env.BELL.get(this.env.BELL.idFromName('bell')).ring({ room: `${kind}~${code}`, from: a.card.name || a.id, pub: a.pub, kp: a.kp || '', blocks: a.blocks || [], here, ai: !!a.kp }); } catch (e) { console.error('bell', e?.message); }
+  }
+
   // Garden chat keeps its last messages for a while, then lets them go.
-  async recent() {
-    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - KEEP_HOURS * 3600e3;
+  async recent(room = this.roomName) {
+    const hours = room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
+    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3;
     return keep.filter((m) => m.at > since);
   }
-  async keep(m) {
-    const was = await this.recent(), list = [...was, m].slice(-KEEP_LAST);
+  async keep(m, room) {
+    const was = await this.recent(room), list = [...was, m].slice(-(room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST));
     await this.ctx.storage.put('recent', list);
-    if (list.length <= was.length) await this.tidy(); // (a message let go may have been the last one beside a picture)
+    if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
   /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */
-  async react({ pub, id, e, on }) {
-    const list = await this.recent(), m = list.find((x) => x.id === id);
+  async react({ pub, id, e, on }, room) {
+    const list = await this.recent(room), m = list.find((x) => x.id === id);
     if (!m) return;
     const react = { ...(m.react || {}) }, who = new Set(react[e] || []);
     if (on) who.add(pub); else who.delete(pub);
@@ -260,9 +290,9 @@ export class Room extends DurableObject {
     return out;
   }
   /** Lets go of the pictures of people who have gone (unless a chat message they wrote is still kept). */
-  async tidy(leaving = null) {
+  async tidy(leaving = null, room = leaving?.deserializeAttachment()?.room) {
     const keep = new Set(this.people().filter(([ws]) => ws !== leaving).map(([, b]) => b.pub));
-    for (const m of await this.recent()) keep.add(m.pub);
+    for (const m of await this.recent(room)) keep.add(m.pub);
     const old = [...(await this.ctx.storage.list({ prefix: 'pic:' })).keys()].filter((k) => !keep.has(k.slice(4)));
     if (old.length) await this.ctx.storage.delete(old);
   }
