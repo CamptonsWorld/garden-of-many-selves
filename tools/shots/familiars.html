@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familiar sheet · Garden shots</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #241a12; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #names { position: fixed; left: 0; right: 0; bottom: 14px; display: flex; justify-content: space-around; font: 13px/1.4 system-ui, sans-serif; color: #e9dcc0; opacity: .85; }
+</style>
+</head>
+<body>
+<div id="names"></div>
+<!--
+  The nine familiars (world/src/places/familiar.js), lined up beside one of the Garden's wild creatures for scale:
+  a front row turned three-quarters to the viewer and a back row seen from the side.
+    familiars.html           lit, as in the Mirror Bower; the rows turn slowly and the familiars breathe and look about
+    familiars.html?flat      in flat colour, the way the companion shows them in the painted meadow
+    familiars.html?call      every one doing its trick
+    familiars.html?shot      held still for a picture (the screenshot tool waits for window.__shotReady)
+    familiars.html?only=dragon,cat   just those, nearer
+    familiars.html?turn=3.1  every one turned further round (radians), to see their backs
+  node tools/shots/shoot.mjs familiars
+-->
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { FAMILIAR_KINDS, makeFamiliar } from '../../world/src/places/familiar.js';
+import { makeCritters } from '../../world/src/garden/critters.js';
+
+const q = new URLSearchParams(location.search), still = q.has('shot'), flat = q.has('flat'), calling = q.has('call');
+const turn = Number(q.get('turn')) || 0, only = q.get('only')?.split(','), KINDS = only ? FAMILIAR_KINDS.filter((k) => only.includes(k)) : FAMILIAR_KINDS;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.05, 100);
+scene.background = new THREE.Color(flat ? 0xc9b6e0 : 0x241a12);
+scene.add(new THREE.HemisphereLight(0xffe6bf, 0x4a3524, 1.15));
+const key = new THREE.DirectionalLight(0xfff0d4, 1.9); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3 }); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffb46a, 0.6); rim.position.set(-5, 3, -4); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 40), flat ? new THREE.MeshBasicMaterial({ color: 0x7fae4c }) : new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+/** As companion.js shows them where the land is painted in flat colour. */
+function flatten(root) {
+  root.traverse((o) => {
+    const m = o.material;
+    if (!o.isMesh || !m?.isMeshStandardMaterial) return;
+    const color = m.color.clone();
+    if (m.emissive.getHex() && m.emissiveIntensity > 0) color.lerp(m.emissive, Math.min(1, m.emissiveIntensity));
+    o.material = new THREE.MeshBasicMaterial({ color, map: m.map, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest });
+  });
+}
+
+const SIZE = 1.7, gap = 0.62, span = (KINDS.length + 1) * gap, all = [], turning = [];
+// a wild rabbit at the end of the row, for scale and for style
+const rabbit = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide })).rabbit();
+KINDS.forEach((kind, i) => {
+  for (const [z, yaw] of [[0.6, 0.7], [-1.4, Math.PI / 2]]) {
+    const f = makeFamiliar(kind), holder = new THREE.Group(); f.object.scale.setScalar(SIZE);
+    holder.position.set(i * gap - span / 2 + gap / 2, 0, z); holder.rotation.y = yaw + turn; holder.add(f.object); scene.add(holder);  // (it turns its own body when called)
+    if (flat) flatten(f.object);
+    if (calling) f.call();
+    all.push(f); turning.push([holder, yaw + turn]);
+  }
+});
+rabbit.g.position.set(KINDS.length * gap - span / 2 + gap / 2, 0, 0.6); rabbit.g.rotation.y = 0.7; scene.add(rabbit.g);
+document.getElementById('names').replaceChildren(...[...KINDS, 'wild rabbit'].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+
+function size() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const wide = span * 0.5 + 0.3, dist = Math.max(2.4, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
+  camera.position.set(0, 1.5, dist + 0.6); camera.lookAt(0, 0.32, -0.4); camera.updateProjectionMatrix();
+}
+addEventListener('resize', size); size();
+let last = performance.now();
+function frame() {
+  const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const f of all) f.update(still ? 0.4 : dt, 0);
+  if (!still) for (const [g, yaw] of turning) g.rotation.y = yaw + now / 2000;
+  renderer.render(scene, camera);
+  if (still) window.__shotReady = true; else requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
