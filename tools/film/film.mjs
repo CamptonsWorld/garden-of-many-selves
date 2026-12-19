@@ -24,7 +24,14 @@
 //               step:    false           the page has its own stepped clock; `frame` drives it
 //               view:    [720, 1280]     the page's size in CSS pixels for this shot (default: the film's, a phone's)
 //               captions:[{ from, to, text, kind: 'hook'|'line'|'small'|'end', at: 'top'|'middle'|'low' }],
-//               fadeIn, fadeOut: seconds through warm dark }] }
+//                        or, for a hosted film: kind 'word' (one or two spoken words, large, popping in),
+//                        'title' (top left, large) and 'step' (top left, typed out; `n: '1/6'` is its gold counter).
+//                        In these three, *stars* turn words gold, `type: seconds` types the text out, and
+//                        `size` is the letter height (360 to the frame's width).
+//               pixel:   true            the 3D canvas keeps its big square pixels (give the page a low ?dpr=)
+//               fadeIn, fadeOut: seconds through warm dark }],
+//     voice: [{ file: 'ui/voice/xxxx.mp3', at: seconds into the film, gain: 1.5 }],   spoken lines, laid over the music
+//     musicGain: 0.25 (a number, or an ffmpeg volume expression in t) }
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -131,6 +138,17 @@ const OVER_CSS = `
   font-weight:600;font-size:calc(21 * var(--u));line-height:1.22;letter-spacing:.005em;text-wrap:balance;white-space:pre-line;max-width:100%}
 #film-over .fc-hook span{font-family:"FilmCinzel",serif;font-weight:600;font-size:calc(23 * var(--u));line-height:1.25;letter-spacing:.03em;color:#ffe9b0;background:rgba(24,17,10,.82)}
 #film-over .fc-small span{font-size:calc(15.5 * var(--u));font-weight:500;padding:.4em .8em .45em;color:#f4e6c4}
+#film-over .fc-word{top:66%;left:5%;right:5%}
+#film-over .fc-word span,#film-over .fc-title span,#film-over .fc-step span{background:none;box-shadow:none;padding:0;border-radius:0;font-family:"FilmCinzel",serif;font-weight:600;color:#fffaf0;
+  --o:calc(2.6 * var(--u));text-shadow:calc(1.000 * var(--o)) calc(0.000 * var(--o)) 0 #1c120a,calc(0.966 * var(--o)) calc(0.259 * var(--o)) 0 #1c120a,calc(0.866 * var(--o)) calc(0.500 * var(--o)) 0 #1c120a,calc(0.707 * var(--o)) calc(0.707 * var(--o)) 0 #1c120a,calc(0.500 * var(--o)) calc(0.866 * var(--o)) 0 #1c120a,calc(0.259 * var(--o)) calc(0.966 * var(--o)) 0 #1c120a,calc(0.000 * var(--o)) calc(1.000 * var(--o)) 0 #1c120a,calc(-0.259 * var(--o)) calc(0.966 * var(--o)) 0 #1c120a,calc(-0.500 * var(--o)) calc(0.866 * var(--o)) 0 #1c120a,calc(-0.707 * var(--o)) calc(0.707 * var(--o)) 0 #1c120a,calc(-0.866 * var(--o)) calc(0.500 * var(--o)) 0 #1c120a,calc(-0.966 * var(--o)) calc(0.259 * var(--o)) 0 #1c120a,calc(-1.000 * var(--o)) calc(0.000 * var(--o)) 0 #1c120a,calc(-0.966 * var(--o)) calc(-0.259 * var(--o)) 0 #1c120a,calc(-0.866 * var(--o)) calc(-0.500 * var(--o)) 0 #1c120a,calc(-0.707 * var(--o)) calc(-0.707 * var(--o)) 0 #1c120a,calc(-0.500 * var(--o)) calc(-0.866 * var(--o)) 0 #1c120a,calc(-0.259 * var(--o)) calc(-0.966 * var(--o)) 0 #1c120a,calc(-0.000 * var(--o)) calc(-1.000 * var(--o)) 0 #1c120a,calc(0.259 * var(--o)) calc(-0.966 * var(--o)) 0 #1c120a,calc(0.500 * var(--o)) calc(-0.866 * var(--o)) 0 #1c120a,calc(0.707 * var(--o)) calc(-0.707 * var(--o)) 0 #1c120a,calc(0.866 * var(--o)) calc(-0.500 * var(--o)) 0 #1c120a,calc(0.966 * var(--o)) calc(-0.259 * var(--o)) 0 #1c120a,0 calc(4.4 * var(--u)) 0 #1c120a,calc(1.6 * var(--u)) calc(4 * var(--u)) 0 #1c120a,calc(-1.6 * var(--u)) calc(4 * var(--u)) 0 #1c120a;letter-spacing:.03em}
+#film-over .fc-word span{font-size:calc(36 * var(--u));line-height:1.1}
+#film-over .fc-title,#film-over .fc-step{top:13.5%;left:5.5%;right:14%;justify-content:flex-start;text-align:left}
+#film-over .fc-title span{font-size:calc(27 * var(--u));line-height:1.16}
+#film-over .fc-step span{font-size:calc(21 * var(--u));line-height:1.2;--o:calc(2.2 * var(--u))}
+#film-over .fc-word-high{top:14%}
+#film-over .fc-step-under{top:19.6%}
+#film-over .fc em{font-style:normal;color:#ffd166}
+#film-over .fc-step b{color:#ffd166;font-weight:600;margin-right:.35em}
 #film-over .fc-end{top:0;bottom:0;left:9%;right:9%;align-items:center}
 #film-over .fc-end span{background:radial-gradient(ellipse closest-side,rgba(18,13,8,.66) 40%,rgba(18,13,8,0) 100%);padding:4.2em 2.4em;border-radius:0;box-shadow:none;font-family:"FilmCinzel",serif;font-size:calc(26 * var(--u));line-height:1.3;letter-spacing:.06em;color:#ffe9b0;text-shadow:0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(0,0,0,.7)}
 #film-over .fc-end span small{display:block;margin-top:.9em;font-family:"FilmCormorant",serif;font-size:calc(17 * var(--u));letter-spacing:.02em;color:#fff6dc;font-weight:600}
@@ -144,16 +162,36 @@ const OVER_JS = `(() => {
   const style = el('style'); style.textContent = window.__filmCss; document.head.append(style);
   document.documentElement.append(root);
   const caps = (window.__filmCaps || []).map((c) => {
-    const box = el('div', 'fc fc-' + (c.kind || 'line') + ' fc-' + (c.kind === 'end' ? 'whole' : c.at || (c.kind === 'hook' ? 'top' : 'low'))), s = el('span');
+    const own = c.kind === 'word' || c.kind === 'title' || c.kind === 'step';
+    const box = el('div', 'fc fc-' + (c.kind || 'line') + ' fc-' + (c.kind === 'end' ? 'whole' : own ? 'own' + (c.at ? ' fc-' + c.kind + '-' + c.at : '') : c.at || (c.kind === 'hook' ? 'top' : 'low'))), s = el('span');
     if (c.kind === 'end') { const m = el('img'); m.src = '/ui/emblem.svg'; m.alt = ''; s.append(m); const parts = c.text.split('|'); s.append(parts[0]); if (parts[1]) { const sm = el('small'); sm.textContent = parts[1]; s.append(sm); } if (parts[2]) { const b = el('b'); b.textContent = parts[2]; s.append(b); } }
+    else if (c.kind === 'word' || c.kind === 'title' || c.kind === 'step') {
+      // *stars* make gold words; the pieces are kept so the text can be typed out a letter at a time
+      const parts = [];
+      if (c.n) { const b = el('b'); b.textContent = c.n; s.append(b); }
+      if (c.size) s.style.fontSize = 'calc(' + c.size + ' * var(--u))';
+      String(c.text).split('*').forEach((piece, i) => { if (!piece) return; const n = i % 2 ? el('em') : document.createTextNode(''); n.textContent = piece; s.append(n); parts.push({ n, full: piece }); });
+      box.append(s); root.append(box); return { ...c, box, parts, letters: parts.reduce((k, x) => k + x.full.length, 0) };
+    }
     else s.textContent = c.text;
     box.append(s); root.append(box); return { ...c, box };
   });
   const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   window.__filmOver = (t, total, fadeIn, fadeOut) => {
     for (const c of caps) {
-      const a = ease((t - c.from) / 0.22), b = ease((c.to - t) / 0.18), k = Math.min(a, b);
+      if (c.kind === 'word') {
+        // a spoken word pops in a little large and settles; the next one takes its place at once
+        const on = t >= c.from && t < c.to, p = Math.min(1, Math.max(0, (t - c.from) / 0.1));
+        c.box.style.opacity = on ? '1' : '0';
+        c.box.style.transform = 'scale(' + (1.22 - 0.22 * ease(p)).toFixed(4) + ')';
+        continue;
+      }
+      const a = ease((t - c.from) / (c.parts ? 0.1 : 0.22)), b = ease((c.to - t) / (c.parts ? 0.1 : 0.18)), k = Math.min(a, b);
       c.box.style.opacity = k.toFixed(3);
+      if (c.parts) {
+        if (c.type) { let left = Math.ceil(c.letters * Math.min(1, Math.max(0, (t - c.from) / c.type))); for (const x of c.parts) { const take = Math.min(left, x.full.length); x.n.textContent = x.full.slice(0, take); left -= take; } }
+        continue;
+      }
       c.box.style.transform = 'translateY(' + ((1 - a) * 2.8).toFixed(2) + 'vw) scale(' + (0.97 + 0.03 * a).toFixed(4) + ')';
     }
     let v = 0;
@@ -185,11 +223,12 @@ async function filmShot(browser, site, shot, index) {
   let ok = false;
   while (Date.now() < until) { try { if (await page.evaluate(ready)) { ok = true; break; } } catch {} await sleep(300); }
   if (!ok) problems.push(`not ready after ${shot.wait ?? 240} s`);
-  await page.addStyleTag({ content: `${shot.hide ? `${shot.hide}{display:none!important}` : ''}${shot.css ?? ''}*{caret-color:transparent!important}::-webkit-scrollbar{display:none}` });
+  await page.addStyleTag({ content: `${shot.hide ? `${shot.hide}{display:none!important}` : ''}${shot.pixel ? 'canvas{image-rendering:pixelated!important}' : ''}${shot.css ?? ''}*{caret-color:transparent!important}::-webkit-scrollbar{display:none}` });
   if (shot.start) await page.evaluate(`${fn(shot.start)}()`);
   await page.evaluate(`window.__filmCss = ${JSON.stringify(OVER_CSS)}; window.__filmCaps = ${JSON.stringify(shot.captions ?? [])}; ${OVER_JS}`);
   if (shot.step !== false) await page.evaluate('window.__film.take()');
-  if (shot.begin) await page.evaluate(`${fn(shot.begin)}()`);
+  // (what these start is not waited for: a glide or a walk only finishes as the film's clock is stepped)
+  if (shot.begin) await page.evaluate(`(() => { ${fn(shot.begin)}(); })()`);
   const frameFn = fn(shot.frame), dt = 1 / FPS, moments = (shot.at ?? []).map(([t, f]) => ({ t, f: fn(f), done: false }));
   const pick = stills ? [Math.floor(frames * (shot.still ?? 0.5))] : null;
   let ff = null;
@@ -203,8 +242,8 @@ async function filmShot(browser, site, shot, index) {
     if (pick && i > pick[0]) break;
     const t = i * dt, last = !pick || i + coarse > pick[0];
     let run = '';
-    for (const m of moments) if (!m.done && t >= m.t) { m.done = true; run += `await ${m.f}();`; }
-    if (frameFn) run += `await ${frameFn}(${t}, ${dt * coarse});`;
+    for (const m of moments) if (!m.done && t >= m.t) { m.done = true; run += `${m.f}();`; }
+    if (frameFn) run += `${frameFn}(${t}, ${dt * coarse});`;
     run += `window.__filmOver(${t}, ${shot.seconds}, ${shot.fadeIn ?? 0}, ${shot.fadeOut ?? 0});`;
     if (shot.step !== false) run += `window.__film.step(${dt * coarse * 1000});`;
     await page.evaluate(`(async () => { ${run} })()`);
@@ -226,8 +265,18 @@ function join_(files) {
   const total = film.shots.reduce((s, x) => s + x.seconds, 0), music = film.music && existsSync(resolve(root, film.music)) ? resolve(root, film.music) : null;
   const a = ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list];
   if (music) a.push('-i', music);
+  // spoken lines (film.voice) are laid over the music, which is turned down under them (film.musicGain)
+  const voice = (film.voice ?? []).filter((v) => existsSync(resolve(root, v.file)));
+  for (const v of voice) a.push('-i', resolve(root, v.file));
   a.push('-c:v', 'libx264', '-preset', 'slow', '-crf', String(film.crf ?? 20), '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart');
-  if (music) a.push('-af', `afade=t=in:d=0.05,afade=t=out:st=${Math.max(0, total - 0.6).toFixed(2)}:d=0.6`, '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3));
+  const fade = `afade=t=in:d=0.05,afade=t=out:st=${Math.max(0, total - 0.6).toFixed(2)}:d=0.6`;
+  if (voice.length) {
+    const first = music ? 2 : 1, parts = [], names = [];
+    if (music) { parts.push(`[1:a]aresample=48000,aformat=channel_layouts=stereo,volume='${film.musicGain ?? 0.25}':eval=frame[m]`); names.push('[m]'); }
+    voice.forEach((v, i) => { parts.push(`[${first + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${v.gain ?? 1.5},adelay=${Math.round(v.at * 1000)}:all=1[v${i}]`); names.push(`[v${i}]`); });
+    parts.push(`${names.join('')}amix=inputs=${names.length}:normalize=0:duration=longest,alimiter=limit=0.89:level=false,apad,${fade}[out]`);
+    a.push('-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[out]', '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3));
+  } else if (music) a.push('-af', fade, '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3));
   a.push('-metadata', `title=${film.title ?? film.name}`, '-metadata', 'comment=Garden of Many Selves. Human-led, AI-assisted. Draft for the team to approve.', out);
   const r = spawnSync('ffmpeg', a, { stdio: 'inherit' });
   if (r.status) throw new Error('ffmpeg could not join the shots');

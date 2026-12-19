@@ -61,7 +61,7 @@ campaign are built but **parked** in `drafts/`.
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
 | **Shop and campaign (parked)** | Shop page, 2027 "Grow the Garden" campaign, Garden Letter sign-up (closed) | `drafts/shop-and-campaign/`, `ui/letter.{js,css}` | `docs/SHOP-AND-CAMPAIGN.md` |
-| **Marketing and films (parked)** | The content and marketing plan; the lantern clearing (a filming stage for the low-poly figures); the film recorder; an original music cue; a 30 second sample video. Nothing is posted or linked from the live site. | `docs/MARKETING.md`, `docs/marketing/`, `drafts/marketing/`, `tools/film/` | `docs/marketing/FILMING.md` |
+| **Marketing and films (parked)** | The content and marketing plan; the lantern clearing (a filming stage for the low-poly figures); the film recorder; an original music cue; two sample videos (a 30 second walk, and "Lumina's welcome", hosted by Lumina in her own voice clips). Nothing is posted or linked from the live site. | `docs/MARKETING.md`, `docs/marketing/`, `drafts/marketing/`, `tools/film/` | `docs/marketing/FILMING.md` |
 
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.

@@ -5,6 +5,7 @@
 //   stage.html?scene=fireside             play a scene from scenes.js (it loops; ?once holds the last moment)
 //   stage.html?scene=...&shot             the picture alone, for tools/film/film.mjs (waits on window.__stageReady)
 //   stage.html?scene=...&t=2.5            begin that many seconds in;   &dpr=2  how sharp;   &names  the scene's name
+//   stage.html?scene=...&retro            the old-console wobble: every corner snaps to a coarse grid (use with a low dpr)
 //   stage.html                            the first scene
 // The scenes are data in scenes.js. How to film them: docs/marketing/FILMING.md.
 import * as THREE from '../../../world/vendor/three/three.module.js';
@@ -23,6 +24,7 @@ const sceneId = SCENES[q.get('scene')] ? q.get('scene') : Object.keys(SCENES)[0]
 const once = q.has('once') || q.has('shot'), T0 = Number(q.get('t')) || 0;
 if (q.has('names')) document.getElementById('slate').textContent = `${scene.title} · ${scene.seconds} s · scene "${sceneId}"`;
 
+const retro = q.has('retro');
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const SUN = [-6, 4.6, -7.5], SUN_COLOR = '#ffb070', SKY = '#a99bd0', FIRE = V(0, 0.42, 0);
 const SEATS = { 'log-left': [-1.75, -0.35], 'log-back': [0.15, -1.85], 'log-right': [1.8, -0.2] };
@@ -87,9 +89,12 @@ async function build(w) {
 
   cast = await gather(w);
   director = direct(w, cast);
+  const sign = scene.sign ? signboard(w, scene.sign) : null;
+  if (retro) wobble(root);
   return {
     update(dt, ctx) {
       const t = time.value;
+      sign?.update(director.T);
       tongues.forEach((m, i) => { const k = 0.82 + 0.3 * Math.sin(t * (7 + i * 1.7) + i * 2.1) * Math.sin(t * 3.3 + i); m.scale.set(1 + 0.12 * Math.sin(t * 5 + i), k, 1 + 0.12 * Math.cos(t * 6 + i)); m.rotation.z = 0.07 * Math.sin(t * 4.1 + i * 1.3); m.rotation.x = 0.06 * Math.cos(t * 3.7 + i); });
       fire.bright = 0.9 + 0.16 * Math.sin(t * 9.1) * Math.sin(t * 2.3) + 0.06 * Math.sin(t * 23);
       bright.forEach((s, i) => (s.material.opacity = 0.5 + 0.4 * Math.sin(t * 0.9 + i * 1.7)));
@@ -98,6 +103,53 @@ async function build(w) {
       ctx.renderer.shadowMap.needsUpdate = true; // (the cast moves, so their shadows are drawn afresh every frame)
     },
   };
+}
+
+// ---- a wooden sign that fills in, a line at a time (scene.sign: { at, face, title, lines: [[seconds, 'text'], ...] }) ------
+function signboard(w, def) {
+  const [x, z] = def.at, y = w.ground(x, z), g = new THREE.Group(), high = def.high ?? 1.45, wide = def.wide ?? 1.2;
+  const wood = w.std({ color: '#7a5230', roughness: 0.95 });
+  for (const sx of [-wide * 0.36, wide * 0.36]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.0, 0.07), wood); post.position.set(sx, 0.5, -0.03); post.castShadow = true; g.add(post); }
+  const cv = document.createElement('canvas'); cv.width = 240; cv.height = Math.round((240 * high) / wide);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(wide, high, 0.05), [wood, wood, wood, wood, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), wood]);
+  board.position.set(0, 0.62 + high / 2, 0); board.castShadow = true; g.add(board);
+  g.position.set(x, y, z); g.rotation.y = def.face ? Math.atan2(def.face[0] - x, def.face[1] - z) : 0; g.scale.setScalar(def.scale ?? 1);
+  w.root.add(g);
+  let shown = -1;
+  const draw = (n) => {
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    c.fillStyle = '#b07a45'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? 'rgba(60,34,14,.10)' : 'rgba(255,220,160,.07)'; c.fillRect(0, (i * H) / 6, W, H / 6); c.fillStyle = 'rgba(50,28,12,.35)'; c.fillRect(0, (i * H) / 6, W, 1); }
+    c.strokeStyle = '#5a391c'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6);
+    for (const [nx, ny] of [[10, 10], [W - 10, 10], [10, H - 10], [W - 10, H - 10]]) { c.fillStyle = '#3c2512'; c.fillRect(nx - 2, ny - 2, 4, 4); }
+    let yy = 16; c.textBaseline = 'top';
+    if (def.title) { c.font = '600 21px Cinzel, Georgia, serif'; c.fillStyle = '#3a220f'; c.textAlign = 'center'; c.fillText(def.title, W / 2, yy); yy += 34; }
+    const step = (H - yy - 12) / def.lines.length;
+    def.lines.slice(0, n).forEach(([, text], i) => {
+      c.textAlign = 'left'; c.font = '600 22px Cinzel, Georgia, serif'; c.fillStyle = '#a3261d'; c.fillText(String(i + 1), 16, yy + i * step);
+      c.fillStyle = '#2c1a0c'; c.font = '600 19px Cinzel, Georgia, serif'; c.fillText(text, 40, yy + i * step + 2);
+    });
+    tex.needsUpdate = true;
+  };
+  document.fonts?.load('600 20px Cinzel').then(() => { shown = -1; });
+  return { update(t) { const n = def.lines.filter(([at]) => t >= at).length; if (n !== shown) { shown = n; draw(n); } } };
+}
+
+// ---- the old-console wobble (?retro): every corner is snapped to a coarse grid on the screen, so edges shimmer as things move
+function wobble(root) {
+  const SNAP = '\n{ vec4 sp = gl_Position; sp.xyz /= sp.w; sp.xy = floor(sp.xy * vec2(135.0, 240.0) + 0.5) / vec2(135.0, 240.0); sp.xyz *= sp.w; gl_Position = sp; }\n';
+  const done = new Set();
+  root.traverse((o) => {
+    for (const m of [].concat(o.material ?? [])) {
+      if (done.has(m) || !m.isMeshStandardMaterial && !m.isMeshBasicMaterial && !m.isMeshLambertMaterial && !m.isMeshPhysicalMaterial) continue;
+      done.add(m);
+      const before = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function (shader, renderer) { before?.call(this, shader, renderer); if (shader.vertexShader.includes('#include <project_vertex>')) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + SNAP); };
+      m.customProgramCacheKey = function () { return (key ? key.call(this) : '') + '|wobble'; };
+      m.needsUpdate = true;
+    }
+  });
 }
 
 // ---- the cast: figures, familiars and Lumina -----------------------------------------------------------------------------
@@ -126,7 +178,15 @@ async function gather(w) {
       const her = await standIn({ at: V(at[0], y, at[1]), face, sun: V(...SUN).normalize(), sunColor: new THREE.Color(SUN_COLOR).multiplyScalar(1.7), sky: new THREE.Color(SKY).multiplyScalar(1.25), lamp: FIRE.clone().add(V(0, 0.5, 0)), lampColor: new THREE.Color('#ffa550').multiplyScalar(2.2) });
       w.root.add(her.object);
       out.set(c.id, { id: c.id, kind: 'lumina', pos: her.object.position, get yaw() { return her.object.rotation.y; }, speed: 0, high: 1.5, acts: (c.acts ?? []).map((a) => ({ ...a })), her,
-        update(dt, t) { for (const a of this.acts) if (!a.done && t >= a.t) { a.done = true; her.act(a.do, a.for ?? 3); } her.update(dt); } });
+        update(dt, t) {
+          for (const a of this.acts) if (!a.done && t >= a.t) { a.done = true; her.act(a.do, a.for ?? 3); }
+          // she speaks: `says` is [[from, to, 'word'], ...] in scene seconds, and her lips follow the letters
+          const word = (c.says ?? []).find(([from, to]) => t >= from && t < to);
+          her.caption(word ? word[2].replace(/[^a-z]/gi, '')[Math.floor(((t - word[0]) / (word[1] - word[0])) * word[2].replace(/[^a-z]/gi, '').length)] ?? '' : '');
+          const eye = window.__place?.eye;
+          if (eye && c.eyes !== 'away') her.lookAt(eye.at);
+          her.update(dt);
+        } });
     }
   }
   for (const a of out.values()) a.ground = (x, z) => w.ground(x, z);
@@ -138,7 +198,7 @@ async function gather(w) {
     const me = { id: c.id, kind: 'person', pos: V(at[0], w.ground(at[0], at[1]), at[1]), yaw: 0, speed: 0, high: 1.72, acts: (c.acts ?? []).map((a) => ({ ...a })), copy };
     const faceTo = (p) => { const [x, z] = Array.isArray(p) ? p : [out.get(p)?.pos.x ?? 0, out.get(p)?.pos.z ?? 0]; return Math.atan2(x - me.pos.x, z - me.pos.z); };
     me.yaw = c.face ? faceTo(point(c.face)) : 0;
-    let action = null, playing = '', goal = null, wantYaw = me.yaw, sit = 0, sitTo = 0, wave = null, hop = null;
+    let action = null, playing = '', goal = null, wantYaw = me.yaw, sit = 0, sitTo = 0, wave = null, hop = null, cheer = null;
     const play = (name, fade = 0.3) => {
       if (playing === name || !man.clips[name]) return;
       const next = mixer.clipAction(man.clips[name]);
@@ -164,6 +224,7 @@ async function gather(w) {
         else if (act.do === 'face') wantYaw = faceTo(point(act.to));
         else if (act.do === 'wave') wave = { t: 0, seconds: act.for ?? 2 };
         else if (act.do === 'jump') hop = { t: 0 };
+        else if (act.do === 'cheer') cheer = { t: 0, seconds: act.for ?? 1.6 };
       }
       if (goal) {
         const dx = goal.to[0] - me.pos.x, dz = goal.to[1] - me.pos.z, far = Math.hypot(dx, dz), [clip, top] = speeds[goal.pace];
@@ -194,6 +255,13 @@ async function gather(w) {
         aim('upperarm_r', 'lowerarm_r', own(-0.62, 0.62, 0.3), k);
         aim('lowerarm_r', 'hand_r', own(-0.12 + 0.34 * Math.sin(wave.t * 8.5), 1, 0.22), k);
         if (wave.t >= wave.seconds) wave = null;
+      }
+      if (cheer) {
+        // both arms up and open, with a little bounce in the hands
+        cheer.t += dt;
+        const k = Math.min(ease(cheer.t / 0.3), ease((cheer.seconds - cheer.t) / 0.4)), up = 0.08 * Math.sin(cheer.t * 10);
+        for (const [s, x] of [['r', -1], ['l', 1]]) { aim('upperarm_' + s, 'lowerarm_' + s, own(x * 0.7, 0.75, 0.15), k); aim('lowerarm_' + s, 'hand_' + s, own(x * (0.35 + up), 1, 0.1), k); }
+        if (cheer.t >= cheer.seconds) cheer = null;
       }
       copy.updateMatrixWorld(true);
       body.update(dt);
@@ -268,6 +336,9 @@ function direct(w, people) {
     get T() { return T; },
     seek(t) { T = t; },
     update(dt) {
+      // (when a film is being made, the scene waits at its first moment until the film's clock takes over, so its
+      // seconds are the film's seconds: words and steps land where the film file says)
+      if (window.__film && q.has('shot') && !window.__film.on) dt = 0;
       if (!held) T += dt;
       if (T >= scene.seconds) { if (once) { T = scene.seconds; held = true; } else { location.reload(); return; } }
       for (const p of list) p.update(held ? 0 : dt, T);

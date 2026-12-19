@@ -88,6 +88,7 @@ Three looks, all of them the Garden. Pick one per piece; never mix two in one fr
 | **A. Painted** | The places, the map, the deck, Pinterest, the Letter | The site's own paintings full frame; Cinzel capitals for titles, Cormorant for sentences; gold hairline frames (`ui/brand.css`) |
 | **B. Lantern low-poly** | Short films, the Wardrobe, familiars, "how it is made" | The 3D figures and places at dusk: violet woods, warm lantern gold, firelight; a dark rounded caption pill with a gold hairline |
 | **C. Field notes** | Practices, questions, quotes from the site, creator spotlights | Cream paper card, plum ink, one pressed-flower or emblem mark, lots of air |
+| **D. Hosted, old-console** *(19 Dec, from a reference film Campton shared)* | Explainers and welcomes where Lumina, or a figure, talks to the lens | Style B's world drawn 270 pixels wide in big square pixels, with a slight wobble; a host who strikes a new pose on every sentence; one or two spoken words on screen at a time in large outlined Cinzel, key words gold; numbered steps top left (`1/6`); a wooden sign that fills in. Faster cuts than the other styles, still nothing that flashes |
 
 **Colours** (from the site): moss `#4f6a35` · deep green `#16261d` · plum `#6e2a4c` · wisteria `#a884d8` · lantern
 gold `#f4c96b` · pale gold `#fbe7b4` · cream `#f2e8d4` · ink `#18110a` · a touch of teal `#2e6a7a`.
@@ -97,7 +98,8 @@ gold `#f4c96b` · pale gold `#fbe7b4` · cream `#f2e8d4` · ink `#18110a` · a t
 **Rules for every vertical film**
 - 1080 by 1920, 30 frames a second, 15 to 35 seconds. The first frame is the most striking one: no logo, no "hi".
 - **Captions carry the whole story with the sound off.** At most two short lines at once, on screen for at least two
-  seconds, in the caption pill, high contrast.
+  seconds, in the caption pill, high contrast. (Style D is the exception: its words go by as they are spoken, so its
+  numbered steps and its sign carry the story for someone watching without sound.)
 - Keep words inside the middle: clear of the top 12%, the bottom 22% and the right 13% (the apps' own buttons).
 - Something changes every 2 to 4 seconds; cuts land on the music's bars (a bar is 2.5 s at 96 beats a minute).
 - Slow, eased camera moves; nothing flashes; nothing frightening (the Shadow Crypt is "more mysterious than scary").
@@ -221,5 +223,6 @@ Between doors: one "how it is made" and one familiar or Wardrobe film each week.
 | The recorder: films any page of the site frame by frame, with captions and music | `tools/film/film.mjs` |
 | The sample film's script | `drafts/marketing/films/walk-the-garden.film.mjs` |
 | The sample film (draft, 30 s, 9:16) and its cover picture | `drafts/marketing/samples/` |
+| A second sample in style D: "Lumina's welcome" (draft, 37.5 s), which she speaks in her own voice clips from the site | `drafts/marketing/films/lumina-welcome.film.mjs`, `drafts/marketing/samples/` |
 | Original music: "Lantern Walk", 30 s and 15 s, and the code that makes it | `drafts/marketing/music/` |
 | How to film, the shot list, hook variants and eight more scripts | `docs/marketing/FILMING.md` |

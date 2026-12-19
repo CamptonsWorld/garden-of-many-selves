@@ -5,7 +5,8 @@ Every sound is made here from sine waves and noise: no samples, no recordings, a
 else, so the films can be posted without a claim on their sound. 96 beats a minute, four beats to a bar: a bar is
 2.5 seconds, which is what the films cut to (drafts/marketing/films/).
 
-    python3 make-cue.py                 lantern-walk.ogg (30 s, twelve bars) and lantern-walk-15.ogg (15 s, six bars)
+    python3 make-cue.py                 lantern-walk.ogg (30 s, twelve bars), lantern-walk-15.ogg (15 s, six bars)
+                                        and lantern-walk-37.ogg (37.5 s, fifteen bars, for a film with a voice over it)
     python3 make-cue.py --wav           keep the .wav files as well
 
 Needs numpy, and ffmpeg on the path to make the .ogg (without it the .wav is kept).
@@ -187,3 +188,4 @@ if __name__ == '__main__':
     keep = '--wav' in sys.argv
     save(cue(list(range(12))), 'lantern-walk', keep)                 # 30 s: the whole walk
     save(cue([0, 1, 7, 8, 9, 11]), 'lantern-walk-15', keep)          # 15 s: the opening, the playful part, home
+    save(cue([0, 1, 2, 3, 4, 5, 2, 3, 6, 7, 8, 9, 10, 9, 11]), 'lantern-walk-37', keep)   # 37.5 s: the walk with a second look round, to sit under a voice

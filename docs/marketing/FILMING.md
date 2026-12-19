@@ -12,7 +12,7 @@ chooses what the film says, and a person watches and approves it before it is po
 
 | Piece | Where | What it does |
 |---|---|---|
-| **The stage** | `drafts/marketing/stage/stage.html` (+ `stage.js`) | The lantern clearing: a fire, three log seats, a lantern tree and a lantern path, at dusk. Plays a scene. |
+| **The stage** | `drafts/marketing/stage/stage.html` (+ `stage.js`, `scenes.js`) | The lantern clearing: a fire, three log seats, a lantern tree and a lantern path, at dusk. Plays a scene. |
 | **The scenes** | `drafts/marketing/stage/scenes.js` | Plain data: who is in the scene, what they do and when, where the camera is. Five to begin with. |
 | **The recorder** | `tools/film/film.mjs` | Opens pages in a headless browser at phone shape, steps time one frame at a time, adds captions, joins shots, adds music. |
 | **Films** | `drafts/marketing/films/*.film.mjs` | A film is a list of shots: a page, how long, what to press, the captions. |
@@ -110,6 +110,41 @@ Slow is right. A move should cover one or two metres in five seconds.
 | `walk-in-together` | 7 | Two walk in to the fire with a cat, the Map maker waves from a log; crane up | Endings, "bring a friend" |
 
 To add one, copy a scene in `scenes.js`, change who, where and when, and open it with `?scene=your-id&names`.
+
+### Lumina hosts: the old-console style (19 Dec 2026)
+
+Campton shared a reference film: a low-poly host explains something in numbered steps, in big square pixels, with
+the spoken words popping on screen and a sign that fills in. This is the Garden's own take on that way of filming
+(style D in `docs/MARKETING.md`), not a copy of that film: our host is Lumina, our world is the lantern clearing.
+
+| Piece | How |
+|---|---|
+| **Big pixels** | Give the page a low `?dpr=` so the 3D is drawn 270 pixels wide (`dpr=0.75` at the phone view, `dpr=0.375` at `view: [720, 1280]`) and set `pixel: true` on the shot. The captions stay sharp. A pixel shot films many times faster than a full one. |
+| **The wobble** | `&retro` on the stage snaps every corner to a coarse grid, as old consoles did. Stage only. |
+| **A host who speaks** | `{ lumina: true, says: [[from, to, 'word'], ...] }` moves her lips, and she looks at the lens. Her poses are `welcome`, `offer` and `talk`; give her a new one on each sentence. |
+| **Cuts inside a scene** | Two camera keys a hair apart (`t: 2.945` then `t: 2.95`) make a cut, so one scene can hold several angles. |
+| **Spoken words** | Captions of `kind: 'word'`: one to three words, large, centred low, `*stars*` for gold. `at: 'high'` moves them to the top when the bottom is busy. |
+| **Numbered steps and titles** | `kind: 'step'` with `n: '1/6'` (typed out with `type: seconds`) and `kind: 'title'`, both top left. |
+| **The sign** | `sign: { at, face, title, lines: [[seconds, 'text'], ...] }` in a scene: a wooden board that gains a line at each time. |
+| **Her voice** | `voice: [{ file, at }]` in the film lays voice clips over the music, and `musicGain` turns the music down under them. |
+| **People** | `cheer` (both arms up) joins `wave`, `sit`, `jump` and the rest. |
+
+**Whose voice.** Lumina's clips in `ui/voice/` are the lines she already says on the site, in her chosen voice
+(see `ui/voice/README.md`). A film can use them as they are. A line she does not say on the site yet is a new line:
+it needs the team's yes, and a clip made the same way, before it is filmed.
+
+**Where the words fall.** The word times in a film file are found by lining the text up against the clip, on any
+computer, with nothing sent anywhere: `pip install pocketsphinx`, then `Decoder(samprate=16000)`,
+`set_align_text('the words')`, feed it the clip as 16 kHz mono, and read each word's start and end from `seg()`.
+It is right to about a tenth of a second on most words, so group the words two or three to a caption, and have a
+person watch with the sound on.
+
+The six scenes: `host-hello`, `three-ways`, `no-wrong-way`, `yours-to-tend`, `walk-with-you`, `the-sign`.
+The film: `drafts/marketing/films/lumina-welcome.film.mjs` (37.5 s, nine shots; the Living Map, the Heart of the
+Tree and the Quiet Grove are the real site). Its music is `lantern-walk-37.ogg`, the same cue with a second look round.
+
+A scene being filmed now waits at its first moment until the film's clock takes over, so a scene's seconds are the
+film's seconds.
 
 ## Filming the real site
 
