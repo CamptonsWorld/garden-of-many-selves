@@ -33,7 +33,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin') || '';
     const cors = allowed(origin, env.ALLOWED_ORIGINS || '') ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {};
-    if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true }, 200, cors);
+    if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true, v: env.VERSION || 'dev' }, 200, cors);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (!m) return json({ error: 'not here' }, 404, cors);
     if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'a room is reached with a WebSocket' }, 426, cors);
