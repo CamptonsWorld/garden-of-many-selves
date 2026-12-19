@@ -227,7 +227,7 @@ html.g body #g-guide{background-color:#0b1713!important}
 @keyframes g-wel-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,-1%)}}
 /* warm light behind her, stronger as she says hello and goodbye */
 .g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 46% at 50% 36%,rgba(255,214,150,.22),transparent 70%);opacity:.65;transition:opacity 2s}
-#g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-3 .g-wel-glow{opacity:1}
+#g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-4 .g-wel-glow{opacity:1}
 /* Only the animated guide appears in the welcome. Keep her landing target laid out. */
 #g-lumina.g-welcome-in-flight{visibility:hidden}
 .g-wel-lumi{position:absolute;inset:0;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
@@ -254,6 +254,10 @@ html.g body #g-guide{background-color:#0b1713!important}
 .g-wel-say span.lit{color:var(--g-gold-hi);text-shadow:0 0 18px rgba(244,184,96,.7),0 2px 18px #000}
 .g-wel-foot{display:flex;align-items:center;gap:1.4rem}
 .g-wel-dots{display:flex;gap:.55rem}
+.g-wel-next{display:none;align-items:center;gap:.5rem;cursor:pointer;padding:.62rem 1.05rem .62rem 1.25rem;border-radius:999px;border:1px solid var(--g-gold);background:var(--g-glass-strong);color:var(--g-gold-hi);font:600 .82rem/1 var(--g-sans);letter-spacing:.1em;text-transform:uppercase;transition:transform .25s var(--g-ease),box-shadow .25s,background .25s}
+.g-wel-next svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#g-welcome.talking .g-wel-next{display:inline-flex}
+.g-wel-next:hover,.g-wel-next:focus-visible{transform:translateX(2px);box-shadow:0 0 22px -4px rgba(244,184,96,.8);background:rgba(244,184,96,.16)}
 .g-wel-dots i{width:8px;height:8px;border-radius:50%;border:1px solid var(--g-gold);transition:background .4s,box-shadow .4s}
 .g-wel-dots i.on{background:var(--g-gold);box-shadow:0 0 10px rgba(244,184,96,.7)}
 .g-wel-tap{display:none;align-items:center;gap:.6rem;padding:.95rem 1.5rem;border:0;border-radius:999px;cursor:pointer;background:linear-gradient(180deg,var(--g-gold-hi),var(--g-gold));color:#20170a;font:600 clamp(.9rem,1.4vw,1.05rem)/1 var(--g-sans);letter-spacing:.06em;box-shadow:0 0 34px rgba(244,184,96,.45);animation:g-wel-call 2.4s ease-in-out infinite}

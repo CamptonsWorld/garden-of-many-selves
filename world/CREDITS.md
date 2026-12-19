@@ -7,6 +7,7 @@
 - three.js: MIT, the three.js authors.
 - The wanderer: Patch's starter man, a MakeHuman figure (CC0 1.0), on the skeleton of Quaternius' Universal Animation Library. His hat, cloak and the way he is drawn are Patch's.
 - His clips: Quaternius' Universal Animation Library 1 and 2 (CC0 1.0) and Patch's own (CC0 1.0).
+- Flight: the flight model, the clip player and the air streaks are Flint Engine's (Campton's own), brought over in `src/figure/flight/`. The flight clips (`figure/clips/`) are Mesh2Motion's (https://mesh2motion.org), CC0 1.0: see `figure/clips/LICENCE.md`.
 - Physics: Rapier 0.21.0 by Dimforge (Apache-2.0), see `RAPIER-LICENSE.txt`.
 - Ambience, in the released demo only, cut from the Sonniss GDC Game Audio Bundles (https://sonniss.com/gameaudiogdc/), licensed for use in a game and not under an open licence:
   - `summer.ogg`, `leaves.ogg`, `crickets.ogg`: Alexander Kopeikin, "Quad ambience of Crimea in summer" (2018 bundle).

@@ -4,7 +4,7 @@
 // Their shade is baked into a map the grass reads, with moving spots of light let through it.
 import * as THREE from '../../vendor/three/three.module.js';
 import { COMMON } from '../lib/index.js';
-import { fromValley, heightAt, pathDistance, riverDistance, TARN, tarnDistance, TREE } from './world.js';
+import { APPROACH, fromValley, heightAt, pathDistance, riverDistance, TARN, tarnDistance, TREE } from './world.js';
 
 const TAU = Math.PI * 2;
 const V3 = THREE.Vector3;
@@ -357,10 +357,29 @@ void main() {
 /** Where the trees stand: [x, z, kind, scale, turn]. Kind 0 is the great tree. */
 function plant() {
   const random = mulberry(20);
-  const trees = [[TREE[0], TREE[1], 0, 1.75, 2.4]]; // the Tree of Self, far bigger than the valley's own
+  const trees = [[TREE[0], TREE[1], 0, 7.2, 2.4]];
+  // a grove standing in a ring round it, so the Tree of Self has its own clearing in the middle of the wood
+  for (let i = 0, n = 58; i < n; i++) {
+    const row = i % 2, a = (i / n) * TAU + random() * 0.05, r = (row ? 104 : 90) + 9 * random();
+    const x = TREE[0] + Math.cos(a) * r, z = TREE[1] + Math.sin(a) * r;
+    if (tarnDistance(x, z) < 1.75 || pathDistance(x, z) < 3.4) continue;
+    trees.push([x, z, 1 + Math.floor(random() * 3), (row ? 2.5 : 2.0) + 0.7 * random(), random() * TAU]);
+  }
+  // and tall ones inside the clearing, their crowns meeting overhead, standing back from the paths and the walk in
+  const walkIn = Math.atan2(APPROACH[1], APPROACH[0]);
+  for (let i = 0, tries = 0; i < 22 && tries < 400; tries++) {
+    const a = random() * TAU, r = 40 + 40 * random();
+    const x = TREE[0] + Math.cos(a) * r, z = TREE[1] + Math.sin(a) * r;
+    let off = a - walkIn;
+    off = Math.abs(off - Math.round(off / TAU) * TAU);
+    if (off < 0.3 || pathDistance(x, z) < 4.2 || tarnDistance(x, z) < 1.75) continue;
+    if (trees.some((t) => t[2] !== 0 && Math.hypot(t[0] - x, t[1] - z) < 15)) continue;
+    trees.push([x, z, 1 + Math.floor(random() * 3), 2.7 + 0.9 * random(), random() * TAU]);
+    i++;
+  } // the Tree of Self, far bigger than the valley's own
   const clear = (x, z, gap) => {
     if (tarnDistance(x, z) < 1.75 || pathDistance(x, z) < 6) return false;
-    for (const t of trees) if (Math.hypot(t[0] - x, t[1] - z) < gap * (t[2] === 0 ? 5 : 1)) return false;
+    for (const t of trees) if (Math.hypot(t[0] - x, t[1] - z) < gap * (t[2] === 0 ? 10 : 1)) return false;
     return true;
   };
   /**

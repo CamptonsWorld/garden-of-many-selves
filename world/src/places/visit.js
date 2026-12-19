@@ -1,6 +1,8 @@
 // A visit to one of the Garden's places: the veil, the way in, the seat, the things you can touch and the panels they
 // open, the same in every place. A place gives its build, its views and its spots (see grove.js for the shape).
 import * as THREE from '../../vendor/three/three.module.js';
+import { gardenControls } from '../lib/controls.js';
+import { gardenGuide } from '../lib/guide.js';
 import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
@@ -57,7 +59,7 @@ export function carryOver(camera, seconds = 1.3) {
 }
 /** The hint and the thumb's ring for walking; the wheel brings the eye nearer. (The keys are the page's own.) */
 export function walkControls({ canvas, phone, walk, on }) {
-  const how = h('p.how', phone ? 'Slide the ring to walk, drag to look round, or tap where you want to go.' : 'Arrow keys or W A S D to walk, Shift to hurry, drag to look round. Or click where you want to go.');
+  const how = h('p.how', phone ? 'Slide your thumb to walk, drag to look round, or tap where you want to go. The buttons open things, jump, fly and sit.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look round, or click where you want to go. E opens what she is beside. G to fly: Space rises, C sinks.');
   const knob = h('i'), ring = h('div.stick', { 'aria-hidden': 'true' }, knob);
   let hold = null;
   const slide = (e) => {
@@ -97,7 +99,7 @@ export function gardenPaths(mine) {
   const destinations = trail ? [...trail.loop, 'atlas'].map(id => byId.get(id)) : PLACES;
   const next = trail && byId.get(trail.adjacent(mine,1));
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
     h('ul', ...destinations.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
       link('The Campfire', '../campfire.html?from=world-' + (mine === 'intuition' ? 'observatory' : mine === 'self' ? 'index' : mine)), pathsClose)));
@@ -172,6 +174,12 @@ export async function visit(def) {
 
   // ---- where the eye is ------------------------------------------------------------------------------------------------
   const VIEWS = Object.fromEntries(Object.entries(def.views).map(([k, v]) => [k, { at: V(...v.at), to: V(...v.to), wide: v.wide ?? 68, tall: v.tall ?? 0.62, shift: v.shift ?? 0 }]));
+  if (def.roam) {
+    // (the eye behind her as she steps in: the picture tools/shots takes of a place, and what a doorway shows of it)
+    const roam = { ...def.roam, ...world.roam }, [sx, sz] = roam.from, f = roam.face ?? [0, 0], yaw = Math.atan2(f[0] - sx, f[1] - sz), c = Math.cos(0.16), far = roam.eye ?? 3.3;
+    const from = V(sx - Math.cos(yaw) * 0.42, (roam.y ?? w.ground(sx, sz)) + 1.32, sz + Math.sin(yaw) * 0.42);
+    VIEWS.walk = { at: from.clone().add(V(-Math.sin(yaw) * c * far, Math.sin(0.16) * far, -Math.cos(yaw) * c * far)), to: V(from.x + Math.sin(yaw) * c * 6, from.y - Math.sin(0.16) * 6 + 0.12, from.z + Math.cos(yaw) * c * 6), wide: 84.4, tall: 0.62, shift: 0 };
+  }
   const first = VIEWS.far ?? VIEWS.path;
   const eye = { at: first.at.clone(), to: first.to.clone(), wide: first.wide, tall: first.tall, shift: 0 };
   let glide = null, place = 'path';
@@ -247,7 +255,7 @@ export async function visit(def) {
   let state = 'path'; // path | going | here | walk | panel
   let walk = null, blend = null, home = 'seat', told = null; // (home: where a panel closes to, the seat or her feet)
   let hover = null, closing = null, opened = null;
-  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
+  const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, walkTo: (x, z) => walk?.go(V(x, 0, z)), step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
   const spots = def.spots(ctx).map((s) => {
     const at = V(...s.at), el = h('button.pile-label', { type: 'button', 'aria-label': `${s.label}. ${s.hint}` }, h('b', s.label), h('small', s.hint));
     const hit = new THREE.Mesh(new THREE.BoxGeometry(...(s.size ?? [0.6, 0.6, 0.6])), new THREE.MeshBasicMaterial({ visible: false }));
@@ -290,7 +298,7 @@ export async function visit(def) {
     const s = spots.find((x) => x.id === id);
     if (!s || (state !== 'here' && state !== 'panel' && state !== 'walk')) return;
     if (state === 'panel') { closing?.(); closing = null; }
-    if (s.href) { location.href = s.href; return; }
+    if (s.href) { if (s.enter) s.enter(ctx); else location.href = s.href; return; }
     if (state === 'walk') { walk.still(); eyeFromCamera(); document.body.classList.remove('walking'); }
     state = 'panel';
     opened = s;
@@ -354,6 +362,8 @@ export async function visit(def) {
       try {
         const { createWalk } = await import('./walk.js');
         walk = await createWalk({ w, scene, camera, lit: light, roam: { ...def.roam, ...world.roam }, spots });
+        // her familiar, if one has been chosen, keeps her company (the character page is where it is chosen)
+        import('./companion.js').then(({ createCompanion }) => { friend = createCompanion({ scene, feet: () => walk.walker.feet, yaw: () => walk.walker.yaw, floorAt: walk.floorAt, flying: () => walk.flying }); }).catch(() => {});
       } catch (e) {
         console.warn('Walking could not start', e);
         asking.textContent = 'She can’t walk here just now';
@@ -406,7 +416,14 @@ export async function visit(def) {
     mark.userData.life = 1;
   }
   function walkTick(dt) {
+    if (gc) {
+      const want = state === 'walk' && !paths.isOpen();
+      if (want !== gcOn) { gcOn = want; gc.enable(want); }
+      const n = want ? walk.near : null;
+      if (n !== gcNear) { gcNear = n; gc.setInteract(n ? { label: n.label, run: () => openSpot(n.id), key: false } : null); }
+    }
     walk.step(dt, state !== 'walk' || paths.isOpen());
+    friend?.update(dt, !walk.hidden && (state === 'walk' || state === 'panel'));
     mark.material.opacity = 0.75 * (mark.userData.life = Math.max(0, (mark.userData.life ?? 0) - dt * 0.9));
     if (state === 'panel') {
       // she steps out of the picture if she is between the eye and the thing
@@ -421,6 +438,20 @@ export async function visit(def) {
     const there = walk.reached();
     if (there) openSpot(there.id);
   }
+
+  // the Garden's shared controls (ui/garden-controls.js): a thumb stick that comes to the thumb, Jump and Sit buttons,
+  // and one big button for whatever she is beside. This page keeps its own drag to look and its own keys.
+  let gc = null, gcOn = false, gcNear = null, friend = null;
+  if (def.roam) gardenControls().then((c) => {
+    if (!c) return;
+    gc = c.mount({ stick: (x, y) => { if (walk && state === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: def.roam.fly === false ? ['jump', 'sit'] : ['jump', 'fly', 'sit'] });
+    document.body.classList.add('gc-on');
+    c.on('jump', () => { if (state === 'walk') walk?.hop(); });
+    // G, Space twice quickly, or the Fly button: she takes off, or stops flying (figure/flight/)
+    if (def.roam.fly !== false) c.on('fly', () => { if (state === 'walk' && walk && !walk.fly()) live.textContent = 'She can’t come down over the water. Fly to the bank first.'; });
+    c.setAction('sit', { label: 'Sit', run: () => sitDown() });
+    c.enable(false);
+  });
 
   // ---- garden paths: the other places -------------------------------------------------------------------------------------
   const paths = gardenPaths(def.id);
@@ -544,18 +575,42 @@ export async function visit(def) {
   };
   placeCamera(0);
   await finish.ready(scene, camera);
+  const shot = params.get('shot');
+  // (come in through a doorway: she is on her feet before the veil lifts, so the picture you walked into is the one you are in)
+  const arriving = !!def.roam && shot === null && params.has('walk') && params.has('via');
+  if (arriving) { await setOut('path'); blend = null; }
   tick(0.016);
   tick(0.016);
   await stage(1);
   $('loading').classList.add('gone');
   document.body.classList.add('ready');
+  // the lantern in the corner: today, the satchel, the character, everything kept (and, once the character can be
+  // read, her familiar is looked for again)
+  gardenGuide(def.id).then((g) => g?.needs().then(() => friend?.choose()));
+  setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
+  if (arriving && state === 'walk') {
+    // ...and she carries on in, a few steps, as she was walking
+    const [sx, sz] = def.roam.from, f = def.roam.face ?? [0, 0], l = Math.hypot(f[0] - sx, f[1] - sz) || 1, far = Math.min(2.6, l * 0.5);
+    walk.go(V(sx + ((f[0] - sx) / l) * far, 0, sz + ((f[1] - sz) / l) * far));
+  }
+  // (?shot or ?shot=<view>: the place alone, held still at one of its views, for tools/shots)
+  if (shot !== null) {
+    document.documentElement.classList.add('shot');
+    if (her) her.object.visible = false;
+    goTo(VIEWS[shot] ?? first, 0);
+    for (let i = 0; i < 3; i++) tick(0.016);
+    window.__place = { VIEWS, eye, world, w, renderer, scene, camera, tick, goTo };
+    requestAnimationFrame(loop);
+    setTimeout(() => (window.__shotReady = true), 600);
+    return ctx;
+  }
   goTo('path', 4);
   her?.lookAt(VIEWS.path.at);
   her?.act('welcome', 4);
   // (for checking the place by eye: step it by hand)
   window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, get lit() { return light; }, def, frames: () => frames, sharp: () => sharp };
   requestAnimationFrame(loop);
-  sitButton.focus({ preventScroll: true });
+  if (!arriving) sitButton.focus({ preventScroll: true });
   if (params.has('seat')) sit();
   else if (params.has('walk')) setOut('path');
   return ctx;
