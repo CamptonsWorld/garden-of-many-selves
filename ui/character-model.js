@@ -95,6 +95,8 @@ function write(next){
   const was=prev.look,now={...was,...next.look},av={...prev.avatar};let moved=false;
   for(const [l,a] of [["skin","skin"],["hair","hairColor"],["cloak","main"],["glow","glow"],["glasses","glasses"]])if(now[l]!==was[l]){av[a]=now[l];moved=true}
   if(now.scarf!==was.scarf&&av.scarf){av.scarf=now.scarf;moved=true}
+  const HAIR_3D={curls:"curls",waves:"waves",straight:"long",short:"short",braid:"braid",bun:"bun"};
+  if(now.hairStyle!==was.hairStyle&&HAIR_3D[now.hairStyle]){av.hair=HAIR_3D[now.hairStyle];moved=true}
   if(moved)next.avatar=av;
  }
  const merged=normalize({...prev,...next,updated:new Date().toISOString()});
