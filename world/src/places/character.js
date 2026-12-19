@@ -7,6 +7,8 @@ import { visit } from './visit.js';
 import { nice, tending } from './rites.js';
 import { ritual, rituals, today } from './keep.js';
 import { makeFamiliar } from './familiar.js';
+import { loadMan } from '../figure/man.js';
+import { makeBody } from './avatar.js';
 
 const G = globalThis.GardenCharacter;
 const MIRROR = V(0, 1.38, -1.75), STONE = V(-1.55, 0, -0.85), TABLE = V(1.55, 0, -0.7), SUN = V(-6, 4.4, -9);
@@ -25,8 +27,9 @@ async function drawSVG(g, svg, x, y, wide, tall) {
 }
 const blob = (g, x, y, r, color, a = 1) => { const f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, color); f.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
 
-/** The mirror's picture: a soft reflected garden behind, the person's cameo in front, in their own glow. */
-async function paintMirror(texture, model) {
+/** The mirror's picture: a soft reflected garden behind, the person's cameo in front, in their own glow (cameo: false paints
+ *  only the garden, for the living mirror to stand the person's own figure in). */
+async function paintMirror(texture, model, cameo = true) {
   const c = texture.image, g = c.getContext('2d'), W = c.width, H = c.height;
   const sky = g.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, '#f3d9b0'); sky.addColorStop(0.42, '#e7b9a6'); sky.addColorStop(0.7, '#8c8a5a'); sky.addColorStop(1, '#4e5a34');
@@ -35,12 +38,67 @@ async function paintMirror(texture, model) {
   for (let i = 0; i < 70; i++) { const x = (i * 97) % W, y = H * 0.55 + ((i * 53) % (H * 0.45)); blob(g, x, y, 40 + (i % 5) * 14, i % 4 ? '#5f7a3a' : '#9a7ab8', 0.35); }
   for (let i = 0; i < 26; i++) blob(g, (i * 131) % W, H * 0.2 + ((i * 71) % (H * 0.4)), 30 + (i % 3) * 20, '#fff1c8', 0.22);
   blob(g, W * 0.5, H * 0.4, W * 0.5, model.look?.glow || '#f4c96b', 0.32);
-  if (G) await drawSVG(g, G.portraitSVG(model, { label: false, frame: false }), W * 0.0, H * 0.1, W, W * 1.25);
+  if (G && cameo) await drawSVG(g, G.portraitSVG(model, { label: false, frame: false }), W * 0.0, H * 0.1, W, W * 1.25);
   // the old silvering at the edges
   const edge = g.createRadialGradient(W / 2, H / 2, W * 0.32, W / 2, H / 2, W * 0.75);
   edge.addColorStop(0, 'rgba(255,240,210,0)'); edge.addColorStop(1, 'rgba(90,70,60,.55)');
   g.fillStyle = edge; g.fillRect(0, 0, W, H);
   texture.needsUpdate = true;
+}
+
+/**
+ * The living mirror: once someone has dressed their own figure in the Wardrobe (world/wardrobe.html), it stands in the
+ * glass instead of the painted cameo, breathing and now and then looking about, in the soft garden of the mirror.
+ * Drawn each frame into a small picture of its own (the place's renderer, before the place is drawn).
+ */
+function livingMirror(glass, painted) {
+  const W = 384, H = 592, rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 20);
+  cam.position.set(0, 1.42, 3.4); cam.lookAt(0, 1.3, 0);
+  scene.add(new THREE.HemisphereLight(0xffe8cc, 0x5a4632, 1.35));
+  const key = new THREE.DirectionalLight(0xffe0b4, 2.2); key.position.set(-1.6, 3, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffb070, 1.1); rim.position.set(2, 2.5, -2.5); scene.add(rim);
+  const back = canvasTexture(W, H, (g, w, h) => { g.fillStyle = '#e7c9a8'; g.fillRect(0, 0, w, h); });
+  scene.background = back;
+  let man = null, coming = null, body = null, mixer = null, idle = null, about = null, shown = '', wait = 9;
+  const use = (map) => { glass.material.map = map; glass.material.emissiveMap = map; glass.material.needsUpdate = true; };
+  return {
+    get on() { return !!body; },
+    async show(model) {
+      const k = model?.avatar ? JSON.stringify(model.avatar) : '';
+      if (k === shown) return; shown = k;
+      if (!k) { body?.dispose(); body = null; use(painted); return; }
+      await paintMirror(back, model, false);
+      { const g = back.image.getContext('2d'), f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, 'rgba(70,52,60,.28)'); f.addColorStop(0.6, 'rgba(60,70,40,.18)'); f.addColorStop(1, 'rgba(30,40,20,.35)'); g.fillStyle = f; g.fillRect(0, 0, W, H); back.needsUpdate = true; }
+      coming ??= loadMan({ base: new URL('../../figure/', import.meta.url).href }).catch(() => null);
+      const m = await coming;
+      if (!m || shown !== k) return;
+      if (!man) {
+        man = m; for (const x of man.meshes) x.visible = false;
+        man.object.rotation.y = 0.16; scene.add(man.object);
+        mixer = new THREE.AnimationMixer(man.object);
+        idle = mixer.clipAction(man.clips.Idle); idle.play();
+        about = man.clips.Idle_LookAround ? mixer.clipAction(man.clips.Idle_LookAround) : null;
+        about?.setLoop(THREE.LoopOnce, 1);
+        mixer.addEventListener('finished', (e) => { if (e.action === about) idle.reset().crossFadeFrom(about, 0.6, false).play(); });
+      }
+      body?.dispose(); body = makeBody(model, man.meshes[0].skeleton); man.object.add(body.object);
+      use(rt.texture);
+    },
+    update(dt) {
+      if (!body) return;
+      wait -= dt;
+      // now and then they look about, then settle back to breathing
+      if (wait < 0 && about && !calm) { wait = 11 + Math.random() * 8; about.reset().crossFadeFrom(idle, 0.6, false).play(); }
+      mixer.update(calm ? 0 : dt); body.update(dt);
+    },
+    draw(renderer) {
+      if (!body) return;
+      const was = renderer.getRenderTarget(), shadows = renderer.shadowMap.needsUpdate;
+      renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(was);
+      renderer.shadowMap.needsUpdate = shadows; // (the place's own shadows are still to be drawn this frame)
+    },
+  };
 }
 
 /** The journal's two pages: the date and the site's own question on the left, the day's marks on the right. */
@@ -215,8 +273,10 @@ async function build(w) {
   };
   const showStars = () => STARS.forEach((s) => (s.want = model[s.k] ? 1 : 0.12));
   const showElement = () => { const e = G?.ELEMENTS?.find((x) => x.id === model.element); elementGlow.material.color.set(e?.color ?? '#f4c96b'); pool.material.color.set(e?.color ?? '#f4c96b'); pool.material.emissive.set(e?.color ?? '#f4c96b'); elementMotes.forEach((m) => m.material.color.set(e?.color ?? '#fff2c8')); };
+  const reflection = livingMirror(glass, picture);
   const refresh = async () => {
     model = me();
+    reflection.show(model);
     setFamiliar(model.familiar?.kind === 'other' ? '' : model.familiar?.kind || 'fox');
     famHalo.material.color.set(G?.FAMILIARS?.find((f) => f.id === model.familiar?.kind)?.color ?? '#ffe0a0');
     showStars(); showElement(); showSpoons(); paintJournal(pageL, pageR, phase);
@@ -235,8 +295,10 @@ async function build(w) {
     refresh,
     call() { fam?.call(); calling = 2.4; },
     brighten(on) { glowK = on ? 0.62 : 0.48; },
+    before(renderer) { reflection.draw(renderer); },
     update(dt, ctx) {
       const t = calm ? 0 : time.value;
+      reflection.update(dt);
       // the familiar looks toward you
       if (fam) { const p = ctx.camera.position, local = Math.atan2(p.x - STONE.x, p.z - STONE.z) - 0.45; fam.update(dt, clamp(local, -0.9, 0.9)); }
       calling = Math.max(0, calling - dt);
@@ -249,7 +311,8 @@ async function build(w) {
         s.halo.position.copy(p); s.halo.material.opacity = s.on * (0.5 + 0.15 * Math.sin(t * 1.7 + i * 2));
         s.light.position.copy(p); s.light.intensity = s.on * 0.9;
       });
-      glass.material.emissiveIntensity += (glowK - glass.material.emissiveIntensity) * Math.min(1, dt * 2);
+      const shine = reflection.on ? glowK + 0.12 : glowK; // (the figure is lit in its own glass; it needs a little more)
+      glass.material.emissiveIntensity += (shine - glass.material.emissiveIntensity) * Math.min(1, dt * 2);
       crown.material.opacity = 0.45 + 0.15 * Math.sin(t * 1.1);
       elementGlow.material.opacity = 0.32 + 0.1 * Math.sin(t * 0.9);
       elementMotes.forEach((m, i) => { const k = (t * 0.12 + i / elementMotes.length) % 1, a = i * 2.4 + t * 0.3; m.position.set(bowlAt.x + Math.cos(a) * 0.12 * (1 - k), bowlAt.y + 0.15 + k * 0.9, bowlAt.z + Math.sin(a) * 0.12 * (1 - k)); m.material.opacity = Math.sin(k * Math.PI) * 0.8; });
@@ -301,7 +364,7 @@ visit({
           swatches(h, 'Hair', G0.PALETTE.hair, m.look.hair, (c) => put('hair', c)),
           swatches(h, 'Glow', G0.PALETTE.glow, m.look.glow, (c) => put('glow', c)),
           choices('Hair style', G0.HAIR_STYLES, (v) => put('hairStyle', v), m.look.hairStyle),
-          status, row(link('The full dressing room', '../character.html#edit-profile', ''), link('My character sheet', '../character.html')),
+          status, row(link(m.avatar ? 'Change my figure in the Wardrobe' : 'Dress my own figure', './wardrobe.html', ''), link('The full dressing room', '../character.html#edit-profile')),
           h('p.reader-note', 'A change here is kept as soon as you choose it, in this browser only. Nothing is sent anywhere.'));
         return () => world.brighten(false);
       } },

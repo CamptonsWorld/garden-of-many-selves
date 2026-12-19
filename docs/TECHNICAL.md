@@ -21,6 +21,8 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
   for the Garden profile (pic 'photo'). The figure is world/src/places/avatar.js `makeBody(model, skeleton)`,
   painted low-poly parts skinned to the starter man's 65-bone skeleton so every clip plays on it unchanged;
   the choices are world/src/places/avatar-kinds.js. Check sheet: tools/shots/avatars.html (shots set "people").
+  The Mirror Bower's glass shows the kept figure alive (a small picture drawn each frame in `before`), in place
+  of the painted cameo.
 - **Your familiar's hearth and the Garden Bell (19 Dec 2026)**: hearth.html (+hearth.js/css). Your garden
   familiar (from the Character page) tells you how your garden is, using only what the browser keeps
   (ui/garden-today.js, garden-news.json, which the team writes). A bonded AI familiar talks with you on a

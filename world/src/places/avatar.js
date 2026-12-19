@@ -485,9 +485,9 @@ function design(a, J) {
     const braid = (path, r0) => { const rad = (i) => (i === path.length - 1 ? 0.004 : (i % 2 ? r0 * 0.72 : r0) * (1 - (i / path.length) * 0.35)); tube(T, path, rad, 5, P); const e = path.at(-2); for (const d of [[0.4, -1, 0.2], [-0.4, -1, 0.2], [0, -1, -0.4]]) spike(T, e, d, 0.03, 0.012, tie); };
     const hangDown = (bottom, wavy, sides = 0.12) => {
       // hair falling down the back, from round the ears to `bottom`
-      const n = 10, from = Math.PI * 0.56, to = Math.PI * 1.44, ys = [HY + 0.08, HY + 0.02, HY - 0.06, ...[0.25, 0.5, 0.75, 1].map((t) => lerp(HY - 0.1, bottom, t))];
+      const n = 10, from = Math.PI * 0.6, to = Math.PI * 1.4, ys = [HY + 0.08, HY + 0.02, HY - 0.06, ...[0.25, 0.5, 0.75, 1].map((t) => lerp(HY - 0.1, bottom, t))];
       const rings = ys.map((y, j) => Array.from({ length: n + 1 }, (_, i) => {
-        const an = from + ((to - from) * i) / n, f = y > HY - 0.04 ? head.at(y) : { rx: lerp(0.095, 0.11 + sides * 0.1, clamp01((HY - 0.04 - y) / 0.3)), rz: lerp(0.095, 0.1, clamp01((HY - 0.04 - y) / 0.3)), zc: -0.075 };
+        const an = from + ((to - from) * i) / n, f = y > HY - 0.04 ? head.at(y) : { rx: lerp(0.092, 0.1 + sides * 0.08, clamp01((HY - 0.04 - y) / 0.3)), rz: lerp(0.095, 0.1, clamp01((HY - 0.04 - y) / 0.3)), zc: -0.088 };
         const wave = wavy ? Math.sin(y * 38 + i) * 0.008 : 0, end = j === ys.length - 1 ? (i % 2 ? 0.03 : 0) * (wavy ? 1.5 : 1) : 0;
         return P(Math.sin(an) * (f.rx + 0.02 + wave), y + end, f.zc + Math.cos(an) * (f.rz + 0.022 + wave) - (y < HY - 0.04 ? 0.02 : 0));
       }));
