@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character sheet · Garden shots</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #241a12; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #names { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: space-around; font: 12px/1.3 system-ui, sans-serif; color: #e9dcc0; opacity: .85; }
+</style>
+</head>
+<body>
+<div id="names"></div>
+<!--
+  The ready-made characters (world/src/places/avatar-kinds.js PRESETS), each a low-poly body (world/src/places/avatar.js
+  makeBody) on its own copy of the starter man's skeleton, playing his clips.
+    avatars.html               in two rows, breathing (Idle)
+    avatars.html?clip=Walk     any of his clips by name (TPose shows the pose the bodies are bound in)
+    avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?turn=3.1   from behind
+    avatars.html?shot&t=0.6    held still at that moment of the clip, for a picture (waits on window.__shotReady)
+-->
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { clone } from '../../world/vendor/three/addons/utils/SkeletonUtils.js';
+import { loadMan } from '../../world/src/figure/man.js';
+import { makeBody } from '../../world/src/places/avatar.js';
+import { PRESETS } from '../../world/src/places/avatar-kinds.js';
+
+const q = new URLSearchParams(location.search), still = q.has('shot'), near = q.has('near'), turn = Number(q.get('turn')) || 0, at = Number(q.get('t') ?? 0.6), clipName = q.get('clip') || 'Idle';
+const only = q.get('only')?.split(','), list = only ? PRESETS.filter((p) => only.includes(p.id)) : PRESETS;
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(near ? 22 : 30, 1, 0.05, 100);
+scene.background = new THREE.Color(0x241a12);
+scene.add(new THREE.HemisphereLight(0xffe6bf, 0x4a3524, 1.2));
+const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 4, bottom: -2 }); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffb46a, 0.7); rim.position.set(-5, 3, -4); scene.add(rim);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const man = await loadMan({ base: '../../world/figure/' });
+const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = near ? 0.62 : 0.95, all = [];
+list.forEach((p, i) => {
+  const r = Math.floor(i / per), c = i % per, n = r === rows - 1 ? list.length - r * per : per;
+  const copy = clone(man.object);
+  const skeleton = copy.getObjectByProperty('isSkinnedMesh', true).skeleton;
+  copy.traverse((o) => { if (o.isSkinnedMesh) o.visible = false; });
+  const body = makeBody(p.avatar, skeleton);
+  copy.add(body.object);
+  copy.position.set((c - (n - 1) / 2) * gap + (r ? gap / 2 : 0), 0, -r * 2.2);
+  copy.rotation.y = (near ? 0.25 : 0.35) * (c - (n - 1) / 2) / Math.max(1, n / 2) + turn;
+  scene.add(copy);
+  const mixer = new THREE.AnimationMixer(copy), clip = man.clips[clipName] ?? man.clips.Idle;
+  mixer.clipAction(clip).play();
+  all.push({ mixer, body, copy });
+});
+document.getElementById('names').replaceChildren(...list.slice(rows === 2 ? per : 0).map((p) => Object.assign(document.createElement('span'), { textContent: p.name })));
+
+function size() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const wide = per * gap * 0.5 + 0.4, dist = Math.max(near ? 1.6 : 3.5, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
+  if (near) { camera.position.set(0, 1.72, dist); camera.lookAt(0, 1.62, 0); } else { camera.position.set(0, 1.5 + rows * 1.1, dist + rows * 0.8); camera.lookAt(0, 0.9, -1.1 * (rows - 1)); }
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', size); size();
+let last = performance.now(), first = true;
+function frame() {
+  const now = performance.now(), dt = first ? at : Math.min(0.05, (now - last) / 1000); last = now; first = false;
+  if (!still || dt) for (const a of all) { a.mixer.update(dt); a.body.update(dt); }
+  renderer.render(scene, camera);
+  if (still) window.__shotReady = true; else requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>

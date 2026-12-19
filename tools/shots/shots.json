@@ -27,6 +27,14 @@
       { "name": "familiars-meadow", "url": "tools/shots/familiars.html?shot&flat&dpr=1" },
       { "name": "familiars-called", "url": "tools/shots/familiars.html?shot&call&dpr=1" },
       { "name": "familiars-backs", "url": "tools/shots/familiars.html?shot&turn=2.6&dpr=1" }
+    ],
+    "people": [
+      { "name": "people-idle", "url": "tools/shots/avatars.html?shot&dpr=1" },
+      { "name": "people-walk", "url": "tools/shots/avatars.html?shot&clip=Walk&t=0.35&dpr=1" },
+      { "name": "people-backs", "url": "tools/shots/avatars.html?shot&turn=2.6&dpr=1" },
+      { "name": "people-faces", "url": "tools/shots/avatars.html?shot&near&only=herbs,moon,tide,oracle,pool,fae&dpr=1" },
+      { "name": "wardrobe", "url": "world/wardrobe.html?shot&dpr=1" },
+      { "name": "wardrobe-face", "url": "world/wardrobe.html?shot&tab=face&preset=stars&dpr=1" }
     ]
   }
 }
