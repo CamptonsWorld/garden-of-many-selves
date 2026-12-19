@@ -1,0 +1,32 @@
+/* The Garden Letter sign-up (ui/letter.js). A framed plaque with a wax-seal envelope. */
+.g-letter{position:relative;max-width:640px;margin:0 auto;padding:clamp(22px,4vw,38px);border-radius:24px;border:1px solid var(--g-line,rgba(233,201,131,.38));
+ background:radial-gradient(120% 90% at 0% 0%,rgba(43,74,55,.75),rgba(8,18,15,.9) 70%);box-shadow:inset 0 0 0 4px rgba(8,18,14,.7),inset 0 0 0 5px rgba(233,201,131,.16),0 30px 70px -30px #000;
+ color:var(--g-cream,#fff6e3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.g-letter .gl-head{display:flex;gap:16px;align-items:center;margin:0 0 .6rem}
+.g-letter .gl-seal{width:54px;height:54px;flex:none;fill:none;stroke:var(--g-gold,#e9c983);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.g-letter .gl-seal circle{fill:rgba(233,201,131,.1)}
+.g-letter .eyebrow{margin:0}
+.g-letter h2{margin:.15rem 0 0;font-size:clamp(1.7rem,3vw,2.3rem)}
+.g-letter .gl-line{margin:0 0 1.1rem;font:1.15rem/1.45 var(--g-serif,Georgia,serif);color:var(--g-mist,#d9d2c0)}
+.g-letter .gl-topics{border:0;margin:0 0 1rem;padding:0;display:grid;gap:8px}
+.g-letter legend{padding:0;margin:0 0 .5rem;font:600 .72rem var(--g-display,Georgia,serif);letter-spacing:.18em;text-transform:uppercase;color:var(--g-gold,#e9c983)}
+.g-letter .gl-topics label{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:14px;border:1px solid var(--g-line-soft,rgba(233,201,131,.18));background:rgba(255,246,227,.03);cursor:pointer;transition:border-color .3s}
+.g-letter .gl-topics label:has(input:checked){border-color:var(--g-gold,#e9c983);background:rgba(233,201,131,.08)}
+.g-letter .gl-topics input{margin:.3rem 0 0;width:18px;height:18px;accent-color:#e2b866;flex:none}
+.g-letter .gl-topics b{display:block;font:500 1.12rem/1.2 var(--g-serif,Georgia,serif)}
+.g-letter .gl-topics small{color:var(--g-mist,#d9d2c0);font-size:.88rem}
+.g-letter .gl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.g-letter .gl-field{flex:1 1 220px;display:flex}
+.g-letter .gl-field input{width:100%;min-height:50px;padding:0 18px;border-radius:999px;border:1px solid var(--g-line,rgba(233,201,131,.38));background:rgba(5,11,9,.6);color:var(--g-cream,#fff6e3);font:500 1rem var(--g-sans,system-ui,sans-serif)}
+.g-letter .gl-field input::placeholder{color:#d9d2c099}
+.g-letter .gl-field input:focus-visible{outline:2px solid var(--g-gold-hi,#fbe7b4);outline-offset:2px}
+.g-letter .gl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.g-letter .gl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.g-letter .gl-fine{margin:.9rem 0 0;font-size:.86rem;line-height:1.45;color:var(--g-mist,#d9d2c0)}
+.g-letter .gl-done{margin:.5rem 0 0;font:italic 500 1.1rem/1.4 var(--g-serif,Georgia,serif);color:var(--g-gold-hi,#fbe7b4)}
+.g-letter .gl-done:empty{display:none}
+.g-letter.gl-closed :is(.gl-topics label,.gl-field input,button){cursor:default}
+.g-letter.gl-closed .gl-topics label{opacity:.75}
+.g-letter.gl-closed button{opacity:.7;filter:saturate(.6)}
+.g-letter.gl-closed .gl-fine{color:var(--g-gold-hi,#fbe7b4)}
+@media (max-width:520px){.g-letter .gl-row .button{width:100%}}
