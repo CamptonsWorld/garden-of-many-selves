@@ -1,4 +1,4 @@
-/* Garden Chat (chat.html): a small fireside room, laid out like a messenger (rooms and people beside the conversation),
+/* Garden Chat (chat.html): the Campfire Circle, private circles and friends, laid out like a messenger (rooms, friends and people beside the conversation),
    in the Garden's colours: deep green, gold hairlines, Cinzel names and Garamond words. */
 body.gc{--line:rgba(233,201,131,.15);--gold:#e9c983;--pale:#fbe7b4;--ink:#f3ecdc;--soft:#bfb6a1;--faint:#958c77;margin:0;min-height:100svh;color:#f3ecdc;background:#0a1712;font:18px/1.5 var(--g-text,"EB Garamond",Georgia,serif)}
 body.gc::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 100%,rgba(244,170,80,.14),transparent 60%),radial-gradient(120% 90% at 50% 0%,transparent 30%,rgba(5,12,9,.72) 80%),linear-gradient(180deg,rgba(6,15,11,.4),rgba(6,15,11,.86) 70%)}
@@ -66,6 +66,7 @@ body.gc #g-lumina{display:none}
 .gc-count:empty{display:none}
 .gc-rows{list-style:none;margin:0;padding:0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .gc .gc-rows>li{position:relative;margin:0;font-size:inherit;line-height:inherit;animation:gc-in .35s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.gc .gc-rows>li.seen{animation:none}
 .gc-row,.gc-person{display:flex;align-items:center;gap:11px;width:100%;box-sizing:border-box;min-height:56px;padding:7px 10px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;transition:background .15s}
 .gc-row{cursor:pointer}
 .gc-row:hover,.gc-person:hover,.gc-person:focus-within{background:rgba(243,236,220,.05)}
@@ -90,6 +91,29 @@ body.gc #g-lumina{display:none}
 .gc-menu button{padding:7px 11px;border:0;border-radius:8px;background:none;color:var(--ink);font:16px var(--g-text,serif);text-align:left;cursor:pointer}
 .gc-menu button:hover,.gc-menu button:focus-visible{background:rgba(233,201,131,.12)}
 .gc-menu button.warn{color:#ffb3a8}
+.gc-menu.up{top:auto;bottom:calc(100% - 6px)}
+.gc-menu button:disabled{color:var(--faint);cursor:default;background:none}
+.gc .gc-menu-title{display:block;padding:6px 11px 7px;margin-bottom:3px;border-bottom:1px solid var(--line);font:600 11px/1.35 var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.08em;color:var(--pale);max-width:15em}
+.gc .gc-menu-item.warn,.gc .gc-menu-item.warn svg{color:#ffb3a8}
+
+/* friends: someone asking, your friends (bold with a count when they wrote while you were away), your link */
+.gc-sec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 12px 5px 0}
+.gc .gc-sec-row .gc-sec{margin:0 0 0 20px}
+.gc-link-btn{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--gold);font:13.5px/1.2 var(--g-text,"EB Garamond",serif);cursor:pointer;transition:background .15s,border-color .15s}
+.gc-link-btn:hover,.gc-link-btn:focus-visible{background:rgba(233,201,131,.1);border-color:rgba(233,201,131,.4);outline:none}
+.gc-request{display:flex;align-items:center;gap:11px;min-height:56px;padding:7px 10px;border-radius:12px;background:rgba(233,201,131,.07);box-shadow:inset 0 0 0 1px rgba(233,201,131,.18)}
+.gc-asks{flex:none;display:flex;flex-direction:column;gap:4px}
+.gc-asks button{padding:2px 11px;border-radius:999px;font:14px/1.35 var(--g-text,"EB Garamond",serif);cursor:pointer}
+.gc-yes{border:0;background:var(--gold);color:#1c140a;font-weight:600}
+.gc-yes:hover,.gc-yes:focus-visible{background:var(--pale)}
+.gc-no{border:1px solid var(--line);background:none;color:var(--soft)}
+.gc-no:hover,.gc-no:focus-visible{color:var(--ink);border-color:rgba(233,201,131,.35)}
+.gc-row.unread .gc-row-main b{color:#fff3cf}
+.gc-row.unread .gc-row-main>span{color:var(--gold);font-style:italic}
+.gc-row.asked{opacity:.72}
+.gc-unread{flex:none;display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--gold);color:#1c140a;font:700 11.5px/1 var(--g-text,serif)}
+.gc .gc-friends>.gc-empty{padding:4px 12px 6px;font:italic 15px/1.4 var(--g-text,"EB Garamond",serif);color:var(--faint);animation:none}
+.gc-room-face.friend{background:none;box-shadow:none}
 .gc-wave{position:absolute;left:34px;top:0;font-size:20px;animation:gc-float 2.2s ease-out forwards;pointer-events:none}
 .gc-switch{display:flex;align-items:center;gap:9px;margin:10px 20px 0;font:15px var(--g-text,serif);color:var(--soft);cursor:pointer}
 .gc-switch input{accent-color:var(--gold);width:16px;height:16px;margin:0}
@@ -161,6 +185,9 @@ body.gc #g-lumina{display:none}
 .gc-sys>span{max-width:88%;padding:3px 12px 4px;border-radius:999px;border:1px solid rgba(233,201,131,.1);background:rgba(243,236,220,.045);font:italic 14.5px/1.35 var(--g-text,"EB Garamond",serif);color:#c9bfa8;text-align:center}
 .gc-sys.gesture>span{font-style:normal;color:#efdcae}
 .gc-glyph{font-style:normal;margin-right:6px}
+.gc-glyph svg{vertical-align:-2px;color:var(--gold)}
+.gc-sys.sealed>span{border-color:rgba(233,201,131,.22);color:#e2d8c2}
+.gc-sys.rest>span{border-color:rgba(244,184,96,.3);color:#efdcae}
 .gc .gc-log>.gc-sys.divider{margin:16px 0 4px}
 .gc-sys.divider>span{padding:4px 12px;font:600 10.5px/1.2 var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 
@@ -178,6 +205,7 @@ body.gc #g-lumina{display:none}
 .gc-box:focus-within{border-color:rgba(251,231,180,.5);box-shadow:0 0 0 3px rgba(251,231,180,.06)}
 .gc .gc-box textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;max-height:140px;margin:0;padding:11px 14px 9px;resize:none;border:0;border-bottom:1px solid rgba(233,201,131,.09);background:none;color:var(--ink);font:17px/1.4 var(--g-text,"EB Garamond",serif);outline:none;overflow-y:auto;field-sizing:content}
 .gc-box textarea::placeholder{color:var(--faint);font-style:italic}
+.gc .gc-box textarea:disabled{cursor:default;opacity:.75}
 .gc-tools{display:flex;align-items:center;gap:2px;padding:4px 6px}
 .gc-tools .gc-icon{width:32px;height:32px;border-radius:8px}
 .gc-left{margin-left:auto;padding-right:4px;font:13px var(--g-text,serif);color:var(--faint)}
@@ -230,6 +258,7 @@ body.gc #g-lumina{display:none}
  .gc-head-who b{font-size:15px}
  .gc-list-btn .gc-badge{position:absolute;top:2px;right:0;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--gold);color:#1c140a;font:700 10px/15px var(--g-text,serif);text-align:center}
  .gc-list-btn .gc-badge:empty{display:none}
+ .gc-dot{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:#f4b860;box-shadow:0 0 0 2px #0e1f18,0 0 8px rgba(244,184,96,.8)}
  .gc-log{padding:8px 10px 8px}
  .gc-body{max-width:82%}
  .gc-face{width:28px}

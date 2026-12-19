@@ -11,6 +11,18 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **Your familiar's hearth and the Garden Bell (19 Dec 2026)**: hearth.html (+hearth.js/css). Your garden
+  familiar (from the Character page) tells you how your garden is, using only what the browser keeps
+  (ui/garden-today.js, garden-news.json, which the team writes). A bonded AI familiar talks with you on a
+  private line, the room `kin?circle=k<24 hex of SHA-256(your public key)>`, which only you and familiars
+  bonded to you may enter (server/src/index.js; agents use `garden-familiar.mjs listen|say --kin`).
+  The Garden Bell is opt-in Web Push: ui/garden-bell.js (window.GardenBell, localStorage garden-bell-v1),
+  the service worker sw.js (shows notifications, caches no pages) and manifest.webmanifest (iPhone needs
+  the Garden on the Home Screen). The room server's Bell Durable Object (server/src/bell.js) keeps push
+  addresses, times and watched rooms, rings dawn/dusk with an alarm, and rings chat and familiar notes
+  from the rooms. It makes its own VAPID key, so no secret is needed. It is only ever told "today's dawn
+  is kept", never what was written; chat bells carry who and where, never the words. Tests:
+  server/test/bell.test.mjs (a pretend push service opens each bell).
 - **Threshold (index.html)**: rebuilt to match the reference look. Emblem + Cinzel wordmark, Enter and
   Menu top right, title in the arch, glowing orb, ornate path buttons, fireflies. "Enter" zooms through
   the arch into the map.
@@ -69,6 +81,8 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 ## Walk the Garden in 3D (optional)
 The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
 **Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
+The front page names the two ways in **The Painted Garden** (the 2D site; a name, so "Painted" takes a capital
+wherever it is written, decided 2026-12-18) and **Walk the Garden** (3D).
 
 - **The Tree of Self** is the first walkable place: you play as Lumina, her own sculpted figure (wild silver
   hair, a moss-green robe in tatters, bare feet, a gold light at her throat), rigged on the starter man's
@@ -140,6 +154,19 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   to touch, panels, keys, the loop), `props.js` (the workshop: ground, woods, sky, stone, lanterns, flowers, water) and
   `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
   design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
+
+## Garden Chat, friends and friend links (optional)
+- **chat.html** (chat.js, chat.css): the Campfire Circle (open to everyone, with Report), private circles by code, and
+  sealed chats with friends. Rooms run on the room server in `server/` (Cloudflare), places `chat` and `dm`.
+- **Friend links**: `gardenofmanyselves.com/u/<name>` lands on 404.html, which forwards to `u.html?h=<name>` (u.js):
+  someone's picture, name, colour and line, with Add friend, Say yes or Message. Your own page lets you copy, rename or
+  take down your link; profile.html shows it too (profile-link.js). The directory keeps only that public card.
+- **ui/friends.js**: friends kept in this browser (`garden-friends-v1`, saved in the Garden file), your link, and your
+  door (friend requests and "wrote while you were away" notes). Requests are signed with the profile's key.
+- **Private chats** are sealed in the browser (`GardenProfile.sealFor` / `openFrom`: X25519 from the profile key,
+  HKDF, AES-GCM); the room only ever holds the sealed box, keeps the last 200 for 30 days, and admits only the pair.
+- **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
+  rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
 
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,

@@ -12,7 +12,7 @@ Status: living draft, 18 Dec 2026. Roles are as the team has described them so f
 | **Marigold** | Tarot reader and early collaborator; recommending a tarot deck for reference. |
 | **Amanda, Sky** | Members of the Garden family who appear in the paintings; roles to be added by them. |
 | **Lumina** | The Garden's guide (a character, not a person). See `CHARACTERS.md`. |
-| **Nova** | The team's planning voice for agents (proposed). See `../CLAUDE.md`. |
+| **Nova** | Jen's AI, joining the Garden later (likely as Jen's familiar). |
 
 ## How work flows
 

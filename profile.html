@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="profile.css">
 <script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
 <script defer src="ui/character-model.js" onerror="this.remove()"></script>
-<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="profile.js"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="profile.js"></script><script type="module" src="profile-link.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
 <body class="pf">
@@ -36,6 +36,7 @@
     <h1 id="pf-name"></h1>
     <p class="pf-about" id="pf-about"></p>
     <p class="pf-since" id="pf-since"></p>
+    <p class="pf-since pf-link" id="pf-link" hidden></p>
     <div class="pf-row"><button class="button primary" type="button" id="pf-edit" aria-expanded="false">Edit my profile</button><a class="button" href="chat.html">Garden Chat</a><a class="button" href="familiar.html">Invite your familiar</a></div>
    </div>
   </div>
