@@ -69,6 +69,7 @@ const ICON = {
   more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
   flag: '<path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2.2 4 2.2 4h-11"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
   chat: '<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
 };
@@ -78,7 +79,7 @@ function icon(name, size = 18) {
   s.innerHTML = ICON[name];
   return s;
 }
-for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'people'], ['gc-my-link', 'link', 16], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
+for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'people'], ['gc-my-link', 'link', 16], ['gc-bell', 'bell'], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
 document.querySelector('.gc-find-icon').append(icon('search', 16));
 
 // ---- faces: their photo, the garden friend they wear, their portrait, their initial, or the seal their key makes -------
@@ -767,6 +768,8 @@ addEventListener('garden-character', refresh);
 addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile') refresh(); });
 
 // ---- begin ----------------------------------------------------------------------------------------------------------------
+// (the Garden Bell lives on hearth.html: "Ring me" shows once that page is here)
+fetch('hearth.html', { method: 'HEAD' }).then((r) => { $('gc-bell').hidden = !r.ok; }, () => {});
 left(); paintRoom();
 if (G && base && G.joined() && wanted && !circle) openWanted();
 else if (G && base && G.joined() && readSettings().in) start();
