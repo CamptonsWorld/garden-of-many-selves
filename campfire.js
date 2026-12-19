@@ -5,7 +5,7 @@ const space=get("fireplace"),canvas=get("embers"),pen=canvas.getContext("2d"),mo
 const start=new URLSearchParams(location.search).get("from");
 // Only return to known Garden rooms. Never take a URL from a query parameter.
 const rooms={moon:"Moon Garden",grove:"Quiet Grove",intuition:"Observatory"};
-const worlds={index:"Tree of Self",moon:"Moon Garden",grove:"Quiet Grove",oracle:"Oracle Nook",pool:"Reflection Pool",observatory:"Observatory",water:"Healing Waters",sun:"Sun Terrace",library:"Wisdom Library",atlas:"Personal Atlas",crypt:"Shadow Crypt",labyrinth:"Labyrinth"};
+const worlds={cove:"The Cove Community",index:"Tree of Self",moon:"Moon Garden",grove:"Quiet Grove",oracle:"Oracle Nook",pool:"Reflection Pool",observatory:"Observatory",water:"Healing Waters",sun:"Sun Terrace",library:"Wisdom Library",atlas:"Personal Atlas",crypt:"Shadow Crypt",labyrinth:"Labyrinth"};
 const world=start?.startsWith("world-")?start.slice(6):"";
 const inWorld=Object.hasOwn(worlds,world);
 const via=inWorld||Object.hasOwn(rooms,start)?"&via="+encodeURIComponent(start):"";

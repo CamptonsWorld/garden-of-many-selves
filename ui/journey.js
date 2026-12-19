@@ -11,6 +11,7 @@ const trail=window.GardenTrail;
 
 /* ------------------------------------------------------------ data (from v1) */
 const objects={
+ cove:[["Weekly table","Share gratitude or something learned","cove:circle","◌",43,55],["Passing stone","Choose a step and ask for support","cove:dream","◇",54,59],["Wide chair","Sit by the tide","cove:quiet","☾",16,59],["Creek path","Upstream to Healing Waters","upstream","≋",87,70]],
  pool:[["The water","Record a reflection","pool","≋",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","❀",70,86],["Fox tracks","Meet the Fox Guide","fox-guide","✦",37,80]],
  intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","✦",59,29],["Observation Notes","Read or keep a note here","observatory:notes","✎",77,82]],
  labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","◉",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","❧",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","◇",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","✦",69,54]],
@@ -19,22 +20,23 @@ const objects={
  self:[["My garden plot","Plant or tend an intention","intention-plot","❀",73,76],["Daily Tending","Open your dawn or dusk journal","daily","☀",28,45],["Garden steps","Walk the Intention Garden","intention-walk","❧",80,51],["Fairy door","Step inside the fairy house","fairy-house","◇",49,70]],
  moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26],["Lantern by the bench","Follow the light to the Campfire","campfire","☽",80,33]],
  library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Learn how to choose a practice","library:folio","✎",52,56]],
- water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62],["Faint glint in the rocks","Look behind the spring","heart-cave","✧",12,54]],
+ water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62],["Faint glint in the rocks","Look behind the spring","heart-cave","✧",12,54],["Creek mouth","Downstream to the Cove Community","downstream","≋",78,79]],
  oracle:[["Tarot cards","Choose a reading pile","reading","◇",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","✦",74,55]],
  crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","✧",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","❧",14,23]],
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
-const worlds={self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
-const approachSpot={pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
+const worlds={cove:"cove",self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
+const approachSpot={cove:[49,54],pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
 // the painted entrance in each path picture: centre and size, as % of the picture
-const portals={self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
+const portals={cove:{t:"glow",x:49,y:56,w:24,h:25},self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
  moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
  crypt:{t:"arch",x:70,y:42,w:12,h:22},labyrinth:{t:"arch",x:51,y:42,w:22,h:40},atlas:{t:"arch",x:50,y:47,w:16,h:34},pool:{t:"water",x:50,y:34,w:30,h:10}};
-const doorstep=window.gardenMap?.doorsteps||{door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
-const offerings={pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["Moonstone Walk","Branching hedge maze","Color & Shape","Wayside Trials"],sun:["Sun Terrace reflection","Showing up in small ways"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Fairy House","Inner-child play","Intention Plot"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","How to choose a practice"],water:["Signs of growth","Personal readings","Reiki"],oracle:["Pick a reading pile","One-card pull","Tarot reflection"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
-const roomPurpose={pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring a dream to the bench, or follow the lantern to the Campfire.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
-const scenes={pool:"pool",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
+const doorstep=window.gardenMap?.doorsteps||{atlas:[52,55],cove:[76,85],door:[55,93],pool:[24,30],intuition:[52,24],sun:[77,27],grove:[15,49],self:[44,55],moon:[81,49],library:[19,79],water:[61,86],oracle:[82,79],crypt:[42,80],labyrinth:[62,54]};
+const offerings={cove:["Weekly circle","Dreams and support","Quiet seat"],pool:["Reflection prompts","Saved memories","Herbarium"],intuition:["Birth chart","Zodiac wheel","Observation Notes"],labyrinth:["Moonstone Walk","Branching hedge maze","Color & Shape","Wayside Trials"],sun:["Sun Terrace reflection","Showing up in small ways"],grove:["Unpaced rest","Guided breathing","Keepsake flower"],self:["Fairy House","Inner-child play","Intention Plot"],moon:["Dream journal","Keepsake flower"],library:["Free meditations","Movement","How to choose a practice"],water:["Signs of growth","Personal readings","Reiki"],oracle:["Pick a reading pile","One-card pull","Tarot reflection"],crypt:["Shadow-work prompts","Quiet pause"],atlas:["Daily Tending","Herbarium","Personal Atlas"]};
+const roomPurpose={cove:"There’s a place at the table. You can sit by the water, too.",pool:"Look back on a moment worth remembering, or revisit a flower you kept.",intuition:"See what the sky looked like when you were born, and explore astrology as a symbolic lens.",labyrinth:"Wander the maze, collect what catches your eye, and play with first hunches.",sun:"Think about how you show up in the world and try one small way to be more yourself.",grove:"Sit and rest. There is nothing you need to finish.",self:"Make room for your younger self, or plant something you want to grow.",moon:"Bring a dream to the bench, or follow the lantern to the Campfire.",library:"Find a free practice that fits the time and energy you have today.",water:"Notice how far you’ve come or see what Dani offers.",oracle:"Pick a pile to hear Dani’s voice, or pull one card as a reflection.",crypt:"Explore the Hidden Library at your own pace. You can skip any book.",atlas:"Find the practices, flowers, and moments you choose to keep."};
+const scenes={cove:"water",pool:"pool",intuition:"stars",sun:"day",grove:"forest",self:"forest",moon:"night",library:"library",water:"water",oracle:"night",crypt:"cave",labyrinth:"night",atlas:"library"};
 const lumina={
+ cove:["The creek meets the sea here. Would you like company or a little room?",["cove.html#circle","cove:room","The weekly table","Come to listen or share."]],
  pool:["Still water shows what's already in you. Sit a moment, then write what rises.",["explore.html#pool","pool:room","Keep a reflection","Write it while it's fresh."]],
  intuition:["The telescope points both ways: up at the sky, and inward.",["observatory.html","intuition:room","Open the Star Observatory","Your birth sky, in 3D."]],
  sun:["On the terrace, notice the self you bring into the light. Is it the one you'd choose?",["explore.html#sun","sun:room","A Sun Terrace prompt","How do you show up?"]],
@@ -53,7 +55,7 @@ const mapSay=["This is the whole Garden from above. Drag to look around, scroll 
 /* --------------------------------------------------------------- visited */
 const starter=new Set(["self","grove","pool","library"]),visitedKey="garden-visited-places-v1",visited=new Set();
 try{const l=JSON.parse(localStorage.getItem(visitedKey)||"[]");if(Array.isArray(l))l.forEach(id=>{if(places[id])visited.add(id)})}catch{}
-function remember(id){if(id==="atlas"||visited.has(id))return;visited.add(id);try{localStorage.setItem(visitedKey,JSON.stringify([...visited]))}catch{}}
+function remember(id){if(visited.has(id))return;visited.add(id);try{localStorage.setItem(visitedKey,JSON.stringify([...visited]))}catch{}}
 let here="door";try{const h=sessionStorage.getItem("garden-map-here");if(doorstep[h])here=h}catch{}
 if(params.get("from")==="door"&&location.hash==="#walk"){here="door";try{sessionStorage.removeItem("garden-map-here")}catch{}}
 const isMist=id=>!visited.has(id)&&!starter.has(id)&&id!=="atlas";
@@ -117,7 +119,6 @@ function buildPins(){
  fire.append(night);
  const dock=$("destinations"),moon=dock.querySelector('[data-place="moon"]')?.closest("li");
  if(moon)moon.after(fire);else dock.append(fire);
- const li=document.createElement("li"),c=document.createElement("a");c.className="w-chip";c.href="atlas.html?from=map";c.style.backgroundImage="url('"+G.thumb("atlas","room")+"')";c.innerHTML="<small>✦</small><span>Personal Atlas<em>See your journey and goals</em></span>";li.append(c);$("destinations").append(li);
  document.querySelectorAll(".w-dock-arrow").forEach(a=>a.onclick=()=>$("destinations").scrollBy({left:+a.dataset.dir*360,behavior:"smooth"}));
  syncMist();
 }
@@ -260,6 +261,8 @@ function focusFor(id,inside){const o=objects[id];if(!inside||!o)return approachS
 function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
  const go=h=>{G.go?G.go(h):location.href=h};
+ if(destination==="downstream"||destination==="upstream")return travel(destination==="downstream"?"cove":"water");
+ if(destination.startsWith("cove:"))return go("cove.html#"+destination.split(":")[1]);
  if(destination==="campfire")return go("campfire.html"+from);
  if(destination==="observatory:notes")return go("observatory.html#observation-notes");
  if(destination==="observatory")return go("observatory.html");
