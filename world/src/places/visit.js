@@ -239,6 +239,9 @@ export async function visit(def) {
     clearInterval(typing); her?.caption();
     line.classList.toggle('on', !!text);
     live.textContent = text || '';
+    // (how far down her words reach, so that on a phone the corner lantern sits below them: ui/garden-guide.css)
+    if (text) lineText.textContent = text;
+    document.body.style.setProperty('--line-foot', text ? `${line.offsetTop + line.offsetHeight}px` : '0px');
     if (!text) return;
     if (calm) { lineText.textContent = text; return; }
     let i = 0;
@@ -513,8 +516,15 @@ export async function visit(def) {
   addEventListener('resize', fit);
   fit();
   const spotPos = V();
+  // The lantern in the corner (ui/garden-guide.js) is not to be covered. Where it is, looked up twice a second.
+  let lamp = null, lampSeen = -1;
+  function lampBox() {
+    const now = performance.now();
+    if (now - lampSeen > 500) { lampSeen = now; const r = document.querySelector('#garden-guide .gg-chip')?.getBoundingClientRect(); lamp = r && r.width ? r : null; }
+    return lamp;
+  }
   function placeLabels() {
-    const placed = [];
+    const placed = [], L = state === 'walk' ? null : lampBox();
     for (const s of spots) {
       s.el.classList.toggle('near', state === 'walk' && walk.near === s);
       if (state === 'walk') {
@@ -529,6 +539,11 @@ export async function visit(def) {
       spotPos.copy(s.at).project(camera);
       const wide = s.el.offsetWidth, high = s.el.offsetHeight, off = spotPos.z > 1;
       let x = clamp(((spotPos.x + 1) / 2) * innerWidth, wide / 2 + 10, innerWidth - wide / 2 - 10), y = clamp(((1 - spotPos.y) / 2) * innerHeight, innerHeight * 0.2, innerHeight - high - (def.roam ? 84 : 16));
+      // one that would sit on the lantern steps to the lantern's open side, or failing that above it
+      if (L && !off && x + wide / 2 + 8 > L.left && x - wide / 2 - 8 < L.right && y + high + 8 > L.top && y - 8 < L.bottom) {
+        const beside = L.left + L.width / 2 < innerWidth / 2 ? L.right + 10 + wide / 2 : L.left - 10 - wide / 2;
+        if (beside - wide / 2 >= 10 && beside + wide / 2 <= innerWidth - 10) x = beside; else y = Math.max(innerHeight * 0.12, L.top - high - 10);
+      }
       // two that would touch: the later one steps down out of the way
       for (let n = 0; n < 4; n++) for (const p of placed) if (Math.abs(p.x - x) < (p.wide + wide) / 2 + 8 && Math.abs(p.y - y) < high + 8) y = p.y + high + 10;
       if (y > innerHeight - high - 10) y = placed.reduce((m, p) => Math.min(m, p.y), y) - high - 10;
