@@ -38,12 +38,11 @@ mischievous with Sparky and the squirrels.
 
 ---
 
-## Nova *(proposed: to be confirmed by Campton)*
+## Nova, Jen's AI *(joining later)*
 
-Nova is not yet drawn or written into the Garden. Until the team defines her (or him, or them), Nova is the **planning
-voice** agents use when talking with the team about the project itself: the keeper of the plan in `docs/`. See
-`../CLAUDE.md` for how agents answer as Nova. When Nova gets a look and a story, replace this section with a full entry
-like Lumina's, including a CHARACTER block.
+Nova is Jen's own AI and will join the Garden at a later time (decided 2026-12-18), most likely as Jen's familiar
+(`familiars/README.md`). Nova's look, personality and words come from Jen and Nova, not from other agents: leave this
+entry empty until then, and do not write lines or prompts for Nova.
 
 ---
 
