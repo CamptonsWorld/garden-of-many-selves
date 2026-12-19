@@ -1,0 +1,32 @@
+{
+  "size": [1280, 720],
+  "places": ["oracle", "grove", "pool", "moon", "intuition", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
+  "doors": ["self", "oracle", "grove", "pool", "moon", "intuition", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
+  "pages": { "intuition": "observatory" },
+  "sets": {
+    "hall": [
+      { "name": "hall-far", "url": "world/heart.html?shot=far&calm&dpr=1" },
+      { "name": "hall-seat", "url": "world/heart.html?shot=seat&calm&dpr=1" },
+      { "name": "hall-up", "url": "world/heart.html?shot=up&calm&dpr=1" },
+      { "name": "door-{id}", "each": "doors", "url": "world/heart.html?shot=door-{id}&calm&dpr=1" },
+      { "name": "way-{id}", "each": "doors", "url": "world/heart.html?shot=way-{id}&calm&dpr=1" }
+    ],
+    "vistas": [
+      { "name": "{id}", "each": "places", "url": "world/{page}.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/{id}.webp", "quality": 80 },
+      { "name": "meadow", "url": "world/index.html?out&shot&dpr=1", "out": "world/places/vistas/meadow.webp", "quality": 80 },
+      { "name": "heart", "url": "world/heart.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/heart.webp", "quality": 80 }
+    ],
+    "creatures": [
+      { "name": "creatures-lamp", "url": "tools/shots/creatures.html?shot&dpr=1" },
+      { "name": "creatures-meadow", "url": "tools/shots/creatures.html?shot&baked&dpr=1" },
+      { "name": "creatures-small", "url": "tools/shots/creatures.html?shot&near&dpr=1" },
+      { "name": "creatures-small-meadow", "url": "tools/shots/creatures.html?shot&near&baked&dpr=1" }
+    ],
+    "familiars": [
+      { "name": "familiars-lamp", "url": "tools/shots/familiars.html?shot&dpr=1" },
+      { "name": "familiars-meadow", "url": "tools/shots/familiars.html?shot&flat&dpr=1" },
+      { "name": "familiars-called", "url": "tools/shots/familiars.html?shot&call&dpr=1" },
+      { "name": "familiars-backs", "url": "tools/shots/familiars.html?shot&turn=2.6&dpr=1" }
+    ]
+  }
+}

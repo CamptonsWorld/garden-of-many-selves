@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Garden Chat · Garden of Many Selves</title>
 <meta name="description" content="A small fireside room in the Garden: talk with friends under your own picture, name and colour. No email, no password.">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
@@ -18,61 +18,76 @@
 </header>
 <main id="gc-main">
 
- <header class="gc-head">
-  <div class="gc-title">
-   <p class="eyebrow">Garden of Many Selves</p>
-   <h1>Garden Chat</h1>
-   <p class="gc-sub" id="gc-sub">A small fireside room. Pull up a log and say hello.</p>
-  </div>
-  <div class="gc-tools">
-   <span class="gc-pill" id="gc-state" data-state="off" role="status"><i aria-hidden="true"></i><span>Not in the room yet</span></span>
-   <button class="button" type="button" id="gc-invite" hidden>Invite a friend</button>
-   <button class="button" type="button" id="gc-leave" hidden>Step out</button>
-  </div>
- </header>
-
  <!-- before stepping in -->
  <section class="gc-gate" id="gc-gate" hidden aria-labelledby="gc-gate-title">
   <div class="gc-gate-card g-plaque">
    <div class="gc-gate-art" aria-hidden="true"></div>
-   <h2 id="gc-gate-title">Come in from the dark</h2>
+   <p class="eyebrow gc-eyebrow">Garden Chat</p>
+   <h1 id="gc-gate-title">Come in from the dark</h1>
    <div id="gc-gate-body"></div>
   </div>
  </section>
 
- <!-- the room -->
- <section class="gc-shell" id="gc-shell" hidden aria-label="The chat room">
-  <aside class="gc-side g-plaque" aria-labelledby="gc-here-title">
-   <h2 id="gc-here-title">Here now <span class="gc-count" id="gc-count"></span></h2>
-   <ul class="gc-people" id="gc-people"></ul>
-   <details class="gc-roominfo" id="gc-roominfo">
-    <summary><span id="gc-room-name">The open fireside</span></summary>
-    <p class="gc-fine">A private circle is a room only people with its link can find.</p>
-    <div class="gc-circle-row">
-     <input type="text" id="gc-circle" maxlength="40" placeholder="circle code" aria-label="Private circle code" autocomplete="off" spellcheck="false">
-     <button class="button" type="button" id="gc-circle-go">Go</button>
-    </div>
-    <div class="gc-circle-row"><button class="button" type="button" id="gc-circle-new">New private circle</button><button class="button" type="button" id="gc-circle-open" hidden>Back to the open fireside</button></div>
-   </details>
+ <!-- the room: rooms and people on the left, the conversation on the right (one at a time on a phone) -->
+ <section class="gc-app" id="gc-shell" hidden data-pane="convo" aria-label="Garden Chat">
+  <aside class="gc-list" id="gc-list" aria-label="Rooms and people">
+   <header class="gc-list-head">
+    <button class="gc-icon gc-phone" type="button" id="gc-list-back" aria-label="Back to the conversation"></button>
+    <h1>Garden Chat</h1>
+    <button class="gc-icon" type="button" id="gc-new" aria-label="New private circle" data-tip="New private circle"></button>
+   </header>
+   <div class="gc-list-scroll">
+    <form class="gc-find" id="gc-find" autocomplete="off">
+     <span class="gc-find-icon" aria-hidden="true"></span>
+     <input type="text" id="gc-circle" maxlength="40" placeholder="Join a circle by its code" aria-label="Join a private circle by its code" autocomplete="off" spellcheck="false" enterkeyhint="go">
+    </form>
+    <h2 class="gc-sec">Rooms</h2>
+    <ul class="gc-rows" id="gc-rooms"></ul>
+    <h2 class="gc-sec" id="gc-here-title">Here now <span class="gc-count" id="gc-count"></span></h2>
+    <ul class="gc-rows gc-people" id="gc-people" aria-labelledby="gc-here-title"></ul>
+    <label class="gc-switch" id="gc-fam-switch" hidden><input type="checkbox" id="gc-hide-fams"><span>Hide AI familiars</span></label>
+   </div>
+   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The room keeps its last 40 messages for six hours, then lets them go. Your journals and Atlas never leave this browser.</div>
   </aside>
 
-  <div class="gc-room g-plaque">
+  <section class="gc-convo" aria-labelledby="gc-room-name">
+   <header class="gc-head">
+    <button class="gc-icon gc-phone gc-list-btn" type="button" id="gc-list-open" aria-label="Rooms and people"><span class="gc-badge" id="gc-list-count"></span></button>
+    <span class="gc-room-face" id="gc-room-face" aria-hidden="true"></span>
+    <div class="gc-head-who">
+     <b id="gc-room-name">The open fireside</b>
+     <span class="gc-state" id="gc-state" data-state="off" role="status"><i aria-hidden="true"></i><span>Not in the room yet</span></span>
+    </div>
+    <div class="gc-head-tools">
+     <button class="gc-icon" type="button" id="gc-invite" aria-label="Invite a friend" data-tip="Invite a friend"></button>
+     <button class="gc-icon" type="button" id="gc-leave" aria-label="Step out" data-tip="Step out"></button>
+    </div>
+   </header>
+
    <ol class="gc-log" id="gc-log" aria-live="polite" aria-label="Messages"></ol>
    <button class="gc-jump" type="button" id="gc-jump" hidden>New messages</button>
+   <div class="gc-toast" id="gc-toast" role="status" hidden></div>
+
    <form class="gc-compose" id="gc-form" autocomplete="off">
-    <div class="gc-gestures" role="group" aria-label="Send a gesture" id="gc-gestures"></div>
-    <div class="gc-say">
-     <span class="gc-me" id="gc-me" aria-hidden="true"></span>
+    <div class="gc-replying" id="gc-replying" hidden></div>
+    <div class="gc-box">
      <label class="sr" for="gc-text">Message</label>
-     <input type="text" id="gc-text" maxlength="200" placeholder="Say something kind…" enterkeyhint="send">
-     <span class="gc-left" id="gc-left" aria-live="polite"></span>
-     <button class="button primary" type="submit" id="gc-send">Send</button>
+     <textarea id="gc-text" rows="1" maxlength="200" placeholder="Message the fireside" enterkeyhint="send"></textarea>
+     <div class="gc-tools">
+      <button class="gc-icon" type="button" id="gc-emoji-btn" aria-label="Emoji" aria-expanded="false" aria-controls="gc-emoji" data-tip="Emoji"></button>
+      <button class="gc-icon" type="button" id="gc-gesture-btn" aria-label="Wave, bow or cheer" aria-expanded="false" aria-controls="gc-gestures" data-tip="Wave, bow or cheer"></button>
+      <span class="gc-left" id="gc-left" aria-live="polite"></span>
+      <button class="gc-send" type="submit" id="gc-send" aria-label="Send" disabled></button>
+     </div>
     </div>
+    <div class="gc-pop gc-emoji" id="gc-emoji" role="dialog" aria-label="Emoji" hidden></div>
+    <div class="gc-pop gc-gestures" id="gc-gestures" role="menu" aria-label="Gestures" hidden></div>
    </form>
-  </div>
+  </section>
  </section>
 
  <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. The room keeps its last 40 messages for six hours so friends arriving can catch up, then lets them go. Your journals and Atlas never leave this browser.</p>
 </main>
+<div class="gc-pop gc-msgmenu" id="gc-msgmenu" role="menu" aria-label="Message" hidden></div>
 </body>
 </html>

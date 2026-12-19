@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <meta name="claude:search" content="An illustrated, full-screen fantasy garden website for reflection and rest. Visitors step through a lantern-lit stone arch, fly over a 3D painted map, and travel down into rooms like a reflection pool, star observatory and labyrinth, guided by a character named Lumina with an ambient soundscape. Similar to an interactive storybook world or a wellness journey site.">
 <link rel="preload" href="door.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="ui/garden-ui.css?v=woodland">
+<link rel="stylesheet" href="ui/garden-ui.css?v=arch">
 <style>
 html,body{margin:0;min-height:100%;background:#050b09}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -71,6 +71,26 @@ body{overflow-x:hidden}
 .calling svg:last-child{transform:scaleX(-1)}
 .calling:hover{color:#fff8e2}
 .calling:hover svg{stroke:#fff3cc}
+.ways{display:flex;flex-wrap:wrap;width:100%;justify-content:center;gap:clamp(10px,1.6vw,22px);margin:0 0 clamp(12px,2vh,22px)}
+.ways button{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;text-align:left;min-width:clamp(300px,28vw,420px);padding:9px 22px 9px 9px;cursor:pointer;color:var(--g-cream);border:1px solid #e9c983;border-radius:16px;background:linear-gradient(180deg,rgba(24,56,42,.94),rgba(9,21,16,.96));box-shadow:inset 0 0 0 4px rgba(6,14,11,.8),inset 0 0 0 5px rgba(251,231,180,.4),0 18px 36px -14px #000,0 0 36px -10px #f4b860;transition:transform .3s var(--g-ease),box-shadow .3s,border-color .3s}
+.ways button::before,.ways button::after{content:"";position:absolute;width:9px;height:9px;border:1px solid #e9c983;transform:rotate(45deg);background:#0b1712;top:50%;margin-top:-5px}
+.ways button::before{left:-5px}.ways button::after{right:-5px}
+.ways button:hover,.ways button:focus-visible{transform:translateY(-4px);border-color:#fff1c4;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(251,231,180,.7),0 22px 40px -14px #000,0 0 52px -6px #f4b860}
+.ways .pic{position:relative;display:block;width:clamp(112px,10vw,146px);aspect-ratio:8/5;border-radius:10px;overflow:hidden;border:1px solid #e9c983;box-shadow:0 0 0 3px rgba(6,14,11,.85),0 6px 16px -6px #000;background:#0b1712 center/cover no-repeat}
+.ways #way-2d .pic{background-image:url(ui/thumbs/way-2d.webp)}
+.ways #way-3d .pic{background-image:url(ui/thumbs/way-3d.webp);background-size:118%;animation:waysPan 14s ease-in-out infinite alternate}
+.ways .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,240,200,.28),transparent 38%,transparent 70%,rgba(6,14,11,.45))}
+.ways .ico{position:absolute;z-index:1;right:5px;bottom:5px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(9,21,16,.9);border:1px solid #e9c983}
+.ways .ico svg{width:17px;height:17px;fill:none;stroke:#fbe7b4;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ways .txt{display:grid;gap:3px}
+.ways small{font:700 .7rem var(--g-sans);letter-spacing:.2em;color:var(--g-gold-hi)}
+.ways b{font:600 clamp(1.2rem,1.55vw,1.5rem)/1.12 var(--g-serif);color:#fff6dc;text-shadow:0 0 16px rgba(244,184,96,.45)}
+.ways .txt span{font:500 .86rem/1.3 var(--g-sans);color:var(--g-cream);opacity:.82}
+.ways.lit button{animation:waysLit 1.6s ease 2}
+@keyframes waysLit{50%{border-color:#fff;box-shadow:inset 0 0 0 4px rgba(6,14,11,.7),inset 0 0 0 5px #fff3cf,0 0 0 5px #ffe9a855,0 0 64px 4px #f4b860}}
+@keyframes waysPan{from{background-position:20% 60%}to{background-position:80% 40%}}
+@media (max-width:640px){.ways button{min-width:0;width:100%}}
+@media (prefers-reduced-motion:reduce){.ways.lit button,.ways #way-3d .pic{animation:none}}
 .paths{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,22px)}
 .paths a{--d:0s;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:clamp(180px,15vw,230px);min-height:60px;padding:0 22px;color:var(--g-cream);text-decoration:none;font:500 1.05rem var(--g-sans);
  background:linear-gradient(180deg,rgba(28,52,40,.82),rgba(10,24,18,.9));border:1px solid #e9c983aa;border-radius:6px;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(233,201,131,.35),0 10px 30px -10px #000,0 0 24px -8px #f4b86066;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -275,7 +295,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 @media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
-<script defer src="ui/garden-ui.js?v=woodland"></script>
+<script defer src="ui/garden-ui.js?v=arch"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
@@ -304,6 +324,10 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   <button class="orb-hit" type="button" aria-label="Walk with Lumina through the arch into the Garden"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
+   <div class="ways" id="ways" role="group" aria-label="Choose how to enter the Garden">
+    <button type="button" id="way-2d"><span class="pic" aria-hidden="true"><i class="ico"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></i></span><span class="txt"><small>2D · PAINTED</small><b>The painted Garden</b><span>Storybook rooms, the map and your journal</span></span></button>
+    <button type="button" id="way-3d"><span class="pic" aria-hidden="true"><i class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg></i></span><span class="txt"><small>3D · WALKABLE</small><b>Walk the Garden</b><span>Step inside as Lumina, under the Tree of Self</span></span></button>
+   </div>
    <button class="calling" id="main-door" type="button" aria-label="Your quest is calling. Walk with Lumina."><svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg>Your quest is calling<svg viewBox="0 0 170 18" aria-hidden="true"><path d="M2 9h120M126 9l6-6 6 6-6 6zM148 9c4-6 10-6 14 0s10 6 6 0"/></svg></button>
    <nav class="paths" id="threshold-links" aria-label="Choose your path">
     <a href="map.html?from=door" style="--d:0s" data-enter><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
@@ -468,6 +492,8 @@ function cross(href){
  w.classList.add("crossing");setTimeout(()=>location.assign(href),1350);
 }
 $("main-door").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("way-2d").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("way-3d").addEventListener("click",()=>cross("world/index.html"));
 document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door#walk"));
 $("t-enter").addEventListener("click",()=>cross("map.html?from=door#walk"));
 document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cross("map.html?from=door")},true);

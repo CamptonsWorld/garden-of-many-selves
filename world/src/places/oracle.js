@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
+import { gardenGuide } from '../lib/guide.js';
 import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -64,6 +65,10 @@ const VIEWS = {
   seat: { at: V(0.06, 1.6, 2.02), to: V(0.04, 0.97, -0.12), wide: 72 },
   reading: { at: V(-0.42, 1.5, 1.85), to: V(0.2, 1.12, -0.3), wide: 62, shift: 1 },
 };
+{ // (the eye behind her as she steps in: see visit.js)
+  const [sx, sz] = [0.2, 7.2], yaw = Math.atan2(0 - sx, 0 - sz), c = Math.cos(0.16), far = 2.8, from = V(sx - Math.cos(yaw) * 0.42, 1.32, sz + Math.sin(yaw) * 0.42);
+  VIEWS.walk = { at: from.clone().add(V(-Math.sin(yaw) * c * far, Math.sin(0.16) * far, -Math.cos(yaw) * c * far)), to: V(from.x + Math.sin(yaw) * c * 6, from.y - Math.sin(0.16) * 6 + 0.12, from.z + Math.cos(yaw) * c * 6), wide: 84.4 };
+}
 const eye = { at: VIEWS.far.at.clone(), to: VIEWS.far.to.clone(), wide: VIEWS.far.wide, shift: 0 };
 let glide = null;
 function goTo(name, seconds = 2.4) {
@@ -455,17 +460,30 @@ placeCamera(0);
 performance.mark('paints');
 await finish.ready(scene, camera);
 performance.mark('first');
+const shot = params.get('shot'), arriving = shot === null && params.has('walk') && params.has('via');
+if (arriving) { await setOut('path'); blend = null; }
 tick(0.016);
 tick(0.016);
 performance.mark('ready');
 await stage(1);
 $('loading').classList.add('gone');
 document.body.classList.add('ready');
-goTo('path', 4);
-her?.act('welcome', 4);
+gardenGuide('oracle');
+setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
+if (shot !== null) {
+  // (?shot or ?shot=<view>: the nook alone, held still, for tools/shots)
+  document.documentElement.classList.add('shot');
+  if (her) her.object.visible = false;
+  goTo(VIEWS[shot] ? shot : 'far', 0);
+  for (let i = 0; i < 3; i++) tick(0.016);
+  setTimeout(() => (window.__shotReady = true), 600);
+} else {
+  goTo('path', 4);
+  her?.act('welcome', 4);
+}
 // (for checking the place by eye: go to a view, step it by hand)
 window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot], tick, get state() { return state; }, frames: () => frames };
 requestAnimationFrame(loop);
-$('sit').focus({ preventScroll: true });
+if (!arriving) $('sit').focus({ preventScroll: true });
 if (params.has('seat')) sit();
 else if (params.has('walk')) setOut('path');

@@ -199,6 +199,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
    {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"Talk by the fire with friends, under your own picture and name."},
+   {href:"familiar.html",img:thumb("moon","room"),name:"Invite your familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},

@@ -93,6 +93,8 @@ const FRAMES = {
   // the welcome on the home page: the whole screen, close on her head and shoulders, facing you, in the grove (no
   // backdrop of her own); on a tall phone screen the camera steps back until she's at least this wide (metres);
   // sharper than the small views (more pixels allowed)
+  // just beyond the arch, on the map page: head to hem, standing on the woodland painting (no backdrop of her own)
+  walk: { fov: 30, height: 1.1, distance: 2.75, side: 0.45, follow: null, look: [0, 1.1, 0], clear: true, maxPixels: 3.2e6 },
   welcome: { fov: 28, height: 1.47, distance: 1.55, side: 0, follow: null, look: [0, 1.47, 0], clear: true, minWidth: 0.46, maxPixels: 4.6e6 },
 };
 
@@ -282,6 +284,14 @@ export async function mountLumina3D({ detail = false } = {}) {
       toward('lowerarm_l', 'hand_l', CHIN, k);
       turn('Head', Z, 0.14 * k);
       turn('Head', X, -0.08 * k);
+    } },
+    // come with me: her right hand out, palm up, curling in toward her twice
+    beckon: { dur: 3.4, pose(t, k) {
+      const curl = Math.max(0, Math.sin(t * 4.2));
+      aim('upperarm_r', 'lowerarm_r', v(-0.42, -0.8, 0.42), k);
+      aim('lowerarm_r', 'hand_r', v(-0.45 + 0.3 * curl, -0.1 + 0.6 * curl, 0.9 - 0.25 * curl), k);
+      turn('Head', Z, -0.1 * k);
+      turn('spine_03', Y, -0.1 * k);
     } },
     // yes: two nods
     nod: { dur: 1.3, pose(t, k) {

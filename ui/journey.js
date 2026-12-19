@@ -360,6 +360,15 @@ async function enterRoom(id,{animate=true}={}){
 $("scene-main").onclick=()=>{if(active)openPortal(active[0])};
 
 let turn=0;
+// just beyond the arch she is the same Lumina who said hello: her 3D figure, standing on the woodland painting and
+// beckoning. The painted cut-out stays only where she can't be drawn.
+let woodLumina=null,beckoning=0;
+function meetLumina(){
+ const host=$("wood-lumina"),wave=()=>G.lumina.act?.("beckon");
+ clearInterval(beckoning);
+ if(!woodLumina)woodLumina=(G.lumina.stand?G.lumina.stand(host,"walk"):Promise.reject()).then(()=>{host.classList.add("alive");return true},()=>{host.classList.add("painted");return false});
+ woodLumina.then(ok=>{if(!ok)return;setTimeout(wave,500);beckoning=setInterval(()=>{if($("woodland").hidden)clearInterval(beckoning);else wave()},9000)});
+}
 function route(){
  turn++;portalBusy=false;walking=false;
  worldBox.classList.remove("flying");
@@ -379,6 +388,7 @@ function route(){
  document.body.dataset.placeId="";
  window.dispatchEvent(new Event("garden:look"));
  G.sound.scene(walk?"forest":"map");
+ if(walk)meetLumina();
  G.lumina.set(walk?[lumina.self[0],["map.html#room-self","self:room","Follow me to the tree","Your plot is beside the fairy house."]]:mapSay);
  if(!walk){
   syncMist();world?.overview(1);setZoomUI(false);positionPins();
