@@ -255,7 +255,8 @@ async function build(w) {
   };
   const headGeo = cloud(headPos, headCol, 0.62), trailGeo = cloud(trailPos, trailCol, 0.3);
 
-  const make = makeCritters((c) => std({ color: c, roughness: 0.95 })), critters = [];
+  // (low-poly figures under painted skins; the hall's lamps light their flat faces)
+  const make = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide })), critters = [];
   const keep = (kind, c, o) => { c.g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); root.add(c.g); critters.push({ kind, ...c, ...o }); };
   // squirrels run laps of the hall and stop to look about; mice keep to the foot of the wall
   [[7.9, 1, 0.3], [8.5, -1, 2.2], [6.9, 1, 4.4]].forEach(([r, dir, p]) => { const c = make.squirrel(); c.g.scale.setScalar(1.35); keep('squirrel', c, { r, dir, p, rate: 0.34 }); });
@@ -321,7 +322,7 @@ async function build(w) {
           const n = t * 0.22 + c.p, k = Math.sin(n) * 0.5 + 0.5, a = c.a + (k - 0.5) * SECT * 0.5, r = wallAt(a, 0.2) - 1.75 - 0.5 * Math.sin(k * Math.PI);
           c.g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
           c.g.rotation.y = a + (Math.cos(n) > 0 ? Math.PI / 2 : -Math.PI / 2);
-          c.tail.rotation.z = 0.3 * Math.sin(t * 9 + c.p);
+          c.tail.rotation.y = 0.35 * Math.sin(t * 9 + c.p);
         } else if (c.kind === 'rabbit') {
           const cycle = (t * c.speed + c.p) % 4, moving = cycle < 2.4, a = c.p + (Math.floor((t * c.speed + c.p) / 4) * 2.4 + Math.min(cycle, 2.4)) * 1.1;
           c.g.position.set(c.home.x + Math.cos(a) * c.r, moving ? Math.abs(Math.sin(cycle * 6.5)) * 0.2 : 0, c.home.z + Math.sin(a) * c.r);

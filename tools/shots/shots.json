@@ -15,6 +15,12 @@
       { "name": "{id}", "each": "places", "url": "world/{page}.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/{id}.webp", "quality": 80 },
       { "name": "meadow", "url": "world/index.html?out&shot&dpr=1", "out": "world/places/vistas/meadow.webp", "quality": 80 },
       { "name": "heart", "url": "world/heart.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/heart.webp", "quality": 80 }
+    ],
+    "creatures": [
+      { "name": "creatures-lamp", "url": "tools/shots/creatures.html?shot&dpr=1" },
+      { "name": "creatures-meadow", "url": "tools/shots/creatures.html?shot&baked&dpr=1" },
+      { "name": "creatures-small", "url": "tools/shots/creatures.html?shot&near&dpr=1" },
+      { "name": "creatures-small-meadow", "url": "tools/shots/creatures.html?shot&near&baked&dpr=1" }
     ]
   }
 }

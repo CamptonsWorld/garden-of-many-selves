@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creature sheet · Garden shots</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #241a12; }
+  canvas { display: block; width: 100%; height: 100%; }
+  p { position: fixed; left: 14px; bottom: 10px; margin: 0; font: 13px/1.4 system-ui, sans-serif; color: #e9dcc0; opacity: .8; }
+</style>
+</head>
+<body>
+<p id="note"></p>
+<!--
+  Every creature the Garden makes (world/src/garden/critters.js), lined up to be looked at: a front row turned
+  three-quarters to the viewer and a back row seen from the side.
+    creatures.html           lit, as in the hall inside the Tree; the rows turn slowly
+    creatures.html?baked     unlit with the light painted into each face, as out in the meadow
+    creatures.html?shot      held still for a picture (the screenshot tool waits for window.__shotReady)
+    creatures.html?near      only the small ones, closer
+  node tools/shots/shoot.mjs creatures
+-->
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { makeCritters } from '../../world/src/garden/critters.js';
+
+const q = new URLSearchParams(location.search), baked = q.has('baked'), still = q.has('shot'), near = q.has('near');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || window.devicePixelRatio || 1));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(near ? 24 : 30, 1, 0.05, 100);
+
+const make = baked
+  ? makeCritters((map) => new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide }), { baked: true })
+  : makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide }));
+
+if (baked) {
+  scene.background = new THREE.Color(0xc9b6e0);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 40), new THREE.MeshBasicMaterial({ color: 0x7fae4c }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+} else {
+  scene.background = new THREE.Color(0x241a12);
+  scene.add(new THREE.HemisphereLight(0xffe6bf, 0x4a3524, 1.15));
+  const key = new THREE.DirectionalLight(0xfff0d4, 1.9); key.position.set(3, 6, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffb46a, 0.6); rim.position.set(-5, 3, -4); scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 40), new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+}
+
+// [maker, how large it stands in the Garden]
+const all = [
+  ['deer', () => make.deer(false), 1.15], ['fawn', () => make.deer(true), 1.15], ['rabbit', () => make.rabbit(), 1.25], ['pale rabbit', () => make.rabbit(0xe9e0d2), 1.25],
+  ['squirrel', () => make.squirrel(), 1.4], ['mouse', () => make.mouse(), 1.4], ['owl', () => make.owl(), 1.3], ['grey owl', () => make.owl(0x7a6a5e), 1.3],
+];
+const list = near ? all.slice(2) : all, turning = [];
+let x = 0;
+const widths = { deer: 1.9, fawn: 1.3, rabbit: 0.85, 'pale rabbit': 0.85, squirrel: 0.7, mouse: 0.55, owl: 0.7, 'grey owl': 0.7 };
+const span = list.reduce((s, [n]) => s + widths[n], 0);
+for (const [name, build, size] of list) {
+  const w = widths[name];
+  for (const [z, yaw] of [[0.9, 0.7], [-2.6, Math.PI / 2]]) {
+    const c = build(); c.g.scale.multiplyScalar(size); c.g.position.set(x + w / 2 - span / 2, 0, z); c.g.rotation.y = yaw;
+    scene.add(c.g); turning.push([c.g, yaw]);
+  }
+  x += w;
+}
+let tris = 0; scene.traverse((o) => { if (o.isMesh && o.geometry.attributes.uv && o.geometry.attributes.color) tris += o.geometry.attributes.position.count / 3; });
+document.getElementById('note').textContent = still ? '' : `${list.length} creatures, twice each, ${tris} faces in all · ${baked ? 'painted light (the meadow)' : 'lamp light (the hall)'}`;
+
+function size() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const wide = span * 0.5 + 0.6, dist = Math.max(4.2, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
+  camera.position.set(0, near ? 1.5 : 2.6, dist + 0.9); camera.lookAt(0, near ? 0.3 : 0.7, -0.9); camera.updateProjectionMatrix();
+}
+addEventListener('resize', size); size();
+const t0 = performance.now();
+function frame() {
+  const t = (performance.now() - t0) / 1000;
+  if (!still) for (const [g, yaw] of turning) g.rotation.y = yaw + t * 0.5;
+  renderer.render(scene, camera);
+  if (still) window.__shotReady = true; else requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
