@@ -63,6 +63,8 @@ body{overflow-x:hidden}
 .door h1 .glint:nth-of-type(3){left:86%;top:58%;animation-delay:6.4s}
 @keyframes t-glint{0%,100%{opacity:0;transform:scale(.2) rotate(0)}8%{opacity:1;transform:scale(1) rotate(45deg)}18%{opacity:0;transform:scale(.3) rotate(90deg)}}
 @keyframes t-frame{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.door .low{pointer-events:none}
+.door .low :is(button,a){pointer-events:auto}
 .door .low{grid-row:2;display:flex;flex-direction:column;align-items:center;padding-bottom:clamp(26px,6vh,70px);animation:t-up 1.4s var(--g-ease) 1s both}
 @keyframes t-up{from{opacity:0;transform:translateY(24px)}}
 .door .lede{margin:0 0 clamp(14px,2.4vh,26px)}
