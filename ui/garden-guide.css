@@ -89,7 +89,7 @@ body.gg-wait:not(.ready) .gg,body.panel .gg:not(.open){opacity:0;visibility:hidd
 
 /* a phone, or any narrow or touch screen: the lantern sits under the top bar, clear of the thumb, and the window is a sheet from below */
 @media (pointer:coarse),(max-width:700px){
- .gg{left:calc(10px + env(safe-area-inset-left));bottom:auto;top:calc(112px + env(safe-area-inset-top))}
+ .gg{left:calc(10px + env(safe-area-inset-left));bottom:auto;top:max(calc(112px + env(safe-area-inset-top)),calc(var(--line-foot,0px) + 8px));transition:opacity .6s,top .35s}
  .gg-chip{min-height:48px;padding:4px;gap:0}
  .gg-chip .gg-say,.gg-chip kbd{display:none}
  .gg-win,.gg-win.wide{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto;max-height:min(76svh,640px)}
