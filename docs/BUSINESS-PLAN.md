@@ -50,6 +50,8 @@ practitioner agrees to the care-not-cure wording and a short code of conduct.
 ## 3. Products
 
 Full design and image prompts for the deck and box are in `TAROT-AND-MYSTERY-BOX.md`; the ebook is in `EBOOK.md`.
+The shop page (`shop.html`, coming soon), planned prices, the Garden Letter sign-up and the $500,000 2027 campaign
+are in `SHOP-AND-CAMPAIGN.md` *(proposal, 19 Dec 2026)*.
 
 | Product | What it is | First version |
 |---|---|---|
@@ -135,3 +137,5 @@ Agents: keep UCPS features optional, so the Garden always works with no device a
 4. Tarot guidebook author(s), and whether the deck uses traditional card names.
 5. Who reviews creator applications.
 6. Which payment and shop tools to use (must allow honest pre-orders and easy refunds).
+7. Which newsletter provider holds the Garden Letter list, and the 2027 campaign's platform and date (see
+   `SHOP-AND-CAMPAIGN.md`).

@@ -7,7 +7,8 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
 
 1. `docs/MISSION.md`: the mission and the principles. **These win over everything else here.**
 2. The doc for what you are touching:
-   - business, services, products, Mission Fund, Kickstart Creator: `docs/BUSINESS-PLAN.md`
+   - business, services, products, Mission Fund, Kickstart Creator: `docs/BUSINESS-PLAN.md`; the shop, the Garden
+     Letter and the 2027 campaign: `docs/SHOP-AND-CAMPAIGN.md`
    - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
    - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`
