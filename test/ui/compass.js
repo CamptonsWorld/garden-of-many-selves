@@ -16,9 +16,9 @@
     compass.setAttribute("role","navigation");compass.setAttribute("aria-label","My Garden");
     for(const [label,id,d] of links){
       const a=document.createElement("a");
-      const url=id==="daily"?"explore.html#daily":id==="map"?"map.html#map":id+".html";
+      const url=id==="daily"?"tending.html":id==="map"?"map.html#map":id+".html";
       a.href=(!nested&&page==="map"&&id==="map")?"#map":root+url;
-      if(id===page&&!nested && id!=="map")a.setAttribute("aria-current","page");
+      if((id===page||(id==="daily"&&page==="tending"))&&!nested && id!=="map")a.setAttribute("aria-current","page");
       a.setAttribute("aria-label",label);
       a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+label+'</span>';
       compass.append(a);
@@ -78,7 +78,7 @@
         const place=Object.hasOwn(window.Garden?.places||{},current)?Garden.places[current]:null;
         strip.replaceChildren();
         for(const [heading,caption,href] of [
-          ["Daily Tending",dawn&&dusk?"Dawn & dusk saved":dawn?"Dawn saved":dusk?"Dusk saved":"Check in today","explore.html?from=atlas#daily"],
+          ["Daily Tending",dawn&&dusk?"Dawn & dusk saved":dawn?"Dawn saved":dusk?"Dusk saved":"Check in today","tending.html"],
           ["My garden plot",plots?plots+" of 3 beds planted":"Plant an intention","intentions.html#plots"],
           ["My goals",open?open+" open quest"+(open===1?"":"s"):"Set a quest","quests.html?from=atlas#my-quests"],
           [place?"Return to "+place.name:"Walk with Lumina",places?places+" of 11 places visited":"Start at the oak",place?"map.html#room-"+current:"map.html#walk"]

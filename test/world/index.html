@@ -29,7 +29,7 @@
       <div class="plaque start-plaque">
         <p class="eyebrow">You walk as Lumina</p>
         <h2>Click to begin</h2>
-        <p class="keys"><b>W A S D</b> run · <b>Caps Lock</b> walk · <b>Shift</b> sprint · <b>Space</b> jump<br /><b>Mouse</b> look · <b>E</b> speak · <b>M</b> map · <b>V</b> first person · <b>N</b> music · <b>Esc</b> free the mouse</p>
+        <p class="keys"><b>W A S D</b> run · <b>Caps Lock</b> walk · <b>Shift</b> sprint · <b>Space</b> jump<br /><b>G</b> or <b>Space</b> twice fly (<b>Space</b> up · <b>C</b> down · <b>Shift</b> faster)<br /><b>Mouse</b> look · <b>E</b> interact · <b>M</b> map · <b>V</b> first person · <b>N</b> music · <b>Esc</b> free the mouse</p>
       </div>
     </div>
 
@@ -79,10 +79,12 @@
       if (location.protocol === 'file:') {
         document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../map.html#arrive-self" style="color:#fbe7b4">Open the painted map instead</a>.';
       } else if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
-        document.querySelector('.start-plaque .keys').textContent = 'Best with a keyboard and mouse, or a gamepad. Touch controls are coming.';
+        document.querySelector('.start-plaque h2').textContent = 'Touch to begin';
+        document.querySelector('.start-plaque .keys').innerHTML = '<b>Left thumb</b> walk (push further to run) · <b>Drag</b> look · <b>Pinch</b> nearer or further<br />The buttons bottom right speak, jump and change the view';
       }
     </script>
     <script src="../garden-data.js"></script>
     <script type="module" src="./src/valley/main.js"></script>
+    <script type="module" src="./src/together/auto.js"></script>
   </body>
 </html>

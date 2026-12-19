@@ -1,0 +1,161 @@
+/* Garden Chat (chat.html): a small fireside room. */
+body.gc{margin:0;min-height:100svh;color:#f3ecdc;background:#0a1712;font:18px/1.5 var(--g-text,"EB Garamond",Georgia,serif)}
+body.gc::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 100%,rgba(244,170,80,.16),transparent 60%),radial-gradient(120% 90% at 50% 0%,transparent 30%,rgba(5,12,9,.72) 80%),linear-gradient(180deg,rgba(6,15,11,.4),rgba(6,15,11,.86) 70%)}
+.gc [hidden]{display:none!important}
+.gc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gc .button{cursor:pointer}
+#gc-main{position:relative;z-index:1;box-sizing:border-box;width:min(1180px,100% - 28px);margin:0 auto;padding:clamp(88px,12vh,118px) 0 16px;height:100svh;min-height:560px;display:flex;flex-direction:column}
+/* (Lumina keeps the other pages company; here the corner belongs to the message box) */
+body.gc #g-lumina{display:none}
+.gc-fine{font-size:15px;color:#bfb6a1;font-style:italic;margin:0}
+.gc-fine a{color:#fbe7b4}
+.gc-foot{text-align:center;margin:14px auto 0;max-width:54em}
+
+/* ---- the heading ---------------------------------------------------------------------------------------------------------- */
+.gc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.gc-head h1{margin:.1em 0 0;font:600 clamp(34px,4.6vw,56px)/1.04 var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.05em;background:linear-gradient(180deg,#fff3cf 10%,#e9c983 60%,#b98a3e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 18px rgba(0,0,0,.55))}
+.gc-sub{margin:.3em 0 0;color:#e2d8c2}
+.gc-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gc-pill{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(233,201,131,.4);background:rgba(8,20,15,.72);color:#efe5cf;font-size:16px;backdrop-filter:blur(8px)}
+.gc-pill i{width:9px;height:9px;border-radius:50%;background:rgba(233,201,131,.35);transition:background .4s,box-shadow .4s}
+.gc-pill[data-state="open"] i{background:#9be0a8;box-shadow:0 0 12px #9be0a8;animation:gc-beat 2.8s ease-in-out infinite}
+.gc-pill[data-state="connecting"] i,.gc-pill[data-state="waiting"] i,.gc-pill[data-state="full"] i{background:#f4b860;box-shadow:0 0 10px #f4b860}
+@keyframes gc-beat{50%{box-shadow:0 0 18px 3px #9be0a8}}
+
+/* ---- the gate (before stepping in) --------------------------------------------------------------------------------------- */
+.gc-gate{display:flex;flex:1 0 auto;padding:8px 0 20px}
+.gc-gate>.gc-gate-card{margin:auto}
+/* (the gate can be taller than the window: the page grows and scrolls instead of the room's fixed height) */
+#gc-main:has(>#gc-gate:not([hidden])){height:auto;min-height:100svh}
+.gc-gate-card{width:min(560px,100%);box-sizing:border-box;padding:0 clamp(22px,4vw,40px) 30px;text-align:center;overflow:hidden;animation:gc-rise .7s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.gc-gate-art{height:170px;margin:0 calc(-1 * clamp(22px,4vw,40px));background:url(art/campfire-small.webp) center 62%/cover;-webkit-mask:linear-gradient(180deg,#000 50%,transparent);mask:linear-gradient(180deg,#000 50%,transparent)}
+.gc-gate h2{margin:6px 0 8px;font:600 clamp(24px,2.6vw,30px) var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.04em;color:#fbe7b4}
+.gc-gate p{margin:.4em auto;max-width:30em;color:#e2d8c2}
+.gc-gate .gc-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.gc-preview{display:flex;align-items:center;gap:14px;justify-content:center;margin:18px auto 4px;padding:12px 18px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:18px;border:1px solid rgba(233,201,131,.3);background:rgba(6,14,11,.45);text-align:left}
+.gc-preview b{display:block;font:600 17px var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.04em;color:#fbe7b4}
+.gc-preview small{display:block;color:#cfc5ae;font-size:15px}
+.gc-preview small:empty{display:none}
+.gc-preview .gc-about{max-width:22em;font-style:italic;color:#e2d8c2;line-height:1.35;margin-top:2px}
+.gc-gate .gk-join{margin-top:18px}
+.gc-gate-card:has(.gk-join){width:min(600px,100%)}
+@keyframes gc-rise{from{opacity:0;transform:translateY(14px)}}
+
+/* ---- the room ------------------------------------------------------------------------------------------------------------- */
+.gc-shell{flex:1;display:grid;grid-template-columns:290px 1fr;gap:16px;min-height:0;animation:gc-rise .6s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.gc-side,.gc-room{min-height:0;box-sizing:border-box}
+.gc-side{display:flex;flex-direction:column;padding:24px 20px 16px;overflow:hidden}
+.gc-side h2{margin:0 0 10px;font:600 14px var(--g-display,"Cinzel",Georgia,serif)!important;letter-spacing:.18em;text-transform:uppercase;color:#e9c983}
+.gc-count{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:4px;padding:0 6px;border-radius:999px;background:rgba(233,201,131,.16);color:#fbe7b4;font-size:12px;letter-spacing:0;vertical-align:1px}
+.gc-people{list-style:none;margin:0 -6px;padding:0 6px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.35) transparent}
+.gc-people li{position:relative;display:flex;align-items:center;gap:11px;padding:7px 8px;border-radius:14px;transition:background .25s;animation:gc-in .45s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.gc-people li:hover,.gc-people li:focus-within{background:rgba(243,236,220,.06)}
+.gc-people li.me{background:rgba(233,201,131,.08)}
+.gc-people li.muted .gc-who{opacity:.55}
+.gc-who{min-width:0;flex:1}
+.gc-who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.03em;color:#fbe7b4}
+.gc-who small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#cfc5ae;font-size:14px;line-height:1.3}
+.gc-who small:empty{display:none}
+.gc-more{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:none;color:#e9c983;font:20px/1 var(--g-text,serif);cursor:pointer;opacity:0;transition:opacity .2s,background .2s}
+.gc-people li:hover .gc-more,.gc-more:focus-visible,.gc-more[aria-expanded="true"]{opacity:1}
+.gc-more:hover,.gc-more:focus-visible{background:rgba(233,201,131,.14)}
+@media (hover:none){.gc-more{opacity:.8}}
+.gc-menu{position:absolute;z-index:5;right:6px;top:calc(100% - 4px);display:grid;min-width:150px;padding:6px;border-radius:14px;border:1px solid rgba(233,201,131,.4);background:rgba(10,22,18,.97);box-shadow:0 18px 40px -16px #000;animation:gc-in .2s ease-out both}
+.gc-menu button{padding:8px 12px;border:0;border-radius:10px;background:none;color:#f3ecdc;font:16px var(--g-text,serif);text-align:left;cursor:pointer}
+.gc-menu button:hover,.gc-menu button:focus-visible{background:rgba(233,201,131,.14)}
+.gc-menu button.warn{color:#ffb3a8}
+.gc-wave{position:absolute;left:30px;top:-6px;font-size:20px;animation:gc-float 2.2s ease-out forwards;pointer-events:none}
+@keyframes gc-float{0%{opacity:0;transform:translateY(8px) scale(.6)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-26px) scale(1)}}
+@keyframes gc-in{from{opacity:0;transform:translateY(6px)}}
+
+.gc-roominfo{margin-top:10px;padding-top:10px;border-top:1px solid rgba(233,201,131,.2)}
+.gc-roominfo summary{cursor:pointer;padding-left:6px;list-style:none;display:flex;align-items:center;gap:8px;font:600 13px var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.12em;text-transform:uppercase;color:#e9c983}
+.gc-roominfo summary::-webkit-details-marker{display:none}
+.gc-roominfo summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .25s}
+.gc-roominfo[open] summary::before{transform:rotate(45deg)}
+.gc-roominfo .gc-fine{margin:8px 0}
+.gc-circle-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gc-circle-row .button{min-height:34px;padding:.2em .9em;font-size:12px}
+.gc input[type=text]{min-width:0;box-sizing:border-box;border-radius:999px;border:1px solid rgba(233,201,131,.42);background:rgba(4,10,8,.6);color:#f3ecdc;font:17px var(--g-text,"EB Garamond",serif);transition:border-color .2s,box-shadow .2s}
+.gc input[type=text]:focus{outline:none;border-color:#fbe7b4;box-shadow:0 0 0 3px rgba(251,231,180,.18)}
+#gc-circle{flex:1 1 110px;min-height:34px;padding:0 12px}
+
+/* messages */
+.gc-room{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.gc-log{list-style:none;margin:0;padding:18px clamp(12px,2.4vw,26px) 10px;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.35) transparent}
+.gc-log:empty::before{content:"It’s quiet by the fire. Say hello, or wave.";display:block;margin:20vh auto 0;text-align:center;font-style:italic;color:#bfb6a1}
+.gc-msg{display:grid;grid-template-columns:44px 1fr;column-gap:12px;margin-top:14px;animation:gc-in .35s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.gc-msg.cont{margin-top:3px}
+.gc-msg.cont .gc-av,.gc-msg.cont .gc-meta{display:none}
+.gc-msg.cont .gc-bubble{grid-column:2}
+.gc-msg .gc-av{grid-row:span 2;align-self:start}
+.gc-meta{display:flex;align-items:baseline;gap:10px;min-width:0}
+.gc-meta b{font:600 15px var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.03em;color:#fbe7b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-meta time{color:#a99f89;font-size:13px;white-space:nowrap}
+.gc-bubble{justify-self:start;max-width:min(62ch,100%);margin-top:3px;padding:8px 14px 9px;border-radius:4px 16px 16px 16px;background:rgba(243,236,220,.08);border:1px solid rgba(233,201,131,.16);color:#f6efdd;overflow-wrap:anywhere;white-space:pre-wrap}
+.gc-msg.cont .gc-bubble{border-radius:16px}
+.gc-msg.mine{grid-template-columns:1fr 44px}
+.gc-msg.mine .gc-av{grid-column:2;grid-row:1 / span 2}
+.gc-msg.mine .gc-meta{grid-column:1;grid-row:1;justify-content:flex-end}
+.gc-msg.mine .gc-bubble{grid-column:1;justify-self:end;border-radius:16px 4px 16px 16px;background:linear-gradient(180deg,rgba(240,207,134,.2),rgba(185,134,52,.16));border-color:rgba(251,231,180,.3)}
+.gc-msg.mine.cont .gc-bubble{border-radius:16px}
+.gc-msg.past{opacity:.82}
+.gc-sys{margin:12px auto 0;text-align:center;font-style:italic;font-size:15px;color:#b9af98;animation:gc-in .35s ease-out both}
+.gc-sys .gc-glyph{font-style:normal;margin:0 .25em}
+.gc-sys.gesture{color:#e9d9b0}
+.gc-sys.divider{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#a99f89}
+.gc-sys.divider::before,.gc-sys.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(233,201,131,.35),transparent)}
+.gc-jump{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);padding:7px 16px;border-radius:999px;border:1px solid rgba(251,231,180,.6);background:rgba(10,22,18,.92);color:#fbe7b4;font:600 12px var(--g-display,"Cinzel",serif);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 26px -10px #000;animation:gc-in .3s ease-out both}
+
+/* composing */
+.gc-compose{padding:10px clamp(10px,2vw,18px) 14px;border-top:1px solid rgba(233,201,131,.2);background:linear-gradient(180deg,rgba(6,14,11,.2),rgba(6,14,11,.55))}
+.gc-gestures{display:flex;gap:6px;margin-bottom:9px;overflow-x:auto;scrollbar-width:none}
+.gc-gestures button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(233,201,131,.3);background:rgba(6,14,11,.5);color:#efe5cf;font:15px var(--g-text,serif);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.gc-gestures button:hover,.gc-gestures button:focus-visible{background:rgba(233,201,131,.14);border-color:rgba(251,231,180,.7);transform:translateY(-1px)}
+.gc-gestures button span{font-size:17px}
+.gc-say{display:flex;align-items:center;gap:10px}
+.gc-say input{flex:1;min-height:46px;padding:0 18px}
+.gc-say .button{min-height:46px}
+.gc-left{min-width:2.2em;text-align:right;color:#a99f89;font-size:14px}
+.gc-left.low{color:#f4b860}
+
+/* faces */
+.gc-av{position:relative;flex:none;display:inline-grid;place-items:center;width:var(--s,44px);height:var(--s,44px);border-radius:50%;box-sizing:border-box;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ring,#e9c983) 30%,#0d1b16),#0b1712 72%);box-shadow:0 0 0 2px var(--ring,#e9c983),0 0 0 4px rgba(6,14,11,.8),0 6px 16px -6px #000}
+.gc-av>.face{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center}
+.gc-av>.face>svg{width:88%;height:88%}
+.gc-av.portrait>.face>svg{width:155%;height:auto;margin-top:42%}
+.gc-av .gc-fam{position:absolute;right:-5px;bottom:-5px;width:46%;height:46%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #0d1b16,0 0 0 3px rgba(233,201,131,.6)}
+.gc-me .gc-av{--s:38px}
+
+/* ---- small screens --------------------------------------------------------------------------------------------------------- */
+@media (max-width:760px){
+ #gc-main{width:calc(100% - 16px);padding-top:72px;padding-bottom:8px;min-height:0}
+ .gc-head{align-items:center;gap:6px;margin-bottom:8px}
+ body.gc .gc-head .eyebrow,.gc-sub{display:none!important}
+ .gc-head h1{font-size:24px;white-space:nowrap}
+ .gc-tools{width:100%;flex-wrap:nowrap;gap:6px}
+ .gc-pill{margin-right:auto}
+ .gc-tools .button{min-height:32px;padding:.1em .7em;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+ .gc-pill{min-height:32px;font-size:13px;padding:0 10px;white-space:nowrap}
+ .gc-pill span{max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
+ .gc-shell{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px}
+ .gc-side{padding:10px 12px}
+ .gc-side h2{display:none}
+ .gc-people{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;margin:0;padding:2px 2px 6px;flex:none}
+ .gc-people li{flex-direction:column;gap:5px;width:70px;flex:none;padding:6px 2px;text-align:center}
+ .gc-people li .gc-who small{display:none}
+ .gc-people li .gc-who b{font-size:11px}
+ .gc-more{position:absolute;top:0;right:0;width:24px;height:24px;font-size:16px}
+ .gc-menu{top:100%;right:auto;left:0}
+ .gc-roominfo{margin-top:6px;padding-top:6px}
+ .gc-msg{grid-template-columns:36px 1fr;column-gap:9px}
+ .gc-msg.mine{grid-template-columns:1fr 36px}
+ .gc-msg .gc-av{--s:36px}
+ .gc-me{display:none}
+ .gc-gestures button small{display:none}
+ .gc-shell:not([hidden])~.gc-foot{display:none}
+ .gc-foot{font-size:13px;margin-top:8px}
+ .gc-jump{bottom:106px}
+}
+@media (prefers-reduced-motion:reduce){.gc *{animation:none!important;transition:none!important}}

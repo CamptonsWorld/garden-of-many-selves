@@ -200,7 +200,8 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   }
 
   // ---- small creatures ------------------------------------------------------------------------------------------------
-  const make = makeCritters(flat), critters = [];
+  // (low-poly figures under painted skins; nothing is lit out here, so each face carries its own light and shade)
+  const make = makeCritters((map) => new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide }), { baked: true }), critters = [];
   const rabbit = (at, fur) => { const c = make.rabbit(fur); c.g.scale.setScalar(1.25); group.add(c.g); critters.push({ kind: 'rabbit', ...c, home: at.clone(), r: 1.6 + rnd() * 2.6, p: rnd() * TAU, speed: 0.25 + rnd() * 0.3 }); };
   const deer = (at, yaw, small) => { const c = make.deer(small); c.g.scale.multiplyScalar(1.15); c.g.position.copy(at); c.g.rotation.y = yaw; group.add(c.g); critters.push({ kind: 'deer', ...c, p: rnd() * TAU }); };
   const squirrel = (a) => { const c = make.squirrel(); c.g.scale.setScalar(1.5); group.add(c.g); critters.push({ kind: 'squirrel', ...c, a, p: rnd() * TAU }); };

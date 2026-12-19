@@ -26,6 +26,11 @@ import { createTreeOfSelf } from '../garden/tree-of-self.js';
 import { createFairyClearing } from '../garden/fairy-clearing.js';
 import { stepThrough, warm } from '../places/step.js';
 import { createGardenUI } from '../garden/ui.js';
+import { createAirborne } from '../figure/flight/airborne.js';
+import { MEADOW } from '../figure/flight/flight.js';
+import { createSpeedLines } from '../figure/flight/lines.js';
+import { gardenControls } from '../lib/controls.js';
+import { gardenGuide } from '../lib/guide.js';
 
 const params = new URLSearchParams(location.search);
 // how long each part of getting ready took, ms: for tests
@@ -427,6 +432,29 @@ const ui = createGardenUI({
   },
 });
 physics.step();
+// Flight, as Flint Engine's character flies (figure/flight/): G, or Space twice quickly, takes off and stops; Space
+// rises, C sinks, Shift is faster. She holds her height when the keys are let go, banks into her turns, and lands
+// when she rests on the ground or C is held against it. Not over the tarn, and no further than the walk goes.
+const wing = createAirborne({
+  walker, animator, man: wanderer.man, physics,
+  floorAt: (x, z) => field.heightAt(x, z),
+  tuning: MEADOW,
+  bounds: (nx, nz, f) => Math.hypot(nx, nz) > REACH && Math.hypot(nx, nz) > Math.hypot(f.x, f.z),
+  canLand: (x, z) => tarnDistance(x, z) > 0.95,
+  onChange(on) {
+    window.GardenControls?.setAction('fly', { on });
+    document.body.classList.toggle('flying', on);
+  },
+});
+const streaks = createSpeedLines(scene, { color: 0xfff1d0 });
+// her familiar, if one has been chosen on the character page, keeps her company out here too
+let friend = null;
+import('../places/companion.js').then(({ createCompanion }) => {
+  friend = createCompanion({ scene, feet: () => walker.feet, yaw: () => walker.yaw, floorAt: (x, z) => field.heightAt(x, z), flying: () => wing.flying, flat: true });
+}).catch(() => {});
+const flew = new THREE.Vector3();
+// (the Fly button shows, and Space twice counts, once something listens for it; the press itself is read with the keys)
+gardenControls().then((gc) => gc?.on('fly', () => {}));
 // V goes between the two walks; ?view=first begins in your own eyes
 let third = params.get('view') !== 'first';
 const UP = new THREE.Vector3(0, 1, 0);
@@ -438,6 +466,7 @@ let sinceStep = 0;
 
 /** Stands him at a place, facing a way (his yaw: 0 looks along +z), still. */
 function standAt(x, z, yaw) {
+  wing.stop(false, true);
   const y = field.heightAt(x, z);
   walker.body.setTranslation({ x, y: y + walker.t.radius + walker.halfHeight() + 0.05, z }, true);
   physics.propagateModifiedBodyPositionsToColliders();
@@ -457,6 +486,7 @@ function standAt(x, z, yaw) {
 /** Third person or first. Either way you are where you were, looking where you looked. */
 function setThird(on) {
   third = on;
+  if (!on) wing.stop(false, true);
   wanderer.group.visible = on;
   camera.fov = on ? 52 : 68;
   camera.updateProjectionMatrix();
@@ -484,33 +514,41 @@ function air(x, y, z, out) {
 
 function updateWanderer(dt) {
   const inp = input.read(dt);
+  if (inp.fly) wing.toggle();
   held.copy(walker.feet);
   const bodyWas = walker.body.translation();
-  walker.update(dt, inp, follow.yaw);
-  // the tarn's edge and the end of the walk are as far as he goes
   const f = walker.feet;
-  if ((tarnDistance(f.x, f.z) < 0.88 && tarnDistance(f.x, f.z) < tarnDistance(held.x, held.z)) || (Math.hypot(f.x, f.z) > REACH && Math.hypot(f.x, f.z) > Math.hypot(held.x, held.z))) {
-    walker.body.setTranslation(bodyWas, true);
-    physics.propagateModifiedBodyPositionsToColliders();
-    walker.feet.copy(held);
-    walker.speed *= 0.5;
+  if (wing.flying) {
+    // keys in the camera's frame: forward (sin, cos), right (-cos, sin)
+    const m = inp.move;
+    const cy = follow.yaw;
+    wing.move(dt, { dirX: Math.sin(cy) * m.y - Math.cos(cy) * m.x, dirZ: Math.cos(cy) * m.y + Math.sin(cy) * m.x, up: inp.up, down: inp.down, sprint: inp.sprint });
+  } else {
+    walker.update(dt, inp, follow.yaw);
+    // the tarn's edge and the end of the walk are as far as he goes
+    if ((tarnDistance(f.x, f.z) < 0.88 && tarnDistance(f.x, f.z) < tarnDistance(held.x, held.z)) || (Math.hypot(f.x, f.z) > REACH && Math.hypot(f.x, f.z) > Math.hypot(held.x, held.z))) {
+      walker.body.setTranslation(bodyWas, true);
+      physics.propagateModifiedBodyPositionsToColliders();
+      walker.feet.copy(held);
+      walker.speed *= 0.5;
+    }
   }
-  const at = walker.visualRoot(dt);
+  const at = wing.flying ? flew.copy(f) : walker.visualRoot(dt);
   const man = wanderer.man.object;
-  man.position.copy(at);
-  man.rotation.set(0, walker.yaw, 0);
-  man.updateMatrixWorld(true);
-  const onGround = walker.grounded && walker.mode !== 'jump' && walker.mode !== 'air';
+  // (her place and her lean: upright on her feet, or lying into the air as she flies)
+  const posed = wing.pose(dt, at, walker.yaw);
+  const onGround = !wing.flying && walker.grounded && walker.mode !== 'jump' && walker.mode !== 'air';
   local.copy(walker.vel).applyAxisAngle(UP, -walker.yaw);
   animator.update(dt, { speed: walker.mode === 'move' ? walker.speed : Math.hypot(local.x, local.z), moveAngle: walker.moveAngle, grounded: walker.grounded });
   animator.relaxHands(walker.speed);
-  animator.uprightTrunk(dt, walker.speed, onGround ? 1 : 0.3);
+  animator.uprightTrunk(dt, walker.speed, onGround ? 1 : posed ? 0 : 0.3); // (lying flat in flight is meant)
   const looking = walker.mode === 'move' || walker.mode === 'idleExtra' ? Math.min(1, Math.max(0, 1 - (walker.speed - 1.5) / 2)) : 0;
   animator.lookToward(dt, camera.getWorldDirection(gaze), looking);
   animator.armClearance(dt);
   if (walker.mode === 'move' && !walker.strafe) animator.leanInto(dt, walker.turnRate, walker.speed, walker.accelF);
   else animator.leanInto(dt, 0, 0, 0);
   animator.placeFeet(dt, (x, z, from) => walker.ground(x, z, from, 1.4), at.y, onGround ? 1 : 0);
+  wing.apply(); // the flight clips over her own pose, with the bank, dive and climb layers
   man.updateMatrixWorld(true);
   // a step is heard when a foot of his comes down, and at no other time: louder the faster he goes
   // (a foot has landed when its ankle, having swung clear of the ground, is back down by it: the ground under that
@@ -529,7 +567,8 @@ function updateWanderer(dt) {
       }
     }
   }
-  wanderer.update(dt, air, field.heightAt, walker.speed, onGround);
+  wanderer.update(dt, wing.breeze(air), field.heightAt, walker.speed, onGround);
+  friend?.update(dt, true);
 
   // the valley knows the walker by where he stands: the grass under him, the sounds round him
   const landed = onGround && !player.onGround;
@@ -541,10 +580,21 @@ function updateWanderer(dt) {
   tread(dt, false);
   // his shadow: longer as the sun comes down
   const flat = Math.hypot(sky.sunDir.x, sky.sunDir.z);
-  field.uniforms.uWalker.value.set(at.x, at.z, 0.72, Math.min(9, (1.75 * flat) / Math.max(0.05, sky.sunDir.y)));
+  // (it thins away as she climbs)
+  const high = wing.flying ? Math.max(0, 1 - (at.y - field.heightAt(at.x, at.z)) / 14) : 1;
+  field.uniforms.uWalker.value.set(at.x, at.z, 0.72, high * Math.min(9, (1.75 * flat) / Math.max(0.05, sky.sunDir.y)));
 
+  // speed widens the view and drops the eye back; streaks of air pass at boost speed
+  const air3 = wing.view(dt);
+  follow.want += air3.pull;
+  const fov = (third ? 52 : 68) + air3.fov;
+  if (!window.__tg?.view && Math.abs(camera.fov - fov) > 0.02) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
   if (!window.__tg?.view) {
     follow.update(dt, at, inp.look, inp.zoom, () => null, (x, z) => field.heightAt(x, z) + 0.5);
+    streaks.update(dt, camera, air3.velocity, third ? air3.lines : 0);
     camera.updateMatrixWorld();
     // (should you step into your own eyes, you look the way the camera did)
     player.yaw = follow.yaw - Math.PI;
@@ -765,7 +815,7 @@ await stage(0.9, 'Warming up');
 mark('warm');
 
 // for tests and filming: everything the page is made of, and a clock to drive by hand
-window.__tg = { sounds, walker, follow, input, wanderer, animator, setThird, standAt, pickTime, timings, view: null, wind, THREE, renderer, scene, camera, field, frame, sky, trees, farWoods, stones, player, keys, tick, setHour, setWind, fromValley, ready: true };
+window.__tg = { wing, sounds, walker, follow, input, wanderer, animator, setThird, standAt, pickTime, timings, view: null, wind, THREE, renderer, scene, camera, field, frame, sky, trees, farWoods, stones, player, keys, tick, setHour, setWind, fromValley, ready: true };
 
 // ---- the loop's switch ----------------------------------------------------------------------------------------
 let last = 0;
@@ -793,6 +843,7 @@ run();
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1000);
 document.body.classList.add('ready');
+gardenGuide('meadow').then((g) => g?.needs().then(() => friend?.choose()));
 addEventListener('pageshow', (e) => { if (e.persisted) entering = false; });
 if (params.has('via')) {
   // (stepped out of the Tree: no need to be asked to begin again)
