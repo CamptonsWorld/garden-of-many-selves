@@ -149,6 +149,20 @@ eli.ws.close();
 
 }
 
+// ---- a friend writes (the rooms call friend() only for people who are friends on the server) ------------------------------
+if (!LIVE) {
+  const ivy = await browser('ivy'), ivyK = await key(), pal = await key(), foe = await key();
+  await set({ sub: ivy.sub, rooms: ['dm'], blocks: [foe.pub], ...(await signed(ivyK, ivy)) });
+  const friend = async (b) => (await (await fetch(`${HTTP}/bell/friend`, { method: 'POST', headers: { 'content-type': 'application/json', Origin: ORIGIN }, body: JSON.stringify(b) })).json()).rung;
+  check((await friend({ to: ivyK.pub, from: 'Pal', pub: pal.pub, handle: 'pal' })) === 1, 'a friend writing rings the bell of someone who asked for it');
+  await wait(300);
+  const dm = ivy.got().find((m) => m.data.k === 'dm');
+  check(dm?.data.from === 'Pal' && dm.data.handle === 'pal' && dm.data.pub === pal.pub, 'it says who, and how to open their chat');
+  check((await friend({ to: ivyK.pub, from: 'Pal', pub: pal.pub })) === 0, 'and rings at most once in a while for each friend');
+  check((await friend({ to: ivyK.pub, from: 'Foe', pub: foe.pub })) === 0, 'never for someone they blocked');
+  check((await friend({ to: ivyK.pub, from: 'Pal2', pub: (await key()).pub, blocks: [ivyK.pub] })) === 0, 'nor for someone who blocked them');
+}
+
 // ---- the private line to one's familiars ------------------------------------------------------------------------------------------
 const jen = await key(), mossK = await key(), stranger = await key();
 const kin = kinOf(jen.pub);

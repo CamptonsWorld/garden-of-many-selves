@@ -81,6 +81,8 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 ## Walk the Garden in 3D (optional)
 The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
 **Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
+The front page names the two ways in **The Painted Garden** (the 2D site; a name, so "Painted" takes a capital
+wherever it is written, decided 2026-12-18) and **Walk the Garden** (3D).
 
 - **The Tree of Self** is the first walkable place: you play as Lumina, her own sculpted figure (wild silver
   hair, a moss-green robe in tatters, bare feet, a gold light at her throat), rigged on the starter man's
