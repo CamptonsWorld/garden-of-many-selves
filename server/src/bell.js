@@ -4,7 +4,8 @@
 // browser can read what is sent to it) and what it wants rung:
 //   - dawn and/or dusk, at the minute of the day it chose, in its own time zone;
 //   - chat rooms it watches (Garden Chat circles), at most once every 10 minutes for each room;
-//   - its private line to its own familiars (kin~…), when a familiar leaves a note.
+//   - its private line to its own familiars (kin~…), when a familiar leaves a note;
+//   - 'dm': when a friend writes to it while it's away (the room asks, and only for people who are friends on the server).
 // The Bell never learns what anyone wrote in Daily Tending. When dawn or dusk is kept, the page only says "skip today's
 // dawn", so the bell stays quiet. Chat bells carry who wrote and where, never the words.
 //
@@ -21,7 +22,7 @@ const concat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) =>
 const sha256 = async (data) => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? enc.encode(data) : data));
 
 export const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
-export const WATCH = /^(chat~[a-z0-9-]{3,40}|chat~open|kin~k[0-9a-f]{24})$/;
+export const WATCH = /^(chat~[a-z0-9-]{3,40}|chat~open|kin~k[0-9a-f]{24}|dm)$/; // (dm: when a friend writes to me)
 const P256DH = /^[A-Za-z0-9_-]{87}$/, AUTH = /^[A-Za-z0-9_-]{22}$/;
 const QUIET_MIN = 10, WATCH_MAX = 9, BLOCKS = 12, BATCH = 100;
 // The push services that browsers use. Anything else is refused (a test server may be allowed with BELL_TEST_PUSH).
@@ -86,6 +87,7 @@ export class Bell extends DurableObject {
       next_dawn INTEGER, next_dusk INTEGER, skip_dawn TEXT, skip_dusk TEXT, pub TEXT, blocks TEXT, made INTEGER, fails INTEGER DEFAULT 0)`);
     this.sql.exec('CREATE TABLE IF NOT EXISTS watches (id TEXT, room TEXT, rang INTEGER DEFAULT 0, PRIMARY KEY (id, room))');
     this.sql.exec('CREATE INDEX IF NOT EXISTS watches_room ON watches (room)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS quiet (id TEXT, k TEXT, at INTEGER, PRIMARY KEY (id, k))');
   }
 
   // -- the VAPID key, made once
@@ -120,7 +122,7 @@ export class Bell extends DurableObject {
     return status;
   }
 
-  forget(id) { this.sql.exec('DELETE FROM bells WHERE id = ?', id); this.sql.exec('DELETE FROM watches WHERE id = ?', id); }
+  forget(id) { this.sql.exec('DELETE FROM bells WHERE id = ?', id); this.sql.exec('DELETE FROM watches WHERE id = ?', id); this.sql.exec('DELETE FROM quiet WHERE id = ?', id); }
   row(id) { return this.sql.exec('SELECT * FROM bells WHERE id = ?', id).toArray()[0] || null; }
 
   /** What a browser asks for. Returns { ok } or { error }. */
@@ -183,6 +185,23 @@ export class Bell extends DurableObject {
     return rung;
   }
 
+  /** A friend wrote to someone who's away (the room calls this only for people who are friends on the server).
+   *  Rings their bells that listen for 'dm', unless either has blocked the other, at most once in 10 minutes per writer. */
+  async friend({ to = '', from = 'A friend', pub = '', handle = '', blocks = [] } = {}) {
+    if (!PUB.test(to) || !PUB.test(pub) || to === pub || (Array.isArray(blocks) && blocks.includes(to))) return 0;
+    const now = Date.now(), k = 'dm:' + pub;
+    this.sql.exec('DELETE FROM quiet WHERE at < ?', now - QUIET_MIN * 60e3);
+    const rows = this.sql.exec(`SELECT b.* FROM watches w JOIN bells b ON b.id = w.id WHERE w.room = 'dm' AND b.pub = ? AND NOT EXISTS (SELECT 1 FROM quiet q WHERE q.id = b.id AND q.k = ?)`, to, k).toArray();
+    let rung = 0;
+    for (const row of rows) {
+      if (JSON.parse(row.blocks || '[]').includes(pub)) continue;
+      this.sql.exec('INSERT OR REPLACE INTO quiet (id, k, at) VALUES (?, ?, ?)', row.id, k, now);
+      const status = await this.push(row, { k: 'dm', from: String(from).slice(0, 38), pub, handle: /^[a-z0-9-]{2,32}$/.test(handle || '') ? handle : '' }, { ttl: 24 * 3600, topic: hex(await sha256(k)).slice(0, 32) });
+      if (status >= 200 && status < 300) rung++;
+    }
+    return rung;
+  }
+
   /** Sets the alarm for the next dawn or dusk bell. */
   async schedule() {
     const next = this.sql.exec('SELECT MIN(t) AS t FROM (SELECT next_dawn AS t FROM bells WHERE next_dawn IS NOT NULL UNION ALL SELECT next_dusk FROM bells WHERE next_dusk IS NOT NULL)').toArray()[0]?.t;
@@ -215,7 +234,8 @@ export class Bell extends DurableObject {
     if (request.method !== 'POST') return Response.json({ error: 'not here' }, { status: 404 });
     let body;
     try { body = JSON.parse((await request.text()).slice(0, 8000)); } catch { return Response.json({ error: 'json' }, { status: 400 }); }
-    const out = path === '/set' ? await this.set(body) : path === '/skip' ? await this.skip(body) : { error: 'not here' };
+    // (/friend is for the rooms, by RPC; a test server may also call it here)
+    const out = path === '/set' ? await this.set(body) : path === '/skip' ? await this.skip(body) : path === '/friend' && this.env.BELL_TEST_PUSH ? { rung: await this.friend(body) } : { error: 'not here' };
     return Response.json(out, { status: out.error ? 400 : 200 });
   }
 }

@@ -63,22 +63,54 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 
 /* the Garden Bell */
 .hh-note{font-size:16px;color:#cfc5ad;margin:8px 0 0}
-.hh-opt{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid rgba(233,201,131,.12)}
-.hh-opt:first-of-type{margin-top:12px}
-.hh-opt input[type=checkbox]{width:20px;height:20px;accent-color:#e9c983;margin:0}
-.hh-opt label{font-size:17.5px;color:#f3ecdc;cursor:pointer}
-.hh-opt small{grid-column:2/4;color:#bfb6a1;font-size:14.5px;line-height:1.4}
-.hh-opt input[type=time]{font:inherit;font-size:16px;color:#f3ecdc;background:rgba(6,15,11,.7);border:1px solid rgba(233,201,131,.35);border-radius:9px;padding:3px 8px;color-scheme:dark}
-.hh-rooms{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
-.hh-rooms label{font-size:15.5px;display:flex;gap:6px;align-items:center}
-.hh-rooms input{width:17px;height:17px}
-.hh-bell-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+/* the Bell: one switch for the Bell, a row for each thing it rings for */
+.hh-note.warn{color:#f4b9a0}
+.hh-master{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(6,15,11,.55);border:1px solid rgba(233,201,131,.22)}
+.hh-master.on{background:linear-gradient(180deg,rgba(236,198,118,.16),rgba(186,136,58,.08));border-color:rgba(251,231,180,.45)}
+.hh-master b{display:block;font-size:19px}
+.hh-master small,.hh-row small{display:block;color:#bfb6a1;font-size:14.5px;line-height:1.4}
+.hh-row small.ai{color:#c9b8ff}
+.hh-row{padding:12px 2px;border-bottom:1px solid rgba(233,201,131,.12)}
+.hh-row-main{display:flex;align-items:center;gap:12px}
+.hh-row-main>div{flex:1;min-width:0}
+.hh-row b{font-size:17.5px;font-weight:500}
+.hh-row.off .hh-row-main>div{opacity:.72}
+.hh-switch{position:relative;flex:none;width:50px;height:30px;cursor:pointer}
+.hh-switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.hh-knob{position:absolute;inset:0;border-radius:999px;background:rgba(243,236,220,.16);border:1px solid rgba(233,201,131,.3);transition:background .2s}
+.hh-knob::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#e8dfca;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:transform .2s}
+.hh-switch input:checked+.hh-knob{background:linear-gradient(180deg,#f3d697,#c79a4f);border-color:#f3d697}
+.hh-switch input:checked+.hh-knob::after{transform:translateX(20px);background:#fffaf0}
+.hh-switch input:focus-visible+.hh-knob{outline:2px solid #fbe7b4;outline-offset:2px}
+.hh-switch input:disabled{cursor:not-allowed}.hh-switch input:disabled+.hh-knob{opacity:.45}
+.hh-when{flex:none;font:inherit;font-size:16.5px;color:#fff3d6;background:rgba(6,15,11,.6);border:1px solid rgba(233,201,131,.4);border-radius:10px;padding:4px 10px;cursor:pointer;min-width:84px}
+.hh-when::after{content:" ▾";font-size:12px;color:#e9c983}
+.hh-when[aria-expanded=true]::after{content:" ▴"}
+.hh-when[disabled]{opacity:.45;cursor:default}
+.hh-times{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.hh-time{font:inherit;font-size:15px;color:#f3ecdc;background:rgba(6,15,11,.55);border:1px solid rgba(233,201,131,.28);border-radius:999px;padding:4px 11px;cursor:pointer}
+.hh-time.on{background:rgba(233,201,131,.24);border-color:#f3d697;color:#fff7e2}
+.hh-time:focus-visible,.hh-when:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+.hh-other{display:flex;align-items:center;gap:8px;font-size:15px;color:#cfc5ad}
+.hh-other input{font:inherit;font-size:15px;color:#f3ecdc;background:rgba(6,15,11,.7);border:1px solid rgba(233,201,131,.35);border-radius:9px;padding:2px 7px;color-scheme:dark}
+.hh-next{margin:12px 0 0;font-size:15.5px;color:#e8dfca;font-style:italic}
+.hh-bell-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.hh-bell-row:empty{display:none}
 .hh .button{cursor:pointer}
 .hh .button[disabled]{opacity:.55;cursor:wait}
 .hh-status{font-size:15.5px;color:#fbe7b4;margin:10px 0 0;min-height:1.3em}
 .hh-status.warn{color:#f4b9a0}
-.hh-install{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(157,140,240,.1);border:1px solid rgba(157,140,240,.35);font-size:16px;color:#e8dfca}
-.hh-install ol{margin:6px 0 0;padding-left:1.3em}
+/* keeping the Garden on the Home Screen */
+.hh-install{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(157,140,240,.11);border:1px solid rgba(157,140,240,.4);font-size:16px;color:#e8dfca}
+.hh-install p{margin:0 0 8px}
+.hh-install-t{display:flex;align-items:center;gap:8px;font-size:17.5px;color:#fff3d6}
+.hh-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.hh-steps li{display:flex;align-items:flex-start;gap:10px;counter-increment:s}
+.hh-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:2px;border-radius:50%;background:#c9b8ff;color:#1a1530;font:600 13px/1 system-ui,sans-serif}
+.hh-ic{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(6,15,11,.55);border:1px solid rgba(201,184,255,.35)}
+.hh-ic svg{width:18px;height:18px;fill:none;stroke:#e5dcff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hh-ic svg circle{fill:#e5dcff;stroke:none}
+.hh-install .button{margin-top:4px}
 .hh-promise ul{margin:10px 0 0;padding-left:1.15em;color:#e3d9c3;font-size:16.5px}
 .hh-promise li{margin:6px 0}
 
