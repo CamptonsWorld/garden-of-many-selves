@@ -3,7 +3,7 @@
 // A Worker takes  wss://<host>/room/<place>?circle=<code>&n=<copy>  and hands the socket to that room's Durable Object.
 // The room asks the visitor to sign a fresh challenge with the key behind their profile (Ed25519, made at random in their browser), so nobody can use someone else's
 // Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
-// messages, and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
+// messages (with replies, reactions and "is writing"), and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
 // own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
 // messages (and the pictures beside them) for a few hours. A quiet room hibernates and costs nothing.
 import { DurableObject } from 'cloudflare:workers';
@@ -14,6 +14,7 @@ const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 's
 const POSES = /^[a-z0-9-]{1,20}$/;
 const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
+const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const enc = new TextEncoder();
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
@@ -127,10 +128,22 @@ export class Room extends DurableObject {
         if (!this.allow(ws, 'c', 6)) return send(ws, { t: 'slow' });
         const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) return;
-        const out = { t: 'c', s: a.s, text, at: Date.now() };
+        const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
+        if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
         if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] });
         return;
+      }
+      case 'r': { // a reaction to a chat message, or taking it back
+        if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20)) return;
+        const out = { t: 'r', s: a.s, pub: a.pub, id: msg.id, e: msg.e, on: msg.on !== false };
+        this.pass(ws, a, out);
+        if (a.room?.startsWith('chat~')) await this.react(out);
+        return;
+      }
+      case 'w': { // they're writing a message (passed on, never kept)
+        if (!this.allow(ws, 'w', 5)) return;
+        return this.pass(ws, a, { t: 'w', s: a.s });
       }
       case 'card': {
         if (!this.allow(ws, 'card', 4)) return;
@@ -209,6 +222,16 @@ export class Room extends DurableObject {
     const was = await this.recent(), list = [...was, m].slice(-KEEP_LAST);
     await this.ctx.storage.put('recent', list);
     if (list.length <= was.length) await this.tidy(); // (a message let go may have been the last one beside a picture)
+  }
+  /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */
+  async react({ pub, id, e, on }) {
+    const list = await this.recent(), m = list.find((x) => x.id === id);
+    if (!m) return;
+    const react = { ...(m.react || {}) }, who = new Set(react[e] || []);
+    if (on) who.add(pub); else who.delete(pub);
+    if (who.size) react[e] = [...who].slice(-24); else delete react[e];
+    if (Object.keys(react).length) m.react = react; else delete m.react;
+    await this.ctx.storage.put('recent', list);
   }
   /** The pictures of these people that the room holds: { pub: data URL } (up to about 600 KB in all). */
   async pics(pubs) {
