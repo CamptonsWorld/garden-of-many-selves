@@ -119,7 +119,7 @@ visit({
         let n = 12;
         const fill = () => { list.replaceChildren(...all.slice(0, n).map((m) => { const li = h('li', { tabindex: '-1' }, h('time', { datetime: m.date }, nice(m.date)), h('b', m.title), m.note ? h('p', m.note) : null); li.onpointerenter = () => world.pick(world.lights.find((l) => l.m.id === m.id)?.m); li.m = m; return li; })); more.hidden = all.length <= n; };
         const show = (m) => { world.pick(m); n = Math.max(n, all.findIndex((x) => x.id === m.id) + 1); fill(); [...list.children].find((li) => li.m.id === m.id)?.scrollIntoView({ block: 'nearest' }); for (const li of list.children) li.style.borderColor = li.m.id === m.id ? 'var(--gold-hi)' : ''; };
-        body.append(all.length ? h('p.soft', 'Each light on the water is a moment you kept. Choose one to find it here.') : h('p', 'Nothing is floating yet. When you keep a moment, its light comes up on the water.'), list, row(more, link('Open the full pool page', '../explore.html?from=pool#pool')));
+        body.append(all.length ? h('p.soft', 'Each light on the water is a moment you kept. Choose one to find it here.') : h('p', 'Nothing is floating yet. When you keep a moment, its light comes up on the water.'), list, row(more, button('See everything you have kept', () => window.GardenGuide?.open('all'), 'quiet'), link('Open the full pool page', '../explore.html?from=pool#pool')));
         fill();
         if (world.picked) show(world.picked);
         world.onpick(show);

@@ -208,6 +208,9 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
 
   return {
     body, walker, eye, stick, keys, triangles, wing,
+    /** The height of the floor under a point, looked for from as high as `from`. */
+    floorAt: (x, z, from) => floor(x, z, from),
+    get hidden() { return hidden; },
     /** Is she in the air? And: take off, or stop flying (false if she may not, here). */
     get flying() { return !!wing?.flying; },
     fly() { return wing ? wing.toggle() : false; },

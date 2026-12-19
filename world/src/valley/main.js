@@ -30,6 +30,7 @@ import { createAirborne } from '../figure/flight/airborne.js';
 import { MEADOW } from '../figure/flight/flight.js';
 import { createSpeedLines } from '../figure/flight/lines.js';
 import { gardenControls } from '../lib/controls.js';
+import { gardenGuide } from '../lib/guide.js';
 
 const params = new URLSearchParams(location.search);
 // how long each part of getting ready took, ms: for tests
@@ -446,6 +447,11 @@ const wing = createAirborne({
   },
 });
 const streaks = createSpeedLines(scene, { color: 0xfff1d0 });
+// her familiar, if one has been chosen on the character page, keeps her company out here too
+let friend = null;
+import('../places/companion.js').then(({ createCompanion }) => {
+  friend = createCompanion({ scene, feet: () => walker.feet, yaw: () => walker.yaw, floorAt: (x, z) => field.heightAt(x, z), flying: () => wing.flying, flat: true });
+}).catch(() => {});
 const flew = new THREE.Vector3();
 // (the Fly button shows, and Space twice counts, once something listens for it; the press itself is read with the keys)
 gardenControls().then((gc) => gc?.on('fly', () => {}));
@@ -562,6 +568,7 @@ function updateWanderer(dt) {
     }
   }
   wanderer.update(dt, wing.breeze(air), field.heightAt, walker.speed, onGround);
+  friend?.update(dt, true);
 
   // the valley knows the walker by where he stands: the grass under him, the sounds round him
   const landed = onGround && !player.onGround;
@@ -836,6 +843,7 @@ run();
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1000);
 document.body.classList.add('ready');
+gardenGuide('meadow').then((g) => g?.needs().then(() => friend?.choose()));
 addEventListener('pageshow', (e) => { if (e.persisted) entering = false; });
 if (params.has('via')) {
   // (stepped out of the Tree: no need to be asked to begin again)

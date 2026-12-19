@@ -2,6 +2,7 @@
 // open, the same in every place. A place gives its build, its views and its spots (see grove.js for the shape).
 import * as THREE from '../../vendor/three/three.module.js';
 import { gardenControls } from '../lib/controls.js';
+import { gardenGuide } from '../lib/guide.js';
 import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
@@ -361,6 +362,8 @@ export async function visit(def) {
       try {
         const { createWalk } = await import('./walk.js');
         walk = await createWalk({ w, scene, camera, lit: light, roam: { ...def.roam, ...world.roam }, spots });
+        // her familiar, if one has been chosen, keeps her company (the character page is where it is chosen)
+        import('./companion.js').then(({ createCompanion }) => { friend = createCompanion({ scene, feet: () => walk.walker.feet, yaw: () => walk.walker.yaw, floorAt: walk.floorAt, flying: () => walk.flying }); }).catch(() => {});
       } catch (e) {
         console.warn('Walking could not start', e);
         asking.textContent = 'She can’t walk here just now';
@@ -420,6 +423,7 @@ export async function visit(def) {
       if (n !== gcNear) { gcNear = n; gc.setInteract(n ? { label: n.label, run: () => openSpot(n.id), key: false } : null); }
     }
     walk.step(dt, state !== 'walk' || paths.isOpen());
+    friend?.update(dt, !walk.hidden && (state === 'walk' || state === 'panel'));
     mark.material.opacity = 0.75 * (mark.userData.life = Math.max(0, (mark.userData.life ?? 0) - dt * 0.9));
     if (state === 'panel') {
       // she steps out of the picture if she is between the eye and the thing
@@ -437,7 +441,7 @@ export async function visit(def) {
 
   // the Garden's shared controls (ui/garden-controls.js): a thumb stick that comes to the thumb, Jump and Sit buttons,
   // and one big button for whatever she is beside. This page keeps its own drag to look and its own keys.
-  let gc = null, gcOn = false, gcNear = null;
+  let gc = null, gcOn = false, gcNear = null, friend = null;
   if (def.roam) gardenControls().then((c) => {
     if (!c) return;
     gc = c.mount({ stick: (x, y) => { if (walk && state === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: def.roam.fly === false ? ['jump', 'sit'] : ['jump', 'fly', 'sit'] });
@@ -580,6 +584,9 @@ export async function visit(def) {
   await stage(1);
   $('loading').classList.add('gone');
   document.body.classList.add('ready');
+  // the lantern in the corner: today, the satchel, the character, everything kept (and, once the character can be
+  // read, her familiar is looked for again)
+  gardenGuide(def.id).then((g) => g?.needs().then(() => friend?.choose()));
   setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
   if (arriving && state === 'walk') {
     // ...and she carries on in, a few steps, as she was walking

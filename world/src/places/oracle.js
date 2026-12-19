@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
+import { gardenGuide } from '../lib/guide.js';
 import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -467,6 +468,7 @@ performance.mark('ready');
 await stage(1);
 $('loading').classList.add('gone');
 document.body.classList.add('ready');
+gardenGuide('oracle');
 setTimeout(() => document.documentElement.classList.remove('arriving'), 1200);
 if (shot !== null) {
   // (?shot or ?shot=<view>: the nook alone, held still, for tools/shots)
