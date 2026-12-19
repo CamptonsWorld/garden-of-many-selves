@@ -438,7 +438,11 @@ function showValue(v, depth = 0) {
   if (v === null || v === undefined || v === '' || (Array.isArray(v) && !v.length)) return '';
   if (typeof v === 'boolean') return v ? 'Yes' : '';
   if (typeof v === 'number') return esc(v);
-  if (isDate(v)) { const d = new Date(v); return esc(isNaN(d) ? v : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })); }
+  if (isDate(v)) {
+    // (a bare day like 2026-12-18 is that day where you are, not midnight in London: built from its parts)
+    const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v), d = day ? new Date(+day[1], day[2] - 1, +day[3]) : new Date(v);
+    return esc(isNaN(d) ? v : d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }));
+  }
   if (typeof v === 'string') return esc(v).replace(/\n/g, '<br>');
   if (Array.isArray(v)) {
     if (v.every((x) => typeof x !== 'object')) return v.map((x) => showValue(x)).filter(Boolean).join(', ');

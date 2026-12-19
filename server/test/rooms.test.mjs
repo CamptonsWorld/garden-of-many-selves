@@ -129,7 +129,25 @@ gil.ws.close(); await wait(400);
 const oz = await visitor('Oz', { room: 'chat', circle });
 check(oz.last('welcome').pics?.[gil.pub] === PNG, 'the chat keeps a picture beside messages it still keeps');
 
-for (const v of [ben, cal, dee, fay, hal, ivy, kit, lee, nia, oz]) v.ws.close();
+// Garden chat: replies, reactions and "is writing"
+const rc = (process.env.GARDEN_CIRCLE || 'test') + '-react-' + Math.random().toString(36).slice(2, 7);
+const pia = await visitor('Pia', { room: 'chat', circle: rc }), quin = await visitor('Quin', { room: 'chat', circle: rc });
+pia.send({ t: 'c', id: 'abc123def', text: 'morning all' }); await wait(150);
+check(quin.last('c')?.id === 'abc123def', 'a chat message keeps the id its writer gave it');
+quin.send({ t: 'c', text: 'morning!', re: 'abc123def' }); quin.send({ t: 'c', text: 'and you', id: 'NOT AN ID!' }); await wait(150);
+const [rep, other] = pia.all('c');
+check(rep?.re === 'abc123def' && /^[a-z0-9]{6,12}$/.test(rep.id) && /^[a-z0-9]{6,12}$/.test(other?.id || '') && other.id !== 'NOT AN ID!', 'a reply names the message it answers, and the room gives an id when there is none');
+quin.send({ t: 'r', id: 'abc123def', e: 'love' }); quin.send({ t: 'r', id: 'abc123def', e: 'boom' }); await wait(150);
+check(pia.all('r').length === 1 && pia.last('r').e === 'love' && pia.last('r').pub === quin.pub && pia.last('r').on === true, 'reactions are passed on, and only the known ones');
+quin.send({ t: 'w' }); await wait(150);
+check(pia.last('w')?.s === quin.you && !quin.last('w'), 'someone writing is passed on to the others');
+const rae = await visitor('Rae', { room: 'chat', circle: rc });
+check((rae.last('welcome').recent || []).find((m) => m.id === 'abc123def')?.react?.love?.[0] === quin.pub, 'someone arriving sees the reactions on kept messages');
+quin.send({ t: 'r', id: 'abc123def', e: 'love', on: false }); await wait(200);
+const sam = await visitor('Sam', { room: 'chat', circle: rc });
+check(!(sam.last('welcome').recent || []).find((m) => m.id === 'abc123def')?.react, 'and a reaction taken back is gone');
+
+for (const v of [ben, cal, dee, fay, hal, ivy, kit, lee, nia, oz, pia, quin, rae, sam]) v.ws.close();
 await wait(300);
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
