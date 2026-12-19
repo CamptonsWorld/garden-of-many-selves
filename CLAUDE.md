@@ -15,12 +15,11 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
    and what is open.
 3. The doc for what you are touching:
    - business, services, products, Mission Fund, Kickstart Creator: `docs/BUSINESS-PLAN.md`; the shop, the Garden
-     Letter and the 2027 campaign: `docs/SHOP-AND-CAMPAIGN.md`
+     Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`
    - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
    - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`
-   - shop, Garden Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`; marketing: `docs/MARKETING.md`
-     (once it lands)
+   - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
      Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:
      `familiars/README.md`
