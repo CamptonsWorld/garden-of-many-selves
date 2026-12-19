@@ -5,10 +5,13 @@ private circle), on the Workers free plan. It keeps no accounts: it checks that 
 with the key behind their profile (made at random in their browser, so nobody can use someone else's Garden ID), then
 passes between the people in the room where everyone is, waves and bows, short messages, profile pictures, and the Sun
 Terrace's shared practice. It holds each person's picture only while they're in the room; Garden Chat's rooms also keep
-their last 40 messages for six hours (and the pictures beside them).
+their last 40 messages for six hours (and the pictures beside them), and a private chat between two friends keeps its
+last 200 sealed boxes for 30 days. It also keeps a small directory of friend links and each person's door (below).
 
-- `src/index.js`: the Worker and the `Room` class. Rooms hibernate when quiet, so an empty Garden costs nothing.
-- `test/rooms.test.mjs`: pretend visitors. `npm install`, `npm run dev` in one terminal, `npm test` in another.
+- `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
+  nothing.
+- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/friends.test.mjs`: pretend visitors. `npm install`,
+  `npm run dev` in one terminal, `npm test` in another.
 - `wrangler.jsonc`: the name, the pages allowed to open rooms (`ALLOWED_ORIGINS`) and the room size (`ROOM_SIZE`).
 - Deploys from `.github/workflows/together.yml` once the repository has the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`.
@@ -17,7 +20,8 @@ their last 40 messages for six hours (and the pictures beside them).
 
 Server to visitor: `challenge`, `welcome` (who is here, their `pics`, any practice under way, and in the chat `recent`),
 `join`, `leave`, `m` (movement), `e` (a gesture), `c` (a message, with its `id` and, for a reply, `re`), `r` (a reaction),
-`w` (someone is writing), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`.
+`w` (someone is writing), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`, and in chat rooms `reported`, `quiet`
+(`pub`, `until`: the room asked someone to rest) and `hushed` (`until`: you're resting here).
 Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys, and
 for an AI familiar its `bond`: see below),
 `m`, `e`, `c` (text of at most 200 characters, an optional `id` of 6 to 12 lowercase letters or digits that the room makes
@@ -25,7 +29,32 @@ when it's missing, and an optional `re`, the id it answers), `r` (`id`, `e` one 
 and `on`; Garden chat keeps who reacted with the message), `w` (passed on, never kept), `card`,
 `pic` (a square WebP, JPEG or PNG data URL of at most 15,000 characters, or empty to remove it),
 `block`, `flow` (`start`, `pause`, `resume`, `seek`, `stop`; only the leader may change a running
-one), `bye`, and the text `ping` (answered with `pong` without waking the room).
+one), `report` (`pub`, `why` one of unkind, spam, unsafe, other, and the message `id`; chat rooms only), `bye`, and the
+text `ping` (answered with `pong` without waking the room).
+
+## The Campfire Circle and Report
+
+Garden Chat's open room is `chat` with no circle. A report mutes nothing on the server by itself; when three different
+people, from three different places (a daily salted hash of their address, never the address), report the same person in
+one room within a day, the room rests them for 24 hours: what they write, react or wave isn't passed on or kept, and what
+it kept of theirs goes. Each room keeps its last 100 reports (`report-book`) for the people who look after the Garden.
+Local tests run with `--var HUSH_PLACES:1`, so one computer can play three places.
+
+## Friends, friend links and private chats
+
+HTTPS, `text/plain` bodies `{ pub, t, sig, data }` where `sig` signs `garden-door/v1|<path>|<t>|<data>` with the profile's
+key, within five minutes:
+
+- `GET /u/<name>`: the public card at a friend link (`handle`, `pub`, `card`, `pic`, `since`), or 404.
+- `POST /u/<name>` `{ card, pic }`: claim or update your link (409 `taken` when it's someone else's; a few names are
+  kept back). Claiming a new name frees your old one. `POST /u/<name>/drop` takes it down.
+- `POST /door/<key>` `{ kind: friend | yes, handle, card }`: knock on someone's door (ask, or say yes).
+- `POST /door/<your key>/read`, `/clear` `{ knocks, dms }`: your door, for you only: knocks kept 30 days, and a note for
+  each friend who wrote while you were away (who, when, how many; never what).
+
+A private chat is the place `dm` with circle `p` + the first 32 hex of SHA-256 of both keys, sorted and joined by `|`.
+Its `hello` adds `with`, the other key; the room checks the code and admits only those two. `c` carries `box` (the
+words sealed in the browser, see `ui/src/garden-profile.js`) instead of `text`; plain text is dropped.
 
 Free plan allowance (December 2026): 100,000 requests and 13,000 GB-s a day; incoming WebSocket messages count 20 to a
 request and outgoing ones are free. Ten people together for an hour, at eight movement messages a second each, is about

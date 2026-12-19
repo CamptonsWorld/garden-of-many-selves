@@ -481,7 +481,11 @@ async function friends(request, env, url, cors) {
   if (!signer) return json({ error: 'not signed' }, 401, cors);
   const data = signer.data;
   if (isU) {
-    if (act === '/drop') { const r = await door(env, who, { op: 'drop', pub: signer.pub }); return json(r.body, r.status, cors); }
+    if (act === '/drop') {
+      const r = await door(env, who, { op: 'drop', pub: signer.pub });
+      await door(env, signer.pub, { op: 'unhandle', handle: who });
+      return json(r.body, r.status, cors);
+    }
     if (RESERVED.has(who)) return json({ error: 'taken' }, 409, cors);
     const card = cardOf(data.card, typeof data.card?.id === 'string' ? data.card.id : 'Visitor');
     if (!card || card.ai) return json({ error: 'card' }, 400, cors);
@@ -542,6 +546,10 @@ export class Door extends DurableObject {
         const old = (await s.get('handle')) || '';
         await s.put('handle', x.handle);
         return json({ old: old !== x.handle ? old : '' });
+      }
+      case 'unhandle': {
+        if ((await s.get('handle')) === x.handle) await s.delete('handle');
+        return json({ ok: true });
       }
       case 'knock': {
         const knocks = ((await s.get('knocks')) || []).filter((k) => !(k.from === x.from && k.kind === x.kind) && now - k.at < DM_DAYS * 864e5);

@@ -128,6 +128,7 @@ check(!z2.last('quiet'), 'reports only count in the room they were made in');
 
 await post(ana, `/u/${other}/drop`, {}); await post(ben, `/u/ben-${tag}/drop`, {});
 check((await get(`/u/${other}`)).status === 404, 'a name can be taken down');
+check((await post(ana, `/door/${ana.pub}/read`, {})).body?.handle === '', 'and their door forgets it too');
 for (const v of [a1, b1, zed, r1, r2, r3, z2, e1]) v.ws.close();
 await wait(200);
 console.log(failed ? `${failed} failed` : 'all passed');

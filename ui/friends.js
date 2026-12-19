@@ -24,7 +24,11 @@ export const pageFor = (handle) => `u.html?h=${encodeURIComponent(handle)}`;
 // ---- the friends kept in this browser: { pub: { pub, handle, card, pic, since, state: 'friend' | 'asked' } } ----------------
 function read() { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v.friends === 'object' ? v : { friends: {} }; } catch { return { friends: {} }; } }
 function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} dispatchEvent(new CustomEvent('garden-friends')); }
-const cleanCard = (c) => (c && typeof c === 'object' ? JSON.parse(JSON.stringify(c).slice(0, 1200).length < 1200 ? JSON.stringify(c) : JSON.stringify({ id: c.id, name: c.name, color: c.color, pic: c.pic })) : {});
+function cleanCard(c) {
+  if (!c || typeof c !== 'object') return {};
+  const s = JSON.stringify(c);
+  return s.length <= 1200 ? JSON.parse(s) : { id: c.id, name: c.name, color: c.color };
+}
 export function all() { return Object.values(read().friends).filter((f) => PUB.test(f.pub)); }
 export const get = (pub) => read().friends[pub] || null;
 export const isFriend = (pub) => get(pub)?.state === 'friend';
