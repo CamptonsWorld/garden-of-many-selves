@@ -21,6 +21,18 @@ async function make(e) {
   try { await F.myHandle(); } catch (err) { e.target.textContent = err.message || 'Try again in a moment'; e.target.disabled = false; return; }
   paint();
 }
-addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile' || e.detail?.what === 'opened') { if (G.profile()?.handle) F.publish(); paint(); } });
-addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-profile-v1') paint(); });
+// the friends kept in this browser, as faces: each one opens your private chat with them
+const circle = document.getElementById('pf-circle');
+function friends() {
+  if (!circle || !G?.profile()) return;
+  const list = F.all().filter((f) => f.state === 'friend');
+  circle.replaceChildren(...(list.length
+    ? list.slice(0, 14).map((f) => node('li', {}, node('a', { href: 'chat.html?friend=' + encodeURIComponent(f.pub) },
+      G.avatar({ card: f.card || {}, pub: f.pub, photo: f.pic || '', size: 54 }), node('b', { textContent: f.card?.name || f.handle || 'A friend' }))))
+    : [node('li', { className: 'none', textContent: F.base() ? 'Nobody yet. Share your friend link, and the people who add you gather here.' : 'Nobody yet. The people you add in Garden Chat gather here.' })]));
+}
+addEventListener('garden-friends', friends);
+friends();
+addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile' || e.detail?.what === 'opened') { if (G.profile()?.handle) F.publish(); paint(); friends(); } });
+addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-profile-v1') paint(); if (!e.key || e.key === 'garden-friends-v1') friends(); });
 paint();

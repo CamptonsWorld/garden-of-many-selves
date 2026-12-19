@@ -43,12 +43,11 @@
     $('pf-me').replaceChildren(G.avatar({ card, pub: p.pub, photo: G.photo(), size: 150 }));
     $('pf-name').textContent = p.name || card.name || p.id;
     $('pf-name').style.color = p.color || '';
-    $('pf-about').textContent = p.about;
-    $('pf-about').hidden = !p.about;
+    $('pf-home').style.setProperty('--you', p.color || '#e9c983');
     $('pf-since').textContent = `In the Garden since ${dateWords(p.created)} · ${p.id}`;
     $('pf-pronouns').value = p.pronouns;
     $('pf-quiet').checked = p.quiet;
-    paintKeep(); paintShows(); paintPreview(); paintPeople();
+    paintKeep(); paintShows(); paintPreview(); paintPeople(); paintBadge(); paintToday(); paintCarry(); paintLanes();
     if (back && !$('pf-back')) $('pf-home').prepend(node('p', { id: 'pf-back', className: 'pf-row pf-back' }, node('a', { className: 'button primary', href: back, textContent: 'Back to where you were', onclick: (e) => { e.preventDefault(); goBack(); } })));
     show('pf-home');
   }
@@ -59,6 +58,81 @@
     $('pf-edit').setAttribute('aria-expanded', String(open));
     if (open) { box.querySelector('input[type=text]')?.focus({ preventScroll: true }); box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); }
   };
+  // "What others see" sits open beside the card where there is room for it, and folded away on a phone
+  $('pf-shown').open = matchMedia('(min-width: 981px)').matches;
+
+  // ---- today, what you carry, and the ways on from here -----------------------------------------------------------------------
+  const C = () => window.GardenCharacter, T = () => window.GardenToday;
+  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const model = () => { try { return C()?.read() || {}; } catch { return {}; } };
+  // (your familiar rides on the corner of your picture, unless it already is your picture)
+  function paintBadge() {
+    const b = $('pf-fam-badge'), m = model(), kind = m.familiar?.kind, p = G.profile();
+    const art = kind && C()?.familiarArt ? C().familiarArt(kind) : '';
+    b.hidden = !art || p.pic === 'fam-' + kind;
+    if (b.hidden) return;
+    const name = C().familiarName ? C().familiarName(m) : familiarName(kind);
+    b.replaceChildren(node('img', { src: art, alt: '', draggable: false }));
+    b.title = name ? `${name}, at the hearth` : 'Your familiar’s hearth';
+    b.setAttribute('aria-label', b.title);
+  }
+  // (a painting for each of today's invitations, chosen from where it leads)
+  function thumbFor(inv) {
+    const room = /#room-([a-z]+)/.exec(inv.href)?.[1];
+    if (room) return `ui/thumbs/${room}-room.webp`;
+    if (/tending\.html/.test(inv.href)) return 'ui/thumbs/sun-path.webp';
+    if (/character\.html/.test(inv.href)) return 'ui/thumbs/atlas-path.webp';
+    if (/intention/.test(inv.href)) return 'art/intention-walk/empty.webp';
+    if (/observatory/.test(inv.href)) return 'ui/thumbs/intuition-room.webp';
+    if (/labyrinth/.test(inv.href)) return 'ui/thumbs/labyrinth-room.webp';
+    if (/atlas\.html/.test(inv.href)) return 'ui/thumbs/atlas-room.webp';
+    if (/explore\.html#reading/.test(inv.href)) return 'ui/thumbs/oracle-room.webp';
+    if (/explore\.html#flowers/.test(inv.href)) return 'ui/thumbs/atlas-room.webp';
+    return 'ui/thumbs/grove-aerial.webp';
+  }
+  function paintToday() {
+    const now = new Date();
+    $('pf-today-title').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    const list = T()?.invitations({ base: '' }) || [];
+    $('pf-invites').replaceChildren(...list.slice(0, 3).map((inv) => node('a', { className: 'pf-invite' + (inv.done ? ' done' : ''), href: inv.href },
+      node('img', { src: thumbFor(inv), alt: '', loading: 'lazy' }),
+      node('span', { className: 'pf-invite-words' },
+        node('small', { textContent: inv.kind }), node('b', { textContent: inv.title }), node('span', { textContent: inv.line })),
+      inv.done ? node('i', { className: 'pf-leaf', title: 'Kept today', ariaLabel: 'Kept today' }) : null)));
+    $('pf-invites').closest('section').hidden = !list.length;
+  }
+  function paintCarry() {
+    const inv = T()?.inventory({ base: '' }) || [];
+    const item = (x) => {
+      const art = node('span', { className: 'pf-carry-art ' + x.kind });
+      if (x.img) art.append(node('img', { src: x.img, alt: '', loading: 'lazy' })); else if (x.svg) art.innerHTML = x.svg; else art.textContent = '❦';
+      return node('li', {}, node('a', { href: x.href }, art, node('span', {}, node('b', { textContent: x.name }), x.line ? node('small', { textContent: x.line }) : null)));
+    };
+    $('pf-carried').replaceChildren(...(inv.length ? inv.slice(0, 8).map(item)
+      : [node('li', { className: 'none' }, 'Nothing yet. A familiar, a herb and a card of your own are waiting on ', node('a', { href: 'character.html#edit-profile', textContent: 'My Character' }), ', and pressed flowers gather here from the Herbarium.')]));
+  }
+  function paintLanes() {
+    const m = model(), fam = m.familiar?.kind ? (C()?.familiarName ? C().familiarName(m) : familiarName(m.familiar.kind)) : '';
+    const now = Date.now(), ais = readJSON('garden-familiars-v1', []);
+    const bonded = Array.isArray(ais) ? ais.filter((f) => f && typeof f === 'object' && Number(f.until) > now) : [];
+    const lanes = [
+      ['You', [
+        ['character.html', 'ui/thumbs/atlas-path.webp', 'My Character', 'Your portrait, familiar, herb and card.'],
+        ['world/wardrobe.html', 'art/wardrobe-small.webp', 'The Wardrobe', m.avatar ? 'Your figure is dressed. Change it any time.' : 'Dress your figure for the 3D Garden.'],
+        ['world/character.html', 'ui/thumbs/moon-path.webp', 'The Mirror Bower', 'Meet your character and familiar in 3D.']]],
+      ['Your days', [
+        ['atlas.html', 'ui/thumbs/atlas-room.webp', 'Personal Atlas', 'Everything you chose to keep.'],
+        ['hearth.html', 'ui/thumbs/grove-room.webp', 'Your familiar’s hearth', fam ? `A quiet word with ${fam}, and the Garden Bell.` : 'How your garden is, and the Garden Bell.'],
+        ['intentions.html#plots', 'art/intention-walk/empty.webp', 'My garden plot', 'Plant a seed or tend an intention.']]],
+      ['Together', [
+        ['chat.html', 'art/campfire-small.webp', 'Garden Chat', 'The Campfire Circle, circles and friends.'],
+        ['world/index.html', 'ui/thumbs/way-3d.webp', 'Walk the Garden', m.walker === 'self' ? 'The 3D Garden, as your own figure.' : 'The 3D Garden, alone or with friends.'],
+        ['familiar.html', 'ui/thumbs/moon-room.webp', 'An AI familiar', bonded.length === 1 ? `${bonded[0].name || 'One familiar'} is bonded with you.` : bonded.length ? `${bonded.length} familiars are bonded with you.` : 'Bring your own AI agent in, shown as AI.']]],
+    ];
+    $('pf-lanes').replaceChildren(...lanes.map(([title, items]) => node('section', { className: 'pf-lane' }, node('h2', { className: 'g-no-orn', textContent: title }),
+      ...items.map(([href, img, name, line]) => node('a', { className: 'pf-way', href }, node('img', { src: img, alt: '', loading: 'lazy' }), node('span', {}, node('b', { textContent: name }), node('small', { textContent: line })))))));
+  }
+  T()?.on?.(() => { if (G.profile()) { paintToday(); paintCarry(); paintLanes(); paintBadge(); } });
 
   // ---- keep your Garden -----------------------------------------------------------------------------------------------------
   function paintKeep() {
@@ -106,26 +180,31 @@
     return hit?.name || (kind ? kind.replace(/-/g, ' ') : '');
   }
   function paintShows() {
-    const p = G.profile(), c = G.character();
+    const p = G.profile(), c = G.character(), unset = [];
     $('pf-toggles').replaceChildren(...G.SHOWABLE.map(([k, label]) => {
-      const v = valueOf(k, c, p), box = node('input', { type: 'checkbox', checked: !!p.show[k] });
+      const v = valueOf(k, c, p);
+      if (!v) { if (k !== 'pronouns') unset.push(label.replace(/^The /, 'the ')); return null; }
+      const box = node('input', { type: 'checkbox', checked: !!p.show[k] });
       box.onchange = () => { G.update({ show: { [k]: box.checked } }); paintPreview(); };
-      return node('li', { className: v ? '' : 'empty' }, node('label', {}, box, node('span', { className: 'pf-switch', ariaHidden: 'true' }), node('span', {}, node('b', { textContent: label }), node('small', { textContent: v || (k === 'pronouns' ? 'Add them above' : 'Not chosen yet') }))));
-    }));
+      return node('li', {}, node('label', { title: v }, box, node('span', { className: 'pf-chip' }, node('b', { textContent: label.replace(/^Your |^Favourite |^The chapter you’re in$/, (x) => (x.startsWith('The chapter') ? 'Chapter' : '')).replace(/^./, (x) => x.toUpperCase()) }), node('small', { textContent: v }))));
+    }).filter(Boolean));
+    const u = $('pf-unset');
+    u.hidden = !unset.length;
+    if (unset.length) u.replaceChildren('Not chosen yet: ', unset.join(', ').toLowerCase().replace(/^./, (x) => x.toUpperCase()), '. ', node('a', { href: 'character.html#edit-profile', textContent: 'Choose them on My Character' }), '.');
   }
+  // (the card itself is the preview: under your name, exactly what others are shown)
   function paintPreview() {
-    const p = G.profile(), card = G.publicCard(), fig = $('pf-preview');
-    const lines = [];
-    if (card.familiar) lines.push(node('p', { className: 'pf-fam' }, node('i', { ariaHidden: 'true', textContent: '✦' }), ' with ', node('b', { textContent: card.familiar.name || familiarName(card.familiar.kind) }), card.familiar.name && card.familiar.kind ? `, the ${familiarName(card.familiar.kind)}` : ''));
+    const card = G.publicCard(), box = $('pf-preview');
     const chips = Object.entries(card.atlas || {}).map(([k, v]) => node('li', {}, node('small', { textContent: (G.SHOWABLE.find(([x]) => x === k) || [k, k])[1].replace(/^Favourite |^The /, '') }), Array.isArray(v) ? v.join(', ') : v));
-    const name = node('b', { textContent: card.name || card.id });
-    if (card.color) name.style.color = card.color;
-    fig.replaceChildren(node('div', { className: 'pf-face' }, G.avatar({ card, pub: p.pub, photo: G.photo(), size: 120 })),
-      node('figcaption', {}, name, card.about ? node('p', { className: 'pf-pv-about', textContent: card.about }) : null,
-        card.pronouns ? node('span', { className: 'pf-pr', textContent: card.pronouns }) : null, ...lines, chips.length ? node('ul', {}, ...chips) : null));
+    box.replaceChildren(...[
+      card.pronouns ? node('span', { className: 'pf-pr', textContent: card.pronouns }) : null,
+      card.about ? node('p', { className: 'pf-about', textContent: card.about }) : null,
+      card.familiar ? node('p', { className: 'pf-fam' }, node('i', { ariaHidden: 'true', textContent: '✦' }), ' with ', node('b', { textContent: card.familiar.name || familiarName(card.familiar.kind) }), card.familiar.name && card.familiar.kind ? `, the ${familiarName(card.familiar.kind)}` : '') : null,
+      chips.length ? node('ul', {}, ...chips) : null].filter(Boolean));
   }
   function paintPeople() {
     const p = G.profile(), all = [...new Set([...p.blocked, ...p.muted])];
+    $('pf-quieted').open = all.length > 0 || $('pf-quieted').open;
     if (!all.length) { $('pf-people').replaceChildren(node('li', { className: 'none', textContent: 'Nobody. When you mute or block someone while walking together or in the chat, they’re listed here.' })); return; }
     $('pf-people').replaceChildren(...all.map((pub) => {
       const blocked = p.blocked.includes(pub), name = p.known[pub] || 'Someone';
