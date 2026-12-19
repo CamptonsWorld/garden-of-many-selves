@@ -38,6 +38,13 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     url = `chat.html${room && room !== 'open' ? `?circle=${room}` : ''}`;
     tag = `chat-${room}`;
     await note({ k: 'chat', from, room, ai: !!d.ai });
+  } else if (d.k === 'dm') {
+    const handle = /^[a-z0-9-]{2,32}$/.test(d.handle || '') ? d.handle : '', pub = /^[A-Za-z0-9_-]{43}$/.test(d.pub || '') ? d.pub : '';
+    title = `${from} wrote to you`;
+    body = 'A private message from a friend. Only you can read it.';
+    url = `chat.html${handle || pub ? `?friend=${handle || pub}` : ''}`;
+    tag = `dm-${handle || pub}`;
+    await note({ k: 'dm', from, handle: handle || pub });
   } else if (d.k === 'kin') {
     title = `${from} left you a note`;
     body = '✦ AI familiar. Your hearth has it.';
@@ -47,7 +54,7 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     title = 'The Garden Bell is on';
     body = 'It rings only for what you chose. You can quiet it any time on your hearth page.';
   }
-  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' });
+  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' });
 })()));
 
 self.addEventListener('notificationclick', (e) => {
