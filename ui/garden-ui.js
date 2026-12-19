@@ -204,6 +204,7 @@ const Menu=(()=>{let el,lastFocus;
  const joined=()=>{try{return typeof JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub==="string"}catch{return false}};
  const groups=()=>[
   ["Find your way",[
+   {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"map.html#walk",img:thumb("self","path"),name:"Walk with Lumina",line:"Follow the lanterns into the woods."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"The Painted Garden from above. Pick a place or resume the trail."},
    {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"Walk the Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
@@ -255,6 +256,10 @@ const Menu=(()=>{let el,lastFocus;
   el.innerHTML='<div class="g-menu-head"><a class="g-brand" href="'+asset("index.html")+'">Garden of Many Selves</a><div class="g-tools"></div></div><div class="g-menu-body">'+
    groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>card(i,d+=35)).join("")+"</div></section>").join("")+
    '</div><div class="g-menu-foot"><a href="'+asset("map.html")+'">Open the full map</a><span>·</span><a href="'+asset("explore.html#free")+'">Free practices</a><span>·</span><a href="'+asset("explore.html#support")+'">Safety &amp; support</a></div>';
+  if(page==="index")el.querySelector('a[href$="#meet-lumina"]').onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();close();location.hash="#meet-lumina";location.reload();
+  };
   const tl=el.querySelector(".g-tools");tl.append(soundButton());const x=document.createElement("button");x.type="button";x.className="g-icon-btn";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="g-lbl">Close</span>';x.onclick=close;tl.append(x);
   el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);soon(el);
  }
@@ -280,7 +285,7 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-// her welcome, the first time someone comes to the home page (or any time with #meet-lumina; #welcome is the
+// her welcome, once per tab session (or any time with #meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
@@ -326,7 +331,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  let met=false;try{met=localStorage.getItem(WKEY)}catch{}
+  let met=false;try{met=sessionStorage.getItem(WKEY)}catch{}
   if(page==="index"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
@@ -456,7 +461,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   nextBtn.onclick=onward;
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0)}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
-   try{localStorage.setItem(WKEY,"1")}catch{}
+   try{sessionStorage.setItem(WKEY,"1")}catch{}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
    const f=(view&&live&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
