@@ -44,7 +44,12 @@ export function keep(pub, change) {
   v.friends[pub] = next;
   write(v);
 }
-export function forget(pub) { const v = read(); delete v.friends[pub]; write(v); }
+/** Removes a friend here, and tells both doors you're no longer friends (so their messages no longer ring your bell). */
+export function forget(pub) {
+  const v = read(); delete v.friends[pub]; write(v);
+  const me = G().profile()?.pub;
+  if (me && base()) post(`/door/${me}/unfriend`, { pub }).catch(() => {});
+}
 
 // ---- signed requests to the directory and the doors ---------------------------------------------------------------
 async function post(path, data = {}) {

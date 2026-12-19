@@ -284,8 +284,16 @@ export class Room extends DurableObject {
     await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] }, a.room);
     const pair = (await this.ctx.storage.get('pair')) || [], other = pair.find((p) => p !== a.pub);
     if (other && !this.people().some(([, b]) => b.pub === other) && !a.blocks?.includes(other)) {
-      await door(this.env, other, { op: 'note', from: a.pub, card: a.card, at: out.at }).catch(() => {});
+      const note = await door(this.env, other, { op: 'note', from: a.pub, card: a.card, at: out.at }).catch(() => null);
+      // (and their Garden Bell, if they asked to hear when a friend writes: only for friends, never with the words)
+      if (note?.body?.friend) await this.ringFriend(a, other);
     }
+  }
+  async ringFriend(a, to) {
+    if (!this.env.BELL) return;
+    try {
+      await this.env.BELL.get(this.env.BELL.idFromName('bell')).friend({ to, from: a.card.name || a.id, pub: a.pub, handle: HANDLE.test(a.card.handle || '') ? a.card.handle : '', blocks: a.blocks || [] });
+    } catch (e) { if (!/friend/.test(e?.message || '')) console.error('bell', e?.message); }
   }
 
   /** Until when the room has quieted this person (0 when it hasn't). */
@@ -491,12 +499,14 @@ async function door(env, who, body) {
  *   POST /door/<pub>            knock on someone's door: { kind: 'friend' | 'yes', handle, card } (signed by the knocker)
  *   POST /door/<pub>/read       your door: who knocked, which private chats have something new (signed by its owner)
  *   POST /door/<pub>/clear      { knocks: ['<pub>|<kind>'], dms: ['<pub>'] } (signed by its owner)
+ *   POST /door/<pub>/unfriend   { pub }: you're no longer friends, on both doors (signed by its owner)
+ * A yes that answers someone's ask makes the two friends on both doors (a private chat may then ring a friend's bell).
  * A signed body is { pub, t, sig, data } where data is a JSON string and sig signs garden-door/v1|<path>|<t>|<data>.
  */
 async function friends(request, env, url, cors) {
   if (!cors['access-control-allow-origin']) return json({ error: 'this page may not use the Garden directory' }, 403);
   const path = url.pathname.replace(/\/+$/, '');
-  const m = path.match(/^\/u\/([a-z0-9-]{1,40})(\/drop)?$/) || path.match(/^\/door\/([A-Za-z0-9_-]{43})(\/read|\/clear)?$/);
+  const m = path.match(/^\/u\/([a-z0-9-]{1,40})(\/drop)?$/) || path.match(/^\/door\/([A-Za-z0-9_-]{43})(\/read|\/clear|\/unfriend)?$/);
   if (!m) return json({ error: 'not here' }, 404, cors);
   const isU = path.startsWith('/u/'), who = m[1], act = m[2] || '';
   if (isU && !HANDLE.test(who)) return json({ error: 'not a name' }, 400, cors);
@@ -529,8 +539,14 @@ async function friends(request, env, url, cors) {
     }
     return json(r.body, r.status, cors);
   }
-  if (act === '/read' || act === '/clear') {
+  if (act) {
     if (signer.pub !== who) return json({ error: 'not your door' }, 403, cors);
+    if (act === '/unfriend') {
+      if (!PUB.test(data.pub || '')) return json({ error: 'who' }, 400, cors);
+      await door(env, who, { op: 'unfriend', pub: data.pub });
+      await door(env, data.pub, { op: 'unfriend', pub: who });
+      return json({ ok: true }, 200, cors);
+    }
     const r = await door(env, who, { op: act.slice(1), knocks: data.knocks, dms: data.dms });
     return json(r.body, r.status, cors);
   }
@@ -538,6 +554,12 @@ async function friends(request, env, url, cors) {
   const card = cardOf(data.card, typeof data.card?.id === 'string' ? data.card.id : 'Visitor');
   if (!card) return json({ error: 'card' }, 400, cors);
   const r = await door(env, who, { op: 'knock', from: signer.pub, kind: data.kind, handle: HANDLE.test(data.handle || '') ? data.handle : '', card });
+  // A yes that answers their ask (still at the yes-sayer's door) makes them friends on both doors, which lets a private
+  // chat ring a friend's Garden Bell. A yes nobody asked for makes no one a friend.
+  if (data.kind === 'yes' && r.status === 200 && (await door(env, signer.pub, { op: 'asked', from: who })).body.asked) {
+    await door(env, signer.pub, { op: 'befriend', pub: who });
+    await door(env, who, { op: 'befriend', pub: signer.pub });
+  }
   return json(r.body, r.status, cors);
 }
 /** A signed body's signer and data, when the signature is good and fresh (five minutes either way). */
@@ -593,12 +615,23 @@ export class Door extends DurableObject {
         dms[x.from] = { from: x.from, card: x.card, at: x.at, n: Math.min(99, (dms[x.from]?.n || 0) + 1) };
         const keep = Object.values(dms).sort((p, q) => q.at - p.at).slice(0, 100);
         await s.put('dms', Object.fromEntries(keep.map((d) => [d.from, d])));
+        return json({ ok: true, friend: ((await s.get('friends')) || []).includes(x.from) });
+      }
+      case 'asked': return json({ asked: ((await s.get('knocks')) || []).some((k) => k.from === x.from && k.kind === 'friend') });
+      case 'befriend': {
+        const friends = ((await s.get('friends')) || []).filter((p) => p !== x.pub);
+        await s.put('friends', [...friends, x.pub].slice(-500));
+        return json({ ok: true });
+      }
+      case 'unfriend': {
+        const friends = (await s.get('friends')) || [];
+        if (friends.includes(x.pub)) await s.put('friends', friends.filter((p) => p !== x.pub));
         return json({ ok: true });
       }
       case 'read': {
         const knocks = ((await s.get('knocks')) || []).filter((k) => now - k.at < DM_DAYS * 864e5);
         const dms = Object.values((await s.get('dms')) || {}).filter((d) => now - d.at < DM_DAYS * 864e5);
-        return json({ knocks, dms, handle: (await s.get('handle')) || '' });
+        return json({ knocks, dms, handle: (await s.get('handle')) || '', friends: (await s.get('friends')) || [] });
       }
       case 'clear': {
         const gone = new Set(Array.isArray(x.knocks) ? x.knocks.slice(0, 100) : []), read = Array.isArray(x.dms) ? x.dms.slice(0, 100) : [];

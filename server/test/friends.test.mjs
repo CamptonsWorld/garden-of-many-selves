@@ -78,7 +78,10 @@ r = await post(ana, `/door/${ana.pub}`, { kind: 'friend', card: ana.card });
 check(r.status === 400, 'nobody knocks on their own door');
 await post(ana, `/door/${ben.pub}`, { kind: 'yes', handle: other, card: ana.card });
 check((await post(ben, `/door/${ben.pub}/read`, {})).body?.knocks?.some((k) => k.from === ana.pub && k.kind === 'yes'), 'a yes goes back the same way');
-await post(ana, `/door/${ana.pub}/clear`, { knocks: [`${ben.pub}|friend`] });
+check((await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && (await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'a yes to an ask makes them friends on both doors');
+await post(eve, `/door/${ana.pub}`, { kind: 'yes', card: eve.card });
+check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(eve.pub), 'a yes nobody asked for makes no one a friend');
+await post(ana, `/door/${ana.pub}/clear`, { knocks: [`${ben.pub}|friend`, `${eve.pub}|yes`] });
 check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.knocks?.length, 'and a door is cleared once answered');
 
 // ---- private chats: a room for exactly two keys ----
@@ -126,6 +129,10 @@ const z2 = await visit(zed, 'chat', circle + '-x');
 z2.send({ t: 'report', pub: ana.pub, why: 'unkind' }); await wait(100);
 check(!z2.last('quiet'), 'reports only count in the room they were made in');
 
+r = await post(eve, `/door/${ana.pub}/unfriend`, { pub: ben.pub });
+check(r.status === 403, 'only you can unfriend at your own door');
+await post(ana, `/door/${ana.pub}/unfriend`, { pub: ben.pub });
+check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && !(await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'removing a friend ends it on both doors');
 await post(ana, `/u/${other}/drop`, {}); await post(ben, `/u/ben-${tag}/drop`, {});
 check((await get(`/u/${other}`)).status === 404, 'a name can be taken down');
 check((await post(ana, `/door/${ana.pub}/read`, {})).body?.handle === '', 'and their door forgets it too');
