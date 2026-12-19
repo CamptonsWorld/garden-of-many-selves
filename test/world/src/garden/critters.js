@@ -130,6 +130,8 @@ export function makeCritters(skin, { baked = false } = {}) {
   }
 
   return {
+    /** The tools themselves, for creatures made elsewhere in the same way (the familiars, world/src/places/familiar.js). */
+    kit: { figure, limb, body },
     rabbit(fur = 0xb89a7a) {
       const g = body(), pale = mix(fur, 0xfaf3e6, 0.7), deep = mix(fur, 0x2a1a10, 0.4);
       const fig = figure('rabbit' + fur, [-0.36, 0.44, 0, 0.76], null, (s) => {
@@ -291,3 +293,6 @@ export function makeCritters(skin, { baked = false } = {}) {
     },
   };
 }
+
+// the shapes and paint helpers, for the familiars (world/src/places/familiar.js)
+export { loft, face, pent, box, round, dab, mix, css, rng, DARK };
