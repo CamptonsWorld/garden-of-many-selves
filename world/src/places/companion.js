@@ -10,18 +10,23 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTo = (a, b, k) => wrap(a + wrap(b - a) * k);
 
 /** The creature in plain colour, for a land painted that way (its own materials want lamps). A flat-faced figure
- *  (one made like the Garden's wild creatures) is given each face's light and shade as paint, as they are out there. */
+ *  (one made like the Garden's wild creatures, or a person's own: avatar.js) is given each face's light and shade as
+ *  paint, as they are out there. `light(n)`: how bright a face turned toward `n` is, 0 to 1 (the creatures' own
+ *  light unless said). */
 const SUN = new THREE.Vector3(0.32, 0.8, 0.5).normalize();
-function flatten(root) {
+const creatureLight = (n) => Math.min(1, 0.6 + 0.4 * Math.max(0, n.dot(SUN)) + (n.y < -0.35 ? -0.1 : 0));
+export function flatten(root, light = creatureLight) {
   const made = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   root.traverse((o) => {
     const m = o.material;
     if (!o.isMesh || !m?.isMeshStandardMaterial) return;
-    const geo = o.geometry, pos = geo.attributes.position, col = geo.attributes.color, faceted = !!m.flatShading && !geo.index && !!col && pos.count % 3 === 0;
+    const geo = o.geometry, pos = geo.attributes.position, faceted = !!m.flatShading && !geo.index && pos.count % 3 === 0;
     if (faceted) {
+      let col = geo.attributes.color;
+      if (!col) { col = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3); geo.setAttribute('color', col); }
       for (let i = 0; i < pos.count; i += 3) {
         a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
-        const n = b.sub(a).cross(c.sub(a)).normalize(), shade = Math.min(1, 0.6 + 0.4 * Math.max(0, n.dot(SUN)) + (n.y < -0.35 ? -0.1 : 0));
+        const shade = light(b.sub(a).cross(c.sub(a)).normalize());
         for (let k = 0; k < 3; k++) col.setXYZ(i + k, shade, shade, shade);
       }
       col.needsUpdate = true;
