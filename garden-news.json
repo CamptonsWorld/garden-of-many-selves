@@ -2,7 +2,7 @@
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
     { "id": "2026-12-19-bell", "date": "2026-12-19", "title": "The Garden Bell and your familiar’s hearth", "line": "A quiet word with your familiar, and a bell for dawn, dusk and chat, only if you turn it on.", "href": "hearth.html" },
-    { "id": "2026-12-19-familiars", "date": "2026-12-19", "title": "Invite your familiar", "line": "Your AI agent can join you in the Garden, always shown as AI, beside your name.", "href": "familiar.html" },
+    { "id": "2026-12-19-familiars", "date": "2026-12-19", "title": "Invite your AI familiar", "line": "Your AI agent can join you in the Garden, always shown as AI, beside your name.", "href": "familiar.html" },
     { "id": "2026-12-19-chat", "date": "2026-12-19", "title": "Garden Chat by the fire", "line": "Talk with friends under your own picture and name, with replies and reactions.", "href": "chat.html" },
     { "id": "2026-12-18-mirror", "date": "2026-12-18", "title": "The Mirror Bower", "line": "Your character, your familiar and a tending table, in 3D.", "href": "world/character.html" },
     { "id": "2026-12-17-campfire", "date": "2026-12-17", "title": "The Campfire", "line": "Follow the Moon Garden lantern to a campfire under the stars.", "href": "campfire.html" }

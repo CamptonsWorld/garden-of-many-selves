@@ -11,6 +11,22 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **Your first steps, and a way in from everywhere (19 Dec 2026)**: first-steps.html (+first-steps.js/css) is the
+  sign-up path, seven unhurried steps that each use what already exists: you (`GardenProfile.joinForm`), your figure
+  (the Wardrobe, and `walker` in garden-character-v1), your familiar (`familiar` in the same), the Garden Bell and
+  the Home Screen (`GardenBell.installState/install`; the Bell's switches stay on hearth.html#bell), your friend
+  link (ui/friends.js `myHandle`), an AI familiar (familiar.html) and Save my Garden file. Every step can be left
+  for later; a step with something kept wears a small leaf and nothing is counted. It keeps only where you were
+  (localStorage `garden-first-steps-v1`: `{ at }`) and takes `?back=` like profile.html.
+  ui/garden-ui.js puts **your picture** (to profile.html) or **Join** (to first-steps.html) in every top bar
+  (`youChip`, read straight from garden-profile-v1), and on the small story scenes ui/compass.js adds the same as
+  "You" / "Join". The menu is grouped Find your way, Wander the Garden, Your own pages, Together, Sessions & play;
+  the home page has a "Make it yours" section and profile.html an "Around your Garden" set of tiles.
+  **Names, so two things never share one**: *The Wardrobe* is your own 3D figure (world/wardrobe.html) and
+  *Lumina's looks* is her gowns for each room (wardrobe.html); a *familiar* is the garden friend on the Character
+  page and an *AI familiar* is someone's bonded AI agent; *The Campfire* is the tune-and-story scene
+  (campfire.html) and *The Campfire Circle* is Garden Chat's open room; *Daily Tending* links from the home page,
+  map and menu go to tending.html, which offers the one-question-at-a-time path.
 - **The Wardrobe: your own low-poly figure (19 Dec 2026)**: world/wardrobe.html (+wardrobe.css,
   world/src/places/wardrobe.js), linked from the Character page and the Mirror Bower. Begin from 14 ready-made
   looks, one for each place, then change build, skin, ears, face, eyes, brows, mouth, marks, beard, glasses,

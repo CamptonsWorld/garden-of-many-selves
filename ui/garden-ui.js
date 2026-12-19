@@ -29,7 +29,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 /* page → backdrop art + sound scene */
 const PAGE={
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -167,9 +167,27 @@ const ICON={
  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'
 };
 function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
-function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m);return t}
+/* who you are, in the corner of every page: your picture (to your place in the Garden), or Join (to your first steps).
+   Read straight from the profile this browser keeps, so no page has to load anything more for it. */
+function youChip(){
+ const a=document.createElement("a");
+ function paint(){
+  let p=null;try{p=JSON.parse(localStorage.getItem("garden-profile-v1"))}catch{}
+  if(!p||typeof p!=="object"||typeof p.pub!=="string"){a.className="g-join";a.href=asset("first-steps.html");a.removeAttribute("aria-label");a.title="Join the Garden: a picture, a name and a colour";a.textContent="Join";a.hidden=page==="first-steps";return}
+  a.hidden=false;a.className="g-you";a.href=asset("profile.html");a.title="Your place in the Garden";
+  const name=typeof p.name==="string"?p.name.trim().slice(0,38):"",color=/^#[0-9a-f]{6}$/i.test(p.color||"")?p.color:"#e9c983";
+  a.setAttribute("aria-label",name?name+": your place in the Garden":"Your place in the Garden");
+  if(page==="profile")a.setAttribute("aria-current","page");
+  const f=document.createElement("span");f.className="g-you-face";f.style.setProperty("--c",color);
+  const src=p.pic==="photo"&&/^data:image\//.test(p.photo||"")?p.photo:/^fam-[a-z]+$/.test(p.pic||"")?asset("art/sheets/"+p.pic+".webp"):"";
+  if(src){const i=new Image();i.alt="";i.draggable=false;i.src=src;f.append(i)}else f.textContent=(Array.from(name)[0]||"\u2726").toLocaleUpperCase();
+  a.replaceChildren(f);
+ }
+ paint();addEventListener("garden-profile",paint);addEventListener("storage",e=>{if(!e.key||e.key==="garden-profile-v1")paint()});addEventListener("pageshow",e=>{if(e.persisted)paint()});
+ return a}
+function tools(){const t=document.createElement("div");t.className="g-tools";t.append(youChip());const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m);return t}
 function topbar(){
- if(page==="index")return;
+ if(page==="index"){document.querySelector(".t-nav")?.prepend(youChip());return}
  let h=document.querySelector(".g-topbar")||document.querySelector("header.bar,header.quest-mast,body>header.frame,header.room-bar");
  if(!h)return;h.classList.add("g-topbar");
  const back=document.querySelector("main>nav.garden-backbar");if(back&&!h.contains(back)){back.classList.remove("garden-backbar");h.append(back)}
@@ -182,40 +200,50 @@ function topbar(){
 
 /* ================================================================= MENU */
 const Menu=(()=>{let el,lastFocus;
- const GROUPS=[
+ const joined=()=>{try{return typeof JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub==="string"}catch{return false}};
+ const groups=()=>[
   ["Find your way",[
    {href:"map.html#walk",img:thumb("self","path"),name:"Walk with Lumina",line:"Follow the lanterns into the woods."},
-   {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place or resume the trail."},
+   {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"The Painted Garden from above. Pick a place or resume the trail."},
+   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"Walk the Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
-   {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina’s wardrobe",line:"See her looks for each room."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
   ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
   ["Your own pages",[
-   {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and your character page."},
+   joined()?{href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, your friend link, what others see, save it all."}
+    :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"A picture, a name and a colour. No email, no password."},
+   {href:"first-steps.html",img:thumb("self","room"),name:"Your first steps",line:"Your figure, familiar, the Bell and friends, one step at a time."},
+   {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
+   {href:"world/wardrobe.html",img:asset("art/wardrobe-small.webp"),name:"The Wardrobe",line:"Dress your own figure for the 3D Garden."},
+   {href:"world/character.html",img:thumb("moon","path"),name:"The Mirror Bower",line:"Meet your character and familiar in 3D."},
+   {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and everything you kept."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
-   {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."},
-   {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar’s hearth",line:"A quiet word with your familiar, and the Garden Bell."},
-   {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, what others see, save it all."}]],
+   {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
+  ["Together",[
+   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"The Campfire Circle, private circles and your friends."},
+   {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
+   {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
+   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
-   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
-   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"Talk by the fire with friends, under your own picture and name."},
-   {href:"familiar.html",img:thumb("moon","room"),name:"Invite your familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
-   {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."}]]
+   {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
+   {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina\u2019s looks",line:"See what she wears in each room."},
+   {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]]
  ];
  function build(){
   el=document.createElement("div");el.id="g-menu";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Garden menu");
   let d=0;
   el.innerHTML='<div class="g-menu-head"><a class="g-brand" href="'+asset("index.html")+'">Garden of Many Selves</a><div class="g-tools"></div></div><div class="g-menu-body">'+
-   GROUPS.map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>'<a class="g-card" style="--d:'+(d+=35)+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>").join("")+"</div></section>").join("")+
+   groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>'<a class="g-card" style="--d:'+(d+=35)+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>").join("")+"</div></section>").join("")+
    '</div><div class="g-menu-foot"><a href="'+asset("map.html")+'">Open the full map</a><span>·</span><a href="'+asset("explore.html#free")+'">Free practices</a><span>·</span><a href="'+asset("explore.html#support")+'">Safety &amp; support</a></div>';
   const tl=el.querySelector(".g-tools");tl.append(soundButton());const x=document.createElement("button");x.type="button";x.className="g-icon-btn";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="g-lbl">Close</span>';x.onclick=close;tl.append(x);
   el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);
  }
+ addEventListener("garden-profile",()=>{if(el&&!el.classList.contains("open")){el.remove();el=null}});
  function open(){if(!el)build();lastFocus=document.activeElement;el.classList.add("open");document.body.style.overflow="hidden";Sound.ui("open");setTimeout(()=>el.querySelector(".g-card")?.focus({preventScroll:true}),60)}
  function close(){el.classList.remove("open");document.body.style.overflow="";lastFocus?.focus?.({preventScroll:true})}
  return{open,close};
@@ -262,7 +290,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  function content(){const s=custom||SAY[page]||SAY.explore;return s}
  function render(){const [text,...links]=content();panel.querySelector(".g-guide-say").textContent=text;
   const room=location.hash.match(/^#(?:arrive|room)-([a-z]+)$/)?.[1];
-  links.push(["wardrobe.html#"+(room||"self"),"self:path","Lumina’s wardrobe","See her look for "+(PLACES[room]?.name||"the Tree of Self")+"."]);
+  links.push(["wardrobe.html#"+(room||"self"),"self:path","Lumina’s looks","See what she wears in "+(PLACES[room]?.name||"the Tree of Self")+"."]);
   panel.querySelector(".g-guide-links").innerHTML=links.map(([href,im,b,sm])=>'<a href="'+asset(href)+'"><img src="'+img(im)+'" alt=""><span><b>'+b+'</b><small>'+sm+"</small></span></a>").join("")}
  function build(){
   wrap=document.createElement("div");wrap.id="g-lumina";
