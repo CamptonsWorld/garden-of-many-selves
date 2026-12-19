@@ -4,6 +4,8 @@ import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
 const BASE = process.env.GARDEN_ROOMS || 'ws://127.0.0.1:8787', ORIGIN = process.env.GARDEN_ORIGIN || 'http://localhost:8000';
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// (a Wardrobe figure as a card carries it: GardenProfile.figOf in ui/src/garden-profile.js)
+const FIG = 'a1.slender.full.oval.long.starry.soft.smile.star.none.braid.star-crown.staff.none.oracle.cdbde6.c8962a.7a4f8f.6a4a8e.a07ac0.e8c35a.c3a3e8.e8c35a..1.';
 let failed = 0;
 const check = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
 
@@ -23,7 +25,7 @@ async function visitor(name, { room = 'sun', circle = process.env.GARDEN_CIRCLE 
       if (m.t === 'challenge') {
         const sig = await signAsync(new TextEncoder().encode(`garden-together/v1|${m.room}|${m.n}`), seed);
         if (badSig) sig[0] ^= 1;
-        v.send({ t: 'hello', pub, sig: b64u(sig), card: { id: name + '-ID', name, color: '#9CC79A', about: 'Here for the  sunrises', pic: 'fam-owl', familiar: { kind: 'fox', name: 'Ember', color: '#e0703a' }, look: { cloak: '#336655', bad: 'x' }, atlas: { sun: 'Leo' }, secret: 'journal' }, at: { p: [1, 0, 2], r: 0.5, a: 'idle' }, blocks });
+        v.send({ t: 'hello', pub, sig: b64u(sig), card: { id: name + '-ID', name, color: '#9CC79A', about: 'Here for the  sunrises', pic: 'fam-owl', familiar: { kind: 'fox', name: 'Ember', color: '#e0703a' }, look: { cloak: '#336655', bad: 'x' }, atlas: { sun: 'Leo' }, fig: FIG, secret: 'journal' }, at: { p: [1, 0, 2], r: 0.5, a: 'idle' }, blocks });
       }
       if (m.t === 'welcome') { v.you = m.you; res(); }
       if (m.t === 'full' || m.t === 'err') res();
@@ -46,6 +48,10 @@ await wait(150);
 const join = ana.last('join');
 check(join?.card?.name === 'Ben' && !('secret' in join.card) && !('bad' in join.card.look), 'the first hears the second arrive, with only the card fields allowed');
 check(join?.card?.color === '#9cc79a' && join.card.about === 'Here for the sunrises' && join.card.pic === 'fam-owl', 'the card carries their colour, a line about them and which picture they wear');
+check(join?.card?.fig === FIG, 'and their own 3D figure, as one short string');
+ben.send({ t: 'card', card: { id: 'Ben-ID', name: 'Ben', fig: 'a1.<b>hi</b>' } });
+await wait(150);
+check(ana.last('card')?.card?.name === 'Ben' && !('fig' in ana.last('card').card), 'a figure that isn’t plain ids and colours is left out');
 
 ana.send({ t: 'm', p: [3.2, 0.1, -1.4], r: 1.2, a: 'walk', v: 1.4 });
 await wait(150);
