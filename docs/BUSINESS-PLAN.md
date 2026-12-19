@@ -50,7 +50,7 @@ practitioner agrees to the care-not-cure wording and a short code of conduct.
 ## 3. Products
 
 Full design and image prompts for the deck and box are in `TAROT-AND-MYSTERY-BOX.md`; the ebook is in `EBOOK.md`.
-The shop page (`shop.html`, coming soon), planned prices, the Garden Letter sign-up and the $500,000 2027 campaign
+The shop page (parked in `drafts/shop-and-campaign/`), planned prices, the Garden Letter sign-up and the $500,000 2027 campaign
 are in `SHOP-AND-CAMPAIGN.md` *(proposal, 19 Dec 2026)*.
 
 | Product | What it is | First version |

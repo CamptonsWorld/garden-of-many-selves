@@ -1,6 +1,10 @@
 # The shop, the Garden Letter and the 2027 campaign
 
-Status: **draft, 19 Dec 2026** (Campton asked for a newsletter sign-up, a shop page and a $500,000 campaign for 2027).
+Status: **draft, parked for later development (Campton, 19 Dec 2026)**. The pages live in
+`drafts/shop-and-campaign/` (marked noindex) so they stay off the live site's menu; to launch, move them back to the
+repository root and drop the `../../` prefixes. The Menu's Take part group then lists them by itself.
+
+Original draft: **19 Dec 2026** (Campton asked for a newsletter sign-up, a shop page and a $500,000 campaign for 2027).
 Everything here is a *(proposal)* until the team confirms it. Read `MISSION.md` and `BUSINESS-PLAN.md` first.
 Cost and margin working is kept with the team, not in this public repository.
 
@@ -9,8 +13,8 @@ Cost and margin working is kept with the team, not in this public repository.
 | What | Where | State |
 |---|---|---|
 | The Garden Letter (newsletter sign-up) | `ui/letter.js` + `ui/letter.css`; put `<form class="g-letter" data-letter="news\|shop\|campaign">` on any page | Shown, **closed**: the field is disabled and nothing is sent or kept until a provider is set in `LETTER` at the top of `ui/letter.js` |
-| The Garden Shop | `shop.html`, `shop.css`, `shop-data.js` (all products and planned prices) | Coming soon, no checkout. `GARDEN_SHOP.open` and each item's `buy` link turn checkout on later |
-| Grow the Garden, 2027 | `campaign.html` (blooms, budget, rewards and seasons are arrays in its script) | Plan only; nothing can be pledged |
+| The Garden Shop | `drafts/shop-and-campaign/`: `shop.html`, `shop.css`, `shop-data.js` (all products and planned prices) | Coming soon, no checkout. `GARDEN_SHOP.open` and each item's `buy` link turn checkout on later |
+| Grow the Garden, 2027 | `drafts/shop-and-campaign/campaign.html` (blooms, budget, rewards and seasons are arrays in its script) | Plan only; nothing can be pledged |
 
 Product pictures are the Garden's paintings standing in until real product photos exist.
 
