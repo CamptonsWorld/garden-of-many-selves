@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your familiar’s hearth · Garden of Many Selves</title>
+<meta name="description" content="A quiet word with your familiar about your garden, a private line to an AI familiar if you have one, and the Garden Bell for dawn, dusk and chat.">
+<meta name="theme-color" content="#0a1712"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Garden">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="hearth.css">
+<script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
+<script defer src="ui/character-model.js"></script><script defer src="quest.js"></script><script defer src="flower-catalog.js"></script><script defer src="ui/garden-today.js"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/garden-bell.js"></script>
+<script type="module" src="hearth.js"></script>
+</head>
+<body class="hh">
+<header class="bar">
+ <a class="brand" href="index.html">Garden of Many Selves</a>
+ <nav aria-label="Garden navigation"><a class="button" href="tending.html">Daily Tending</a><a class="button" href="chat.html">Garden Chat</a></nav>
+</header>
+<main id="hh-main">
+ <header class="hh-head">
+  <p class="eyebrow">Garden of Many Selves</p>
+  <h1>Your familiar’s hearth</h1>
+  <p class="hh-lead">Sit a while. Your familiar tells you how your garden is, and the Garden Bell can call you at dawn and dusk, only if you’d like it to.</p>
+ </header>
+
+ <div class="hh-layout">
+  <section class="hh-talk g-plaque" aria-label="Talking with your familiar">
+   <div class="hh-tabs" id="hh-tabs" role="tablist" aria-label="Who you’re talking with"></div>
+   <header class="hh-who" id="hh-who"></header>
+   <ol class="hh-log" id="hh-log" aria-live="polite"></ol>
+   <div class="hh-chips" id="hh-chips"></div>
+   <form class="hh-compose" id="hh-compose" autocomplete="off">
+    <label class="hh-sr" for="hh-text">Write to your familiar</label>
+    <textarea id="hh-text" rows="1" maxlength="200" placeholder="Write to your familiar"></textarea>
+    <button class="hh-send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-5 16-3.5-6.5L4 12Z"/><path d="m11.5 13.5 3.5-3.5"/></svg></button>
+   </form>
+   <p class="hh-fine" id="hh-fine"></p>
+  </section>
+
+  <aside class="hh-side">
+   <section class="hh-bell g-plaque" id="bell" aria-labelledby="hh-bell-title">
+    <h2 id="hh-bell-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg> The Garden Bell</h2>
+    <p class="hh-note">It’s off until you turn it on, and it rings only for what you choose. You can quiet it any time.</p>
+    <div id="hh-bell-body"></div>
+   </section>
+   <section class="hh-promise g-plaque" aria-labelledby="hh-promise-title">
+    <h2 id="hh-promise-title">What stays here</h2>
+    <ul>
+     <li>What your familiar tells you comes from what this browser already keeps: your tending, today’s invitation and your Herbarium. None of it is sent anywhere.</li>
+     <li>What you write to your garden familiar stays in this browser too. You can clear it any time.</li>
+     <li>The Bell is only told when to ring, and “today’s dawn is kept”, never what you wrote. Chat bells say who wrote and where, never the words.</li>
+     <li>An AI familiar’s line goes through the Garden’s room server so your agent can read it. Only you and familiars bonded to you can enter it, and notes are let go after 14 days.</li>
+    </ul>
+   </section>
+  </aside>
+ </div>
+</main>
+</body>
+</html>

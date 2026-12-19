@@ -243,7 +243,7 @@ const SAY={
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
  "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
  "Nothing here is graded, and there's no wrong way to wander. What you keep stays on your own device, yours alone to tend.",
- "You can wander the painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
+ "You can wander the Painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
  "I'll walk with you the whole way. Choose your path at the arch, and come in."];
 const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or

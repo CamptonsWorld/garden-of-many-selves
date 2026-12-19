@@ -1,4 +1,4 @@
-// Shared by the painted Garden, the 3D rooms and the valley. All audio is made
+// Shared by the Painted Garden, the 3D rooms and the valley. All audio is made
 // locally. No permanent musical notes, samples to download, or repeating score.
 const random = (a, b) => a + (b - a) * Math.random();
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -222,7 +222,7 @@ export function createWoodland(ctx, destination = ctx.destination) {
   };
 }
 
-// The 3D pages do not load the painted Garden's toolbar. Keep the same preference
+// The 3D pages do not load the Painted Garden's toolbar. Keep the same preference
 // on both sides of the doorway, and start only on a real user gesture.
 export function roomSound(id, container, existing = null) {
   if (!container || new URLSearchParams(location.search).has('nosound')) return;

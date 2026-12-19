@@ -1,0 +1,20 @@
+/* Someone's page in the Garden (u.html, at /u/<name>): their plaque from profile.css, and a little more below it. */
+.uf-page{max-width:900px;margin:0 auto}
+.uf-card{animation:uf-rise .6s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
+.uf-card.missing .pf-me{opacity:.5}
+body.uf .uf-card h1{background:none;color:#fbe7b4}
+.uf-pr{display:inline-block;margin-left:8px;font-size:.85em;color:#cfc5ae;font-style:normal}
+.uf-link{color:#fbe7b4;overflow-wrap:anywhere}
+.uf-more{box-sizing:border-box;margin-top:22px;padding:clamp(22px,3.4vw,36px)}
+.uf-more h2{margin:0 0 6px;font-size:clamp(22px,2.2vw,28px);color:#fbe7b4}
+.uf-more .gk-join{margin-top:12px}
+.uf-name-form{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.uf-name-form label{display:flex;align-items:center;flex:1 1 280px;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(233,201,131,.3);background:rgba(3,9,7,.5)}
+body.uf .uf-name-form label>span,body.uf .uf-name-form input{font:18px var(--g-text,"EB Garamond",Georgia,serif);letter-spacing:0;text-transform:none}
+body.uf .uf-name-form label>span{flex:none;color:#bfb6a1}
+.uf-name-form label:focus-within{border-color:rgba(251,231,180,.6)}
+body.uf .uf-name-form input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:#f3ecdc;outline:none}
+.uf-fine{margin-top:22px}
+body.uf .pf-status:empty{display:none}
+@keyframes uf-rise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.uf-card{animation:none}}

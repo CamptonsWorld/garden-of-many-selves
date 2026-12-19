@@ -106,7 +106,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: stepped });
 } catch {
-  $('loading-line').textContent = 'This scene needs WebGL 2. The painted Garden map still works.';
+  $('loading-line').textContent = 'This scene needs WebGL 2. The Painted Garden map still works.';
   throw new Error('no WebGL 2');
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, params.has('dpr') ? Number(params.get('dpr')) : 1.5));

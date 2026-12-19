@@ -195,6 +195,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and your character page."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."},
+   {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar’s hearth",line:"A quiet word with your familiar, and the Garden Bell."},
    {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, what others see, save it all."}]],
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
@@ -242,7 +243,7 @@ const SAY={
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
  "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
  "Nothing here is graded, and there's no wrong way to wander. What you keep stays on your own device, yours alone to tend.",
- "You can wander the painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
+ "You can wander the Painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
  "I'll walk with you the whole way. Choose your path at the arch, and come in."];
 const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
@@ -482,6 +483,8 @@ addEventListener("dragover",e=>{if(window.__gardenDrops||e.defaultPrevented||!ma
 addEventListener("drop",e=>{if(window.__gardenDrops||e.defaultPrevented)return;const f=[...(e.dataTransfer?.files||[])].find(x=>/\.(garden|json)$/i.test(x.name));if(!f)return;e.preventDefault();
  const open=()=>window.GardenProfile?.openKeep("open",{file:f});if(window.GardenProfile)return open();
  const s=document.createElement("script");s.src=asset("ui/garden-profile.js");s.onload=open;document.head.append(s)});
+/* the Garden Bell (ui/garden-bell.js): once someone has turned it on, any page tells it when today's tending is kept */
+try{if(!window.GardenBell&&JSON.parse(localStorage.getItem("garden-bell-v1"))?.on){const s=document.createElement("script");s.src=asset("ui/garden-bell.js");s.defer=true;document.head.append(s)}}catch{}
 window.Garden={sound:Sound,setArt,lumina:Lumina,menu:Menu,toast,go,fireflies,places:PLACES,thumb,asset,tools,soundButton};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

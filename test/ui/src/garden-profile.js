@@ -29,6 +29,8 @@ export const PICS = [['fox', 'Fox'], ['owl', 'Owl'], ['fawn', 'Fawn'], ['cat', '
 export const COLOURS = [['#e9c983', 'Gold'], ['#f0a35e', 'Ember'], ['#e8a0b4', 'Rose'], ['#c98bd6', 'Orchid'], ['#9d8cf0', 'Iris'], ['#7fb2e5', 'Sky'], ['#5fbfae', 'Teal'], ['#9cc79a', 'Moss'], ['#d6cfa8', 'Wheat'], ['#e5e1f2', 'Moonlight']];
 const PIC_IDS = new Set(PICS.map(([id]) => id));
 const HEX = /^#[0-9a-f]{6}$/i, SEED = /^[A-Za-z0-9_-]{43}$/;
+/** A friend link's name: gardenofmanyselves.com/u/<handle> (3 to 24 lowercase letters, digits and single dashes). */
+export const HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,22}[a-z0-9]$/;
 const PHOTO = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 /** The longest picture a room will carry (a 128 px square comes to about 6,000). */
 export const PHOTO_MAX = 15000;
@@ -110,7 +112,9 @@ function clean(p) {
     pronouns: txt(p.pronouns, 24), show, muted: list(p.muted), blocked: list(p.blocked), quiet: !!p.quiet,
     known: known(p.known, [...list(p.muted), ...list(p.blocked)]),
     keyKept: true, // (pages from before the simple profile asked for this)
+    handle: HANDLE.test(p.handle || '') ? p.handle : '',
   };
+  if (!out.handle) delete out.handle;
   if (!words) delete out.words;
   if (!seed) delete out.seed;
   return out;
@@ -147,7 +151,7 @@ export async function join(words) {
   const keep = was && was.pub === pub ? was : { show: SHOW_DEFAULT };
   return save({ ...keep, seed: '', words: check.words.join(' '), pub, id: await gardenIdFor(pub), created: was?.pub === pub ? was.created : new Date().toISOString() });
 }
-/** Changes the profile: name, about, color, pic, photo, pronouns, show, muted, blocked, quiet. */
+/** Changes the profile: name, about, color, pic, photo, pronouns, show, muted, blocked, quiet, handle. */
 export function update(change) {
   const p = profile();
   if (!p) throw oops('Join the Garden first.', 'none');
@@ -163,6 +167,66 @@ export async function sign(message) {
   if (!p) throw oops('Join the Garden first.', 'none');
   return { pub: p.pub, sig: b64u(await signAsync(typeof message === 'string' ? enc.encode(message) : message, await seedOf(p))) };
 }
+
+// ---- private chats, sealed so only the two people in them can read them ----------------------------------------------
+// The key that signs also seals: its X25519 twin (RFC 7748, from the same secret as RFC 8032 makes it), a shared secret
+// with the other person's key, HKDF-SHA-256 and AES-GCM. The room in between only ever holds the sealed boxes.
+const P25519 = 2n ** 255n - 19n, AAD = enc.encode('garden-dm/v1');
+const md = (a) => { const r = a % P25519; return r < 0n ? r + P25519 : r; };
+const pw = (b, e) => { let r = 1n; b = md(b); while (e > 0n) { if (e & 1n) r = md(r * b); b = md(b * b); e >>= 1n; } return r; };
+const fromLE = (b) => { let n = 0n; for (let i = b.length - 1; i >= 0; i--) n = (n << 8n) | BigInt(b[i]); return n; };
+const toLE = (n) => { const o = new Uint8Array(32); for (let i = 0; i < 32; i++) { o[i] = Number(n & 255n); n >>= 8n; } return o; };
+/** X25519 (RFC 7748): a 32-byte secret times a 32-byte u-coordinate. */
+export function x25519(secret, u) {
+  const k = Uint8Array.from(secret); k[0] &= 248; k[31] &= 127; k[31] |= 64;
+  const n = fromLE(k), x1 = fromLE(u) & ((1n << 255n) - 1n);
+  let x2 = 1n, z2 = 0n, x3 = x1, z3 = 1n, swap = 0n;
+  for (let t = 254n; t >= 0n; t--) {
+    const bit = (n >> t) & 1n;
+    swap ^= bit;
+    if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2]; }
+    swap = bit;
+    const A = md(x2 + z2), AA = md(A * A), B = md(x2 - z2), BB = md(B * B), E = md(AA - BB), C = md(x3 + z3), D = md(x3 - z3), DA = md(D * A), CB = md(C * B);
+    x3 = md((DA + CB) ** 2n); z3 = md(x1 * md((DA - CB) ** 2n)); x2 = md(AA * BB); z2 = md(E * md(AA + 121665n * E));
+  }
+  if (swap) { [x2, x3] = [x3, x2]; [z2, z3] = [z3, z2]; }
+  return toLE(md(x2 * pw(z2, P25519 - 2n)));
+}
+/** An Ed25519 public key's X25519 twin: u = (1 + y) / (1 − y). */
+export function edToX(pub) {
+  const y = fromLE(typeof pub === 'string' ? unb64u(pub) : pub) & ((1n << 255n) - 1n);
+  return toLE(md((1n + y) * pw(1n - y, P25519 - 2n)));
+}
+const pairKeys = new Map();
+function pairKey(theirPub) {
+  const p = profile();
+  if (!p) return Promise.reject(oops('Join the Garden first.', 'none'));
+  const k = `${p.pub}|${theirPub}`;
+  if (!pairKeys.has(k)) pairKeys.set(k, (async () => {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-512', await seedOf(p)));
+    const shared = x25519(h.slice(0, 32), edToX(theirPub));
+    if (shared.every((b) => b === 0)) throw oops('That key can’t be written to.', 'key');
+    const ikm = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: AAD, info: enc.encode([p.pub, theirPub].sort().join('|')) }, ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  })().catch((e) => { pairKeys.delete(k); throw e; }));
+  return pairKeys.get(k);
+}
+/** Seals words for one other person (by public key): only their browser and yours can open it. */
+export async function sealFor(theirPub, text) {
+  const key = await pairKey(theirPub), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: AAD }, key, enc.encode(text)));
+  const out = new Uint8Array(12 + ct.length);
+  out.set(iv); out.set(ct, 12);
+  return b64u(out);
+}
+/** Opens words sealed between you and them; null when it isn't for you or was changed on the way. */
+export async function openFrom(theirPub, box) {
+  try {
+    const b = unb64u(box), key = await pairKey(theirPub);
+    return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: AAD }, key, b.slice(12)));
+  } catch { return null; }
+}
+
 /** Mutes (hides their messages) or unmutes someone, by public key. label: how to name them in the list. */
 export function mute(pub, on = true, label = '') { const p = profile(); if (!p) return; update({ muted: on ? [...new Set([...p.muted, pub])] : p.muted.filter((x) => x !== pub), known: label ? { ...p.known, [pub]: label } : p.known }); }
 /** Blocks (neither sees the other) or unblocks someone, by public key. */
@@ -187,6 +251,7 @@ export function publicCard() {
   if (p.pic === 'photo' && p.photo) out.pic = picName(p.photo);
   else if (p.pic) out.pic = p.pic;
   if (s.pronouns && p.pronouns) out.pronouns = p.pronouns;
+  if (p.handle) out.handle = p.handle;
   if ((s.look || p.pic === 'look') && c.look && typeof c.look === 'object') {
     const look = {};
     for (const k of ['skin', 'hair', 'cloak', 'scarf', 'glow']) if (HEX.test(c.look[k] || '')) look[k] = c.look[k];
