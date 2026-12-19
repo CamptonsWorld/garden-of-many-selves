@@ -3,6 +3,7 @@
 // rooms.test.mjs).
 import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 
 const BASE = process.env.GARDEN_ROOMS || 'ws://127.0.0.1:8787', ORIGIN = process.env.GARDEN_ORIGIN || 'http://localhost:8000';
 const HTTP = BASE.replace(/^ws/, 'http'), tag = Math.random().toString(36).slice(2, 7);
@@ -24,6 +25,17 @@ async function post(who, path, data, { t = Date.now(), badSig = false } = {}) {
 }
 const get = async (path) => { const res = await fetch(HTTP + path, { headers: { Origin: ORIGIN } }); return { status: res.status, body: await res.json().catch(() => null) }; };
 const pairCode = (a, b) => 'p' + createHash('sha256').update([a, b].sort().join('|')).digest('hex').slice(0, 32);
+// (on the test server, a pretend push service counts the Garden Bells that reach each browser; bell.test.mjs checks what's in them)
+const LOCAL = /^wss?:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(BASE), rang = new Map();
+const pushes = LOCAL ? createServer((req, res) => { req.resume(); req.on('end', () => { rang.set(req.url, (rang.get(req.url) || 0) + 1); res.writeHead(201).end(); }); }).listen(8799, '127.0.0.1') : null;
+async function bellFor(who, rooms) {
+  const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const path = `/${who.name}-${tag}`, endpoint = `http://127.0.0.1:8799${path}`;
+  const sub = { endpoint, keys: { p256dh: b64u(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey))), auth: b64u(crypto.getRandomValues(new Uint8Array(16))) } };
+  const sig = b64u(await signAsync(enc.encode(`garden-bell/v1|${createHash('sha256').update(endpoint).digest('hex').slice(0, 32)}`), who.seed));
+  const res = await fetch(`${HTTP}/bell/set`, { method: 'POST', headers: { 'content-type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ sub, rooms, pub: who.pub, sig }) });
+  return { path, ok: (await res.json().catch(() => ({}))).rooms?.includes('dm') };
+}
 
 async function visit(who, room, circle, extra = {}) {
   const ws = new WebSocket(`${BASE}/room/${room}?circle=${circle}`, { headers: { Origin: ORIGIN } });
@@ -91,12 +103,21 @@ check(!!a1.you && Array.isArray(a1.last('welcome').recent), 'a private chat open
 const e1 = await visit(eve, 'dm', code, { with: ben.pub });
 check(!e1.you && e1.last('err')?.why === 'pair', 'and not for anyone else');
 const box = b64u(crypto.getRandomValues(new Uint8Array(60)));
+const benBell = LOCAL ? await bellFor(ben, ['dm']) : null;
 a1.send({ t: 'c', id: 'dm0001aa', box });
 a1.send({ t: 'c', id: 'dm0002aa', text: 'plain words' });
 await wait(300);
 r = await post(ben, `/door/${ben.pub}/read`, {});
 const note = r.body?.dms?.find((d) => d.from === ana.pub);
 check(note?.n === 1 && note.card.name === 'Ana', 'a message while they’re away leaves a note on their door (and plain words aren’t taken)');
+if (LOCAL) {
+  check(benBell.ok && rang.get(benBell.path) === 1, 'and rings their Garden Bell, when they asked to hear when a friend writes');
+  const e2 = await visit(eve, 'dm', pairCode(eve.pub, ben.pub), { with: ben.pub });
+  e2.send({ t: 'c', id: 'dm0004aa', box }); await wait(300);
+  check((await post(ben, `/door/${ben.pub}/read`, {})).body?.dms?.some((d) => d.from === eve.pub) && rang.get(benBell.path) === 1, 'someone who isn’t their friend leaves a note, but rings no bell');
+  e2.ws.close();
+  await post(ben, `/door/${ben.pub}/clear`, { dms: [eve.pub] });
+}
 const b1 = await visit(ben, 'dm', code, { with: ana.pub });
 const kept = b1.last('welcome').recent || [];
 check(kept.length === 1 && kept[0].box === box && !('text' in kept[0]) && kept[0].pub === ana.pub, 'when they come, the sealed message is waiting for them');
@@ -138,5 +159,6 @@ check((await get(`/u/${other}`)).status === 404, 'a name can be taken down');
 check((await post(ana, `/door/${ana.pub}/read`, {})).body?.handle === '', 'and their door forgets it too');
 for (const v of [a1, b1, zed, r1, r2, r3, z2, e1]) v.ws.close();
 await wait(200);
+pushes?.close();
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
