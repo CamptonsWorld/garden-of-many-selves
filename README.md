@@ -49,6 +49,7 @@ and how to rebuild the bundles are in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 | | |
 |---|---|
+| [State of the Garden](docs/STATE-OF-THE-GARDEN.md) | what is live, where it lives, who looks after it, and what is open |
 | [Mission and principles](docs/MISSION.md) | why the Garden exists and the rules every change follows |
 | [Business plan](docs/BUSINESS-PLAN.md) | practitioners, products, Kickstart Creator, Mission Fund, UCPS, phases |
 | [Organization](docs/ORGANIZATION.md) | who does what and how work flows |

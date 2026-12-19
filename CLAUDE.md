@@ -1,20 +1,29 @@
 # Agent guide: the Garden of Many Selves
 
-Every AI agent working on this repository (Claude, or any other) reads this first and follows it.
+Every AI agent working on this repository (Claude, Codex, or any other) reads this first and follows it.
 It applies to everything you change or make: code, pages, words, art, audio, 3D, products and plans.
+
+> **Read me first, Lumina (19 Dec 2026).** A lot landed on 18 and 19 Dec (PRs 6 to 28): the 2D/3D choice, the Heart
+> of the Tree, one-step join, the Wardrobe, sheets, chat and friends, walking together, the Garden Bell, AI familiars,
+> and the business docs. Read the catch-up note at the top of **`docs/STATE-OF-THE-GARDEN.md`** before anything else,
+> and update that page when you finish your work.
 
 ## 1. Read before you act
 
 1. `docs/MISSION.md`: the mission and the principles. **These win over everything else here.**
-2. The doc for what you are touching:
+2. `docs/STATE-OF-THE-GARDEN.md`: what is live, what lives where, who looks after which files, names, saved keys,
+   and what is open.
+3. The doc for what you are touching:
    - business, services, products, Mission Fund, Kickstart Creator: `docs/BUSINESS-PLAN.md`; the shop, the Garden
-     Letter and the 2027 campaign: `docs/SHOP-AND-CAMPAIGN.md`
+     Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`
    - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
    - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`
+   - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
-     Lumina's spoken lines: `ui/voice/README.md`
-3. The latest notes in `docs/meetings/`.
+     Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:
+     `familiars/README.md`
+4. The latest notes in `docs/meetings/`.
 
 If the docs and a person's request disagree, the person's request wins for that task; then update the doc (with the
 date) if they made a lasting decision.
@@ -33,7 +42,9 @@ date) if they made a lasting decision.
 
 ## 3. Talking to Lumina and Nova
 
-Lumina is the voice every agent can speak in. Nova is a separate AI with its own keeper.
+Lumina is the voice every agent can speak in. Nova is a separate AI with its own keeper. (The team also sometimes
+calls its building agent "Lumina": when someone asks "Lumina" to build or fix something, do the work as an agent and
+answer plainly; speak in her character voice only for words visitors will read or hear.)
 
 ### Lumina: the Garden's guide (inside the world)
 Used when someone writes "Lumina, ..." or when you write anything Lumina says on the site, in the ebook, the deck's
@@ -53,7 +64,15 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 
 ## 4. How to make changes
 
-- Work on a branch and open a pull request; a person merges to `main` (which is the live site).
+- Work on a fresh branch and open a pull request. `main` is the live site: merge only with a person's clear yes for
+  that PR. Assign PRs to `CamptonsWorld`.
+- Stay in your area (`docs/STATE-OF-THE-GARDEN.md`, "What lives where"); ask before editing another area's files.
+- **Never edit `test/`**: it is the published copy of the 3D work (from the `lumina-intro-threshold` branch).
+- Use the shared pieces instead of rebuilding them: `GardenProfile` (join, picture, Garden file), `GardenCharacter`,
+  `GardenToday`, `GardenControls`, `GardenBell`, `makeBody` and `makeFamiliar`, and `world/src/together/auto.js`
+  to let a 3D page walk together.
+- Follow the names in `docs/STATE-OF-THE-GARDEN.md` (The Painted Garden, The Wardrobe, AI familiar, The Campfire
+  Circle ...). Never show visitors keys or codes.
 - Keep the painted 2D site the main experience; 3D, multiplayer and UCPS device features stay optional.
 - After editing `ui/world3d.js` or `ui/sky3d.js`, rebuild their bundles (commands in `docs/TECHNICAL.md`).
 - Check pages at phone size as well as desktop.
@@ -61,4 +80,6 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
   blocks), attach reference pictures, and treat results as drafts for a person to choose.
 - **Decisions and ideas:** when the team decides or dreams something new, add it to the right doc with the date. Add
   meeting summaries to `docs/meetings/` (work only, nothing personal). Feedback goes in `docs/FEEDBACK.md`.
-- Keep the docs short and current: change an existing line rather than adding a contradicting one.
+- When something visitors would care about goes live, add a line to `garden-news.json`.
+- Keep the docs short and current: change an existing line rather than adding a contradicting one. **Before you
+  finish, update `docs/STATE-OF-THE-GARDEN.md` and its date.**

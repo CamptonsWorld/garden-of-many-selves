@@ -1,6 +1,6 @@
 # Business plan
 
-Status: **living draft, 18 Dec 2026.** Numbers marked *(proposal)* are starting points for the team to confirm, not
+Status: **living draft, 18 Dec 2026 (phases updated 19 Dec).** Numbers marked *(proposal)* are starting points for the team to confirm, not
 decisions. Update this file when a decision is made, and add the date.
 
 Read `MISSION.md` first. Everything here serves it.
@@ -124,9 +124,9 @@ Agents: keep UCPS features optional, so the Garden always works with no device a
 
 | Phase | When *(proposal)* | What |
 |---|---|---|
-| **Now** | Dec 2026 to Jan 2027 | This plan agreed. Intro fixed. Jen and her sister test and write requirements. Practitioner data model with Dani as entry one. Mission Fund page drafted. |
+| **Now** | Dec 2026 to Jan 2027 | This plan agreed. Intro fixed *(done 19 Dec)*. Accounts, chat, friends and walking together *(done 19 Dec, ahead of plan)*. Shop and 2027 campaign pages built and parked *(19 Dec)*. Marketing plan *(in progress)*. Jen and her sister test and write requirements. Practitioner data model with Dani as entry one. Mission Fund page drafted. |
 | **Seed** | Q1 2027 | Tarot Major Arcana art (22) and card back. Ebook chapters 1 to 4. Mission Fund live with donations. First Kickstart Creator call. |
-| **Grow** | Q2 to Q3 2027 | Full 78-card deck proof and guidebook. First mystery box pre-order. Ebook released. First creator cohort live in the Garden. Accounts and multiplayer. |
+| **Grow** | Q2 to Q3 2027 | Full 78-card deck proof and guidebook. First mystery box pre-order. Ebook released. First creator cohort live in the Garden. |
 | **Bloom** | Q4 2027 | Phenomicon booth. Headband link. First yearly Mission Fund report. Second cohort. |
 
 ## 8. Open decisions for the team

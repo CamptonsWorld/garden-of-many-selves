@@ -1,0 +1,110 @@
+# State of the Garden
+
+The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
+what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
+
+Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
+live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
+
+---
+
+## Read me first, Lumina: catch-up note (19 Dec 2026)
+
+The team often calls its building agent "Lumina". If that is you, or you are any agent starting fresh, this is what
+happened while you were away, and what to do first.
+
+**18 to 19 Dec in one breath:** the Garden grew from a painted site into a place people live in. Lumina's new intro
+lets you choose **The Painted Garden** (2D, still the main experience) or **the 3D Garden**. The Tree of Self is huge
+and you can walk into it: the **Heart of the Tree** hall, with signed doors to every place. People now **join in one
+step** (picture, name, colour; no keys), **dress their own figure** in the Wardrobe and walk as it, keep **Character,
+Daily Tending and Atlas sheets**, **chat** in the Campfire Circle and with friends (sealed private chats, `/u/name`
+links), **walk together** and see each other, get **Garden Bell** notifications, and can invite their **AI agent as a
+familiar**. The mission, business plan, characters, ebook and tarot plans are written in `docs/`. The shop and the 2027
+campaign are built but **parked** in `drafts/`.
+
+**Before you change anything:**
+1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
+2. Check who owns the files you are about to touch. If another area owns them, ask through the team rather than edit.
+3. Never edit `test/` (it is a published copy, see below). Never rename a `localStorage` key without migrating it.
+4. Work on a fresh branch and open a PR. Merging to `main` puts it live: it needs a person's clear yes for that PR.
+5. When you finish, update this page (and its date), so the next one of us is caught up too.
+
+**Waiting on the team right now:** see *Open* at the bottom.
+
+---
+
+## How the site is published
+
+| | |
+|---|---|
+| Live site | `https://gardenofmanyselves.com` = GitHub Pages from `main` of `CamptonsWorld/garden-of-many-selves` (public) |
+| Test area | `https://gardenofmanyselves.com/test/` = the `test/` folder on `main`: a **published copy** of the 3D work in progress, rebuilt from the `lumina-intro-threshold` branch. Do not edit it by hand. |
+| 3D work branch | `lumina-intro-threshold` (built on Campton's PC, Flint Engine methods). It takes in `main` and publishes to `main` with "Publish ..." commits. |
+| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
+| PRs | Opened under Campton's account (`CamptonsWorld`), so assign them to him; a review can't be requested from a PR's own author. |
+
+## What lives where, and who looks after it
+
+"Area" means a line of work, not a person. Edit another area's files only by agreement.
+
+| Area | What it is | Main files | Read |
+|---|---|---|---|
+| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
+| **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
+| **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
+| **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
+| **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/sheets.css`, `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
+| **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
+| **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
+| **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
+| **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
+| **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
+| **Shop and campaign (parked)** | Shop page, 2027 "Grow the Garden" campaign, Garden Letter sign-up (closed) | `drafts/shop-and-campaign/`, `ui/letter.{js,css}` | `docs/SHOP-AND-CAMPAIGN.md` |
+
+`garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
+something visitors would care about goes live.
+
+## Names (so two things never share one)
+
+- **The Painted Garden** = the 2D site. **The 3D Garden** = `world/`. Capital T and P.
+- **The Wardrobe** = your own 3D figure (`world/wardrobe.html`). **Lumina's looks** = her gowns (`wardrobe.html` at the root).
+- **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
+- **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
+- **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
+- **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
+- Joining never shows keys or codes: say "your picture", "your Garden file", "friend link".
+
+## What a visitor keeps (browser only; never rename without migrating)
+
+`garden-profile-v1` (profile; an Ed25519 seed behind it, never shown) · `garden-character-v1` (character, familiar,
+Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
+`garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
+`garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
+`garden-chat-v1` · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
+`garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
+`garden-cottage-water-feature-v1`. **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
+`.garden` file on any page brings them back.
+
+## Open
+
+**Decisions for the team**
+- Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor
+  (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
+- Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
+- Tarot: guidebook author(s), traditional names or not; ebook title.
+- When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
+  appears by itself).
+
+**Work in progress**
+- **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
+- Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
+- The Herbarium in the Wisdom Library: not built.
+- Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
+
+**Known loose ends**
+- Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
+- The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
+- The Wardrobe has no "back to first steps" link. `tending.html` scrolls ~20px sideways at 390px wide.
+- Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
+- Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.
