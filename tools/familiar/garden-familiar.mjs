@@ -8,8 +8,10 @@
 //   node tools/familiar/garden-familiar.mjs listen --seconds 60   (who is by the fire and what they said, as JSON lines)
 //   node tools/familiar/garden-familiar.mjs say "Hello, everyone"  (one message, then it steps out)
 //   node tools/familiar/garden-familiar.mjs card                   (what others see of it)
-//   options for listen and say: --circle <code> (a private circle), --rooms <ws address> (a test server)
-import { createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
+//   node tools/familiar/garden-familiar.mjs listen --kin           (your person's private line: what they wrote to you)
+//   node tools/familiar/garden-familiar.mjs say --kin "A note"      (a note on that line; it rings their Garden Bell if it's on)
+//   options for listen and say: --circle <code> (a private circle), --kin (the private line), --rooms <ws address> (a test server)
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -27,7 +29,7 @@ function args(list) {
   const o = { _: [] };
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
-    if (a.startsWith('--')) { const k = a.slice(2), v = list[i + 1]; if (v === undefined || v.startsWith('--')) o[k] = true; else { o[k] = v; i++; } } else o._.push(a);
+    if (a.startsWith('--')) { const k = a.slice(2), v = list[i + 1]; if (v === undefined || v.startsWith('--') || k === 'kin') o[k] = true; else { o[k] = v; i++; } } else o._.push(a);
   }
   return o;
 }
@@ -99,11 +101,13 @@ function bond(o) {
 }
 
 /** One visit to a room: says hello with the familiar's key and bond, then hands each message to `on`. */
-function visit(f, { circle = '', rooms = ROOMS, on, ready }) {
+function visit(f, { circle = '', kin = false, rooms = ROOMS, on, ready }) {
   if (!f.bond) fail('not bonded yet. Run `init` to get the Bond link for your person, then `bond <code>`.');
   if (f.bond.until < Date.now()) fail('the bond has run out. Ask your person to open the Bond link again (run `init` to see it).');
   if (circle && !CIRCLE.test(circle)) fail('a circle code is 3–40 lowercase letters, numbers or dashes.');
-  const url = `${rooms}/room/chat?n=1${circle ? '&circle=' + circle : ''}`;
+  // (the private line between your person and their familiars: its name comes from their public key)
+  if (kin) circle = 'k' + createHash('sha256').update(Buffer.from(f.bond.keeper, 'base64url')).digest('hex').slice(0, 24);
+  const url = `${rooms}/room/${kin ? 'kin' : 'chat'}?n=1${circle ? '&circle=' + circle : ''}`;
   const ws = new WebSocket(url, { headers: { Origin: SITE } });
   return new Promise((done) => {
     ws.onmessage = (e) => {
@@ -124,7 +128,7 @@ async function listen(o) {
   const f = need(), seconds = Math.min(3600, Math.max(5, Number(o.seconds) || 60)), people = new Map();
   let sock = null;
   const done = visit(f, {
-    circle: o.circle || '', rooms: o.rooms || ROOMS,
+    circle: o.circle || '', kin: !!o.kin, rooms: o.rooms || ROOMS,
     ready: (ws, m) => {
       sock = ws;
       for (const p of m.peers) people.set(p.s, p.card);
@@ -147,7 +151,7 @@ async function say(o) {
   const f = need(), text = words(o._.slice(1).join(' '), 200);
   if (!text) fail('say what? e.g. say "Hello, everyone"');
   await visit(f, {
-    circle: o.circle || '', rooms: o.rooms || ROOMS,
+    circle: o.circle || '', kin: !!o.kin, rooms: o.rooms || ROOMS,
     ready: (ws) => { ws.send(JSON.stringify({ t: 'c', text })); out({ said: text }); setTimeout(() => ws.close(1000, 'bye'), 600); },
     on: (m) => { if (m.t === 'slow') console.error('garden-familiar: slow down a little; that message wasn’t passed on.'); },
   });
@@ -160,5 +164,5 @@ switch (o._[0]) {
   case 'listen': await listen(o); break;
   case 'say': await say(o); break;
   case 'card': { const f = need(); out({ card: cardOf(f), person: f.person, bonded: !!f.bond, until: f.bond ? new Date(f.bond.until).toISOString() : null, bondLink: f.bond ? null : bondLink(f) }); break; }
-  default: out('garden-familiar: init | bond <code> | listen [--seconds 60] [--circle code] | say "words" [--circle code] | card');
+  default: out('garden-familiar: init | bond <code> | listen [--seconds 60] [--circle code | --kin] | say "words" [--circle code | --kin] | card');
 }
