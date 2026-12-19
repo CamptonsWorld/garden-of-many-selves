@@ -58,7 +58,7 @@ export function carryOver(camera, seconds = 1.3) {
 }
 /** The hint and the thumb's ring for walking; the wheel brings the eye nearer. (The keys are the page's own.) */
 export function walkControls({ canvas, phone, walk, on }) {
-  const how = h('p.how', phone ? 'Slide the ring to walk, drag to look round, or tap where you want to go.' : 'Arrow keys or W A S D to walk, Shift to hurry, drag to look round. Or click where you want to go.');
+  const how = h('p.how', phone ? 'Slide your thumb to walk, drag to look round, or tap where you want to go. The buttons open things, jump, fly and sit.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look round, or click where you want to go. E opens what she is beside. G to fly: Space rises, C sinks.');
   const knob = h('i'), ring = h('div.stick', { 'aria-hidden': 'true' }, knob);
   let hold = null;
   const slide = (e) => {
@@ -440,9 +440,11 @@ export async function visit(def) {
   let gc = null, gcOn = false, gcNear = null;
   if (def.roam) gardenControls().then((c) => {
     if (!c) return;
-    gc = c.mount({ stick: (x, y) => { if (walk && state === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: ['jump', 'sit'] });
+    gc = c.mount({ stick: (x, y) => { if (walk && state === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: def.roam.fly === false ? ['jump', 'sit'] : ['jump', 'fly', 'sit'] });
     document.body.classList.add('gc-on');
-    c.on('jump', () => { if (state === 'walk') walk?.key('Space', true); });
+    c.on('jump', () => { if (state === 'walk') walk?.hop(); });
+    // G, Space twice quickly, or the Fly button: she takes off, or stops flying (figure/flight/)
+    if (def.roam.fly !== false) c.on('fly', () => { if (state === 'walk' && walk && !walk.fly()) live.textContent = 'She can’t come down over the water. Fly to the bank first.'; });
     c.setAction('sit', { label: 'Sit', run: () => sitDown() });
     c.enable(false);
   });
