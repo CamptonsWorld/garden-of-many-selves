@@ -123,7 +123,7 @@ function figure(body) {
     h('p.fs-lede', { text: has ? 'Your figure is kept. You can walk the 3D Garden as yourself or as Lumina, and change your mind whenever you like.'
       : 'In the 3D Garden you can walk as Lumina, or as a figure of your own. The Wardrobe has fourteen ready-made looks, one for each place, and every part can be changed.' }),
     h('div.pf-row', h('a.button.primary', { href: 'world/wardrobe.html', text: has ? 'Open the Wardrobe' : 'Dress my figure in the Wardrobe' }),
-      h('a.button', { href: 'character.html#edit-profile', text: 'Paint my portrait instead' })));
+      h('a.button', { href: 'character.html#edit-profile', text: has ? 'Paint my portrait' : 'Paint my portrait instead' })));
   if (has) {
     const pick = (id, label, small) => {
       const r = h('input', { type: 'radio', name: 'fs-walker', value: id, checked: m.walker === id });
