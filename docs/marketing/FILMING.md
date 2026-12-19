@@ -12,7 +12,7 @@ chooses what the film says, and a person watches and approves it before it is po
 
 | Piece | Where | What it does |
 |---|---|---|
-| **The stage** | `drafts/marketing/stage/stage.html` (+ `stage.js`) | A clearing with a campfire, three log seats, a lantern tree and a lantern path, at dusk. Plays a scene. |
+| **The stage** | `drafts/marketing/stage/stage.html` (+ `stage.js`) | The lantern clearing: a fire, three log seats, a lantern tree and a lantern path, at dusk. Plays a scene. |
 | **The scenes** | `drafts/marketing/stage/scenes.js` | Plain data: who is in the scene, what they do and when, where the camera is. Five to begin with. |
 | **The recorder** | `tools/film/film.mjs` | Opens pages in a headless browser at phone shape, steps time one frame at a time, adds captions, joins shots, adds music. |
 | **Films** | `drafts/marketing/films/*.film.mjs` | A film is a list of shots: a page, how long, what to press, the captions. |
@@ -23,7 +23,7 @@ chooses what the film says, and a person watches and approves it before it is po
 
     # 1. serve the site (any static server works), then watch a scene play, live, in a browser
     python3 -m http.server 8080
-    #    http://localhost:8080/drafts/marketing/stage/stage.html?scene=campfire-circle&names
+    #    http://localhost:8080/drafts/marketing/stage/stage.html?scene=fireside&names
 
     # 2. film it (Node 22+, ffmpeg, and Playwright's Chromium: npm i -g playwright && npx playwright install chromium)
     node tools/film/film.mjs drafts/marketing/films/walk-the-garden.film.mjs            # the whole film
@@ -43,7 +43,7 @@ The quick way, for a rough cut: open the stage on a phone or a tall browser wind
 
 ## The stage
 
-Metres. The campfire is at `[0, 0]`. The path comes in from `+z`, which is where the camera usually stands; `-x` is
+Metres. The fire is at `[0, 0]`. The path comes in from `+z`, which is where the camera usually stands; `-x` is
 screen left. The low sun is behind and to the left, so it rims whoever stands by the fire; the fire lights faces.
 
     lantern tree (foot at -3.6, -2.2), arching over the back, three lanterns hanging
@@ -104,7 +104,7 @@ Slow is right. A move should cover one or two metres in five seconds.
 | Scene id | Seconds | What happens | Good for |
 |---|---|---|---|
 | `lantern-walk` | 6 | The Moon seer comes up the path with a lantern, a fox at her heel; walk-back | The hook; "follow the lanterns" |
-| `campfire-circle` | 8 | Two sit by the fire, the Oracle stands, the Gardener arrives with a duckling and is waved in; orbit | Friends, community, the Campfire |
+| `fireside` | 8 | Two sit by the fire, the Oracle stands, the Gardener arrives with a duckling and is waved in; orbit | Friends, community, the Campfire Circle |
 | `wardrobe-parade` | 6 | Five looks in a row, two wave, an owl among them; parade | "Dress your own figure" |
 | `lumina-welcome` | 6 | Lumina puts a hand to her heart, then speaks; push-in | Any of her approved lines |
 | `walk-in-together` | 7 | Two walk in to the fire with a cat, the Map maker waves from a log; crane up | Endings, "bring a friend" |
@@ -152,7 +152,7 @@ buttons in a 3D place are `#gc`.
 | 10 to 15 | Walking into the Quiet Grove as a Wardrobe figure, toward the bench | Rest on the bench. Breathe with the lantern. then What you keep stays on your device. | `world/grove.html?walk` |
 | 15 to 17.5 | The painted map on a phone, scrolling to the list of places | Painted places. Human-led, AI-assisted. | `map.html` |
 | 17.5 to 22.5 | The Wardrobe on a phone: four looks tried on, then a walk | **Dress your own figure.** then **Then walk the Garden as yourself.** | `world/wardrobe.html` |
-| 22.5 to 27.5 | The campfire circle: a friend arrives and is waved in | Bring a friend. Or a familiar. then Free to wander. No email, no password. | the stage, `campfire-circle` |
+| 22.5 to 27.5 | By the fire: a friend arrives and is waved in | Bring a friend. Or a familiar. then Free to wander. No email, no password. | the stage, `fireside` |
 | 27.5 to 30 | Two walk in together; the camera lifts into the lantern tree | End card: The Garden of Many Selves · Free to wander. Nothing graded. · gardenofmanyselves.com | the stage, `walk-in-together` |
 
 The end cuts cleanly back to the lantern path, so the film loops.
@@ -181,7 +181,7 @@ and nothing graded. Free to wander: gardenofmanyselves.com · Human-led, AI-assi
 | 5 | What you write stays yours | 20 | `world/pool.html`, writing by the water | It stays in your browser. Nothing is sent. |
 | 6 | Lumina's welcome | 15 | `lumina-welcome` | "Nothing here is graded, and there's no wrong way to wander." (her line, her voice clip) |
 | 7 | How a place is made | 30 | a vision, the painting, the 3D room, side by side | A person saw it first. Then we built it together. |
-| 8 | Come and sit | 15 | `campfire-circle` | There's a seat by the fire. |
+| 8 | Come and sit | 15 | `fireside` | There's a seat by the fire. |
 
 Each is one promise and one door. Scripts are written as three tracks: **picture · words on screen · sound**.
 

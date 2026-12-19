@@ -61,6 +61,7 @@ campaign are built but **parked** in `drafts/`.
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
 | **Shop and campaign (parked)** | Shop page, 2027 "Grow the Garden" campaign, Garden Letter sign-up (closed) | `drafts/shop-and-campaign/`, `ui/letter.{js,css}` | `docs/SHOP-AND-CAMPAIGN.md` |
+| **Marketing and films (parked)** | The content and marketing plan; the lantern clearing (a filming stage for the low-poly figures); the film recorder; an original music cue; a 30 second sample video. Nothing is posted or linked from the live site. | `docs/MARKETING.md`, `docs/marketing/`, `drafts/marketing/`, `tools/film/` | `docs/marketing/FILMING.md` |
 
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.
@@ -71,6 +72,7 @@ something visitors would care about goes live.
 - **The Wardrobe** = your own 3D figure (`world/wardrobe.html`). **Lumina's looks** = her gowns (`wardrobe.html` at the root).
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
+  **The lantern clearing** = the filming stage (`drafts/marketing/stage/`), not a place visitors go.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - Joining never shows keys or codes: say "your picture", "your Garden file", "friend link".
@@ -93,11 +95,13 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
 - Tarot: guidebook author(s), traditional names or not; ebook title.
+- Marketing (`docs/MARKETING.md`, section 11): which channels to open and who posts, whether the
+  sample video and its music are good to post (a person should listen: the music was balanced by measurement only),
+  and whose characters may appear on screen.
 - When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
   appears by itself).
 
 **Work in progress**
-- **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
 - Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
 - The Herbarium in the Wisdom Library: not built.
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.

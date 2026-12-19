@@ -254,7 +254,7 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   (`visit.js`, `props.js`) where Wardrobe figures, familiars and Lumina play scenes from `scenes.js`. Parked, noindex,
   off the menu. How to use them: `docs/marketing/FILMING.md`; what the films are for: `docs/MARKETING.md`.
 - The stage reads only from `world/`; it changes nothing there. If `visit.js`, `avatar.js` or `familiar.js` change
-  their shapes, open `drafts/marketing/stage/stage.html?scene=campfire-circle` to check it still plays.
+  their shapes, open `drafts/marketing/stage/stage.html?scene=fireside` to check it still plays.
 
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,

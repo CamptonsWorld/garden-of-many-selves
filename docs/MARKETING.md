@@ -217,7 +217,7 @@ Between doors: one "how it is made" and one familiar or Wardrobe film each week.
 
 | What | Where |
 |---|---|
-| The filming stage: a campfire clearing with five ready scenes of low-poly figures, familiars and Lumina | `drafts/marketing/stage/` |
+| The filming stage: a lantern clearing (a fire, log seats, a lantern tree) with five ready scenes of low-poly figures, familiars and Lumina | `drafts/marketing/stage/` |
 | The recorder: films any page of the site frame by frame, with captions and music | `tools/film/film.mjs` |
 | The sample film's script | `drafts/marketing/films/walk-the-garden.film.mjs` |
 | The sample film (draft, 30 s, 9:16) and its cover picture | `drafts/marketing/samples/` |

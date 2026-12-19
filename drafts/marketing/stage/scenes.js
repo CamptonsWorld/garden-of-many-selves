@@ -2,7 +2,7 @@
 // where they stand, what they do and when, and where the camera is. Add a scene here and it can be watched and filmed.
 // How to write one, and the marks on the set, are in docs/marketing/FILMING.md.
 //
-// The set (metres; the campfire is at 0, 0; the path comes in from +z, where the camera usually is; -x is screen left):
+// The set (metres; the fire is at 0, 0; the path comes in from +z, where the camera usually is; -x is screen left):
 //   fire [0, 0] · log seats: 'log-left' [-1.75, -0.35], 'log-back' [0.15, -1.85], 'log-right' [1.8, -0.2]
 //   lantern tree: its foot at [-3.6, -2.2], arching over the back of the clearing · path: [0.8, 14] to [0.2, 3.2]
 //
@@ -32,9 +32,9 @@ export const SCENES = {
     ] },
   },
 
-  // 2. The campfire circle: two already by the fire, a third arrives and is waved in. A slow turn round the fire.
-  'campfire-circle': {
-    title: 'The campfire circle', seconds: 8,
+  // 2. By the fire: two already by the fire, a third arrives and is waved in. A slow turn round the fire.
+  'fireside': {
+    title: 'By the fire', seconds: 8,
     cast: [
       { id: 'reader', look: 'library', at: [-1.75, -0.35], face: [0, 0], acts: [{ t: 0, do: 'sit' }] },
       { id: 'dancer', look: 'sun', at: [1.8, -0.2], face: [0, 0], acts: [{ t: 0, do: 'sit' }, { t: 2.4, do: 'face', to: 'gardener' }, { t: 2.6, do: 'wave', for: 2.4 }] },

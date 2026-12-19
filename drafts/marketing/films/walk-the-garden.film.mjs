@@ -43,8 +43,8 @@ export default {
         [2.7, () => document.querySelectorAll('.cards:not(.outfits) .card')[8].click()], [3.5, () => document.querySelector('[data-pose="Walk"]').click()], [3.9, () => document.querySelectorAll('.cards:not(.outfits) .card')[13].click()]],
       captions: [{ from: 0.1, to: 2.4, text: 'Dress your own figure.', kind: 'hook', at: 'low' }, { from: 2.55, to: 4.9, text: 'Then walk the Garden as yourself.', kind: 'hook', at: 'low' }] },
 
-    // 6. the campfire circle, on the stage: a friend is waved in.
-    { id: 'campfire', url: stage('campfire-circle', 1.2), view: [720, 1280], seconds: 5, ready: 'window.__stageReady === true',
+    // 6. by the fire, on the stage: a friend is waved in.
+    { id: 'fireside', url: stage('fireside', 1.2), view: [720, 1280], seconds: 5, ready: 'window.__stageReady === true',
       captions: [{ from: 0.1, to: 2.4, text: 'Bring a friend. Or a familiar.', kind: 'line', at: 'top' }, { from: 2.55, to: 4.9, text: 'Free to wander.\nNo email, no password.', kind: 'line', at: 'top' }] },
 
     // 7. the end card: two walk in together, the camera lifts into the lantern tree. It cuts back to shot 1 cleanly (a loop).

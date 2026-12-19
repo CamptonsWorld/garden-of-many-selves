@@ -1,8 +1,8 @@
-// The filming stage: a small set (a clearing with a campfire, log seats and a lantern tree) built with the same kit as
+// The filming stage: a small set (the lantern clearing: a fire, log seats and a lantern tree) built with the same kit as
 // the Garden's 3D places, where the low-poly figures from the Wardrobe, the familiars and Lumina play short scenes for
 // vertical video. Not part of the live site: it is here so scenes can be watched, changed and filmed.
 //
-//   stage.html?scene=campfire-circle      play a scene from scenes.js (it loops; ?once holds the last moment)
+//   stage.html?scene=fireside             play a scene from scenes.js (it loops; ?once holds the last moment)
 //   stage.html?scene=...&shot             the picture alone, for tools/film/film.mjs (waits on window.__stageReady)
 //   stage.html?scene=...&t=2.5            begin that many seconds in;   &dpr=2  how sharp;   &names  the scene's name
 //   stage.html                            the first scene
