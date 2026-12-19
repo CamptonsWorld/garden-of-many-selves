@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Wardrobe · Garden of Many Selves</title>
+    <meta name="description" content="Dress your own figure for the 3D Garden: begin with a ready-made wanderer, herb keeper, moon seer or petal fae, then change the body, face, hair, clothes and the things you carry." />
+    <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
+  </head>
+  <body class="wardrobe">
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>The Wardrobe</h1>
+        <p class="veil-line" id="loading-line">Opening the wardrobe doors</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <main class="wd">
+      <section class="stage" aria-label="Your figure">
+        <canvas id="view" role="img" aria-label="Your figure, standing on a mossy stone. Drag across it to turn them round."></canvas>
+        <header class="wd-top">
+          <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+            <img src="../ui/emblem.svg" alt="" />
+            <span><small>Garden of Many Selves</small>The Wardrobe</span>
+          </a>
+          <nav class="wd-nav" aria-label="Leave the wardrobe">
+            <a class="gbtn quiet" href="../character.html">My character</a>
+            <a class="gbtn quiet" href="./character.html">The Mirror Bower</a>
+          </nav>
+        </header>
+        <div class="stage-foot">
+          <div class="poses" role="group" aria-label="What they do">
+            <button type="button" class="chip" data-pose="Idle" aria-pressed="true">Stand</button>
+            <button type="button" class="chip" data-pose="Idle_LookAround" aria-pressed="false">Look about</button>
+            <button type="button" class="chip" data-pose="Walk" aria-pressed="false">Walk</button>
+            <button type="button" class="chip" data-pose="Jog" aria-pressed="false">Run</button>
+            <button type="button" class="chip" data-pose="jump" aria-pressed="false">Jump</button>
+          </div>
+          <div class="views" role="group" aria-label="How near">
+            <button type="button" class="chip" data-view="whole" aria-pressed="true">Whole</button>
+            <button type="button" class="chip" data-view="face" aria-pressed="false">Face</button>
+            <button type="button" class="chip" id="turn-round" aria-label="Turn them round">Turn</button>
+            <button type="button" class="chip" id="step-back" aria-label="Undo the last change" disabled>Undo</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="wd-title">
+        <div class="panel-head">
+          <p class="eyebrow">Dress your own figure</p>
+          <h2 id="wd-title">The Wardrobe</h2>
+          <p class="lede">Begin with someone, then change anything you like. Nothing is kept until you press <b>Keep this look</b>.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Parts of your figure" id="tabs"></div>
+        <div class="panes" id="panes"></div>
+        <footer class="panel-foot">
+          <label class="toggle"><input type="checkbox" id="walk-self" /> <span>Walk the 3D Garden as this figure <small>(otherwise you walk as Lumina)</small></span></label>
+          <div class="foot-row">
+            <button type="button" class="gbtn" id="keep">Keep this look</button>
+            <button type="button" class="gbtn quiet" id="as-picture" hidden>Use as my picture</button>
+            <button type="button" class="gbtn quiet" id="go-back" hidden>Back to my kept look</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The wardrobe needs the site to be served (see the README). <a href="../character.html" style="color:#fbe7b4">Open the painted character page instead</a>.';
+    </script>
+    <script src="../ui/character-model.js"></script>
+    <script src="../ui/garden-profile.js"></script>
+    <script type="module" src="./src/places/wardrobe.js"></script>
+  </body>
+</html>

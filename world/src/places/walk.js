@@ -1,5 +1,5 @@
 // Walking a place as Lumina: the same steps she has at the Tree of Self, in the small places. It is loaded only when
-// someone asks to walk. What she can stand on and bump into is read from the place itself (its ground, stones, trunks,
+// someone asks to walk. Someone who has made their own figure and chosen to walk as it walks as that instead (self.js). What she can stand on and bump into is read from the place itself (its ground, stones, trunks,
 // walls and furniture); leaves, flowers and light she passes through.
 //
 // A place says where with `roam` (see visit.js):
@@ -11,6 +11,7 @@ import RAPIER from '../figure/rapier/rapier.mjs';
 import { Animator } from '../figure/animator.js';
 import { Player, TUNING } from '../figure/player.js';
 import { figure } from './lumina.js';
+import { ownFigure, walkingAs } from './self.js';
 import { clamp, lerp, V } from './kit.js';
 import { createAirborne } from '../figure/flight/airborne.js';
 import { ROOM } from '../figure/flight/flight.js';
@@ -57,8 +58,13 @@ function solids(world, root, at, reach, top) {
 }
 
 // (she is mostly seen from behind, on her shaded side, so the sky's light on her is stronger than when she stands waiting)
-export async function createWalk({ w, scene, camera, lit, roam, spots, onProgress }) {
-  const [{ man, heart, springs }] = await Promise.all([figure({ ...lit, sky: lit.sky.clone().multiplyScalar(roam.light ?? 1.45), lampColor: lit.lampColor.clone().multiplyScalar(0.6), lampMost: 0.55 }, 'starter-man-clips.glb', onProgress), RAPIER.init()]);
+// `as`: the saved character to walk as (self.js's walkingAs()), null for Lumina; left out, it is looked up here.
+export async function createWalk({ w, scene, camera, lit, roam, spots, onProgress, as }) {
+  const lumina = () => figure({ ...lit, sky: lit.sky.clone().multiplyScalar(roam.light ?? 1.45), lampColor: lit.lampColor.clone().multiplyScalar(0.6), lampMost: 0.55 }, 'starter-man-clips.glb', onProgress);
+  const me = as === undefined ? await walkingAs() : as;
+  // (their own figure, or Lumina if it cannot be made: `own` is its body, and she has a light at her throat and springs)
+  const coming = me ? ownFigure(me, { onProgress }).catch((e) => { console.warn('Your own figure could not come, so Lumina walks', e); return lumina(); }) : lumina();
+  const [{ man, heart = null, springs = null, body: own = null }] = await Promise.all([coming, RAPIER.init()]);
   const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   const centre = roam.at ?? [0, 0], reach = roam.reach ?? 10;
   const ceiling = roam.fly === false ? 0 : roam.ceiling ?? 4.5;
@@ -200,7 +206,8 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     wing?.apply();   // the flight clips over her own pose
     body.updateMatrixWorld(true);
     springs?.update(dt, wing ? breeze : air, () => at.y);
-    heart.material.opacity = 0.5 + 0.2 * Math.sin(clock * 2.4);
+    if (heart) heart.material.opacity = 0.5 + 0.2 * Math.sin(clock * 2.4);
+    own?.update(dt);   // what their own figure carries: a lantern hangs straight, wings flutter
     nearest = null;
     let best = 99;
     for (const s of spots) { const d = dist(s); if (d < best && close(s)) { best = d; nearest = s; } }
@@ -208,6 +215,8 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
 
   return {
     body, walker, eye, stick, keys, triangles, wing,
+    /** Is it the person's own figure who walks (not Lumina)? */
+    own: !!own,
     /** The height of the floor under a point, looked for from as high as `from`. */
     floorAt: (x, z, from) => floor(x, z, from),
     get hidden() { return hidden; },

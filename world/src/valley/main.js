@@ -20,6 +20,7 @@ import { createStrokes } from './strokes.js';
 import { createTrees } from './trees.js';
 import { createWanderer } from './wanderer.js';
 import { createLumina } from './lumina.js';
+import { walkingAs } from '../places/self.js';
 import { createTarn } from './water.js';
 import { APPROACH, fromValley, heightAt, HERO, HOUR0, paint, START, tarnDistance, TREE, WAYS } from './world.js';
 import { createTreeOfSelf } from '../garden/tree-of-self.js';
@@ -166,8 +167,16 @@ const field = createField({
 });
 scene.add(field.group);
 // (the wanderer is the biggest thing to fetch: asked for now, he arrives while the rest is made)
-// Lumina herself walks the valley (?figure=drawn brings back the drawn figure made from the starter man)
-const wandererComing = new URLSearchParams(location.search).get('figure') === 'drawn' ? createWanderer(field) : createLumina(field);
+// Lumina herself walks the valley (?figure=drawn brings back the drawn figure made from the starter man), or the
+// person's own figure, if they made one in the Wardrobe and chose to walk as it (./self.js); Lumina if it cannot come
+const wandererComing = new URLSearchParams(location.search).get('figure') === 'drawn' ? createWanderer(field) : walkingAs().then((me) => {
+  if (!me) return createLumina(field);
+  return import('./self.js').then(({ createSelf }) => createSelf(me)).then((self) => {
+    const who = document.querySelector('#start .eyebrow');
+    if (who) who.textContent = 'You walk as yourself';
+    return self;
+  }).catch((e) => { console.warn('Your own figure could not come, so Lumina walks', e); return createLumina(field); });
+});
 const physicsComing = RAPIER.init();
 mark('field');
 field.uniforms.tFloor.value = createFloor(renderer, FLOOR_SIZE, (await floorJob).pixels);

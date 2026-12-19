@@ -11,6 +11,24 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **The Wardrobe: your own low-poly figure (19 Dec 2026)**: world/wardrobe.html (+wardrobe.css,
+  world/src/places/wardrobe.js), linked from the Character page and the Mirror Bower. Begin from 14 ready-made
+  looks, one for each place, then change build, skin, ears, face, eyes, brows, mouth, marks, beard, glasses,
+  15 hair styles and colours, 14 Garden outfits and their three colours, hats, things to carry, cloak, wings,
+  satchel, scarf and glow; the figure stands, looks about, walks, runs and jumps on the stand while you choose.
+  "Keep this look" saves it with the character (garden-character-v1: `avatar`, up to 8 `looks`, and
+  `walker: 'self' | 'lumina'`) and keeps the painted look in step; "Use as my picture" makes a small portrait
+  for the Garden profile (pic 'photo'). The figure is world/src/places/avatar.js `makeBody(model, skeleton)`,
+  painted low-poly parts skinned to the starter man's 65-bone skeleton so every clip plays on it unchanged;
+  the choices are world/src/places/avatar-kinds.js. Check sheet: tools/shots/avatars.html (shots set "people").
+  The Mirror Bower's glass shows the kept figure alive (a small picture drawn each frame in `before`), in place
+  of the painted cameo.
+- **Walk as yourself (19 Dec 2026)**: with `walker: 'self'` the person's own figure walks, runs, jumps, flies
+  and sits down in Lumina's place, in the hall, every place and the valley. Lumina walks for everyone else, and
+  whenever the figure cannot be made; she still stands in each place as its guide when you sit.
+  world/src/places/self.js says who walks (`walkingAs()`) and stands the figure on the starter man's skeleton
+  (`ownFigure()`); places/walk.js and valley/self.js take it up. The valley has no lamps, so there each face's
+  light and shade is laid on as paint (companion.js `flatten(root, light)`, shared with the familiars).
 - **Your familiar's hearth and the Garden Bell (19 Dec 2026)**: hearth.html (+hearth.js/css). Your garden
   familiar (from the Character page) tells you how your garden is, using only what the browser keeps
   (ui/garden-today.js, garden-news.json, which the team writes). A bonded AI familiar talks with you on a

@@ -7,7 +7,11 @@
      name, chapter, guide (free text, the old "animal guide"), sun, moon, rising, herb, tarot,
      familiar { kind (one of FAMILIARS' ids, or "other"), name, color },
      look { skin, hair, hairStyle (HAIR_STYLES), cloak, scarf, glow, glasses (bool), flowers (bool) },
-     element ("" or one of ELEMENTS' ids), gifts (up to 3 of GIFTS), updated (ISO time of the last save)
+     element ("" or one of ELEMENTS' ids), gifts (up to 3 of GIFTS), updated (ISO time of the last save),
+     avatar (the low-poly figure from the wardrobe, wardrobe.html: see world/src/places/avatar-kinds.js for its fields,
+       which that file checks properly; here it is only kept tidy), or null before one is made,
+     looks (up to 8 kept figures, each { name, avatar }), and
+     walker ("self" to walk the 3D Garden as your own figure, otherwise "lumina")
 */
 (()=>{
 "use strict";
@@ -50,6 +54,15 @@ const txt=(v,n)=>typeof v==="string"?v.replace(/[\u0000-\u001f]/g," ").trim().sl
 const choice=(v,list)=>list.includes(v)?v:"";
 const hex=(v,fallback)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():fallback;
 const famIds=FAMILIARS.map(f=>f.id);
+/* the figure's fields (world/src/places/avatar-kinds.js knows what each may be; this only keeps the shape small and safe) */
+const AVATAR_KEYS=["build","chest","skin","ears","face","eyes","eyeColor","brows","mouth","marks","beard","hair","hairColor","tips","flowers","glasses","outfit","main","second","trim","hat","held","back","scarf","glow"];
+function cleanAvatar(a){
+ if(!a||typeof a!=="object"||Array.isArray(a))return null;
+ const out={};
+ for(const k of AVATAR_KEYS){const x=a[k];if(typeof x==="boolean"||(typeof x==="string"&&(/^[a-z][a-z-]{0,23}$/.test(x)||/^#[0-9a-f]{6}$/i.test(x)||x==="")))out[k]=typeof x==="string"?x.toLowerCase():x}
+ return Object.keys(out).length?out:null;
+}
+const MAX_LOOKS=8;
 
 function normalize(v){
  v=v&&typeof v==="object"&&!Array.isArray(v)?v:{};
@@ -63,8 +76,11 @@ function normalize(v){
    cloak:hex(l.cloak,DEFAULT_LOOK.cloak),scarf:hex(l.scarf,DEFAULT_LOOK.scarf),glow:hex(l.glow,DEFAULT_LOOK.glow),glasses:l.glasses===true,flowers:l.flowers===undefined?DEFAULT_LOOK.flowers:l.flowers===true},
   element:ELEMENTS.some(e=>e.id===v.element)?v.element:"",
   gifts:Array.isArray(v.gifts)?[...new Set(v.gifts.filter(g=>GIFTS.includes(g)))].slice(0,3):[],
-  updated:typeof v.updated==="string"&&Number.isFinite(Date.parse(v.updated))?v.updated:""
+  updated:typeof v.updated==="string"&&Number.isFinite(Date.parse(v.updated))?v.updated:"",
+  avatar:cleanAvatar(v.avatar),
+  looks:Array.isArray(v.looks)?v.looks.map(x=>x&&typeof x==="object"&&cleanAvatar(x.avatar)?{name:txt(x.name,30),avatar:cleanAvatar(x.avatar)}:null).filter(Boolean).slice(0,MAX_LOOKS):[]
  };
+ out.walker=v.walker==="self"&&out.avatar?"self":"lumina";
  return out;
 }
 function readRaw(){try{const s=localStorage.getItem(KEY);return s===null?null:JSON.parse(s)}catch{return null}}
@@ -72,7 +88,18 @@ const read=()=>normalize(readRaw());
 const exists=()=>readRaw()!==null;
 /** Saves the character (merged over what is there). Returns the saved model, or null if this browser can't keep it. */
 function write(next){
- const merged=normalize({...read(),...next,updated:new Date().toISOString()});
+ const prev=read();
+ next=next&&typeof next==="object"?{...next}:{};
+ /* the painted look changed on its own (the sheet's dressing room, the Mirror Bower): the figure follows its colours */
+ if(next.look&&typeof next.look==="object"&&!("avatar" in next)&&prev.avatar){
+  const was=prev.look,now={...was,...next.look},av={...prev.avatar};let moved=false;
+  for(const [l,a] of [["skin","skin"],["hair","hairColor"],["cloak","main"],["glow","glow"],["glasses","glasses"]])if(now[l]!==was[l]){av[a]=now[l];moved=true}
+  if(now.scarf!==was.scarf&&av.scarf){av.scarf=now.scarf;moved=true}
+  const HAIR_3D={curls:"curls",waves:"waves",straight:"long",short:"short",braid:"braid",bun:"bun"};
+  if(now.hairStyle!==was.hairStyle&&HAIR_3D[now.hairStyle]){av.hair=HAIR_3D[now.hairStyle];moved=true}
+  if(moved)next.avatar=av;
+ }
+ const merged=normalize({...prev,...next,updated:new Date().toISOString()});
  try{localStorage.setItem(KEY,JSON.stringify(merged))}catch{return null}
  try{dispatchEvent(new CustomEvent("garden-character",{detail:merged}))}catch{}
  return merged;
@@ -193,7 +220,7 @@ function wheelSVG(m){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="${esc([["Sun",m.sun],["Moon",m.moon],["Rising",m.rising]].filter(([,v])=>v).map(([a,b])=>a+" in "+b).join(", ")||"A zodiac wheel with no signs chosen yet")}"><circle cx="100" cy="100" r="96" fill="#0e1a24" stroke="#e8c77a" stroke-width="1.6"/><circle cx="100" cy="100" r="92" fill="none" stroke="#e8c77a" stroke-width=".6" opacity=".6"/><circle cx="100" cy="100" r="64" fill="#101f2c" stroke="#e8c77a" stroke-width=".8" opacity=".9"/>${s}<circle cx="100" cy="100" r="6" fill="#e8c77a"/></svg>`;
 }
 
-const api={KEY,SIGNS,GLYPHS,HERBS,TAROT,FAMILIARS,ELEMENTS,GIFTS,HAIR_STYLES,PALETTE,DEFAULT_LOOK,
+const api={KEY,AVATAR_KEYS,MAX_LOOKS,SIGNS,GLYPHS,HERBS,TAROT,FAMILIARS,ELEMENTS,GIFTS,HAIR_STYLES,PALETTE,DEFAULT_LOOK,
  normalize,read,write,clear,exists,familiarOf,familiarName,signGlyph,portraitSVG,herbSVG,tarotSVG,wheelSVG,shade,
  familiarArt:(id,base="")=>FAMILIARS.some(f=>f.id===id)?base+"art/sheets/fam-"+id+".webp":""};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;

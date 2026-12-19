@@ -18,7 +18,7 @@
 **Keep clear.** The mirror's face, and the familiar.
 
 **What happens.**
-- The mirror: see your portrait, and change the quick things (cloak, hair, glow) or go to the full dressing room.
+- The mirror: see your portrait, and change the quick things (cloak, hair, glow) or go to the full dressing room. Once someone has kept a figure in the Wardrobe (`wardrobe.html`), the mirror shows that figure instead, breathing and now and then looking about (19 Dec 2026). A quick change at the mirror carries over to the figure.
 - The familiar: call it by name for a small trick, or choose another.
 - The stars: the wheel with your sun, moon and rising.
 - The tending table: dawn or dusk, the same Daily Tending entry as the painted page. Saving fills the spoon jar and writes on the journal.

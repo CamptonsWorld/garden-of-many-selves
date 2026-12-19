@@ -239,6 +239,38 @@ export function character() {
 }
 /** Your own picture, when it is a photo (what a room carries beside your card), or ''. */
 export function photo() { const p = profile(); return p?.pic === 'photo' ? p.photo : ''; }
+// ---- your own 3D figure, as a card carries it --------------------------------------------------------------------------
+// The Wardrobe's figure (garden-character-v1 `avatar`, world/src/places/avatar-kinds.js) is 25 short fields. As an object it
+// would crowd a room's small card, so a card carries it as one string: 'a1' and then each field in this order, after a dot
+// (ids as they are, colours without their #, yes/no as 1 or nothing). A new field goes at the end, under a new version.
+const FIG = ['build', 'chest', 'face', 'ears', 'eyes', 'brows', 'mouth', 'marks', 'beard', 'hair', 'hat', 'held', 'back', 'outfit',
+  'skin', 'eyeColor', 'hairColor', 'main', 'second', 'trim', 'glow', 'tips', 'scarf', 'flowers', 'glasses'];
+const FIG_HEX = new Set(['skin', 'eyeColor', 'hairColor', 'main', 'second', 'trim', 'glow', 'tips', 'scarf']), FIG_FLAGS = new Set(['flowers', 'glasses']);
+const FIG_ID = /^[a-z0-9-]{1,20}$/, FIG_A1 = /^a1(\.[a-z0-9-]{0,20}){25}$/;
+/** A figure as a card's `fig` string ('' when there is none). */
+export function figOf(a) {
+  if (!a || typeof a !== 'object') return '';
+  return ['a1', ...FIG.map((k) => {
+    const v = a[k];
+    if (FIG_FLAGS.has(k)) return v === true ? '1' : '';
+    if (FIG_HEX.has(k)) return HEX.test(v || '') ? v.slice(1).toLowerCase() : '';
+    return FIG_ID.test(v || '') ? v : '';
+  })].join('.');
+}
+/** Someone's figure from their card, as plain fields for normalizeAvatar() and makeBody() (or null: walk as Lumina). */
+export function figureOf(card) {
+  const f = card?.fig;
+  if (typeof f !== 'string' || !FIG_A1.test(f)) return null;
+  const parts = f.split('.').slice(1), out = {};
+  FIG.forEach((k, i) => {
+    const v = parts[i];
+    if (FIG_FLAGS.has(k)) out[k] = v === '1';
+    else if (FIG_HEX.has(k)) { if (/^[0-9a-f]{6}$/.test(v)) out[k] = '#' + v; else if (k === 'tips' || k === 'scarf') out[k] = ''; } // (those two may be none)
+    else if (v) out[k] = v;
+  });
+  return out;
+}
+
 /** What walking together and the chat show of you: your profile, and of the character sheet only what you ticked. */
 export function publicCard() {
   const p = profile();
@@ -258,6 +290,8 @@ export function publicCard() {
     if (/^[a-z]{2,12}$/.test(c.look.hairStyle || '')) look.hairStyle = c.look.hairStyle;
     out.look = look;
   }
+  // (your own Wardrobe figure, when you walk as yourself; it goes with your look)
+  if (s.look && c.walker === 'self' && c.avatar && typeof c.avatar === 'object') out.fig = figOf(c.avatar);
   if (s.familiar) {
     const f = c.familiar && typeof c.familiar === 'object' ? c.familiar : {};
     const fam = { kind: /^[a-z-]{2,20}$/.test(f.kind || '') ? f.kind : '', name: txt(f.name, 38) || txt(c.guide, 38), color: HEX.test(f.color || '') ? f.color : '' };
