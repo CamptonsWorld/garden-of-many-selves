@@ -292,3 +292,23 @@ html.g body #g-guide{background-color:#0b1713!important}
 /* phones: the corner stays one row (the home page's Enter is also the orb and the big buttons below it) */
 @media (max-width:560px){.t-nav #t-enter{display:none!important}html.g .g-join{min-height:36px;padding:0 .8rem;font-size:.68rem}.g-you{width:38px;height:38px}.g-you-face{width:34px;height:34px;font-size:15px}}
 @media (max-width:560px){html.g .g-topbar:not(.has-ways) :is(.brand,.quest-brand){min-width:0!important;flex:0 1 auto!important;overflow:hidden!important;white-space:nowrap!important;font-size:.68rem!important;letter-spacing:.08em!important;gap:.45rem!important}html.g .g-topbar:not(.has-ways)>nav{display:none!important}html.g .g-topbar:not(.has-ways) .g-tools{margin-left:auto}}
+
+/* ── the top bar, the same on every page: wordmark · Map, Atlas, Daily Tending · sound · Menu · you.
+   Everything in it is 40px tall with 8px between; sound is a round button (its words live in its tooltip). ── */
+html.g .g-topbar .g-tools,html.g .t-top .t-nav{gap:8px!important;flex:none}
+html.g :is(.g-topbar,.t-top) .g-sound{width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;gap:0;justify-content:center;border-radius:50%}
+html.g :is(.g-topbar,.t-top) .g-sound .g-lbl{display:none!important}
+html.g :is(.g-topbar,.t-top) .g-sound[aria-pressed="false"]{color:rgba(246,239,225,.78)}
+/* sound off, everywhere the button appears: the waves give way to a small cross */
+.g-sound .g-mute{display:none}
+.g-sound[aria-pressed="false"] .g-mute{display:inline}
+.g-sound[aria-pressed="false"] .g-wave{display:none}
+html.g :is(.g-topbar,.t-top) .g-menu-btn{height:40px;min-height:40px;padding:0 16px;gap:8px;white-space:nowrap}
+html.g :is(.g-topbar,.t-top) :is(.g-you,.g-join){margin-left:2px}
+.g-you::after{display:none!important}
+.g-you-face svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:1050px){html.g .has-ways :is(.g-menu-btn){width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g .has-ways .g-menu-btn .g-lbl{display:none}}
+@media (max-width:720px){html.g :is(.g-topbar,.t-top) .g-menu-btn{width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g :is(.g-topbar,.t-top) .g-menu-btn .g-lbl{display:none}}
+@media (max-width:560px){html.g .g-topbar .g-tools,html.g .t-top .t-nav{gap:5px!important}html.g :is(.g-topbar,.t-top) :is(.g-you,.g-join){margin-left:0}html.g :is(.g-topbar,.t-top) :is(.g-sound,.g-menu-btn){width:38px;min-width:38px;height:38px;min-height:38px}}
+/* the smallest phones: sound steps out of the bar (it is still in the Menu and beside Lumina) so nothing runs off the edge */
+@media (max-width:359px){html.g :is(.g-topbar,.t-top) .g-sound{display:none!important}html.g .g-join{padding:0 .6rem;letter-spacing:.08em}}

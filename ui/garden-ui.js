@@ -52,7 +52,7 @@ const Sound=(()=>{
   document.querySelectorAll(".g-sound").forEach(b=>{
    b.classList.toggle("needs-tap",waiting);
    b.title=waiting?"Tap for sound":on?"Mute the Garden":"Listen to the Garden";
-   const label=b.querySelector(".g-lbl");if(label)label.textContent=waiting?"Tap for sound":on?"Sound on":"Sound off";
+   const label=b.querySelector(".g-lbl");if(label)label.textContent=waiting?"Tap for sound":on?"Sound on":"Sound off";b.title=waiting?"Garden sounds: tap to begin":on?"Garden sounds are on":"Garden sounds are off";
   });
  }
  function start(){
@@ -74,7 +74,7 @@ const Sound=(()=>{
   if(on)start();else sync();
   document.querySelectorAll(".g-sound").forEach(b=>{
    b.setAttribute("aria-pressed",String(on));b.classList.remove("g-nudge");
-   const label=b.querySelector(".g-lbl");if(label)label.textContent=on?"Sound on":"Sound off";
+   const label=b.querySelector(".g-lbl");if(label)label.textContent=on?"Sound on":"Sound off";b.title=on?"Garden sounds are on":"Garden sounds are off";
   });
   listenState();window.dispatchEvent(new CustomEvent("garden:sound",{detail:on}));
  }
@@ -162,11 +162,11 @@ function heroCue(){const h=document.querySelector(".field-hero,.plot-hero,.quest
 
 /* ============================================================== TOP BAR */
 const ICON={
- sound:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="g-wave" d="M16 9.5a4 4 0 0 1 0 5"/><path class="g-wave" d="M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>',
+ sound:'<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="g-wave" d="M16 9.5a4 4 0 0 1 0 5"/><path class="g-wave" d="M18.5 7a7.5 7.5 0 0 1 0 10"/><path class="g-mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>',
  menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'
 };
-function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
+function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.title=Sound.on?"Garden sounds are on":"Garden sounds are off";b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
 /* who you are, in the corner of every page: your picture (to your place in the Garden), or Join (to your first steps).
    Read straight from the profile this browser keeps, so no page has to load anything more for it. */
 function youChip(){
@@ -180,14 +180,15 @@ function youChip(){
   if(page==="profile")a.setAttribute("aria-current","page");
   const f=document.createElement("span");f.className="g-you-face";f.style.setProperty("--c",color);
   const src=p.pic==="photo"&&/^data:image\//.test(p.photo||"")?p.photo:/^fam-[a-z]+$/.test(p.pic||"")?asset("art/sheets/"+p.pic+".webp"):"";
-  if(src){const i=new Image();i.alt="";i.draggable=false;i.src=src;f.append(i)}else f.textContent=(Array.from(name)[0]||"\u2726").toLocaleUpperCase();
+  if(src){const i=new Image();i.alt="";i.draggable=false;i.src=src;f.append(i)}else if(name)f.textContent=Array.from(name)[0].toLocaleUpperCase();
+  else f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20.5a7.5 6.5 0 0 1 15 0"/></svg>';
   a.replaceChildren(f);
  }
  paint();addEventListener("garden-profile",paint);addEventListener("storage",e=>{if(!e.key||e.key==="garden-profile-v1")paint()});addEventListener("pageshow",e=>{if(e.persisted)paint()});
  return a}
-function tools(){const t=document.createElement("div");t.className="g-tools";t.append(youChip());const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m);return t}
+function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m,youChip());return t}
 function topbar(){
- if(page==="index"){document.querySelector(".t-nav")?.prepend(youChip());return}
+ if(page==="index"){document.querySelector(".t-nav")?.append(youChip());return}
  let h=document.querySelector(".g-topbar")||document.querySelector("header.bar,header.quest-mast,body>header.frame,header.room-bar");
  if(!h)return;h.classList.add("g-topbar");
  const back=document.querySelector("main>nav.garden-backbar");if(back&&!h.contains(back)){back.classList.remove("garden-backbar");h.append(back)}
@@ -234,14 +235,28 @@ const Menu=(()=>{let el,lastFocus;
    {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina\u2019s looks",line:"See what she wears in each room."},
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]]
  ];
+ /* pages that arrive with a later change (the shop thread's): each is listed only once it is really on the site.
+    One small check per visit, when the menu first opens; once both pages are live, move them into groups() and drop the check. */
+ const SOON=["Take part",[
+  {href:"shop.html",img:thumb("library","room"),name:"The Garden Shop",line:"The deck, the mystery box and keepsakes, coming soon."},
+  {href:"campaign.html",img:thumb("self","aerial"),name:"Grow the Garden, 2027",line:"Our $500,000 plan for the year."}]];
+ const card=(i,d)=>'<a class="g-card" style="--d:'+d+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>";
+ function soon(menu){
+  const there=i=>{const k="garden-page-"+i.href;let v=null;try{v=sessionStorage.getItem(k)}catch{}
+   if(v!==null)return Promise.resolve(v==="1");
+   return fetch(asset(i.href),{method:"HEAD"}).then(r=>r.ok,()=>false).then(ok=>{try{sessionStorage.setItem(k,ok?"1":"0")}catch{}return ok})};
+  Promise.all(SOON[1].map(there)).then(ok=>{const items=SOON[1].filter((_,n)=>ok[n]);if(!items.length||menu!==el)return;
+   const g=document.createElement("section");g.className="g-menu-group";g.innerHTML="<p>"+SOON[0]+'</p><div class="g-menu-grid">'+items.map(i=>card(i,0)).join("")+"</div>";
+   menu.querySelector(".g-menu-body").append(g)});
+ }
  function build(){
   el=document.createElement("div");el.id="g-menu";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Garden menu");
   let d=0;
   el.innerHTML='<div class="g-menu-head"><a class="g-brand" href="'+asset("index.html")+'">Garden of Many Selves</a><div class="g-tools"></div></div><div class="g-menu-body">'+
-   groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>'<a class="g-card" style="--d:'+(d+=35)+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>").join("")+"</div></section>").join("")+
+   groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>card(i,d+=35)).join("")+"</div></section>").join("")+
    '</div><div class="g-menu-foot"><a href="'+asset("map.html")+'">Open the full map</a><span>·</span><a href="'+asset("explore.html#free")+'">Free practices</a><span>·</span><a href="'+asset("explore.html#support")+'">Safety &amp; support</a></div>';
   const tl=el.querySelector(".g-tools");tl.append(soundButton());const x=document.createElement("button");x.type="button";x.className="g-icon-btn";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="g-lbl">Close</span>';x.onclick=close;tl.append(x);
-  el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);
+  el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);soon(el);
  }
  addEventListener("garden-profile",()=>{if(el&&!el.classList.contains("open")){el.remove();el=null}});
  function open(){if(!el)build();lastFocus=document.activeElement;el.classList.add("open");document.body.style.overflow="hidden";Sound.ui("open");setTimeout(()=>el.querySelector(".g-card")?.focus({preventScroll:true}),60)}

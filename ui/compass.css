@@ -5,7 +5,7 @@
 #waylinks a:focus-visible{outline:2px solid #f4d180}
 #waylinks.way-extra{position:fixed;top:calc(64px + env(safe-area-inset-top));left:15px;z-index:14;box-shadow:0 6px 18px #00120755}
 #waylinks.way-extra a{font-size:13px;padding-inline:10px}
-#waylinks.way-extra a svg,#waylinks.way-extra a:last-child{display:none}
+#waylinks.way-extra a svg,#waylinks.way-extra .way-wide{display:none}
 #waylinks a.way-you{color:#1c1408;background:linear-gradient(180deg,#fbe7b4,#e9c983 55%,#c99a4c);font-weight:700}
 #waylinks a.way-you:is(:hover,:focus-visible){color:#1c1408;background:linear-gradient(180deg,#fff3cf,#f0d391 55%,#d3a556)}
 .hud-top #waylinks.way-extra{position:static;order:1;align-self:center}
@@ -14,7 +14,18 @@ body[data-stop=room-practice] #waylinks{top:8px;left:50%;transform:translateX(-5
 body[data-stop=room-practice] main{margin-top:52px}
 body[data-stop=campfire] #waylinks{top:calc(76px + env(safe-area-inset-top))}
 body[data-stop=campfire]:has(#quiet[aria-pressed=true]) #waylinks{display:none}
-html.g .has-ways #map-shortcuts,html.g .has-ways>nav:not(.t-nav) a[href="map.html"]:not([id]){display:none!important}
+/* the quick links already say these, so a page's own row of buttons leaves them out */
+html.g .has-ways #map-shortcuts,html.g .has-ways>nav:not(.t-nav) a:is([href="map.html"],[href="/map.html"],[href^="map.html#map"],[href="atlas.html"],[href="tending.html"],[href="explore.html#daily"],[href="profile.html"]):not([id]){display:none!important}
+/* inside a top bar the quick links wear the bar's own lettering and height */
+:is(.g-topbar,.t-top)>#waylinks{height:40px;box-sizing:border-box;padding:2px;gap:2px;border-radius:999px;border-color:rgba(233,201,131,.45);background:rgba(10,22,18,.8)}
+:is(.g-topbar,.t-top)>#waylinks a{min-height:34px;height:34px;padding:0 14px;gap:7px;border-radius:999px;font:600 .72rem/1 var(--g-display,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase}
+:is(.g-topbar,.t-top)>#waylinks a svg{width:16px;height:16px;flex:none}
+:is(.g-topbar,.t-top)>#waylinks a:is(:hover,:focus-visible){background:rgba(52,80,60,.7);outline:0}
+:is(.g-topbar,.t-top)>#waylinks a[aria-current]{color:#ffe1a2;background:#34503c;outline:1px solid #c5ac6c80}
+:is(.g-topbar,.t-top)>#waylinks a:focus-visible{outline:2px solid #f4d180}
+/* the home page: wordmark on the left, everything else gathered on the right */
+.t-top.has-ways{justify-content:flex-start;gap:8px}
+.t-top.has-ways>#waylinks{margin-left:auto}
 html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7,#091911cc)!important;border-bottom:1px solid #dcc48b36!important}
 #my-journey{margin:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:left;position:relative;z-index:2}
 #my-journey a{background:#0c211adb;border-radius:11px;border:1px solid #bc9d61a3;padding:11px 12px;text-decoration:none;color:#ffe9b7}
@@ -31,6 +42,7 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
 }
 @media(max-width:1050px){
  #waylinks a{padding:7px 10px;font-size:13px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 12px;font-size:.7rem}
  #waylinks a svg,html.g .has-ways.g-topbar .g-lbl{display:none}
  .hud-top #waylinks.way-extra{position:absolute;top:calc(71px + env(safe-area-inset-top))}
  .t-top .t-brand span{display:none}
@@ -43,8 +55,9 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  .has-ways .g-icon-btn{min-height:38px!important;min-width:38px!important;padding:7px!important;justify-content:center}
  .has-ways .t-brand img{width:36px}
  .has-ways .t-nav .t-link span{display:none}
- #waylinks a:last-child{display:none}
+ #waylinks .way-wide{display:none}
  #waylinks a{padding:6px 9px;min-height:37px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 9px;min-height:34px;font-size:.66rem;letter-spacing:.07em}
  #waylinks.way-extra{left:8px;top:calc(60px + env(safe-area-inset-top))}
  #waylinks.way-extra a{padding:5px 9px;font-size:12px;min-height:32px}
  .hud-top #waylinks.way-extra{top:calc(58px + env(safe-area-inset-top))}
@@ -57,8 +70,12 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  .t-top.has-ways{padding-top:12px}
  #my-journey b{font-size:17px}
 }
+@media(max-width:400px){
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 7px;font-size:.62rem;letter-spacing:.05em}
+}
 @media(max-width:360px){
  #waylinks a{font-size:12px;padding:6px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 6px;font-size:.6rem;letter-spacing:.03em}
  html.g .has-ways.g-topbar{padding-inline:6px!important}
  .t-top.has-ways .t-nav{gap:0!important}
  #threshold-links a{font-size:12px;gap:4px}

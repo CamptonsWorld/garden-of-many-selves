@@ -11,6 +11,16 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **One top bar on every page (19 Dec 2026, asked by Campton)**: wordmark · quick links (Map, Atlas, Daily Tending) ·
+  sound · Menu · you (your picture, or the gold Join). Everything in the bar is 40px tall with 8px between. Sound is
+  a round icon button (its words are in its tooltip; a small cross when off) and steps out of the bar under 360px,
+  where it stays in the Menu and beside Lumina. Character left the quick links (your picture and the Menu lead
+  there); the home bar's Enter is hidden (the door and the big way buttons do that job). A page's own row of
+  buttons hides any that repeat the bar (map, atlas, tending, profile): the rule is in ui/compass.css. Every page
+  that uses garden-ui.js now also loads ui/compass.css + ui/compass.js (the 404 page by absolute paths, which makes
+  its links absolute). Bar styles: "the top bar" at the end of ui/garden-ui.css and the `#waylinks` rules in
+  ui/compass.css. The Menu's **Take part** group (The Garden Shop, Grow the Garden 2027) lists a page only once it
+  answers on the site (`soon()` in garden-ui.js); when both are live, move them into `groups()` and drop the check.
 - **Your first steps, and a way in from everywhere (19 Dec 2026)**: first-steps.html (+first-steps.js/css) is the
   sign-up path, seven unhurried steps that each use what already exists: you (`GardenProfile.joinForm`), your figure
   (the Wardrobe, and `walker` in garden-character-v1), your familiar (`familiar` in the same), the Garden Bell and
