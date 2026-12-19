@@ -439,6 +439,7 @@ function place(m) {
   return out;
 }
 
+const FIG = /^a[1-9](\.[a-z0-9-]{0,20}){1,40}$/;
 const HEX = /^#[0-9a-f]{6}$/i, WORD = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '');
 /** The card someone shows: only short, plain values (what profile.html lets them tick). */
 function cardOf(c, id) {
@@ -456,6 +457,8 @@ function cardOf(c, id) {
     if (/^[a-z]{2,12}$/.test(c.look.hairStyle || '')) look.hairStyle = c.look.hairStyle;
     out.look = look;
   }
+  // (their own 3D figure: a versioned string of short ids and colours, which the page reads with GardenProfile.figureOf)
+  if (typeof c.fig === 'string' && c.fig.length <= 400 && FIG.test(c.fig)) out.fig = c.fig;
   if (c.familiar && typeof c.familiar === 'object') {
     const f = { kind: /^[a-z-]{2,20}$/.test(c.familiar.kind || '') ? c.familiar.kind : '', name: WORD(c.familiar.name, 38), color: HEX.test(c.familiar.color || '') ? c.familiar.color : '' };
     if (f.kind || f.name) out.familiar = f;
@@ -469,7 +472,8 @@ function cardOf(c, id) {
   // (a card stays small: the room keeps it beside the socket, which holds 2 KB in all)
   if (JSON.stringify(out).length > 1000) delete out.atlas;
   if (JSON.stringify(out).length > 1000) delete out.about;
-  return JSON.stringify(out).length <= 1000 ? out : { id: out.id, name: out.name, color: out.color, pic: out.pic };
+  if (JSON.stringify(out).length > 1000) delete out.fig;
+  return JSON.stringify(out).length <= 1000 ? out : { id: out.id, name: out.name, color: out.color, pic: out.pic, ...(out.handle ? { handle: out.handle } : {}) };
 }
 
 /** Where a visitor connects from, as a short hash that changes every day (so reports from one place count once). */

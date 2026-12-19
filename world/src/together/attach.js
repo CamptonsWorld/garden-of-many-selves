@@ -1,7 +1,8 @@
 // Walking together: the button, the panel and the people, for any 3D place. A place calls attachPlace (visit.js) or
 // attachValley (the Tree of Self); a new world can call window.GardenTogether.attach({...}) with the same things:
 //   id, name, scene, camera, lit (optional), ground(x, z), self() -> { p, r, a, v }, figure() -> her body or null,
-//   walk(on) to make her walk (optional), stand(x, z, yaw) to put her somewhere (optional), actions (an element for the button)
+//   walk(on) to make her walk (optional), stand(x, z, yaw) to put her somewhere (optional), actions (an element for the button),
+//   flat (optional: a place without lamps, so Wardrobe figures get their light as paint)
 // Nothing is sent until someone presses Walk together, and then only their public card and where they are.
 import * as THREE from '../../vendor/three/three.module.js';
 import { ROOMS, CIRCLES } from './config.js';
@@ -200,7 +201,7 @@ export async function attach(o) {
   function gone(s) { names.delete(s); people?.remove(s); }
   function start() {
     if (line) return;
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       switch (type) {
@@ -311,7 +312,7 @@ export async function attachValley(tg) {
   const lit = { sun: U.uSunDir.value, sunColor: new THREE.Color(), sky: U.uSkyColor.value, lamp: new THREE.Vector3(0, -50, 0), lampColor: new THREE.Color(0, 0, 0) };
   const ground = (x, z) => tg.field.heightAt(x, z);
   return attach({
-    id: 'self', name: 'The Tree of Self', scene: tg.scene, camera: tg.camera, lit, ground,
+    id: 'self', name: 'The Tree of Self', scene: tg.scene, camera: tg.camera, lit, ground, flat: true, // (no lamps out here)
     circle: { centre: [TREE[0], TREE[1] + 17], radius: 3.4, mats: 12 },
     frame() { lit.sunColor.copy(U.uSunColor.value).multiplyScalar(0.5); },
     self() {
