@@ -1,6 +1,7 @@
-// Garden Chat (chat.html): a small fireside room for people with a Garden key. It uses the same rooms as walking together
-// (world/src/together/net.js, the server in server/), in a place called "chat" whose room keeps its last few messages.
-// Everything shown from others is set as text; their faces are drawn from their public card and key.
+// Garden Chat (chat.html): a small fireside room for people with a Garden profile (a picture, a name, a colour). It uses
+// the same rooms as walking together (world/src/together/net.js, the server in server/), in a place called "chat" whose
+// room keeps its last few messages. Everything shown from others is set as text; their faces come from their picture,
+// their card and their key.
 import { ROOMS } from './world/src/together/config.js';
 import { connect, roomsAddress } from './world/src/together/net.js';
 
@@ -27,25 +28,22 @@ const writeSettings = (s) => { try { localStorage.setItem(SETTINGS, JSON.stringi
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const nameOf = (card) => card?.name || card?.id || 'Someone';
 
-// ---- faces: their portrait when the character sheet can draw one, otherwise the seal their key makes --------------------
-const faces = new Map();
+// ---- faces: their photo, the garden friend they wear, their portrait, their initial, or the seal their key makes -------
+const pics = new Map(), cards = new Map(); // public key -> picture (from the room), and the latest card seen
 function face(card, pub, size = 44) {
-  const el = h('span.gc-av', { style: `--s:${size}px;--ring:${card?.look?.cloak || card?.look?.glow || '#e9c983'}`, 'aria-hidden': 'true' });
-  const inner = h('span.face');
-  el.append(inner);
-  const draw = C()?.portraitSVG;
-  if (draw && card?.look) {
-    try { inner.innerHTML = draw({ name: card.name || '', look: card.look, familiar: card.familiar || {} }, { label: false, frame: false }); el.classList.add('portrait'); } catch { /* fall back to the seal */ }
-  }
-  if (!el.classList.contains('portrait') && pub) {
-    const key = pub + ':' + size;
-    if (!faces.has(key)) faces.set(key, G.seal(pub, size).catch(() => ''));
-    faces.get(key).then((svg) => { inner.innerHTML = svg; });
-  }
-  const art = card?.familiar?.kind && C()?.familiarArt?.(card.familiar.kind, '');
+  const mine = pub && pub === G.profile()?.pub;
+  if (pub && card) cards.set(pub, card);
+  const el = G.avatar({ card: card || {}, pub, photo: mine ? G.photo() : pics.get(pub) || '', size, className: 'gc-av' });
+  if (pub) el.dataset.face = pub;
+  const art = card?.familiar?.kind && !card.pic && C()?.familiarArt?.(card.familiar.kind, '');
   if (art) el.append(h('img.gc-fam', { src: art, alt: '', loading: 'lazy' }));
   return el;
 }
+/** Someone's picture arrived or changed: every face of theirs on the page is drawn again. */
+function repaintFaces(pub) {
+  for (const old of document.querySelectorAll(`[data-face="${CSS.escape(pub)}"]`)) old.replaceWith(face(cards.get(pub), pub, parseInt(old.style.getPropertyValue('--s')) || 44));
+}
+const tint = (card) => (/^#[0-9a-f]{6}$/i.test(card?.color || '') ? `color:${card.color}` : null);
 
 // ---- where we are ---------------------------------------------------------------------------------------------------------
 const base = roomsAddress(ROOMS);
@@ -62,20 +60,20 @@ function paintGate() {
   state('off', 'Not in the room yet');
   if (!G) { fill(body, h('p', { text: 'The chat couldn’t load here. Try reloading the page.' })); return; }
   if (!base) { fill(body, h('p', { text: 'Garden Chat opens soon.' })); return; }
-  const back = location.pathname + location.search;
-  if (!p || !p.keyKept) {
+  if (!p) {
+    const form = G.joinForm({ submitText: 'Step into the chat', onDone: stepIn });
     fill(body,
-      h('p', { text: 'To sit by the fire you need a Garden key: nine words your browser makes for you. No email, no password, nothing about you.' }),
-      h('div.gc-row', h('a.button.primary', { href: 'profile.html?back=' + encodeURIComponent(back), text: p ? 'Finish my Garden key' : 'Get my Garden key' })),
-      h('p.gc-fine', { text: 'Been here before? The same page lets you type your nine words or open a Garden you saved.' }));
+      h('p', { text: 'Make your place by the fire: a picture, a name and a colour. No email, no password.' }),
+      circle ? h('p.gc-fine', { text: `You’re joining the private circle “${circle}”.` }) : null,
+      form);
     return;
   }
   const card = G.publicCard();
   fill(body,
     h('p', { text: 'This is how the others will see you.' }),
-    h('div.gc-preview', face(card, p.pub, 56), h('div', h('b', { text: nameOf(card) }), h('small', { text: [card.name ? card.id : '', card.pronouns, card.familiar?.name ? `with ${card.familiar.name}` : ''].filter(Boolean).join(' · ') || 'Your Garden ID' }))),
-    h('div.gc-row', h('button.button.primary', { type: 'button', text: 'Step into the chat', onclick: stepIn }), h('a.button', { href: 'profile.html?back=' + encodeURIComponent(back), text: 'Change how I look' })),
-    h('p.gc-fine', { text: circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the open fireside. Anyone with a Garden key can come in.' }));
+    h('div.gc-preview', face(card, p.pub, 64), h('div', h('b', { text: nameOf(card), style: tint(card) }), card.about ? h('small.gc-about', { text: card.about }) : null, h('small', { text: [card.pronouns, card.familiar?.name ? `with ${card.familiar.name}` : ''].filter(Boolean).join(' · ') }))),
+    h('div.gc-row', h('button.button.primary', { type: 'button', text: 'Step into the chat', onclick: stepIn }), h('button.button', { type: 'button', text: 'Edit my profile', onclick: () => G.openJoin({ onDone: paintGate }) })),
+    h('p.gc-fine', { text: circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the open fireside. Anyone in the Garden can come in.' }));
 }
 
 function state(s, text) { const pill = $('gc-state'); pill.dataset.state = s; pill.lastElementChild.textContent = text; }
@@ -96,9 +94,10 @@ function paintPeople() {
   const mine = G.profile(), myCard = G.publicCard();
   const row = (s, pub, card, me) => {
     const muted = !me && mine.muted.includes(pub), label = card.name ? `${card.name} · ${card.id}` : card.id;
-    const li = h('li' + (me ? '.me' : '') + (muted ? '.muted' : ''), { 'data-s': s },
+    const li = h('li' + (me ? '.me' : '') + (muted ? '.muted' : ''), { 'data-s': s, title: card.about || null },
       face(card, pub, 40),
-      h('div.gc-who', h('b', { text: me ? `${nameOf(card)} (you)` : nameOf(card) }), h('small', { text: [card.pronouns, card.familiar?.name ? `with ${card.familiar.name}` : '', muted ? 'muted' : (card.name ? card.id : '')].filter(Boolean).join(' · ') })));
+      h('div.gc-who', h('b', { text: me ? `${nameOf(card)} (you)` : nameOf(card), style: tint(card) }), h('small', { text: [muted ? 'muted' : '', card.about || [card.pronouns, card.familiar?.name ? `with ${card.familiar.name}` : ''].filter(Boolean).join(' · ')].filter(Boolean).join(' · ') })));
+    if (me) li.append(h('button.gc-more', { type: 'button', 'aria-label': 'Edit my profile', title: 'Edit my profile', text: '✎', onclick: (e) => { e.stopPropagation(); G.openJoin({ onDone: refresh }); } }));
     if (!me) {
       const more = h('button.gc-more', { type: 'button', 'aria-label': `Options for ${nameOf(card)}`, 'aria-expanded': 'false', text: '⋯' });
       more.onclick = (e) => {
@@ -149,7 +148,7 @@ function message({ pub, card, text, at, mine, past }) {
   lastMsg = { pub, at };
   const el = h('li.gc-msg' + (mine ? '.mine' : '') + (cont ? '.cont' : '') + (past ? '.past' : ''), { 'data-pub': pub },
     face(card, pub, 44),
-    h('div.gc-meta', h('b', { text: mine ? 'You' : nameOf(card) }), h('time', { datetime: new Date(at).toISOString(), text: clock(at) })),
+    h('div.gc-meta', h('b', { text: mine ? 'You' : nameOf(card), style: mine ? null : tint(card) }), h('time', { datetime: new Date(at).toISOString(), text: clock(at) })),
     h('p.gc-bubble', { text }));
   put(el, mine);
 }
@@ -201,12 +200,13 @@ function start() {
         else if (s === 'waiting') state('waiting', `Lost the room. Trying again in ${m.seconds} s`);
         else if (s === 'full') state('full', 'This room is full. Trying the next one…');
         else if (s === 'moved') { state('off', 'Open in another tab'); sys('You opened the chat in another tab, so this one stepped out.'); stop(true); }
-        else if (s === 'nokey' || s === 'refused') { state('off', 'Your key wasn’t accepted'); sys('The room didn’t accept your Garden key. Open your page to check it.'); stop(true); }
+        else if (s === 'nokey' || s === 'refused') { state('off', 'Couldn’t sign in'); sys('The room didn’t accept your profile just now. Try reloading the page.'); stop(true); }
         else if (s === 'open') paintCount();
         return;
       }
       case 'welcome': {
         people.clear();
+        for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
         for (const x of m.peers) people.set(x.s, { pub: x.pub, card: x.card });
         log.replaceChildren(); lastMsg = null; bulk = true;
         const recent = (m.recent || []).filter((r) => !mine.muted.includes(r.pub) && !mine.blocked.includes(r.pub));
@@ -219,7 +219,8 @@ function start() {
       }
       case 'join': people.set(m.s, { pub: m.pub, card: m.card }); sys(`${nameOf(m.card)} sat down by the fire.`); paintPeople(); paintCount(); return;
       case 'leave': { const x = people.get(m.s); people.delete(m.s); if (x) sys(`${nameOf(x.card)} went on their way.`); paintPeople(); paintCount(); return; }
-      case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; paintPeople(); } return; }
+      case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; cards.set(x.pub, m.card); paintPeople(); repaintFaces(x.pub); } return; }
+      case 'pic': { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); repaintFaces(m.pub); return; }
       case 'c': { const x = people.get(m.s); if (!x || mine.muted.includes(x.pub)) return; message({ pub: x.pub, card: x.card, text: m.text, at: m.at || Date.now() }); return; }
       case 'e': { const x = people.get(m.s); if (!x || !DOING[m.e] || mine.muted.includes(x.pub)) return; sys(`${nameOf(x.card)} ${DOING[m.e]}`, 'gesture', GLYPH[m.e]); float(m.s, GLYPH[m.e]); return; }
       case 'slow': sys('Slow down a little: messages pause for a few seconds.'); return;
@@ -252,12 +253,19 @@ $('gc-circle').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault();
 $('gc-circle-new').onclick = () => { const r = crypto.getRandomValues(new Uint32Array(3)); setCircle(`${words[r[0] % 16]}-${words[r[1] % 16]}-${100 + (r[2] % 900)}`); };
 $('gc-circle-open').onclick = () => setCircle('');
 
-// your look changed on another page or tab: the others see it at once
-const refresh = () => { if (line?.open) line.send({ t: 'card', card: G.publicCard() }); if (line) paintPeople(); else paintGate(); };
+// your profile or look changed (here, on another page or in another tab): the others see it at once
+function refresh() {
+  if (line?.open) line.refresh();
+  if (!line) { paintGate(); return; }
+  paintPeople();
+  const me = G.profile()?.pub;
+  if (me) { cards.set(me, G.publicCard()); repaintFaces(me); }
+}
 addEventListener('storage', (e) => { if (!e.key || /^garden-(profile|character)-v1$/.test(e.key)) refresh(); });
 addEventListener('garden-character', refresh);
+addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile') refresh(); });
 
 // ---- begin ----------------------------------------------------------------------------------------------------------------
 paintRoom();
-if (G && base && G.profile()?.keyKept && readSettings().in) start();
+if (G && base && G.joined() && readSettings().in) start();
 else paintGate();

@@ -23,7 +23,7 @@ async function visitor(name, { room = 'sun', circle = process.env.GARDEN_CIRCLE 
       if (m.t === 'challenge') {
         const sig = await signAsync(new TextEncoder().encode(`garden-together/v1|${m.room}|${m.n}`), seed);
         if (badSig) sig[0] ^= 1;
-        v.send({ t: 'hello', pub, sig: b64u(sig), card: { id: name + '-ID', name, familiar: { kind: 'fox', name: 'Ember', color: '#e0703a' }, look: { cloak: '#336655', bad: 'x' }, atlas: { sun: 'Leo' }, secret: 'journal' }, at: { p: [1, 0, 2], r: 0.5, a: 'idle' }, blocks });
+        v.send({ t: 'hello', pub, sig: b64u(sig), card: { id: name + '-ID', name, color: '#9CC79A', about: 'Here for the  sunrises', pic: 'fam-owl', familiar: { kind: 'fox', name: 'Ember', color: '#e0703a' }, look: { cloak: '#336655', bad: 'x' }, atlas: { sun: 'Leo' }, secret: 'journal' }, at: { p: [1, 0, 2], r: 0.5, a: 'idle' }, blocks });
       }
       if (m.t === 'welcome') { v.you = m.you; res(); }
       if (m.t === 'full' || m.t === 'err') res();
@@ -45,6 +45,7 @@ check(ben.last('welcome').peers.some((p) => p.card.name === 'Ana'), 'the second 
 await wait(150);
 const join = ana.last('join');
 check(join?.card?.name === 'Ben' && !('secret' in join.card) && !('bad' in join.card.look), 'the first hears the second arrive, with only the card fields allowed');
+check(join?.card?.color === '#9cc79a' && join.card.about === 'Here for the sunrises' && join.card.pic === 'fam-owl', 'the card carries their colour, a line about them and which picture they wear');
 
 ana.send({ t: 'm', p: [3.2, 0.1, -1.4], r: 1.2, a: 'walk', v: 1.4 });
 await wait(150);
@@ -105,7 +106,30 @@ const ivy = await visitor('Ivy', { room: 'chat', circle, blocks: [gil.pub] });
 check((ivy.last('welcome').recent || []).length === 0, 'but not messages from someone they blocked');
 check(!('recent' in ben.last('welcome')), 'and other places keep nothing');
 
-for (const v of [ben, cal, dee, fay, gil, hal, ivy]) v.ws.close();
+// profile pictures: passed on, given to whoever arrives, plain images only, and let go when their person leaves
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const pc = (process.env.GARDEN_CIRCLE || 'test') + '-pics-' + Math.random().toString(36).slice(2, 7);
+const jo = await visitor('Jo', { circle: pc }), kit = await visitor('Kit', { circle: pc });
+check(typeof jo.last('welcome').pics === 'object', 'a room says it carries pictures');
+jo.send({ t: 'pic', data: PNG }); await wait(250);
+check(kit.last('pic')?.data === PNG && kit.last('pic').pub === jo.pub, 'a picture is passed on');
+const lee = await visitor('Lee', { circle: pc });
+check(lee.last('welcome').pics?.[jo.pub] === PNG, 'someone arriving gets the pictures of everyone there');
+jo.send({ t: 'pic', data: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=' }); await wait(250);
+check(kit.last('pic')?.data === '', 'a picture that isn’t a plain image is not passed on');
+jo.send({ t: 'pic', data: PNG }); await wait(250);
+const mo = await visitor('Mo', { circle: pc });
+mo.send({ t: 'pic', data: 'data:image/png;base64,' + 'A'.repeat(20000) }); await wait(400);
+check(mo.closed === 1009 && kit.last('pic')?.pub === jo.pub, 'a picture too big closes the line');
+jo.ws.close(); await wait(400);
+const nia = await visitor('Nia', { circle: pc });
+check(!(jo.pub in (nia.last('welcome').pics || {})), 'a picture is let go when its person leaves');
+gil.send({ t: 'pic', data: PNG }); await wait(250);
+gil.ws.close(); await wait(400);
+const oz = await visitor('Oz', { room: 'chat', circle });
+check(oz.last('welcome').pics?.[gil.pub] === PNG, 'the chat keeps a picture beside messages it still keeps');
+
+for (const v of [ben, cal, dee, fay, hal, ivy, kit, lee, nia, oz]) v.ws.close();
 await wait(300);
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

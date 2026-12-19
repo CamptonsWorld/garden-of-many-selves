@@ -80,23 +80,23 @@ export async function attach(o) {
     fill(body);
     if (!G) { body.append(h('p', { text: 'Walking together couldn’t load here.' })); return; }
     if (!base) {
-      body.append(h('p', { text: 'Walking the Garden with other people opens soon. Your Garden key and what others will see are ready on your page now.' }), h('a.gbtn', { href: new URL('profile.html', site).href, text: 'Your place in the Garden' }));
+      body.append(h('p', { text: 'Walking the Garden with other people opens soon. Your profile is ready on your page now.' }), h('a.gbtn', { href: new URL('profile.html', site).href, text: 'Your place in the Garden' }));
       return;
     }
-    if (!p || !p.keyKept) {
-      body.append(h('p', { text: 'To walk with other people you need a Garden key: nine words your browser makes for you. No email, no password.' }),
-        h('a.gbtn', { href: new URL('profile.html', site).href + '?back=' + encodeURIComponent(location.pathname + location.search), text: 'Make my Garden key' }));
+    if (!p) {
+      body.append(h('p', { text: 'To walk with other people, make your profile: a picture, a name and a colour. No email, no password.' }),
+        h('button.gbtn', { type: 'button', text: 'Make my profile', onclick: () => G.openJoin({ onDone: () => { start(); showPanel(true); } }) }));
       return;
     }
     joinSwitch.checked = !!line;
     joinSwitch.onchange = () => (joinSwitch.checked ? start() : stop());
     body.append(
       h('label.tg-switch', joinSwitch, h('span.tg-slider', { 'aria-hidden': 'true' }), h('span', h('b', { text: 'Walk together' }), h('small', { text: line ? 'Others here can see you.' : 'You’re walking on your own.' }))),
-      h('p.tg-fine', { text: 'Others see your Garden ID, your look and familiar, and what you chose on your page. Your writing is never sent.' }),
+      h('p.tg-fine', { text: 'Others see your picture, name and colour, your look and familiar, and what you chose on your page. Your writing is never sent.' }),
     );
     if (line) body.append(circleBox, flowBox, h('h3', { text: 'Here now' }), peopleList, gestureBar, h('h3', { text: 'Messages' }), log, chatForm);
     paintCircle(); paintPeople(); paintFlow();
-    body.append(h('p.tg-fine', h('a', { href: new URL('profile.html', site).href, text: 'Change what others see, or who you’ve muted' })));
+    body.append(h('p.tg-fine', h('button.tg-link', { type: 'button', text: 'Edit my profile', onclick: () => G.openJoin({ onDone: () => line?.refresh() }) }), ' · ', h('a', { href: new URL('profile.html', site).href, text: 'What others see, and who you’ve muted' })));
   }
   function paintStatus(text, state = '') { status.textContent = text; button.dataset.state = state; }
   function paintCircle() {
@@ -122,7 +122,8 @@ export async function attach(o) {
       const c = x.card, muted = mine.muted.includes(x.pub), label = c.name ? `${c.name} · ${c.id}` : c.id;
       const chips = Object.entries(c.atlas || {}).map(([k, v]) => h('span.tg-chip', { title: k, text: Array.isArray(v) ? v.join(', ') : v }));
       return h('li', { 'data-s': s },
-        h('div', h('b', { text: c.name || c.id }), h('small', { text: [c.pronouns, c.familiar?.name ? `with ${c.familiar.name}` : '', c.name ? c.id : ''].filter(Boolean).join(' · ') }), chips.length ? h('div.tg-chips', chips) : null),
+        h('div.tg-who', G.avatar({ card: c, pub: x.pub, photo: line?.pics.get(x.pub) || '', size: 38 }),
+          h('div', h('b', { text: c.name || c.id, style: /^#[0-9a-f]{6}$/i.test(c.color || '') ? `color:${c.color}` : null }), h('small', { text: [c.pronouns, c.familiar?.name ? `with ${c.familiar.name}` : ''].filter(Boolean).join(' · ') }), c.about ? h('small.tg-about', { text: c.about }) : null, chips.length ? h('div.tg-chips', chips) : null)),
         h('div.tg-person-do', h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); paintPeople(); } }),
           h('button.gbtn.quiet', { type: 'button', text: 'Block', onclick: (e) => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Block them?'; return; } G.block(x.pub, true, label); line?.send({ t: 'block', pub: x.pub }); gone(s); paintPeople(); } })));
     }));
@@ -199,13 +200,13 @@ export async function attach(o) {
   function gone(s) { names.delete(s); people?.remove(s); }
   function start() {
     if (line) return;
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, layer, onPick: () => showPanel(true) });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       switch (type) {
         case 'status': {
           const s = m.state;
-          paintStatus(s === 'open' ? `You’re here together${circle ? ' in your circle' : ''}${m.copy > 1 ? ` (the place is busy, so this is copy ${m.copy})` : ''}.` : s === 'connecting' ? 'Finding the others…' : s === 'waiting' ? `Lost the others for a moment. Trying again in ${m.seconds} s.` : s === 'full' ? 'This place is full. Trying the next copy of it…' : s === 'moved' ? 'You opened the Garden together in another tab, so this one stepped out.' : s === 'nokey' ? 'Your Garden key couldn’t sign in. Open your page to check it.' : s === 'refused' ? 'The room didn’t accept your key.' : '', s);
+          paintStatus(s === 'open' ? `You’re here together${circle ? ' in your circle' : ''}${m.copy > 1 ? ` (the place is busy, so this is copy ${m.copy})` : ''}.` : s === 'connecting' ? 'Finding the others…' : s === 'waiting' ? `Lost the others for a moment. Trying again in ${m.seconds} s.` : s === 'full' ? 'This place is full. Trying the next copy of it…' : s === 'moved' ? 'You opened the Garden together in another tab, so this one stepped out.' : s === 'nokey' || s === 'refused' ? 'The room didn’t accept your profile just now. Try reloading the page.' : '', s);
           if (s === 'moved' || s === 'refused' || s === 'nokey') stop(true);
           return;
         }
@@ -215,6 +216,7 @@ export async function attach(o) {
         case 'm': people.update(m.s, m); return;
         case 'e': people.gesture(m.s, m.e); return;
         case 'card': { const x = names.get(m.s); if (x) x.card = m.card; people.update(m.s, { card: m.card }); paintPeople(); return; }
+        case 'pic': people.repaint(m.pub); paintPeople(); return;
         case 'c': {
           const x = names.get(m.s), me = G.profile();
           if (!x || me.quiet || me.muted.includes(x.pub)) return;
@@ -240,8 +242,9 @@ export async function attach(o) {
     if (!keepWish) writeSettings({ on: false });
     button.classList.remove('on'); paintStatus(''); paint();
   }
-  // a card change on the profile page (another tab) goes out at once
-  addEventListener('storage', (e) => { if (line?.open && (!e.key || /^garden-(profile|character)-v1$/.test(e.key))) line.send({ t: 'card', card: G.publicCard() }); });
+  // a profile change (here, or on the profile page in another tab) goes out at once
+  addEventListener('storage', (e) => { if (line?.open && (!e.key || /^garden-(profile|character)-v1$/.test(e.key))) line.refresh(); });
+  addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile' && line?.open) line.refresh(); });
 
   // ---- each frame, before the picture is drawn ------------------------------------------------------------------------
   let last = performance.now(), selfPoser = null, selfPoses = null, selfBody = null;
@@ -275,7 +278,7 @@ export async function attach(o) {
     people.tick(dt, { see: !document.body.classList.contains('reading') });
   };
 
-  if (readSettings().on && base && G?.profile()?.keyKept) start();
+  if (readSettings().on && base && G?.joined()) start();
   else paintStatus('');
   const api = { start, stop, get line() { return line; }, get people() { return people$(); }, showPanel };
   window.GardenTogether = { ...window.GardenTogether, attach, current: api };

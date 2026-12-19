@@ -20,10 +20,12 @@ const HAIR_TINT = /* glsl */ `
 const linear = (hex) => new THREE.Color(hex);
 /** A cloak colour as the robe dye the figure's shader expects (see figure/wardrobe.js). */
 function cloakDye(hex) { const c = linear(hex); return new THREE.Vector3(c.r, c.g, c.b).multiplyScalar(2.3).addScalar(0.08); }
+/** The robe colour someone wears: their look's cloak, or else their profile colour. */
+const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-f]{6}$/i.test(c || '')) || '';
 const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
-export function createPeople({ scene, camera, lit, layer, onPick }) {
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '' }) {
   const people = new Map(); // s -> person
   let template = null, loading = null, failed = false, clock = 0;
   const DEFAULT_LIT = { sun: new THREE.Vector3(0.4, 0.6, -0.7).normalize(), sunColor: new THREE.Color('#ffc890').multiplyScalar(1.5), sky: new THREE.Color('#9fb3c4'), lamp: new THREE.Vector3(0, 3, 0), lampColor: new THREE.Color('#ffdcb0') };
@@ -40,7 +42,7 @@ export function createPeople({ scene, camera, lit, layer, onPick }) {
     // (share the painting and the place's light; only the dyes are this person's)
     for (const k of Object.keys(base.uniforms)) if (k !== 'uCloth' && k !== 'uVoice' && k !== 'uRound') mat.uniforms[k] = base.uniforms[k];
     mat.uniforms.uVoice = { value: 0 }; mat.uniforms.uRound = { value: 0 };
-    mat.uniforms.uCloth = { value: card.look?.cloak ? cloakDye(card.look.cloak) : new THREE.Vector3().fromArray(base.uniforms.uCloth.value) };
+    mat.uniforms.uCloth = { value: cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3().fromArray(base.uniforms.uCloth.value) };
     mat.uniforms.uHair = { value: new THREE.Vector3(1, 1, 1) }; mat.uniforms.uHairMix = { value: 0 };
     mat.fragmentShader = 'uniform vec3 uHair; uniform float uHairMix;\n' + base.fragmentShader.replace('float hi = max(base.r', HAIR_TINT + '\n  float hi = max(base.r');
     if (card.look?.hair) { const c = linear(card.look.hair); mat.uniforms.uHair.value.set(c.r, c.g, c.b); mat.uniforms.uHairMix.value = 0.85; }
@@ -60,16 +62,21 @@ export function createPeople({ scene, camera, lit, layer, onPick }) {
     const el = document.createElement('div');
     el.className = 'tg-tag';
     el.tabIndex = -1;
-    const name = document.createElement('b'), sub = document.createElement('small'), say = document.createElement('p');
-    el.append(name, sub, say);
+    const row = document.createElement('span'), face = document.createElement('span'), name = document.createElement('b'), sub = document.createElement('small'), say = document.createElement('p');
+    row.className = 'tg-tag-row'; face.className = 'tg-tag-face';
+    row.append(face, name);
+    el.append(row, sub, say);
     el.addEventListener('click', () => onPick?.(p.s));
     layer.append(el);
-    return { el, name, sub, say, sayUntil: 0 };
+    return { el, face, name, sub, say, sayUntil: 0 };
   }
   function paintTag(p) {
     p.tag.name.textContent = p.card.name || p.card.id;
+    p.tag.name.style.color = /^#[0-9a-f]{6}$/i.test(p.card.color || '') ? p.card.color : '';
     const fam = p.card.familiar;
     p.tag.sub.textContent = [p.card.pronouns, fam?.name ? `with ${fam.name}` : ''].filter(Boolean).join(' · ');
+    const av = window.GardenProfile?.avatar?.({ card: p.card, pub: p.pub, photo: photoOf(p.pub), size: 26 });
+    p.tag.face.replaceChildren(...(av ? [av] : []));
   }
 
   async function add({ s, pub, card, at }) {
@@ -94,9 +101,9 @@ export function createPeople({ scene, camera, lit, layer, onPick }) {
     const p = people.get(s);
     if (!p) return;
     if (card) {
-      const dyed = JSON.stringify(card.look || {}) !== JSON.stringify(p.card.look || {}), fam = JSON.stringify(card.familiar || {}) !== JSON.stringify(p.card.familiar || {});
+      const dyed = JSON.stringify(card.look || {}) !== JSON.stringify(p.card.look || {}) || card.color !== p.card.color, fam = JSON.stringify(card.familiar || {}) !== JSON.stringify(p.card.familiar || {});
       p.card = card; paintTag(p);
-      if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(card.look?.cloak ? cloakDye(card.look.cloak) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
+      if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
       if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }); scene.add(p.familiar.group); }
     }
     if (at) p.target = { p: at, r: r ?? 0, a: a || 'idle', k: k || null, v: v || 0 };
@@ -166,6 +173,8 @@ export function createPeople({ scene, camera, lit, layer, onPick }) {
 
   return {
     people, add, update, remove, gesture, say, tick, loadTemplate,
+    /** Someone's picture arrived or changed. */
+    repaint(pub) { for (const p of people.values()) if (p.pub === pub) paintTag(p); },
     clear() { for (const s of [...people.keys()]) remove(s); },
     get count() { return people.size; },
   };
