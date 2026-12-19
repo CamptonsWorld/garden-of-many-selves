@@ -76,6 +76,12 @@
 .tg-tag{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:0;padding:3px 11px 4px;border-radius:12px;pointer-events:auto;cursor:pointer;will-change:transform,opacity;
  background:rgba(6,14,11,.58);border:1px solid rgba(233,201,131,.35);box-shadow:0 6px 18px -8px #000;text-align:center;white-space:nowrap;transform-origin:50% 100%}
 .tg-tag b{font:600 .78rem var(--display);letter-spacing:.08em;color:var(--gold-hi);text-shadow:0 0 10px #f4b86066}
+.tg-tag-row{display:flex;align-items:center;gap:7px}
+.tg-tag-face:empty{display:none}
+.tg-tag-face{display:grid;margin-left:-6px;line-height:0}
+.tg-who{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.tg-who>div{min-width:0}
+.tg-about{display:block;font-style:italic;opacity:.85;white-space:normal}
 .tg-tag small{font-size:.74rem;line-height:1.15;color:var(--ink);opacity:.75}
 .tg-tag small:empty{display:none}
 .tg-tag p{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:240px;margin:0;padding:7px 12px;border-radius:14px;white-space:normal;

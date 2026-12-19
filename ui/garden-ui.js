@@ -195,10 +195,10 @@ const Menu=(()=>{let el,lastFocus;
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and your character page."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your familiar, herb and favorite card."},
-   {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your Garden key, what others see, save it all."}]],
+   {href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, what others see, save it all."}]],
   ["Sessions & play",[
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."},
-   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"Talk by the fire with friends, under your Garden ID."},
+   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"Talk by the fire with friends, under your own picture and name."},
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
@@ -227,7 +227,7 @@ const SAY={
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
  quests:["Quests are invitations, never obligations. Choose one, bend it to fit your day, or leave it for tomorrow.",["map.html","grove","Wander the map instead","Find your own way."],["atlas.html","atlas:room","Open your Atlas","See what you've gathered."]],
  tending:["Dawn or dusk, a single word is a whole page. Nothing here is graded, and nothing expires.",["character.html","atlas:path","My Character","Your portrait and familiar."],["atlas.html","atlas:room","Your Atlas","Everything you have kept."]],
- profile:["Your Garden key is nine words, and only you hold them. Choose what others see when you walk together, and save your Garden to a file whenever you like.",["character.html","atlas:path","My Character","Your look and familiar."],["atlas.html","atlas:room","Personal Atlas","Your living manuscript."]],
+ profile:["A picture, a name and a colour, and you're in. Everything you make stays in this browser: save it to one file whenever you like, and drop the file on any page to bring it back.",["character.html","atlas:path","My Character","Your look and familiar."],["atlas.html","atlas:room","Personal Atlas","Your living manuscript."]],
  character:["This page is a portrait of this chapter of you. Change it as often as you change.",["atlas.html","atlas:room","Back to the Atlas","Your living manuscript."]],
  intentions:["Plant one small seed. It won't wilt if you forget it. Come back when something has shifted, and tend it then.",["tending.html","self:room","Daily Tending","A short prompt for today."],["map.html#room-self","self:room","Back to the Tree of Self","The fairy door is still open."]],
  observatory:["Look up. Your birth sky is a mirror for questions, not a forecast. Turn the heavens with your hand and see which lights feel like yours.",["observatory.html#birth-chart","intuition:room","Make my chart","Date, time and place."],["observatory.html#observation-notes","intuition:path","Observation Notes","Keep what you noticed."]],
@@ -464,6 +464,13 @@ function init(){
  requestAnimationFrame(()=>{glassify();reveal()});
  let mt;new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(()=>glassify(),120)}).observe(document.querySelector("main")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","open"]});
 }
+/* ------------------------------------------------------------------ a saved Garden file dropped on any page opens it
+   (ui/garden-profile.js does the opening; it is fetched the first time, and once on the page it listens for itself) */
+const mayBeGarden=e=>[...(e.dataTransfer?.items||[])].some(i=>i.kind==="file"&&/^(|application\/(json|octet-stream))$/.test(i.type));
+addEventListener("dragover",e=>{if(window.__gardenDrops||e.defaultPrevented||!mayBeGarden(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy"});
+addEventListener("drop",e=>{if(window.__gardenDrops||e.defaultPrevented)return;const f=[...(e.dataTransfer?.files||[])].find(x=>/\.(garden|json)$/i.test(x.name));if(!f)return;e.preventDefault();
+ const open=()=>window.GardenProfile?.openKeep("open",{file:f});if(window.GardenProfile)return open();
+ const s=document.createElement("script");s.src=asset("ui/garden-profile.js");s.onload=open;document.head.append(s)});
 window.Garden={sound:Sound,setArt,lumina:Lumina,menu:Menu,toast,go,fireflies,places:PLACES,thumb,asset,tools,soundButton};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

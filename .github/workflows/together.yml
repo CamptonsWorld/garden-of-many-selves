@@ -52,12 +52,15 @@ jobs:
         run: |
           set -o pipefail
           npm ci
-          npx wrangler deploy 2>&1 | tee deploy.log
+          version="${GITHUB_SHA::7}"
+          npx wrangler deploy --var "VERSION:${version}" 2>&1 | tee deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
-          echo "::notice title=Garden rooms::Deployed to ${url:-the workers.dev address of the account}"
-          echo "Garden rooms are at ${url}" >> "$GITHUB_STEP_SUMMARY"
-          # (and it answers)
-          ok=''; for i in 1 2 3 4 5 6; do if curl -fsS "${url}/health"; then ok=1; break; fi; sleep 5; done
-          [ -n "$ok" ] || { echo "::error title=Garden rooms::${url}/health did not answer"; exit 1; }
+          echo "::notice title=Garden rooms::Deployed ${version} to ${url:-the workers.dev address of the account}"
+          echo "Garden rooms ${version} are at ${url}" >> "$GITHUB_STEP_SUMMARY"
+          # (and it answers, as this version: right after a deploy some requests still reach the last one)
+          ok=''; for i in $(seq 1 24); do if curl -fsS "${url}/health" | grep -q "\"v\":\"${version}\""; then ok=1; break; fi; sleep 5; done
+          [ -n "$ok" ] || { echo "::error title=Garden rooms::${url}/health did not answer as ${version}"; exit 1; }
+          # (rooms already open restart on the new code a little after the Worker does)
+          sleep 20
           # pretend visitors try the live rooms, in a private circle of their own
           GARDEN_ROOMS="wss://${url#https://}" GARDEN_ORIGIN=https://gardenofmanyselves.com GARDEN_CIRCLE=deploy-check npm test
