@@ -4,9 +4,9 @@
   "description": "The room server for walking the Garden of Many Selves together: one Durable Object per place.",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787 --var HUSH_PLACES:1",
+    "dev": "wrangler dev --port 8787 --var HUSH_PLACES:1 --var BELL_TEST_PUSH:http://127.0.0.1:8799/",
     "deploy": "wrangler deploy",
-    "test": "node test/rooms.test.mjs && node test/familiars.test.mjs && node test/friends.test.mjs"
+    "test": "node test/rooms.test.mjs && node test/familiars.test.mjs && node test/bell.test.mjs && node test/friends.test.mjs"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

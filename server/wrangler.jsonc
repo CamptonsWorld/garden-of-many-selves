@@ -7,11 +7,12 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "DOORS", "class_name": "Door" }]
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "BELL", "class_name": "Bell" }, { "name": "DOORS", "class_name": "Door" }]
   },
   // The free plan runs only SQLite-backed Durable Objects.
-  // (v2: Door, the directory of friend links and everyone's door)
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Door"] }],
+  // v2: the Garden Bell (src/bell.js), one Durable Object that keeps who asked to be rung, and when.
+  // v3: Door, the directory of friend links and everyone's door (friend requests, notes from friends).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Bell"] }, { "tag": "v3", "new_sqlite_classes": ["Door"] }],
   "vars": {
     // Pages that may open a room. A * stands for any port.
     "ALLOWED_ORIGINS": "https://gardenofmanyselves.com,https://www.gardenofmanyselves.com,https://camptonsworld.github.io,http://localhost:*,http://127.0.0.1:*",

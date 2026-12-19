@@ -14,6 +14,9 @@
 // Open chat rooms take reports: when three different people (from three different places) report someone within a day,
 // the room quiets them there for a day.
 import { DurableObject } from 'cloudflare:workers';
+import { Bell, kinCode } from './bell.js';
+
+export { Bell };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
@@ -25,6 +28,10 @@ const BOX = /^[A-Za-z0-9_-]{24,1400}$/, HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1
 const RESERVED = new Set(['admin', 'administrator', 'all', 'api', 'campfire', 'claude', 'everyone', 'garden', 'gardener', 'help', 'lumina', 'me', 'mod', 'moderator', 'mods', 'nova', 'null', 'official', 'root', 'staff', 'support', 'system', 'team', 'undefined', 'you']);
 const KINDS = new Set(['friend', 'yes']), WHY = new Set(['unkind', 'spam', 'unsafe', 'other']);
 const HUSH_REPORTS = 3, HUSH_HOURS = 24;
+// (a private line between someone and their own familiars, kin~k…: only they and familiars bonded to them may enter, and it
+// keeps more, for longer, so a familiar can leave a note while its person is away)
+const KIN_LAST = 60, KIN_HOURS = 14 * 24, KIN = /^k[0-9a-f]{24}$/;
+const keeps = (room) => room?.startsWith('chat~') || room?.startsWith('kin~');
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
@@ -50,12 +57,20 @@ export default {
     const cors = allowed(origin, env.ALLOWED_ORIGINS || '') ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {};
     if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true, v: env.VERSION || 'dev', hushFrom: hushPlaces(env) }, 200, cors);
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
+    // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
+    if (url.pathname.startsWith('/bell/')) {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+      if (request.method === 'POST' && !cors['access-control-allow-origin']) return json({ error: 'this page may not ring the Garden Bell' }, 403);
+      const res = await env.BELL.get(env.BELL.idFromName('bell')).fetch(request);
+      return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/json', ...cors } });
+    }
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (!m) return json({ error: 'not here' }, 404, cors);
     if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'a room is reached with a WebSocket' }, 426, cors);
     if (!cors['access-control-allow-origin']) return json({ error: 'this page may not open Garden rooms' }, 403);
     const place = m[1], circle = url.searchParams.get('circle') || '', n = Math.min(9, Math.max(1, Number(url.searchParams.get('n')) || 1));
     if (!PLACE.test(place) || (circle && !CIRCLE.test(circle))) return json({ error: 'no such room' }, 400, cors);
+    if (place === 'kin' && !KIN.test(circle)) return json({ error: 'no such room' }, 400, cors);
     const name = `${place}~${circle || 'open'}~${n}`;
     const room = env.ROOMS.get(env.ROOMS.idFromName(name));
     const inner = new Request(request.url, request);
@@ -149,14 +164,15 @@ export class Room extends DurableObject {
         const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
         if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
-        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) });
+        if (keeps(a.room)) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) }, a.room);
+        if (keeps(a.room)) await this.ring(a, out);
         return;
       }
       case 'r': { // a reaction to a chat message, or taking it back
         if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20) || (await this.hushed(ws, a))) return;
         const out = { t: 'r', s: a.s, pub: a.pub, id: msg.id, e: msg.e, on: msg.on !== false };
         this.pass(ws, a, out);
-        if (a.room?.startsWith('chat~') || a.room?.startsWith('dm~')) await this.react(out);
+        if (keeps(a.room) || a.room?.startsWith('dm~')) await this.react(out, a.room);
         return;
       }
       case 'w': { // they're writing a message (passed on, never kept)
@@ -218,6 +234,11 @@ export class Room extends DurableObject {
       pair = [msg.pub, msg.with].sort();
       if (!(await this.ctx.storage.get('pair'))) await this.ctx.storage.put('pair', pair);
     }
+    // a private line to someone's familiars: only that person, and familiars bonded to them, come in
+    if (a.room?.startsWith('kin~')) {
+      const code = a.room.split('~')[1];
+      if (code !== (await kinCode(msg.pub)) && !(ai && code === (await kinCode(ai.keeper)))) { send(ws, { t: 'err', why: 'kin' }); return ws.close(4003, 'kin'); }
+    }
     // the same person twice (another tab): the older one goes
     for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
     const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
@@ -227,7 +248,7 @@ export class Room extends DurableObject {
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
-    if (a.room?.startsWith('chat~') || pair) welcome.recent = (await this.recent()).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
+    if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
     const quiet = await this.hush(me.pub);
     if (quiet) welcome.hushed = quiet;
     // (everyone's pictures; a page that sees "pics" here knows it may send its own)
@@ -260,7 +281,7 @@ export class Room extends DurableObject {
     const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), box: msg.box, at: Date.now() };
     if (MID.test(msg.re || '')) out.re = msg.re;
     this.pass(ws, a, out);
-    await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] });
+    await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] }, a.room);
     const pair = (await this.ctx.storage.get('pair')) || [], other = pair.find((p) => p !== a.pub);
     if (other && !this.people().some(([, b]) => b.pub === other) && !a.blocks?.includes(other)) {
       await door(this.env, other, { op: 'note', from: a.pub, card: a.card, at: out.at }).catch(() => {});
@@ -282,7 +303,7 @@ export class Room extends DurableObject {
   async report(ws, a, msg) {
     if (!a.room?.startsWith('chat~') || !PUB.test(msg.pub || '') || msg.pub === a.pub || !WHY.has(msg.why) || !this.allow(ws, 'report', 3)) return;
     const now = Date.now(), key = 'reports:' + msg.pub;
-    const said = MID.test(msg.id || '') ? (await this.recent()).find((m) => m.id === msg.id && m.pub === msg.pub)?.text || '' : '';
+    const said = MID.test(msg.id || '') ? (await this.recent(a.room)).find((m) => m.id === msg.id && m.pub === msg.pub)?.text || '' : '';
     const list = ((await this.ctx.storage.get(key)) || []).filter((r) => now - r.at < HUSH_HOURS * 3600e3 && r.by !== a.pub);
     list.push({ by: a.pub, from: a.from || a.pub, why: msg.why, at: now });
     await this.ctx.storage.put(key, list.slice(-20));
@@ -295,26 +316,36 @@ export class Room extends DurableObject {
     if (people.size < HUSH_REPORTS || places.size < Math.min(HUSH_REPORTS, hushPlaces(this.env)) || (await this.hush(msg.pub))) return;
     const until = now + HUSH_HOURS * 3600e3;
     await this.ctx.storage.put('hush:' + msg.pub, until);
-    const kept = await this.recent(), left = kept.filter((m) => m.pub !== msg.pub);
+    const kept = await this.recent(a.room), left = kept.filter((m) => m.pub !== msg.pub);
     if (left.length !== kept.length) await this.ctx.storage.put('recent', left);
     for (const [other, b] of this.people()) send(other, b.pub === msg.pub ? { t: 'hushed', until } : { t: 'quiet', pub: msg.pub, until });
   }
 
-  // Garden chat keeps its last messages for a while, then lets them go.
-  async recent() {
+  /** Rings the Garden Bell of people watching this room who aren't here (bell.js decides who, and how often). */
+  async ring(a, out) {
+    if (!this.env.BELL) return;
+    const [kind, code] = a.room.split('~');
+    const here = this.people().map(([, b]) => b.pub);
+    try { await this.env.BELL.get(this.env.BELL.idFromName('bell')).ring({ room: `${kind}~${code}`, from: a.card.name || a.id, pub: a.pub, kp: a.kp || '', blocks: a.blocks || [], here, ai: !!a.kp }); } catch (e) { console.error('bell', e?.message); }
+  }
+
+  // Garden chat keeps its last messages for a while, then lets them go (a private chat keeps more, for longer, and so does a
+  // line to someone's familiars).
+  async recent(room = this.roomName) {
     const dm = !!(await this.ctx.storage.get('pair'));
-    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - (dm ? DM_DAYS * 24 : KEEP_HOURS) * 3600e3;
+    const hours = dm ? DM_DAYS * 24 : room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
+    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3;
     return keep.filter((m) => m.at > since);
   }
-  async keep(m) {
+  async keep(m, room) {
     const dm = !!(await this.ctx.storage.get('pair'));
-    const was = await this.recent(), list = [...was, m].slice(-(dm ? DM_LAST : KEEP_LAST));
+    const was = await this.recent(room), list = [...was, m].slice(-(dm ? DM_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST));
     await this.ctx.storage.put('recent', list);
-    if (list.length <= was.length) await this.tidy(); // (a message let go may have been the last one beside a picture)
+    if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
   /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */
-  async react({ pub, id, e, on }) {
-    const list = await this.recent(), m = list.find((x) => x.id === id);
+  async react({ pub, id, e, on }, room) {
+    const list = await this.recent(room), m = list.find((x) => x.id === id);
     if (!m) return;
     const react = { ...(m.react || {}) }, who = new Set(react[e] || []);
     if (on) who.add(pub); else who.delete(pub);
@@ -335,9 +366,9 @@ export class Room extends DurableObject {
     return out;
   }
   /** Lets go of the pictures of people who have gone (unless a chat message they wrote is still kept). */
-  async tidy(leaving = null) {
+  async tidy(leaving = null, room = leaving?.deserializeAttachment()?.room) {
     const keep = new Set(this.people().filter(([ws]) => ws !== leaving).map(([, b]) => b.pub));
-    for (const m of await this.recent()) keep.add(m.pub);
+    for (const m of await this.recent(room)) keep.add(m.pub);
     const old = [...(await this.ctx.storage.list({ prefix: 'pic:' })).keys()].filter((k) => !keep.has(k.slice(4)));
     if (old.length) await this.ctx.storage.delete(old);
   }
