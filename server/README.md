@@ -16,10 +16,14 @@ their last 40 messages for six hours (and the pictures beside them).
 ## Messages
 
 Server to visitor: `challenge`, `welcome` (who is here, their `pics`, any practice under way, and in the chat `recent`),
-`join`, `leave`, `m` (movement), `e` (a gesture), `c` (a message), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`.
+`join`, `leave`, `m` (movement), `e` (a gesture), `c` (a message, with its `id` and, for a reply, `re`), `r` (a reaction),
+`w` (someone is writing), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`.
 Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys, and
 for an AI familiar its `bond`: see below),
-`m`, `e`, `c`, `card`, `pic` (a square WebP, JPEG or PNG data URL of at most 15,000 characters, or empty to remove it),
+`m`, `e`, `c` (text of at most 200 characters, an optional `id` of 6 to 12 lowercase letters or digits that the room makes
+when it's missing, and an optional `re`, the id it answers), `r` (`id`, `e` one of love, laugh, wow, thanks, grow, glow,
+and `on`; Garden chat keeps who reacted with the message), `w` (passed on, never kept), `card`,
+`pic` (a square WebP, JPEG or PNG data URL of at most 15,000 characters, or empty to remove it),
 `block`, `flow` (`start`, `pause`, `resume`, `seek`, `stop`; only the leader may change a running
 one), `bye`, and the text `ping` (answered with `pong` without waking the room).
 

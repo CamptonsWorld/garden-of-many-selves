@@ -1,6 +1,8 @@
 // Keyboard, mouse and gamepad, read once a frame into one plain state.
 //   move: {x, y} (x right, y forward, length 0..1), walk, sprint, strafe (held),
-//   jump (pressed this frame), look: {x, y} (radians this frame), zoom (wheel steps this frame)
+//   jump (pressed this frame), look: {x, y} (radians this frame), zoom (wheel steps this frame),
+//   and from the Garden's shared controls (ui/garden-controls.js) when the page has them: the thumb stick, a drag
+//   or pinch on a phone, and fly (pressed this frame), up and down (held, for flight)
 export class Input {
   constructor(el, { pads = true } = {}) {
     this.el = el;
@@ -9,7 +11,7 @@ export class Input {
     this.pressed = new Set();
     this.mouse = { x: 0, y: 0, wheel: 0, right: false, drag: false };
     this.walkToggle = false;
-    this.pad = { a: false, l3: false, sprint: false };
+    this.pad = { a: false, l3: false, y: false, sprint: false };
     this.sensitivity = 0.0022;
     this.override = null; // scripted input for captures
     this.lockable = true;
@@ -55,6 +57,11 @@ export class Input {
       zoom: this.mouse.wheel,
       device: 'keyboard',
     };
+    // flight, at a desk with no shared controls on the page: G or Space twice quickly, Space rises, C sinks
+    const now = performance.now();
+    let ownFly = this.pressed.has('KeyG');
+    if (this.pressed.has('Space')) { if (now - (this.lastSpace ?? -1e9) < 320) { ownFly = true; this.lastSpace = -1e9; } else this.lastSpace = now; }
+    const ownUp = k.has('Space'), ownDown = k.has('KeyC');
     this.mouse.x = this.mouse.y = this.mouse.wheel = 0;
     this.pressed.clear();
 
@@ -78,9 +85,32 @@ export class Input {
       if ((pad.buttons[6]?.value ?? 0) > 0.4) s.strafe = true;
       if (btn(12)) s.zoom -= 4 * dt;
       if (btn(13)) s.zoom += 4 * dt;
-      this.pad.a = btn(0); this.pad.l3 = btn(10);
+      // flight on a pad: Y takes off or stops, A held rises, B held sinks
+      s.padFly = btn(3) && !this.pad.y;
+      s.padUp = btn(0); s.padDown = btn(1);
+      this.pad.a = btn(0); this.pad.l3 = btn(10); this.pad.y = btn(3);
       if (rx || ry || pl > 0.01 || btn(0)) s.device = 'pad';
     }
+
+    // the shared controls: a thumb on the stick moves her as a tilted gamepad stick would (its tilt sets the pace)
+    const gc = window.GardenControls;
+    s.fly = !gc && ownFly;
+    s.up = !gc && ownUp;
+    s.down = !gc && ownDown;
+    if (gc) {
+      const t = gc.read(dt);
+      if (t.active) { s.move = t.move; s.walk = false; s.device = 'pad'; }
+      s.look.x += t.look.x;
+      s.look.y += t.look.y;
+      s.zoom += t.zoom;
+      s.jump = s.jump || t.jump;
+      s.fly = t.fly;
+      s.up = t.up;
+      s.down = t.down;
+    }
+    if (s.padFly) s.fly = true;
+    if (s.padUp) s.up = true;
+    if (s.padDown) s.down = true;
     return s;
   }
 }

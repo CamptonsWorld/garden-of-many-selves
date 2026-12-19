@@ -41,6 +41,8 @@ export async function loadMan({ base = './assets/', man = 'starter-man.glb', cli
   let ground = 0;
   object.traverse((o) => { if (typeof o.userData?.groundOffset === 'number') ground = o.userData.groundOffset; });
   out.legScale = legs;
+  // (the flight clips' hip track is moved the same way: figure/flight/character.js)
+  out.pelvisFit = fitted ? { rest: rest.clone(), from: STARTER_PELVIS, legs, ground } : null;
   for (const source of c.animations) {
     const clip = !fitted ? source : new THREE.AnimationClip(source.name, source.duration, source.tracks.map((t) => {
       if (t.name === 'pelvis.position') {

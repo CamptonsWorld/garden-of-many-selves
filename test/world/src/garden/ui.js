@@ -2,6 +2,7 @@
 // links back into the rest of the site. Plain DOM, styled by world/garden.css.
 
 import { PLACES } from '../places/list.js';
+import { gardenControls } from '../lib/controls.js';
 
 const $ = (id) => document.getElementById(id);
 const SITE = '../';
@@ -65,6 +66,7 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
       input.lockable = true;
     }
     promptEl.hidden = !!which || !near;
+    controls?.enable(!which);
     onPanel(which);
   }
 
@@ -212,6 +214,24 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
   );
   promptEl.addEventListener('click', () => near && openTalk());
 
+  // ---- the shared controls (ui/garden-controls.js): the thumb stick, a drag to look, and the action buttons ----------
+  let controls = null;
+  const speak = { label: 'Speak with the Tree', run: () => openTalk(), key: false }; // (E is this page's own, above)
+  gardenControls().then((gc) => {
+    if (!gc) return;
+    controls = gc.mount({ surface: canvas, actions: ['jump', 'fly', 'view'] });
+    document.body.classList.add('gc-on');
+    gc.on('map', () => (open === 'map' ? closeMap() : openMap()));
+    // V is the valley's own key for first or third person: the button presses it
+    gc.on('view', () => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV', key: 'v' })));
+    gc.setInteract(near && !open ? speak : null);
+    gc.enable(!open);
+    // a phone has no mouse to lock: the first touch on the picture or the stick is the beginning
+    const begin = (e) => { if (e.pointerType !== 'mouse') document.body.classList.add('begun'); };
+    canvas.addEventListener('pointerdown', begin);
+    document.querySelector('.gc-zone')?.addEventListener('pointerdown', begin);
+  });
+
   return {
     get open() {
       return open;
@@ -223,6 +243,7 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
       if (now !== near) {
         near = now;
         promptEl.hidden = !near || !!open;
+        controls?.setInteract(near ? speak : null);
       }
     },
     openTalk,

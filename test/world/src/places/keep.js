@@ -61,6 +61,7 @@ export function keepRitual(phase, fields) {
     if (!state.entries || typeof state.entries !== 'object') state.entries = {};
     state.entries[key] = { ...state.entries[key], ...fields, savedAt: new Date().toISOString() };
     localStorage.setItem(DAILY, JSON.stringify(state));
+    try { dispatchEvent(new CustomEvent('garden-tending', { detail: { phase } })); } catch { /* fine */ }
     return true;
   } catch { return false; }
 }
@@ -76,6 +77,6 @@ export const character = () => { const c = read('garden-character-v1', {}); retu
 export function visited(id) {
   try {
     const l = JSON.parse(localStorage.getItem('garden-visited-places-v1') || '[]');
-    if (id !== 'atlas' && Array.isArray(l) && !l.includes(id)) localStorage.setItem('garden-visited-places-v1', JSON.stringify([...l, id]));
+    if (id !== 'atlas' && id !== 'character' && Array.isArray(l) && !l.includes(id)) localStorage.setItem('garden-visited-places-v1', JSON.stringify([...l, id]));
   } catch { /* a private window: nothing to remember */ }
 }

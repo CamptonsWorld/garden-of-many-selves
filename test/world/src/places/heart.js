@@ -255,7 +255,8 @@ async function build(w) {
   };
   const headGeo = cloud(headPos, headCol, 0.62), trailGeo = cloud(trailPos, trailCol, 0.3);
 
-  const make = makeCritters((c) => std({ color: c, roughness: 0.95 })), critters = [];
+  // (low-poly figures under painted skins; the hall's lamps light their flat faces)
+  const make = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide })), critters = [];
   const keep = (kind, c, o) => { c.g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); root.add(c.g); critters.push({ kind, ...c, ...o }); };
   // squirrels run laps of the hall and stop to look about; mice keep to the foot of the wall
   [[7.9, 1, 0.3], [8.5, -1, 2.2], [6.9, 1, 4.4]].forEach(([r, dir, p]) => { const c = make.squirrel(); c.g.scale.setScalar(1.35); keep('squirrel', c, { r, dir, p, rate: 0.34 }); });
@@ -321,7 +322,7 @@ async function build(w) {
           const n = t * 0.22 + c.p, k = Math.sin(n) * 0.5 + 0.5, a = c.a + (k - 0.5) * SECT * 0.5, r = wallAt(a, 0.2) - 1.75 - 0.5 * Math.sin(k * Math.PI);
           c.g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
           c.g.rotation.y = a + (Math.cos(n) > 0 ? Math.PI / 2 : -Math.PI / 2);
-          c.tail.rotation.z = 0.3 * Math.sin(t * 9 + c.p);
+          c.tail.rotation.y = 0.35 * Math.sin(t * 9 + c.p);
         } else if (c.kind === 'rabbit') {
           const cycle = (t * c.speed + c.p) % 4, moving = cycle < 2.4, a = c.p + (Math.floor((t * c.speed + c.p) / 4) * 2.4 + Math.min(cycle, 2.4)) * 1.1;
           c.g.position.set(c.home.x + Math.cos(a) * c.r, moving ? Math.abs(Math.sin(cycle * 6.5)) * 0.2 : 0, c.home.z + Math.sin(a) * c.r);
@@ -338,7 +339,7 @@ visit({
   hello: 'This is the heart of the Tree of Self. Every place in the Garden has a door here, with its name over it. Choose one and walk straight through.',
   lines: ['Opening the fairy door', 'Lighting the lantern'], background: '#1b120b', fog: ['#2a1c10', 0.012], exposure: 1.18, finish: { warmth: 0.1, saturation: 1.1 }, build,
   lumina: { at: [1.9, null, -0.6], toward: [0, 5], sun: [1.2, HIGH - 1, 0.8], sunColor: '#ffd9a0', sky: '#b89668', lamp: [0, 3.4, 0], lampColor: '#ffcf9a', lampStrength: 3 },
-  roam: { from: [0, 5.6], face: [0, 0], at: [0, 0], reach: D + WAY - 0.6, light: 1.2 },
+  roam: { from: [0, 5.6], face: [0, 0], at: [0, 0], reach: D + WAY - 0.6, light: 1.2, ceiling: 13 },
   views: {
     far: { at: [0, 2.3, 8.8], to: [0, 3.4, -4], wide: 74 }, path: { at: [0, 1.7, 7.8], to: [0, 2.2, -4], wide: 72 },
     seat: { at: [0.3, 1.25, 3.4], to: [0, 2.5, -6], wide: 78 }, up: { at: [0, 1.3, 3.2], to: [0, 13, -0.8], wide: 92 },

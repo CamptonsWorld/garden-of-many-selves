@@ -1,0 +1,181 @@
+// The other people in a place: each one walks as their own figure (Lumina's body on the same skeleton, in their own
+// cloak and hair colours), with their familiar beside them, their name above, and what they say for a moment over it.
+// Movement arrives about eight times a second and is eased between; gestures and poses are laid over the clips.
+import * as THREE from '../../vendor/three/three.module.js';
+import { clone as cloneSkinned } from '../../vendor/three/addons/utils/SkeletonUtils.js';
+import { figure } from '../places/lumina.js';
+import { createSprings } from '../figure/springs.js';
+import { BODY, ROBE, HAIR } from '../figure/lumina-body.js';
+import { createFamiliar } from './familiars.js';
+import { poser, poseStack } from './poses.js';
+
+const HAIR_TINT = /* glsl */ `
+  if (uHairMix > 0.0 && vClothPos.y > 0.95) {
+    float mx = max(base.r, max(base.g, base.b)), mn = min(base.r, min(base.g, base.b));
+    float silver = (1.0 - smoothstep(0.05, 0.14, mx - mn)) * smoothstep(0.2, 0.45, mx);
+    float lum = dot(base, vec3(0.3, 0.59, 0.11));
+    base = mix(base, uHair * (0.3 + lum * 1.35), silver * uHairMix);
+  }
+`;
+const linear = (hex) => new THREE.Color(hex);
+/** A cloak colour as the robe dye the figure's shader expects (see figure/wardrobe.js). */
+function cloakDye(hex) { const c = linear(hex); return new THREE.Vector3(c.r, c.g, c.b).multiplyScalar(2.3).addScalar(0.08); }
+/** The robe colour someone wears: their look's cloak, or else their profile colour. */
+const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-f]{6}$/i.test(c || '')) || '';
+const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '' }) {
+  const people = new Map(); // s -> person
+  let template = null, loading = null, failed = false, clock = 0;
+  const DEFAULT_LIT = { sun: new THREE.Vector3(0.4, 0.6, -0.7).normalize(), sunColor: new THREE.Color('#ffc890').multiplyScalar(1.5), sky: new THREE.Color('#9fb3c4'), lamp: new THREE.Vector3(0, 3, 0), lampColor: new THREE.Color('#ffdcb0') };
+
+  function loadTemplate() {
+    if (!loading) loading = figure(lit || DEFAULT_LIT, 'starter-man-clips.glb').then((f) => { template = f; return f; }).catch((e) => { failed = true; console.warn('[together] figures', e); return null; });
+    return loading;
+  }
+
+  function makeBody(card) {
+    const t = template, body = cloneSkinned(t.man.object), bones = {}, meshes = [];
+    body.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) meshes.push(o); });
+    const base = t.man.meshes[0].material, mat = base.clone();
+    // (share the painting and the place's light; only the dyes are this person's)
+    for (const k of Object.keys(base.uniforms)) if (k !== 'uCloth' && k !== 'uVoice' && k !== 'uRound') mat.uniforms[k] = base.uniforms[k];
+    mat.uniforms.uVoice = { value: 0 }; mat.uniforms.uRound = { value: 0 };
+    mat.uniforms.uCloth = { value: cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3().fromArray(base.uniforms.uCloth.value) };
+    mat.uniforms.uHair = { value: new THREE.Vector3(1, 1, 1) }; mat.uniforms.uHairMix = { value: 0 };
+    mat.fragmentShader = 'uniform vec3 uHair; uniform float uHairMix;\n' + base.fragmentShader.replace('float hi = max(base.r', HAIR_TINT + '\n  float hi = max(base.r');
+    if (card.look?.hair) { const c = linear(card.look.hair); mat.uniforms.uHair.value.set(c.r, c.g, c.b); mat.uniforms.uHairMix.value = 0.85; }
+    for (const m of meshes) { m.material = mat; m.frustumCulled = false; m.castShadow = true; }
+    let chains = null;
+    body.traverse((o) => { if (o.userData?.chains) chains = o.userData.chains; });
+    const springs = chains ? createSprings(body, bones, [...(chains.robe ?? []).map((names) => ({ names, ...ROBE })), ...(chains.hair ?? []).map((names) => ({ names, ...HAIR }))], BODY) : null;
+    const mixer = new THREE.AnimationMixer(body), clips = t.man.clips, motion = t.man.motion;
+    const actions = {};
+    for (const [name, clip] of [['idle', clips.Idle], ['walk', clips.Walk], ['run', clips.Jog || clips.Run], ['jump', clips.Jump_Loop]]) if (clip) actions[name] = mixer.clipAction(clip);
+    actions.idle?.play();
+    const P = poser(body, bones);
+    return { body, bones, mat, springs, mixer, actions, motion, poser: P, poses: poseStack(P) };
+  }
+
+  function tag(p) {
+    const el = document.createElement('div');
+    el.className = 'tg-tag';
+    el.tabIndex = -1;
+    const row = document.createElement('span'), face = document.createElement('span'), name = document.createElement('b'), sub = document.createElement('small'), say = document.createElement('p');
+    row.className = 'tg-tag-row'; face.className = 'tg-tag-face';
+    row.append(face, name);
+    el.append(row, sub, say);
+    el.addEventListener('click', () => onPick?.(p.s));
+    layer.append(el);
+    return { el, face, name, sub, say, sayUntil: 0 };
+  }
+  function paintTag(p) {
+    p.tag.name.textContent = p.card.name || p.card.id;
+    p.tag.name.style.color = /^#[0-9a-f]{6}$/i.test(p.card.color || '') ? p.card.color : '';
+    const fam = p.card.familiar;
+    p.tag.sub.textContent = [p.card.pronouns, fam?.name ? `with ${fam.name}` : ''].filter(Boolean).join(' · ');
+    const av = window.GardenProfile?.avatar?.({ card: p.card, pub: p.pub, photo: photoOf(p.pub), size: 26 });
+    p.tag.face.replaceChildren(...(av ? [av] : []));
+  }
+
+  async function add({ s, pub, card, at }) {
+    if (people.has(s)) return update(s, { card, ...(at || {}) });
+    const p = { s, pub, card, target: at ? { ...at } : null, pos: new THREE.Vector3(), yaw: 0, anim: 'idle', playing: 'idle', gesture: null, ready: false };
+    people.set(s, p);
+    p.tag = tag(p); paintTag(p);
+    p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' });
+    scene.add(p.familiar.group);
+    if (at?.p) { p.pos.fromArray(at.p); p.yaw = at.r || 0; }
+    if (!template && !failed) await loadTemplate();
+    if (!people.has(s)) return; // left while loading
+    if (template) {
+      Object.assign(p, makeBody(card));
+      p.body.position.copy(p.pos); p.body.rotation.y = p.yaw;
+      scene.add(p.body);
+      p.springs?.reset?.();
+    }
+    p.ready = true;
+  }
+  function update(s, { card, p: at, r, a, k, v }) {
+    const p = people.get(s);
+    if (!p) return;
+    if (card) {
+      const dyed = JSON.stringify(card.look || {}) !== JSON.stringify(p.card.look || {}) || card.color !== p.card.color, fam = JSON.stringify(card.familiar || {}) !== JSON.stringify(p.card.familiar || {});
+      p.card = card; paintTag(p);
+      if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
+      if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }); scene.add(p.familiar.group); }
+    }
+    if (at) p.target = { p: at, r: r ?? 0, a: a || 'idle', k: k || null, v: v || 0 };
+  }
+  function remove(s) {
+    const p = people.get(s);
+    if (!p) return;
+    people.delete(s);
+    p.tag.el.remove();
+    scene.remove(p.familiar.group); p.familiar.dispose();
+    if (p.body) { scene.remove(p.body); p.mixer.stopAllAction(); p.mat.dispose(); }
+  }
+  function gesture(s, name) { const p = people.get(s); if (p && GESTURE_TIME[name]) p.gesture = { name, t: 0, dur: GESTURE_TIME[name] }; }
+  function say(s, text) { const p = people.get(s); if (!p) return; p.tag.say.textContent = text; p.tag.sayUntil = performance.now() / 1000 + Math.min(9, 3.5 + text.length * 0.06); p.tag.el.classList.add('saying'); }
+
+  const head = new THREE.Vector3(), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+  /** Each frame, before the picture is drawn. */
+  function tick(dt, { see = true } = {}) {
+    clock += dt;
+    const near = [...people.values()].filter((p) => p.body).map((p) => [p, p.pos.distanceToSquared(camera.position)]).sort((a, b) => a[1] - b[1]).slice(0, 5).map(([p]) => p);
+    for (const p of people.values()) {
+      const t = p.target;
+      if (t) {
+        const want = THREE.MathUtils.clamp(dt * 9, 0, 1);
+        const far = p.pos.distanceTo(head.fromArray(t.p));
+        if (far > 6) p.pos.copy(head); else p.pos.lerp(head, want);
+        p.yaw += wrap(t.r - p.yaw) * want;
+        p.anim = t.a;
+      }
+      const moving = p.anim === 'walk' || p.anim === 'run';
+      p.familiar.update(dt, p.pos, p.yaw, moving);
+      if (!p.body) { continue; }
+      // the clip under everything
+      const want = p.anim === 'run' ? 'run' : p.anim === 'walk' ? 'walk' : p.anim === 'jump' ? 'jump' : 'idle';
+      if (want !== p.playing && p.actions[want]) { const next = p.actions[want].reset().play(); p.actions[p.playing]?.crossFadeTo(next, 0.25, false); p.playing = want; }
+      if (want === 'walk' && p.actions.walk) p.actions.walk.timeScale = THREE.MathUtils.clamp((t?.v || 1.3) / (p.motion.Walk?.speed || 1.3), 0.5, 1.6);
+      if (want === 'run' && p.actions.run) p.actions.run.timeScale = THREE.MathUtils.clamp((t?.v || 3) / ((p.motion.Jog || p.motion.Run)?.speed || 3), 0.6, 1.5);
+      p.mixer.update(dt);
+      p.body.position.copy(p.pos); p.body.rotation.set(0, p.yaw, 0);
+      p.body.updateMatrixWorld(true);
+      // a pose held (sitting, yoga) and a gesture over it
+      const drop = p.poses.apply(t?.k || (p.anim === 'sit' ? 'sit' : null), dt, clock);
+      if (p.gesture) {
+        const g = p.gesture; g.t += dt;
+        const k = Math.min(ease(g.t / 0.45), ease((g.dur - g.t) / 0.5));
+        p.poser.apply(g.name, k, g.t);
+        if (g.t >= g.dur) p.gesture = null;
+      }
+      if (drop) { p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
+      if (near.includes(p)) p.springs?.update(dt, null, () => p.pos.y);
+    }
+    // the names
+    const w = innerWidth, h = innerHeight;
+    for (const p of people.values()) {
+      const el = p.tag.el;
+      if (p.tag.sayUntil && performance.now() / 1000 > p.tag.sayUntil) { p.tag.sayUntil = 0; el.classList.remove('saying'); }
+      head.copy(p.pos); head.y += p.body ? 1.95 - p.poses.drop : 1.4;
+      const d = head.distanceTo(camera.position);
+      head.project(camera);
+      const show = see && head.z < 1 && d < 28 && Math.abs(head.x) < 1.15 && Math.abs(head.y) < 1.15;
+      el.hidden = !show;
+      if (!show) continue;
+      el.style.transform = `translate(${((head.x + 1) / 2) * w}px, ${((1 - head.y) / 2) * h}px) translate(-50%, -100%) scale(${THREE.MathUtils.clamp(6 / d, 0.62, 1)})`;
+      el.style.opacity = String(THREE.MathUtils.clamp((28 - d) / 8, 0, 1));
+    }
+  }
+
+  return {
+    people, add, update, remove, gesture, say, tick, loadTemplate,
+    /** Someone's picture arrived or changed. */
+    repaint(pub) { for (const p of people.values()) if (p.pub === pub) paintTag(p); },
+    clear() { for (const s of [...people.keys()]) remove(s); },
+    get count() { return people.size; },
+  };
+}
