@@ -1,0 +1,257 @@
+// Walking the Garden together: a room for each place, and nothing kept.
+//
+// A Worker takes  wss://<host>/room/<place>?circle=<code>&n=<copy>  and hands the socket to that room's Durable Object.
+// The room asks the visitor to sign a fresh challenge with their Garden key (Ed25519), so nobody can use someone else's
+// Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
+// messages, and the Sun Terrace's shared flow. It keeps no accounts, no history and no messages. While people are
+// connected, each socket carries its own small card (see `attach`); a quiet room hibernates and costs nothing.
+import { DurableObject } from 'cloudflare:workers';
+
+const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
+const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
+const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
+const POSES = /^[a-z0-9-]{1,20}$/;
+const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
+const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
+const enc = new TextEncoder();
+const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
+const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+
+function allowed(origin, list) {
+  if (!origin) return false;
+  return list.split(',').map((s) => s.trim()).filter(Boolean).some((rule) => {
+    if (!rule.endsWith(':*')) return origin === rule;
+    const base = rule.slice(0, -2);
+    return origin === base || (origin.startsWith(base + ':') && /^\d+$/.test(origin.slice(base.length + 1)));
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), origin = request.headers.get('Origin') || '';
+    const cors = allowed(origin, env.ALLOWED_ORIGINS || '') ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {};
+    if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true }, 200, cors);
+    const m = url.pathname.match(/^\/room\/([^/]+)$/);
+    if (!m) return json({ error: 'not here' }, 404, cors);
+    if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'a room is reached with a WebSocket' }, 426, cors);
+    if (!cors['access-control-allow-origin']) return json({ error: 'this page may not open Garden rooms' }, 403);
+    const place = m[1], circle = url.searchParams.get('circle') || '', n = Math.min(9, Math.max(1, Number(url.searchParams.get('n')) || 1));
+    if (!PLACE.test(place) || (circle && !CIRCLE.test(circle))) return json({ error: 'no such room' }, 400, cors);
+    const name = `${place}~${circle || 'open'}~${n}`;
+    const room = env.ROOMS.get(env.ROOMS.idFromName(name));
+    const inner = new Request(request.url, request);
+    inner.headers.set('x-garden-room', name);
+    return room.fetch(inner);
+  },
+};
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.size = Math.max(2, Math.min(60, Number(env.ROOM_SIZE) || 24));
+    this.buckets = new Map(); // (rate limits, forgotten when the room sleeps, which is fine)
+    // a "ping" is answered without waking the room
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
+  async fetch(request) {
+    const name = request.headers.get('x-garden-room') || 'room';
+    const here = this.ctx.getWebSockets().filter((ws) => ws.deserializeAttachment()?.s);
+    const pair = new WebSocketPair(), [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    if (here.length >= this.size) {
+      send(server, { t: 'full', size: this.size });
+      server.close(4001, 'full');
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    const nonce = crypto.randomUUID();
+    server.serializeAttachment({ nonce, room: name, since: Date.now() });
+    send(server, { t: 'challenge', n: nonce, room: name, now: Date.now() });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** The people in the room who said hello, with their cards. */
+  people() {
+    const out = [];
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a?.s) out.push([ws, a]); }
+    return out;
+  }
+  /** Passes a message on to everyone but its sender, unless either has blocked the other. */
+  pass(from, a, msg) {
+    const text = JSON.stringify(msg);
+    for (const [ws, b] of this.people()) {
+      if (ws === from) continue;
+      if (a.blocks?.includes(b.pub) || b.blocks?.includes(a.pub)) continue;
+      send(ws, text);
+    }
+  }
+  /** A small allowance per person and kind of message. */
+  allow(ws, kind, per10s) {
+    const now = Date.now(), key = kind, map = this.buckets.get(ws) || new Map();
+    this.buckets.set(ws, map);
+    const b = map.get(key) || { left: per10s, at: now };
+    b.left = Math.min(per10s, b.left + ((now - b.at) / 10000) * per10s); b.at = now;
+    if (b.left < 1) { map.set(key, b); return false; }
+    b.left -= 1; map.set(key, b);
+    return true;
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > 4000) return ws.close(1009, 'too big');
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    const a = ws.deserializeAttachment() || {};
+    if (!a.s) {
+      if (msg.t !== 'hello') return;
+      return this.hello(ws, a, msg);
+    }
+    switch (msg.t) {
+      case 'm': { // where they are: position, heading, what they are doing
+        if (!this.allow(ws, 'm', 150)) return;
+        const at = place(msg);
+        if (!at) return;
+        a.at = at;
+        ws.serializeAttachment(a);
+        this.pass(ws, a, { t: 'm', s: a.s, ...at });
+        return;
+      }
+      case 'e': {
+        if (!EMOTES.has(msg.e) || !this.allow(ws, 'e', 12)) return;
+        return this.pass(ws, a, { t: 'e', s: a.s, e: msg.e });
+      }
+      case 'c': {
+        if (!this.allow(ws, 'c', 6)) return send(ws, { t: 'slow' });
+        const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+        if (!text) return;
+        const out = { t: 'c', s: a.s, text, at: Date.now() };
+        this.pass(ws, a, out);
+        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] });
+        return;
+      }
+      case 'card': {
+        if (!this.allow(ws, 'card', 4)) return;
+        const card = cardOf(msg.card, a.id);
+        if (!card) return;
+        a.card = card;
+        ws.serializeAttachment(a);
+        return this.pass(ws, a, { t: 'card', s: a.s, card });
+      }
+      case 'block': { // they and this person no longer see each other here
+        if (!PUB.test(msg.pub || '') || !this.allow(ws, 'block', 10)) return;
+        a.blocks = [...new Set([...(a.blocks || []), msg.pub])].slice(-16);
+        ws.serializeAttachment(a);
+        for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'leave', s: a.s }); send(ws, { t: 'leave', s: b.s }); }
+        return;
+      }
+      case 'flow': return this.flow(ws, a, msg);
+      case 'bye': return ws.close(1000, 'bye');
+    }
+  }
+
+  async hello(ws, a, msg) {
+    if (!PUB.test(msg.pub || '') || !SIG.test(msg.sig || '') || !a.nonce) return ws.close(4003, 'hello');
+    let ok = false;
+    try {
+      const key = await crypto.subtle.importKey('raw', fromB64u(msg.pub), { name: 'Ed25519' }, false, ['verify']);
+      ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, fromB64u(msg.sig), enc.encode(`garden-together/v1|${a.room}|${a.nonce}`));
+    } catch {}
+    if (!ok) { send(ws, { t: 'err', why: 'key' }); return ws.close(4003, 'key'); }
+    const card = cardOf(msg.card, typeof msg.card?.id === 'string' ? msg.card.id.slice(0, 40) : 'Visitor');
+    if (!card) return ws.close(4003, 'card');
+    // the same person twice (another tab): the older one goes
+    for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
+    const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-16) : [];
+    const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room };
+    ws.serializeAttachment(me);
+    const peers = this.people().filter(([other, b]) => other !== ws && !blocks.includes(b.pub) && !b.blocks?.includes(me.pub)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
+    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
+    // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
+    if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !blocks.includes(m.pub) && !m.blocks.includes(me.pub)).map(({ blocks: _, ...m }) => m);
+    send(ws, welcome);
+    this.pass(ws, me, { t: 'join', s: me.s, pub: me.pub, card: me.card, at: me.at });
+  }
+
+  // The Sun Terrace's shared practice: one person leads, everyone follows the same timed sequence.
+  async flow(ws, a, msg) {
+    if (!this.allow(ws, 'flow', 6)) return;
+    const now = Date.now(), cur = (await this.ctx.storage.get('flow')) || null;
+    const lead = cur && cur.by === a.pub;
+    let next = cur;
+    if (msg.do === 'start' && FLOWS.has(msg.flow) && (!cur || lead || now - cur.start > 3600e3)) next = { flow: msg.flow, by: a.pub, lead: a.card.name || a.id, start: now + 3000, paused: 0 };
+    else if (msg.do === 'stop' && lead) next = null;
+    else if (msg.do === 'pause' && lead && !cur.paused) next = { ...cur, paused: now };
+    else if (msg.do === 'resume' && lead && cur.paused) next = { ...cur, start: cur.start + (now - cur.paused), paused: 0 };
+    else if (msg.do === 'seek' && lead && Number.isFinite(msg.to) && msg.to >= 0 && msg.to < 3600) next = { ...cur, start: now - msg.to * 1000, paused: cur.paused ? now : 0 };
+    else return send(ws, { t: 'flow', state: cur, now });
+    if (next) await this.ctx.storage.put('flow', next); else await this.ctx.storage.delete('flow');
+    const out = JSON.stringify({ t: 'flow', state: next, now });
+    for (const [other] of this.people()) send(other, out);
+  }
+
+  // Garden chat keeps its last messages for a while, then lets them go.
+  async recent() {
+    const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - KEEP_HOURS * 3600e3;
+    return keep.filter((m) => m.at > since);
+  }
+  async keep(m) {
+    const list = [...(await this.recent()), m].slice(-KEEP_LAST);
+    await this.ctx.storage.put('recent', list);
+  }
+
+  async webSocketClose(ws) { await this.gone(ws); try { ws.close(1000, 'bye'); } catch {} }
+  async webSocketError(ws) { await this.gone(ws); }
+  async gone(ws) {
+    const a = ws.deserializeAttachment();
+    this.buckets.delete(ws);
+    if (!a?.s) return;
+    this.pass(ws, a, { t: 'leave', s: a.s });
+    // the leader left: the practice carries on with whoever is still here, and the leader's place passes on
+    const cur = await this.ctx.storage.get('flow');
+    const left = this.people().filter(([other]) => other !== ws);
+    if (cur && cur.by === a.pub) {
+      if (!left.length) return this.ctx.storage.delete('flow');
+      const [, heir] = left[0];
+      const next = { ...cur, by: heir.pub, lead: heir.card.name || heir.id };
+      await this.ctx.storage.put('flow', next);
+      const out = JSON.stringify({ t: 'flow', state: next, now: Date.now() });
+      for (const [other] of left) send(other, out);
+    } else if (cur && !left.length) await this.ctx.storage.delete('flow');
+  }
+}
+
+/** Where someone is: p [x, y, z] in metres, r heading, a what they are doing, k a pose (yoga), seat a seat. */
+function place(m) {
+  const p = m?.p;
+  if (!Array.isArray(p) || p.length !== 3 || !p.every((x) => Number.isFinite(x) && Math.abs(x) < 5000)) return null;
+  const out = { p: p.map((x) => Math.round(x * 100) / 100), r: Number.isFinite(m.r) ? Math.round(m.r * 100) / 100 : 0, a: /^[a-z]{1,12}$/.test(m.a || '') ? m.a : 'idle' };
+  if (POSES.test(m.k || '')) out.k = m.k;
+  if (Number.isFinite(m.v) && m.v >= 0 && m.v < 20) out.v = Math.round(m.v * 10) / 10;
+  return out;
+}
+
+const HEX = /^#[0-9a-f]{6}$/i, WORD = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '');
+/** The card someone shows: only short, plain values (what profile.html lets them tick). */
+function cardOf(c, id) {
+  if (!c || typeof c !== 'object') return null;
+  const out = { id: WORD(id || c.id, 40) || 'Visitor' };
+  if (WORD(c.name, 38)) out.name = WORD(c.name, 38);
+  if (WORD(c.pronouns, 24)) out.pronouns = WORD(c.pronouns, 24);
+  if (c.look && typeof c.look === 'object') {
+    const look = {};
+    for (const k of ['skin', 'hair', 'cloak', 'scarf', 'glow']) if (HEX.test(c.look[k] || '')) look[k] = c.look[k];
+    if (/^[a-z]{2,12}$/.test(c.look.hairStyle || '')) look.hairStyle = c.look.hairStyle;
+    out.look = look;
+  }
+  if (c.familiar && typeof c.familiar === 'object') {
+    const f = { kind: /^[a-z-]{2,20}$/.test(c.familiar.kind || '') ? c.familiar.kind : '', name: WORD(c.familiar.name, 38), color: HEX.test(c.familiar.color || '') ? c.familiar.color : '' };
+    if (f.kind || f.name) out.familiar = f;
+  }
+  if (c.atlas && typeof c.atlas === 'object') {
+    const atlas = {};
+    for (const k of ['sun', 'moon', 'rising', 'element', 'herb', 'tarot', 'chapter']) if (WORD(c.atlas[k], 65)) atlas[k] = WORD(c.atlas[k], 65);
+    if (Array.isArray(c.atlas.gifts)) atlas.gifts = c.atlas.gifts.slice(0, 3).map((g) => WORD(g, 24)).filter(Boolean);
+    if (Object.keys(atlas).length) out.atlas = atlas;
+  }
+  return JSON.stringify(out).length <= 1100 ? out : { id: out.id, name: out.name };
+}

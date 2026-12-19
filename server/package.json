@@ -1,0 +1,14 @@
+{
+  "name": "garden-together",
+  "private": true,
+  "description": "The room server for walking the Garden of Many Selves together: one Durable Object per place.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node test/rooms.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

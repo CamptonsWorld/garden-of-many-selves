@@ -1,0 +1,20 @@
+// The Garden's room server. Deployed by .github/workflows/together.yml with the repository secrets
+// CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Run it here with `npm run dev`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garden-together",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  // The free plan runs only SQLite-backed Durable Objects.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // Pages that may open a room. A * stands for any port.
+    "ALLOWED_ORIGINS": "https://gardenofmanyselves.com,https://www.gardenofmanyselves.com,https://camptonsworld.github.io,http://localhost:*,http://127.0.0.1:*",
+    "ROOM_SIZE": "24"
+  },
+  "observability": { "enabled": true }
+}

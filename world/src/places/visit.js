@@ -580,7 +580,7 @@ export async function visit(def) {
   her?.lookAt(VIEWS.path.at);
   her?.act('welcome', 4);
   // (for checking the place by eye: step it by hand)
-  window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, frames: () => frames, sharp: () => sharp };
+  window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, get lit() { return light; }, def, frames: () => frames, sharp: () => sharp };
   requestAnimationFrame(loop);
   if (!arriving) sitButton.focus({ preventScroll: true });
   if (params.has('seat')) sit();

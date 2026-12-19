@@ -1,0 +1,63 @@
+# The room server for walking the Garden together (server/), on Cloudflare Workers.
+# Tests run on every change to server/. Deploys need two repository secrets:
+#   CLOUDFLARE_API_TOKEN   (Cloudflare: My Profile > API Tokens > "Edit Cloudflare Workers" template)
+#   CLOUDFLARE_ACCOUNT_ID  (Cloudflare: Workers & Pages overview, right-hand column)
+name: Garden rooms
+
+on:
+  push:
+    branches: [main, claude/project-thread-qv0mtq]
+    paths: ['server/**', 'vendor/noble-ed25519.js', '.github/workflows/together.yml']
+  pull_request:
+    paths: ['server/**', '.github/workflows/together.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: garden-rooms-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+      - name: Pretend visitors in a local room
+        run: |
+          npx wrangler dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/health && break; sleep 1; done
+          npm test || (cat wrangler.log; exit 1)
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Waiting for the Cloudflare secrets
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice title=Garden rooms::Not deployed yet. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions."
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          set -o pipefail
+          npm ci
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "::notice title=Garden rooms::Deployed to ${url:-the workers.dev address of the account}"
+          echo "Garden rooms are at ${url}" >> "$GITHUB_STEP_SUMMARY"
+          # (and it answers)
+          ok=''; for i in 1 2 3 4 5 6; do if curl -fsS "${url}/health"; then ok=1; break; fi; sleep 5; done
+          [ -n "$ok" ] || { echo "::error title=Garden rooms::${url}/health did not answer"; exit 1; }
+          # pretend visitors try the live rooms, in a private circle of their own
+          GARDEN_ROOMS="wss://${url#https://}" GARDEN_ORIGIN=https://gardenofmanyselves.com GARDEN_CIRCLE=deploy-check npm test

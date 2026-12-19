@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your place in the Garden · Garden of Many Selves</title>
+<meta name="description" content="Join the Garden with a Garden ID and a nine-word key: no email, no password. Choose what others see when you walk together, and take everything you keep with you in one file.">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="profile.css">
+<script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
+<script defer src="ui/character-model.js" onerror="this.remove()"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="profile.js"></script>
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+</head>
+<body class="pf">
+<header class="bar">
+ <a class="brand" href="index.html">Garden of Many Selves</a>
+ <nav aria-label="Garden navigation"><a class="button" href="atlas.html">Personal Atlas</a><a class="button" href="map.html">Back to map</a></nav>
+</header>
+<main id="pf-main">
+
+ <!-- before joining -->
+ <section class="pf-hero" id="pf-welcome" hidden aria-labelledby="pf-welcome-title">
+  <p class="eyebrow">Garden of Many Selves</p>
+  <h1 id="pf-welcome-title">Your place in the Garden</h1>
+  <p class="pf-lead">No email and no password. Your browser makes a Garden ID for you and nine garden words that are your key. Everything you keep stays with you.</p>
+  <div class="pf-doors">
+   <article class="pf-door g-plaque">
+    <div class="pf-door-art" style="--art:url(art/self-path-small.webp)" aria-hidden="true"><span class="pf-seed"></span></div>
+    <h2>I’m new here</h2>
+    <p>Plant your key. Nine words appear, one at a time, and a seal that is yours alone.</p>
+    <button class="button primary" type="button" id="pf-make">Make my Garden key</button>
+   </article>
+   <article class="pf-door g-plaque">
+    <div class="pf-door-art" style="--art:url(art/atlas-path-small.webp)" aria-hidden="true"><span class="pf-lantern"></span></div>
+    <h2>I’ve been here before</h2>
+    <p>Type your nine words to be yourself on this computer or phone, or open a Garden you saved.</p>
+    <div class="pf-door-row"><button class="button primary" type="button" id="pf-have">I have my key</button><button class="button" type="button" id="pf-open-file">Open a saved Garden</button></div>
+   </article>
+  </div>
+  <p class="pf-fine">What you write in the Garden never leaves this browser unless you save it to a file yourself.</p>
+ </section>
+
+ <!-- typing a key in -->
+ <section class="pf-enter g-plaque" id="pf-enter" hidden aria-labelledby="pf-enter-title">
+  <p class="eyebrow">Welcome back</p>
+  <h2 id="pf-enter-title">Type your nine words</h2>
+  <label class="pf-words-in"><span class="sr">Your Garden key</span><textarea id="pf-words" rows="2" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="fern lantern otter …"></textarea></label>
+  <div class="pf-slots" id="pf-slots" aria-hidden="true"></div>
+  <div class="pf-suggest" id="pf-suggest" aria-label="Words that fit"></div>
+  <p class="pf-status" id="pf-enter-status" role="status"></p>
+  <div class="pf-row"><button class="button primary" type="button" id="pf-enter-go" disabled>Step in</button><button class="button" type="button" id="pf-enter-back">Back</button></div>
+ </section>
+
+ <!-- the key, the first time -->
+ <section class="pf-ceremony g-plaque" id="pf-ceremony" hidden aria-labelledby="pf-ceremony-title">
+  <p class="eyebrow">Your Garden key</p>
+  <h2 id="pf-ceremony-title">Nine words, and they’re yours</h2>
+  <p class="pf-lead">These words are the only way to be you on another computer or phone. Nobody can send them to you again, so keep them somewhere private.</p>
+  <div class="pf-idline"><span class="pf-seal" id="pf-c-seal"></span><span><small>Your Garden ID</small><b id="pf-c-id"></b></span></div>
+  <ol class="pf-key" id="pf-key"></ol>
+  <div class="pf-row pf-keep-row">
+   <button class="button" type="button" id="pf-copy">Copy the words</button>
+   <button class="button" type="button" id="pf-card">Download a key card</button>
+   <button class="button" type="button" id="pf-print">Print</button>
+  </div>
+  <label class="pf-check"><input type="checkbox" id="pf-kept"><span>I’ve kept my nine words somewhere safe</span></label>
+  <div class="pf-row"><button class="button primary" type="button" id="pf-step-in" disabled>Step into the Garden</button></div>
+  <p class="pf-status" id="pf-c-status" role="status"></p>
+ </section>
+
+ <!-- joined -->
+ <section class="pf-home" id="pf-home" hidden>
+  <div class="pf-plaque g-plaque">
+   <span class="pf-seal big" id="pf-seal"></span>
+   <div class="pf-plaque-words">
+    <p class="eyebrow">Your place in the Garden</p>
+    <h1 id="pf-id"></h1>
+    <p class="pf-since" id="pf-since"></p>
+    <div class="pf-row">
+     <button class="button primary" type="button" id="pf-save">Save my Garden</button>
+     <button class="button" type="button" id="pf-open">Open a saved Garden</button>
+     <button class="button" type="button" id="pf-show-key" aria-expanded="false">Show my key</button>
+    </div>
+    <ol class="pf-key small" id="pf-key-again" hidden></ol>
+    <p class="pf-fine" id="pf-last-saved"></p>
+   </div>
+  </div>
+
+  <section class="pf-seen g-plaque" aria-labelledby="pf-seen-title">
+   <div class="pf-seen-head"><p class="eyebrow">Walking together</p><h2 id="pf-seen-title">How others see you</h2>
+    <p>When you walk the 3D Garden with other people, they see only what’s ticked here. Your writing is never shown.</p></div>
+   <div class="pf-seen-grid">
+    <figure class="pf-preview" id="pf-preview" aria-live="polite"></figure>
+    <div class="pf-shows">
+     <label class="pf-pron">Pronouns <small>(optional)</small><input id="pf-pronouns" maxlength="24" autocomplete="off" placeholder="she/her, they/them …"></label>
+     <ul class="pf-toggles" id="pf-toggles"></ul>
+     <a class="button" href="character.html#edit-profile">Change my look and familiar</a>
+    </div>
+   </div>
+  </section>
+
+  <section class="pf-together g-plaque" aria-labelledby="pf-together-title">
+   <p class="eyebrow">Walking together</p>
+   <h2 id="pf-together-title">People you’ve quieted</h2>
+   <p>Mute someone and their messages are hidden from you. Block them and you won’t see each other at all. Either one is undone here, and nobody is told.</p>
+   <label class="pf-check"><input type="checkbox" id="pf-quiet"><span>Hide everyone’s messages while I walk (waves and bows still show)</span></label>
+   <ul class="pf-people" id="pf-people"></ul>
+  </section>
+
+  <details class="pf-leave">
+   <summary>Forget my key on this browser</summary>
+   <p>Your Garden ID and key are removed from this browser. Everything else you’ve kept here stays. You can be yourself again by typing your nine words, so check you have them first.</p>
+   <button class="button" type="button" id="pf-forget">Forget my key here</button>
+  </details>
+ </section>
+</main>
+<noscript><p class="pf-fine" style="text-align:center;padding:120px 20px">Your place in the Garden needs JavaScript.</p></noscript>
+</body>
+</html>
