@@ -1,12 +1,14 @@
 # State of the Garden
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
+what is still open. **Last brought up to date: 19 Dec 2026** (through PR 29, plus the Cove review branch).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
 
 ---
+
+**19 Dec 2026 • Cove review.** The Personal Atlas is stop 12. The Cove Community is the final stop, 13, also reached downstream from Healing Waters. See `world/places/cove/design.md`. A single optional check-in stays in `garden-cove-step-v1` in this browser. No hosted date is announced.
 
 ## Read me first, Lumina: catch-up note (19 Dec 2026)
 
@@ -51,7 +53,7 @@ campaign are built but **parked** in `drafts/`.
 |---|---|---|---|
 | **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
-| **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
+| **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 13 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/sheets.css`, `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |

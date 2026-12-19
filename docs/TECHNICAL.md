@@ -127,7 +127,7 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
   lighter page transitions, and a garden cursor (a firefly; a gold star over anything clickable) with a
   short trail of gold motes. The ornaments are SVGs in ui/orn/.
 - **Home**: the welcome line sits on a small plaque. Below the unchanged hero there is now an optional
-  scroll: the twelve places (tilt cards that travel straight there), Sessions with Dani, take-home pieces
+  scroll: the thirteen places (tilt cards that travel straight there), Sessions with Dani, take-home pieces
   and Dani Downloads, free things to try (the three card piles), a little about Dani, and Lumina.
   The "About Dani" painting can be swapped for a photo (see the comment in index.html).
 - **Map depth**: the painting is lifted into soft relief and lit by a low sun, a wider wood runs past its

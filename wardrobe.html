@@ -36,7 +36,7 @@ body{background:#081710 url(art/grove-path.webp) fixed center/cover;color:#ffefc
 </main>
 <script>
 addEventListener("DOMContentLoaded",()=>{
- const $=id=>document.getElementById(id),T=GardenTrail,order=[...T.loop,"atlas"];
+ const $=id=>document.getElementById(id),T=GardenTrail,order=T.loop;
  for(const id of order){
    const link=document.createElement("a"),img=document.createElement("img");
    link.href="#"+id;

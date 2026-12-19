@@ -18,7 +18,7 @@ const FRAME = { half: 1.72, hole: 1.08, deep: 0.35 };
 /** What each place's light and flowers are, for the way that leads to it. */
 const MOOD = {
   self: ['#ffd9a0', 'white'], oracle: ['#c9a0ff', 'lavender'], grove: ['#bfe8a0', 'white'], pool: ['#9fd0ff', 'violet'], moon: ['#b9c8ff', 'lilac'], intuition: ['#9fb0ff', 'aster'],
-  water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
+  cove: ['#ffc17b', 'lilac'], water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
 };
 /** The doorways, in the order the Garden's loop walks them; the first is the way back out to the meadow. */
 const WAYS = PLACES.map(([id, name, href], i) => ({

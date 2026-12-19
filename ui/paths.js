@@ -1,14 +1,14 @@
 /* A single, circular route. Map numbers, the footpath and the wardrobe use the same order. */
 window.GardenTrail = (() => {
   const names = Object.fromEntries(window.gardenPlaces.map(p => [p[0],p[1]]));
-  const loop = ["self","grove","pool","intuition","sun","moon","labyrinth","oracle","water","crypt","library"];
-  const short = {self:"Tree",grove:"Grove",pool:"Pool",intuition:"Stars",sun:"Sun",moon:"Moon",labyrinth:"Maze",oracle:"Oracle",water:"Waters",crypt:"Crypt",library:"Library"};
+  const loop = ["self","grove","pool","intuition","sun","moon","labyrinth","oracle","water","crypt","library","atlas","cove"];
+  const short = {self:"Tree",grove:"Grove",pool:"Pool",intuition:"Stars",sun:"Sun",moon:"Moon",labyrinth:"Maze",oracle:"Oracle",water:"Waters",crypt:"Crypt",library:"Library",atlas:"Atlas",cove:"Cove"};
   const invitation = {
     self:"Plant a seed in your garden plot", grove:"Rest on the bench or breathe with the light",
     pool:"Write a reflection by the water", intuition:"Read your birth sky", sun:"Try a small act of courage",
     moon:"Keep a dream or visit the campfire", labyrinth:"Walk the maze or play a game",
     oracle:"Choose a reading with Dani", water:"Meet Dani by the spring", crypt:"Unlock the Hidden Library",
-    library:"Choose a free practice",atlas:"Revisit your journal and flowers"
+    library:"Choose a free practice",atlas:"Revisit your journal and flowers",cove:"A weekly circle beside the sea"
   };
   const looks = {
     self:["roots",0,"Oak leaves & leather","She carries a pouch of seeds beneath an oak-leaf mantle. Which seed will you plant today?"],
@@ -22,6 +22,7 @@ window.GardenTrail = (() => {
     water:["springs",0,"The water lily","Gold ripples run across sea-glass silk. A white lily opens at her collar."],
     crypt:["paths",1,"The amethyst key","A dark mantle gathers around the glow of a single amethyst."],
     library:["roots",2,"The keeper of books","She keeps a little book at her side, tucked against wine-red brocade."],
+    cove:["springs",0,"The water lily","Lumina follows the creek in the same sea-glass silk she wears at Healing Waters."],
     atlas:["paths",2,"The cartographer","A brass compass, a roll of parchment and a sky full of gold for finding the way home."]
   };
   function look(el,id) {

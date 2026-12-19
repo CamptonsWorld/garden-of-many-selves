@@ -11,6 +11,7 @@ const asset=p=>base+p;
 
 /* ------------------------------------------------------------------ places */
 const PLACES={
+ cove:{name:"The Cove Community",line:"The weekly circle at the mouth of the creek.",href:"map.html#arrive-cove",scene:"water"},
  pool:{name:"Reflection Pool",line:"Write or revisit a reflection.",href:"map.html#arrive-pool",scene:"pool"},
  intuition:{name:"Star Observatory",line:"A birth chart and the sky you were born under.",href:"map.html#arrive-intuition",scene:"stars"},
  sun:{name:"Sun Terrace",line:"How you show up in the world.",href:"map.html#arrive-sun",scene:"day"},
@@ -210,7 +211,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
-  ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
+  ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition","cove"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
   ["Your own pages",[
    joined()?{href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, your friend link, what others see, save it all."}
     :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"A picture, a name and a colour. No email, no password."},
