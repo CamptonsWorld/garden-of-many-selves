@@ -7,6 +7,9 @@ import { createHash } from 'node:crypto';
 const BASE = process.env.GARDEN_ROOMS || 'ws://127.0.0.1:8787', ORIGIN = process.env.GARDEN_ORIGIN || 'http://localhost:8000';
 const HTTP = BASE.replace(/^ws/, 'http');
 const PUSH = 'http://127.0.0.1:8799/';
+// (after a deploy this runs against the live rooms, which can't reach the pretend push service here: there it checks only
+// what needs no bell to arrive)
+const LIVE = !/^wss?:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(BASE);
 const b64u = (b) => Buffer.from(b).toString('base64url');
 const enc = new TextEncoder();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -90,6 +93,7 @@ const k2 = await (await fetch(`${HTTP}/bell/key`)).json();
 check(k1.key === k2.key, 'and keeps the same one');
 
 // ---- turning it on ----------------------------------------------------------------------------------------------------------
+if (!LIVE) {
 const ana = await browser('ana');
 check((await set({ sub: { ...ana.sub, endpoint: 'https://example.com/push/1' }, dawn: 420 })).error === 'push address', 'a push address that no browser gave out is refused');
 check((await set({ sub: ana.sub, dawn: 420 }, 'https://elsewhere.example')).status === 403, 'another site may not set the Bell');
@@ -143,12 +147,14 @@ await wait(600);
 check(!gus.got().some((m) => m.data.k === 'chat'), 'nobody is rung for someone they blocked');
 eli.ws.close();
 
+}
+
 // ---- the private line to one's familiars ------------------------------------------------------------------------------------------
 const jen = await key(), mossK = await key(), stranger = await key();
 const kin = kinOf(jen.pub);
 const jenB = await browser('jen');
-check((await set({ sub: jenB.sub, rooms: [`kin~${kinOf(stranger.pub)}`], ...(await signed(jen, jenB)) })).rooms?.length === 0, 'nobody can watch someone else\'s familiar line');
-await set({ sub: jenB.sub, rooms: [`kin~${kin}`], ...(await signed(jen, jenB)) });
+if (!LIVE) check((await set({ sub: jenB.sub, rooms: [`kin~${kinOf(stranger.pub)}`], ...(await signed(jen, jenB)) })).rooms?.length === 0, 'nobody can watch someone else\'s familiar line');
+if (!LIVE) await set({ sub: jenB.sub, rooms: [`kin~${kin}`], ...(await signed(jen, jenB)) });
 const nosy = await visitor('Nosy', 'kin', kin);
 check(nosy.closed === 4003 && nosy.last('err')?.why === 'kin', 'a stranger can\'t enter someone\'s familiar line');
 const notBonded = await visitor('Moth', 'kin', kin, { k: mossK, bond: await bondFor(stranger, 'Stranger', mossK.pub) });
@@ -158,7 +164,7 @@ check(!!moss.last('welcome'), 'a familiar bonded to them can');
 moss.send({ t: 'c', text: 'I opened a pull request for the moon garden.' });
 await wait(700);
 const note = jenB.got().find((m) => m.data.k === 'kin');
-check(note?.data.from === 'Moss' && note.data.ai === true, 'their bell rings: their familiar left a note');
+if (!LIVE) check(note?.data.from === 'Moss' && note.data.ai === true, 'their bell rings: their familiar left a note');
 moss.ws.close();
 await wait(200);
 const jenHere = await visitor('Jenny', 'kin', kin, { k: jen });
@@ -167,7 +173,8 @@ check(!(await visitor('Bad', 'kin', 'not-a-kin-code')).you, 'only kin codes name
 jenHere.ws.close();
 
 // ---- turning it off ------------------------------------------------------------------------------------------------------------
-check((await set({ sub: ana.sub, off: true })).off === true, 'turning the bell off forgets the push address');
+if (!LIVE) check((await set({ sub: (await browser('ana2')).sub, off: true })).off === true, 'turning the bell off forgets the push address');
+else check((await set({ sub: { endpoint: 'https://example.com/x', keys: {} }, dawn: 1 })).error === 'push address', 'the live Bell refuses a push address no browser gave out');
 
 service.close();
 console.log(failed ? `${failed} failed` : 'all good');
