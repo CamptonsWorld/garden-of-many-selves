@@ -10,7 +10,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
-- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/friends.test.mjs`: pretend visitors. `npm install`,
+- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `wrangler.jsonc`: the name, the pages allowed to open rooms (`ALLOWED_ORIGINS`) and the room size (`ROOM_SIZE`).
 - Deploys from `.github/workflows/together.yml` once the repository has the secrets `CLOUDFLARE_API_TOKEN` and
