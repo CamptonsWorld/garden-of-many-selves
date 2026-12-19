@@ -11,6 +11,16 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **One top bar on every page (19 Dec 2026, asked by Campton)**: wordmark · quick links (Map, Atlas, Daily Tending) ·
+  sound · Menu · you (your picture, or the gold Join). Everything in the bar is 40px tall with 8px between. Sound is
+  a round icon button (its words are in its tooltip; a small cross when off) and steps out of the bar under 360px,
+  where it stays in the Menu and beside Lumina. Character left the quick links (your picture and the Menu lead
+  there); the home bar's Enter is hidden (the door and the big way buttons do that job). A page's own row of
+  buttons hides any that repeat the bar (map, atlas, tending, profile): the rule is in ui/compass.css. Every page
+  that uses garden-ui.js now also loads ui/compass.css + ui/compass.js (the 404 page by absolute paths, which makes
+  its links absolute). Bar styles: "the top bar" at the end of ui/garden-ui.css and the `#waylinks` rules in
+  ui/compass.css. The Menu's **Take part** group (The Garden Shop, Grow the Garden 2027) lists a page only once it
+  answers on the site (`soon()` in garden-ui.js); when both are live, move them into `groups()` and drop the check.
 - **Your first steps, and a way in from everywhere (19 Dec 2026)**: first-steps.html (+first-steps.js/css) is the
   sign-up path, seven unhurried steps that each use what already exists: you (`GardenProfile.joinForm`), your figure
   (the Wardrobe, and `walker` in garden-character-v1), your familiar (`familiar` in the same), the Garden Bell and
@@ -39,6 +49,23 @@ WebGL on file://. Add ?flat to map.html to force the painted 2D map.
   the choices are world/src/places/avatar-kinds.js. Check sheet: tools/shots/avatars.html (shots set "people").
   The Mirror Bower's glass shows the kept figure alive (a small picture drawn each frame in `before`), in place
   of the painted cameo.
+- **Clothes that move with the body (19 Dec 2026)**: a design pass on the Wardrobe figures (avatar.js), because
+  skirts and robes cut through the legs in a stride. A skirt, a robe, a coat's tails and the lower part of a cloak
+  are now cloth worked out each frame instead of skinned: every ring of it is a band round both legs, each point
+  carried by whichever leg is further out the way the cloth faces there (the front goes with the leading leg, the
+  back with the trailing one), hung from the hips above the knees, and pushed off a leg wherever one still reaches
+  it. The mesh does this in its own `updateMatrixWorld`, so the walkers, the mirror and friends' figures call
+  nothing new. A capelet is cut for hanging arms and hangs on the arm's own bones where it lies over an arm; a wide
+  sleeve is a bell round the forearm; hair and beards lie on the trunk, the shoulders and whatever is worn there
+  (`settle`) and go with the chest below the chin; shoulders slope into the arms; under a hood or a hat hair is
+  hidden or tied low. To check: `tools/shots/avatars.html?check` stands all 14 looks in 12 poses (stand, walk, jog,
+  sprint, jump, a seat, a kneel and five flight moves) at 4 moments each and lists every place one part passes
+  through another (`tools/shots/avatar-check.js`; `?pose=` shows one pose, `?low` from hip height). Before and
+  after, as cases / points / worst: legs through skirts 132 / 1830 / 11 cm, now 39 / 158 / 8 cm (none walking,
+  single points under 3 cm running and jumping, the rest under the seat in the made-up sit and kneel: there is no
+  sit clip); hair in the body or a capelet 54 / 513 / 13 cm, now 2 / 3 / 2 cm; arms in a skirt or the trunk
+  30 / 91 / 13 cm, now 2 / 2 / 1 cm; arms and trunk through a capelet 68 / 297 / 7 cm, now 13 / 32 / 2 cm (flying
+  and falling only).
 - **Walk as yourself (19 Dec 2026)**: with `walker: 'self'` the person's own figure walks, runs, jumps, flies
   and sits down in Lumina's place, in the hall, every place and the valley. Lumina walks for everyone else, and
   whenever the figure cannot be made; she still stands in each place as its guide when you sit.

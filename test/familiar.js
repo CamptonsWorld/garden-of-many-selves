@@ -1,4 +1,4 @@
-// Invite your familiar (familiar.html): the invitation a person pastes into their AI agent, the Bond button that ties an
+// Invite your AI familiar (familiar.html): the invitation a person pastes into their AI agent, the Bond button that ties an
 // agent's key to their profile, and the Familiars' Grove. The bond is the person's signature (made in this browser with
 // the profile's own hidden key) of garden-familiar/v1|<familiar's key>|<their key>|<until>|<their name>; the room server
 // checks it and labels the familiar as AI beside their name. See familiars/README.md and tools/familiar/.

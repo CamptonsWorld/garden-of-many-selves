@@ -3,11 +3,11 @@
   if (new URLSearchParams(location.search).get("embed")==="1" && parent!==window) return;
   const nested = /\/world\/[^/]*$/.test(location.pathname);
   const page = location.pathname.split("/").pop().replace(/\.html$/,"") || "index";
-  const root = nested ? "../" : "";
+  // the not-found page can sit at any depth, so it loads this by an absolute path and its links are absolute too
+  const root = (document.currentScript?.getAttribute("src")||"").startsWith("/") ? "/" : nested ? "../" : "";
   const links = [
     ["Map","map","M2 5l6-2 8 2 6-2v16l-6 2-8-2-6 2z M8 3v16M16 5v16"],
     ["Atlas","atlas","M12 6Q8 2 2 4v15q5-2 10 1 5-3 10-1V4q-6-2-10 2v14"],
-    ["Character","character","M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0"],
     ["Daily Tending","daily","M2 18h20M5 15a7 7 0 0 1 14 0M12 2v3M3 6l2 2M21 6l-2 2M2 15h20"]
   ];
   function init(){
@@ -20,7 +20,7 @@
       a.href=(!nested&&page==="map"&&id==="map")?"#map":root+url;
       if((id===page||(id==="daily"&&page==="tending"))&&!nested && id!=="map")a.setAttribute("aria-current","page");
       a.setAttribute("aria-label",label);
-      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+label+'</span>';
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+(id==="daily"?'<span class="way-wide">Daily </span>Tending':label)+'</span>';
       compass.append(a);
     }
     if(nested){
@@ -46,7 +46,7 @@
         you.className="way-you";you.href=joined?"profile.html":"first-steps.html";
         you.textContent=joined?"You":"Join";
         you.setAttribute("aria-label",joined?"Your place in the Garden":"Join the Garden");
-        compass.lastChild.before(you);
+        compass.append(you);
       }
       if(hud)hud.append(compass);
       else{
