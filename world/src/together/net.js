@@ -1,4 +1,4 @@
-// The line to a room: it says hello with the Garden key, keeps the line open (and comes back if it drops), moves to
+// The line to a room: it says hello signed with the profile's key, keeps the line open (and comes back if it drops), moves to
 // the next copy of the place when one is full, and sends where you are at most eight times a second.
 const RATE = 1 / 8;
 
@@ -14,6 +14,14 @@ export function roomsAddress(fallback) {
 export function connect({ base, place, circle = '', on, stay = false }) {
   const G = window.GardenProfile;
   let ws = null, n = 1, stopped = false, tries = 0, timer = 0, pingTimer = 0, last = null, sent = null, lastSent = 0, offset = 0, you = null;
+  // profile pictures: the room's, by public key, and whether this room carries them (and which of ours it has)
+  const pics = new Map();
+  let picsHere = false, picSent = '';
+  function sendPic() {
+    if (!picsHere) return;
+    const data = G.photo?.() || '';
+    if (data !== picSent && send({ t: 'pic', data })) picSent = data;
+  }
   const emit = (type, data) => { try { on(type, data); } catch (e) { console.error('[together]', e); } };
   function open() {
     if (stopped) return;
@@ -30,11 +38,15 @@ export function connect({ base, place, circle = '', on, stay = false }) {
         case 'challenge': {
           try {
             const signed = await G.sign(`garden-together/v1|${m.room}|${m.n}`), p = G.profile();
-            ws.send(JSON.stringify({ t: 'hello', pub: signed.pub, sig: signed.sig, card: G.publicCard(), at: last, blocks: p?.blocked?.slice(-16) || [] }));
+            ws.send(JSON.stringify({ t: 'hello', pub: signed.pub, sig: signed.sig, card: G.publicCard(), at: last, blocks: p?.blocked?.slice(-12) || [] }));
           } catch (err) { emit('status', { state: 'nokey' }); stop(); }
           return;
         }
-        case 'welcome': tries = 0; you = m.you; sent = null; emit('welcome', m); emit('status', { state: 'open', copy: n }); return;
+        case 'welcome':
+          tries = 0; you = m.you; sent = null; picsHere = !!m.pics && typeof m.pics === 'object'; picSent = '';
+          if (picsHere) for (const [k, v] of Object.entries(m.pics)) if (typeof v === 'string') pics.set(k, v);
+          sendPic(); emit('welcome', m); emit('status', { state: 'open', copy: n }); return;
+        case 'pic': if (typeof m.pub === 'string') { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); } emit('pic', m); return;
         case 'full': n = n >= 9 ? 1 : n + 1; emit('status', { state: 'full', copy: n }); return;
         case 'moved': stopped = true; emit('status', { state: 'moved' }); return;
         case 'err': emit('status', { state: 'refused', why: m.why }); if (m.why === 'key') stopped = true; return;
@@ -60,6 +72,10 @@ export function connect({ base, place, circle = '', on, stay = false }) {
   open();
   return {
     send,
+    /** Profile pictures the room has passed on: public key -> data URL. */
+    pics,
+    /** Your profile changed: the room hears your new card (and picture, when that changed). */
+    refresh() { if (send({ t: 'card', card: G.publicCard() })) sendPic(); },
     /** Where you are now: { p: [x, y, z], r, a, k, v }. Sent when it changes, at most eight times a second. */
     move(at) {
       last = at;

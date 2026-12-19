@@ -1,10 +1,11 @@
-// Walking the Garden together: a room for each place, and nothing kept.
+// Walking the Garden together: a room for each place, and almost nothing kept.
 //
 // A Worker takes  wss://<host>/room/<place>?circle=<code>&n=<copy>  and hands the socket to that room's Durable Object.
-// The room asks the visitor to sign a fresh challenge with their Garden key (Ed25519), so nobody can use someone else's
+// The room asks the visitor to sign a fresh challenge with the key behind their profile (Ed25519, made at random in their browser), so nobody can use someone else's
 // Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
-// messages, and the Sun Terrace's shared flow. It keeps no accounts, no history and no messages. While people are
-// connected, each socket carries its own small card (see `attach`); a quiet room hibernates and costs nothing.
+// messages, and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
+// own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
+// messages (and the pictures beside them) for a few hours. A quiet room hibernates and costs nothing.
 import { DurableObject } from 'cloudflare:workers';
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
@@ -12,6 +13,7 @@ const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
 const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
+const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const enc = new TextEncoder();
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
@@ -98,9 +100,10 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > 4000) return ws.close(1009, 'too big');
+    if (typeof raw !== 'string' || raw.length > PIC_MAX + 200) return ws.close(1009, 'too big');
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
+    if (raw.length > 4000 && msg?.t !== 'pic') return ws.close(1009, 'too big');
     const a = ws.deserializeAttachment() || {};
     if (!a.s) {
       if (msg.t !== 'hello') return;
@@ -137,9 +140,15 @@ export class Room extends DurableObject {
         ws.serializeAttachment(a);
         return this.pass(ws, a, { t: 'card', s: a.s, card });
       }
+      case 'pic': { // their profile picture: a small square image, kept while they're here (and beside their chat messages)
+        if (!this.allow(ws, 'pic', 3)) return;
+        const data = typeof msg.data === 'string' && msg.data.length <= PIC_MAX && PIC.test(msg.data) ? msg.data : '';
+        if (data) await this.ctx.storage.put('pic:' + a.pub, data); else await this.ctx.storage.delete('pic:' + a.pub);
+        return this.pass(ws, a, { t: 'pic', s: a.s, pub: a.pub, data });
+      }
       case 'block': { // they and this person no longer see each other here
         if (!PUB.test(msg.pub || '') || !this.allow(ws, 'block', 10)) return;
-        a.blocks = [...new Set([...(a.blocks || []), msg.pub])].slice(-16);
+        a.blocks = [...new Set([...(a.blocks || []), msg.pub])].slice(-BLOCKS);
         ws.serializeAttachment(a);
         for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'leave', s: a.s }); send(ws, { t: 'leave', s: b.s }); }
         return;
@@ -161,13 +170,15 @@ export class Room extends DurableObject {
     if (!card) return ws.close(4003, 'card');
     // the same person twice (another tab): the older one goes
     for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
-    const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-16) : [];
+    const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
     const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room };
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !blocks.includes(b.pub) && !b.blocks?.includes(me.pub)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
     if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !blocks.includes(m.pub) && !m.blocks.includes(me.pub)).map(({ blocks: _, ...m }) => m);
+    // (everyone's pictures; a page that sees "pics" here knows it may send its own)
+    welcome.pics = await this.pics([...new Set([...peers.map((x) => x.pub), ...(welcome.recent || []).map((m) => m.pub)])]);
     send(ws, welcome);
     this.pass(ws, me, { t: 'join', s: me.s, pub: me.pub, card: me.card, at: me.at });
   }
@@ -195,8 +206,28 @@ export class Room extends DurableObject {
     return keep.filter((m) => m.at > since);
   }
   async keep(m) {
-    const list = [...(await this.recent()), m].slice(-KEEP_LAST);
+    const was = await this.recent(), list = [...was, m].slice(-KEEP_LAST);
     await this.ctx.storage.put('recent', list);
+    if (list.length <= was.length) await this.tidy(); // (a message let go may have been the last one beside a picture)
+  }
+  /** The pictures of these people that the room holds: { pub: data URL } (up to about 600 KB in all). */
+  async pics(pubs) {
+    const out = {};
+    let size = 0;
+    for (let i = 0; i < pubs.length; i += 128) {
+      for (const [k, v] of await this.ctx.storage.get(pubs.slice(i, i + 128).map((p) => 'pic:' + p))) {
+        if ((size += v.length) > 600000) return out;
+        out[k.slice(4)] = v;
+      }
+    }
+    return out;
+  }
+  /** Lets go of the pictures of people who have gone (unless a chat message they wrote is still kept). */
+  async tidy(leaving = null) {
+    const keep = new Set(this.people().filter(([ws]) => ws !== leaving).map(([, b]) => b.pub));
+    for (const m of await this.recent()) keep.add(m.pub);
+    const old = [...(await this.ctx.storage.list({ prefix: 'pic:' })).keys()].filter((k) => !keep.has(k.slice(4)));
+    if (old.length) await this.ctx.storage.delete(old);
   }
 
   async webSocketClose(ws) { await this.gone(ws); try { ws.close(1000, 'bye'); } catch {} }
@@ -206,6 +237,7 @@ export class Room extends DurableObject {
     this.buckets.delete(ws);
     if (!a?.s) return;
     this.pass(ws, a, { t: 'leave', s: a.s });
+    await this.tidy(ws);
     // the leader left: the practice carries on with whoever is still here, and the leader's place passes on
     const cur = await this.ctx.storage.get('flow');
     const left = this.people().filter(([other]) => other !== ws);
@@ -236,6 +268,9 @@ function cardOf(c, id) {
   if (!c || typeof c !== 'object') return null;
   const out = { id: WORD(id || c.id, 40) || 'Visitor' };
   if (WORD(c.name, 38)) out.name = WORD(c.name, 38);
+  if (HEX.test(c.color || '')) out.color = c.color.toLowerCase();
+  if (WORD(c.about, 140)) out.about = WORD(c.about, 140);
+  if (/^(look|fam-[a-z]{2,12}|p-[a-z0-9]{4,20})$/.test(c.pic || '')) out.pic = c.pic;
   if (WORD(c.pronouns, 24)) out.pronouns = WORD(c.pronouns, 24);
   if (c.look && typeof c.look === 'object') {
     const look = {};
@@ -253,5 +288,8 @@ function cardOf(c, id) {
     if (Array.isArray(c.atlas.gifts)) atlas.gifts = c.atlas.gifts.slice(0, 3).map((g) => WORD(g, 24)).filter(Boolean);
     if (Object.keys(atlas).length) out.atlas = atlas;
   }
-  return JSON.stringify(out).length <= 1100 ? out : { id: out.id, name: out.name };
+  // (a card stays small: the room keeps it beside the socket, which holds 2 KB in all)
+  if (JSON.stringify(out).length > 1000) delete out.atlas;
+  if (JSON.stringify(out).length > 1000) delete out.about;
+  return JSON.stringify(out).length <= 1000 ? out : { id: out.id, name: out.name, color: out.color, pic: out.pic };
 }
