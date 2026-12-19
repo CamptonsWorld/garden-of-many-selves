@@ -8,26 +8,36 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #241a12; }
   canvas { display: block; width: 100%; height: 100%; }
   #names { position: fixed; left: 0; right: 0; bottom: 10px; display: flex; justify-content: space-around; font: 12px/1.3 system-ui, sans-serif; color: #e9dcc0; opacity: .85; }
+  #report { position: fixed; inset: 0; margin: 0; padding: 16px; overflow: auto; font: 12px/1.45 ui-monospace, monospace; color: #e9dcc0; background: #241a12ee; white-space: pre; }
+  #report:empty { display: none; }
 </style>
 </head>
 <body>
 <div id="names"></div>
+<pre id="report"></pre>
 <!--
   The ready-made characters (world/src/places/avatar-kinds.js PRESETS), each a low-poly body (world/src/places/avatar.js
   makeBody) on its own copy of the starter man's skeleton, playing his clips.
     avatars.html               in two rows, breathing (Idle)
     avatars.html?clip=Walk     any of his clips by name (TPose shows the pose the bodies are bound in)
-    avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?turn=3.1   from behind
+    avatars.html?pose=sit      a pose that is not one of his clips: sit, kneel, and the flight moves hover, glide, boost,
+                               climb, fall (tools/shots/avatar-check.js); held still at ?t=
+    avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?turn=3.1   from behind;  ?low  from hip height
     avatars.html?shot&t=0.6    held still at that moment of the clip, for a picture (waits on window.__shotReady)
+    avatars.html?check         no picture: every look in every pose (or ?poses=Walk,sit), four moments of each, measured for
+                               clothes and body passing through each other. The table is on the page and in window.__check.
 -->
 <script type="module">
 import * as THREE from '../../world/vendor/three/three.module.js';
 import { clone } from '../../world/vendor/three/addons/utils/SkeletonUtils.js';
 import { loadMan } from '../../world/src/figure/man.js';
+import { loadClipLibrary } from '../../world/src/figure/flight/character.js';
 import { makeBody } from '../../world/src/places/avatar.js';
 import { PRESETS } from '../../world/src/places/avatar-kinds.js';
+import { poser, measure, POSES } from './avatar-check.js';
 
-const q = new URLSearchParams(location.search), still = q.has('shot'), near = q.has('near'), turn = Number(q.get('turn')) || 0, at = Number(q.get('t') ?? 0.6), clipName = q.get('clip') || 'Idle';
+const q = new URLSearchParams(location.search), check = q.has('check'), poseName = q.get('pose'), still = q.has('shot') || !!poseName, near = q.has('near'), low = q.has('low');
+const turn = Number(q.get('turn')) || 0, at = Number(q.get('t') ?? 0.6), clipName = q.get('clip') || 'Idle';
 const only = q.get('only')?.split(','), list = only ? PRESETS.filter((p) => only.includes(p.id)) : PRESETS;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || devicePixelRatio || 1));
@@ -36,13 +46,14 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(near ? 22 : 30, 1, 0.05, 100);
 scene.background = new THREE.Color(0x241a12);
 scene.add(new THREE.HemisphereLight(0xffe6bf, 0x4a3524, 1.2));
-const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 4, bottom: -2 }); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -2 }); scene.add(key);
 const rim = new THREE.DirectionalLight(0xffb46a, 0.7); rim.position.set(-5, 3, -4); scene.add(rim);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
 const man = await loadMan({ base: '../../world/figure/' });
-const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = near ? 0.62 : 0.95, all = [];
+const lib = poseName || check ? await loadClipLibrary() : null;
+const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = near ? 0.62 : poseName ? 1.15 : 0.95, all = [];
 list.forEach((p, i) => {
   const r = Math.floor(i / per), c = i % per, n = r === rows - 1 ? list.length - r * per : per;
   const copy = clone(man.object);
@@ -53,27 +64,63 @@ list.forEach((p, i) => {
   copy.position.set((c - (n - 1) / 2) * gap + (r ? gap / 2 : 0), 0, -r * 2.2);
   copy.rotation.y = (near ? 0.25 : 0.35) * (c - (n - 1) / 2) / Math.max(1, n / 2) + turn;
   scene.add(copy);
-  const mixer = new THREE.AnimationMixer(copy), clip = man.clips[clipName] ?? man.clips.Idle;
-  mixer.clipAction(clip).play();
-  all.push({ mixer, body, copy });
+  let mixer = null, stand = null;
+  if (poseName || check) stand = poser(THREE, man, copy, lib);
+  else { mixer = new THREE.AnimationMixer(copy); mixer.clipAction(man.clips[clipName] ?? man.clips.Idle).play(); }
+  all.push({ mixer, stand, body, copy, look: p });
 });
 document.getElementById('names').replaceChildren(...list.slice(rows === 2 ? per : 0).map((p) => Object.assign(document.createElement('span'), { textContent: p.name })));
 
 function size() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   const wide = per * gap * 0.5 + 0.4, dist = Math.max(near ? 1.6 : 3.5, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
-  if (near) { camera.position.set(0, 1.72, dist); camera.lookAt(0, 1.62, 0); } else { camera.position.set(0, 1.5 + rows * 1.1, dist + rows * 0.8); camera.lookAt(0, 0.9, -1.1 * (rows - 1)); }
+  const lift = poseName && !/^(sit|kneel)$/.test(poseName) && POSES.indexOf(poseName) > 6 ? 0.7 : 0;
+  if (near) { camera.position.set(0, 1.72, dist); camera.lookAt(0, 1.62, 0); }
+  else if (low) { camera.position.set(0, 1.0 + lift, dist + rows * 0.8); camera.lookAt(0, 0.8 + lift, -1.1 * (rows - 1)); }
+  else { camera.position.set(0, 1.5 + rows * 1.1 + lift, dist + rows * 0.8); camera.lookAt(0, 0.9 + lift, -1.1 * (rows - 1)); }
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', size); size();
-let last = performance.now(), first = true;
-function frame() {
-  const now = performance.now(), dt = first ? at : Math.min(0.05, (now - last) / 1000); last = now; first = false;
-  if (!still || dt) for (const a of all) { a.mixer.update(dt); a.body.update(dt); }
-  renderer.render(scene, camera);
-  if (still) window.__shotReady = true; else requestAnimationFrame(frame);
+
+if (check) {
+  // every look, every pose, four moments of each: the worst of what passes through what
+  const poses = q.get('poses')?.split(',') ?? POSES, times = [0.1, 0.35, 0.6, 0.85], rowsOut = [], pairs = {};
+  for (const a of all) for (const pose of poses) {
+    const worst = {};
+    for (const t of times) {
+      a.stand.pose(pose, t); a.body.update(0);
+      for (const f of measure(THREE, a.body)) { const w = (worst[f.pair] ??= { n: 0, depth: 0, where: '' }); w.n = Math.max(w.n, f.n); if (f.depth > w.depth) { w.depth = f.depth; w.where = `${f.where} at ${t}`; } }
+    }
+    for (const [pair, w] of Object.entries(worst)) {
+      if (!w.n) continue;
+      rowsOut.push({ look: a.look.id, pose, pair, n: w.n, depth: w.depth, where: w.where });
+      const p = (pairs[pair] ??= { n: 0, depth: 0, cases: 0, worst: '' }); p.cases++; p.n += w.n; if (w.depth > p.depth) { p.depth = w.depth; p.worst = `${a.look.id} ${pose}`; }
+    }
+  }
+  rowsOut.sort((x, y) => y.depth - x.depth);
+  const pad = (s, n) => String(s).padEnd(n);
+  document.getElementById('report').textContent = [
+    `${all.length} looks x ${poses.length} poses x ${times.length} moments`, '',
+    pad('what passes through what', 26) + pad('cases', 7) + pad('points', 8) + pad('worst (m)', 11) + 'in',
+    ...Object.entries(pairs).sort((x, y) => y[1].depth - x[1].depth).map(([k, p]) => pad(k, 26) + pad(p.cases, 7) + pad(p.n, 8) + pad(p.depth.toFixed(3), 11) + p.worst), '',
+    pad('look', 11) + pad('pose', 11) + pad('pair', 26) + pad('points', 8) + pad('depth', 8) + 'the worst point (as made: x, y, z) and moment',
+    ...rowsOut.map((r) => pad(r.look, 11) + pad(r.pose, 11) + pad(r.pair, 26) + pad(r.n, 8) + pad(r.depth.toFixed(3), 8) + r.where),
+  ].join('\n');
+  window.__check = { pairs, rows: rowsOut };
+  window.__shotReady = true;
+} else {
+  let last = performance.now(), first = true;
+  const frame = () => {
+    const now = performance.now(), dt = first ? at : Math.min(0.05, (now - last) / 1000); last = now; first = false;
+    for (const a of all) {
+      if (a.stand) a.stand.pose(poseName, at); else if (!still || dt) a.mixer.update(dt);
+      a.body.update(dt);
+    }
+    renderer.render(scene, camera);
+    if (still) window.__shotReady = true; else requestAnimationFrame(frame);
+  };
+  frame();
 }
-frame();
 </script>
 </body>
 </html>
