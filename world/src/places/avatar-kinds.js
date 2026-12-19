@@ -1,5 +1,5 @@
 // The choices for a person's own low-poly figure (world/src/places/avatar.js), and the ready-made characters to start
-// from. Plain data, so the dressing room (dressing-room.html) can list them without building anything.
+// from. Plain data, so the wardrobe (world/wardrobe.html) can list them without building anything.
 // A figure is kept in the character (ui/character-model.js, garden-character-v1) as `avatar`, in this shape:
 //   { build, chest, skin, ears, face, eyes, eyeColor, brows, mouth, marks, beard, hair, hairColor, tips, flowers,
 //     glasses, outfit, main, second, trim, hat, held, back, scarf, glow }

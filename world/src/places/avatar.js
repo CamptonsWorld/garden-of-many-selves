@@ -7,7 +7,9 @@
 //   const body = makeBody(GardenCharacter.read(), man.meshes[0].skeleton);
 //   man.object.add(body.object); for (const m of man.meshes) m.visible = false;
 //   each frame: body.update(dt)          (the lantern hangs straight, wings flutter)
+//   body.show(false) hides it all (what it carries rides on the bones, outside body.object)
 //   when done:  body.dispose()
+// The character says which figure walks: model.walker === 'self' for this one, anything else for Lumina.
 // The choices it understands are in avatar-kinds.js; the character keeps them as `avatar` (ui/character-model.js).
 import * as THREE from '../../vendor/three/three.module.js';
 import { loft as loftRings, face, round, box, rng } from '../garden/critters.js';
@@ -211,7 +213,7 @@ function shell(out, head, { off = 0.015, line, n = 12, levels = 6, from = 0, to 
 // ---- the body ----------------------------------------------------------------------------------------------------------
 const BUILD = {
   slender: { t: 0.87, l: 0.84, b: 0.88, h: 0.92, s: 0.95 }, balanced: { t: 1, l: 1, b: 1, h: 1, s: 1 },
-  sturdy: { t: 1.14, l: 1.2, b: 1.06, h: 1.05, s: 1.1 }, soft: { t: 1.1, l: 1.15, b: 1.3, h: 1.17, s: 1.02 },
+  sturdy: { t: 1.14, l: 1.12, b: 1.06, h: 1.05, s: 1.1 }, soft: { t: 1.1, l: 1.15, b: 1.3, h: 1.17, s: 1.02 },
 };
 const HEMS = { hip: 0.9, thigh: 0.72, knee: 0.5, calf: 0.27, floor: 0.05 };
 
@@ -483,9 +485,9 @@ function design(a, J) {
     const braid = (path, r0) => { const rad = (i) => (i === path.length - 1 ? 0.004 : (i % 2 ? r0 * 0.72 : r0) * (1 - (i / path.length) * 0.35)); tube(T, path, rad, 5, P); const e = path.at(-2); for (const d of [[0.4, -1, 0.2], [-0.4, -1, 0.2], [0, -1, -0.4]]) spike(T, e, d, 0.03, 0.012, tie); };
     const hangDown = (bottom, wavy, sides = 0.12) => {
       // hair falling down the back, from round the ears to `bottom`
-      const n = 10, from = Math.PI * 0.47, to = Math.PI * 1.53, ys = [HY + 0.08, HY + 0.02, HY - 0.06, ...[0.25, 0.5, 0.75, 1].map((t) => lerp(HY - 0.1, bottom, t))];
+      const n = 10, from = Math.PI * 0.56, to = Math.PI * 1.44, ys = [HY + 0.08, HY + 0.02, HY - 0.06, ...[0.25, 0.5, 0.75, 1].map((t) => lerp(HY - 0.1, bottom, t))];
       const rings = ys.map((y, j) => Array.from({ length: n + 1 }, (_, i) => {
-        const an = from + ((to - from) * i) / n, f = y > HY - 0.04 ? head.at(y) : { rx: lerp(0.1, 0.12 + sides * 0.12, clamp01((HY - 0.04 - y) / 0.3)), rz: lerp(0.098, 0.1, clamp01((HY - 0.04 - y) / 0.3)), zc: -0.065 };
+        const an = from + ((to - from) * i) / n, f = y > HY - 0.04 ? head.at(y) : { rx: lerp(0.095, 0.11 + sides * 0.1, clamp01((HY - 0.04 - y) / 0.3)), rz: lerp(0.095, 0.1, clamp01((HY - 0.04 - y) / 0.3)), zc: -0.075 };
         const wave = wavy ? Math.sin(y * 38 + i) * 0.008 : 0, end = j === ys.length - 1 ? (i % 2 ? 0.03 : 0) * (wavy ? 1.5 : 1) : 0;
         return P(Math.sin(an) * (f.rx + 0.02 + wave), y + end, f.zc + Math.cos(an) * (f.rz + 0.022 + wave) - (y < HY - 0.04 ? 0.02 : 0));
       }));
@@ -691,6 +693,8 @@ export function makeBody(model, skeleton) {
   let disposed = false;
   return {
     object, avatar: a,
+    /** Hides or shows the whole figure, the things it carries included (they ride on its bones). */
+    show(on = true) { object.visible = on; for (const r of riders) r.object.visible = on; },
     update(dt = 0) {
       for (const r of riders) {
         r.t += calm ? 0 : dt;
