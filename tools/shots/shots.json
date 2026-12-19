@@ -21,6 +21,12 @@
       { "name": "creatures-meadow", "url": "tools/shots/creatures.html?shot&baked&dpr=1" },
       { "name": "creatures-small", "url": "tools/shots/creatures.html?shot&near&dpr=1" },
       { "name": "creatures-small-meadow", "url": "tools/shots/creatures.html?shot&near&baked&dpr=1" }
+    ],
+    "familiars": [
+      { "name": "familiars-lamp", "url": "tools/shots/familiars.html?shot&dpr=1" },
+      { "name": "familiars-meadow", "url": "tools/shots/familiars.html?shot&flat&dpr=1" },
+      { "name": "familiars-called", "url": "tools/shots/familiars.html?shot&call&dpr=1" },
+      { "name": "familiars-backs", "url": "tools/shots/familiars.html?shot&turn=2.6&dpr=1" }
     ]
   }
 }
