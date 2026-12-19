@@ -22,6 +22,8 @@ Server to visitor: `challenge`, `welcome` (who is here, their `pics`, any practi
 `join`, `leave`, `m` (movement), `e` (a gesture), `c` (a message, with its `id` and, for a reply, `re`), `r` (a reaction),
 `w` (someone is writing), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`, and in chat rooms `reported`, `quiet`
 (`pub`, `until`: the room asked someone to rest) and `hushed` (`until`: you're resting here).
+A public card keeps only short, plain fields (at most 1,000 characters), among them `fig`: someone's Wardrobe figure as
+`a1` and 25 short ids and colours after dots (`GardenProfile.figOf` / `figureOf`).
 Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys, and
 for an AI familiar its `bond`: see below),
 `m`, `e`, `c` (text of at most 200 characters, an optional `id` of 6 to 12 lowercase letters or digits that the room makes

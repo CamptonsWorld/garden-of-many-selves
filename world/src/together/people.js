@@ -1,5 +1,7 @@
-// The other people in a place: each one walks as their own figure (Lumina's body on the same skeleton, in their own
-// cloak and hair colours), with their familiar beside them, their name above, and what they say for a moment over it.
+// The other people in a place: each one walks as their own figure, with their familiar beside them, their name above, and
+// what they say for a moment over it. Someone who dressed their figure in the Wardrobe walks as it (their card's `fig`,
+// read with GardenProfile.figureOf; its pieces load only when someone like that is here); anyone else walks as Lumina's
+// body on the same skeleton, in their own cloak and hair colours.
 // Movement arrives about eight times a second and is eased between; gestures and poses are laid over the clips.
 import * as THREE from '../../vendor/three/three.module.js';
 import { clone as cloneSkinned } from '../../vendor/three/addons/utils/SkeletonUtils.js';
@@ -25,14 +27,73 @@ const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-
 const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
-export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '' }) {
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false }) {
   const people = new Map(); // s -> person
   let template = null, loading = null, failed = false, clock = 0;
+  let own = null, ownLoading = null, ownFailed = false; // (the Wardrobe's figures: the starter man, dressed by makeBody)
   const DEFAULT_LIT = { sun: new THREE.Vector3(0.4, 0.6, -0.7).normalize(), sunColor: new THREE.Color('#ffc890').multiplyScalar(1.5), sky: new THREE.Color('#9fb3c4'), lamp: new THREE.Vector3(0, 3, 0), lampColor: new THREE.Color('#ffdcb0') };
 
   function loadTemplate() {
     if (!loading) loading = figure(lit || DEFAULT_LIT, 'starter-man-clips.glb').then((f) => { template = f; return f; }).catch((e) => { failed = true; console.warn('[together] figures', e); return null; });
     return loading;
+  }
+
+  // (flat: a place without lamps, the meadow, where the Wardrobe's figures are given their light and shade as paint)
+  function loadOwn() {
+    ownLoading ??= Promise.all([import('../figure/man.js'), import('../places/avatar.js'), flat ? import('../places/companion.js').catch(() => ({})) : {}])
+      .then(async ([M, A, C]) => (own = { makeBody: A.makeBody, flatten: typeof C.flatten === 'function' ? C.flatten : null, man: await M.loadMan({ base: './figure/' }) }))
+      .catch((e) => { ownFailed = true; console.warn('[together] own figures', e); return null; });
+    return ownLoading;
+  }
+  const figureOf = (card) => window.GardenProfile?.figureOf?.(card) || null;
+  /** Which figure someone should walk as: their card's fig, or '' for Lumina's body. */
+  const wanted = (card) => (!ownFailed && figureOf(card) ? card.fig : '');
+
+  /** Someone's own figure from the Wardrobe, on a copy of the starter man (whose clips are the same as hers). */
+  function makeOwn(fig) {
+    const body = cloneSkinned(own.man.object), bones = {}, meshes = [];
+    body.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) meshes.push(o); });
+    for (const m of meshes) m.visible = false;
+    const dress = own.makeBody(fig, meshes[0].skeleton);
+    body.add(dress.object);
+    if (flat && own.flatten) {
+      own.flatten(body);
+      // (a light they carry is laid over the picture without touching the frame's alpha, as for your own figure there:
+      // valley/self.js)
+      body.traverse((o) => {
+        if (!o.isSprite) return;
+        Object.assign(o.material, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+        o.material.needsUpdate = true;
+      });
+    }
+    const mixer = new THREE.AnimationMixer(body), clips = own.man.clips, actions = {};
+    for (const [name, clip] of [['idle', clips.Idle], ['walk', clips.Walk], ['run', clips.Jog || clips.Run], ['jump', clips.Jump_Loop]]) if (clip) actions[name] = mixer.clipAction(clip);
+    actions.idle?.play();
+    const P = poser(body, bones);
+    return { body, bones, mat: null, dress, springs: null, mixer, actions, motion: own.man.motion, poser: P, poses: poseStack(P) };
+  }
+
+  /** Puts someone in the figure their card asks for (again, when that changed). */
+  async function dress(p) {
+    let want = wanted(p.card);
+    if (p.body && p.dressed === want) return;
+    if (want && !own) await loadOwn();
+    if (!template && !failed && !(want && own)) await loadTemplate();
+    if (people.get(p.s) !== p) return; // left while loading
+    want = wanted(p.card); // (their card may have changed meanwhile)
+    if (p.body && p.dressed === want) return;
+    const next = want && own ? makeOwn(figureOf(p.card)) : template ? makeBody(p.card) : null;
+    if (!next) return;
+    undress(p);
+    Object.assign(p, next, { dressed: want && own ? want : '', playing: 'idle' });
+    p.body.position.copy(p.pos); p.body.rotation.y = p.yaw;
+    scene.add(p.body);
+    p.springs?.reset?.();
+  }
+  function undress(p) {
+    if (!p.body) return;
+    scene.remove(p.body); p.mixer.stopAllAction(); p.mat?.dispose(); p.dress?.dispose();
+    p.body = p.mat = p.dress = null;
   }
 
   function makeBody(card) {
@@ -87,14 +148,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' });
     scene.add(p.familiar.group);
     if (at?.p) { p.pos.fromArray(at.p); p.yaw = at.r || 0; }
-    if (!template && !failed) await loadTemplate();
-    if (!people.has(s)) return; // left while loading
-    if (template) {
-      Object.assign(p, makeBody(card));
-      p.body.position.copy(p.pos); p.body.rotation.y = p.yaw;
-      scene.add(p.body);
-      p.springs?.reset?.();
-    }
+    await dress(p);
     p.ready = true;
   }
   function update(s, { card, p: at, r, a, k, v }) {
@@ -103,6 +157,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     if (card) {
       const dyed = JSON.stringify(card.look || {}) !== JSON.stringify(p.card.look || {}) || card.color !== p.card.color, fam = JSON.stringify(card.familiar || {}) !== JSON.stringify(p.card.familiar || {});
       p.card = card; paintTag(p);
+      if (p.ready) dress(p);
       if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
       if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }); scene.add(p.familiar.group); }
     }
@@ -114,7 +169,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     people.delete(s);
     p.tag.el.remove();
     scene.remove(p.familiar.group); p.familiar.dispose();
-    if (p.body) { scene.remove(p.body); p.mixer.stopAllAction(); p.mat.dispose(); }
+    undress(p);
   }
   function gesture(s, name) { const p = people.get(s); if (p && GESTURE_TIME[name]) p.gesture = { name, t: 0, dur: GESTURE_TIME[name] }; }
   function say(s, text) { const p = people.get(s); if (!p) return; p.tag.say.textContent = text; p.tag.sayUntil = performance.now() / 1000 + Math.min(9, 3.5 + text.length * 0.06); p.tag.el.classList.add('saying'); }
@@ -144,6 +199,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       p.mixer.update(dt);
       p.body.position.copy(p.pos); p.body.rotation.set(0, p.yaw, 0);
       p.body.updateMatrixWorld(true);
+      p.dress?.update(dt); // (what a Wardrobe figure carries: the lantern hangs straight, wings flutter)
       // a pose held (sitting, yoga) and a gesture over it
       const drop = p.poses.apply(t?.k || (p.anim === 'sit' ? 'sit' : null), dt, clock);
       if (p.gesture) {

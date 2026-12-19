@@ -173,6 +173,12 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
   design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
 
+## Walking together: who you see
+- Each walker comes with their public card (`GardenProfile.publicCard()`). Someone who dressed a figure in the
+  Wardrobe and walks as it (and shows their look) sends it as `fig`, one short string; `GardenProfile.figureOf(card)`
+  reads it back. `world/src/together/people.js` dresses a copy of the starter man in it with avatar.js's `makeBody`
+  (flattened to paint in the meadow, which has no lamps). Everyone else walks as Lumina's body in their own colours.
+
 ## Garden Chat, friends and friend links (optional)
 - **chat.html** (chat.js, chat.css): the Campfire Circle (open to everyone, with Report), private circles by code, and
   sealed chats with friends. Rooms run on the room server in `server/` (Cloudflare), places `chat` and `dm`.
