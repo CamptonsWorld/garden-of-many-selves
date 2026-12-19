@@ -51,6 +51,10 @@ key, within five minutes:
 - `POST /door/<key>` `{ kind: friend | yes, handle, card }`: knock on someone's door (ask, or say yes).
 - `POST /door/<your key>/read`, `/clear` `{ knocks, dms }`: your door, for you only: knocks kept 30 days, and a note for
   each friend who wrote while you were away (who, when, how many; never what).
+- A `yes` that answers someone's ask (their `friend` knock still at the yes-sayer's door) makes the two friends on both
+  doors; `POST /door/<your key>/unfriend` `{ pub }` ends it on both. When a friend writes in your private chat while
+  you're away, the room asks the Garden Bell to ring you (`Bell.friend({ to, from, pub, handle, blocks })`, in
+  `src/bell.js`), never with the words.
 
 A private chat is the place `dm` with circle `p` + the first 32 hex of SHA-256 of both keys, sorted and joined by `|`.
 Its `hello` adds `with`, the other key; the room checks the code and admits only those two. `c` carries `box` (the
