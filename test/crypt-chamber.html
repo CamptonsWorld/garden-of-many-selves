@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Hidden Library · Garden of Many Selves</title>
+<meta name="description" content="A hidden bookshelf of optional, research-informed reflection in the Shadow Crypt.">
+<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="crypt-chamber.css">
+<script defer src="crypt-library-data.js"></script><script defer src="crypt-chamber.js"></script>
+
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png">
+<link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/garden-ui.css">
+<link rel="stylesheet" href="ui/pages.css">
+<script defer src="ui/garden-ui.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/quest-kit.css">
+<script defer src="ui/quest-icons.js"></script>
+<script defer src="ui/quest-kit.js"></script>
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+</head><body><main class="wrap chamber">
+<header class="bar"><a href="index.html" class="brand">Garden of Many Selves</a></header>
+<nav class="garden-backbar" aria-label="Chamber navigation"><a class="button" href="map.html#room-crypt">Back to the Crypt</a><a class="button" href="map.html">Back to map</a><a class="button" href="#support">Pause or get support</a></nav>
+<section class="details chamber-intro" aria-labelledby="chamber-title">
+ <p class="eyebrow">The Shadow Crypt</p><h1 id="chamber-title">The Hidden Library</h1>
+ <p>The stone opens behind the goddess. Beyond it, amethyst lights the shelves. Pick a book by theme, or just look around.</p>
+</section>
+<figure class="scene chamber-scene">
+ <img src="art/crypt-chamber.webp" srcset="art/crypt-chamber-small.webp 720w, art/crypt-chamber.webp 1440w" sizes="(max-width:650px) 94vw, 1050px" width="1440" height="810" alt="An ancient stone chamber lit by lanterns, glowing cauldrons, and clusters of violet crystals.">
+ <a class="button primary shelf-door" href="#books-title">Browse the bookshelf</a>
+</figure>
+<section class="library-shelf" aria-labelledby="books-title"><div class="shelf-intro"><p class="eyebrow">Ten doors into reflection</p><h2 id="books-title" tabindex="-1">The bookshelf</h2>
+<p>Each book has three optional prompts and a source you can read. Start with something small and recent. You don’t have to revisit painful memories or write anything down.</p></div>
+<div class="shelves" id="book-list"></div>
+<noscript><p>Enable JavaScript to open books. The grounding tools and support links below work without it.</p></noscript>
+</section>
+<section class="book-reading" id="book-reading" aria-labelledby="book-title" hidden>
+ <p class="eyebrow">An open book</p><h2 id="book-title" tabindex="-1"></h2><p id="book-description"></p>
+ <div class="prompt-list" id="book-prompts" aria-label="Choose one reflection prompt"></div>
+ <details id="book-research"><summary>Read the research or practice guide</summary><p id="book-context"></p><a id="book-source" target="_blank" rel="noopener noreferrer"></a></details>
+ <div class="reader-actions"><button class="button" type="button" id="close-book">Close book</button><a class="button" href="#support">Pause or get support</a><a class="button" href="map.html">Back to map</a></div>
+</section>
+<section class="chamber-support" id="support" aria-labelledby="support-title">
+ <p class="eyebrow">Keep a light on</p><h2 id="support-title" tabindex="-1">Pause or get support</h2>
+ <p>Feeling stirred up or overwhelmed? You can close the book or leave. If it feels okay, notice where the chair or floor supports you. Then look at one ordinary object and name its color or shape. If that doesn’t feel helpful, skip it.</p>
+ <ul>
+  <li><a href="https://www.who.int/publications/i/item/9789240003927" target="_blank" rel="noopener noreferrer">WHO: illustrated stress and grounding tools</a></li>
+  <li><a href="https://www.ptsd.va.gov/apps/ptsdcoachonline/tools/be-in-the-moment/pages/page-2.html" target="_blank" rel="noopener noreferrer">VA PTSD Coach Online: simple grounding options</a></li>
+  <li><a href="https://findtreatment.gov/" target="_blank" rel="noopener noreferrer">Find mental health care in the U.S.</a></li>
+  <li>For emotional distress or a crisis in the U.S., call or text <strong>988</strong> or <a href="https://988lifeline.org/" target="_blank" rel="noopener noreferrer">chat with the 988 Lifeline</a>.</li>
+ </ul>
+ <p>If you’re in immediate danger or having a medical emergency, call 911 in the U.S. or your local emergency number. For additional support, you can also reach out to someone you trust or a licensed mental health professional.</p>
+ <a class="button" href="map.html#room-grove">Take a break in Quiet Grove</a> <a class="button" href="map.html">Leave for the map</a>
+</section>
+
+</main></body></html>
