@@ -1,6 +1,6 @@
 # How the Garden is organized
 
-Status: living draft, 18 Dec 2026. Roles are as the team has described them so far; each person should correct their own line.
+Status: living draft, updated 19 Dec 2026. Roles are as the team has described them so far; each person should correct their own line.
 
 ## People
 
@@ -39,18 +39,24 @@ idea, vision or feedback  ─►  written down (meeting notes, a message, a doc)
 |---|---|
 | The live site | `https://gardenofmanyselves.com` (GitHub Pages from `main`) |
 | Code, docs and plans | this repository |
+| What is live, who looks after which files, names, saved keys, what is open | `docs/STATE-OF-THE-GARDEN.md` |
 | Mission, principles | `docs/MISSION.md` |
 | Business plan, offers, Mission Fund | `docs/BUSINESS-PLAN.md` |
 | Characters and image prompts | `docs/CHARACTERS.md`, `docs/ART-STYLE.md` |
 | Ebook | `docs/EBOOK.md` |
 | Tarot deck and mystery box | `docs/TAROT-AND-MYSTERY-BOX.md` |
+| Shop, Garden Letter, 2027 campaign (parked) | `docs/SHOP-AND-CAMPAIGN.md`, `drafts/shop-and-campaign/` |
+| Room server (chat, walking together, Bell) | `server/README.md` |
+| AI familiars | `familiars/README.md` |
+| The 3D test area | `gardenofmanyselves.com/test/` (the `test/` folder: a published copy, never edited by hand) |
 | 3D place design rules | `world/places/PLACES.md` and each place's `design.md` |
 | Lumina's voice | `ui/voice/README.md` |
 | Full-resolution artwork | the *Garden Master Design* pack (kept outside the repo; too large) |
 
 ## Rules for anyone changing the Garden
 
-1. Read `CLAUDE.md` (agents) or this folder (people) first.
+1. Read `CLAUDE.md` (agents) or this folder (people) first, then `docs/STATE-OF-THE-GARDEN.md`.
 2. Work on a branch and open a pull request; never push straight to `main` without the team's OK.
+   Stay in your area; ask before changing files another area looks after.
 3. Keep what visitors have saved: never rename a `localStorage` key without migrating it.
-4. When you make a decision, write it into the right doc with the date.
+4. When you make a decision, write it into the right doc with the date, and keep `docs/STATE-OF-THE-GARDEN.md` current.
