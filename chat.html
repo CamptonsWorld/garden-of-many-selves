@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Garden Chat · Garden of Many Selves</title>
-<meta name="description" content="A small fireside room in the Garden: talk with friends under your own picture, name and colour. No email, no password.">
+<meta name="description" content="The Campfire Circle, private circles and sealed chats with friends in the Garden, under your own picture, name and colour. No email, no password.">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="chat.css">
 <script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
@@ -34,6 +34,7 @@
    <header class="gc-list-head">
     <button class="gc-icon gc-phone" type="button" id="gc-list-back" aria-label="Back to the conversation"></button>
     <h1>Garden Chat</h1>
+    <a class="gc-icon" id="gc-bell" href="hearth.html#bell" aria-label="Ring me when someone writes" data-tip="Ring me" hidden></a>
     <button class="gc-icon" type="button" id="gc-new" aria-label="New private circle" data-tip="New private circle"></button>
    </header>
    <div class="gc-list-scroll">
@@ -43,19 +44,21 @@
     </form>
     <h2 class="gc-sec">Rooms</h2>
     <ul class="gc-rows" id="gc-rooms"></ul>
+    <div class="gc-sec-row"><h2 class="gc-sec" id="gc-friends-title">Friends <span class="gc-count" id="gc-friends-count"></span></h2><button class="gc-link-btn" type="button" id="gc-my-link" title="Copy your friend link, so people can add you">My friend link</button></div>
+    <ul class="gc-rows gc-friends" id="gc-friends" aria-labelledby="gc-friends-title"></ul>
     <h2 class="gc-sec" id="gc-here-title">Here now <span class="gc-count" id="gc-count"></span></h2>
     <ul class="gc-rows gc-people" id="gc-people" aria-labelledby="gc-here-title"></ul>
     <label class="gc-switch" id="gc-fam-switch" hidden><input type="checkbox" id="gc-hide-fams"><span>Hide AI familiars</span></label>
    </div>
-   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The room keeps its last 40 messages for six hours, then lets them go. Your journals and Atlas never leave this browser.</div>
+   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. Rooms keep their last 40 messages for six hours. Chats with friends are sealed in your browsers, so only the two of you can read them, and wait up to 30 days. Your journals and Atlas never leave this browser.</div>
   </aside>
 
   <section class="gc-convo" aria-labelledby="gc-room-name">
    <header class="gc-head">
-    <button class="gc-icon gc-phone gc-list-btn" type="button" id="gc-list-open" aria-label="Rooms and people"><span class="gc-badge" id="gc-list-count"></span></button>
+    <button class="gc-icon gc-phone gc-list-btn" type="button" id="gc-list-open" aria-label="Rooms and people"><span class="gc-badge" id="gc-list-count"></span><span class="gc-dot" id="gc-list-dot" hidden></span></button>
     <span class="gc-room-face" id="gc-room-face" aria-hidden="true"></span>
     <div class="gc-head-who">
-     <b id="gc-room-name">The open fireside</b>
+     <b id="gc-room-name">The Campfire Circle</b>
      <span class="gc-state" id="gc-state" data-state="off" role="status"><i aria-hidden="true"></i><span>Not in the room yet</span></span>
     </div>
     <div class="gc-head-tools">
@@ -72,7 +75,7 @@
     <div class="gc-replying" id="gc-replying" hidden></div>
     <div class="gc-box">
      <label class="sr" for="gc-text">Message</label>
-     <textarea id="gc-text" rows="1" maxlength="200" placeholder="Message the fireside" enterkeyhint="send"></textarea>
+     <textarea id="gc-text" rows="1" maxlength="200" placeholder="Message the Campfire Circle" enterkeyhint="send"></textarea>
      <div class="gc-tools">
       <button class="gc-icon" type="button" id="gc-emoji-btn" aria-label="Emoji" aria-expanded="false" aria-controls="gc-emoji" data-tip="Emoji"></button>
       <button class="gc-icon" type="button" id="gc-gesture-btn" aria-label="Wave, bow or cheer" aria-expanded="false" aria-controls="gc-gestures" data-tip="Wave, bow or cheer"></button>
@@ -86,7 +89,7 @@
   </section>
  </section>
 
- <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. The room keeps its last 40 messages for six hours so friends arriving can catch up, then lets them go. Your journals and Atlas never leave this browser.</p>
+ <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. Rooms keep their last 40 messages for six hours so friends arriving can catch up, then let them go; chats with friends are sealed so only the two of you can read them. Your journals and Atlas never leave this browser.</p>
 </main>
 <div class="gc-pop gc-msgmenu" id="gc-msgmenu" role="menu" aria-label="Message" hidden></div>
 </body>

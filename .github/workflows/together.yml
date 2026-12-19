@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - name: Pretend visitors in a local room
         run: |
-          npx wrangler dev --port 8787 --ip 127.0.0.1 --var BELL_TEST_PUSH:http://127.0.0.1:8799/ > wrangler.log 2>&1 &
+          npx wrangler dev --port 8787 --ip 127.0.0.1 --var HUSH_PLACES:1 --var BELL_TEST_PUSH:http://127.0.0.1:8799/ > wrangler.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/health && break; sleep 1; done
           npm test || (cat wrangler.log; exit 1)
 

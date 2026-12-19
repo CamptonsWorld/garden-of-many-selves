@@ -10,8 +10,9 @@ export function roomsAddress(fallback) {
   return fallback;
 }
 
-/** stay: keep the line open while the page is out of sight (a chat, where a reply may come while you're in another tab). */
-export function connect({ base, place, circle = '', on, stay = false }) {
+/** stay: keep the line open while the page is out of sight (a chat, where a reply may come while you're in another tab).
+ *  hello: more to say when arriving (a private chat says { with: <the other person's key> }). */
+export function connect({ base, place, circle = '', on, stay = false, hello = {} }) {
   const G = window.GardenProfile;
   let ws = null, n = 1, stopped = false, tries = 0, timer = 0, pingTimer = 0, last = null, sent = null, lastSent = 0, offset = 0, you = null;
   // profile pictures: the room's, by public key, and whether this room carries them (and which of ours it has)
@@ -38,7 +39,7 @@ export function connect({ base, place, circle = '', on, stay = false }) {
         case 'challenge': {
           try {
             const signed = await G.sign(`garden-together/v1|${m.room}|${m.n}`), p = G.profile();
-            ws.send(JSON.stringify({ t: 'hello', pub: signed.pub, sig: signed.sig, card: G.publicCard(), at: last, blocks: p?.blocked?.slice(-12) || [] }));
+            ws.send(JSON.stringify({ ...hello, t: 'hello', pub: signed.pub, sig: signed.sig, card: G.publicCard(), at: last, blocks: p?.blocked?.slice(-12) || [] }));
           } catch (err) { emit('status', { state: 'nokey' }); stop(); }
           return;
         }

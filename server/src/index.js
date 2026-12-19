@@ -6,6 +6,13 @@
 // messages (with replies, reactions and "is writing"), and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
 // own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
 // messages (and the pictures beside them) for a few hours. A quiet room hibernates and costs nothing.
+//
+// Friends: someone may put their public card in the Garden's directory under a short name (gardenofmanyselves.com/u/<name>),
+// and everyone has a door, kept by a Door object for their key, where friends knock (a friend request, a yes) and where a
+// private chat leaves a note when it has something new. A private chat is a room for exactly two keys (place "dm", its
+// circle made from both); its messages are sealed by the two browsers, so the room only ever holds sealed boxes.
+// Open chat rooms take reports: when three different people (from three different places) report someone within a day,
+// the room quiets them there for a day.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
 
@@ -16,6 +23,11 @@ const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
 const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
+const DM_LAST = 200, DM_DAYS = 30; // (a private chat's memory: sealed boxes only)
+const BOX = /^[A-Za-z0-9_-]{24,1400}$/, HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,22}[a-z0-9]$/;
+const RESERVED = new Set(['admin', 'administrator', 'all', 'api', 'campfire', 'claude', 'everyone', 'garden', 'gardener', 'help', 'lumina', 'me', 'mod', 'moderator', 'mods', 'nova', 'null', 'official', 'root', 'staff', 'support', 'system', 'team', 'undefined', 'you']);
+const KINDS = new Set(['friend', 'yes']), WHY = new Set(['unkind', 'spam', 'unsafe', 'other']);
+const HUSH_REPORTS = 3, HUSH_HOURS = 24;
 // (a private line between someone and their own familiars, kin~k…: only they and familiars bonded to them may enter, and it
 // keeps more, for longer, so a familiar can leave a note while its person is away)
 const KIN_LAST = 60, KIN_HOURS = 14 * 24, KIN = /^k[0-9a-f]{24}$/;
@@ -43,7 +55,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin') || '';
     const cors = allowed(origin, env.ALLOWED_ORIGINS || '') ? { 'access-control-allow-origin': origin, vary: 'Origin' } : {};
-    if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true, v: env.VERSION || 'dev' }, 200, cors);
+    if (url.pathname === '/' || url.pathname === '/health') return json({ garden: 'together', ok: true, v: env.VERSION || 'dev', hushFrom: hushPlaces(env) }, 200, cors);
+    if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
     if (url.pathname.startsWith('/bell/')) {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
@@ -62,6 +75,7 @@ export default {
     const room = env.ROOMS.get(env.ROOMS.idFromName(name));
     const inner = new Request(request.url, request);
     inner.headers.set('x-garden-room', name);
+    inner.headers.set('x-garden-from', await placeOf(request));
     return room.fetch(inner);
   },
 };
@@ -86,7 +100,7 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: client });
     }
     const nonce = crypto.randomUUID();
-    server.serializeAttachment({ nonce, room: name, since: Date.now() });
+    server.serializeAttachment({ nonce, room: name, since: Date.now(), from: (request.headers.get('x-garden-from') || '').slice(0, 12) });
     send(server, { t: 'challenge', n: nonce, room: name, now: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -138,11 +152,13 @@ export class Room extends DurableObject {
         return;
       }
       case 'e': {
-        if (!EMOTES.has(msg.e) || !this.allow(ws, 'e', 12)) return;
+        if (!EMOTES.has(msg.e) || !this.allow(ws, 'e', 12) || (await this.hushed(ws, a))) return;
         return this.pass(ws, a, { t: 'e', s: a.s, e: msg.e });
       }
       case 'c': {
         if (!this.allow(ws, 'c', a.kp ? 3 : 6)) return send(ws, { t: 'slow' }); // (familiars speak a little more slowly than people)
+        if (await this.hushed(ws, a)) return;
+        if (a.room?.startsWith('dm~')) return this.sealed(ws, a, msg);
         const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) return;
         const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
@@ -153,14 +169,14 @@ export class Room extends DurableObject {
         return;
       }
       case 'r': { // a reaction to a chat message, or taking it back
-        if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20)) return;
+        if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20) || (await this.hushed(ws, a))) return;
         const out = { t: 'r', s: a.s, pub: a.pub, id: msg.id, e: msg.e, on: msg.on !== false };
         this.pass(ws, a, out);
-        if (keeps(a.room)) await this.react(out, a.room);
+        if (keeps(a.room) || a.room?.startsWith('dm~')) await this.react(out, a.room);
         return;
       }
       case 'w': { // they're writing a message (passed on, never kept)
-        if (!this.allow(ws, 'w', 5)) return;
+        if (!this.allow(ws, 'w', 5) || (await this.hush(a.pub))) return;
         return this.pass(ws, a, { t: 'w', s: a.s });
       }
       case 'card': {
@@ -186,6 +202,7 @@ export class Room extends DurableObject {
         for (const [other, b] of this.people()) if (apart(a, b) && (b.pub === msg.pub || b.kp === msg.pub || a.kp === msg.pub)) { send(other, { t: 'leave', s: a.s }); send(ws, { t: 'leave', s: b.s }); }
         return;
       }
+      case 'report': return this.report(ws, a, msg);
       case 'flow': return this.flow(ws, a, msg);
       case 'bye': return ws.close(1000, 'bye');
     }
@@ -210,6 +227,13 @@ export class Room extends DurableObject {
       if (AGENTS.test(msg.card?.agent || '')) ai.agent = msg.card.agent;
       labelled(card, ai);
     }
+    // A private chat is for exactly two keys: the room's circle is made from both, so nobody else's key fits it.
+    let pair = null;
+    if (a.room?.startsWith('dm~')) {
+      if (!PUB.test(msg.with || '') || msg.with === msg.pub || a.room.split('~')[1] !== (await pairCode(msg.pub, msg.with))) { send(ws, { t: 'err', why: 'pair' }); return ws.close(4003, 'pair'); }
+      pair = [msg.pub, msg.with].sort();
+      if (!(await this.ctx.storage.get('pair'))) await this.ctx.storage.put('pair', pair);
+    }
     // a private line to someone's familiars: only that person, and familiars bonded to them, come in
     if (a.room?.startsWith('kin~')) {
       const code = a.room.split('~')[1];
@@ -218,13 +242,15 @@ export class Room extends DurableObject {
     // the same person twice (another tab): the older one goes
     for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
     const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
-    const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room };
+    const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room, from: a.from || '' };
     if (ai) me.kp = ai.keeper;
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
-    if (keeps(a.room)) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
+    if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
+    const quiet = await this.hush(me.pub);
+    if (quiet) welcome.hushed = quiet;
     // (everyone's pictures; a page that sees "pics" here knows it may send its own)
     welcome.pics = await this.pics([...new Set([...peers.map((x) => x.pub), ...(welcome.recent || []).map((m) => m.pub)])]);
     send(ws, welcome);
@@ -248,6 +274,53 @@ export class Room extends DurableObject {
     for (const [other] of this.people()) send(other, out);
   }
 
+  /** A private chat's message: a sealed box only the two browsers can open. Kept for a while, and the other person's door
+   *  hears about it when they aren't here. */
+  async sealed(ws, a, msg) {
+    if (!BOX.test(msg.box || '')) return;
+    const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), box: msg.box, at: Date.now() };
+    if (MID.test(msg.re || '')) out.re = msg.re;
+    this.pass(ws, a, out);
+    await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] }, a.room);
+    const pair = (await this.ctx.storage.get('pair')) || [], other = pair.find((p) => p !== a.pub);
+    if (other && !this.people().some(([, b]) => b.pub === other) && !a.blocks?.includes(other)) {
+      await door(this.env, other, { op: 'note', from: a.pub, card: a.card, at: out.at }).catch(() => {});
+    }
+  }
+
+  /** Until when the room has quieted this person (0 when it hasn't). */
+  async hush(pub) {
+    const until = (await this.ctx.storage.get('hush:' + pub)) || 0;
+    return until > Date.now() ? until : 0;
+  }
+  async hushed(ws, a) {
+    const until = await this.hush(a.pub);
+    if (until) send(ws, { t: 'hushed', until });
+    return !!until;
+  }
+  /** A report about someone in an open chat room. Three different people, from three different places, within a day:
+   *  the room quiets them for a day (their words aren't passed on or kept, and what it kept of theirs goes). */
+  async report(ws, a, msg) {
+    if (!a.room?.startsWith('chat~') || !PUB.test(msg.pub || '') || msg.pub === a.pub || !WHY.has(msg.why) || !this.allow(ws, 'report', 3)) return;
+    const now = Date.now(), key = 'reports:' + msg.pub;
+    const said = MID.test(msg.id || '') ? (await this.recent(a.room)).find((m) => m.id === msg.id && m.pub === msg.pub)?.text || '' : '';
+    const list = ((await this.ctx.storage.get(key)) || []).filter((r) => now - r.at < HUSH_HOURS * 3600e3 && r.by !== a.pub);
+    list.push({ by: a.pub, from: a.from || a.pub, why: msg.why, at: now });
+    await this.ctx.storage.put(key, list.slice(-20));
+    // (a short record, for the people who look after the Garden)
+    const them = this.people().find(([, b]) => b.pub === msg.pub)?.[1]?.card;
+    const book = (await this.ctx.storage.get('report-book')) || [];
+    await this.ctx.storage.put('report-book', [...book, { pub: msg.pub, name: them?.name || '', by: a.pub, why: msg.why, said: said.slice(0, 200), at: now }].slice(-100));
+    send(ws, { t: 'reported', pub: msg.pub });
+    const people = new Set(list.map((r) => r.by)), places = new Set(list.map((r) => r.from));
+    if (people.size < HUSH_REPORTS || places.size < Math.min(HUSH_REPORTS, hushPlaces(this.env)) || (await this.hush(msg.pub))) return;
+    const until = now + HUSH_HOURS * 3600e3;
+    await this.ctx.storage.put('hush:' + msg.pub, until);
+    const kept = await this.recent(a.room), left = kept.filter((m) => m.pub !== msg.pub);
+    if (left.length !== kept.length) await this.ctx.storage.put('recent', left);
+    for (const [other, b] of this.people()) send(other, b.pub === msg.pub ? { t: 'hushed', until } : { t: 'quiet', pub: msg.pub, until });
+  }
+
   /** Rings the Garden Bell of people watching this room who aren't here (bell.js decides who, and how often). */
   async ring(a, out) {
     if (!this.env.BELL) return;
@@ -256,14 +329,17 @@ export class Room extends DurableObject {
     try { await this.env.BELL.get(this.env.BELL.idFromName('bell')).ring({ room: `${kind}~${code}`, from: a.card.name || a.id, pub: a.pub, kp: a.kp || '', blocks: a.blocks || [], here, ai: !!a.kp }); } catch (e) { console.error('bell', e?.message); }
   }
 
-  // Garden chat keeps its last messages for a while, then lets them go.
+  // Garden chat keeps its last messages for a while, then lets them go (a private chat keeps more, for longer, and so does a
+  // line to someone's familiars).
   async recent(room = this.roomName) {
-    const hours = room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
+    const dm = !!(await this.ctx.storage.get('pair'));
+    const hours = dm ? DM_DAYS * 24 : room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
     const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3;
     return keep.filter((m) => m.at > since);
   }
   async keep(m, room) {
-    const was = await this.recent(room), list = [...was, m].slice(-(room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST));
+    const dm = !!(await this.ctx.storage.get('pair'));
+    const was = await this.recent(room), list = [...was, m].slice(-(dm ? DM_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST));
     await this.ctx.storage.put('recent', list);
     if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
@@ -365,6 +441,7 @@ function cardOf(c, id) {
   if (WORD(c.about, 140)) out.about = WORD(c.about, 140);
   if (/^(look|fam-[a-z]{2,12}|p-[a-z0-9]{4,20})$/.test(c.pic || '')) out.pic = c.pic;
   if (WORD(c.pronouns, 24)) out.pronouns = WORD(c.pronouns, 24);
+  if (HANDLE.test(c.handle || '')) out.handle = c.handle; // (their friend link: /u/<handle>)
   if (c.look && typeof c.look === 'object') {
     const look = {};
     for (const k of ['skin', 'hair', 'cloak', 'scarf', 'glow']) if (HEX.test(c.look[k] || '')) look[k] = c.look[k];
@@ -385,4 +462,151 @@ function cardOf(c, id) {
   if (JSON.stringify(out).length > 1000) delete out.atlas;
   if (JSON.stringify(out).length > 1000) delete out.about;
   return JSON.stringify(out).length <= 1000 ? out : { id: out.id, name: out.name, color: out.color, pic: out.pic };
+}
+
+/** Where a visitor connects from, as a short hash that changes every day (so reports from one place count once). */
+async function placeOf(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || '';
+  if (!ip) return '';
+  const day = new Date().toISOString().slice(0, 10);
+  return hex(await crypto.subtle.digest('SHA-256', enc.encode(`garden-place|${day}|${ip}`))).slice(0, 12);
+}
+/** How many different places it takes to quiet someone (3; a test server may say 1). */
+const hushPlaces = (env) => Math.max(1, Math.min(HUSH_REPORTS, Number(env.HUSH_PLACES) || HUSH_REPORTS));
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+/** A private chat's circle: made from both keys, so the room can tell its two people. */
+async function pairCode(a, b) { return 'p' + hex(await crypto.subtle.digest('SHA-256', enc.encode([a, b].sort().join('|')))).slice(0, 32); }
+/** Asks the Door object for a key (p:<pub>) or a name (h:<name>). */
+async function door(env, who, body) {
+  const name = PUB.test(who) ? 'p:' + who : 'h:' + who;
+  const res = await env.DOORS.get(env.DOORS.idFromName(name)).fetch('https://door/', { method: 'POST', body: JSON.stringify(body) });
+  return { status: res.status, body: await res.json() };
+}
+
+/**
+ * The directory and the doors, over plain HTTPS (POST bodies are text, so a page needs no extra preflight):
+ *   GET  /u/<name>              someone's public card and picture, if they put it there
+ *   POST /u/<name>              put (or update) your card under that name (signed); a name is the first key's that takes it
+ *   POST /u/<name>/drop         take it down (signed)
+ *   POST /door/<pub>            knock on someone's door: { kind: 'friend' | 'yes', handle, card } (signed by the knocker)
+ *   POST /door/<pub>/read       your door: who knocked, which private chats have something new (signed by its owner)
+ *   POST /door/<pub>/clear      { knocks: ['<pub>|<kind>'], dms: ['<pub>'] } (signed by its owner)
+ * A signed body is { pub, t, sig, data } where data is a JSON string and sig signs garden-door/v1|<path>|<t>|<data>.
+ */
+async function friends(request, env, url, cors) {
+  if (!cors['access-control-allow-origin']) return json({ error: 'this page may not use the Garden directory' }, 403);
+  const path = url.pathname.replace(/\/+$/, '');
+  const m = path.match(/^\/u\/([a-z0-9-]{1,40})(\/drop)?$/) || path.match(/^\/door\/([A-Za-z0-9_-]{43})(\/read|\/clear)?$/);
+  if (!m) return json({ error: 'not here' }, 404, cors);
+  const isU = path.startsWith('/u/'), who = m[1], act = m[2] || '';
+  if (isU && !HANDLE.test(who)) return json({ error: 'not a name' }, 400, cors);
+  if (request.method === 'GET') {
+    if (!isU || act) return json({ error: 'not here' }, 405, cors);
+    const r = await door(env, who, { op: 'get' });
+    return json(r.body, r.status, { ...cors, 'cache-control': 'no-store' });
+  }
+  if (request.method !== 'POST') return json({ error: 'not here' }, 405, cors);
+  let body;
+  try { body = JSON.parse(await request.text()); } catch { return json({ error: 'not json' }, 400, cors); }
+  const signer = await signed(body, path);
+  if (!signer) return json({ error: 'not signed' }, 401, cors);
+  const data = signer.data;
+  if (isU) {
+    if (act === '/drop') {
+      const r = await door(env, who, { op: 'drop', pub: signer.pub });
+      await door(env, signer.pub, { op: 'unhandle', handle: who });
+      return json(r.body, r.status, cors);
+    }
+    if (RESERVED.has(who)) return json({ error: 'taken' }, 409, cors);
+    const card = cardOf(data.card, typeof data.card?.id === 'string' ? data.card.id : 'Visitor');
+    if (!card || card.ai) return json({ error: 'card' }, 400, cors);
+    const pic = typeof data.pic === 'string' && data.pic.length <= PIC_MAX && PIC.test(data.pic) ? data.pic : '';
+    const r = await door(env, who, { op: 'claim', handle: who, pub: signer.pub, card, pic });
+    if (r.status === 200) {
+      // (their door remembers their name, and an old name they had goes back to the Garden)
+      const was = await door(env, signer.pub, { op: 'handle', handle: who });
+      if (was.body.old) await door(env, was.body.old, { op: 'drop', pub: signer.pub });
+    }
+    return json(r.body, r.status, cors);
+  }
+  if (act === '/read' || act === '/clear') {
+    if (signer.pub !== who) return json({ error: 'not your door' }, 403, cors);
+    const r = await door(env, who, { op: act.slice(1), knocks: data.knocks, dms: data.dms });
+    return json(r.body, r.status, cors);
+  }
+  if (!KINDS.has(data.kind) || signer.pub === who) return json({ error: 'kind' }, 400, cors);
+  const card = cardOf(data.card, typeof data.card?.id === 'string' ? data.card.id : 'Visitor');
+  if (!card) return json({ error: 'card' }, 400, cors);
+  const r = await door(env, who, { op: 'knock', from: signer.pub, kind: data.kind, handle: HANDLE.test(data.handle || '') ? data.handle : '', card });
+  return json(r.body, r.status, cors);
+}
+/** A signed body's signer and data, when the signature is good and fresh (five minutes either way). */
+async function signed(body, path) {
+  if (!body || !PUB.test(body.pub || '') || !SIG.test(body.sig || '') || typeof body.data !== 'string' || body.data.length > 20000) return null;
+  const t = Number(body.t);
+  if (!Number.isFinite(t) || Math.abs(Date.now() - t) > 300e3) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', fromB64u(body.pub), { name: 'Ed25519' }, false, ['verify']);
+    if (!(await crypto.subtle.verify({ name: 'Ed25519' }, key, fromB64u(body.sig), enc.encode(`garden-door/v1|${path}|${t}|${body.data}`)))) return null;
+    const data = JSON.parse(body.data);
+    return data && typeof data === 'object' ? { pub: body.pub, data } : null;
+  } catch { return null; }
+}
+
+/** One per name in the directory (h:<name>: whose it is, their card and picture) and one per key (p:<pub>: their door). */
+export class Door extends DurableObject {
+  async fetch(request) {
+    const x = await request.json(), s = this.ctx.storage, now = Date.now();
+    switch (x.op) {
+      case 'get': {
+        const u = await s.get('u');
+        return u ? json({ handle: u.handle, pub: u.pub, card: u.card, pic: u.pic || '', since: u.since }) : json({ error: 'nobody' }, 404);
+      }
+      case 'claim': {
+        const u = await s.get('u');
+        if (u && u.pub !== x.pub) return json({ error: 'taken' }, 409);
+        await s.put('u', { handle: x.handle, pub: x.pub, card: x.card, pic: x.pic, since: u?.since || now, at: now });
+        return json({ ok: true, handle: x.handle });
+      }
+      case 'drop': {
+        const u = await s.get('u');
+        if (u && u.pub === x.pub) await s.delete('u');
+        return json({ ok: true });
+      }
+      case 'handle': {
+        const old = (await s.get('handle')) || '';
+        await s.put('handle', x.handle);
+        return json({ old: old !== x.handle ? old : '' });
+      }
+      case 'unhandle': {
+        if ((await s.get('handle')) === x.handle) await s.delete('handle');
+        return json({ ok: true });
+      }
+      case 'knock': {
+        const knocks = ((await s.get('knocks')) || []).filter((k) => !(k.from === x.from && k.kind === x.kind) && now - k.at < DM_DAYS * 864e5);
+        knocks.push({ from: x.from, kind: x.kind, handle: x.handle, card: x.card, at: now });
+        await s.put('knocks', knocks.slice(-60));
+        return json({ ok: true });
+      }
+      case 'note': {
+        const dms = (await s.get('dms')) || {};
+        dms[x.from] = { from: x.from, card: x.card, at: x.at, n: Math.min(99, (dms[x.from]?.n || 0) + 1) };
+        const keep = Object.values(dms).sort((p, q) => q.at - p.at).slice(0, 100);
+        await s.put('dms', Object.fromEntries(keep.map((d) => [d.from, d])));
+        return json({ ok: true });
+      }
+      case 'read': {
+        const knocks = ((await s.get('knocks')) || []).filter((k) => now - k.at < DM_DAYS * 864e5);
+        const dms = Object.values((await s.get('dms')) || {}).filter((d) => now - d.at < DM_DAYS * 864e5);
+        return json({ knocks, dms, handle: (await s.get('handle')) || '' });
+      }
+      case 'clear': {
+        const gone = new Set(Array.isArray(x.knocks) ? x.knocks.slice(0, 100) : []), read = Array.isArray(x.dms) ? x.dms.slice(0, 100) : [];
+        if (gone.size) await s.put('knocks', ((await s.get('knocks')) || []).filter((k) => !gone.has(`${k.from}|${k.kind}`)));
+        if (read.length) { const dms = (await s.get('dms')) || {}; for (const p of read) delete dms[p]; await s.put('dms', dms); }
+        return json({ ok: true });
+      }
+    }
+    return json({ error: 'what' }, 400);
+  }
 }

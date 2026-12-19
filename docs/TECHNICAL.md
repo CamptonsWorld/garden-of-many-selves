@@ -153,6 +153,19 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
   design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
 
+## Garden Chat, friends and friend links (optional)
+- **chat.html** (chat.js, chat.css): the Campfire Circle (open to everyone, with Report), private circles by code, and
+  sealed chats with friends. Rooms run on the room server in `server/` (Cloudflare), places `chat` and `dm`.
+- **Friend links**: `gardenofmanyselves.com/u/<name>` lands on 404.html, which forwards to `u.html?h=<name>` (u.js):
+  someone's picture, name, colour and line, with Add friend, Say yes or Message. Your own page lets you copy, rename or
+  take down your link; profile.html shows it too (profile-link.js). The directory keeps only that public card.
+- **ui/friends.js**: friends kept in this browser (`garden-friends-v1`, saved in the Garden file), your link, and your
+  door (friend requests and "wrote while you were away" notes). Requests are signed with the profile's key.
+- **Private chats** are sealed in the browser (`GardenProfile.sealFor` / `openFrom`: X25519 from the profile key,
+  HKDF, AES-GCM); the room only ever holds the sealed box, keeps the last 200 for 30 days, and admits only the pair.
+- **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
+  rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
+
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
 ui/journey.js, ui/world3d.js (map), ui/sky3d.js (observatory), ui/emblem.svg, ui/lumina*.webp,
