@@ -235,6 +235,15 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
 
+## Filming the Garden (drafts, 19 Dec 2026)
+- `tools/film/film.mjs` films any page of the site for vertical video: it takes over the page's clock (performance.now,
+  requestAnimationFrame, timers, CSS animations) and steps it a frame at a time, so every frame is drawn in full, then
+  adds captions and music with ffmpeg. `drafts/marketing/stage/` is a filming stage built with the places' kit
+  (`visit.js`, `props.js`) where Wardrobe figures, familiars and Lumina play scenes from `scenes.js`. Parked, noindex,
+  off the menu. How to use them: `docs/marketing/FILMING.md`; what the films are for: `docs/MARKETING.md`.
+- The stage reads only from `world/`; it changes nothing there. If `visit.js`, `avatar.js` or `familiar.js` change
+  their shapes, open `drafts/marketing/stage/stage.html?scene=campfire-circle` to check it still plays.
+
 ## New files
 ui/garden-ui.css, ui/garden-ui.js (shared layer), ui/pages.css (per-page upgrades), ui/map.css,
 ui/journey.js, ui/world3d.js (map), ui/sky3d.js (observatory), ui/emblem.svg, ui/lumina*.webp,
