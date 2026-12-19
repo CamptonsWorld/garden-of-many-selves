@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",
-    "test": "node test/rooms.test.mjs"
+    "test": "node test/rooms.test.mjs && node test/familiars.test.mjs"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

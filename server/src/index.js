@@ -16,6 +16,8 @@ const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
+const BOND_DAYS = 100; // (a familiar's bond lasts at most this long, then its person renews it)
+const AGENTS = /^[A-Za-z0-9 .+-]{1,20}$/;
 const enc = new TextEncoder();
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
 const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
@@ -85,7 +87,7 @@ export class Room extends DurableObject {
     const text = JSON.stringify(msg);
     for (const [ws, b] of this.people()) {
       if (ws === from) continue;
-      if (a.blocks?.includes(b.pub) || b.blocks?.includes(a.pub)) continue;
+      if (apart(a, b)) continue;
       send(ws, text);
     }
   }
@@ -125,13 +127,13 @@ export class Room extends DurableObject {
         return this.pass(ws, a, { t: 'e', s: a.s, e: msg.e });
       }
       case 'c': {
-        if (!this.allow(ws, 'c', 6)) return send(ws, { t: 'slow' });
+        if (!this.allow(ws, 'c', a.kp ? 3 : 6)) return send(ws, { t: 'slow' }); // (familiars speak a little more slowly than people)
         const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!text) return;
         const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
         if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
-        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] });
+        if (a.room?.startsWith('chat~')) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) });
         return;
       }
       case 'r': { // a reaction to a chat message, or taking it back
@@ -149,6 +151,7 @@ export class Room extends DurableObject {
         if (!this.allow(ws, 'card', 4)) return;
         const card = cardOf(msg.card, a.id);
         if (!card) return;
+        if (a.kp) labelled(card, a.card.ai); // (a familiar's label stays on, whatever its card says)
         a.card = card;
         ws.serializeAttachment(a);
         return this.pass(ws, a, { t: 'card', s: a.s, card });
@@ -163,7 +166,8 @@ export class Room extends DurableObject {
         if (!PUB.test(msg.pub || '') || !this.allow(ws, 'block', 10)) return;
         a.blocks = [...new Set([...(a.blocks || []), msg.pub])].slice(-BLOCKS);
         ws.serializeAttachment(a);
-        for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'leave', s: a.s }); send(ws, { t: 'leave', s: b.s }); }
+        // (blocking someone also parts you from their familiars, and a familiar's person from you)
+        for (const [other, b] of this.people()) if (apart(a, b) && (b.pub === msg.pub || b.kp === msg.pub || a.kp === msg.pub)) { send(other, { t: 'leave', s: a.s }); send(ws, { t: 'leave', s: b.s }); }
         return;
       }
       case 'flow': return this.flow(ws, a, msg);
@@ -181,15 +185,25 @@ export class Room extends DurableObject {
     if (!ok) { send(ws, { t: 'err', why: 'key' }); return ws.close(4003, 'key'); }
     const card = cardOf(msg.card, typeof msg.card?.id === 'string' ? msg.card.id.slice(0, 40) : 'Visitor');
     if (!card) return ws.close(4003, 'card');
+    // An AI familiar comes with a bond: its person's signature over its key. The room then labels it as AI, beside its
+    // person's name, and nothing the familiar sends can take that label off. Without a valid bond nobody is labelled.
+    let ai = null;
+    if (msg.bond) {
+      ai = await bondOf(msg.bond, msg.pub);
+      if (!ai) { send(ws, { t: 'err', why: 'bond' }); return ws.close(4003, 'bond'); }
+      if (AGENTS.test(msg.card?.agent || '')) ai.agent = msg.card.agent;
+      labelled(card, ai);
+    }
     // the same person twice (another tab): the older one goes
     for (const [other, b] of this.people()) if (b.pub === msg.pub) { send(other, { t: 'moved' }); other.close(4002, 'opened elsewhere'); this.pass(other, b, { t: 'leave', s: b.s }); }
     const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
     const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room };
+    if (ai) me.kp = ai.keeper;
     ws.serializeAttachment(me);
-    const peers = this.people().filter(([other, b]) => other !== ws && !blocks.includes(b.pub) && !b.blocks?.includes(me.pub)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
+    const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
-    if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !blocks.includes(m.pub) && !m.blocks.includes(me.pub)).map(({ blocks: _, ...m }) => m);
+    if (a.room?.startsWith('chat~')) welcome.recent = (await this.recent()).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
     // (everyone's pictures; a page that sees "pics" here knows it may send its own)
     welcome.pics = await this.pics([...new Set([...peers.map((x) => x.pub), ...(welcome.recent || []).map((m) => m.pub)])]);
     send(ws, welcome);
@@ -273,6 +287,32 @@ export class Room extends DurableObject {
       for (const [other] of left) send(other, out);
     } else if (cur && !left.length) await this.ctx.storage.delete('flow');
   }
+}
+
+/** Whether two people in a room are kept apart: one blocked the other, or the person behind a familiar. */
+function apart(a, b) {
+  const blocks = (x, y) => !!x.blocks?.length && (x.blocks.includes(y.pub) || (!!y.kp && x.blocks.includes(y.kp)));
+  return blocks(a, b) || blocks(b, a);
+}
+
+/** Puts a familiar's AI label on its card, keeping the card small enough to sit beside the socket with it. */
+function labelled(card, ai) {
+  card.ai = ai;
+  for (const k of ['atlas', 'about', 'look']) if (JSON.stringify(card).length > 1000) delete card[k];
+  return card;
+}
+
+/** A familiar's bond: { keeper, name, until, sig }, the keeper's signature of garden-familiar/v1|familiar|keeper|until|name.
+ *  Gives the label the room shows, { keeper, name, until }, or null when the bond is wrong, someone else's, or out of date. */
+async function bondOf(b, pub) {
+  if (!b || typeof b !== 'object' || !PUB.test(b.keeper || '') || !SIG.test(b.sig || '') || b.keeper === pub) return null;
+  const until = Number(b.until), name = WORD(b.name, 38);
+  if (!Number.isInteger(until) || until < Date.now() || until > Date.now() + BOND_DAYS * 864e5 || !name || name !== b.name) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', fromB64u(b.keeper), { name: 'Ed25519' }, false, ['verify']);
+    if (!(await crypto.subtle.verify({ name: 'Ed25519' }, key, fromB64u(b.sig), enc.encode(`garden-familiar/v1|${pub}|${b.keeper}|${until}|${name}`)))) return null;
+  } catch { return null; }
+  return { keeper: b.keeper, name, until };
 }
 
 /** Where someone is: p [x, y, z] in metres, r heading, a what they are doing, k a pose (yoga), seat a seat. */
