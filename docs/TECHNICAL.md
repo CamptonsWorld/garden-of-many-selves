@@ -11,6 +11,18 @@ painting from ui/world-tex.js (the same image as a data URL), because browsers b
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
 ## What's new
+- **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns
+  (one on phones): your **card** (exactly what others see, with your familiar on the corner of your picture and
+  "What others see" folded under it as tap-on, tap-off chips; only things you have chosen get a chip) beside
+  **Today in your Garden** (`GardenToday.invitations`, up to three, a leaf on what is kept), **What you carry**
+  (`GardenToday.inventory`), three lanes (You, Your days, Together) whose lines follow what you have (a dressed
+  figure, a familiar's name, a bonded AI familiar), then **Your friends** (faces from ui/friends.js, each opening
+  your private chat) and **Keep your Garden**. Quieted people and Forget me are folded at the foot. No new
+  storage; the page only reads. Styles are at the end of profile.css (the older `.pf-plaque`/`.pf-tile` rules stay
+  for u.html and first-steps.html).
+  The same pass elsewhere: hearth.html and familiar.html carry their own links under the heading (`.g-also` in
+  ui/garden-ui.css) instead of in the top bar, where phones never showed them; My Character drops its second
+  Daily Tending button; Daily Tending no longer scrolls sideways (a hidden field kept a text box's width).
 - **One top bar on every page (19 Dec 2026, asked by Campton)**: wordmark · quick links (Map, Atlas, Daily Tending) ·
   sound · Menu · you (your picture, or the gold Join). Everything in the bar is 40px tall with 8px between. Sound is
   a round icon button (its words are in its tooltip; a small cross when off) and steps out of the bar under 360px,

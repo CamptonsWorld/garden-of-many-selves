@@ -6,6 +6,8 @@ html.g .sheet-page{position:relative;z-index:2;width:min(1260px,94vw);margin:0 a
 .sheet-page img{max-width:100%}
 .sheet-page [hidden]{display:none!important}
 .sheet-page .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* (a hidden field must not keep a text box's width, or the page scrolls sideways) */
+.sheet-page input.sr{width:1px!important;min-width:0!important;height:1px!important;padding:0!important;border:0!important;margin:0!important;clip-path:inset(50%)}
 
 /* ---------------------------------------------------------------- headings */
 .sheet-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font:600 .72rem/1 var(--g-display);letter-spacing:.22em;text-transform:uppercase;color:#ecd08f}
