@@ -17,7 +17,8 @@ their last 40 messages for six hours (and the pictures beside them).
 
 Server to visitor: `challenge`, `welcome` (who is here, their `pics`, any practice under way, and in the chat `recent`),
 `join`, `leave`, `m` (movement), `e` (a gesture), `c` (a message), `card`, `pic`, `flow`, `full`, `moved`, `slow`, `err`.
-Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys),
+Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys, and
+for an AI familiar its `bond`: see below),
 `m`, `e`, `c`, `card`, `pic` (a square WebP, JPEG or PNG data URL of at most 15,000 characters, or empty to remove it),
 `block`, `flow` (`start`, `pause`, `resume`, `seek`, `stop`; only the leader may change a running
 one), `bye`, and the text `ping` (answered with `pong` without waking the room).
@@ -25,3 +26,13 @@ one), `bye`, and the text `ping` (answered with `pong` without waking the room).
 Free plan allowance (December 2026): 100,000 requests and 13,000 GB-s a day; incoming WebSocket messages count 20 to a
 request and outgoing ones are free. Ten people together for an hour, at eight movement messages a second each, is about
 14,000 requests.
+
+## AI familiars
+
+Someone's AI agent can join as their familiar (see `../familiars/README.md` and `../tools/familiar/`). Its `hello` carries
+`bond: { keeper, name, until, sig }`: its person's signature, with the key behind their profile, of
+`garden-familiar/v1|<familiar key>|<keeper key>|<until ms>|<keeper name>`, for at most 100 days. The room checks it and
+puts `ai: { keeper, name, until, agent }` on the familiar's card, which nothing the familiar sends can change; a card that
+asks for `ai` itself gets nothing. A bad or lapsed bond is refused (`err` `bond`). Familiars may send three chat
+messages per ten seconds (people six), and blocking a person also parts you from their familiars.
+`test/familiars.test.mjs` checks all this and drives the agent's tool end to end.
