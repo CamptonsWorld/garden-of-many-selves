@@ -7,6 +7,7 @@ import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
 import { visited } from './keep.js';
+import { walkingAs, walkWords } from './self.js';
 import { roomSound } from '../../../ui/woodland.js';
 
 const params = new URLSearchParams(location.search);
@@ -59,7 +60,7 @@ export function carryOver(camera, seconds = 1.3) {
 }
 /** The hint and the thumb's ring for walking; the wheel brings the eye nearer. (The keys are the page's own.) */
 export function walkControls({ canvas, phone, walk, on }) {
-  const how = h('p.how', phone ? 'Slide your thumb to walk, drag to look round, or tap where you want to go. The buttons open things, jump, fly and sit.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look round, or click where you want to go. E opens what she is beside. G to fly: Space rises, C sinks.');
+  const how = h('p.how', phone ? 'Slide your thumb to walk, drag to look round, or tap where you want to go. The buttons open things, jump, fly and sit.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look round, or click where you want to go. E opens what you are beside. G to fly: Space rises, C sinks.');
   const knob = h('i'), ring = h('div.stick', { 'aria-hidden': 'true' }, knob);
   let hold = null;
   const slide = (e) => {
@@ -120,7 +121,9 @@ export async function visit(def) {
   const labelBox = h('div', { id: 'piles', role: 'group', 'aria-label': `Things to touch in ${def.name}` });
   const reader = h('section.plaque.reader', { 'aria-label': 'Open panel', hidden: true });
   // (walking is a second way to be here, where the place has room for it: `roam`, see walk.js)
-  const walkIn = def.roam && button('Walk in as Lumina', () => setOut('path'), 'quiet'), change = def.roam && button('Walk as Lumina', () => (state === 'walk' ? sitDown() : setOut('seat')), 'quiet');
+  // (it is Lumina who walks, or the person's own figure if they made one and chose to walk as it: self.js)
+  let me = null, words = walkWords(false);
+  const walkIn = def.roam && button(words.walkIn, () => setOut('path'), 'quiet'), change = def.roam && button(words.walk, () => (state === 'walk' ? sitDown() : setOut('seat')), 'quiet');
   const controls = def.roam && walkControls({ canvas, phone, walk: () => walk, on: () => state === 'walk' }), how = controls?.how;
   document.body.append(h('div', { id: 'begin' }, sitButton, walkIn || null), line, live, labelBox, reader);
   if (def.roam) document.body.append(h('div', { id: 'modes' }, change, how), controls.ring);
@@ -257,6 +260,17 @@ export async function visit(def) {
   // ---- the things to touch -----------------------------------------------------------------------------------------------
   let state = 'path'; // path | going | here | walk | panel
   let walk = null, blend = null, home = 'seat', told = null; // (home: where a panel closes to, the seat or her feet)
+  // who walks here: asked once the page is up, and again if the character is changed (in another tab, say)
+  async function whoWalks() {
+    if (walk) return;   // (whoever set out keeps walking until the page is left)
+    const next = await walkingAs();
+    if (walk) return;
+    me = next; words = walkWords(!!me);
+    if (!walkIn.disabled) walkIn.textContent = words.walkIn;
+    if (!change.disabled && state !== 'walk' && state !== 'going') change.textContent = words.walk;
+  }
+  let who = Promise.resolve();
+  if (def.roam) { who = whoWalks(); addEventListener('garden-character', whoWalks); addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-character-v1') whoWalks(); }); }
   let hover = null, closing = null, opened = null;
   const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, walkTo: (x, z) => walk?.go(V(x, 0, z)), step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
   const spots = def.spots(ctx).map((s) => {
@@ -356,25 +370,27 @@ export async function visit(def) {
   /** Out of the seat, or in from the path, on her own feet. */
   async function setOut(from) {
     if (!def.roam || (state !== 'path' && state !== 'here')) return;
-    const asking = from === 'path' ? walkIn : change, label = asking.textContent;
+    const asking = from === 'path' ? walkIn : change;
     state = 'going';
     if (!walk) {
       asking.disabled = true;
-      asking.textContent = 'Lumina is getting ready';
-      live.textContent = 'Lumina is getting ready to walk.';
+      await who;   // (the answer may still be on its way)
+      asking.textContent = words.ready;
+      live.textContent = words.readyLive;
       try {
         const { createWalk } = await import('./walk.js');
-        walk = await createWalk({ w, scene, camera, lit: light, roam: { ...def.roam, ...world.roam }, spots });
+        walk = await createWalk({ w, scene, camera, lit: light, roam: { ...def.roam, ...world.roam }, spots, as: me });
+        if (!walk.own && me) { me = null; words = walkWords(false); walkIn.textContent = words.walkIn; }   // (their figure could not come: Lumina walks)
         // her familiar, if one has been chosen, keeps her company (the character page is where it is chosen)
         import('./companion.js').then(({ createCompanion }) => { friend = createCompanion({ scene, feet: () => walk.walker.feet, yaw: () => walk.walker.yaw, floorAt: walk.floorAt, flying: () => walk.flying }); }).catch(() => {});
       } catch (e) {
         console.warn('Walking could not start', e);
-        asking.textContent = 'She can’t walk here just now';
+        asking.textContent = words.cannot;
         state = from === 'path' ? 'path' : 'here';
         return;
       }
       asking.disabled = false;
-      asking.textContent = label;
+      asking.textContent = asking === walkIn ? words.walkIn : words.walk;
     }
     visited(def.id);
     say('');
@@ -397,7 +413,7 @@ export async function visit(def) {
     walk.still();
     eyeFromCamera();
     document.body.classList.remove('walking');
-    change.textContent = 'Walk as Lumina';
+    change.textContent = words.walk;
     walk.hide(true);
     if (her) her.object.visible = true;
     await goTo('seat', 2.4);
@@ -451,7 +467,7 @@ export async function visit(def) {
     document.body.classList.add('gc-on');
     c.on('jump', () => { if (state === 'walk') walk?.hop(); });
     // G, Space twice quickly, or the Fly button: she takes off, or stops flying (figure/flight/)
-    if (def.roam.fly !== false) c.on('fly', () => { if (state === 'walk' && walk && !walk.fly()) live.textContent = 'She can’t come down over the water. Fly to the bank first.'; });
+    if (def.roam.fly !== false) c.on('fly', () => { if (state === 'walk' && walk && !walk.fly()) live.textContent = words.water; });
     c.setAction('sit', { label: 'Sit', run: () => sitDown() });
     c.enable(false);
   });

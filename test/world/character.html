@@ -26,6 +26,7 @@
       .carry svg{display:block;width:100%;height:auto;max-height:180px}
       .carry figcaption{margin-top:6px;font-size:.85rem;opacity:.9}
       ul.kept time{margin-right:.6em;opacity:.75}
+      @media (max-width:600px){.wardrobe-link{display:none}} /* (a phone reaches the wardrobe from the character page) */
     </style>
   </head>
   <body class="place" style="--veil: url(../art/sheets/character-family.webp)">
@@ -46,7 +47,7 @@
         <img src="../ui/emblem.svg" alt="" />
         <span><small>Garden of Many Selves</small>The Mirror Bower</span>
       </a>
-      <nav class="hud-actions" id="actions"><a class="gbtn" href="../character.html">Leave 3D</a></nav>
+      <nav class="hud-actions" id="actions"><a class="gbtn quiet wardrobe-link" href="./wardrobe.html">The Wardrobe</a><a class="gbtn" href="../character.html">Leave 3D</a></nav>
     </header>
 
     <script>

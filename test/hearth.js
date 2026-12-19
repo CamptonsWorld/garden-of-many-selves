@@ -73,7 +73,8 @@ async function bellLines(all = false) {
     const key = `${x.k}|${x.from}|${x.room || ''}`;
     if (said.has(key) || said.size >= 4) continue;
     said.add(key);
-    if (x.k === 'kin') out.push({ t: `${x.from} left you a note on your private line.`, go: { href: '#kin', label: `Read ${x.from}’s note` } });
+    if (x.k === 'dm') out.push({ t: `${x.from} wrote to you while you were away.`, go: { href: /^[A-Za-z0-9_-]{2,43}$/.test(x.handle || '') ? `chat.html?friend=${x.handle}` : 'chat.html', label: `Read it` } });
+    else if (x.k === 'kin') out.push({ t: `${x.from} left you a note on your private line.`, go: { href: '#kin', label: `Read ${x.from}’s note` } });
     else out.push({ t: `While you were away, ${x.from} wrote by the fire${x.room && x.room !== 'open' ? ` in ${x.room}` : ''}.`, go: { href: x.room && x.room !== 'open' ? `chat.html?circle=${x.room}` : 'chat.html', label: 'Open Garden Chat' } });
   }
   save({ seenBells: Date.now() });
@@ -265,49 +266,135 @@ $('hh-compose').addEventListener('submit', async (e) => {
 // ---- the Garden Bell's switches -------------------------------------------------------------------------------------------------
 const toTime = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const fromTime = (v) => { const m = /^(\d\d):(\d\d)$/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
-function paintBell() {
+const say12 = (m) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const PRESETS = { dawn: [360, 390, 420, 450, 480, 510, 540], dusk: [1140, 1170, 1200, 1230, 1260, 1290, 1320] };
+const ICON = {
+  share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>',
+  add: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>',
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>',
+};
+const svgSpan = (k) => { const s = h('span.hh-ic'); s.innerHTML = ICON[k]; return s; };
+// what someone has picked on the page, before or after the Bell is on
+let pick = null;
+function pickFrom(s) {
+  const first = !s.on && s.dawn == null && s.dusk == null && !s.chat.length && !s.kin && !s.dm;
+  return { dawnOn: first || s.dawn != null, dawn: s.dawn ?? 450, duskOn: first || s.dusk != null, dusk: s.dusk ?? 1230, chat: [...s.chat], kin: s.kin, dm: s.dm };
+}
+const choice = () => ({ dawn: pick.dawnOn ? pick.dawn : null, dusk: pick.duskOn ? pick.dusk : null, chat: pick.chat, kin: pick.kin, dm: pick.dm });
+function nextBell() {
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), out = [];
+  for (const k of ['dawn', 'dusk']) if (pick[k + 'On']) { const at = pick[k]; out.push({ k, at, tomorrow: at <= mins }); }
+  out.sort((a, b) => (a.tomorrow - b.tomorrow) || (a.at - b.at));
+  return out[0] || null;
+}
+
+function installCard() {
+  const b = B(), st = b?.installState?.() || 'desktop';
+  if (st === 'installed' || st === 'desktop') return null;
+  const card = h('div.hh-install');
+  card.append(h('p.hh-install-t', svgSpan('home'), h('b', { text: 'Keep the Garden on your Home Screen' })));
+  if (st === 'prompt') {
+    card.append(h('p', { text: 'It opens like an app, straight to your hearth, and lets the Bell reach you.' }),
+      h('button.button.primary', { type: 'button', text: 'Add to Home Screen', onclick: async () => { if (await b.install()) paintBell(); } }));
+  } else if (st === 'ios' || st === 'ios-other') {
+    card.append(h('p', { text: st === 'ios-other' ? 'On this iPhone, open this page in Safari first. Then:' : 'On iPhone and iPad, the Bell can ring once the Garden is on your Home Screen. It takes three taps:' }),
+      h('ol.hh-steps',
+        h('li', svgSpan('share'), h('span', 'Tap ', h('b', { text: 'Share' }), ' (at the bottom of Safari, or beside the address bar).')),
+        h('li', svgSpan('add'), h('span', 'Scroll down and tap ', h('b', { text: 'Add to Home Screen' }), ', then ', h('b', { text: 'Add' }), '.')),
+        h('li', svgSpan('home'), h('span', 'Open ', h('b', { text: 'Garden' }), ' from your Home Screen and come back here to turn on the Bell.'))));
+  } else {
+    card.append(h('p', { text: 'Open your browser’s menu and choose “Add to Home screen” or “Install app”.' }),
+      h('ol.hh-steps', h('li', svgSpan('dots'), h('span', 'Tap the ', h('b', { text: 'menu' }), ' (⋮) at the top right.')), h('li', svgSpan('add'), h('span', 'Choose ', h('b', { text: 'Add to Home screen' }), ' or ', h('b', { text: 'Install app' }), '.'))));
+  }
+  return card;
+}
+
+const sw = (id, label, on, { disabled = false, onchange } = {}) => {
+  const input = h('input', { type: 'checkbox', role: 'switch', id, checked: on || null, disabled: disabled || null });
+  input.onchange = () => onchange?.(input.checked);
+  return h('label.hh-switch', { for: id }, input, h('span.hh-knob', { 'aria-hidden': 'true' }), h('span.hh-sr', { text: label }));
+};
+function timeRow(kind, title, line, disabled) {
+  const row = h('div.hh-row' + (pick[kind + 'On'] ? '' : '.off'));
+  const when = h('button.hh-when', { type: 'button', 'aria-expanded': 'false', disabled: disabled || !pick[kind + 'On'] || null, text: say12(pick[kind]) });
+  const chips = h('div.hh-times', { hidden: true },
+    PRESETS[kind].map((m) => h('button.hh-time' + (m === pick[kind] ? '.on' : ''), { type: 'button', text: say12(m), 'aria-pressed': String(m === pick[kind]), onclick: () => { pick[kind] = m; changed(); } })),
+    h('label.hh-other', h('span', { text: 'Another time' }), (() => { const t = h('input', { type: 'time', value: toTime(pick[kind]) }); t.onchange = () => { const m = fromTime(t.value); if (m != null) { pick[kind] = m; changed(); } }; return t; })()));
+  when.onclick = () => { const open = chips.hidden; chips.hidden = !open; when.setAttribute('aria-expanded', String(open)); };
+  row.append(h('div.hh-row-main', h('div', h('b', { text: title }), h('small', { text: line })), when, sw('hb-' + kind, title, pick[kind + 'On'], { disabled, onchange: (v) => { pick[kind + 'On'] = v; changed(); } })), chips);
+  return row;
+}
+
+let saveTimer = 0;
+function changed() {
+  const b = B(), s = b.settings();
+  paintBell({ keepOpen: true });
+  if (!s.on) return;
+  clearTimeout(saveTimer);
+  const st = $('hh-bell-body').querySelector('.hh-status');
+  st.className = 'hh-status'; st.textContent = 'Saving…';
+  saveTimer = setTimeout(async () => {
+    const c = choice(), status = () => $('hh-bell-body').querySelector('.hh-status');
+    if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm) { await b.turnOff(); paintBell(); status().textContent = 'Nothing is chosen, so the Bell is quiet now.'; return; }
+    try { await b.turnOn(c); status().textContent = 'Saved.'; } catch (e) { status().className = 'hh-status warn'; status().textContent = e.message || 'That didn’t save. Try again in a moment.'; }
+  }, 600);
+}
+
+function paintBell({ keepOpen = false } = {}) {
   const body = $('hh-bell-body'), b = B();
   if (!b) { body.replaceChildren(h('p.hh-note', { text: 'The Bell couldn’t load here. Try reloading the page.' })); return; }
   const can = b.can(), s = b.settings();
-  if (can === 'install') {
-    body.replaceChildren(h('div.hh-install', h('b', { text: 'On iPhone and iPad' }), h('ol', h('li', { text: 'Tap the Share button in Safari.' }), h('li', { text: 'Choose “Add to Home Screen”.' }), h('li', { text: 'Open the Garden from your Home Screen, and come back to this page to turn the Bell on.' }))));
-    return;
-  }
-  if (can === 'no') { body.replaceChildren(h('p.hh-note', { text: 'This browser can’t show notifications from the Garden. Your familiar is still here whenever you visit.' })); return; }
-  if (can === 'blocked') { body.replaceChildren(h('p.hh-note', { text: 'Notifications are blocked for the Garden in this browser’s settings. If you’d like the Bell, allow them there and come back.' })); return; }
+  if (!pick || !keepOpen) pick = pickFrom(s);
+  const openTimes = keepOpen ? [...body.querySelectorAll('.hh-times')].map((x) => !x.hidden) : [];
+  const parts = [installCard()];
+  if (can === 'no') { body.replaceChildren(...parts.filter(Boolean), h('p.hh-note', { text: 'This browser can’t show notifications from the Garden. Your familiar is still here whenever you visit.' })); return; }
+  if (can === 'blocked') parts.push(h('p.hh-note.warn', { text: 'Notifications are blocked for the Garden in this browser’s settings. If you’d like the Bell, allow them there (the lock or settings icon by the address), then come back.' }));
+  const locked = can !== 'yes';
   const joined = !!P()?.joined(), fams = bonded();
-  const opt = (id, label, small, extra, checked) => h('div.hh-opt', h('input', { type: 'checkbox', id, checked: checked || null }), h('label', { for: id, text: label }), extra || h('span'), small ? h('small', { text: small }) : null);
-  const time = (id, m) => h('input', { type: 'time', id, value: toTime(m), 'aria-label': 'at' });
   const rooms = ['open', ...((readJSON(CHAT, {}).circles || []).filter((c) => /^[a-z0-9-]{3,40}$/.test(c)).slice(0, 8))];
-  const chatOpt = opt('hb-chat', 'Garden Chat', joined ? 'When someone writes in a room you choose and you’re not there. Who and where, never the words. At most once every 10 minutes for each room.' : 'Make your place in the Garden first (Garden Chat or your profile page), then the Bell can listen for chat.', null, s.chat.length > 0);
-  if (joined) chatOpt.append(h('div.hh-rooms', rooms.map((r) => h('label', h('input', { type: 'checkbox', 'data-room': r, checked: s.chat.includes(r) || null }), h('span', { text: r === 'open' ? 'The open fireside' : r })))));
-  else chatOpt.querySelector('input').disabled = true;
-  const status = h('p.hh-status', { role: 'status' });
-  const go = h('button.button.primary', { type: 'button', text: s.on ? 'Save the Bell' : 'Turn the Bell on' });
-  const quiet = s.on ? h('button.button', { type: 'button', text: 'Quiet the Bell' }) : null;
-  body.replaceChildren(
-    opt('hb-dawn', 'Dawn tending', 'A gentle call to your dawn page. If you’ve already tended, it stays quiet.', time('hb-dawn-at', s.dawn ?? 450), s.dawn != null),
-    opt('hb-dusk', 'Dusk tending', 'A gentle call to your dusk page, the same way.', time('hb-dusk-at', s.dusk ?? 1230), s.dusk != null),
-    chatOpt,
-    fams.length ? opt('hb-kin', `Notes from ${fams.map((x) => x.name).join(' and ')}`, '✦ When your AI familiar leaves you a note on your private line.', null, s.kin) : null,
-    h('div.hh-bell-row', go, quiet), status);
-  go.onclick = async () => {
-    const pick = {
-      dawn: $('hb-dawn').checked ? fromTime($('hb-dawn-at').value) : null,
-      dusk: $('hb-dusk').checked ? fromTime($('hb-dusk-at').value) : null,
-      chat: $('hb-chat').checked ? [...body.querySelectorAll('[data-room]:checked')].map((x) => x.dataset.room) : [],
-      kin: !!$('hb-kin')?.checked,
-    };
-    if (pick.dawn == null && pick.dusk == null && !pick.chat.length && !pick.kin) { status.className = 'hh-status warn'; status.textContent = 'Choose at least one thing for the Bell to ring for.'; return; }
-    go.disabled = true; status.className = 'hh-status'; status.textContent = 'Asking your browser…';
-    try {
-      await b.turnOn(pick);
-      paintBell();
-      $('hh-bell-body').querySelector('.hh-status').textContent = s.on ? 'Saved.' : 'The Bell is on. A small hello is on its way.';
-    } catch (e) { go.disabled = false; status.className = 'hh-status warn'; status.textContent = e.message || 'The Bell couldn’t be set just now.'; }
-  };
-  if (quiet) quiet.onclick = async () => { quiet.disabled = true; await b.turnOff(); paintBell(); $('hh-bell-body').querySelector('.hh-status').textContent = 'The Bell is quiet. It won’t ring until you turn it on again.'; };
+  const toggleRoom = (r, on) => { pick.chat = on ? [...new Set([...pick.chat, r])] : pick.chat.filter((x) => x !== r); changed(); };
+
+  // the Bell itself: on or off
+  const master = h('div.hh-master' + (s.on ? '.on' : ''),
+    h('div', h('b', { text: s.on ? 'The Bell is on' : 'The Bell is off' }), h('small', { text: s.on ? 'Changes save as you make them.' : 'Choose what it rings for, then turn it on.' })),
+    sw('hb-on', 'The Garden Bell', s.on, { disabled: locked, onchange: async (v) => {
+      const st = body.querySelector('.hh-status');
+      st.className = 'hh-status'; st.textContent = v ? 'Asking your browser…' : 'Quieting…';
+      try {
+        if (v) {
+          const c = choice();
+          if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm) throw new Error('Choose at least one thing for the Bell to ring for.');
+          await b.turnOn(c); paintBell(); $('hh-bell-body').querySelector('.hh-status').textContent = 'The Bell is on. A small hello is on its way.';
+        } else { await b.turnOff(); paintBell(); $('hh-bell-body').querySelector('.hh-status').textContent = 'The Bell is quiet. It won’t ring until you turn it on again.'; }
+      } catch (e) { paintBell(); const x = $('hh-bell-body').querySelector('.hh-status'); x.className = 'hh-status warn'; x.textContent = e.message || 'The Bell couldn’t be set just now.'; }
+    } }));
+  parts.push(master);
+
+  parts.push(timeRow('dawn', 'Dawn tending', 'A gentle call to your dawn page. Quiet if you’ve tended.', locked));
+  parts.push(timeRow('dusk', 'Dusk tending', 'A gentle call to your dusk page, the same way.', locked));
+  const chatOn = pick.chat.length > 0;
+  const chat = h('div.hh-row' + (chatOn ? '' : '.off'), h('div.hh-row-main',
+    h('div', h('b', { text: 'Garden Chat' }), h('small', { text: joined ? 'Who wrote and where, never the words. At most once every 10 minutes for each room.' : 'Make your place in the Garden first, then the Bell can listen for chat.' })),
+    sw('hb-chat', 'Garden Chat', chatOn, { disabled: locked || !joined, onchange: (v) => { pick.chat = v ? (pick.chat.length ? pick.chat : ['open']) : []; changed(); } })));
+  if (joined && chatOn) chat.append(h('div.hh-times', rooms.map((r) => h('button.hh-time' + (pick.chat.includes(r) ? '.on' : ''), { type: 'button', 'aria-pressed': String(pick.chat.includes(r)), disabled: locked || null, text: r === 'open' ? 'The open fireside' : r, onclick: () => toggleRoom(r, !pick.chat.includes(r)) }))));
+  parts.push(chat);
+  parts.push(h('div.hh-row' + (pick.dm ? '' : '.off'), h('div.hh-row-main',
+    h('div', h('b', { text: 'When a friend writes to me' }), h('small', { text: joined ? 'Only friends you’ve both said yes to. Their name, never the words.' : 'Make your place in the Garden first.' })),
+    sw('hb-dm', 'When a friend writes to me', pick.dm, { disabled: locked || !joined, onchange: (v) => { pick.dm = v; changed(); } }))));
+  if (fams.length) parts.push(h('div.hh-row' + (pick.kin ? '' : '.off'), h('div.hh-row-main',
+    h('div', h('b', { text: `Notes from ${fams.map((x) => x.name).join(' and ')}` }), h('small.ai', { text: '✦ When your AI familiar leaves you a note.' })),
+    sw('hb-kin', 'Notes from your AI familiar', pick.kin, { disabled: locked, onchange: (v) => { pick.kin = v; changed(); } }))));
+
+  const next = nextBell();
+  parts.push(h('p.hh-next', next ? `${s.on ? 'Next bell' : 'The first bell would be'}: ${next.k} ${next.tomorrow ? 'tomorrow' : 'today'} at ${say12(next.at)}, your time.` : 'No dawn or dusk bell chosen.'));
+  const foot = h('div.hh-bell-row');
+  if (s.on) foot.append(h('button.button', { type: 'button', text: 'Send a test bell', onclick: async (e) => { e.target.disabled = true; const st = body.querySelector('.hh-status'); try { await b.turnOn(choice(), { hello: true }); st.textContent = 'A test bell is on its way.'; } catch (err) { st.className = 'hh-status warn'; st.textContent = err.message; } e.target.disabled = false; } }));
+  parts.push(foot, h('p.hh-status', { role: 'status' }));
+  body.replaceChildren(...parts.filter(Boolean));
+  body.querySelectorAll('.hh-times').forEach((x, i) => { if (openTimes[i]) { x.hidden = false; x.previousElementSibling?.querySelector('.hh-when')?.setAttribute('aria-expanded', 'true'); } });
 }
+addEventListener('garden-install', () => paintBell({ keepOpen: true }));
 
 // ---- start -------------------------------------------------------------------------------------------------------------------------
 const startHash = location.hash;

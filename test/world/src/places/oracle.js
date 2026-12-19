@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
+import { walkingAs, walkWords } from './self.js';
 import { gardenGuide } from '../lib/guide.js';
 import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scene.js';
 
@@ -240,7 +241,10 @@ $('sit').onclick = sit;
 
 // ---- walking it as Lumina (see walk.js): a second way to be here; the reading itself is always from the seat ---------------
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text ?? '' });
-const walkIn = el('button', 'gbtn quiet', 'Walk in as Lumina'), change = el('button', 'gbtn quiet', 'Walk as Lumina'), modes = el('div', ''), table = el('button', 'pile-label', '');
+// (Lumina walks, or the person's own figure if they made one and chose to walk as it: self.js)
+let me = null, words = walkWords(false);
+const walkIn = el('button', 'gbtn quiet', words.walkIn), change = el('button', 'gbtn quiet', words.walk), modes = el('div', ''), table = el('button', 'pile-label', '');
+const who = walkingAs().then((who) => { if (walk || !who) return; me = who; words = walkWords(true); if (!walkIn.disabled) walkIn.textContent = words.walkIn; if (!change.disabled && state !== 'walk' && state !== 'going') change.textContent = words.walk; });
 walkIn.type = change.type = table.type = 'button';
 modes.id = 'modes';
 table.innerHTML = '<b>Three piles</b><small>Sit down to choose one</small>';
@@ -255,22 +259,24 @@ change.onclick = () => (state === 'walk' ? sitDown() : setOut('seat'));
 table.onclick = () => sitDown();
 async function setOut(from) {
   if (state !== 'path' && state !== 'seat') return;
-  const asking = from === 'path' ? walkIn : change, label = asking.textContent;
+  const asking = from === 'path' ? walkIn : change;
   state = 'going';
   if (!walk) {
     asking.disabled = true;
-    asking.textContent = 'Lumina is getting ready';
+    await who;   // (the answer may still be on its way)
+    asking.textContent = words.ready;
     try {
       const { createWalk } = await import('./walk.js');
-      walk = await createWalk({ w: { root: nook.root, ground }, scene, camera, lit: light, spots: [tableSpot], roam: { from: [0.2, 7.2], face: [0, 0], at: [0, 0.6], reach: 8, eye: 2.8, light: 1.3 } });
+      walk = await createWalk({ w: { root: nook.root, ground }, scene, camera, lit: light, spots: [tableSpot], roam: { from: [0.2, 7.2], face: [0, 0], at: [0, 0.6], reach: 8, eye: 2.8, light: 1.3 }, as: me });
+      if (!walk.own && me) { me = null; words = walkWords(false); walkIn.textContent = words.walkIn; }
     } catch (e) {
       console.warn('Walking could not start', e);
-      asking.textContent = 'She can’t walk here just now';
+      asking.textContent = words.cannot;
       state = from;
       return;
     }
     asking.disabled = false;
-    asking.textContent = label;
+    asking.textContent = asking === walkIn ? words.walkIn : words.walk;
   }
   say('');
   document.body.classList.add('begun', 'walking');
@@ -294,7 +300,7 @@ async function sitDown() {
   eye.to.copy(camera.position).addScaledVector(dir, 3);
   look.yaw = look.pitch = look.tyaw = look.tpitch = 0;
   document.body.classList.remove('walking');
-  change.textContent = 'Walk as Lumina';
+  change.textContent = words.walk;
   walk.hide(true);
   if (her) her.object.visible = true;
   await goTo('seat', 2.4);
