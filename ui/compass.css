@@ -6,6 +6,8 @@
 #waylinks.way-extra{position:fixed;top:calc(64px + env(safe-area-inset-top));left:15px;z-index:14;box-shadow:0 6px 18px #00120755}
 #waylinks.way-extra a{font-size:13px;padding-inline:10px}
 #waylinks.way-extra a svg,#waylinks.way-extra a:last-child{display:none}
+#waylinks a.way-you{color:#1c1408;background:linear-gradient(180deg,#fbe7b4,#e9c983 55%,#c99a4c);font-weight:700}
+#waylinks a.way-you:is(:hover,:focus-visible){color:#1c1408;background:linear-gradient(180deg,#fff3cf,#f0d391 55%,#d3a556)}
 .hud-top #waylinks.way-extra{position:static;order:1;align-self:center}
 .hud-top .hud-actions{order:2}
 body[data-stop=room-practice] #waylinks{top:8px;left:50%;transform:translateX(-50%)}

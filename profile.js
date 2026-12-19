@@ -31,7 +31,7 @@
   }
   function hello(p) {
     const el = $('pf-hello');
-    el.replaceChildren(node('b', { textContent: `Welcome to the Garden, ${p.name}.` }), ' You’re signed in on this browser. Save your Garden file below whenever you’d like a copy.');
+    el.replaceChildren(node('b', { textContent: `Welcome to the Garden, ${p.name}.` }), ' You’re signed in on this browser. When you’re ready, ', node('a', { href: 'first-steps.html#figure', textContent: 'take your first steps' }), ': your figure, a familiar, the Bell and a link for friends.');
     el.hidden = false;
   }
 

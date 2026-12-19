@@ -39,6 +39,15 @@
     }else{
       const hud=document.querySelector(".hud-top");
       compass.classList.add("way-extra");
+      // a page with no top bar of its own (the small story scenes): the way to your place, or to joining, sits here too
+      if(!nested){
+        let me=null;try{me=JSON.parse(localStorage.getItem("garden-profile-v1"))}catch{}
+        const joined=!!me&&typeof me.pub==="string",you=document.createElement("a");
+        you.className="way-you";you.href=joined?"profile.html":"first-steps.html";
+        you.textContent=joined?"You":"Join";
+        you.setAttribute("aria-label",joined?"Your place in the Garden":"Join the Garden");
+        compass.lastChild.before(you);
+      }
       if(hud)hud.append(compass);
       else{
         document.body.dataset.stop=page;

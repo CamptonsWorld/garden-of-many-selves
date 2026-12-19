@@ -216,6 +216,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 .hm-offer:hover .hm-steps li{border-color:rgba(233,201,131,.36);background:rgba(255,240,200,.07)}
 .hm-offer:hover .hm-steps li:nth-child(2){transform:translateY(-4px)}
 .hm-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hm-yours-acts{margin:0 0 clamp(16px,2vw,24px)}.hm-yours-acts [hidden]{display:none}
 .hm-offer .fine{margin:.9rem 0 0;font-size:.85rem;color:#b9b19f}
 /* take-home pieces */
 .hm-pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,1.6vw,20px);margin-top:clamp(16px,2vw,24px)}
@@ -336,7 +337,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
     <a href="map.html?from=door" style="--d:0s" data-enter><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
     <a href="atlas.html" style="--d:.12s"><span class="shine"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 6.5L8 16l2.5-6.5z"/></svg>Personal Atlas</a>
     <a href="services.html" style="--d:.24s"><span class="shine"></span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Book a Session</a>
-    <a href="explore.html#daily" style="--d:.3s"><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 19h18M5 15a7 7 0 1 1 14 0M12 2v3M3 6l2 2M21 6l-2 2M2 15h20"/></svg>Daily Tending</a>
+    <a href="tending.html" style="--d:.3s"><span class="shine"></span><svg viewBox="0 0 24 24"><path d="M3 19h18M5 15a7 7 0 1 1 14 0M12 2v3M3 6l2 2M21 6l-2 2M2 15h20"/></svg>Daily Tending</a>
    </nav>
   </div>
  </section>
@@ -393,6 +394,23 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   </div>
  </section>
 
+ <section class="hm-sec" aria-labelledby="hm-yours">
+  <header class="hm-head g-reveal"><div><p class="eyebrow">Your place in the Garden</p><h2 id="hm-yours">Make it yours</h2></div><p>Join with a picture, a name and a colour. No email and no password, and what you keep stays in this browser. Then take the rest a step at a time, or not at all.</p></header>
+  <div class="hm-acts hm-yours-acts g-reveal"><a class="button primary" href="first-steps.html" id="hm-join">Join the Garden</a><a class="button" href="profile.html" id="hm-place" hidden>Your place in the Garden</a></div>
+  <div class="hm-pieces">
+   <a class="hm-piece g-reveal" href="world/wardrobe.html"><img src="art/wardrobe-small.webp" alt="" loading="lazy"><span><small>Your figure</small><b>The Wardrobe</b><span>Dress your own figure and walk the 3D Garden as yourself.</span></span></a>
+   <a class="hm-piece g-reveal" href="character.html"><img src="art/atlas-path-small.webp" alt="" loading="lazy"><span><small>Your portrait</small><b>My Character</b><span>A painted portrait, a familiar, a herb and a card for this chapter.</span></span></a>
+   <a class="hm-piece g-reveal" href="world/character.html"><img src="art/moon-path-small.webp" alt="" loading="lazy"><span><small>In 3D</small><b>The Mirror Bower</b><span>Meet your character and your familiar in the glass.</span></span></a>
+   <a class="hm-piece g-reveal" href="hearth.html"><img src="art/grove-room-small.webp" alt="" loading="lazy"><span><small>Your familiar</small><b>The hearth and the Garden Bell</b><span>Hear how your garden is, and let a bell call you at dawn and dusk if you like.</span></span></a>
+   <a class="hm-piece g-reveal" href="chat.html"><img src="art/campfire-small.webp" alt="" loading="lazy"><span><small>Together</small><b>Garden Chat</b><span>The Campfire Circle is open to everyone. Private circles and friends sit beside it.</span></span></a>
+   <a class="hm-piece g-reveal" href="first-steps.html#friends"><img src="art/atlas-aerial-small.webp" alt="" loading="lazy"><span><small>Friends</small><b>Your friend link</b><span>One link a friend can add you by, for a chat sealed between the two of you.</span></span></a>
+   <a class="hm-piece g-reveal" href="world/index.html"><img src="ui/thumbs/way-3d.webp" alt="" loading="lazy"><span><small>In 3D</small><b>Walk the Garden together</b><span>Meet friends under the Tree of Self, each as your own figure.</span></span></a>
+   <a class="hm-piece g-reveal" href="familiar.html"><img src="art/moon-room-small.webp" alt="" loading="lazy"><span><small>If you use one</small><b>An AI familiar</b><span>Bring your own AI agent in as a companion. It always shows as AI.</span></span></a>
+   <a class="hm-piece g-reveal" href="tending.html"><img src="art/sun-path-small.webp" alt="" loading="lazy"><span><small>Each day</small><b>Daily Tending</b><span>A page for dawn or dusk. A single word is a whole page.</span></span></a>
+   <a class="hm-piece g-reveal" href="atlas.html"><img src="art/atlas-room-small.webp" alt="" loading="lazy"><span><small>What you keep</small><b>Personal Atlas</b><span>Reflections, pressed flowers and everything you chose to keep.</span></span></a>
+  </div>
+ </section>
+
  <section class="hm-sec hm-free" aria-labelledby="hm-free">
   <div class="hm-piles g-reveal" role="list" aria-label="Three card piles">
    <a class="hm-pile" role="listitem" href="explore.html#reading" style="--r:-6deg"><img src="media/choice-1.jpg" alt="Card pile one" loading="lazy"><span>Pile one</span></a>
@@ -439,7 +457,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 
  <footer class="hm-foot">
   <img src="ui/emblem.svg" alt="">
-  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="explore.html#support">Safety &amp; support</a></nav>
+  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="explore.html#support">Safety &amp; support</a></nav>
   <a class="button" href="#world" id="hm-top">Back to the threshold ↑</a>
   <p class="fine">Anything you choose to save stays in this browser.</p>
  </footer>
@@ -473,6 +491,8 @@ const scenes={
  flower:{k:"A flower for rest",h:"Rest deserves a flower, too",copy:"A day spent resting deserves a flower just as much as a day spent accomplishing things.",tag:"This flower marks a pause, not a milestone.",button:"Return to the map"}
 };
 let stage="door";
+// "Make it yours": someone who has joined is shown the way to their own place first
+try{const me=JSON.parse(localStorage.getItem("garden-profile-v1"));if(me&&typeof me.pub==="string"){$("hm-join").textContent="Your first steps";$("hm-join").classList.remove("primary");$("hm-place").hidden=false;$("hm-place").classList.add("primary");$("hm-join").before($("hm-place"))}}catch{}
 function show(next){
  const welcome=next==="welcome";$("garden-welcome").hidden=!welcome;$("world").hidden=welcome;$("home-more").hidden=next!=="door";
  if(welcome){stage=next;$("welcome-title").focus({preventScroll:true});scrollTo(0,0);return}

@@ -109,6 +109,18 @@ html.g .g-topbar :is(.button,.quest-button):not(.primary){min-height:38px;paddin
 html.g .g-topbar :is(.brand,.quest-brand)::before,.g-brand::before{content:"";flex:none;width:42px;height:42px;background:url(emblem.svg) center/contain no-repeat;filter:drop-shadow(0 0 8px #f4b86055)}
 .g-tools{display:flex;align-items:center;gap:.4rem;flex:none}
 .g-icon-btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:0 .9rem;border-radius:999px;border:1px solid var(--g-line-soft);background:rgba(10,22,18,.55);color:var(--g-cream);font:500 .85rem var(--g-sans);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .3s,background .3s,transform .3s var(--g-ease)}
+/* who you are: your picture in the corner of every page, or Join */
+.g-you{display:inline-grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;text-decoration:none;transition:transform .25s var(--g-ease,ease)}
+.g-you:hover{transform:translateY(-1px) scale(1.05)}
+.g-you:focus-visible{outline:2px solid var(--g-gold,#e9c983);outline-offset:3px}
+.g-you-face{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;box-sizing:border-box;border:2px solid var(--c,#e9c983);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c,#e9c983) 70%,#fff),var(--c,#e9c983) 55%,color-mix(in srgb,var(--c,#e9c983) 60%,#0b1a14));color:#1c1408;font:700 17px/1 var(--g-display,Cinzel,serif);box-shadow:0 0 0 1px rgba(6,14,11,.7),0 0 14px color-mix(in srgb,var(--c,#e9c983) 45%,transparent)}
+.g-you-face img{width:100%;height:100%;object-fit:cover;display:block}
+.g-you[aria-current] .g-you-face{box-shadow:0 0 0 2px #fbe7b4,0 0 16px rgba(244,184,96,.6)}
+html.g .g-join,.g-join{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:40px;box-sizing:border-box;padding:0 1.05rem;border-radius:999px;border:1px solid #fbe7b4;text-decoration:none;color:#1c1408;background:linear-gradient(180deg,#fbe7b4,#e9c983 55%,#c99a4c);font:700 .74rem/1 var(--g-display,Cinzel,serif);letter-spacing:.12em;text-transform:uppercase;text-shadow:none;box-shadow:0 4px 16px -6px rgba(244,184,96,.7);transition:transform .25s var(--g-ease,ease),filter .25s}
+html.g .g-join:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.g-join::after{display:none!important}
+.g-join:focus-visible{outline:2px solid #fff3cf;outline-offset:3px}
+.g-join[hidden],.g-you[hidden]{display:none!important}
 .g-icon-btn:hover{border-color:var(--g-gold);background:rgba(22,44,34,.8);transform:translateY(-1px)}
 .g-icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .g-sound[aria-pressed="false"] .g-wave{opacity:.25}
@@ -277,3 +289,6 @@ html.g body #g-guide{background-color:#0b1713!important}
 @keyframes g-pop{0%{transform:scale(.55)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media (max-width:640px){.g-wel-say{min-height:3.9em}.g-wel-title{top:74px;letter-spacing:.26em}}
 @media (prefers-reduced-motion:reduce){#g-welcome,#g-welcome *{transition:none!important;animation:none!important}.g-wel-say span{opacity:1;filter:none;transform:none}}
+/* phones: the corner stays one row (the home page's Enter is also the orb and the big buttons below it) */
+@media (max-width:560px){.t-nav #t-enter{display:none!important}html.g .g-join{min-height:36px;padding:0 .8rem;font-size:.68rem}.g-you{width:38px;height:38px}.g-you-face{width:34px;height:34px;font-size:15px}}
+@media (max-width:560px){html.g .g-topbar:not(.has-ways) :is(.brand,.quest-brand){min-width:0!important;flex:0 1 auto!important;overflow:hidden!important;white-space:nowrap!important;font-size:.68rem!important;letter-spacing:.08em!important;gap:.45rem!important}html.g .g-topbar:not(.has-ways)>nav{display:none!important}html.g .g-topbar:not(.has-ways) .g-tools{margin-left:auto}}
