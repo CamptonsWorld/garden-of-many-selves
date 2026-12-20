@@ -1,7 +1,7 @@
 # State of the Garden
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
+what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28, plus the trail draft below).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -87,6 +87,12 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `.garden` file on any page brings them back.
 
 ## Open
+
+- **Thirteen spaces** (19 Dec 2026, review branch `studio/thirteen-spaces`). The Garden paths link on
+  `map.html` opens `trail.html`. Its island and inside layers share `ui/trail/places.js`. The twelve existing
+  destinations keep their room links. Cove Community is a proposed west shore gathering place, with no
+  community service attached. Confirm its location and design. The guided walk reuses the Wardrobe rigs
+  and a common path with distinct portals. The gallery in `art/trail/` works without WebGL.
 
 **Decisions for the team**
 - Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor

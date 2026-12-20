@@ -55,7 +55,7 @@ const starter=new Set(["self","grove","pool","library"]),visitedKey="garden-visi
 try{const l=JSON.parse(localStorage.getItem(visitedKey)||"[]");if(Array.isArray(l))l.forEach(id=>{if(places[id])visited.add(id)})}catch{}
 function remember(id){if(id==="atlas"||visited.has(id))return;visited.add(id);try{localStorage.setItem(visitedKey,JSON.stringify([...visited]))}catch{}}
 let here="door";try{const h=sessionStorage.getItem("garden-map-here");if(doorstep[h])here=h}catch{}
-if(params.get("from")==="door"&&location.hash==="#walk"){here="door";try{sessionStorage.removeItem("garden-map-here")}catch{}}
+if(params.get("from")==="door"&&!location.hash){here="door";try{sessionStorage.removeItem("garden-map-here")}catch{}}
 const isMist=id=>!visited.has(id)&&!starter.has(id)&&id!=="atlas";
 
 /* ---------------------------------------------------------- flat fallback */
@@ -81,7 +81,7 @@ function flatWorld(){
   closer(ms=450,id){zoomed=true;const p=places[id||"self"];return anim(...to(p[8],p[9],1.9),ms)},
   flyTo(id,ms=1200){const p=places[id];return anim(...to(p[8],p[9],4.2),ms)},
   fromPlace(id,ms=1200){const p=places[id];[s,ox,oy]=to(p[8],p[9],4.2);apply();return this.overview(ms)},
-  intro(ms=1600){s=base*2.4;apply();return this.overview(ms)},
+  intro(ms=1600){[s,ox,oy]=to(50,50,2.4);apply();return this.overview(ms)},
   pause(){},wasDrag(){return !!(drag&&drag.moved)},get zoomed(){return zoomed},onframe:null
  };
  fit();return api;
@@ -372,6 +372,8 @@ function meetLumina(){
 function route(){
  turn++;portalBusy=false;walking=false;
  worldBox.classList.remove("flying");
+ document.body.classList.remove("w-intro-play");
+ $("map").inert=false;
  const m=location.hash.slice(1).match(/^(arrive|room)-([a-z]+)$/),id=m?.[2];
  const walk=location.hash==="#walk",target=Object.hasOwn(places,id);
  setCohesionScene(target?m[1]+"-"+id:null);
@@ -391,8 +393,14 @@ function route(){
  if(walk)meetLumina();
  G.lumina.set(walk?[lumina.self[0],["map.html#room-self","self:room","Follow me to the tree","Your plot is beside the fairy house."]]:mapSay);
  if(!walk){
-  syncMist();world?.overview(1);setZoomUI(false);positionPins();
-  if(!$("terrain").hidden && !params.has("flat") && !reduce.matches && innerWidth>=960 && !navigator.connection?.saveData)terrain(true);
+  syncMist();setZoomUI(false);positionPins();
+  const arrival=turn===1&&!location.hash&&params.get("from")==="door"&&!reduce.matches;
+  const auto3D=!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
+  if(arrival)descend(turn,auto3D);
+  else{
+   world.overview(1);
+   if(auto3D&&!globe)terrain(true);
+  }
  }
  $(walk?"wood-title":"map-heading").focus({preventScroll:true});
 }
@@ -445,17 +453,40 @@ function attach(view){
  world.onframe=positionPins;world.onzoom=setZoomUI;
  world.pause(stage!=="map");syncMist();positionPins();setZoomUI(world.zoomed);
 }
-async function terrain(automatic=false){
+// Only the arch triggers a descent. Room links and the woodland return stay immediate.
+async function descend(entry,auto3D){
+ const map=$("map");
+ document.body.classList.add("w-intro-play");
+ worldBox.classList.add("flying");
+ map.inert=worldBox.inert=true;
+ try{
+  if(auto3D){
+   let waiting=true;
+   await Promise.race([terrain(true,()=>waiting&&entry===turn),wait(5000)]);
+   waiting=false;
+  }
+  if(entry===turn&&!reduce.matches)await world.intro(3400);
+ }finally{
+  if(entry===turn){
+   document.body.classList.remove("w-intro-play");
+   worldBox.classList.remove("flying");
+   map.inert=worldBox.inert=false;
+   positionPins();
+   $("map-heading").focus({preventScroll:true});
+  }
+ }
+}
+async function terrain(automatic=false,canAttach=()=>true){
  if(loading||automatic&&globe)return;
  if(globe){attach(world===flat?globe:flat);return}
  loading=true;
  const button=$("terrain");button.disabled=true;button.textContent="…";
  try{
   const cfg=window.gardenMap;
-  const mod=await import(new URL("ui/world3d.js",document.baseURI).href);
+  const mod=await import(new URL("ui/world3d.js?v=arrival1",document.baseURI).href);
   globe=await mod.createWorld({texture:cfg.image,referenceTexture:cfg.referenceImage,referencePlaces:cfg.referencePlaces,
    canvas:$("w-gl"),container:worldBox,places:trail.loop.map(id=>({id,x:places[id][8],y:places[id][9]}))});
-  if(!walking&&stage==="map"&&!world.zoomed)attach(globe);
+  if(!walking&&stage==="map"&&!world.zoomed&&canAttach())attach(globe);
   else{globe.pause(true);button.textContent="3D"}
  }catch(err){
   console.warn("Relief view unavailable",err);button.hidden=true;
@@ -471,6 +502,6 @@ function boot(){
  document.fonts?.ready.then(positionPins);
  route();
 }
-addEventListener("pageshow",()=>{if(stage==="map"){world?.overview(1);setZoomUI(false)}});
+addEventListener("pageshow",()=>{if(stage==="map"&&!document.body.classList.contains("w-intro-play")){world?.overview(1);setZoomUI(false)}});
 boot();
 })();
