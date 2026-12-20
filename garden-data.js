@@ -10,17 +10,18 @@ window.gardenPlaces=[
 ["oracle","Oracle Nook","Oracle Nook","Choose a pile to play a card reading.","Follow the path into the sheltered nook to find three card piles.","Sit at the card table","Choose a card pile","reading",86,66],
 ["crypt","The Shadow Crypt","Shadow Crypt","Explore a pattern with a journal prompt.","Follow the stairs toward the light.","Descend the stairs","Choose a reflection prompt","crypt",44,72],
 ["labyrinth","The Labyrinth","Labyrinth","Play with first hunches, walk a maze, or try Hidden Symbols.","Follow the path between the lanterns into the yew hedges.","Enter the Labyrinth","Choose an intuition game","labyrinth",65,46],
-["atlas","Personal Atlas","Atlas","A private manuscript for the practices and moments you choose to keep.","Step into the writing alcove and open the book on the desk.","Open the manuscript","Open the Personal Atlas","atlas",60,51]
+["atlas","Personal Atlas","Atlas","A private manuscript for the practices and moments you choose to keep.","Step into the writing alcove and open the book on the desk.","Open the manuscript","Open the Personal Atlas","atlas",52,55],
+["cove","The Cove Community","Cove","Come to the weekly table or sit by the tide.","Follow the creek from Healing Waters to the sea.","Step under the lanterns","Join the circle","cove",76,85]
 ];
 
 // Keep offline file:// playback aligned to its existing embedded classic-map texture.
-const classicPinPositions=window.gardenPlaces.map(p=>({id:p[0],x:p[8],y:p[9]})).filter(p=>p.id!=="atlas");
-const coastalPins = {pool:[24.67,20.02],intuition:[50.72,12.89],sun:[81.05,15.14],grove:[16.28,42.77],self:[40.56,38.87],moon:[82.36,43.36],library:[20.05,63.77],water:[63.02,67.19],oracle:[84.96,62.60],crypt:[40.82,65.23],labyrinth:[63.15,44.14]};
+const classicPinPositions=window.gardenPlaces.map(p=>({id:p[0],x:p[8],y:p[9]}));
+const coastalPins = {atlas:[51.1,53.1],cove:[75.25,87.4],pool:[24.67,20.02],intuition:[50.72,12.89],sun:[81.05,15.14],grove:[16.28,42.77],self:[40.56,38.87],moon:[82.36,43.36],library:[20.05,63.77],water:[63.02,67.19],oracle:[84.96,62.60],crypt:[40.82,65.23],labyrinth:[63.15,44.14]};
 window.gardenMap={
  referenceImage:"art/world.webp",
  referencePlaces:classicPinPositions,
  image:location.protocol==="file:"?"art/world.webp":"art/world-coastal-map.webp",
- doorsteps:location.protocol==="file:"?null:{door:[47.98,92.09],pool:[23.50,31.74],intuition:[50.65,25.00],sun:[76.69,27.34],grove:[17.84,48.73],self:[42.19,51.66],moon:[82.94,51.86],library:[20.31,73.73],water:[60.22,75.98],oracle:[79.17,71.19],crypt:[40.17,75.88],labyrinth:[60.61,52.93]}
+ doorsteps:location.protocol==="file:"?null:{atlas:[51,56],cove:[72,82],door:[47.98,92.09],pool:[23.50,31.74],intuition:[50.65,25.00],sun:[76.69,27.34],grove:[17.84,48.73],self:[42.19,51.66],moon:[82.94,51.86],library:[20.31,73.73],water:[60.22,75.98],oracle:[79.17,71.19],crypt:[40.17,75.88],labyrinth:[60.61,52.93]}
 };
 if(location.protocol!=="file:"){
  for (const place of window.gardenPlaces) {if(coastalPins[place[0]])[place[8],place[9]]=coastalPins[place[0]];}
