@@ -105,6 +105,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
   appears by itself).
 
 **Work in progress**
+- **Fairy House guest** (20 Dec, PR #34, not live): the optional viewer waits for a click before requesting Three.js or the model. The painted room and the welcome are unchanged.
 - **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
 - Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
 - The Herbarium in the Wisdom Library: not built.
