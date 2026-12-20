@@ -25,7 +25,8 @@ familiar**. The mission, business plan, characters, ebook and tarot plans are wr
 campaign are built but **parked** in `drafts/`.
 
 **Before you change anything:**
-1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
+1. Read `CLAUDE.md`, this page and the doc for your area. Check the [GitHub handoffs](ORGANIZATION.md#github-handoffs)
+   and the latest conversation on related PRs before you start.
 2. Check who owns the files you are about to touch. If another area owns them, ask through the team rather than edit.
 3. Never edit `test/` (it is a published copy, see below). Never rename a `localStorage` key without migrating it.
 4. Work on a fresh branch and open a PR. Merging to `main` puts it live: it needs a person's clear yes for that PR.
@@ -43,7 +44,7 @@ campaign are built but **parked** in `drafts/`.
 | Test area | `https://gardenofmanyselves.com/test/` = the `test/` folder on `main`: a **published copy** of the 3D work in progress, rebuilt from the `lumina-intro-threshold` branch. Do not edit it by hand. |
 | 3D work branch | `lumina-intro-threshold` (built on Campton's PC, Flint Engine methods). It takes in `main` and publishes to `main` with "Publish ..." commits. |
 | Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
-| PRs | Opened under Campton's account (`CamptonsWorld`), so assign them to him; a review can't be requested from a PR's own author. |
+| PRs | Either collaborator can open a PR. Assign it to `CamptonsWorld` and keep the technical handoff in its conversation. A person approves each release. |
 
 ## What lives where, and who looks after it
 
