@@ -1,6 +1,3 @@
-import * as T from '../world/vendor/three/three.module.js';
-import { GLTFLoader } from '../world/vendor/three/addons/loaders/GLTFLoader.js';
-
 const roots = document.querySelectorAll('[data-garden-model]');
 let disposeOpen = null;
 for (const root of roots) {
@@ -11,7 +8,9 @@ for (const root of roots) {
   const controls = root.querySelector('[data-model-controls]');
   const label = button.textContent;
   let stop = null;
+  let currentOpen = null;
   function close() {
+    currentOpen = null;
     stop?.();
     stop = null;
     panel.hidden = true;
@@ -20,14 +19,26 @@ for (const root of roots) {
     button.textContent = label;
     if (disposeOpen === close) disposeOpen = null;
   }
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     if (!panel.hidden) return close();
     disposeOpen?.();
     disposeOpen = close;
+    const open = currentOpen = Symbol();
     button.setAttribute('aria-expanded', 'true');
     button.textContent = 'Close 3D view';
     panel.hidden = false;
     status.textContent = 'Loading 3D view…';
+    let T, GLTFLoader;
+    try {
+      [T, { GLTFLoader }] = await Promise.all([
+        import('../world/vendor/three/three.module.js'),
+        import('../world/vendor/three/addons/loaders/GLTFLoader.js'),
+      ]);
+    } catch {
+      if (currentOpen === open) status.textContent = 'This 3D view couldn’t load. You can keep exploring without it.';
+      return;
+    }
+    if (currentOpen !== open) return;
     let renderer;
     try {
       renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
