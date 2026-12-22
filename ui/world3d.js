@@ -192,7 +192,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  // ---------- camera rig ----------
  const rig={tx:0,tz:.6,d:30,phi:.62,theta:0};let fitD=30,zoomed=false,PHI=.62;const look={x:0,y:0};
  function fit(){const w=container.clientWidth,h=container.clientHeight,a=w/h;camera.aspect=a;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
-  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1.28?.17:.28;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=Math.max(dW,dH)*.96;if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1?.22:a<1.3?.45:.62;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=Math.max(dW,dH)*.96;if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
  function clampRig(){const s=Math.max(0,1-rig.d/fitD);const mx=W*.5*((camera.aspect<1?.7:.12)+s*.85),mz=H*.5*(.14+s*.8);rig.tx=Math.max(-mx,Math.min(mx,rig.tx));rig.tz=Math.max(-mz+.6,Math.min(mz+.6,rig.tz))}
  function place(){const ph=rig.phi+look.y*.035,th=rig.theta+look.x*.06;const ty=curve(rig.tx,rig.tz);
   camera.position.set(rig.tx+rig.d*Math.sin(ph)*Math.sin(th),ty+rig.d*Math.cos(ph),rig.tz+rig.d*Math.sin(ph)*Math.cos(th));camera.lookAt(rig.tx,ty,rig.tz)}
