@@ -64,6 +64,9 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 
 ## 4. How to make changes
 
+Before starting or handing over work, read [GitHub handoffs](docs/ORGANIZATION.md#github-handoffs) and check the
+relevant open pull requests, comments and reviews. Leave a concise handoff on the PR when authorized to post.
+
 - Work on a fresh branch and open a pull request. `main` is the live site: merge only with a person's clear yes for
   that PR. Assign PRs to `CamptonsWorld`.
 - Stay in your area (`docs/STATE-OF-THE-GARDEN.md`, "What lives where"); ask before editing another area's files.
