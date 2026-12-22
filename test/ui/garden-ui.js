@@ -19,7 +19,7 @@ const PLACES={
  moon:{name:"Moon Garden",line:"Dreams and the images that stay.",href:"map.html#arrive-moon",scene:"night"},
  library:{name:"Wisdom Library",line:"Free practices and prompts.",href:"map.html#arrive-library",scene:"library"},
  water:{name:"Healing Waters",line:"Reflection, readings and Reiki.",href:"map.html#arrive-water",scene:"water"},
- oracle:{name:"Oracle Nook",line:"Choose a pile, draw a reading.",href:"map.html#arrive-oracle",scene:"night"},
+ oracle:{name:"Oracle Nook",line:"Draw a card for reflection.",href:"map.html#arrive-oracle",scene:"night"},
  crypt:{name:"The Shadow Crypt",line:"Gentle shadow-work prompts.",href:"map.html#arrive-crypt",scene:"cave"},
  labyrinth:{name:"The Labyrinth",line:"Hunches, lantern maze, hidden symbols.",href:"map.html#arrive-labyrinth",scene:"night"},
  atlas:{name:"Personal Atlas",line:"Your living manuscript.",href:"map.html#arrive-atlas",scene:"library"}
@@ -228,7 +228,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
-   {href:"explore.html#reading",img:thumb("oracle","room"),name:"Pick a card pile",line:"An Inner Garden Sanctuary reading."},
+   {href:"explore.html#reading",img:thumb("oracle","room"),name:"Draw one card",line:"A written reflection."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
@@ -268,7 +268,7 @@ const Menu=(()=>{let el,lastFocus;
 const SAY={
  index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["map.html","grove","Open the Garden map","Fly over every place at once."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
- services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a free card pile first","Pick a pile and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
+ services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a written reflection first","Draw one card and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
  quests:["Quests are invitations, never obligations. Choose one, bend it to fit your day, or leave it for tomorrow.",["map.html","grove","Wander the map instead","Find your own way."],["atlas.html","atlas:room","Open your Atlas","See what you've gathered."]],
  tending:["Dawn or dusk, a single word is a whole page. Nothing here is graded, and nothing expires.",["character.html","atlas:path","My Character","Your portrait and familiar."],["atlas.html","atlas:room","Your Atlas","Everything you have kept."]],

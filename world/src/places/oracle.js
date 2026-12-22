@@ -1,5 +1,4 @@
-// The Oracle Nook's visit: you come up the path, sit, choose one of Dani's three piles, and the recorded reading
-// opens. The things themselves are in oracle-scene.js; the readings are the site's own (oracle-readings.js).
+// The Oracle table keeps its card animation while recordings are unavailable.
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
@@ -9,12 +8,7 @@ import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scen
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const SITE = '../';
-const READINGS = [
-  { label: 'Pile one', length: '16 min 45 sec', poster: 'media/poster-1.jpg', parts: ['media/pile-1.mp4'] },
-  { label: 'Pile two', length: '20 min 25 sec', poster: 'media/poster-2.jpg', parts: ['media/pile-2.mp4'] },
-  { label: 'Pile three', length: '28 min 9 sec', poster: 'media/poster-3.jpg', parts: ['media/pile-3-0.mp4', 'media/pile-3-1.mp4'] },
-];
+const READINGS = ['Pile one', 'Pile two', 'Pile three'];
 const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 const stage = async (k, line) => {
   $('loading-bar').style.width = `${Math.round(k * 100)}%`;
@@ -131,8 +125,8 @@ const labels = READINGS.map((r, i) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'pile-label';
-  b.innerHTML = `<b>${r.label}</b><small>${r.length}</small>`;
-  b.setAttribute('aria-label', `Choose ${r.label.toLowerCase()}, a recorded reading of ${r.length}`);
+  b.textContent = r;
+  b.setAttribute('aria-label', `Choose ${r.toLowerCase()}`);
   b.onclick = () => choose(i + 1);
   b.onpointerenter = b.onfocus = () => setHover(i + 1);
   b.onpointerleave = b.onblur = () => setHover(0);
@@ -227,7 +221,7 @@ function seated(was = 0) {
   state = 'seat';
   document.body.classList.add('seated');
   setHover(0);
-  say(was ? 'The cards are back. Choose again whenever you like.' : 'Three piles, one choice. Trust whichever your eye returns to.');
+  say(was ? 'The cards are back. Choose again whenever you like.' : 'Pause for a moment with one card.');
   if (was) labels[was - 1].focus({ preventScroll: true });
 }
 async function sit() {
@@ -317,51 +311,18 @@ function walkTick(dt) {
 canvas.tabIndex = -1;
 
 // ---- the reading ---------------------------------------------------------------------------------------------------------
-const reader = $('reader'), video = $('video'), status = $('status');
-let part = 0;
-const setStatus = (t) => (status.textContent = t);
-function loadPart(i) {
-  const r = READINGS[chosen - 1];
-  part = i;
-  video.poster = SITE + r.poster;
-  video.src = SITE + r.parts[i];
-  video.load();
-  $('parts').replaceChildren(...(r.parts.length < 2 ? [] : r.parts.map((_, k) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'gbtn quiet';
-    b.textContent = `Part ${k + 1}`;
-    b.setAttribute('aria-current', String(k === i));
-    b.onclick = () => { loadPart(k); play(); };
-    return b;
-  })));
-  setStatus(r.parts.length > 1 ? `Part ${i + 1} of ${r.parts.length} · Full reading ${r.length}` : `Full reading · ${r.length}`);
-}
-const play = () => video.play()?.catch(() => setStatus('Press play when you’re ready.'));
+const reader = $('reader');
 function openReader(n) {
-  $('reading-title').textContent = `${READINGS[n - 1].label} · Your reading`;
-  loadPart(0);
+  $('reading-title').textContent = READINGS[n - 1];
   reader.hidden = false;
   requestAnimationFrame(() => reader.classList.add('on'));
   $('reading-title').focus({ preventScroll: true });
 }
 function closeReader() {
-  video.pause();
-  video.removeAttribute('src');
-  video.load();
   reader.classList.remove('on');
   setTimeout(() => { if (state !== 'reading') reader.hidden = true; }, calm ? 0 : 500);
 }
-$('play').onclick = play;
 $('again').onclick = putBack;
-video.addEventListener('play', () => { $('play').hidden = true; setStatus(`Playing · ${READINGS[chosen - 1]?.label ?? ''}`); });
-video.addEventListener('pause', () => { $('play').hidden = false; if (!video.ended && video.src) setStatus('Paused. Continue whenever you’re ready.'); });
-video.addEventListener('ended', () => {
-  const r = READINGS[chosen - 1];
-  if (r && part + 1 < r.parts.length) { loadPart(part + 1); play(); }
-  else setStatus('Your reading is complete. Take a moment to reflect.');
-});
-video.addEventListener('error', () => { if (video.getAttribute('src')) setStatus('This video could not load. Please choose the pile again.'); });
 
 // ---- pointer and keys ----------------------------------------------------------------------------------------------------
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
