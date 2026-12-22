@@ -123,7 +123,7 @@ body{margin:0}
 <section class="s-band" aria-labelledby="free-title" id="free">
  <div class="s-head"><div><p class="eyebrow">Always free in the Garden</p><h2 id="free-title">Try something first</h2></div><p>Not ready to book? These corners of the Garden are open to everyone.</p></div>
  <div class="free">
-  <a href="explore.html?from=water#reading"><span class="decks"><img src="media/choice-1.jpg" alt=""><img src="media/choice-2.jpg" alt=""><img src="media/choice-3.jpg" alt=""></span><span><b>Pick a card pile</b><small>An Inner Garden Sanctuary reading in the Oracle Nook.</small></span></a>
+  <a href="explore.html?from=water#reading"><span class="decks"><img src="media/choice-1.jpg" alt=""><img src="media/choice-2.jpg" alt=""><img src="media/choice-3.jpg" alt=""></span><span><b>Draw one card</b><small>A written reflection in the Oracle Nook.</small></span></a>
   <a href="explore.html#library"><img src="ui/thumbs/library-room.webp" alt=""><span><b>Wisdom Library</b><small>Free meditations, movement and prompts.</small></span></a>
   <a href="index.html#grove"><img src="ui/thumbs/grove-room.webp" alt=""><span><b>Quiet Grove</b><small>Rest with nothing to finish.</small></span></a>
   <a href="map.html#room-water"><img src="ui/thumbs/water-path.webp" alt=""><span><b>Sit by the water</b><small>Return to the Healing Waters shrine.</small></span></a>
@@ -181,10 +181,10 @@ let last=null;
 function open(id,from){const o=OFFERS.find(x=>x.id===id);last=from;
  $("sheet-img").src=o.img;$("sheet-img").alt=o.title;$("sheet-kicker").textContent=o.kicker;$("sheet-title").textContent=o.title;$("sheet-say").textContent=o.say;
  $("sheet-steps").innerHTML=o.steps.map(([b,t])=>"<li><b>"+b+"</b>"+t+"</li>").join("");$("sheet-steps").hidden=!o.steps.length;
- $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+' ↗</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a free card pile</a>';
+ $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+' ↗</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a written reflection</a>';
  $("sheet-fine").hidden=!o.fine;$("sheet-fine").textContent=o.fine;
  $("sheet").classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>$("sheet-title").focus({preventScroll:true}),80);
- if(window.Garden){Garden.sound.ui("open");Garden.lumina.set([id==="reiki"?"Rest is a practice too. Let the water hold the rest of the day for a while.":id==="reading"?"Hold your question lightly. The cards tend to answer the one underneath it.":"Some things are still growing here. Check back as the Garden fills in.",["explore.html#reading","oracle:room","Try a free card pile","See what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water."]])}
+ if(window.Garden){Garden.sound.ui("open");Garden.lumina.set([id==="reiki"?"Rest is a practice too. Let the water hold the rest of the day for a while.":id==="reading"?"Hold your question lightly. The cards tend to answer the one underneath it.":"Some things are still growing here. Check back as the Garden fills in.",["explore.html#reading","oracle:room","Try a written reflection","See what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water."]])}
 }
 function close(){$("sheet").classList.remove("open");document.body.style.overflow="";last?.focus({preventScroll:true})}
 $("sheet-x").onclick=close;$("sheet").addEventListener("keydown",e=>{if(e.key==="Escape")close()});

@@ -180,8 +180,8 @@ Each place gets a small world of its own, made the way Flint Engine makes worlds
 as the reference, then the build. The shared rules are in `world/places/PLACES.md`.
 
 - **The Oracle Nook** (world/oracle.html, brief in `world/places/oracle/design.md`): come up the path, sit at the
-  table and choose one of Dani's three piles. The cards rise, the veil slips off the crystal ball, and Dani's own
-  recorded reading opens. It uses the same three recordings as explore.html and invents no card meanings. Reached
+  table and choose one of Dani's three piles. The cards rise, the veil slips off the crystal ball, and a link
+  offers a separate written reflection. Keep video files and their posters out of the published tree. Reached
   from **Sit here in 3D** at the Oracle Nook entrance (map.html#arrive-oracle).
 - **Quiet Grove** (world/grove.html): the mossy bench (rest, unpaced), the hanging lantern (the site's own breathing
   counts, words and safety note; it fills and fades with the breath) and the Moon Aster (kept in the Herbarium).
