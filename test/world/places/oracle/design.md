@@ -22,10 +22,10 @@ ball are lit from behind. The lamp is the warm light on the cloth; everything el
 **Keep clear.** The three piles and the ball: nothing stands in front of them from the seat.
 
 **What happens.** You come up the path and sit. Choose a pile: its cards rise and stand in an arc over the ball, the
-veil slips away, the ball wakes, the middle card turns over, and Dani's recorded reading for that pile opens.
+veil slips away, the ball wakes, the middle card turns over, and a link offers a separate written card reflection.
 - The piles are Dani's own decks, taken from `media/choice-*.jpg`, each with the crystal that lies by it in the photo.
 - The turned card shows a pressed-fern drawing and no tarot figure, so the place never gives a reading of its own.
-- "Choose another pile" puts everything back. The reading journal is the Reflection Pool's, as on the site.
+- "Choose another pile" puts everything back. The original recordings stay offline.
 
 **Walking it as Lumina.** Up the path and round the table. The piles are always chosen sitting down, so coming to the
 table seats you.

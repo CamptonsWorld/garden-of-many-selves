@@ -1,5 +1,7 @@
 # State of the Garden
 
+**22 Dec 2026 · Proposed Oracle update.** The written card draw stays available. Exclude recording files and poster images from both source trees and any regenerated copies. See [Oracle recordings](../ORACLE-RECORDINGS.md).
+
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
 what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
 
