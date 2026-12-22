@@ -144,9 +144,9 @@ function meet(i,more=false){
   "An imagined fireside story. Bring to mind someone from your family or a person who helped shape you.",i);
 }
 get("dani").onclick=()=>tell("Oracle Nook","Divine with Dani",[
- "Let a question settle as you watch the flames. In Dani’s sanctuary, choose one of three card piles and listen to her recorded reading.",
+ "Let a question settle as you watch the flames. In the Oracle Nook, draw a card for a written reflection.",
  "What do you hear differently when you let the question change?"
-],[["Choose a pile with Dani","explore.html?from=campfire"+via+"#reading"],["Stay by the fire",home]],"Recordings play when you choose. The music pauses as you leave the fire.");
+],[["Draw one card","explore.html?from=campfire"+via+"#reading"],["Stay by the fire",home]],"The music pauses as you leave the fire.");
 const conversations=[
  ["Belonging","What part of yourself gets to come out around the people at this fire?","What’s the smallest thing someone does that tells you it’s safe to be that person?","What could we do to offer that welcome to the next person who sits down?"],
  ["Wonder","When did you last get so curious that you lost track of time?","What detail pulled you in first? Let the others tell you what caught their attention in your story.","If we had a free afternoon together, where would we go looking for that feeling?"],

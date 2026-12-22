@@ -1,2 +1,7 @@
 # A familiar’s private notes, key and bond stay on its person’s computer
 .familiar/
+
+# Keep original Oracle media out of future builds.
+**/media/pile-*.mp4
+**/media/poster-*.jpg
+**/ui/thumbs/poster-*.webp
