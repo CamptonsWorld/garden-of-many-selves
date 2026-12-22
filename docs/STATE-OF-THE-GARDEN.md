@@ -3,7 +3,7 @@
 **22 Dec 2026 · Proposed Oracle update.** The written card draw stays available. Exclude recording files and poster images from both source trees and any regenerated copies. See [Oracle recordings](../ORACLE-RECORDINGS.md).
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
+what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28; Fairy House review note added 20 Dec 2026).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -99,6 +99,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
   appears by itself).
 
 **Work in progress**
+- **Fairy House guest** (20 Dec, PR #34, not live): the optional viewer waits for a click before requesting Three.js or the model. The painted room and the welcome are unchanged.
 - **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
 - Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
 - The Herbarium in the Wisdom Library: not built.

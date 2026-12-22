@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="fairy-house.css">
   <script src="fairy-house.js" defer></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<link rel="stylesheet" href="ui/garden-model-view.css">
+<script type="module" src="ui/garden-model-view.js"></script>
 </head>
 <body>
 <header class="house-bar">
@@ -61,6 +63,13 @@
       </div>
     </details>
   </section>
+<section class="model-guest" data-garden-model="art/visitor-models/fairy.glb" data-model-angle="0" aria-labelledby="fairy-title">
+<h2 id="fairy-title">A fairy at the tea table</h2><p>An optional 3D look at fairy Lumina. The tea table and its other guests are still here.</p>
+<button type="button" data-model-toggle aria-expanded="false" aria-controls="fairy-viewer">Open 3D view</button>
+<div id="fairy-viewer" data-model-panel hidden><div class="model-surface" data-model-surface></div>
+<p class="model-hint" data-model-status role="status">Open to load the model.</p>
+<div class="model-controls" data-model-controls hidden><button type="button" data-action="left">Turn left</button><button type="button" data-action="right">Turn right</button><button type="button" data-action="reset">Reset view</button></div></div>
+<noscript><p>The optional 3D view requires JavaScript.</p></noscript><p class="model-hint">Model: Aurora Leafwing Fairy, created in Meshy for the Garden, optimized for the web. <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.</p></section>
 </main>
 </body>
 </html>
