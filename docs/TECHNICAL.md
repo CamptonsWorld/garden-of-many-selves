@@ -10,6 +10,32 @@ Both work, including the 3D map and the star sky. When opened from disk the map 
 painting from ui/world-tex.js (the same image as a data URL), because browsers block image files from
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
+## The paper storybook (23 Dec 2026)
+
+**The path.** `index.html` is a book: the cover, then `#story`, `#story-2` and `#story-3`, then `atlas.html`, then
+`map.html`. Each page has its own address, so Back works. `garden-storybook-v1` (`{ read, atlas }`) remembers the visit: a
+returning visitor's cover offers the Atlas and the map straight away, the Atlas shows "This is your Atlas" only once, and
+the map suggests the Atlas to anyone who hasn't met it. The first line written there is kept in `atlas-reflection-pool-v1`
+like any other. Old addresses (`#grove`, `#welcome`) still work. Lumina's welcome plays at `index.html#meet-lumina`.
+
+**The scenes.** A scene is one of the Garden's own paintings cut into four sheets, `art/paper/<scene>-0..3.webp`, back to
+front. `GardenPaper.mount(host, scene, { pop, pos })` in `ui/paper.js` stands them up in CSS 3D; they lean with the
+pointer, breathe a little when left alone and stay still under reduced motion. `ui/journey.js` lays the same sheets over
+each place on the map, in one shared box with the painted doorway and the hotspots, so everything lines up at any size.
+The original painting stays underneath there, so a missing sheet costs only depth.
+
+**Cutting one.** Outlines live in `tools/paper/scenes.json`, in % of the picture. Then:
+
+    pip install opencv-contrib-python-headless numpy pillow
+    python tools/paper/cut.py <scene>       # or: map
+
+The script moves each outline on to the painted edge and adds the cream rim, shadow and paper grain. It invents nothing:
+what a nearer sheet hides is filled with the colours beside it. When a painting in `art/` changes, cut its
+scene again.
+
+**The look.** `ui/paper.css` loads last on every page and holds the whole paper look: colours and shapes at the top, then
+buttons, top bar, panels, menu, map, places, lettering. To see a page as it was, leave that one file out.
+
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns
   (one on phones): your **card** (exactly what others see, with your familiar on the corner of your picture and
@@ -257,6 +283,10 @@ Three.js bundled in, so they run without a server. After editing world3d.js or s
 
     npx esbuild@0.24.0 ui/src/world-entry.js --bundle --format=iife --minify --outfile=ui/world3d.bundle.js
     npx esbuild@0.24.0 ui/sky3d.js --bundle --format=iife --minify --outfile=ui/sky3d.bundle.js
+
+ui/garden-profile.js is built from ui/src/garden-profile.js. Keep `--global-name`, or joining stops working on every page:
+
+    npx esbuild@0.24.0 ui/src/garden-profile.js --bundle --format=iife --minify --global-name=GardenProfile --outfile=ui/garden-profile.js
 
 ui/world-tex.js is art/world.webp as base64; regenerate it if that painting changes.
 

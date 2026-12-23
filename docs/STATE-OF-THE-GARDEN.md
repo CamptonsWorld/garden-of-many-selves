@@ -1,5 +1,14 @@
 # State of the Garden
 
+**23 Dec 2026 · Paper storybook (on a dev branch, waiting for a person's yes; not live).** Asked for by the team: the
+existing paintings as layered paper cutouts, a simpler path through the site, and a clear word about what the Garden is
+before anyone goes in. The home page is now a book cover, then three pages (what the Garden is, its spiritual
+principles, how a visit goes), then the Atlas, then the map. If the branch is merged, it changes these earlier choices:
+Lumina's five-line welcome plays when someone taps "Meet Lumina" instead of by itself; the choice between the Painted
+Garden and the 3D Garden moves from the entrance to the Menu, the foot of the home page, the map and each place; the
+map opens flat, with 3D one tap away; the site's titles are EB Garamond instead of Cinzel. Nothing a visitor has kept
+changes. How it works: `docs/TECHNICAL.md`, "The paper storybook".
+
 **23 Dec 2026 · Tree entrance correction.** The main 3D oak doorway leads to the Heart of the Tree hall and its matching arrival view. The separate Fairy House links distinguish painted and 3D experiences; the rest of the Garden stays intact.
 
 **23 Dec 2026 · Public test retirement.** All 44 old HTML paths, including the fallback page, now point to live destinations. Links retain query strings and fragments. The phone map has lighter mist and clearer labels. The painting, visit history and route are unchanged.
@@ -74,6 +83,7 @@ campaign are built but **parked** in `drafts/`.
 | Area | What it is | Main files | Read |
 |---|---|---|---|
 | **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **The paper storybook** | The opening (cover, three pages, Atlas, map), the layered paper scenes, and the paper look on every page | `ui/paper.{js,css}`, `ui/storybook.css`, `art/paper/`, `tools/paper/` | TECHNICAL "The paper storybook" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
 | **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
@@ -107,7 +117,8 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
 `garden-chat-v1` · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1`. **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
+`garden-cottage-water-feature-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
 ## Open
@@ -127,6 +138,8 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- Paper storybook: the standalone story scenes (Campfire, Cove, Creek, Fairy House, Heart Cave, Little Lanterns, Mira, the
+  fox guide, the walks and trials, the Wardrobe) and the 3D Garden keep their earlier look.
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
 - The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
 - The Wardrobe has no "back to first steps" link.
