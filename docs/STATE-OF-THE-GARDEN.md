@@ -1,13 +1,14 @@
 # State of the Garden
 
-**23 Dec 2026 · Paper storybook (on a dev branch, waiting for a person's yes; not live).** Asked for by the team: the
-existing paintings as layered paper cutouts, a simpler path through the site, and a clear word about what the Garden is
-before anyone goes in. The home page is now a book cover, then three pages (what the Garden is, its spiritual
-principles, how a visit goes), then the Atlas, then the map. If the branch is merged, it changes these earlier choices:
-Lumina's five-line welcome plays when someone taps "Meet Lumina" instead of by itself; the choice between the Painted
-Garden and the 3D Garden moves from the entrance to the Menu, the foot of the home page, the map and each place; the
-map opens flat, with 3D one tap away; the site's titles are EB Garamond instead of Cinzel. Nothing a visitor has kept
-changes. How it works: `docs/TECHNICAL.md`, "The paper storybook".
+**23 Dec 2026 · Soft layers and a first visit (on a dev branch, waiting for a person's yes; not live).** Asked for by the
+team: keep the original look and the full-screen paintings, give them gentle layers and movement with no outlines, add
+one quiet place for the journal on the home page, and make the way in simpler. Thirty of the existing paintings now drift
+in four soft layers. Someone new walks from the arch through three pages (what the Garden is, its spiritual principles,
+how a visit goes) to their Atlas, then to the map; someone who already keeps things here goes straight to the map. If the
+branch is merged, it changes these earlier choices: Lumina's five-line welcome plays when someone taps "Meet Lumina"
+instead of by itself; the map opens flat, with 3D one tap away, and its places glow instead of being outlined; the Menu
+shows four main ways and folds the rest. Nothing a visitor has kept changes. How it works: `docs/TECHNICAL.md`, "Soft
+layers and the first visit".
 
 **23 Dec 2026 · Tree entrance correction.** The main 3D oak doorway leads to the Heart of the Tree hall and its matching arrival view. The separate Fairy House links distinguish painted and 3D experiences; the rest of the Garden stays intact.
 
@@ -83,7 +84,7 @@ campaign are built but **parked** in `drafts/`.
 | Area | What it is | Main files | Read |
 |---|---|---|---|
 | **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
-| **The paper storybook** | The opening (cover, three pages, Atlas, map), the layered paper scenes, and the paper look on every page | `ui/paper.{js,css}`, `ui/storybook.css`, `art/paper/`, `tools/paper/` | TECHNICAL "The paper storybook" |
+| **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map) | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
 | **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
@@ -140,8 +141,6 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 **Known loose ends**
 - Lumina's map line says "scroll to lean closer", which only the 3D map does now that the map opens flat. A new line needs
   a new clip (`ui/voice/README.md`).
-- Paper storybook: the standalone story scenes (Campfire, Cove, Creek, Fairy House, Heart Cave, Little Lanterns, Mira, the
-  fox guide, the walks and trials, the Wardrobe) and the 3D Garden keep their earlier look.
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
 - The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
 - The Wardrobe has no "back to first steps" link.

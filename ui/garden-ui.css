@@ -142,6 +142,19 @@ html.g .g-join:hover{transform:translateY(-1px);filter:brightness(1.07)}
 .g-menu-group{margin:0 0 26px}
 .g-menu-group>p{margin:0 0 12px;font:600 .72rem var(--g-display);letter-spacing:.24em;text-transform:uppercase;color:var(--g-gold)}
 .g-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+/* four ways to start stay open; everything else waits, folded, under its own heading */
+.g-menu-first .g-menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+details.g-menu-group{margin:0 0 8px}
+.g-menu-group>summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 18px;border-radius:14px;cursor:pointer;list-style:none;font:600 .86rem/1.3 var(--g-display);letter-spacing:.18em;text-transform:uppercase;color:var(--g-gold);background:linear-gradient(90deg,rgba(227,194,122,.13),rgba(227,194,122,.02) 80%);transition:background .3s,color .3s}
+.g-menu-group>summary::-webkit-details-marker{display:none}
+.g-menu-group>summary::after{content:"";flex:none;width:8px;height:8px;margin-left:auto;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .3s}
+.g-menu-group[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.g-menu-group>summary:hover,.g-menu-group[open]>summary{color:var(--g-gold-hi);background:linear-gradient(90deg,rgba(227,194,122,.2),rgba(227,194,122,.03) 80%)}
+.g-menu-group[open]>.g-menu-grid{padding:14px 0 16px}
+@media (prefers-reduced-motion:no-preference){.g-menu-group[open]>.g-menu-grid{animation:g-unfold .55s var(--g-ease) both}}
+@keyframes g-unfold{from{opacity:0;transform:translateY(-10px)}}
+@media (max-width:900px){.g-menu-first .g-menu-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.g-menu-first .g-menu-grid{gap:10px}.g-menu-first .g-card{aspect-ratio:1}details.g-menu-group .g-card{aspect-ratio:16/7}.g-menu-group>summary{padding:0 14px;letter-spacing:.12em}}
 .g-card{--d:0ms;position:relative;display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--g-cream);border:1px solid var(--g-line-soft);box-shadow:0 16px 40px -20px #000;transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s var(--g-ease) var(--d),opacity .6s var(--g-ease) var(--d),border-color .3s,box-shadow .3s}
 #g-menu.open .g-card{transform:none;opacity:1}
 .g-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--g-ease),filter .6s}

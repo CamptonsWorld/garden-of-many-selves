@@ -10,31 +10,34 @@ Both work, including the 3D map and the star sky. When opened from disk the map 
 painting from ui/world-tex.js (the same image as a data URL), because browsers block image files from
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
-## The paper storybook (23 Dec 2026)
+## Soft layers and the first visit (23 Dec 2026)
 
-**The path.** `index.html` is a book: the cover, then `#story`, `#story-2` and `#story-3`, then `atlas.html`, then
-`map.html`. Each page has its own address, so Back works. `garden-storybook-v1` (`{ read, atlas }`) remembers the visit: a
-returning visitor's cover offers the Atlas and the map straight away, the Atlas shows "This is your Atlas" only once, and
-the map suggests the Atlas to anyone who hasn't met it. The first line written there is kept in `atlas-reflection-pool-v1`
-like any other. Old addresses (`#grove`, `#welcome`) still work. Lumina's welcome plays at `index.html#meet-lumina`.
+**The paintings.** A scene is one of the Garden's own paintings parted into four layers, `art/layers/<scene>-0..3.webp`,
+back to front. Each layer melts into the one behind it, with no outline, and at rest the four add up to the painting.
+`GardenLayers.mount(host, scene, options)` in `ui/layers.js` lays them over the flat painting, which stays underneath, so
+a missing file costs only depth. They lean with the pointer, drift a little by themselves, and come forward when someone
+walks in. Anyone who asks for less motion or less data gets the flat painting. They are used for the arch and the Quiet
+Grove (`index.html`), the opening, the Atlas cover, and the entrance and room of all 13 places (`ui/journey.js`, where
+the layers, the painted doorway and the hotspots share one box, so everything lines up at any size).
 
-**The scenes.** A scene is one of the Garden's own paintings cut into four sheets, `art/paper/<scene>-0..3.webp`, back to
-front. `GardenPaper.mount(host, scene, { pop, pos })` in `ui/paper.js` stands them up in CSS 3D; they lean with the
-pointer, breathe a little when left alone and stay still under reduced motion. `ui/journey.js` lays the same sheets over
-each place on the map, in one shared box with the painted doorway and the hotspots, so everything lines up at any size.
-The original painting stays underneath there, so a missing sheet costs only depth.
-
-**Cutting one.** Outlines live in `tools/paper/scenes.json`, in % of the picture. Then:
+**Parting one.** Rough outlines live in `tools/layers/scenes.json`, in % of the picture. Then:
 
     pip install opencv-contrib-python-headless numpy pillow
-    python tools/paper/cut.py <scene>       # or: map
+    python tools/layers/cut.py <scene>
 
-The script moves each outline on to the painted edge and adds the cream rim, shadow and paper grain. It invents nothing:
-what a nearer sheet hides is filled with the colours beside it. When a painting in `art/` changes, cut its
-scene again.
+The script moves each outline on to the painted edge, by up to 2% across and 4% down, so keep an outline at least that
+far from small things such as a lantern, or they are cut in two. It invents nothing: what a nearer layer hides is filled
+with the colours beside it. When a painting in `art/` changes, part its scene again.
 
-**The look.** `ui/paper.css` loads last on every page and holds the whole paper look: colours and shapes at the top, then
-buttons, top bar, panels, menu, map, places, lettering. To see a page as it was, leave that one file out.
+**The first visit.** The arch leads someone new to `index.html#story`, `#story-2` and `#story-3`, then `atlas.html`, then
+`map.html`. Each page has its own address, so Back works. `garden-storybook-v1` (`{ read, atlas }`) remembers the visit:
+after it the arch goes straight to the map, the Atlas shows "This is your Atlas" only once, and the map suggests the Atlas
+to anyone who hasn't met it. Someone who already keeps things here skips all of it. The first line written in the Atlas is
+kept in `atlas-reflection-pool-v1` like any other. Old addresses (`#grove`, `#welcome`) still work, and Lumina's welcome
+plays at `index.html#meet-lumina`.
+
+**The map.** It opens on the painting, under clouds that part while it can already be used. `map.html?3d` opens the 3D
+map. Places glow from within; only keyboard focus draws an edge.
 
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns

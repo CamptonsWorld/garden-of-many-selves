@@ -1,0 +1,20 @@
+/* The painted layers (ui/layers.js). Each one melts into the one behind it: soft edges, no outlines. */
+.gl{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.gl.on{opacity:1}
+.gl-view{position:absolute}
+.gl-layer{position:absolute;inset:0;background:0 0/100% 100% no-repeat;will-change:transform;backface-visibility:hidden}
+/* a breath of mist between the far layer and the nearer ones (the picture joins up with itself, so it can drift for ever) */
+.gl-mist{position:absolute;left:0;top:30%;width:200%;height:62%;background:url(../art/layers/mist.webp) 0 0/50% 100% repeat-x;opacity:.4;animation:gl-drift 140s linear infinite}
+.gl.still .gl-mist{animation-play-state:paused}
+@keyframes gl-drift{to{transform:translate3d(-50%,0,0)}}
+
+/* a place on the map: the layers ride on the painting's own box, through the same moves (ui/map.css) */
+.w-depth{position:absolute;transform-origin:var(--ox,50%) var(--oy,50%)}
+.w-layer.deep.kb img{animation:none}
+.w-layer.rise .w-depth{animation:w-rise 1.3s var(--g-ease) both}
+.w-layer.near .w-depth{animation:none;transition:transform .95s cubic-bezier(.55,0,.2,1);transform:scale(var(--near,2.4))}
+.w-layer.through .w-depth{transition:transform .75s cubic-bezier(.7,0,.5,1),opacity .75s;transform:scale(calc(var(--near,2.4)*2.4))}
+.w-layer.deep .w-portal.door:not(.opening,:hover,:focus-visible) .p-leaf{opacity:0}
+/* the way in glows; only the keyboard draws its edge */
+.w-portal:hover:not(:focus-visible)::before{border-color:transparent}
+.w-portal.door::after{border:0;background:radial-gradient(closest-side,rgba(255,226,150,.5),rgba(255,206,120,.16) 60%,transparent)}

@@ -118,8 +118,8 @@ addEventListener("storage",()=>page());
 addEventListener("pageshow",()=>page());
 
 /* a first visit: what the Atlas is, a first page, then the map */
-const story=window.GardenPaper?.story;
-window.GardenPaper?.mount($("atlas-scene"),"atlas-room",{pos:"50% 62%"});
+const story=window.GardenLayers?.story;
+window.GardenLayers?.mount($("hero-art"),"atlas-secret",{pos:"50% 0%",at:"50% 40%",flat:document.querySelector(".atlas-hero img.paint"),scrolls:true});
 if(story&&!story.known){
  document.body.classList.add("first-read");$("atlas-title").textContent="This is your Atlas";
  $("first-line").onsubmit=e=>{
@@ -136,7 +136,7 @@ if(story&&!story.known){
 }else story?.set("atlas");
 
 /* the compass's journey strip sits under the hero's buttons */
-{const strip=$("my-journey");if(strip)document.querySelector(".atlas-cover .hero-in").append(strip)}
+{const strip=$("my-journey");if(strip)document.querySelector(".atlas-hero .hero-in").append(strip)}
 const start=location.hash;
 toc();page();loadProfile();
 if(start==="#keep")setTimeout(()=>$("keep").scrollIntoView(),300);

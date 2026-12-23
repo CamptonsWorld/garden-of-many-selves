@@ -363,8 +363,8 @@ function setCohesionScene(key){
 }
 function roomArt(id){return id==="crypt"?"crypt-goddess":id==="oracle"?"oracle-refined-room":id+"-room"}
 function prefetch(id){if(!places[id])return;load("art/"+pathArt(id)+".webp");load("art/"+roomArt(id)+".webp");
- if(window.GardenPaper)for(const s of[pathArt(id),roomArt(id)])GardenPaper.sheets(s).forEach(load);else if(id!=="atlas")load("art/"+id+"-aerial.webp")}
-function clearPaper(layer){layer._paper?.scene.remove();layer._paper?.box.remove();layer._paper=null;layer.classList.remove("has-paper")}
+ if(id!=="atlas")load("art/"+id+"-aerial.webp");if(window.GardenLayers?.on)for(const s of[pathArt(id),roomArt(id)])GardenLayers.files(s).forEach(load)}
+function clearDepth(layer){layer._deep?.scene.remove();layer._deep?.box.remove();layer._deep=null;layer.classList.remove("deep")}
 async function show(src,cls,focus,opts={}){
  const current=turn;
  let i=await Promise.race([load(src),wait(opts.patience??220).then(()=>null)]),used=src;
@@ -372,25 +372,29 @@ async function show(src,cls,focus,opts={}){
  if(current!==turn)return null;
  const next=layers[front^1],cur=layers[front];const img=next.querySelector("img");
  img.src=used;img.alt=opts.alt||"";next.className="w-layer";["--ox","--oy","--near"].forEach(k=>next.style.removeProperty(k));
- // places whose painting has been cut into paper stand up as a scene. The flat painting stays underneath for its words and
- // size, and both are drawn a little larger than the window so the edges stay out of sight when the paper leans
- const sceneName=src.replace(/^art\/|\.webp$/g,""),paper=window.GardenPaper?.has(sceneName);
- next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus,paper?1.075:1];
+ // a painting that has been parted into layers drifts gently: the layers lie over the painting, and both are drawn a
+ // little larger than the window so their edges stay out of sight
+ const scene=src.replace(/^art\/|\.webp$/g,""),deep=!!window.GardenLayers?.on&&GardenLayers.has(scene);
+ next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus,deep?1.075:1];
  const box=cover(img,...next._nat);
- clearPaper(next);
- if(paper){
-  const pbx=document.createElement("div");pbx.className="w-paper";place(pbx,box);next.append(pbx);
-  const pp=GardenPaper.mount(pbx,sceneName,{over:1});next._paper={box:pbx,scene:pp};pp.ready.then(()=>{if(next._paper?.box===pbx)next.classList.add("has-paper")});
+ clearDepth(next);
+ if(deep){
+  const db=document.createElement("div");db.className="w-depth";place(db,box);next.append(db);next.classList.add("deep");
+  const mine=next._deep={box:db,scene:GardenLayers.mount(db,scene,{over:1,at:focus?focus[0]+"% "+focus[1]+"%":"50% 50%"})};
+  mine.scene.ready.then(ok=>{if(!ok&&next._deep===mine)clearDepth(next)});
  }
  placePortal(next,opts.portal,box,used);
  if(used!==src)load(src).then(f=>{if(f.naturalWidth&&img.getAttribute("src")===used){img.src=src;next.querySelector(".p-leaf")?.style.setProperty("background-image","url('"+src+"')")}});
- next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();clearPaper(cur)}},1100);front^=1;return box}
+ next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();clearDepth(cur)}},1100);front^=1;return box}
 
 /* painted portals: the entrance in the picture is the way in */
 function placePortal(layer,id,box,src){
  layer.querySelector(".w-pbox")?.remove();const P=id&&portals[id];if(!P)return;
  const pb=document.createElement("div");pb.className="w-pbox";place(pb,box);
- const b=document.createElement("button");b.type="button";b.className="w-portal "+P.t;b.style.cssText="--x:"+P.x+";--y:"+P.y+";--w:"+P.w+";--h:"+P.h;b.setAttribute("aria-label",places[id][5]);
+ const b=document.createElement("button");b.type="button";b.className="w-portal "+P.t;
+ // a painted door only lines up with the layers at rest, so they settle while someone is at the door
+ if(P.t==="door")for(const[on,off]of[["pointerenter","pointerleave"],["focus","blur"]]){b.addEventListener(on,()=>layer._deep?.scene.level());b.addEventListener(off,()=>{if(!portalBusy)layer._deep?.scene.level(false)})}
+ b.style.cssText="--x:"+P.x+";--y:"+P.y+";--w:"+P.w+";--h:"+P.h;b.setAttribute("aria-label",places[id][5]);
  let inner='<span class="p-light"></span>';
  if(P.t==="door"){const x0=P.x-P.w/2,y0=P.y-P.h/2;inner='<span class="p-glow"></span><span class="p-leaf" style="background-image:url(\''+src+'\');background-size:'+(10000/P.w).toFixed(2)+'% '+(10000/P.h).toFixed(2)+'%;background-position:'+(x0/(100-P.w)*100).toFixed(3)+'% '+(y0/(100-P.h)*100).toFixed(3)+'%"></span>'}
  if(P.t==="water")inner+='<span class="p-rip"></span><span class="p-rip"></span><span class="p-rip"></span>';
@@ -406,7 +410,7 @@ async function openPortal(id){
  const current=turn,proceed=()=>{if(current===turn)location.hash="room-"+id};
  prefetch(id);
  if(reduce.matches||!P||!btn){proceed();return}
- portalBusy=true;loc.classList.add("portal");L._paper?.scene.level(); // lay the paper square so the painted doorway lines up
+ portalBusy=true;loc.classList.add("portal");L._deep?.scene.level(); // bring the layers to rest so the painted doorway lines up
  const near=Math.min(4.6,Math.max(1.5,38/Math.max(P.h,P.w*.6)));
  L.style.setProperty("--ox",P.x+"%");L.style.setProperty("--oy",P.y+"%");L.style.setProperty("--near",near);
  L.classList.remove("kb","rise");btn.classList.add("opening");L.offsetWidth;L.classList.add("near");
@@ -429,13 +433,13 @@ function layoutSpots(box){
  s.style.setProperty("--crop-left",-box.left+"px");
  s.style.setProperty("--crop-right",($("scene").clientWidth-box.left)+"px");
 }
-function layoutScene(){const L=layers[front];if(!loc.hidden&&L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);for(const el of[L.querySelector(".w-pbox"),L._paper?.box])if(el)place(el,b)}}
+function layoutScene(){const L=layers[front];if(!loc.hidden&&L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);for(const el of[L.querySelector(".w-pbox"),L._deep?.box])if(el)place(el,b)}}
 if(window.ResizeObserver)new ResizeObserver(layoutScene).observe($("scene"));else addEventListener("resize",layoutScene);
 function focusFor(id,inside){const o=objects[id];if(!inside||!o)return approachSpot[id];const xs=o.map(x=>x[4]),ys=o.map(x=>x[5]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
 
 /* scene drag (when the painting is wider than the screen) */
 (()=>{let d=null;const sc=$("scene");sc.addEventListener("pointerdown",e=>{if(e.target.closest("button,a")||portalBusy)return;const L=layers[front];const img=L.querySelector("img");d={x:e.clientX,l:parseFloat(img.style.left)||0,w:parseFloat(img.style.width)||innerWidth}});
- addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(sc.clientWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";for(const el of[L.querySelector(".w-pbox"),L._paper?.box])if(el)el.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
+ addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(sc.clientWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";for(const el of[L.querySelector(".w-pbox"),L._deep?.box])if(el)el.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
 
 function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
@@ -526,7 +530,7 @@ async function enterPlace(id,{walk=false}={}){
  $("return-map").hidden=false;
  setRoomLinks(id);
  dismissActivity();G.sound.scene(scenes[id],id);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
- if(walk&&!reduce.matches&&id!=="atlas"&&!window.GardenPaper?.has(pathArt(id))){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(390)}
+ if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(390)}
  if(active!==p||current!==turn)return;
  await show("art/"+pathArt(id)+".webp","rise",approachSpot[id],{alt:p[1]+" viewed from the approaching path",portal:id});
  if(current!==turn)return;
@@ -535,7 +539,7 @@ async function enterPlace(id,{walk=false}={}){
 }
 async function enterRoom(id,{animate=true}={}){
  const current=turn,p=places[id];active=p;dismissActivity();$("room-hotspots").hidden=true;
- if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];L.style.setProperty("--ox",ax+"%");L.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");
+ if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];L.style.setProperty("--ox",ax+"%");L.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");L._deep?.scene.walk(1050);
   const f=$("w-flash"),b=img.getBoundingClientRect();f.style.setProperty("--fx",(b.left+b.width*ax/100)+"px");f.style.setProperty("--fy",(b.top+b.height*ay/100)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");G.sound.ui("whoosh");
   await new Promise(r=>setTimeout(r,720))}
  if(current!==turn)return;
@@ -569,7 +573,7 @@ function route(){
  const treeFlight=params.get("from")==="door"&&m?.[1]==="room"&&id==="self"&&firstFlight&&!reduce.matches;
  const target=Object.hasOwn(places,id)&&!treeFlight;
  setCohesionScene(target?m[1]+"-"+id:null);
- if(!$("w-flat-img").hasAttribute("src"))$("w-flat-img").src=location.protocol==="file:"?window.gardenMap.image:"art/paper/map.webp";
+ if(!$("w-flat-img").hasAttribute("src"))$("w-flat-img").src=window.gardenMap.image;
  $("map").hidden=target;
  worldBox.inert=!!(target);
  worldBox.setAttribute("aria-hidden",String(worldBox.inert));
@@ -584,10 +588,10 @@ function route(){
  G.sound.scene("map");
  G.lumina.set(mapSay);
  refreshProgress();syncMist();setZoomUI(false);positionPins();
- // the map unfolds and is ready at once; only the arch's flight to the Tree still travels through the clouds
- if(firstFlight&&!treeFlight)$("w-flat").classList.add("unfold");
+ // the clouds part over a map that is ready at once; only the arch's flight to the Tree travels through them
+ if(firstFlight&&!treeFlight&&!reduce.matches){const b=document.body;b.classList.add("cloud-parting");setTimeout(()=>b.classList.remove("cloud-parting"),2300)}
  firstFlight=false;
- // the map opens as cut paper; 3D is one tap away (or ?3d in the address)
+ // the map opens on the painting; 3D is one tap away (or ?3d in the address)
  const auto3D=params.has("3d")&&!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
  if(treeFlight)descend(turn,auto3D,true);
  else{

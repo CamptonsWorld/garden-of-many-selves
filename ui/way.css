@@ -229,10 +229,12 @@ body[data-place-id=oracle] #host-dani{left:4%}
 
 /* Discoverable places remain buttons. Only the painted mist ignores touches. */
 .w-haze{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;pointer-events:none}
-.w-mist{position:absolute;width:20%;height:26%;transform:translate(-50%,-50%);pointer-events:none;
- background:radial-gradient(ellipse 42% 45% at 43% 54%,#d9e5e4a6,transparent),
- radial-gradient(ellipse 38% 41% at 61% 42%,#d1ddec85,transparent),
- radial-gradient(ellipse closest-side,#d5e3e499,#b7cfcf75 48%,transparent)}
+.w-mist{position:absolute;width:22%;height:27%;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(ellipse 40% 34% at 36% 58%,#e3edec8c,transparent),
+ radial-gradient(ellipse 36% 30% at 66% 44%,#d9e5f073,transparent),
+ radial-gradient(ellipse closest-side,#d5e3e44d,#c3d8d82e 55%,transparent)}
+@media (prefers-reduced-motion:no-preference){.w-mist{animation:mist-breathe 15s ease-in-out infinite alternate}.w-mist:nth-child(3n+1){animation-duration:19s;animation-delay:-7s}.w-mist:nth-child(3n+2){animation-duration:23s;animation-delay:-13s}}
+@keyframes mist-breathe{from{transform:translate(-55%,-49%) scale(.96);opacity:.72}to{transform:translate(-45%,-52%) scale(1.1);opacity:1}}
 #w-world .w-pin.mist .w-lamp,#destinations .w-chip.mist small{
  background:radial-gradient(circle at 40% 35%,#f4f6f8,#a6b4bc);color:#172728;border-color:#d6e1eb}
 #w-world .w-pin.mist:not(.quest-next) .w-lamp{box-shadow:0 0 0 3px #10201a99,0 0 14px 2px #dde6ff55}
@@ -260,6 +262,10 @@ body[data-place-id=oracle] #host-dani{left:4%}
  100%{background-color:transparent;opacity:0}}
 @keyframes part-clouds{0%{transform:scale(.94)}to{transform:translate(-4%,6%) scale(3.4);opacity:0}}
 @keyframes near-clouds{from{transform:rotate(180deg)}to{transform:rotate(189deg) scale(3);opacity:0}}
+/* opening the map: the clouds part over a painting that can already be used */
+.cloud-parting .cloud-bank{display:block;animation:sky-clear 2.2s ease-out forwards}
+.cloud-parting .cloud-bank::before{animation:part-clouds 2.1s ease-in forwards}
+.cloud-parting .cloud-bank::after{animation:near-clouds 1.8s ease-in forwards}
 body.w-intro-play #w-world{inset:0;width:100%;height:100%;z-index:100}
 body.w-intro-play #w-gl{transition:none}
 body.w-intro-play :is(#w-here,#w-pins,#map,.w-top,#g-lumina){visibility:hidden}
@@ -278,36 +284,33 @@ body.w-intro-play :is(#w-here,#w-pins,#map,.w-top,#g-lumina){visibility:hidden}
 .w-intro-play .valley-mist{opacity:.7}
 
 #w-world .w-pin[hidden]{display:none}
-#w-world .w-pin{justify-content:center;overflow:visible;pointer-events:none;--edge:#ffeab2}
+#w-world .w-pin{justify-content:center;overflow:visible;pointer-events:none}
 #w-world .w-pin .landmark{position:absolute;left:50%;top:50%;overflow:visible;pointer-events:none}
-.landmark path{pointer-events:all;cursor:pointer;fill:#ffe89708;stroke:var(--edge);stroke-width:1.6;filter:drop-shadow(0 0 3px var(--edge));stroke-linejoin:round}
+/* a place is lit softly from within, never outlined; only the keyboard shows its edge */
+.landmark path{pointer-events:all;cursor:pointer;fill:#fff1b8;fill-opacity:0;stroke:none;stroke-linejoin:round;filter:blur(7px);transition:fill-opacity .45s}
 #w-world .w-pin b{
  position:absolute;left:50%;top:50%;width:max-content;pointer-events:auto;
  margin:0;padding:2px 4px;border:0;transition:color .18s;
 }
 #w-world .w-pin{width:44px;height:44px;box-sizing:border-box}
 #w-world .w-pin .landmark path{cursor:pointer}
-#w-world .w-pin:focus-visible path{stroke:#fff;filter:drop-shadow(0 0 4px #edc065)}
+#w-world .w-pin:focus-visible path{stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 4px #edc065)}
 @media(max-width:700px){
  /* Let the smaller painting show through while retaining the discovery mist. */
  #w-world .w-haze{opacity:.42}
- #w-world .w-pin.mist:not(.quest-next) path{fill:#e1e9ff0d}
  #w-world .w-pin b{padding:1px 1px;font-style:normal;font-size:clamp(10px,3.1vw,12px);text-shadow:0 1px 2px #04140e,0 0 3px #04140e}
  #w-world .w-pin b::before{inset:-.28em -.5em;background:radial-gradient(ellipse closest-side,#071912ee 20%,#071912ab 68%,transparent)}
  #w-world .w-pin .landmark{filter:drop-shadow(0 1px 1px #13231777)}
  html.g body.w-body:has(#map:not([hidden])) #g-lumina{left:6px;right:auto;top:calc(var(--mast) + 5px)}
  html.g body.w-body:has(#map:not([hidden])) #g-lumina .g-lumi-btn{width:32px;height:32px}
 }
-#w-world .w-pin.mist{--edge:#e5eef6ad}
-.w-pin.mist path{fill:#e1e9ff29;stroke-dasharray:3 4;stroke-linecap:round}
-#w-world .w-pin.visited{--edge:#ffdf52}
-.w-pin.visited path{fill:#ffcb410d;stroke-width:2.2}
-#w-world .w-pin:is(.on,:focus-visible){--edge:#fff8db;z-index:5}
-.w-pin:is(.on,:focus-visible,[aria-current]) path{stroke-width:3;fill:#fff4bc26}
-#w-world .w-pin[data-place="self"].quest-next{--edge:#ffdf78}
-#w-world .w-pin[data-place="self"].quest-next path{fill:#ffd87535;stroke-width:2.7}
-#w-world .w-pin[data-place="self"].quest-next b{color:#fff1ae;text-shadow:0 1px 3px #10261c,0 0 7px #9c5806}
-.w-pin.quest-next path{filter:drop-shadow(0 0 3px #fff9de) drop-shadow(0 0 5px #ffcb54)}
+#w-world .w-pin:is(.on,:focus-visible){z-index:5}
+.w-pin:is(.on,[aria-current]) path{fill-opacity:.3}
+#w-world .w-pin.visited b{color:#ffdf8f}
+.w-pin.quest-next path{fill:#ffd36a;fill-opacity:.34}
+#w-world .w-pin.quest-next b{color:#fff1ae;text-shadow:0 1px 3px #10261c,0 0 7px #9c5806}
+@media (prefers-reduced-motion:no-preference){.w-pin.quest-next:not(.on) path{animation:place-glow 4.6s ease-in-out infinite alternate}}
+@keyframes place-glow{from{fill-opacity:.18}to{fill-opacity:.46}}
 #w-world .w-pin:focus-visible{outline:none}
 #w-world .w-pin:focus-visible b{outline:2px solid white;outline-offset:2px}
 #w-world.flying .w-pin :is(b,path){pointer-events:none}
@@ -315,3 +318,22 @@ body.w-intro-play :is(#w-here,#w-pins,#map,.w-top,#g-lumina){visibility:hidden}
 
 #w-world .w-pin[data-place=campfire] .w-full{display:none}
 #w-world .w-pin[data-place=campfire] .w-short{display:inline}
+
+/* "Where to next": one clear step, with everything else folded beneath it */
+html.g #w-dock #where-now a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;box-sizing:border-box;margin-top:8px;padding:9px 20px;border-radius:999px;color:#2a1a04;font:600 15px/1.25 var(--g-sans);text-decoration:none;
+ background:linear-gradient(180deg,#fff0c4,#e4bd6c 55%,#c99a45);box-shadow:inset 0 1px 0 #fff8e0,0 10px 24px -10px rgba(244,184,96,.6);transition:filter .25s,box-shadow .3s}
+html.g #w-dock #where-now a:hover{filter:brightness(1.07);box-shadow:inset 0 1px 0 #fff8e0,0 10px 30px -6px rgba(244,184,96,.85)}
+.way-more{margin-top:8px}
+.way-more>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;color:#f3e2b5;font:500 15px/1.3 var(--g-sans)}
+.way-more>summary::-webkit-details-marker{display:none}
+.way-more>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.way-more[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.way-more>summary:hover{color:#fff6dc}
+.way-more .way-favorites:first-of-type{margin-top:2px}
+
+/* the first time on the map */
+.map-note{position:fixed;z-index:70;left:24px;bottom:calc(var(--tools,64px) + 24px);box-sizing:border-box;width:min(416px,calc(100vw - 32px));padding:22px 24px 24px;border-radius:20px;color:#f6ecd3;background:linear-gradient(180deg,rgba(18,38,30,.95),rgba(7,17,13,.97));box-shadow:0 26px 60px -18px #000,0 0 60px -30px #f4b860}
+.map-note h2{margin:0 0 6px;font:400 1.5rem/1.15 var(--g-display);color:#fbe7b4}
+.map-note p{margin:0 0 18px;font:500 1.12rem/1.45 var(--g-serif);color:#f3ead6}
+.map-note div{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:700px){.map-note{left:16px;right:16px;bottom:18px;width:auto}}

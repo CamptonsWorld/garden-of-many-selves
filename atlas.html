@@ -7,33 +7,48 @@
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="stylesheet" href="ui/garden-ui.css?v=lantern1"><link rel="stylesheet" href="ui/pages.css">
 <link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
-<link rel="stylesheet" href="ui/compass.css">
-<script src="ui/paper.js"></script><script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
-<script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js?v=paper1"></script><script defer src="ui/compass.js"></script>
-<script defer src="atlas-sheet.js?v=paper1"></script>
-<link rel="stylesheet" href="ui/paper.css"><link rel="stylesheet" href="ui/storybook.css">
+<link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="ui/layers.css">
+<script src="ui/layers.js"></script><script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
+<script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/compass.js"></script>
+<script defer src="atlas-sheet.js?v=layers1"></script>
 </head>
 <body>
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="field-nav" aria-label="Garden navigation"><a class="button" id="atlas-back" href="index.html">Back</a><a class="button" href="map.html">Back to map</a></nav></header>
 <main class="sheet-page atlas-page g-noglass g-norev" id="atlas">
 
-<section class="atlas-cover" aria-labelledby="atlas-title">
- <div class="atlas-scene" id="atlas-scene" role="img" aria-label="An open book on a desk above the evening garden, with a tree, a pool and a pressed flower on its pages"></div>
- <div class="hero-in">
-  <h1 id="atlas-title">Personal Atlas</h1>
-  <p class="lead at-back">Your character, your days, the moments you kept and the flowers you pressed, in one book.</p>
-  <p class="lead at-new">This is the journal you’ll carry through the Garden. Each place you visit offers something small to try, and what you choose to keep is written here.</p>
-  <ul class="at-how at-new">
-   <li><b>One book, seven chapters</b>Your portrait, your days, your reflections, your quests, your flowers, what you’re growing, and a place to rest.</li>
-   <li><b>It fills as you wander</b>Keep a line at the Reflection Pool or press a flower, and it appears in its own chapter.</li>
-   <li><b>It belongs to you</b>Your journal stays in this browser. Save it to a file whenever you’d like a copy.</li>
-  </ul>
-  <form class="at-first at-new" id="first-line">
-   <label for="first-words">What brings you to the Garden today?</label>
-   <textarea id="first-words" rows="3" maxlength="4000"></textarea>
-   <div class="at-row"><button type="submit" class="p-btn">Keep my first page</button><p id="first-status" role="status">A single word is a whole page. You can leave it blank, too.</p></div>
-  </form>
-  <div class="at-row at-on at-new"><p>When you’re ready, the map will light the way to your first place.</p><a class="p-btn gold" id="to-map" href="map.html">Choose my first place</a></div>
+<section class="atlas-hero" aria-labelledby="atlas-title">
+ <img class="paint" src="art/sheets/atlas-secret.webp" srcset="art/sheets/atlas-secret-small.webp 800w, art/sheets/atlas-secret.webp 1600w" sizes="100vw" alt="Friends lean over a great open Atlas in the Wisdom Library while Lumina, the Garden's guide, holds up a golden key above a painted map">
+ <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+ <div class="hero-in sh-rise">
+  <p class="sheet-kicker">Your field book</p>
+  <h1 class="sheet-title" id="atlas-title">Personal Atlas</h1>
+  <p class="sheet-lead at-back">The living manuscript of you. Your character, your days, the moments you kept and the flowers you pressed, in one book that never leaves this browser unless you carry it.</p>
+  <div class="sh-row at-back">
+   <a class="sh-btn gold" href="#atlas-features">Open my Atlas</a>
+   <a class="sh-btn" href="character.html">My character</a>
+   <a class="sh-btn" href="world/atlas.html">Walk into it in 3D</a>
+   <a class="sh-btn" href="#keep">Keep my Atlas</a>
+  </div>
+  <!-- a first visit: what the Atlas is, a first page, then the map (atlas-sheet.js) -->
+  <div class="at-new">
+   <div>
+    <p class="sheet-lead">This is the journal you’ll carry through the Garden. Each place you visit offers something small to try, and what you choose to keep is written here.</p>
+    <ul class="at-how">
+     <li><b>One book, seven chapters</b>Your portrait, your days, your reflections, your quests, your flowers, what you’re growing, and a place to rest.</li>
+     <li><b>It fills as you wander</b>Keep a line at the Reflection Pool or press a flower, and it appears in its own chapter.</li>
+     <li><b>It belongs to you</b>Your journal stays in this browser. Save it to a file whenever you’d like a copy.</li>
+    </ul>
+   </div>
+   <div>
+    <form class="folio at-first" id="first-line">
+     <h3><label for="first-words">What brings you to the Garden today?</label></h3>
+     <textarea id="first-words" rows="3" maxlength="4000"></textarea>
+     <button type="submit" class="sh-btn">Keep my first page</button>
+     <p class="sheet-status" id="first-status" role="status">A single word is a whole page. You can leave it blank, too.</p>
+    </form>
+    <p class="at-on"><a class="sh-btn gold" id="to-map" href="map.html">Choose my first place</a><span>The map will light the way.</span></p>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -46,7 +61,6 @@
   </nav>
   <article class="folio page" id="page" role="tabpanel" aria-live="polite"></article>
  </div>
- <p class="muted" style="text-align:center;margin-top:18px"><a href="world/atlas.html" style="color:#e9d29a">Walk into your Atlas in 3D</a></p>
 </section>
 
 <section class="keep-panel folio folio-dark sh-rise" id="keep" aria-labelledby="keep-title">
