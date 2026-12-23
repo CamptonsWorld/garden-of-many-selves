@@ -138,6 +138,8 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- Lumina's map line says "scroll to lean closer", which only the 3D map does now that the map opens flat. A new line needs
+  a new clip (`ui/voice/README.md`).
 - Paper storybook: the standalone story scenes (Campfire, Cove, Creek, Fairy House, Heart Cave, Little Lanterns, Mira, the
   fox guide, the walks and trials, the Wardrobe) and the 3D Garden keep their earlier look.
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
