@@ -451,7 +451,8 @@ function addQuestions(){
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
   if(page==="index"&&location.hash==="#meet-lumina"){welcome();seen=true}
-  if(!seen&&page!=="index"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
+  // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
+  if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice

@@ -1,87 +1,78 @@
 <!doctype html>
 <html lang="en" class="g">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Personal Atlas · Garden of Many Selves</title>
 <meta name="description" content="Discover the Personal Atlas, the living manuscript of you. Open your character, Daily Tending, reflections, quests, Herbarium and Intention Plot, and keep a copy of it all.">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="stylesheet" href="ui/garden-ui.css?v=lantern1"><link rel="stylesheet" href="ui/pages.css">
-<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
-<link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="ui/layers.css">
-<script src="ui/layers.js"></script><script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
+<link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="ui/layers.css">
+<link rel="stylesheet" href="ui/book.css"><link rel="stylesheet" href="ui/wisp.css"><link rel="stylesheet" href="ui/atlas.css">
+<script src="ui/layers.js"></script><script src="ui/book.js"></script><script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
+<script defer src="garden-data.js"></script><script defer src="ui/garden-today.js"></script>
 <script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/compass.js"></script>
-<script defer src="atlas-sheet.js?v=layers1"></script>
+<script defer src="ui/wisp.js"></script><script defer src="atlas-sheet.js?v=book1"></script>
 </head>
 <body>
 <header class="bar g-topbar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="field-nav" aria-label="Garden navigation"><a class="button" id="atlas-back" href="index.html">Back</a><a class="button" href="map.html">Back to map</a></nav></header>
-<main class="sheet-page atlas-page g-noglass g-norev" id="atlas">
+<main class="atlas-page g-noglass g-norev" id="atlas">
+ <div class="at-room" id="hero-art" aria-hidden="true"><img src="art/atlas-room.webp" alt="" fetchpriority="high"></div>
+ <canvas class="at-flies" id="at-flies" aria-hidden="true"></canvas>
 
-<section class="atlas-hero" aria-labelledby="atlas-title">
- <img class="paint" src="art/sheets/atlas-secret.webp" srcset="art/sheets/atlas-secret-small.webp 800w, art/sheets/atlas-secret.webp 1600w" sizes="100vw" alt="Friends lean over a great open Atlas in the Wisdom Library while Lumina, the Garden's guide, holds up a golden key above a painted map">
- <div class="hero-art" id="hero-art" aria-hidden="true"></div>
- <div class="hero-in sh-rise">
-  <p class="sheet-kicker">Your field book</p>
-  <h1 class="sheet-title" id="atlas-title">Personal Atlas</h1>
-  <p class="sheet-lead at-back">The living manuscript of you. Your character, your days, the moments you kept and the flowers you pressed, in one book that never leaves this browser unless you carry it.</p>
-  <div class="sh-row at-back">
-   <a class="sh-btn gold" href="#atlas-features">Open my Atlas</a>
-   <a class="sh-btn" href="character.html">My character</a>
-   <a class="sh-btn" href="world/atlas.html">Walk into it in 3D</a>
-   <a class="sh-btn" href="#keep">Keep my Atlas</a>
-  </div>
-  <!-- a first visit: what the Atlas is, a first page, then the map (atlas-sheet.js) -->
-  <div class="at-new">
-   <div>
-    <p class="sheet-lead">This is the journal you’ll carry through the Garden. Each place you visit offers something small to try, and what you choose to keep is written here.</p>
-    <ul class="at-how">
-     <li><b>One book, seven chapters</b>Your portrait, your days, your reflections, your quests, your flowers, what you’re growing, and a place to rest.</li>
-     <li><b>It fills as you wander</b>Keep a line at the Reflection Pool or press a flower, and it appears in its own chapter.</li>
-     <li><b>It belongs to you</b>Your journal stays in this browser. Save it to a file whenever you’d like a copy.</li>
-    </ul>
-   </div>
-   <div>
-    <form class="folio at-first" id="first-line">
-     <h3><label for="first-words">What brings you to the Garden today?</label></h3>
-     <textarea id="first-words" rows="3" maxlength="4000"></textarea>
-     <button type="submit" class="sh-btn">Keep my first page</button>
-     <p class="sheet-status" id="first-status" role="status">A single word is a whole page. You can leave it blank, too.</p>
-    </form>
-    <p class="at-on"><a class="sh-btn gold" id="to-map" href="map.html">Choose my first place</a><span>The map will light the way.</span></p>
-   </div>
-  </div>
- </div>
-</section>
+ <section class="bk deep steady" id="atlas-features" aria-labelledby="atlas-title">
+  <div class="bk-marks" id="toc" role="tablist" aria-label="Bookmarks in my Atlas"></div>
+  <div class="bk-paper" aria-hidden="true"></div>
+  <div class="bk-body" id="page">
 
-<section id="atlas-features" aria-labelledby="atlas-features-title">
- <h2 class="sr" id="atlas-features-title">Your Atlas pages</h2>
- <div class="book sh-rise">
-  <nav class="folio toc" aria-label="Chapters of my Atlas">
-   <h2>Chapters</h2>
-   <ol role="tablist" aria-orientation="vertical" id="toc"></ol>
-  </nav>
-  <article class="folio page" id="page" role="tabpanel" aria-live="polite"></article>
- </div>
-</section>
+   <!-- today: a line to write, and everything the Atlas holds at a glance (atlas-sheet.js fills in what is there now) -->
+   <article class="bk-spread" data-id="today" id="spread-today" role="tabpanel" aria-labelledby="tab-today">
+    <div class="bk-page at-today">
+     <p class="at-when" id="at-when"></p>
+     <h1 id="atlas-title" tabindex="-1">Personal Atlas</h1>
+     <p class="at-new">This is the journal you’ll carry through the Garden. What you choose to keep is written here.</p>
+     <p class="at-old" id="at-old">The living manuscript of you, in one book that never leaves this browser unless you carry it.</p>
+     <button type="button" class="at-last" id="at-last" hidden></button>
+     <button type="button" class="wisp-ask" id="at-ask" hidden><span class="wisp-dot" aria-hidden="true"></span><span class="wisp-say">Shall I show you around?</span></button>
+     <form class="at-line" id="first-line">
+      <label for="first-words" id="first-ask">What brings you to the Garden today?</label>
+      <textarea id="first-words" rows="3" maxlength="4000"></textarea>
+      <div><button type="submit" class="bk-btn go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C12 4 6.5 9.5 6.5 17.5L4 20M6.5 17.5C13 17.5 18.5 12 20 4M9.5 14.5h5.5M12.5 11.5h4"/></svg><span>Keep this line</span></button>
+      <p id="first-status" role="status">A single word is a whole page.</p></div>
+     </form>
+    </div>
+    <div class="bk-page">
+     <h2 class="at-h">Everything you keep</h2>
+     <div class="at-tiles" id="at-tiles"></div>
+    </div>
+   </article>
+   <!-- the seven chapters are set here by atlas-sheet.js -->
 
-<section class="keep-panel folio folio-dark sh-rise" id="keep" aria-labelledby="keep-title">
- <div>
-  <h2 id="keep-title">Keep my Atlas</h2>
-  <p>Everything you keep in the Garden lives only in this browser. It isn't sent anywhere, it doesn't sync, and clearing the browser clears it.</p>
-  <p>Save it to a file to keep it safe or carry it to another device, and open that file here to bring it back. You can lock the file with a password when the account panel is available.</p>
-  <div class="sh-row">
-   <button type="button" class="sh-btn gold" id="keep-save">Save my Atlas to a file</button>
-   <button type="button" class="sh-btn" id="keep-open">Open a saved Atlas</button>
-   <button type="button" class="sh-btn" id="keep-read" hidden>A printable copy</button>
+   <article class="bk-spread" data-id="keep" id="keep" role="tabpanel" aria-labelledby="tab-keep" hidden>
+    <div class="bk-page">
+     <h2 id="keep-title" tabindex="-1">Keep my Atlas</h2>
+     <p>Everything you keep in the Garden lives only in this browser. It isn’t sent anywhere, it doesn’t sync, and clearing the browser clears it.</p>
+     <p>Save it to a file to keep it safe or carry it to another device, and open that file here to bring it back. You can lock the file with a password when the account panel is available.</p>
+     <div class="at-acts" id="keep-acts">
+      <button type="button" class="bk-btn go" id="keep-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></svg><span>Save my Atlas to a file</span></button>
+      <button type="button" class="bk-btn" id="keep-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9A1.5 1.5 0 0 0 19 7.5h-7l-2-2.5H5A1.5 1.5 0 0 0 3.5 6.5z"/></svg><span>Open a saved Atlas</span></button>
+      <button type="button" class="bk-btn" id="keep-read" hidden><span>A printable copy</span></button>
+     </div>
+     <input type="file" id="keep-file" accept=".garden,.json,application/json" hidden>
+     <p class="at-status" id="keep-status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="bk-page at-sealed">
+     <div class="at-wax" aria-hidden="true"><div><svg viewBox="0 0 64 64" fill="none" stroke="#fbe7b4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6c-14 0-22 8-22 18 0 14 22 34 22 34s22-20 22-34c0-10-8-18-22-18Z"/><path d="M32 40V22M32 30l-8-7M32 26l8-7M26 40h12"/></svg>Never sent.<br>Only kept.</div></div>
+     <p class="at-soft">Entries can be read by anyone using this browser profile. On a shared device, avoid keeping sensitive entries, or use a private profile.</p>
+    </div>
+   </article>
   </div>
-  <input type="file" id="keep-file" accept=".garden,.json,application/json" hidden>
-  <p class="sheet-status" id="keep-status" role="status" aria-live="polite"></p>
-  <p class="muted">Entries can be read by anyone using this browser profile. On a shared device, avoid keeping sensitive entries, or use a private profile.</p>
- </div>
- <div class="seal-big" aria-hidden="true">
-  <div><svg viewBox="0 0 64 64" fill="none" stroke="#fbe7b4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6c-14 0-22 8-22 18 0 14 22 34 22 34s22-20 22-34c0-10-8-18-22-18Z"/><path d="M32 40V22M32 30l-8-7M32 26l8-7M26 40h12"/></svg>Never sent.<br>Only kept.</div>
- </div>
-</section>
-<p class="muted" style="text-align:center;margin-top:28px"><a href="explore.html#library" style="color:#e9d29a">Free resources</a></p>
+  <div class="bk-nav">
+   <button type="button" class="bk-btn" id="at-tour"><span class="wisp-dot" aria-hidden="true"></span><span>Show me around</span></button>
+   <button type="button" class="bk-btn" id="at-home" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back to today</span></button>
+   <a class="bk-btn go" id="to-map" href="map.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Choose a place<i> on the map</i></span></a>
+   <button type="button" class="bk-btn" id="at-next" hidden><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+ </section>
 </main>
 </body>
 </html>

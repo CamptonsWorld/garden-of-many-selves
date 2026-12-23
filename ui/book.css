@@ -43,6 +43,7 @@
 .bk-nav{position:absolute;z-index:2;left:6cqw;right:6cqw;bottom:6.9cqw;display:flex;align-items:center;justify-content:space-between;gap:1rem;pointer-events:none}
 .bk-nav>*{pointer-events:auto}
 .bk .bk-btn{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;padding:.55em 1.3em;border-radius:999px;white-space:nowrap;font:600 clamp(1.03rem,1.5cqw,1.16rem)/1.1 var(--g-serif);color:#4a2a14;transition:background .25s,translate .25s var(--g-ease),box-shadow .25s}
+.bk .bk-btn[hidden]{display:none}
 .bk .bk-btn svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .bk .bk-btn:hover{background:rgba(120,78,36,.13)}
 .bk .bk-btn.go{color:#fff3d2;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 8px 16px -8px rgba(40,22,8,.75),inset 0 1px 0 rgba(255,255,255,.2)}
