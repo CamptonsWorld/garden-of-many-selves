@@ -34,7 +34,8 @@ with the colours beside it. When a painting in `art/` changes, part its scene ag
 after it the arch goes straight to the map, the Atlas shows "This is your Atlas" only once, and the map suggests the Atlas
 to anyone who hasn't met it. Someone who already keeps things here skips all of it. The first line written in the Atlas is
 kept in `atlas-reflection-pool-v1` like any other. Old addresses (`#grove`, `#welcome`) still work, and Lumina's welcome
-plays at `index.html#meet-lumina`.
+plays at `index.html#meet-lumina`. These three pages carry `class="g"` on `<html>`, so the shared look is on from the
+first frame; other pages wait for `ui/garden-ui.js` to add it.
 
 **The map.** It opens on the painting, under clouds that part while it can already be used. `map.html?3d` opens the 3D
 map. Places glow from within; only keyboard focus draws an edge.

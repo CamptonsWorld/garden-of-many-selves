@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="g">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -559,7 +559,8 @@ function cross(href){
  if(window.Garden){Garden.sound.ui("whoosh")}
  if(reduce){location.assign(href);return}
  if(!href.startsWith("#"))$("arch-transition").media="all";
- w.classList.add("crossing");door?.walk(1500);setTimeout(()=>location.assign(href),1350);
+ scrollTo(0,0); // in a short window the arch may be half out of sight
+ w.classList.add("crossing");door?.walk(1500,true);setTimeout(()=>location.assign(href),1350);
 }
 // the first time through the arch, the path goes by what the Garden is and your Atlas; after that, straight to the map
 const enter=()=>cross(story.known?"map.html?from=door":"#story");
@@ -575,7 +576,7 @@ function turnTo(n){
  n=Math.min(pages.length-1,n);if(n===page&&view?.el.isConnected)return;
  const on=pages[n],{scene,pos,at}=on.dataset,old=view,fwd=n>page;page=n;
  pages.forEach((p,i)=>p.hidden=i!==n);
- const host=document.createElement("div"),flat=document.createElement("img");host.className="st-view";flat.alt="";flat.src="art/"+scene+".webp";flat.style.objectPosition=pos;host.append(flat);$("st-art").append(host);
+ const host=document.createElement("div"),flat=document.createElement("img");host.className=$("story").classList.contains("arriving")?"st-view here":"st-view";flat.alt="";flat.src="art/"+scene+".webp";flat.style.objectPosition=pos;host.append(flat);$("st-art").append(host);
  view=layers.mount(host,scene,{pos,at,flat,over:1.09,enter:true});view.host=host;
  if(old){if(fwd)old.walk(1700);setTimeout(()=>{old.remove();old.host.remove()},reduce?0:1700)}
  [...$("st-dots").querySelectorAll("i")].forEach((d,i)=>d.classList.toggle("on",i===n));$("st-dots").firstElementChild.textContent="Page "+(n+1)+" of "+pages.length;

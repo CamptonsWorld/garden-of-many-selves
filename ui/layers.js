@@ -6,7 +6,8 @@
      calm   scales the movement          at     the point you walk towards, in the painting
      flat   the <img> of the painting underneath: it is held at the same size, so the layers ease in unseen
      enter  arrive at a walk instead of starting still, when the layers are at hand        scrolls  the far layers fall behind as the page scrolls
-   walk() steps forward into the picture; level() brings the layers to rest, level(false) lets them drift again. The layers are left out for anyone who asks for less motion or less data.
+   walk(ms) steps forward into the picture, walk(ms, true) goes right through it; level() brings the layers to rest and
+   level(false) lets them drift again. The layers are left out for anyone who asks for less motion or less data.
    GardenLayers.story remembers, in this browser only, that someone has read the opening and met their Atlas. */
 window.GardenLayers=(()=>{
 "use strict";
@@ -16,18 +17,18 @@ const PLACES="self grove pool intuition sun moon labyrinth oracle-refined water 
 const SCENES=new Set(["door","atlas-secret","crypt-goddess",...PLACES.map(p=>p+"-path"),...PLACES.filter(p=>p!=="crypt").map(p=>p+"-room")]);
 const src=(scene,i)=>root+"art/layers/"+scene+"-"+i+".webp",files=scene=>SCENES.has(scene)?[0,1,2,3].map(i=>src(scene,i)):[];
 // back to front, in pixels on a 1280-wide picture: how far each layer leans with the pointer, how far it drifts by
-// itself, how far off it starts when you arrive at a walk, how fast it comes towards you when you step forward, and how
-// far it falls behind as the page is scrolled
-const LEAN=[-9,4,14,27],DRIFT=[4,3,7,12],NEAR=[0,.018,.04,.066],STEP=[.5,1.5,2.6,4],FALL=[64,40,18,0];
+// itself, how far off it starts when you arrive at a walk, how fast it comes towards you when you step forward or go
+// right through, and how far it falls behind as the page is scrolled
+const LEAN=[-9,4,14,27],DRIFT=[4,3,7,12],NEAR=[0,.018,.04,.066],STEP=[.5,1.5,2.6,4],THROUGH=[2.6,3.3,4.4,6],FALL=[64,40,18,0];
 const live=new Set();let px=0,py=0,seen=-1e5,running=false;
 addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;seen=performance.now()},{passive:true});
 function draw(s,t){
- const a=t/1000,u=s.unit*s.calm*s.amp,e=s.enter?1-Math.min(1,(t-s.born)/2600):0,settle=e*e*e,w=s.step*s.step,fall=s.scrolls?Math.min(1,scrollY/innerHeight)*s.unit:0;
+ const a=t/1000,u=s.unit*s.calm*s.amp,e=s.enter?1-Math.min(1,(t-s.born)/2600):0,settle=e*e*e,q=s.step,w=!s.through?q*q:q<.5?2*q*q:1-2*(1-q)*(1-q),reach=s.through?THROUGH:STEP,fall=s.scrolls?Math.min(1,scrollY/innerHeight)*s.unit:0;
  s.layers.forEach((el,i)=>{
   const x=-s.x*LEAN[i]*u+DRIFT[i]*u*(Math.sin(a/2.7+i*1.3)*.7+Math.sin(a/1.6+i*2.1)*.3),y=-s.y*LEAN[i]*.5*u+DRIFT[i]*.45*u*Math.sin(a/3.3+i*1.9)+FALL[i]*fall;
-  const k=s.over*(1-NEAR[i]*settle)*(1+STEP[i]*w)*(i?1:1+.012*s.amp*(1+Math.sin(a/5))),r=i>1?(i-1)*.07*s.amp*Math.sin(a/3.1+i):0;
+  const k=s.over*(1-NEAR[i]*settle)*(1+reach[i]*w)*(i?1:1+.012*s.amp*(1+Math.sin(a/5))),r=i>1?(i-1)*.07*s.amp*Math.sin(a/3.1+i):0;
   el.style.transform="translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) rotate("+r.toFixed(3)+"deg) scale("+k.toFixed(4)+")";
-  if(i)el.style.opacity=s.step>.45?Math.max(0,1-(s.step-.45)/.5*(1+i*.25)).toFixed(3):"";
+  if(i)el.style.opacity=q>.45&&!s.through?Math.max(0,1-(q-.45)/.5*(1+i*.25)).toFixed(3):"";
  });
 }
 function frame(t){
@@ -64,7 +65,7 @@ function mount(host,scene,{pos="50% 50%",over=1.075,calm=1,at="50% 45%",flat=nul
  // the painting itself is already on the page underneath: the layers ease in over it once all four are here
  const asked=performance.now(),ready=Promise.all(waits).then(()=>{s.born=performance.now();if(s.born-asked>350)s.enter=false;live.add(s);draw(s,s.born);wake();el.offsetWidth;el.classList.add("on");return true},()=>{s.stop();el.remove();loose();return false});
  return{el,ready,level(on=true){s.flat=on;el.classList.toggle("still",on)},remove(){s.stop();el.remove();loose()},
-  walk(ms=1400){if(!live.has(s))return Promise.resolve();return new Promise(done=>{s.go={at:performance.now(),ms,done};wake()})},
+  walk(ms=1400,through=false){if(!live.has(s))return Promise.resolve();s.through=through;return new Promise(done=>{s.go={at:performance.now(),ms,done};wake()})},
   rest(){s.go=null;s.step=0;s.born=performance.now();layers.forEach(l=>l.style.opacity="");wake()}};
 }
 const KEY="garden-storybook-v1",MARKS=["garden-visited-places-v1","garden-daily-tending-v1","atlas-reflection-pool-v1","garden-profile-v1","garden-character-v1","garden-flower-keepsakes-v1","garden-intention-plots-v1","garden-personal-quests-v1"];

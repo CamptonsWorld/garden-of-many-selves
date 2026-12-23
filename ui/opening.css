@@ -41,7 +41,7 @@
  .st-view{animation:st-in 1.5s ease both}
  .st-page:not([hidden]) :is(h2,p,dl,ol){animation:st-words 1.1s var(--g-ease) .5s both}.st-page:not([hidden]) h2{animation-delay:.3s}
  .story.leaving{animation:st-out .9s .25s ease both}
- .story.arriving{animation:st-in 1.4s ease both}.story.arriving .st-view{animation:none}
+ .story.arriving{animation:st-in 1.4s ease both}.st-view.here{animation:none}
 }
 @keyframes st-in{from{opacity:0}}@keyframes st-out{to{opacity:0}}
 @keyframes st-words{from{opacity:0;transform:translateY(14px)}}
