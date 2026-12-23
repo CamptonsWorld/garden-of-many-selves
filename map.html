@@ -7,57 +7,74 @@
   if(new URLSearchParams(location.search).get("mode")==="3d")location.replace("world/index.html");
   else history.replaceState(history.state,"","#map");
  }
- const firstPainting=document.createElement("link");
- firstPainting.rel="preload";firstPainting.as="image";
- firstPainting.href="art/world-coastal-map.webp";
- document.head.append(firstPainting);
+ // the pop-up book's own pictures come first, unless the visit starts inside a place
+ if(!/^#(arrive|room)-/.test(location.hash))for(const picture of ["map","popup","cover-tall"]){
+  const link=document.createElement("link");
+  link.rel="preload";link.as="image";link.href="art/book/"+picture+".webp";
+  document.head.append(link);
+ }
 </script>
 <link rel="stylesheet" href="ui/garden-ui.css?v=entry40"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
-<script src="ui/layers.js"></script><script defer src="garden-data.js?v=mist13"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/paths.js"></script><script defer src="ui/pool-blooms.js"></script><script defer src="ui/journey.js?v=layers1"></script>
+<script src="ui/layers.js"></script><script defer src="garden-data.js?v=mist13"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/paths.js"></script><script defer src="ui/pool-blooms.js"></script><script defer src="ui/popup-pieces.js"></script><script defer src="ui/popbook.js"></script><script defer src="ui/wisp.js"></script><script defer src="ui/journey.js?v=popbook1"></script>
 <link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/way.css?v=clear-coast">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-<link rel="stylesheet" href="ui/cohesion-scenes.css"><link rel="stylesheet" href="ui/layers.css"></head>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"><link rel="stylesheet" href="ui/layers.css">
+<link rel="stylesheet" href="ui/book.css"><link rel="stylesheet" href="ui/wisp.css"><link rel="stylesheet" href="ui/popbook.css"></head>
 <body class="w-body">
 <header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
 
+<div class="w-desk" aria-hidden="true"></div>
+<!-- the pop-up book (ui/popbook.js) is set in here; the canvas is for the optional 3D view -->
 <div class="w-world" id="w-world" aria-hidden="false">
  <canvas id="w-gl" aria-hidden="true"></canvas>
- <div class="w-flat" id="w-flat" aria-hidden="true"><img id="w-flat-img" alt=""></div>
  <div class="valley-mist" aria-hidden="true"></div>
- <div class="cloud-bank" aria-hidden="true"></div>
  <div class="w-fore" id="w-fore" aria-hidden="true"><img class="f-tl" src="ui/orn/branch-l.svg" alt=""><img class="f-tr" src="ui/orn/branch-r.svg" alt=""><img class="f-bl" src="ui/orn/ferns-l.svg" alt=""><img class="f-br" src="ui/orn/ferns-r.svg" alt=""></div>
  <svg id="lantern-line" width="100%" height="100%" aria-hidden="true"><path id="lantern-shadow"/><path id="lantern-next"/><path id="lantern-glow" pathLength="100"/></svg>
  <div class="w-pins" id="w-pins" role="group" aria-label="Places on the map"></div>
- <div class="w-here" id="w-here" hidden><i></i><span>You are here</span></div>
+ <div class="w-here" id="w-here" aria-hidden="true" hidden><i class="wisp-dot"></i><span>You are here</span></div>
 </div>
 
 <button class="button" id="skip-flight" type="button" hidden>Skip flight</button>
  <main id="map" class="w-hud">
- <section class="w-intro g-norev" aria-labelledby="map-heading">
+ <section class="w-intro g-norev g-noglass" aria-labelledby="map-heading">
   <h1 id="map-heading" class="g-sr" tabindex="-1">Explore the Garden</h1>
   <div class="w-map-help" id="map-help">
-   <button type="button" class="button w-help-toggle" id="map-help-toggle" aria-expanded="false" aria-controls="map-help-copy"><span aria-hidden="true">?</span> Garden Map</button>
-   <div class="w-help-copy" id="map-help-copy" hidden><p>Tap a place to walk there. The gold path leads to the next stop, and you can choose any other. Mist rests on the places you haven’t seen yet, and it lifts when you enter. A place you’ve visited has its name in gold. Choose from the list to go straight inside. Select Closer to zoom, then drag to explore.</p></div>
+   <button type="button" class="w-tool w-help-toggle" id="map-help-toggle" aria-expanded="false" aria-controls="map-help-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3.100c-1.100.6-1.700 1.300-1.700 2.600M12 18.200v.1"/></svg><span>How the map works</span></button>
+   <div class="w-help-copy" id="map-help-copy" hidden><ul>
+    <li><i class="k-tap"><svg viewBox="0 0 24 24"><path d="M9 11.500V5a1.600 1.600 0 0 1 3.200 0v5l5.300 1.200a2 2 0 0 1 1.500 2.300l-.8 4.200a3.500 3.500 0 0 1-3.400 2.800h-2.600a3.500 3.500 0 0 1-2.700-1.300L5.200 14.500a1.500 1.500 0 0 1 2.200-2.100L9 13.800"/></svg></i>Tap a place to walk there.</li>
+    <li><i class="k-way"></i>The golden path leads to the next stop, and you can choose any other.</li>
+    <li><i class="k-mist"></i>Mist rests on the places you haven’t seen yet. It lifts when you enter.</li>
+    <li><i class="k-seal"><svg viewBox="0 0 24 24"><path d="M6.500 12.500l3.700 3.700 7.300-8"/></svg></i>A gold seal marks a place you’ve been.</li>
+    <li><i class="k-near"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5M10.500 8v5M8 10.500h5"/></svg></i>Come closer, then drag to look around.</li>
+   </ul></div>
   </div>
-  <div class="w-ctrl" role="group" aria-label="Map view"><button type="button" class="button" id="overview" aria-pressed="true">Whole garden</button><button type="button" class="button" id="zoom" aria-pressed="false">Closer</button><button type="button" class="button" id="terrain" aria-pressed="false">3D</button><button type="button" class="button" id="find-me" hidden>Find me</button></div>
+  <div class="w-ctrl" role="group" aria-label="Map view"><button type="button" class="w-tool" id="overview" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C9.700 4.900 6.700 4.400 3 4.700v13.600c3.700-.3 6.700.2 9 1.800 2.300-1.600 5.300-2.100 9-1.800V4.700c-3.700-.3-6.700.2-9 1.800zM12 6.500v13.600"/></svg><span>Whole garden</span></button><button type="button" class="w-tool" id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5M10.500 8v5M8 10.500h5"/></svg><span>Closer</span></button><button type="button" class="w-tool" id="terrain" aria-pressed="false">3D</button><button type="button" class="w-tool" id="find-me" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4.300-4.600-6.500-8-6.500-11a6.500 6.500 0 0 1 13 0c0 3-2.200 6.400-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span>Find me</span></button></div>
  </section>
  <aside class="w-card" id="w-card" aria-live="polite" hidden>
   <div class="w-card-img"><img id="w-card-img" alt=""><span class="w-card-n" id="w-card-n"></span></div>
   <div class="w-card-body"><p class="eyebrow" id="w-card-kind"></p><h2 id="w-card-title"></h2><p id="w-card-copy"></p><ul id="w-card-offer"></ul>
   <div class="w-card-act"><button type="button" class="button primary" id="w-card-go">Travel here</button><button type="button" class="button" id="w-card-x">Close</button></div></div>
  </aside>
- <nav class="w-dock" id="w-dock" aria-labelledby="legend-title">
+ <nav class="w-dock g-noglass" id="w-dock" aria-labelledby="legend-title">
+  <section class="map-note" id="map-note" aria-labelledby="map-note-title" hidden>
+   <i class="wisp-dot" aria-hidden="true"></i>
+   <h2 id="map-note-title">New to the Garden?</h2>
+   <p>Your Atlas is a good first stop. It’s the journal you’ll carry, and it explains how the places work.</p>
+   <div><a class="w-tool go" href="atlas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C9.700 4.900 6.700 4.400 3 4.700v13.600c3.700-.3 6.700.2 9 1.800 2.300-1.600 5.300-2.100 9-1.800V4.700c-3.700-.3-6.700.2-9 1.800zM12 6.500v13.600"/></svg><span>Open my Atlas</span></a><button type="button" class="w-tool" id="map-note-x"><span>Stay on the map</span></button></div>
+  </section>
   <div class="way-start">
-   <div class="way-heading"><h2 id="legend-title" tabindex="-1">Where to next</h2><a class="atlas-compass" href="atlas.html?from=map" aria-label="Open Personal Atlas"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#102725" stroke="#f5d084" stroke-width="1.6"/><path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#f5d084" stroke-width="1.8"/><path d="M26 9L21 21L10 27L15 15Z" fill="#efd499" stroke="#ffe9ab"/><path d="M10 27L15 15L21 21Z" fill="#ba673a"/><circle cx="18" cy="18" r="1.6" fill="#0a2a21"/></svg>Personal Atlas</a></div>
-   <p id="where-now" aria-live="polite"></p>
-   <details class="way-more"><summary>More ways to wander</summary>
-    <div class="way-favorites"><a href="trail.html">All 13 spaces</a><a href="little-lanterns.html">Little Lanterns</a></div>
-    <div class="way-favorites"><a href="tending.html"><span aria-hidden="true">☀</span> Daily Tending</a><a href="intentions.html#plots"><span aria-hidden="true">❧</span> My garden plot</a></div>
-   </details>
+   <div class="way-heading"><h2 id="legend-title" tabindex="-1">Where to next</h2><a class="atlas-compass" href="atlas.html?from=map" id="to-atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h11.500a1 1 0 0 1 1 1V20H7a2 2 0 0 1-2-2V5.500a2 2 0 0 1 1-2zM5 18a2 2 0 0 1 2-2h11.500M12 6.500c.3 2 1.200 2.900 3.200 3.200-2 .3-2.900 1.200-3.200 3.200-.3-2-1.200-2.900-3.200-3.200 2-.3 2.900-1.200 3.200-3.200z"/></svg>My Atlas</a></div>
+   <div id="where-now" aria-live="polite"></div>
   </div>
-  <button type="button" class="w-dock-arrow" data-dir="-1" aria-label="Scroll places left">‹</button>
+  <h3 class="way-all">All thirteen places</h3>
   <ul id="destinations" class="w-dock-list"></ul>
-  <button type="button" class="w-dock-arrow" data-dir="1" aria-label="Scroll places right">›</button>
+  <h3 class="way-all">More ways to wander</h3>
+  <div class="way-more">
+   <a href="tending.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 5v3M4.800 9l1.800 1.700M19.200 9l-1.800 1.700M7 21h10"/></svg>Daily Tending</a>
+   <a href="intentions.html#plots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-8M12 13c0-3.500-2.300-5.500-7-5.500 0 4 2.500 6 7 5.500zM12 11c0-3.500 2.300-6 7-6 0 4.500-2.500 6.500-7 6zM6 20.500h12"/></svg>My garden plot</a>
+   <a href="little-lanterns.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 7h7l1.500 11H7zM9.500 7V5.500a2.500 2.500 0 0 1 5 0V7M6 21h12M12 15.500c-1.200-.9-1.700-1.700-1.700-2.700 0-1 .7-1.700 1.700-2.800 1 1.100 1.700 1.800 1.700 2.800s-.5 1.800-1.700 2.700z"/></svg>Little Lanterns</a>
+   <a href="trail.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20c0-4 5-3.500 5-7S5.500 10 5.500 6.500M14 20c3 0 5-1.200 5-3.200 0-3.300-5.500-2.300-5.500-5.300 0-2 2-3 5-3"/><circle cx="5.500" cy="4.500" r="1.500"/><circle cx="19.500" cy="6" r="1.500"/></svg>All 13 spaces</a>
+  </div>
  </nav>
 </main>
 
@@ -70,8 +87,9 @@
   <div class="w-flash" id="w-flash"></div>
  </div>
  <nav class="w-crumbs" aria-label="Garden navigation"><button class="button" id="return-entry" type="button">‹ Back</button><button class="button" id="return-map" type="button">Map</button><a class="button" id="location-quick" hidden></a><a class="button" id="location-3d" hidden></a></nav>
- <div id="field-book">
- <div class="w-panel" id="w-panel">
+ <div id="field-book" class="g-noglass">
+ <div class="w-panel g-noglass" id="w-panel">
+  <div id="stage-cut" aria-hidden="true"></div>
   <p class="eyebrow" id="location-stage"></p>
   <h1 tabindex="-1" id="location-title"></h1>
   <p id="location-copy"></p>
@@ -82,7 +100,7 @@
   <p class="w-note" id="location-note"></p>
   <div class="w-enter" id="entrance-actions"><button class="button primary w-big" id="scene-main" type="button"></button></div>
  </div>
- <aside class="w-objects" id="w-objects" hidden aria-labelledby="room-key-title">
+ <aside class="w-objects g-noglass" id="w-objects" hidden aria-labelledby="room-key-title">
   <h2 id="room-key-title">In this space</h2>
   <div id="room-key" class="w-key"></div>
  </aside>
@@ -94,11 +112,6 @@
  </section>
 </section>
 <div class="w-tip" id="map-tip" hidden></div>
-<aside class="map-note g-noglass" id="map-note" aria-labelledby="map-note-title" hidden>
- <h2 id="map-note-title">New to the Garden?</h2>
- <p>Your Atlas is a good first stop. It’s the journal you’ll carry, and it explains how the places work.</p>
- <div><a class="button primary" href="atlas.html">Open my Atlas</a><button type="button" class="button" id="map-note-x">Stay on the map</button></div>
-</aside>
 <script>
 {const note=document.getElementById("map-note"),story=window.GardenLayers?.story;
  const check=()=>{note.hidden=!story||story.known||!(location.hash===""||location.hash==="#map")};

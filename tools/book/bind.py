@@ -10,7 +10,8 @@ shape of an open book lit from above, so the book can be drawn again at any prop
 wide, tall   the whole open book, for a short spread (the opening) and a deep one (the Atlas)
 leaf         one right-hand page by itself, for the page that turns (mirrored for a left-hand page)
 single       one page with a sliver of the page before it, for phones
-cover        the front of the book while it is still closed
+cover        the front of the book while it is still closed (cover-tall: the map's own book, which is taller)
+sheet        a loose sheet with torn edges, cut in nine by CSS (border-image) to make a paper panel of any size
 wash, spot   brushed edges, wide and round: masks that make a painting look painted on to the page
 """
 import os, sys
@@ -211,6 +212,16 @@ def wash(w, h, r, soft):
     return np.ones((h, w, 3), np.float32), np.clip(a, 0, 1)
 
 
+def sheet(w, h, m):
+    """a loose sheet of the same paper, m px in from the picture's sides so its torn edge has room to wander"""
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32); grain, flecks = tooth(h, w); cloud = noise(h, w, 210, 3)
+    d = np.minimum.reduce([X - m, Y - m, w - m - X, h - m - Y]) + deckle(h, w) * 1.25
+    c = mix(np.broadcast_to(PAPER, (h, w, 3)), PALE, np.clip(.62 + cloud * .30, 0, 1)) * (1 + grain[..., None] * .020) - flecks[..., None] * .030
+    c = mix(c, WARM, np.exp(-np.clip(d, 0, None) / 13) * .34)                # the edges have browned a little
+    c = mix(c, C("fffaf0"), np.exp(-((d - 2.2) / 1.5) ** 2) * .6)             # and the tear shows its white
+    return c, np.clip(d + .5, 0, 1)
+
+
 def save(name, rgb, a, q=82):
     os.makedirs(OUT, exist_ok=True)
     im = np.dstack([np.clip(rgb, 0, 1), np.clip(a, 0, 1)])
@@ -229,6 +240,10 @@ def draw(which):
         save(which, *leaf(930, 776, 58))
     if which == "cover":
         save(which, *board(960, 790))
+    if which == "cover-tall":
+        save(which, *board(760, 1040))
+    if which == "sheet":
+        save(which, *sheet(760, 760, 14))
     if which == "wash":
         save(which, *wash(900, 600, 60, 26))
     if which == "spot":
@@ -238,5 +253,5 @@ def draw(which):
 
 
 if __name__ == "__main__":
-    for n in sys.argv[1:] or ["wide", "tall", "leaf", "single", "cover", "wash", "spot"]:
+    for n in sys.argv[1:] or ["wide", "tall", "leaf", "single", "cover", "cover-tall", "sheet", "wash", "spot"]:
         draw(n)
