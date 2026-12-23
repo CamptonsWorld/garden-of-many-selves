@@ -1,5 +1,7 @@
 # State of the Garden
 
+**23 Dec 2026 · Tree entrance correction.** The main 3D oak doorway leads to the Heart of the Tree hall and its matching arrival view. The separate Fairy House links distinguish painted and 3D experiences; the rest of the Garden stays intact.
+
 **23 Dec 2026 · Public test retirement.** All 44 old HTML paths, including the fallback page, now point to live destinations. Links retain query strings and fragments. The phone map has lighter mist and clearer labels. The painting, visit history and route are unchanged.
 
 **23 Dec 2026 · Welcome and former gallery links.** Lumina greets visitors once per tab session, as in the advanced Garden. Her original five lines and 3D figure remain. Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.

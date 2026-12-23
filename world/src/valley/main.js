@@ -777,8 +777,8 @@ function tick(dt) {
   // walking in at the opening takes you inside, to the hall of doors
   // the gateway: near it, the hall is fetched ahead; in it, the hall's own picture comes up and you are through
   const toDoor = Math.hypot(player.x - treeOfSelf.door.x, player.z - treeOfSelf.door.z);
-  if (toDoor < 34) warm('./fairy.html?walk&via=meadow', './places/vistas/fairy.webp');
-  if (!entering && !ui.open && toDoor < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; stepThrough('./fairy.html?walk&via=meadow', ['./places/vistas/fairy.webp', '../art/self-room.webp']); }
+  if (toDoor < 34) warm('./heart.html?walk&via=meadow', './places/vistas/heart.webp');
+  if (!entering && !ui.open && toDoor < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; stepThrough('./heart.html?walk&via=meadow', ['./places/vistas/heart.webp', '../art/self-room.webp']); }
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
   const brush = frame.paint;

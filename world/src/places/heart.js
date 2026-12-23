@@ -346,7 +346,7 @@ async function build(w) {
 visit({
   id: 'heart', name: 'Heart of the Tree', short: 'the heart of the Tree', painted: '../map.html#arrive-self', sit: 'Rest under the lantern',
   hello: 'This is the heart of the Tree of Self. Every place in the Garden has a door here, with its name over it. Choose one and walk straight through.',
-  lines: ['Opening the fairy door', 'Lighting the lantern'], background: '#1b120b', fog: ['#2a1c10', 0.012], exposure: 1.18, finish: { warmth: 0.1, saturation: 1.1 }, build,
+  lines: ['Entering the Tree', 'Lighting the lantern'], background: '#1b120b', fog: ['#2a1c10', 0.012], exposure: 1.18, finish: { warmth: 0.1, saturation: 1.1 }, build,
   lumina: { at: [1.9, null, -0.6], toward: [0, 5], sun: [1.2, HIGH - 1, 0.8], sunColor: '#ffd9a0', sky: '#b89668', lamp: [0, 3.4, 0], lampColor: '#ffcf9a', lampStrength: 3 },
   roam: { from: [0, 5.6], face: [0, 0], at: [0, 0], reach: D + WAY - 0.6, light: 1.2, ceiling: 13 },
   views: {
