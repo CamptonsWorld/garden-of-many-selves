@@ -67,7 +67,6 @@ body{overflow-x:hidden}
 @keyframes t-frame{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .door .low{grid-row:2;display:flex;flex-direction:column;align-items:center;padding-bottom:clamp(26px,6vh,70px);animation:t-up 1.4s var(--g-ease) 1s both}
 @keyframes t-up{from{opacity:0;transform:translateY(24px)}}
-.door .lede{margin:0 0 clamp(14px,2.4vh,26px)}
 .calling{display:flex;align-items:center;gap:14px;margin:0 0 clamp(16px,2.6vh,28px);background:none;border:0;padding:6px 10px;cursor:pointer;color:var(--g-gold-hi);font:600 clamp(1.15rem,1.7vw,1.6rem) var(--g-serif);text-shadow:0 0 18px #f4b860aa,0 2px 10px #000}
 .calling svg{width:clamp(90px,12vw,170px);height:18px;fill:none;stroke:var(--g-gold);stroke-width:1.2}
 .calling svg:last-child{transform:scaleX(-1)}
@@ -108,7 +107,7 @@ body{overflow-x:hidden}
 @keyframes t-cross{to{transform:scale(3.1)}}
 .frame.crossing .flash{animation:t-flash 1.5s ease-in forwards}
 @keyframes t-flash{60%{opacity:.4}100%{opacity:1}}
-.frame.crossing .door,.frame.crossing .t-top{transition:opacity .6s,transform 1.2s var(--g-ease);opacity:0;transform:scale(1.08)}
+.frame.crossing :is(.door-words,.t-top,.low>:not(.fox)){transition:opacity .6s,transform 1.2s var(--g-ease);opacity:0;transform:scale(1.08)}
 
 /* about popover */
 .about{position:absolute;top:calc(100% - 4px);left:clamp(16px,4vw,60px);z-index:6;width:min(440px,calc(100vw - 32px));padding:20px 22px;border-radius:18px;background:var(--g-glass-strong);border:1px solid var(--g-line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 70px -20px #000;animation:t-up .5s var(--g-ease)}
@@ -141,10 +140,6 @@ body{overflow-x:hidden}
  .calling svg{width:50px}
 }
 
-/* readable welcome line: a small framed plaque */
-.door .lede{position:relative;max-width:42ch;padding:14px 34px 16px;font:italic 500 clamp(1.18rem,1.6vw,1.5rem)/1.42 var(--g-serif);color:#fbf3e1;text-shadow:0 1px 3px #000;
- background:url(ui/orn/corner-tl.svg) top 3px left 3px/26px 26px no-repeat,url(ui/orn/corner-tr.svg) top 3px right 3px/26px 26px no-repeat,url(ui/orn/corner-bl.svg) bottom 3px left 3px/26px 26px no-repeat,url(ui/orn/corner-br.svg) bottom 3px right 3px/26px 26px no-repeat,linear-gradient(180deg,rgba(16,33,26,.84),rgba(7,17,13,.9));
- border:1px solid rgba(233,201,131,.4);border-radius:14px;box-shadow:inset 0 0 0 4px rgba(6,14,11,.45),inset 0 0 0 5px rgba(233,201,131,.12),0 18px 40px -18px #000}
 .t-scroll{position:absolute;left:clamp(16px,4vw,60px);bottom:clamp(18px,4vh,34px);z-index:3;display:flex;align-items:center;gap:12px;color:#ecd08f;text-decoration:none;font:600 .66rem var(--g-display);letter-spacing:.28em;text-transform:uppercase;text-shadow:0 1px 8px #000;animation:t-up 1s var(--g-ease) 2.4s both}
 .t-scroll i{position:relative;width:22px;height:34px;border:1px solid #e9c98399;border-radius:12px}
 .t-scroll i::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#ffe9b0;box-shadow:0 0 8px #f4b860;animation:hm-wheel 2.2s ease-in-out infinite}
@@ -265,7 +260,6 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 @media (max-width:900px){.hm-free,.hm-about{grid-template-columns:1fr}.hm-portrait{max-width:360px;width:100%;margin:0 auto}.hm-arch{aspect-ratio:4/5}.hm-steps{grid-template-columns:1fr}.hm-steps li{padding:10px 12px 10px 42px}.hm-steps li::before{top:12px}}
 @media (max-width:760px){
  .hm-lumina h2{background-position:center bottom}
- .door .lede{padding:12px 20px 14px;font-size:1.05rem;background-size:20px 20px,20px 20px,20px 20px,20px 20px,auto}
  .t-scroll{display:none}
  .hm-rail{grid-auto-columns:72%}
  .hm-place .d{max-height:7em;opacity:1}
@@ -280,7 +274,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 <script defer src="ui/garden-ui.js?v=layers1"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-<link rel="stylesheet" href="ui/layers.css"><link rel="stylesheet" href="ui/opening.css">
+<link rel="stylesheet" href="ui/layers.css"><link rel="stylesheet" href="ui/book.css"><link rel="stylesheet" href="ui/opening.css">
 <link rel="stylesheet" href="ui/grove-air.css?v=aster">
 <script defer src="ui/grove-air.js?v=aster"></script>
 </head>
@@ -307,10 +301,16 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  </header>
 
  <section class="door" aria-labelledby="door-title">
-  <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
-  <div class="low">
-   <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
+ <div class="door-words">
+   <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
    <a class="journal-tab g-noglass" href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.3 4.3 3 5v13.4c3.3-.7 6.5-.4 9 1.5 2.5-1.9 5.7-2.2 9-1.5V5c-3.3-.7-6.5-.4-9 1.5zM12 6.5v13.4"/></svg><span>An interactive journaling experience</span> <b>See how it works</b></a>
+  </div>
+  <div class="low">
+   <button type="button" class="fox g-noglass" id="fox" aria-label="Follow me, through the arch">
+    <span class="fox-prints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="fox-body" aria-hidden="true"><i class="bd"></i><i class="pw"></i><i class="ky"></i><i class="hd"><i class="ld"></i></i><i class="tl"></i></span>
+    <span class="fox-say" aria-hidden="true">Follow me</span>
+   </button>
    <div class="ways" id="ways" role="group" aria-label="Choose how to enter the Garden">
     <button type="button" id="way-2d"><span class="pic" aria-hidden="true"><i class="ico"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></i></span><span class="txt"><small>2D · PAINTED</small><b>The Painted Garden</b><span>Storybook rooms, the map and your journal</span></span></button>
     <button type="button" id="way-3d"><span class="pic" aria-hidden="true"><i class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg></i></span><span class="txt"><small>3D · WALKABLE</small><b>Walk the Garden</b><span>Step inside as Lumina, under the Tree of Self</span></span></button>
@@ -356,46 +356,74 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  <a class="t-scroll" href="#home-more"><i></i>Scroll to wander</a>
 </main>
 
-<main id="story" class="story g-noglass" hidden aria-label="What the Garden is">
+<main id="story" class="story g-noglass g-norev" hidden aria-label="What the Garden is">
  <div class="st-art" id="st-art" aria-hidden="true"></div>
  <div class="st-veil" aria-hidden="true"></div>
  <canvas class="st-flies" id="st-flies" aria-hidden="true"></canvas>
  <header class="st-top"><a class="t-brand" href="#"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></a><a class="button" href="atlas.html">Skip to my Atlas</a></header>
- <article class="st-page" data-scene="self-path" data-pos="50% 30%" data-at="51.5% 56%" aria-labelledby="st1">
-  <h2 id="st1" tabindex="-1">A storybook you help to write</h2>
-  <div class="st-plaque st-two">
-   <p>The Garden of Many Selves is an interactive journaling experience. You wander through painted places, and each one has something small to try: a question, a practice, or a quiet place to sit.</p>
-   <p>Many Selves are the different sides of you: the one who plays, the one who protects you, the one who needs rest, and the one who’s still changing. <em>They all belong here.</em></p>
+ <section class="bk steady st-book" id="st-book" aria-label="The opening pages">
+  <nav aria-label="Pages of the opening"><ol class="bk-marks" id="st-marks">
+   <li><a class="bk-mark" href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.2"/><circle cx="12" cy="7.5" r="2.2"/><circle cx="19" cy="15.5" r="2.2"/><path d="M6.3 15.1l4.4-5.7M13.6 9.2l3.9 4.5"/></svg><span>How it works</span></a></li>
+   <li><a class="bk-mark" href="#story-2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="3"/><circle cx="17.2" cy="10.4" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.8" cy="10.4" r="3"/></svg><span>Your many selves</span></a></li>
+   <li><a class="bk-mark" href="#story-3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>What guides it</span></a></li>
+   <li><a class="bk-mark" href="atlas.html" id="st-atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.3 4.3 3 5v13.4c3.3-.7 6.5-.4 9 1.5 2.5-1.9 5.7-2.2 9-1.5V5c-3.3-.7-6.5-.4-9 1.5zM12 6.5v13.4"/></svg><span>Your Atlas</span></a></li>
+  </ol></nav>
+  <div class="bk-paper" aria-hidden="true"></div>
+  <div class="bk-body">
+   <article class="bk-spread" data-scene="self-path" data-pos="50% 30%" data-at="51.5% 56%" aria-labelledby="st1">
+    <div class="bk-page st-lead">
+     <h2 id="st1" tabindex="-1">A storybook you help to write</h2>
+     <p class="st-first">The Garden of Many Selves is an interactive journaling experience.</p>
+     <p>You wander through painted places, and each one has something small to try.</p>
+     <img class="ink st-foot" src="art/book/ink-terrace.webp" width="560" height="314" alt="">
+    </div>
+    <div class="bk-page">
+     <h3 class="st-how">How a visit goes</h3>
+     <ol class="st-steps">
+     <li><img class="ink" src="art/book/ink-oak.webp" width="525" height="339" alt=""><h4><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Choose a place</h4><p>The map lights the way, or you can choose your own.</p></li>
+     <li><img class="ink" src="art/book/ink-pool.webp" width="448" height="299" alt=""><h4><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M12 2.5V5M8 7.5h8l-.8 10H8.8z"/><path d="M7 20.5h10M12 11v3.5"/></svg></span>Try one small thing</h4><p>A question, a practice, or a quiet place to sit.</p></li>
+     <li><img class="ink" src="art/book/ink-aster.webp" width="365" height="394" alt=""><h4><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C12 4 6.5 9.5 6.5 17.5L4 20M6.5 17.5C13 17.5 18.5 12 20 4M9.5 14.5h5.5M12.5 11.5h4"/></svg></span>Keep what matters</h4><p>Write a line, press a flower, or leave with nothing at all.</p></li>
+     </ol>
+    </div>
+   </article>
+   <article class="bk-spread" data-scene="pool-room" data-pos="50% 20%" data-at="58% 20%" aria-labelledby="st2" hidden>
+    <div class="bk-page st-lead">
+     <h2 id="st2" tabindex="-1">Your many selves</h2>
+     <p>Many Selves are the different sides of you. Any of them can come along, and you never have to choose just one.</p>
+     <figure class="st-family"><img class="wash" src="art/sheets/character-family-small.webp" width="800" height="450" alt="Five friends of the Garden on mossy steps, an open painted book in their laps with a little gold dragon standing on it"><figcaption class="st-hand">They all belong here.</figcaption></figure>
+    </div>
+    <div class="bk-page">
+     <ul class="st-selves">
+     <li><img class="wash round" src="art/sheets/fam-duckling.webp" width="320" height="320" alt=""><p>The one who plays</p></li>
+     <li><img class="wash round" src="art/sheets/fam-owl.webp" width="320" height="320" alt=""><p>The one who protects you</p></li>
+     <li><img class="wash round" src="art/sheets/fam-snail.webp" width="320" height="320" alt=""><p>The one who needs rest</p></li>
+     <li><img class="wash round" src="art/sheets/fam-butterfly.webp" width="320" height="320" alt=""><p>The one who’s still changing</p></li>
+     </ul>
+    </div>
+   </article>
+   <article class="bk-spread" data-scene="atlas-path" data-pos="50% 30%" data-at="50.5% 47%" aria-labelledby="st3" hidden>
+    <div class="bk-page">
+     <h2 id="st3" tabindex="-1">The Garden’s spiritual principles</h2>
+     <dl class="st-rules">
+     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="3"/><circle cx="17.2" cy="10.4" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.8" cy="10.4" r="3"/></svg></span><dt>Every part of you belongs here</dt><dd>Shadows are only the parts we haven’t met yet.</dd></div>
+     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5c4 0 4.5-10 9-10s5 10 9 10"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/></svg></span><dt>Nothing is graded</dt><dd>There’s no wrong way to wander, and nothing expires.</dd></div>
+     </dl>
+     <p class="st-fine">The Garden is for reflection and support. It isn’t medical or other professional advice. <a href="explore.html#support">Safety and support</a></p>
+    </div>
+    <div class="bk-page">
+     <dl class="st-rules">
+     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/><path d="M16 4.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/></svg></span><dt>Rest counts</dt><dd>A day spent resting deserves a flower just as much as a day spent accomplishing things.</dd></div>
+     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8.8" rx="5.6" ry="6.6"/><path d="M12 15.4v6.1M9.4 21.5h5.2M9.3 7.6c.4-1.5 1.3-2.4 2.5-2.7"/></svg></span><dt>A mirror, not a forecast</dt><dd>Use the cards, stars and dreams to ask better questions about yourself, not to predict what happens next.</dd></div>
+     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.5"/><path d="M11.3 12.2L20 21M16.5 17.5l2.5-2.5M14.5 15.5l2-2"/></svg></span><dt>Your words stay yours</dt><dd>What you keep stays on your own device, yours alone to tend.</dd></div>
+     </dl>
+    </div>
+   </article>
   </div>
- </article>
- <article class="st-page" data-scene="pool-room" data-pos="50% 20%" data-at="58% 20%" aria-labelledby="st2" hidden>
-  <h2 id="st2" tabindex="-1">The Garden’s spiritual principles</h2>
-  <div class="st-plaque">
-   <dl class="st-cols">
-    <div><dt>Every part of you belongs here</dt><dd>Shadows are only the parts we haven’t met yet.</dd></div>
-    <div><dt>Nothing is graded</dt><dd>There’s no wrong way to wander, and nothing expires.</dd></div>
-    <div><dt>Rest counts</dt><dd>A day spent resting deserves a flower just as much as a day spent accomplishing things.</dd></div>
-    <div><dt>A mirror, not a forecast</dt><dd>Use the cards, stars and dreams to ask better questions about yourself, not to predict what happens next.</dd></div>
-    <div><dt>Your words stay yours</dt><dd>What you keep stays on your own device, yours alone to tend.</dd></div>
-   </dl>
-   <p class="st-fine">The Garden is for reflection and support. It isn’t medical or other professional advice. <a href="explore.html#support">Safety and support</a></p>
+  <div class="bk-nav">
+   <button type="button" class="bk-btn" id="st-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+   <button type="button" class="bk-btn go" id="st-next"><span>Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
- </article>
- <article class="st-page" data-scene="atlas-path" data-pos="50% 30%" data-at="50.5% 47%" aria-labelledby="st3" hidden>
-  <h2 id="st3" tabindex="-1">How a visit goes</h2>
-  <div class="st-plaque">
-   <ol class="st-cols">
-    <li><b>Open your Atlas</b>It’s your journal, and it’s where everything you keep will live.</li>
-    <li><b>Visit one place</b>The map lights the way to the next one, or you can choose your own.</li>
-    <li><b>Keep what matters</b>Write a line, press a flower, or leave with nothing at all.</li>
-   </ol>
-  </div>
- </article>
- <nav class="st-nav" aria-label="Pages of the opening">
-  <button type="button" class="button" id="st-back">Back</button>
-  <p class="st-dots" id="st-dots" role="status"><span class="g-sr"></span><i></i><i></i><i></i></p>
-  <button type="button" class="button primary" id="st-next">Next</button>
- </nav>
+ </section>
 </main>
 
 <div class="home" id="home-more" aria-label="More about the Garden">
@@ -511,7 +539,7 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  <p><a class="button" href="map.html">Open the Garden map</a> <a class="button" href="#">Return to the doorway</a> <a class="button" href="explore.html#support">Safety &amp; support</a></p>
 </main>
 
-<script src="ui/layers.js"></script>
+<script src="ui/layers.js"></script><script src="ui/book.js"></script>
 <script defer src="garden-data.js"></script>
 <script defer src="ui/paths.js"></script>
 <script defer src="flower-catalog.js"></script>
@@ -536,7 +564,8 @@ function show(next){
  $("garden-welcome").hidden=!welcome;$("world").hidden=welcome||reading&&!arriving;$("story").hidden=!reading;$("home-more").hidden=next!=="door";
  if(arriving)arrive();
  document.body.classList.toggle("reading",reading);
- if(reading){turnTo(Math.max(0,Number(next.slice(6)||1)-1));return}
+ if(reading){turnTo(Math.max(0,Number(next.slice(6)||1)-1));scrollTo(0,0);return}
+ if(page>=0){page=-1;view?.remove();view?.host.remove();view=null}
  if(welcome){$("welcome-title").focus({preventScroll:true});scrollTo(0,0);return}
  const w=$("world");w.classList.remove("crossing");w.dataset.stage=next;
  const src=next==="door"?"door.webp":"art/grove-room.webp";if($("scene").getAttribute("src")!==src)$("scene").src=src;
@@ -569,24 +598,26 @@ $("way-2d").addEventListener("click",enter);
 $("way-3d").addEventListener("click",()=>cross("world/index.html"));
 $("t-enter").addEventListener("click",enter);
 document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();enter()},true);
+$("fox").addEventListener("click",enter);
 document.querySelector(".journal-tab").addEventListener("click",e=>{e.preventDefault();cross("#story")});
-/* the opening: three paintings, each a step further along the path */
-const pages=[...document.querySelectorAll(".st-page")];let page=-1,view=null;
+/* the opening: a book lying open at the foot of three paintings, each a step further along the path */
+const book=GardenBook($("st-book")),pages=book.spreads(),marks=[...$("st-marks").querySelectorAll("a")];let page=-1,view=null;
 function turnTo(n){
  n=Math.min(pages.length-1,n);if(n===page&&view?.el.isConnected)return;
- const on=pages[n],{scene,pos,at}=on.dataset,old=view,fwd=n>page;page=n;
- pages.forEach((p,i)=>p.hidden=i!==n);
+ const on=pages[n],{scene,pos,at}=on.dataset,old=view,fwd=n>page,first=page<0;page=n;
  const host=document.createElement("div"),flat=document.createElement("img");host.className=$("story").classList.contains("arriving")?"st-view here":"st-view";flat.alt="";flat.src="art/"+scene+".webp";flat.style.objectPosition=pos;host.append(flat);$("st-art").append(host);
  view=layers.mount(host,scene,{pos,at,flat,over:1.09,enter:true});view.host=host;
  if(old){if(fwd)old.walk(1700);setTimeout(()=>{old.remove();old.host.remove()},reduce?0:1700)}
- [...$("st-dots").querySelectorAll("i")].forEach((d,i)=>d.classList.toggle("on",i===n));$("st-dots").firstElementChild.textContent="Page "+(n+1)+" of "+pages.length;
- $("st-back").hidden=false;$("st-next").textContent=n===pages.length-1?"Open my Atlas":"Next";
+ const labels=()=>{marks.forEach((m,i)=>i===n?m.setAttribute("aria-current","step"):m.removeAttribute("aria-current"));
+  $("st-back").lastElementChild.innerHTML=n?"Back":"Back<i> to the arch</i>";$("st-next").firstElementChild.innerHTML=["Next<i>: your many selves</i>","Next<i>: what guides it</i>","Open my Atlas"][n]};
  if(pages[n+1])for(const f of layers.files(pages[n+1].dataset.scene))new Image().src=f;
- on.querySelector("h2").focus({preventScroll:true});scrollTo(0,0);
+ const read=()=>{if(page===n)on.querySelector("h2").focus({preventScroll:true})};
+ if(first){labels();book.show(on);book.open().then(read)}else book.turn(on,labels).then(read);
 }
-$("st-next").addEventListener("click",()=>{window.Garden?.sound.ui("open");if(page<pages.length-1){location.hash="story-"+(page+2);return}
- story.set("read");$("story").classList.add("leaving");view?.walk(1300);setTimeout(()=>location.assign("atlas.html"),reduce?0:1050)});
-$("st-back").addEventListener("click",()=>{location.hash=page>1?"story-"+page:page?"story":""});
+$("st-next").addEventListener("click",()=>{if(book.busy)return;window.Garden?.sound.ui("open");if(page<pages.length-1){location.hash="story-"+(page+2);return}toAtlas()});
+$("st-atlas").addEventListener("click",e=>{e.preventDefault();toAtlas()});
+function toAtlas(){story.set("read");$("story").classList.add("leaving");view?.walk(1300);setTimeout(()=>location.assign("atlas.html"),reduce?0:900)}
+$("st-back").addEventListener("click",()=>{if(!book.busy)location.hash=page>1?"story-"+page:page?"story":""});
 addEventListener("keydown",e=>{if($("story").hidden||e.altKey||e.ctrlKey||e.metaKey||document.querySelector("#g-menu.open,#g-guide.open"))return;if(e.key==="ArrowRight")$("st-next").click();else if(e.key==="ArrowLeft")$("st-back").click()});
 $("t-menu").addEventListener("click",()=>window.Garden&&Garden.menu.open());
 // about popover
@@ -597,7 +628,7 @@ function route(){const page=location.hash.slice(1);if(page==="map"){location.rep
 addEventListener("hashchange",route);addEventListener("pageshow",e=>{if(e.persisted){$("arch-transition").media="not all";$("world").classList.remove("crossing");$("story").classList.remove("leaving");door?.rest();view?.rest()}});
 route();
 // a first visit goes to the opening next, so have its first picture ready
-if(!story.known)addEventListener("load",()=>setTimeout(()=>{for(const f of["art/self-path.webp",...layers.files("self-path")])new Image().src=f},1200));
+if(!story.known)addEventListener("load",()=>setTimeout(()=>{for(const f of["art/self-path.webp",...layers.files("self-path")])new Image().src=f;GardenBook.pictures()},1200));
 
 // ---------- the optional scroll-down ----------
 const rail=$("hm-places");
