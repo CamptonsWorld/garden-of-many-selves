@@ -37,3 +37,29 @@ figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
   .house-spot-table{animation-delay:.75s!important}.house-spot-heart{animation-delay:1.5s!important}
   @keyframes house-breathe{50%{box-shadow:0 0 28px 3px #ffd482ef}}
 }
+
+.house-ways{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem auto 1.35rem}
+.house-ways a,.house-ways button{font:500 1rem/1.25 Georgia,serif;border:1px solid #dfbe7e88;padding:.65rem .86rem;border-radius:44px;background:#35253b;color:#ffe5b0;text-decoration:none;display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:44px}
+.house-ways .through,.house-ways button[aria-pressed=true]{background:#efd495;color:#302034}
+.house-ways :is(a,button):hover{box-shadow:0 0 14px #edbf6a55}
+.house-art:not(.table){aspect-ratio:16/9}
+.house-intro{margin:1.1rem auto}
+@media(max-width:530px){.house-ways{gap:6px}.house-ways button{font-size:.9rem;padding:.6rem .48rem}.house-ways a{padding:.5rem .7rem;font-size:.95rem}.house-kicker{font-size:.68rem}}
+
+/* Match the acorn table and keep the guest visible in narrow columns. */
+#tea-table { scroll-margin-top: 5rem }
+#fairy-3d [hidden] { display:none !important }
+#fairy-3d .tea-visit, #fairy-3d button {
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font:inherit; line-height:1.35; min-height:44px; padding:.5rem .65rem; width:100%;
+  border:1px solid #ad89ae; border-radius:.65rem; color:var(--ink); background:#352640;
+  cursor:pointer; text-decoration:none; margin:.45rem 0;
+}
+#fairy-3d .tea-visit { color:#23172c; background:var(--amber); border-color:var(--amber) }
+#fairy-3d .model-surface { height:auto; aspect-ratio:4/5; max-height:395px }
+#fairy-3d .model-controls button { width:auto; flex:1; margin:0 }
+#fairy-3d .model-hint { color:var(--muted); font-size:.9rem }
+#fairy-3d :is(a,button):hover { box-shadow:0 0 14px #edbf6a55 }
+@media (min-width:641px) and (max-width:900px) {
+  .house-objects:has(#tea-table[open]) { grid-template-columns:1fr }
+}

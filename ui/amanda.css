@@ -1,0 +1,76 @@
+/* The painted guide shares the opening with the existing draggable sky. */
+html.g main.observatory > .observatory-hero:has(#amanda-portrait) {
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(11rem,21vw,16rem);
+  gap:clamp(1.25rem,3vw,3rem);align-items:center;
+  max-width:min(100%,64rem)!important;margin-top:clamp(7rem,19svh,14rem)!important;
+}
+.star-intro {grid-column:1;grid-row:1;min-width:0}
+#amanda-portrait {
+  grid-column:2;grid-row:1;position:relative;display:grid;justify-items:center;align-self:center;justify-self:center;
+  min-width:0;width:100%;background:transparent;border:0;border-radius:48% 48% 1rem 1rem / 33% 33% 1rem 1rem;
+  padding:0;cursor:pointer;box-shadow:none;line-height:1.15;
+}
+html.g #amanda-portrait img,#amanda-portrait img {
+  display:block!important;width:100%;height:auto;border-radius:inherit;border:1px solid #f5cf86;
+  box-shadow:0 0 0 3px #142325,0 0 0 4px #dfba75,0 8px 32px #07050296;
+}
+#amanda-portrait span {
+  position:relative;margin-top:-1rem;background:linear-gradient(#fff1c7,#dfb369);
+  border-radius:3rem;border:1px solid #ffe5aa;color:#2b1b0d;
+  font:600 1.1rem/1.2 var(--g-text,Georgia,serif);letter-spacing:normal;
+  text-transform:none;padding:.68rem 1.15rem;box-shadow:0 3px 12px #00161199;white-space:nowrap;
+}
+#amanda-portrait:hover img {box-shadow:0 0 0 4px #ffe5ac,0 0 38px #f6c1648c}
+#amanda-portrait:focus-visible,#amanda-guide :focus-visible {outline:3px solid #ffe7a1;outline-offset:4px}
+#amanda-guide {
+  box-sizing:border-box;width:min(37rem,94vw);max-width:none;max-height:86vh;max-height:86dvh;
+  padding:0 clamp(1rem,3vw,1.65rem) 1rem;border:1px solid #e6c480;border-radius:1.4rem;
+  background:linear-gradient(160deg,#12352f,#101d28);color:#faf0dd;
+  font:400 1.16rem/1.44 var(--g-text,Georgia,serif);overflow:auto;overscroll-behavior:contain;
+  margin:auto;box-shadow:0 12px 70px #0009;scroll-padding-top:6.5rem;
+}
+#amanda-guide::backdrop {background:rgba(3,12,19,.78)}
+html:has(#amanda-guide[open]) {overflow:hidden}
+.amanda-head {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.8rem;background:#12332f;padding:1rem 0;border-bottom:1px solid #edcf8640}
+.amanda-head img {object-fit:cover;border-radius:50% 50% 8px 8px;border:1px solid #deb66c;flex:none}
+#amanda-title {margin:0!important;font:500 clamp(1.25rem,4.8vw,2rem)/1.12 var(--g-serif,Georgia,serif)!important;color:#ffe6ab}
+#amanda-guide .amanda-head button {margin-left:auto;min-height:44px;color:#ffe8b5;background:#0b211f;border:1px solid #ddc89688;border-radius:2rem;padding:.45rem .85rem;font:inherit;cursor:pointer}
+#amanda-guide summary {display:list-item;padding:.8rem .25rem;color:#ffe2a5;cursor:pointer}
+#amanda-guide details {border-top:1px solid #d8c08e55}
+#amanda-guide p {margin:.8rem 0 1rem;color:inherit;font:inherit}
+#amanda-guide details p {margin-top:0}
+#amanda-guide ul {padding:0;list-style:none;font:400 .98rem/1.45 var(--g-text,Georgia,serif);color:#d4e1dc}
+#amanda-guide li {margin:.66rem 0}
+#amanda-guide a {color:#ade9da;text-decoration:underline;text-underline-offset:.2em}
+#amanda-guide a.amanda-go {display:inline-block;padding:.55rem 1rem;color:#34220d;background:#f4d495;border-radius:2rem;text-decoration:none}
+#zodiac-wheel-section,#birth-chart,#observation-notes {scroll-margin-top:6rem}
+@media(max-width:730px) {
+  html.g main.observatory > .observatory-hero:has(#amanda-portrait) {
+    grid-template-columns:100%;justify-items:center;gap:.9rem;margin-top:5.6rem!important;
+  }
+  #amanda-portrait {grid-column:1;width:clamp(8rem,36vw,10rem)}
+  #amanda-portrait span {font-size:1rem;padding:.65rem .85rem}
+  .star-intro {grid-row:2;text-align:center}
+  html.g main.observatory .star-intro #star-title {font-size:clamp(1.7rem,7.4vw,2.5rem)!important}
+  html.g main.observatory .star-intro p:not(.eyebrow) {font-size:1.06rem!important;line-height:1.38!important}
+  .star-intro .actions {justify-content:center}
+  .amanda-head {gap:.5rem}
+  .amanda-head img {width:46px;height:58px}
+}
+
+/* A sideways phone needs the portrait button above the browser controls. */
+@media (orientation:landscape) and (max-height:500px) {
+  html.g main.observatory > .observatory-hero:has(#amanda-portrait) {
+    grid-template-columns:minmax(0,1fr) clamp(122px,34svh,165px);
+    gap:14px;align-items:center;margin-top:0!important;
+    min-height:0!important;padding:14px max(20px,env(safe-area-inset-right)) 18px max(20px,env(safe-area-inset-left))!important;
+  }
+  #amanda-portrait{grid-area:1/2;width:100%}
+  #amanda-portrait span{font-size:.95rem;padding:.72rem .65rem}
+  .star-intro{grid-area:1/1;text-align:left}
+  html.g main.observatory .star-intro #star-title{font-size:clamp(1.5rem,4.2vw,2.35rem)!important;margin:3px 0!important}
+  html.g main.observatory .star-intro p:not(.eyebrow){font-size:1.02rem!important;line-height:1.26!important;margin:.4rem 0!important}
+  html.g main.observatory .star-intro .actions{margin-top:8px;justify-content:flex-start}
+  html.g main.observatory .star-intro .actions a.button{font-size:.72rem!important;padding:10px!important}
+  body:has(.observatory-hero) .g-bubble{display:none}
+}

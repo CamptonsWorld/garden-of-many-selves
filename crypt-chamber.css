@@ -26,3 +26,8 @@
 .chamber-note{color:#e0d5d1}
 @media(max-width:800px){.shelves{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:510px){.shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .45rem;padding:.65rem .5rem .9rem}.shelf-book{min-height:7rem;padding:.55rem .35rem}.shelf-door{bottom:.55rem}.garden-backbar{flex-wrap:wrap}}
+
+/* Keep direct support reachable when the shared mobile header collapses, and size the
+   hero to the content rather than the scrollbar-inclusive viewport on phones. */
+.chamber-care-link a{text-decoration:underline;text-underline-offset:.22em;color:var(--g-gold,#f4d2ff);display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){html.g .chamber figure.chamber-scene{width:100%!important;max-width:100%!important;margin:0 auto 24px!important}}

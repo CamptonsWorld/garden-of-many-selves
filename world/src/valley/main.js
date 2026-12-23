@@ -1,3 +1,4 @@
+import { roomRenderer } from '../lib/room-renderer.js';
 // A walk through one summer valley, in first person. There is nothing to do here but walk and look: this file is
 // the walker, the camera and the page. The grass comes from src/lib; the land, the sky, the clouds and the far
 // country from the files beside this one. On Patch the page is a block's demo, and talks to the block's page
@@ -88,7 +89,9 @@ const offThread = (message, here) =>
       fallback();
     }
   });
-const quality = params.get('quality') ?? 'high';
+import {graphics} from '../lib/graphics.js';
+const detail = graphics.profile;
+const quality = detail.paint === 0 ? 'low' : detail.density<0.8 ? 'medium' : 'high';
 const EXTENT = 1280;
 const GROUND = { extent: EXTENT, extentRes: EXTENT, centre: [0, 0] };
 const FLOOR_SIZE = quality === 'low' ? 1024 : 1536;
@@ -103,14 +106,8 @@ const sounds = createSounds();
 const soundsReady = params.has('nosound') ? null : sounds.load();
 
 const canvas = $('view');
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: stepped });
-} catch {
-  $('loading-line').textContent = 'This scene needs WebGL 2. The Painted Garden map still works.';
-  throw new Error('no WebGL 2');
-}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, params.has('dpr') ? Number(params.get('dpr')) : 1.5));
+const renderer = roomRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: stepped }, '../map.html#room-self');
+renderer.setPixelRatio(graphics.sharp());
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
@@ -119,6 +116,7 @@ camera.rotation.order = 'YXZ';
 // Listened for from the start, not once loaded: the page may go fullscreen while the valley is still being made.
 // The frame's targets follow the renderer's size on their own, each time it draws.
 function fitView() {
+  renderer.setPixelRatio(graphics.sharp());
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -129,10 +127,10 @@ const groundTextures = loadGroundTextures(renderer, './textures/');
 // The sky's clouds and mountains need nothing from the land and are the graphics card's work, most of the wait on
 // a fast PC: begun now, they are painted while the land is still being worked out.
 const skyParts = createSkyParts(renderer, {
-  cloudSize: quality === 'low' ? 512 : quality === 'medium' ? 1024 : 2048,
-  cloudSteps: quality === 'low' ? 150 : 240,
+  cloudSize: detail.clouds,
+  cloudSteps: detail.steps,
   liveClouds: quality !== 'low',
-  backdropWidth: quality === 'high' ? 12288 : 4096,
+  backdropWidth: Math.min(detail.backdrop, renderer.capabilities.maxTextureSize),
 });
 const skyReady = (async () => {
   const from = performance.now();
@@ -161,7 +159,7 @@ const field = createField({
   size: 256,
   baked,
   textures: await groundTextures,
-  density: quality === 'low' ? 0.45 : quality === 'medium' ? 0.7 : 1,
+  density: detail.density,
   height: 0.5,
   seed: 3,
 });
@@ -209,17 +207,17 @@ mark('strokes');
 }
 mark('floor');
 await stage(0.3, 'Building the village');
-const frame = createFrame(renderer, field, { samples: quality === 'low' ? 0 : 4, bloom: 0.1 });
+const frame = createFrame(renderer, field, { samples: Math.min(detail.samples, renderer.capabilities.maxSamples), bloomLevels: detail.glow, bloom: 0.1 });
 mark('frame');
 const sky = createSky(renderer, field, { parts: skyParts });
 mark('sky');
-const trees = createTrees(field, { cards: quality === 'low' ? 0.6 : quality === 'medium' ? 0.8 : 1 });
+const trees = createTrees(field, { cards: detail.cards });
 mark('trees');
 const farWoods = createFarWoods(field);
 mark('farWoods');
 scene.add(sky.mesh, createHorizon(field, EXTENT / 2), trees.group, farWoods.group, createTarn(field, sky));
 // the finish: the frame laid in as brush marks. ?paint=0 for none; P turns it on and off.
-frame.paint = params.has('paint') ? Number(params.get('paint')) : quality === 'low' ? 0 : quality === 'medium' ? 2 : 3;
+frame.paint = params.has('paint') ? Number(params.get('paint')) : detail.paint;
 const paintWas = frame.paint || 3;
 mark('build');
 await stage(0.45, 'Planting trees');
@@ -252,7 +250,7 @@ scene.add(treeOfSelf.group);
 const clearing = createFairyClearing(field, TREE, towardStart, trunkRadius, WAYS);
 scene.add(clearing.group);
 const stillness = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (quality !== 'low' && params.get('seeds') !== '0') scene.add(createFluff(field, quality === 'medium' ? 200 : 320));
+if (quality !== 'low' && params.get('seeds') !== '0') scene.add(createFluff(field, detail.seeds));
 // time passes: the afternoon you start in is sunset twenty minutes later. ?drift=0 holds the hour; T and 1 to 4
 // pick a time of day and hold it there, 0 lets it pass again, and , and . nudge it.
 let drift = params.has('drift') ? Number(params.get('drift')) : 0; // the Garden holds its golden hour (0 lets time pass)
@@ -736,6 +734,7 @@ function gpuDone() {
 }
 
 // ---- the loop ------------------------------------------------------------------------------------------------
+let previousScale;
 function tick(dt) {
   if (third) updateWanderer(dt);
   else {
@@ -743,6 +742,11 @@ function tick(dt) {
     updatePlayer(dt);
   }
   placeCamera();
+  if (graphics.scale !== previousScale) {
+    previousScale = graphics.scale;
+    field.setDensity(detail.density * Math.min(1, previousScale*previousScale));
+  }
+  trees.detail(camera, (graphics.light ? 86 : 230 * detail.cards) * graphics.scale);
   field.update(dt, camera);
   farWoods.update(dt, wind.speed);
   frame.update(dt, camera);
@@ -766,18 +770,21 @@ function tick(dt) {
   const gust = 0.5 + 0.5 * Math.sin(clock * 0.23) * Math.sin(clock * 0.37 + 1);
   sounds.update(dt, { wind: wind.speed, gust, tree, tarn, dusk: Math.min(1, Math.max(0, (sky.hour - 18.8) / 1.4)) });
   const toTree = treeOfSelf.distance(player.x, player.z);
-  clearing.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), stillness);
+  clearing.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), stillness, camera.position, graphics.light);
   const toBark = Math.max(0, toTree - trunkRadius);
   ui.setDistance(toBark);
   treeOfSelf.update(dt, Math.min(1, Math.max(0, (sky.hour - 16.5) / 3.2)), Math.max(0, 1 - toBark / 9));
   // walking in at the opening takes you inside, to the hall of doors
   // the gateway: near it, the hall is fetched ahead; in it, the hall's own picture comes up and you are through
   const toDoor = Math.hypot(player.x - treeOfSelf.door.x, player.z - treeOfSelf.door.z);
-  if (toDoor < 34) warm('./heart.html?walk&via=meadow', './places/vistas/heart.webp');
-  if (!entering && !ui.open && toDoor < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; stepThrough('./heart.html?walk&via=meadow', ['./places/vistas/heart.webp', '../art/self-room.webp']); }
+  if (toDoor < 34) warm('./fairy.html?walk&via=meadow', './places/vistas/fairy.webp');
+  if (!entering && !ui.open && toDoor < Math.max(2.4, treeOfSelf.door.wide * 0.62)) { entering = true; stepThrough('./fairy.html?walk&via=meadow', ['./places/vistas/fairy.webp', '../art/self-room.webp']); }
   sky.update(dt, camera);
   frame.exposure = sky.exposure;
+  const brush = frame.paint;
+  if (graphics.light && !params.has('paint')) frame.paint = 0;
   frame.render(scene, camera);
+  frame.paint = brush;
 }
 
 mark('land');
@@ -800,16 +807,15 @@ musicBtn.hidden = !sounds.hasMusic;
 showMusic();
 mark('sceneShaders');
 await stage(0.9, 'Warming up');
-// real frames, each waited for, so the first the walker sees isn't the one that compiles: a full turn of the
-// clouds' strips, a few steps taken and the grass trodden
+// Warm a few real frames. The sky already received its full initial painting.
 {
   const [x0, z0] = [player.x, player.z];
   keys.add('KeyW');
   input.keys.add('KeyW');
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < detail.warm; i++) {
     tick(1 / 30);
     await gpuDone();
-    if (i % 11 === 10) await stage(0.9 + 0.08 * (i / 44), 'Warming up');
+    if (i % 4 === 3) await stage(0.9 + 0.08 * ((i+1) / detail.warm), 'Warming up');
   }
   keys.clear();
   input.keys.clear();
@@ -831,7 +837,7 @@ let last = 0;
 let running = false;
 /** Draws while the page says the demo can be seen, and not at all while it can't. */
 function run() {
-  const want = shown && !stepped;
+  const want = shown && !stepped && !document.hidden;
   if (want === running) return;
   running = want;
   last = performance.now();
@@ -840,14 +846,17 @@ function run() {
       ? (now) => {
           const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
-          tick(dt);
+          graphics.tick(now);
+          if (!graphics.paused) tick(dt);
         }
       : null,
   );
 }
 
+document.addEventListener('visibilitychange',run);
 fitView();
 loaded = true;
+graphics.begin(renderer, fitView);
 run();
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1000);

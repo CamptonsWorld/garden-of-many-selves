@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="./src/places/arrive.js" data-place="fairy"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The Fairy House · The Garden in 3D</title>
+    <meta name="description" content="Walk through the fairy door and sit down at the tiny tea table." />
+    <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./places.css" />
+  <link rel="stylesheet" href="../ui/compass.css"><script defer src="../garden-data.js"></script><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
+  <style>
+    .reader .choices { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr) }
+    .reader .choices .gbtn { min-height:44px; font-size:.875rem; justify-content:center; line-height:1.2; padding:.3rem .45rem; white-space:normal }
+  </style>
+</head>
+  <body class="place" style="--veil: url(../art/cohesion/self.webp)">
+    <canvas id="view" aria-label="The Fairy House: a room inside the oak with a tiny tea table, toadstool seats and a rose stone"></canvas>
+
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>The Fairy House</h1>
+        <p class="veil-line" id="loading-line">Finding the path</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <header class="hud-top">
+      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+        <img src="../ui/emblem.svg" alt="" />
+        <span><small>Garden of Many Selves</small>The Fairy House</span>
+      </a>
+      <nav class="hud-actions" id="actions"><a class="gbtn" href="../fairy-house.html">Leave 3D</a></nav>
+    </header>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../fairy-house.html" style="color:#fbe7b4">Open the painted page instead</a>.';
+    </script>
+    <script src="../flower-catalog.js"></script>
+    <script src="../botanical-notes.js"></script>
+    <script type="module" src="./src/places/fairy.js?v=teaguest1"></script>
+
+  </body>
+</html>

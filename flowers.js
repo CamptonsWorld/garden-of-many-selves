@@ -23,6 +23,13 @@ const params=new URLSearchParams(location.search),view=params.get("view");
 if(kindNames[view])kind.value=view;
 if(view==="rest")pick.value=legacy.rest;
 let page=0,savedLimit=12;
+function jump(target){
+ target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+}
+for(const link of document.querySelectorAll("[data-shelf]")){
+ link.onclick=()=>jump(el(link.dataset.shelf));
+}
+const savedId=location.hash.startsWith("#flowers/")?location.hash.slice(9):null;
 function node(tag,content="",cls=""){const x=document.createElement(tag);if(cls)x.className=cls;if(content)x.textContent=content;return x;}
 function button(text,handler){const b=node("button",text,"secondary");b.type="button";b.onclick=handler;return b;}
 function renderBotany(){
@@ -43,15 +50,21 @@ function renderBotany(){
 }
 renderBotany();
 function renderShelf(){
+ el("kept-flowers").hidden=false;
  let rows;const alreadyOpen=new Set([...shelf.querySelectorAll("details[open]")].map(x=>x.id)); shelf.replaceChildren();
  try{rows=load();}catch{shelf.append(node("p","This browser couldn’t open your saved flowers."));return;}
+ el("kept-flowers").hidden=!rows.length;
+ document.querySelector('[data-shelf="kept-flowers"]').hidden=!rows.length;
+ if(savedId)savedLimit=Math.max(savedLimit,rows.findIndex(x=>encodeURIComponent(x.id)===savedId)+1);
  count.textContent=rows.length?rows.length+" saved "+(rows.length===1?"flower":"flowers"):"";
  el("flower-more").hidden=rows.length<=savedLimit;
- if(!rows.length){shelf.append(node("p","No flowers kept yet. When a moment feels worth keeping, press one below."));return;}
+ if(!rows.length)return;
  for(const item of rows.slice(0,savedLimit)){
   const id=item.flower||legacy[item.type],flower=lib.byId[id];if(!flower)continue;
-  const card=node("article","","pressed-flower"),fold=node("details"),summary=node("summary",item.title||kindNames[item.type]||flower.name),flowerLabel=node("h4",flower.name),time=node("time",dateFormat.format(new Date(item.date)));
-  time.dateTime=item.date;artwork(card,id);card.append(flowerLabel,time,fold);fold.append(summary,node("p",flower.meaning,"muted"));
+  const card=node("article","","pressed-flower"),fold=node("details"),summary=node("summary"),flowerLabel=node("strong",flower.name),time=node("time",dateFormat.format(new Date(item.date)));
+  time.dateTime=item.date;artwork(summary,id);
+  summary.append(flowerLabel,time,node("span",item.title||kindNames[item.type]||"A moment worth keeping"),node("small","Open memory","read-memory"));
+  card.append(fold);fold.append(summary,node("p",flower.meaning,"muted"));
   if(botany?.plants[id]){const a=node("a","Read the plant notes");a.href="#botanical-notes";a.onclick=e=>{e.preventDefault();const details=el("botanical-notes");details.open=true;details.querySelector("summary").focus({preventScroll:true});details.scrollIntoView({block:"start"});};fold.append(a);}
   if(item.note)fold.append(node("p",item.note,"memory-note"));
   const edit=button("Edit memory",()=>{input.hidden=false;edit.hidden=true;input.querySelector("input").focus();});
@@ -62,11 +75,16 @@ function renderShelf(){
   input.append(l1,l2,apply,button("Cancel",()=>{input.hidden=true;edit.hidden=false;edit.focus();}));
   input.onsubmit=e=>{e.preventDefault();try{persist(load().map(x=>x.id===item.id?{...x,title:t1.value.trim(),note:t2.value.trim()}:x));renderShelf();const f=document.getElementById("memory-"+item.id);if(f){f.open=true;f.querySelector("summary").focus();}status.textContent="Memory saved.";}catch{status.textContent="Could not save this memory.";}};fold.id="memory-"+item.id;
   fold.append(edit,input,button("Remove flower",()=>{if(!confirm("Remove this flower and its note from this browser?"))return;try{persist(load().filter(x=>x.id!==item.id));renderShelf();status.textContent="Flower removed.";gallery.querySelector("button")?.focus();}catch{status.textContent="Could not remove this flower.";}}));
-  shelf.append(card);if(alreadyOpen.has(fold.id)||(view==="saved"&&rows[0]?.id===item.id))fold.open=true;
+  shelf.append(card);if(alreadyOpen.has(fold.id)||(savedId?encodeURIComponent(item.id)===savedId:view==="saved"&&rows[0]?.id===item.id))fold.open=true;
  }
 }
 function renderPick(){
- const flower=lib.byId[pick.value];picked.textContent=flower?flower.name+" · "+flower.meaning+" Suggested moment: "+flower.moment:"Choose a flower to see its meaning.";
+ const flower=lib.byId[pick.value];
+ picked.replaceChildren();
+ if(!flower){picked.textContent="Choose a flower to see its meaning.";return}
+ artwork(picked,flower.id);
+ picked.append(node("strong",flower.name),node("span",flower.meaning+" · "+flower.moment));
+ picked.append(button("Choose another flower",()=>jump(search)));
 }
 function renderGallery(){
  const q=search.value.trim().toLowerCase();
@@ -77,7 +95,7 @@ function renderGallery(){
  gallery.replaceChildren();el("flower-catalog-count").textContent=matches.length?matches.length+" flowers · Page "+(page+1)+" of "+pageCount:"No matching flowers.";
  el("flower-prev").disabled=page===0;el("flower-next").disabled=page+1>=pageCount;
  for(const f of matches.slice(page*12,page*12+12)){
-  const tile=button("",()=>{pick.value=f.id;for(const b of gallery.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===f.id));renderPick();});tile.className="flower-sample";tile.dataset.id=f.id;tile.setAttribute("aria-pressed",String(pick.value===f.id));artwork(tile,f.id);
+  const tile=button("",()=>{pick.value=f.id;for(const b of gallery.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===f.id));renderPick();jump(picked);});tile.className="flower-sample qk";tile.dataset.id=f.id;tile.setAttribute("aria-pressed",String(pick.value===f.id));artwork(tile,f.id);
   tile.append(node("strong",f.name),node("small",f.meaning));gallery.append(tile);
  }
  renderPick();
@@ -96,6 +114,9 @@ form.onsubmit=e=>{e.preventDefault();if(!lib.byId[pick.value]){status.textConten
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null)renderShelf();});
 window.addEventListener("hashchange",()=>{takeDraft();renderShelf();});window.addEventListener("pageshow",renderShelf);
 renderShelf();renderGallery();takeDraft();
-if(view==="saved"){const first=shelf.querySelector("details");if(first)first.open=true;}
+if((location.hash==="#flowers"&&view==="saved")||savedId)requestAnimationFrame(()=>{
+ const memory=shelf.querySelector("details[open]");
+ if(memory)jump(memory.querySelector("summary"));
+});
 if(view==="rest"||view==="dream")requestAnimationFrame(()=>el("press-a-flower").scrollIntoView({block:"start"}));
 })();

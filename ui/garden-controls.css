@@ -60,6 +60,17 @@ html.gc-desk .gc-interact svg{width:34px;height:34px;padding:7px}
 @media (prefers-reduced-motion:reduce){.gc-interact{animation:none}}
 
 /* ---- the 3D pages' own bits, made room for on a phone ---- */
+/* Keep the short walking lesson above the stick, Jump, Sit and the nearby action. */
+html.gc-touch body.gc-on.walking #modes{
+  left:50%;transform:translateX(-50%);width:min(28rem,calc(100% - 32px));
+  bottom:calc(178px + env(safe-area-inset-bottom));justify-content:center
+}
+html.gc-touch body.gc-on.walking #modes .how{
+  padding:8px 12px;border-radius:14px;background:rgba(8,23,19,.82);text-align:center;text-wrap:balance
+}
+@media(max-height:500px) and (orientation:landscape){
+  html.gc-touch body.gc-on.walking #modes{bottom:calc(148px + env(safe-area-inset-bottom))}
+}
 html.gc-touch .stick{display:none!important}             /* the places' old fixed ring: the floating stick replaces it */
 body.gc-on .prompt{display:none!important}               /* "E Speak with the Tree": the big button says it now */
 body.gc-on.walking .pile-label.near{display:none}   /* on her feet, the big button names the thing she is beside */

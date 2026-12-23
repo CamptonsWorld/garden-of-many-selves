@@ -170,6 +170,7 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   const v=new THREE.Vector3(x,y,z);
   const b=new THREE.Sprite(new THREE.SpriteMaterial({map:beam,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.55,fog:false}));b.center.set(.5,0);b.scale.set(.55,2.6,1);b.position.copy(v);b.renderOrder=3;scene.add(b);
   const h=new THREE.Sprite(new THREE.SpriteMaterial({map:halo,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.75,fog:false}));h.scale.set(1.5,1.5,1);h.position.copy(v).add(new THREE.Vector3(0,.12,0));h.renderOrder=3;scene.add(h);
+  b.visible=h.visible=false;
   byId[pl.id]={v,b,h,uv:new THREE.Vector2(pl.x/100,1-pl.y/100),phase:i*.7,hot:0};
  });
 
@@ -192,27 +193,30 @@ export async function createWorld({canvas,container,places,texture="art/world.we
  // ---------- camera rig ----------
  const rig={tx:0,tz:.6,d:30,phi:.62,theta:0};let fitD=30,zoomed=false,PHI=.62;const look={x:0,y:0};
  function fit(){const w=container.clientWidth,h=container.clientHeight,a=w/h;camera.aspect=a;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
-  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1.28?.17:.28;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=Math.max(dW,dH)*.96;if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));PHI=a<1?.22:a<1.3?.45:.62;const dW=(W*.5)/(tan*a),dH=(H*.5*Math.cos(PHI))/tan*1.05;fitD=Math.max(dW,dH)*(w<580?1.01:1.055);if(!busy&&!zoomed){rig.d=fitD;rig.phi=PHI}clampRig()}
  function clampRig(){const s=Math.max(0,1-rig.d/fitD);const mx=W*.5*((camera.aspect<1?.7:.12)+s*.85),mz=H*.5*(.14+s*.8);rig.tx=Math.max(-mx,Math.min(mx,rig.tx));rig.tz=Math.max(-mz+.6,Math.min(mz+.6,rig.tz))}
  function place(){const ph=rig.phi+look.y*.035,th=rig.theta+look.x*.06;const ty=curve(rig.tx,rig.tz);
   camera.position.set(rig.tx+rig.d*Math.sin(ph)*Math.sin(th),ty+rig.d*Math.cos(ph),rig.tz+rig.d*Math.sin(ph)*Math.cos(th));camera.lookAt(rig.tx,ty,rig.tz)}
 
- let busy=false;
- function tween(to,ms){busy=true;const from={...rig},t0=performance.now();return new Promise(res=>{function step(now){const k=Math.min(1,(now-t0)/ms),e=ease(k);for(const key in to)rig[key]=lerp(from[key],to[key],e);if(k<1)requestAnimationFrame(step);else{busy=false;res()}}requestAnimationFrame(step)})}
+ let busy=false,move=0;
+ function tween(to,ms){const token=++move;busy=true;const from={...rig},t0=performance.now();return new Promise(res=>{function step(now){if(token!==move){res();return}const k=Math.max(0,Math.min(1,(now-t0)/ms)),e=ease(k);for(const key in to)rig[key]=lerp(from[key],to[key],e);if(k<1)requestAnimationFrame(step);else{busy=false;res()}}requestAnimationFrame(step)})}
 
  // ---------- input: drag pan, wheel / pinch zoom, gentle parallax ----------
  let drag=null,pinch=null;const pts=new Map();
- container.addEventListener("pointerdown",e=>{if(e.target.closest(".w-pin"))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});container.setPointerCapture(e.pointerId);
+ container.addEventListener("pointerdown",e=>{if(!running||busy||!container.classList.contains("gl"))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!e.target.closest(".w-pin")&&container.hasPointerCapture(e.pointerId)===false&&e.isTrusted)container.setPointerCapture(e.pointerId);
   if(pts.size===1)drag={x:e.clientX,y:e.clientY,tx:rig.tx,tz:rig.tz,moved:false};
   if(pts.size===2){const [a,b]=[...pts.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y),r0:rig.d};drag=null}});
- container.addEventListener("pointermove",e=>{const r=container.getBoundingClientRect();look.x=(e.clientX-r.left)/r.width*2-1;look.y=(e.clientY-r.top)/r.height*2-1;api.onlook?.(look.x,look.y);
+ container.addEventListener("pointermove",e=>{if(!running||!container.classList.contains("gl"))return;
+  if(e.pointerType==="mouse"&&!pts.size){const r=container.getBoundingClientRect();look.x=(e.clientX-r.left)/r.width*2-1;look.y=(e.clientY-r.top)/r.height*2-1;api.onlook?.(look.x,look.y);}
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);rig.d=Math.max(fitD*.28,Math.min(fitD*1.05,pinch.r0*pinch.d0/d));zoomed=rig.d<fitD*.97;clampRig();api.onzoom?.(zoomed);return}
-  if(!drag||busy)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4){drag.moved=true;container.classList.add("dragging")}
+  if(!drag||busy)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+  if(!drag.moved&&e.isTrusted)container.setPointerCapture(e.pointerId);
+  drag.moved=true;container.classList.add("dragging");
   const k=rig.d/container.clientHeight*.9;rig.tx=drag.tx-dx*k;rig.tz=drag.tz-dy*k/Math.cos(rig.phi);clampRig()});
  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;container.classList.remove("dragging")}};
- container.addEventListener("pointerup",up);container.addEventListener("pointercancel",up);container.addEventListener("pointerleave",()=>{look.x*=.5;look.y*=.5});
- container.addEventListener("wheel",e=>{e.preventDefault();if(busy)return;rig.d=Math.max(fitD*.28,Math.min(fitD*1.05,rig.d*Math.exp(e.deltaY*.0012)));zoomed=rig.d<fitD*.97;clampRig();api.onzoom?.(zoomed)},{passive:false});
+ container.addEventListener("pointerup",up);container.addEventListener("pointercancel",up);container.addEventListener("lostpointercapture",up);container.addEventListener("pointerleave",()=>{look.x*=.5;look.y*=.5});
+ container.addEventListener("wheel",e=>{if(!running||!container.classList.contains("gl"))return;e.preventDefault();if(busy)return;rig.d=Math.max(fitD*.28,Math.min(fitD*1.05,rig.d*Math.exp(e.deltaY*.0012)));zoomed=rig.d<fitD*.97;clampRig();api.onzoom?.(zoomed)},{passive:false});
 
  // ---------- loop ----------
  let running=true,last=performance.now(),hoverId=null;const tmp=new THREE.Vector3();
@@ -231,13 +235,16 @@ export async function createWorld({canvas,container,places,texture="art/world.we
   projectPct(x,y,lift=.1){const wx=(x/100-.5)*W,wz=(y/100-.5)*H;tmp.set(wx,heightAt(wx,wz)+lift,wz).project(camera);return{x:(tmp.x*.5+.5)*container.clientWidth,y:(-tmp.y*.5+.5)*container.clientHeight}},
   hover(id){hoverId=id;if(id&&byId[id])uni.hover.value.copy(byId[id].uv)},
   setMist(list){uni.mist.value.forEach(v=>v.set(0,0,0));list.slice(0,MIST_N).forEach((m,i)=>{const o=byId[m.id];if(o){uni.mist.value[i].set(o.uv.x,o.uv.y,m.amount);o.mist=m.amount>0}})},
-  overview(ms=1200){zoomed=false;return tween({tx:0,tz:.6,d:fitD,phi:PHI,theta:0},ms)},
+  // A full-screen descent changes the canvas aspect. Fit the final rail layout
+  // synchronously so an old tween cannot write the wide camera back afterward.
+  land(){++move;busy=zoomed=false;uni.reveal.value=1;Object.assign(rig,{tx:0,tz:.6,theta:0});fit();place()},
+  overview(ms=1200){zoomed=false;uni.reveal.value=1;return tween({tx:0,tz:.6,d:fitD,phi:PHI,theta:0},ms)},
   closer(ms=1100,id){zoomed=true;const o=id&&byId[id];return tween({tx:o?o.v.x:rig.tx,tz:o?o.v.z:rig.tz,d:fitD*.5,phi:Math.min(.6,PHI+.05),theta:0},ms)},
   flyTo(id,ms=1500){const o=byId[id];if(!o)return Promise.resolve();return tween({tx:o.v.x,tz:o.v.z,d:fitD*.14,phi:.28,theta:rig.theta+.15},ms)},
   fromPlace(id,ms=1700){const o=byId[id];if(o){Object.assign(rig,{tx:o.v.x,tz:o.v.z,d:fitD*.16,phi:.3,theta:.12})}return zoomed?tween({tx:o?o.v.x:0,tz:o?o.v.z:.6,d:fitD*.5,phi:Math.min(.6,PHI+.05),theta:0},ms):this.overview(ms)},
-  intro(ms=3200){Object.assign(rig,{tx:0,tz:-1,d:fitD*3.4,phi:.04,theta:-.5});uni.reveal.value=0;return tween({tx:0,tz:.6,d:fitD,phi:PHI,theta:0},ms)},
+  intro(ms=3200){zoomed=false;Object.assign(rig,{tx:0,tz:-1,d:fitD*3.4,phi:.04,theta:-.5});uni.reveal.value=0;return tween({tx:0,tz:.6,d:fitD,phi:PHI,theta:0},ms)},
   get zoomed(){return zoomed},
-  pause(v){if(v){running=false}else if(!running){running=true;last=performance.now();fit();requestAnimationFrame(frame)}},
+  pause(v){if(v){running=false;drag=pinch=null;pts.clear();container.classList.remove("dragging")}else if(!running){running=true;last=performance.now();fit();requestAnimationFrame(frame)}},
   wasDrag(){return !!(drag&&drag.moved)},
   onframe:null,onzoom:null,onlook:null
  };

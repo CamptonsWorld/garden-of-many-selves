@@ -6,8 +6,10 @@
   <meta name="description" content="A little room under the Tree of Self for imagination, gentleness, and play.">
   <title>The Fairy House · Garden of Many Selves</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="stylesheet" href="fairy-house.css">
-  <script src="fairy-house.js" defer></script>
+  <link rel="stylesheet" href="ui/garden-model-view.css">
+  <link rel="stylesheet" href="fairy-house.css?v=teaguest1">
+  <script type="module" src="ui/garden-model-view.js"></script>
+  <script src="fairy-house.js?v=teaguest1" defer></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 </head>
 <body>
@@ -24,14 +26,23 @@
     <h1>The Fairy House</h1>
     <p>The chairs are toadstools, the cups are acorns, and there’s room at the table for the younger you. Touch a glow to play, find a little comfort, or leave a kind word.</p>
   </header>
+  <nav class="house-ways" aria-label="Inside the tree">
+    <a class="through" href="world/fairy.html">Walk inside in 3D <span aria-hidden="true">✦</span></a>
+    <a href="world/heart.html">Heart of the Tree</a>
+  </nav>
   <figure class="house-scene">
     <div class="house-art">
-      <img src="art/fairy-house.webp" width="1440" height="960" fetchpriority="high" alt="Inside a tree-root fairy house, an acorn lantern lights a moss seat, an acorn-cup tea table, and a rose stone beside a toadstool chair.">
+      <img src="art/cohesion/self.webp" width="1440" height="810" fetchpriority="high" alt="A lamp, a mushroom seat and a red squirrel at the open fairy door.">
       <a class="house-spot house-spot-lantern" href="#lantern" aria-label="Acorn Lantern: Find a little comfort"><span aria-hidden="true">✦</span></a>
-      <a class="house-spot house-spot-table" href="#tea-table" aria-label="Tiny Tea Table: Play pretend"><span aria-hidden="true">✧</span></a>
+      <a class="house-spot house-spot-table" href="#tea-table" aria-label="Tiny Tea Table: Invite Fairy Lumina or a friend"><span aria-hidden="true">✧</span></a>
       <a class="house-spot house-spot-heart" href="#heart-stone" aria-label="Rose Stone: Leave a kind word"><span aria-hidden="true">♥</span></a>
     </div>
-    <figcaption>Choose an object in the room, or open it below.</figcaption>
+    <figcaption id="painting-caption">From inside the oak, a squirrel peers through the little door.</figcaption>
+    <div class="house-ways" role="group" aria-label="Painted views">
+      <button type="button" aria-pressed="true" data-picture="door">The open door</button>
+      <button type="button" aria-pressed="false" data-picture="clock">The clockmaker</button>
+      <button type="button" aria-pressed="false" data-picture="table">Tea table</button>
+    </div>
   </figure>
   <section class="house-objects" aria-label="Things to touch">
     <details id="lantern">
@@ -42,15 +53,30 @@
       </div>
     </details>
     <details id="tea-table">
-      <summary><span>Tiny Tea Table</span><small>Play pretend</small></summary>
+      <summary><span>Tiny Tea Table</span><small>Invite Fairy Lumina or a friend</small></summary>
       <div class="house-body">
         <p>Choose a guest. Then imagine the silliest thing you could serve in an acorn cup.</p>
         <div class="house-tea" role="group" aria-label="Choose a tiny tea guest" hidden>
+          <button type="button" data-guest="fairy" aria-pressed="false" aria-controls="fairy-3d">Fairy Lumina</button>
           <button type="button" data-guest="moth" aria-pressed="false">Velvet moth</button>
           <button type="button" data-guest="frog" aria-pressed="false">Puddle frog</button>
           <button type="button" data-guest="mouse" aria-pressed="false">Pocket mouse</button>
         </div>
         <p id="house-guest" class="house-guest" role="status" hidden></p>
+        <div id="fairy-3d" data-garden-model="art/visitor-models/fairy.glb" hidden>
+          <a class="tea-visit" href="world/fairy.html?seat#fairy-guest">Join her for tea in 3D</a>
+          <button type="button" data-model-toggle aria-expanded="false" aria-controls="fairy-viewer">See her wings up close</button>
+          <div id="fairy-viewer" data-model-panel hidden>
+            <div class="model-surface" data-model-surface></div>
+            <p class="model-hint" data-model-status role="status"></p>
+            <div class="model-controls" data-model-controls hidden>
+              <button type="button" data-action="left" aria-label="Turn left">Left</button>
+              <button type="button" data-action="right" aria-label="Turn right">Right</button>
+              <button type="button" data-action="reset">Reset</button>
+            </div>
+            <p class="model-hint">Aurora Leafwing Fairy, created in Meshy for the Garden and optimized for the web. <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
+          </div>
+        </div>
       </div>
     </details>
     <details id="heart-stone">

@@ -1,0 +1,23 @@
+body.cove{margin:0;background:#0e201f;color:#fff2d4}
+.cove main{position:relative;min-height:100svh;display:grid;align-items:center;isolation:isolate}
+.cove figure{position:absolute;inset:0;z-index:-1;margin:0}
+.cove figure img{width:100%;height:100%;object-fit:cover;object-position:55% center}
+.cove article{width:min(25rem,90vw);box-sizing:border-box;margin:6.5rem 5vw 4rem;padding:clamp(20px,2.5vw,40px);border:1px solid #d0b576a1;border-radius:8rem 8rem 1.5rem 1.5rem;box-shadow:0 6px 40px #040e17a8,inset 0 0 0 6px #12211e,inset 0 0 0 7px #c3ae784d;background:linear-gradient(150deg,#0b2926fa,#15192ef0);text-align:center;font:1.27rem/1.33 'EB Garamond',Georgia,serif}
+.cove article a{color:#ffe4ab}
+.cove article .map-home{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.cove article .tide{letter-spacing:.13em;text-transform:uppercase;color:#eec888;font-size:.81rem;margin:1.3rem 0 .5rem}
+.cove h1{font:500 clamp(2rem,3.45vw,3.3rem)/1.02 'EB Garamond',Georgia,serif;margin:.3em 0;color:#fff1d5}
+.cove #steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cove #steps :is(button,a){display:flex;align-items:center;justify-content:center;cursor:pointer;padding:.55em 1.1em;text-decoration:none;color:#ffedc8;background:#1b3734;border:1px solid #c3ae789c;border-radius:32px;font:600 1.08rem/1.25 'EB Garamond',Georgia,serif;min-height:44px;box-sizing:border-box}
+.cove #steps :is(a:first-child,button[aria-pressed=true]){color:#2a2412;background:#f7dda6}
+.cove #steps :is(a,button):hover{box-shadow:0 0 20px #ffe19456}
+.cove #steps :focus-visible{outline:3px solid ivory;outline-offset:3px}
+.cove #answer{margin-bottom:0;color:#fae4b0}
+.cove #answer:empty{display:none}
+@media(max-width:760px),(max-height:560px){
+ .cove main{display:block;padding-top:60px}
+ .cove figure{position:relative;height:clamp(12rem,39svh,28rem)}
+ .cove article{position:relative;border-radius:2rem;margin:-2.5rem auto 6rem;padding:1.25rem;width:min(94%,34rem);font-size:1.16rem}
+ .cove article .tide{margin-top:.3rem}
+}
+@media(prefers-reduced-motion:no-preference){.cove #water{animation-timing-function:ease-out}.cove #answer:not(:empty){animation:tide .65s ease-out}@keyframes tide{from{opacity:0;transform:translateY(5px)}}}

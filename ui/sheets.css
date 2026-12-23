@@ -238,7 +238,8 @@ body:has(.sheet-page){overflow-x:clip}
 .practice-grid .mood svg{width:34px;height:34px}
 .mins{display:flex;align-items:center;gap:10px;margin-top:12px}
 .mins input{max-width:110px}
-.dream-card{background:linear-gradient(180deg,rgba(8,14,30,.62),rgba(8,14,30,.88)),url(../art/sheets/ch-dream.webp) center/cover!important}
+.dream-card{background:linear-gradient(165deg,#1b2b49,#10192a)!important}
+.dream-card .dream-painting{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px;margin:.7rem 0 1rem}
 .dream-card textarea{min-height:120px}
 .stillness{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center}
 .ring{position:relative;width:140px;height:140px}
@@ -277,4 +278,50 @@ body:has(.sheet-page){overflow-x:clip}
  .practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fam-card{flex-direction:column;text-align:center}
  .prompt-card{grid-template-columns:1fr;justify-items:center;text-align:center}
+}
+
+/* Preserve faces in the illustrated Atlas chapters and mobile covers. */
+#atlas #page:is([aria-labelledby="tab-character"],[aria-labelledby="tab-quests"],[aria-labelledby="tab-plot"],[aria-labelledby="tab-pool"],[aria-labelledby="tab-grove"]) .page-art {
+  aspect-ratio: 16 / 9;
+}
+#atlas #page:is([aria-labelledby="tab-character"],[aria-labelledby="tab-quests"],[aria-labelledby="tab-plot"],[aria-labelledby="tab-pool"],[aria-labelledby="tab-grove"]) .page-art::after {
+  background:linear-gradient(transparent 85%,rgba(239,224,191,.45));
+}
+/* Start the painted covers below the Garden navigation. Keep each face above the text. */
+#atlas .atlas-hero, #tending .tend-hero {
+  margin-top: calc(74px - clamp(96px,12vh,128px));
+  padding-top: 28vw;
+  background-color:#08120f;
+}
+#atlas .atlas-hero img.paint, #tending .tend-hero .sky img {
+  object-position: 50% 0;
+}
+#atlas .atlas-hero::after, #tending .tend-hero::after {
+  background:linear-gradient(to bottom,transparent 18vw,rgba(8,18,15,.68) 29vw,rgba(8,18,15,.92) 46vw,#08120f);
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  #atlas .atlas-hero, #tending .tend-hero {
+    margin-top: calc(78px - clamp(96px,12vh,128px));
+    padding-top: calc(56.25vw + 14px);
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+  #atlas .atlas-hero img.paint, #tending .tend-hero .sky {
+    height:56.25vw;
+  }
+  #atlas .atlas-hero::after, #tending .tend-hero::after {
+    background:linear-gradient(transparent 49vw, #08120f 57vw);
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+  #atlas .atlas-hero { padding-top: 34vw; }
+  #atlas .atlas-hero::after { background:linear-gradient(to bottom,transparent 23vw,rgba(8,18,15,.70) 34vw,rgba(8,18,15,.9) 49vw,#08120f); }
+}
+@media (orientation:landscape) and (max-height:500px) {
+  #atlas .atlas-hero, #tending .tend-hero {padding-top:calc(65svh + 10px)}
+  #atlas .atlas-hero img.paint, #tending .tend-hero .sky, #tending .tend-hero .sky img {height:65svh;object-fit:contain;animation:none}
+  #atlas .atlas-hero::after, #tending .tend-hero::after {background:none}
+  #atlas #page .page-art {max-height:65svh;width:auto;background:#17271f;aspect-ratio:auto!important}
+  #atlas #page .page-art img {display:block;height:65svh;object-fit:contain}
+  body:has(#atlas,#tending) .g-bubble{display:none}
 }

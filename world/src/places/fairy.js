@@ -1,0 +1,192 @@
+// A room under the oak. The visitor, camera, shadows, controls and panels belong to the Garden.
+import * as T from '../../vendor/three/three.module.js';
+import { visit } from './visit.js';
+import { V, turned, taperTube, canvasTexture, rng, TAU, time } from './kit.js';
+
+// The guest is independent of the visitor's character. One model per visit, only on invitation.
+function teaGuests(w) {
+  const replies = {
+    'Fairy Lumina':'Fairy Lumina dips a star into her cup. “One wish or two?”',
+    Moth:'The moth asks for moonlight with a pinch of cinnamon.',
+    Frog:'The frog orders a cup of cloud, extra sprinkles.',
+    Mouse:'The mouse offers you half a biscuit.'
+  };
+  const fairyName = 'Fairy Lumina';
+  let guest = '', fairy, flight, message = 'There’s a spare acorn cup. Who should have it?';
+  let report;
+  const tell = text => { message = text; if (report) report.textContent = text; };
+
+  async function bringFairy() {
+    const { GLTFLoader } = await import('../../vendor/three/addons/loaders/GLTFLoader.js');
+    const url = new URL('../../../art/visitor-models/fairy.glb', import.meta.url);
+    const { scene } = await new GLTFLoader().loadAsync(url.href);
+    const box = new T.Box3().setFromObject(scene);
+    const height = box.max.y - box.min.y;
+    if (!Number.isFinite(height) || height < .001) throw new Error('Empty fairy model');
+    const center = box.getCenter(V());
+    scene.position.sub(V(center.x, box.min.y, center.z));
+    fairy = w.group([.33, 1.03, -.43], -.23);
+    fairy.name = fairyName;
+    fairy.scale.setScalar(.60 / height);
+    fairy.add(scene);
+    fairy.visible = guest === fairyName;
+    // The shared Garden clock stays still in reduced motion.
+    w.each(() => {
+      if (!fairy.visible) return;
+      const t = time.value;
+      fairy.position.set(.33 + .065 * Math.sin(.89*t), 1.03 + .04 * Math.sin(1.78*t), -.43 + .045 * Math.sin(1.34*t));
+      fairy.rotation.y = -.23 + .13 * Math.sin(.89*t);
+      fairy.rotation.z = .04 * Math.sin(1.78*t);
+    });
+    if (fairy.visible) tell(replies[fairyName]);
+  }
+  function invite(name) {
+    guest = name;
+    if (fairy) fairy.visible = guest === fairyName;
+    if (guest !== fairyName || fairy) return tell(replies[name]);
+    tell('A little light is coming through the window…');
+    flight ??= bringFairy().catch(() => {
+      flight = null;
+      if (guest === fairyName) tell('Her wings couldn’t load. Tap Fairy Lumina to try again, or invite another guest.');
+    });
+  }
+  if (location.hash === '#fairy-guest') invite(fairyName);
+  return {
+    tea(body, { h, choices }) {
+      report = h('p', { role:'status' }, message);
+      const guests = Object.keys(replies).map(name => [name, name]);
+      body.append(report, choices('Choose a tea guest', guests, invite, guest));
+      return () => { report = null; };
+    }
+  };
+}
+
+function build(w) {
+  const {add, std, mats, group} = w;
+  const wood=mats.wood, dark=mats.dark, gold=mats.brass, bark=mats.bark;
+  const cream=std({color:'#ffdfac'}), cap=std({color:'#c53c30',roughness:.65});
+  const glaze=std({color:'#578779',roughness:.2}), honey=std({color:'#9d472c'});
+  const round=(r,y,a)=>[Math.sin(a)*r,y,Math.cos(a)*r];
+  const sphere=(at,scale,material,to)=>add(new T.SphereGeometry(1,20,14),material,{at,scale,to});
+  const rim=(at,r,d,mat,to,flat=true)=>add(new T.TorusGeometry(r,d,8,48),mat,{to,at,turn:[flat?Math.PI/2:0,0,0]});
+  const spin=(at,profile,mat,to)=>add(turned(profile,40),mat,{at,to});
+  const r=rng(76);
+  w.land({size:15,rise:0,rough:0,shape:()=>-.04,soil:'#875931',moss:'#48552e'});
+  const oak=std({map:wood.map,color:'#be8d64',side:T.DoubleSide});
+  // The low entrance extends behind the walking camera.
+  for(let i=-13;i<=13;i++){
+    const x=i*.4;
+    add(new T.BoxGeometry(.392,.06,2*Math.sqrt(Math.max(0,5.42**2-x*x))),oak,{at:[x,-.028,0]});
+  }
+  const interior=std({map:bark.map,side:T.DoubleSide,color:'#aa7157'});
+  add(new T.CylinderGeometry(4.5,5.3,5.8,64,1,true,.58,TAU-1.16),interior,{at:[0,2.84,0],cast:false});
+  add(new T.CylinderGeometry(3.3,3.3,6,32,1,true,-1.62,3.24),interior,{at:[0,2.94,4.1],cast:false});
+  add(new T.CircleGeometry(6,48),dark,{at:[0,5.65,0],turn:[Math.PI/2,0,0],cast:false});
+  for(let i=0;i<18;i++){
+    const a=.61+i*(TAU-1.22)/17;
+    const p=[round(4.43,0,a),round(4.89,1.8,a+.05),round(4.5,3.38,a),round(3.95,4.5,a-.1),round(1.7,5.3,a-.18),[0,5.55,0]];
+    add(taperTube(p.map(v=>V(...v)),[.47,.23,.29,.36,.21,.13],{bump:.065,seed:i}),bark);
+    const [x,,z]=round(4.04,0,a);
+    w.ferns([[x,z,.5+r()*.52]]);
+    if(i%3===1)w.lantern(round(3.78,2.66,a),{scale:1.34,gold:true,hang:1.45,light:false});
+  }
+  // A round leaded window, with petal panes and a little brass moon.
+  const glass=canvasTexture(512,512,(g)=>{
+    const shade=g.createLinearGradient(0,0,0,512);
+    shade.addColorStop(0,'#30498b');shade.addColorStop(.52,'#88cfc6');shade.addColorStop(1,'#ffd783');
+    g.fillStyle=shade;g.fillRect(0,0,512,512);
+    g.translate(256,256);
+    for(let i=0;i<60;i++){
+      g.fillStyle='#fffccf';g.beginPath();g.arc(r()*490-245,r()*490-245,1+r()*2,0,TAU);g.fill();
+    }
+    for(let i=0;i<8;i++){
+      g.rotate(TAU/8);g.lineWidth=9;g.strokeStyle='#622e29';g.fillStyle=i%2?'#f1b4baab':'#ffdd8ba6';
+      g.beginPath();g.moveTo(0,0);g.bezierCurveTo(104,-122,8,-212,0,-250);g.bezierCurveTo(-8,-212,-104,-122,0,0);g.fill();g.stroke();
+    }
+    g.beginPath();g.arc(0,0,61,0,TAU);g.fillStyle='#fff9ac';g.fill();g.stroke();
+  });
+  add(new T.CircleGeometry(1.24,64),new T.MeshBasicMaterial({map:glass}),{at:[0,2.62,-4.12],cast:false});
+  rim([0,2.62,-4.14],1.34,.148,dark,undefined,false);
+  rim([0,2.62,-4.03],1.235,.042,gold,undefined,false);
+  const shelf=w.bookcase([-2.7,.02,-2.75],.64,{wide:1.36,rows:6,step:.36});
+  w.jug([0,shelf.top,0],{to:shelf.group,scale:1.22});
+  w.bookcase([3,.02,-2.4],-.82,{wide:1.28,rows:4});
+  for(const x of [-1,1]){
+    w.beds([[x*1.4,-3.76,'lilac',{count:28,high:[.54,1.15]}],[x*1.85,-3.43,'pink']]);
+    w.ferns([[x*1.2,-3.41,.95],[x*2.7,-1.47,1.1]]);
+  }
+  const rug=canvasTexture(512,512,(g)=>{
+    g.fillStyle='#632344';g.fillRect(0,0,512,512);g.translate(256,256);
+    for(const radius of [177,184,231,235,249]){
+      g.lineWidth=radius===184?7:3;g.strokeStyle='#d6a250';g.beginPath();g.arc(0,0,radius,0,TAU);g.stroke();
+    }
+    for(let i=0;i<48;i++){g.rotate(TAU/48);g.fillStyle=i%2?'#d4a766':'#a66967';g.beginPath();g.ellipse(0,209,6,18,.5,0,TAU);g.fill();}
+  });
+  add(new T.CircleGeometry(2.04,80),std({map:rug}),{at:[0,.015,-.12],turn:[-Math.PI/2,0,0],cast:false});
+  // The table and acorn cups are separate solids, visible from every angle.
+  spin([0,.015,0],[[0,0],[.5,.01],[.39,.12],[.27,.33],[.32,.52],[.75,.62],[.81,.7],[.77,.74],[0,.74]],wood);
+  rim([0,.73,0],.79,.017,gold);
+  for(const a of [-.7,1.42,3.87]){
+    const cup=group(round(.49,.76,a),a);
+    spin([0,0,0],[[0,0],[.06,0],[.065,.02],[.118,.1],[.119,.14],[.1,.14],[.075,.06],[0,.04]],glaze,cup);
+    rim([0,.14,0],.111,.009,gold,cup);
+    rim([.122,.08,0],.048,.014,glaze,cup,false);
+    sphere([0,.112,0],[.10,.006,.10],honey,cup);
+  }
+  sphere([-.085,.93,.06],[.187,.168,.19],cream);
+  spin([-.085,1.06,.06],[[0,0],[.147,.015],[.104,.05],[.045,.055],[.03,.1],[0,.1]],glaze);
+  rim([-.28,.947,.06],.099,.02,gold,undefined,false);
+  add(taperTube([V(.05,.91,.07),V(.175,.92,.07),V(.245,1.035,.06)],[.069,.055,.033]),cream);
+  for(const [x,z,k] of [[-1.095,.47,1],[1.1,.45,.97],[-.8,-.88,.84],[2.58,-1.2,.78],[-2.72,1.25,.55]]){
+    const stool=group([x,.015,z]);stool.scale.setScalar(k);
+    spin([0,0,0],[[0,0],[.24,.01],[.17,.16],[.15,.31],[.28,.39],[0,.4]],cream,stool);
+    sphere([0,.415,0],[.399,.168,.399],cap,stool);
+    for(let i=0;i<12;i++){
+      const [x,y,z]=round(i%2?.2:.308,i%2?.562:.523,i*TAU/12);
+      sphere([x,y,z],[.041,.018,.047],cream,stool);
+    }
+  }
+  // A hanging acorn with a ribbed cap, paired with a cut rose crystal.
+  const lamp=group([-1.57,1.57,-1.21]);
+  const light=std({color:'#fff6b4',emissive:'#ffae38',emissiveIntensity:2});
+  sphere([0,0,0],[.24,.32,.24],light,lamp);
+  sphere([0,.205,0],[.293,.141,.293],dark,lamp);
+  for(let i=0;i<4;i++)rim([0,.136+i*.047,0],.256+.04*Math.sin(i*.91),.012,gold,lamp);
+  add(new T.CylinderGeometry(.018,.018,3.56,8),gold,{at:[0,2.04,0],to:lamp});
+  const bulb=new T.PointLight(0xffac4d,3.7,4);lamp.add(bulb);
+  const rock=std({color:'#eb7795',emissive:'#9e234d',emissiveIntensity:.65,roughness:.25,flatShading:true});
+  spin([1.625,0,-1.27],[[0,0],[.33,.03],[.22,.42],[.29,.75],[.34,.83],[0,.86]],bark);
+  add(new T.OctahedronGeometry(.31),rock,{at:[1.625,1.12,-1.27],scale:[.82,1.34,.82],turn:[.05,.4,.1]});
+  rim([1.625,.845,-1.27],.28,.024,gold);
+  w.dust([[-2,.25,-3],[2,3.7,2]],{count:88,size:.018,color:'#fff3ac'});
+  w.soft({sky:'#ffe3b1',earth:'#936855',strength:1.65,fill:'#ffdfac',fillStrength:1.65,from:[1,3,4]});
+  w.sunlight({from:[0,3.68,-3.7],color:'#ffe9b9',strength:1.39,reach:6,at:[0,.5,0]});
+  const extra=new T.PointLight(0xff91ba,2.15,4);extra.position.set(1.62,1.55,-1.25);w.root.add(extra);
+  return teaGuests(w);
+}
+
+visit({
+  id:'fairy',name:'The Fairy House',short:'the little room',painted:'../fairy-house.html',build,
+  background:'#331b20',fog:['#482123',.026],exposure:1.1,finish:{warmth:.1,saturation:1.04},
+  lines:['Opening the fairy door','Putting the kettle on'],sit:'Come to the tea table',
+  hello:location.hash === '#fairy-guest' ? 'A cup for Fairy Lumina and one for you. Touch the table for tea.' : 'The kettle is warm. Shall we invite someone for tea?',
+  lumina:{stand:false,at:[0,0,1.9],sun:[0,3,-3],sunColor:'#ffde9a',sky:'#978367',lamp:[-1.57,1.57,-1.21]},
+  roam:{from:[0,3.85],face:[0,0],at:[0,0],reach:4.08,eye:2.2,light:1.5,fly:false,
+    solids:[[0,0,.79,.74],[-1.1,.47,.37,.56],[1.1,.45,.37,.56],[-.8,-.88,.32,.54],[1.63,-1.27,.32,1.46]]},
+  views:{
+    far:{at:[0,1.4,4.9],to:[0,1.48,-1],wide:81,tall:.91},
+    path:{at:[0,1.45,4.13],to:[0,1.37,-1],wide:83,tall:.9},
+    seat:{at:[.04,1.24,3.04],to:[0,1.19,-1],wide:83,tall:.89},
+    lamp:{at:[-.75,1.36,.18],to:[-1.55,1.52,-1.2],wide:64},
+    tea:{at:[.38,1.54,1.74],to:[.18,1.32,0],wide:67},
+    rose:{at:[1.18,1.39,.19],to:[1.63,1.12,-1.27],wide:57}
+  },
+  spots:({h,link,row,world})=>[
+    {id:'lamp',label:'Acorn Lantern',hint:'A little comfort',at:[-1.57,1.33,-1.21],hit:[-1.57,1.6,-1.21],view:'lamp',
+     open(body){body.append(h('p','If you could leave a light on for someone, where would you hang it?'),row(link('Look through the little door','../fairy-house.html')))}},
+    {id:'tea',label:'Tiny Tea Table',hint:'Invite Fairy Lumina or a friend',at:[0,.7,.54],hit:[0,1,0],size:[1.44,.72,1.47],view:'tea',
+     open:world.tea},
+    {id:'rose',label:'Rose Stone',hint:'A kind word',at:[1.63,.83,-1.27],hit:[1.63,1.12,-1.27],view:'rose',color:'#efa1cf',
+     open(body){body.append(h('p','Think of a kind word to leave here for your younger self. You can keep the word to yourself.'),row(link('Enter the Heart of the Tree','./heart.html'),link('Back to the oak','./index.html?out')))}}
+  ]
+});

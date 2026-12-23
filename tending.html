@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="ui/compass.css">
 <script defer src="ui/character-model.js"></script>
 <script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
-<script defer src="tending.js"></script>
+
+<script defer src="tending.js?v=sunbeam"></script><script defer src="ui/day-draw.js"></script>
+<link rel="stylesheet" href="ui/tending-page.css?v=sunbeam">
 </head>
 <body>
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="atlas.html">Back to the Atlas</a></nav></header>
@@ -18,28 +20,41 @@
 
 <section class="tend-hero" aria-labelledby="tend-title">
  <div class="sky" aria-hidden="true">
-  <img class="dawn" src="art/sheets/tending-dawn.webp" srcset="art/sheets/tending-dawn-small.webp 800w, art/sheets/tending-dawn.webp 1600w" sizes="100vw" alt="">
+  <img class="dawn" src="art/sheets/tending-prism.webp" srcset="art/sheets/tending-prism-small.webp 800w, art/sheets/tending-prism.webp 1600w" sizes="100vw" alt="">
   <img class="dusk" src="art/sheets/tending-dusk.webp" srcset="art/sheets/tending-dusk-small.webp 800w, art/sheets/tending-dusk.webp 1600w" sizes="100vw" alt="" loading="lazy">
  </div>
  <div class="sh-rise hero-in">
-  <p class="sheet-kicker">Personal Atlas · A daily ritual</p>
+  <p class="sheet-kicker">Personal Atlas</p>
   <h1 class="sheet-title" id="tend-title">Daily Tending</h1>
-  <p class="sheet-lead">Meet yourself where you are, one moment at a time. Every question can be left blank.</p>
+  <p class="sheet-lead">A single word is enough. Leave any question blank.</p>
   <div class="phase-switch" role="group" aria-label="Ritual time">
    <button type="button" id="phase-dawn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 18h20M5 15a7 7 0 0 1 14 0M12 3v3M4 7l2 2M20 7l-2 2"/></svg>Dawn</button>
    <button type="button" id="phase-dusk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>Dusk</button>
   </div>
+  <a id="guided-tending" href="explore.html#daily">One question at a time →</a>
   <div class="days" id="days" role="group" aria-label="Choose a day"></div>
  </div>
 </section>
 
 <form id="tend-form" autocomplete="off" class="tend-grid">
  <section class="folio prompt-card sh-rise" aria-labelledby="tend-date">
-  <div class="orb" aria-hidden="true"></div>
+  <div class="tend-mark" aria-hidden="true">
+   <svg viewBox="0 0 80 80" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="40" cy="40" r="37"/><circle cx="40" cy="40" r="33" stroke-dasharray="1 5"/>
+    <g class="dawn"><path d="M16 47h48M24 53h32M31 59h18M26 47a14 14 0 0 1 28 0M40 18v8M20 29l6 6M60 29l-6 6M29 21l3 7M51 21l-3 7"/></g>
+    <g class="dusk"><path d="M38 17a23 23 0 1 0 24 30A20 20 0 0 1 38 17Z"/><path d="m53 22 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g>
+   </svg>
+  </div>
   <div>
    <h2 id="tend-date">Today</h2>
    <p class="big" id="tend-prompt">What do you need to feel supported today?</p>
-   <p class="muted" id="tend-state" role="status" aria-live="polite"></p>
+  </div>
+  <div class="response" style="grid-column:1/-1">
+   <textarea id="support" aria-labelledby="tend-prompt" name="support" maxlength="5000" rows="3" placeholder="A little help with…"></textarea>
+   <div class="sh-row">
+    <button type="submit" class="sh-btn gold" id="keep-note">Keep this page</button>
+    <p class="muted" id="tend-state" role="status" aria-live="polite"></p>
+   </div>
   </div>
  </section>
 
@@ -49,7 +64,7 @@
  </section>
 
  <section class="folio span-5 sh-rise" aria-labelledby="spoon-title">
-  <h2 id="spoon-title">Spoons</h2>
+  <h2 id="spoon-title">Spoons &amp; energy</h2>
   <div class="spoon-jar">
    <div class="jar" id="jar" aria-hidden="true"></div>
    <div>
@@ -59,27 +74,57 @@
     <p class="muted">There is no ideal count. <button type="button" class="sh-btn ghost small" id="spoon-clear">Leave blank</button></p>
    </div>
   </div>
+  <details class="tend-source">
+     <summary>What is Spoon Theory?</summary>
+     <p>Christine Miserandino used spoons to show a friend how living with lupus can make everyday tasks cost energy. Each spoon can stand for a little of what you have available. You decide how much.</p>
+     <a target="_blank" rel="noopener noreferrer" href="https://www.butyoudontlooksick.com/wp-content/uploads/2010/02/BYDLS-TheSpoonTheory.pdf">Read her original essay (PDF)</a>
+    </details>
+  <div class="fatigue-check qk-off-kit">
+     <label for="fatigue">How tired do you feel right now?</label>
+     <select id="fatigue" name="fatigue" aria-describedby="fatigue-help">
+      <option value="">Skip this check-in</option>
+      <option value="0">0 · No fatigue</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+      <option value="10">10 · Completely exhausted</option>
+     </select>
+     <small id="fatigue-help">Optional. You can use this instead of spoons.</small>
+     <details class="tend-source">
+      <summary>About this scale</summary>
+      <p>Notice how tired you feel now, even if you’ve been resting. You can compare dawn and dusk in your Atlas. Keep your spoon count separate.</p>
+      <p>We simplified the wording and left out the pictures from the <a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1007/s40279-017-0711-5">Rating-of-Fatigue scale</a> by Micklewright and colleagues (2017, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). This Garden adaptation is for reflection and hasn’t been clinically validated.</p>
+     </details>
+    </div>
  </section>
 
  <section class="folio span-5 sh-rise" aria-labelledby="card-title">
   <h2 id="card-title">Card of the day</h2>
+  <p class="day-deck">Major Arcana · 22 cards</p>
   <div class="card-slot">
    <div class="face" id="card-face" aria-hidden="true">YOUR CARD</div>
    <div>
-    <label class="field sr" for="card">Card of the day</label>
-    <input type="text" id="card" name="card" maxlength="200" placeholder="e.g. The Star, upright">
+    <button type="button" id="shuffle-day" class="sh-btn gold" hidden>Shuffle &amp; draw</button>
+    <label for="card">Or enter your own card</label>
+    <input type="text" id="card" name="card" list="tarot-names" maxlength="200" placeholder="e.g. The Star, upright">
     <p class="muted" id="card-hint">Record a card from your own deck or reading.</p>
     <datalist id="tarot-names"></datalist>
    </div>
   </div>
+  <p id="draw-reading" class="sr" aria-live="polite" aria-atomic="true"></p>
  </section>
 
  <section class="folio folio-dark dream-card span-7 sh-rise" aria-labelledby="dream-title">
   <h2 id="dream-title">Dream recall or symbols</h2>
+  <img class="dream-painting" src="art/sheets/ch-dream.webp" alt="Campton and his companion gaze up at a fox traced in the stars." loading="lazy">
   <label class="sr" for="dream">Dream recall or symbols</label>
   <textarea id="dream" name="dream" placeholder="A dream, feeling, image or fragment…" style="background:rgba(10,18,30,.72);color:#f3ecdc;border-color:rgba(233,201,131,.45)"></textarea>
   <p class="muted">Write in pieces if that's how it came. <a href="map.html#arrive-moon" style="color:#e9d29a">The Moon Garden</a> has more dream questions.</p>
  </section>
+ <section class="folio span-12 first-note sh-rise" aria-labelledby="notes-title">
+  <h2 id="notes-title">A few words</h2>
+  <label class="muted" for="notes" id="notes-label">Intention or journal reflection</label>
+  <textarea id="notes" name="notes" rows="3" placeholder="What would you like to nurture today?"></textarea>
+ </section>
+
 
  <section class="folio span-7 sh-rise" aria-labelledby="practice-title">
   <h2 id="practice-title">Practice today</h2>
@@ -98,12 +143,6 @@
   </div>
  </section>
 
- <section class="folio span-12 sh-rise" aria-labelledby="notes-title">
-  <h2 id="notes-title">A few words</h2>
-  <label class="muted" for="notes" id="notes-label">Intention or journal reflection</label>
-  <textarea id="notes" name="notes" rows="5" placeholder="What would you like to nurture today?"></textarea>
- </section>
-
  <div class="tend-foot sh-rise">
   <div class="sh-row">
    <button type="submit" class="sh-btn gold" id="save">Keep this page on this device</button>
@@ -111,7 +150,6 @@
   </div>
   <div class="sh-row">
    <a class="sh-btn" href="world/character.html#tending">Tend it in 3D</a>
-   <a class="sh-btn" href="explore.html#daily">One question at a time</a>
   </div>
  </div>
  <p class="sheet-status" id="tend-status" role="status" aria-live="polite" style="grid-column:1/-1"></p>

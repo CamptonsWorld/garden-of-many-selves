@@ -5,16 +5,19 @@
 const root=document.documentElement;root.classList.add("g");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const page=(location.pathname.split("/").pop()||"index.html").replace(/\.html?$/,"")||"index";
+const guideReplays=page==="map"||page==="atlas";
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const base=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/ui\/garden-ui\.js.*$/,""):""})();
 const asset=p=>base+p;
 
 /* ------------------------------------------------------------------ places */
 const PLACES={
+ campfire:{name:"The Campfire",line:"Find a place by the fire.",href:"map.html#arrive-campfire",scene:"night"},
+ cove:{name:"The Cove Community",line:"The weekly circle at the mouth of the creek.",href:"map.html#arrive-cove",scene:"water"},
  pool:{name:"Reflection Pool",line:"Write or revisit a reflection.",href:"map.html#arrive-pool",scene:"pool"},
  intuition:{name:"Star Observatory",line:"A birth chart and the sky you were born under.",href:"map.html#arrive-intuition",scene:"stars"},
  sun:{name:"Sun Terrace",line:"How you show up in the world.",href:"map.html#arrive-sun",scene:"day"},
- grove:{name:"Quiet Grove",line:"Rest, breathe, keep a flower.",href:"map.html#arrive-grove",scene:"forest"},
+ grove:{name:"Quiet Grove",line:"Rest beneath the birches.",href:"map.html#arrive-grove",scene:"forest"},
  self:{name:"Tree of Self",line:"Plant an intention, tend your day.",href:"map.html#arrive-self",scene:"forest"},
  moon:{name:"Moon Garden",line:"Dreams and the images that stay.",href:"map.html#arrive-moon",scene:"night"},
  library:{name:"Wisdom Library",line:"Free practices and prompts.",href:"map.html#arrive-library",scene:"library"},
@@ -28,18 +31,19 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 
 /* page → backdrop art + sound scene */
 const PAGE={
+ moonlight:{art:"moon-room",scene:"night"},
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
  character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
- index:{scene:"threshold"},map:{scene:"map"}
+ cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
 };
 const EXPLORE={pool:"pool",intuition:"labyrinth",sun:"sun",meditation:"grove",self:"self",daily:"self",moon:"moon",library:"library",booking:"water",reading:"oracle",crypt:"crypt",atlas:"atlas",flowers:"atlas",free:"library",support:"library"};
 
 /* =================================================================== SOUND */
 const Sound=(()=>{
- let ctx=null,woods=null,loading=null,sleep=0,scene="threshold",speaking=false;
+ let ctx=null,woods=null,loading=null,sleep=0,scene="threshold",room="",speaking=false;
  let on=store.get("garden-sound-v2")!=="off";
- const embedded=window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1";
+ const embedded=window.frameElement?.id==="activity-frame"||(window.parent!==window&&new URLSearchParams(location.search).get("embed")==="1");
  function sync(){
   clearTimeout(sleep);
   const enabled=on&&!document.hidden;
@@ -52,7 +56,11 @@ const Sound=(()=>{
   document.querySelectorAll(".g-sound").forEach(b=>{
    b.classList.toggle("needs-tap",waiting);
    b.title=waiting?"Tap for sound":on?"Mute the Garden":"Listen to the Garden";
-   const label=b.querySelector(".g-lbl");if(label)label.textContent=waiting?"Tap for sound":on?"Sound on":"Sound off";b.title=waiting?"Garden sounds: tap to begin":on?"Garden sounds are on":"Garden sounds are off";
+   const label=b.querySelector(".g-lbl");
+   const text=waiting?"Tap for sound":on?"Sound on":"Sound off";
+   if(label)label.textContent=text;
+   b.setAttribute("aria-label",text);
+   b.title=waiting?"Garden sounds: tap to begin":on?"Garden sounds are on":"Garden sounds are off";
   });
  }
  function start(){
@@ -64,8 +72,8 @@ const Sound=(()=>{
   try{ctx??=new Audio()}catch{return}
   ctx.onstatechange=listenState;listenState();
   if(ctx.state!=="running")ctx.resume()?.catch(()=>{});
-  if(!loading)loading=import(new URL(asset("ui/woodland.js"),location.href).href).then(m=>{
-   woods=m.createWoodland(ctx);woods.place(scene);woods.speech(speaking);sync();
+  if(!loading)loading=import(new URL(asset("ui/woodland.js?v=cove1"),location.href).href).then(m=>{
+   woods=m.createWoodland(ctx);woods.place(scene,room);woods.speech(speaking);sync();
   }).catch(()=>{loading=null});
   sync();
  }
@@ -79,11 +87,13 @@ const Sound=(()=>{
   listenState();window.dispatchEvent(new CustomEvent("garden:sound",{detail:on}));
  }
  document.addEventListener("visibilitychange",()=>{if(ctx&&on&&!document.hidden)start();else sync()});
+ addEventListener("pagehide",()=>{woods?.play(false);ctx?.suspend()?.catch(()=>{})});
+ addEventListener("pageshow",e=>{if(e.persisted&&ctx&&on)start()});
  return{get on(){return on},set,start,resumeIfOn:start,
   get waiting(){return !!ctx&&on&&ctx.state!=="running"},
   volume(v){woods?.volume(v);store.set("garden-ambience",String(v))},
   ui(kind){if(on)woods?.cue(kind)},
-  scene(name){if(name&&name!==scene){scene=name;woods?.place(scene)}},
+  scene(name,id=""){if(name&&(name!==scene||room!==id)){scene=name;room=id;woods?.place(scene,room)}},
   get current(){return scene},
   speech(active){speaking=active;woods?.speech(active)}
  };
@@ -94,7 +104,7 @@ let stage,artNodes=[],artIx=0,currentArt="";
 function setArt(name,dim){
  if(!stage||!name||name===currentArt)return;currentArt=name;
  const next=artNodes[artIx^=1],prev=artNodes[artIx^1];
- const img=new Image();img.onload=()=>{next.style.backgroundImage="url('"+img.src+"')";requestAnimationFrame(()=>{next.classList.add("on");prev.classList.remove("on")})};
+ const img=new Image();img.onload=()=>{if(currentArt!==name)return;next.style.backgroundImage="url('"+img.src+"')";requestAnimationFrame(()=>{if(currentArt!==name)return;next.classList.add("on");prev.classList.remove("on")})};
  img.src=asset("art/"+name+".webp");
 }
 function buildStage(){
@@ -110,9 +120,11 @@ function fireflies(target){
  const x=c.getContext("2d");let w,h,dpr,flies=[],mx=-999,my=-999,run=true;
  const spr=document.createElement("canvas");spr.width=spr.height=64;const s=spr.getContext("2d"),gr=s.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,"rgba(255,248,210,1)");gr.addColorStop(.18,"rgba(255,214,120,.85)");gr.addColorStop(.5,"rgba(244,184,96,.18)");gr.addColorStop(1,"rgba(244,184,96,0)");s.fillStyle=gr;s.fillRect(0,0,64,64);
  function size(){dpr=1;w=c.clientWidth||innerWidth;h=c.clientHeight||innerHeight;c.width=w*dpr;c.height=h*dpr;const n=Math.round(Math.min(60,Math.max(18,w*h/26000)));while(flies.length<n)flies.push({x:Math.random()*w,y:Math.random()*h,vx:0,vy:0,p:Math.random()*6.28,s:6+Math.random()*12,sp:.15+Math.random()*.35});flies.length=n}
- size();addEventListener("resize",size);addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+ const move=e=>{mx=e.clientX;my=e.clientY};
+ size();addEventListener("resize",size);addEventListener("pointermove",move,{passive:true});
  let seen=true;const wake=()=>{const was=run;run=!document.hidden&&seen;if(run&&!was){last=performance.now();requestAnimationFrame(f)}};
- document.addEventListener("visibilitychange",wake);new IntersectionObserver(es=>{seen=es[0].isIntersecting;wake()}).observe(c);
+ const observer=new IntersectionObserver(es=>{seen=es[0].isIntersecting;wake()});
+ document.addEventListener("visibilitychange",wake);observer.observe(c);
  let last=performance.now();
  function f(t){if(!run||!c.isConnected)return;const dt=Math.min(50,t-last)/16.7;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
   for(const p of flies){p.p+=.012*dt;p.vx+=(Math.cos(p.p*1.3)*.02+(Math.random()-.5)*.03)*dt;p.vy+=(Math.sin(p.p)*.02-.004+(Math.random()-.5)*.03)*dt;
@@ -121,6 +133,7 @@ function fireflies(target){
    const a=.35+.65*Math.max(0,Math.sin(p.p*2.2));x.globalAlpha=a;x.drawImage(spr,p.x-p.s,p.y-p.s,p.s*2,p.s*2)}
   requestAnimationFrame(f)}
  requestAnimationFrame(f);
+ return ()=>{run=false;observer.disconnect();removeEventListener("resize",size);removeEventListener("pointermove",move);document.removeEventListener("visibilitychange",wake)};
 }
 
 /* ======================================================= CURSOR TRAIL */
@@ -166,7 +179,7 @@ const ICON={
  menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'
 };
-function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label","Garden soundscape");b.title=Sound.on?"Garden sounds are on":"Garden sounds are off";b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
+function soundButton(){const b=document.createElement("button");b.type="button";b.className="g-icon-btn g-sound";b.setAttribute("aria-pressed",String(Sound.on));b.setAttribute("aria-label",Sound.on?"Sound on":"Sound off");b.title=Sound.on?"Garden sounds are on":"Garden sounds are off";b.innerHTML=ICON.sound+'<span class="g-lbl">'+(Sound.on?"Sound on":"Sound off")+"</span>";if(!Sound.on&&!store.get("garden-sound-seen"))b.classList.add("g-nudge");b.onclick=()=>{store.set("garden-sound-seen","1");if(Sound.waiting){Sound.start();return}Sound.set(!Sound.on);if(Sound.on)Sound.ui("open")};return b}
 /* who you are, in the corner of every page: your picture (to your place in the Garden), or Join (to your first steps).
    Read straight from the profile this browser keeps, so no page has to load anything more for it. */
 function youChip(){
@@ -186,7 +199,7 @@ function youChip(){
  }
  paint();addEventListener("garden-profile",paint);addEventListener("storage",e=>{if(!e.key||e.key==="garden-profile-v1")paint()});addEventListener("pageshow",e=>{if(e.persisted)paint()});
  return a}
-function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m,youChip());return t}
+function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-label","Menu");m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m,youChip());return t}
 function topbar(){
  if(page==="index"){document.querySelector(".t-nav")?.append(youChip());return}
  let h=document.querySelector(".g-topbar")||document.querySelector("header.bar,header.quest-mast,body>header.frame,header.room-bar");
@@ -204,13 +217,15 @@ const Menu=(()=>{let el,lastFocus;
  const joined=()=>{try{return typeof JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub==="string"}catch{return false}};
  const groups=()=>[
   ["Find your way",[
-   {href:"map.html#walk",img:thumb("self","path"),name:"Walk with Lumina",line:"Follow the lanterns into the woods."},
+   {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
+   {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"The Painted Garden from above. Pick a place or resume the trail."},
-   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"Walk the Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
+   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
+   {href:"cove-tea.html",img:asset("art/cove-tea-path.webp"),name:"Tea at the Cove",line:"Follow the wisteria path to a quiet circle."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
-  ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
+  ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition","campfire","cove"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
   ["Your own pages",[
    joined()?{href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, your friend link, what others see, save it all."}
     :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"A picture, a name and a colour. No email, no password."},
@@ -225,14 +240,13 @@ const Menu=(()=>{let el,lastFocus;
    {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"The Campfire Circle, private circles and your friends."},
    {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
    {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
-   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A tune, a story and a marshmallow under the stars."}]],
+   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A constellation, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Draw one card",line:"A written reflection."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
-   {href:"wardrobe.html",img:asset("ui/lumina-face.webp"),name:"Lumina\u2019s looks",line:"See what she wears in each room."},
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]]
  ];
  /* pages that arrive with a later change (the shop thread's): each is listed only once it is really on the site.
@@ -255,11 +269,20 @@ const Menu=(()=>{let el,lastFocus;
   el.innerHTML='<div class="g-menu-head"><a class="g-brand" href="'+asset("index.html")+'">Garden of Many Selves</a><div class="g-tools"></div></div><div class="g-menu-body">'+
    groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>card(i,d+=35)).join("")+"</div></section>").join("")+
    '</div><div class="g-menu-foot"><a href="'+asset("map.html")+'">Open the full map</a><span>·</span><a href="'+asset("explore.html#free")+'">Free practices</a><span>·</span><a href="'+asset("explore.html#support")+'">Safety &amp; support</a></div>';
+  if(page==="index")el.querySelector('a[href$="#meet-lumina"]').onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();close();location.hash="#meet-lumina";location.reload();
+  };
   const tl=el.querySelector(".g-tools");tl.append(soundButton());const x=document.createElement("button");x.type="button";x.className="g-icon-btn";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="g-lbl">Close</span>';x.onclick=close;tl.append(x);
+  el.addEventListener("click",e=>{
+   if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
+   const a=e.target.closest("a.g-card");if(!a)return;
+   close();
+  });
   el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);soon(el);
  }
  addEventListener("garden-profile",()=>{if(el&&!el.classList.contains("open")){el.remove();el=null}});
- function open(){if(!el)build();lastFocus=document.activeElement;el.classList.add("open");document.body.style.overflow="hidden";Sound.ui("open");setTimeout(()=>el.querySelector(".g-card")?.focus({preventScroll:true}),60)}
+ function open(){if(!el)build();lastFocus=document.activeElement;el.classList.add("open");document.body.style.overflow="hidden";Sound.ui("open");setTimeout(()=>{if(el?.classList.contains("open"))el.querySelector(".g-card")?.focus({preventScroll:true})},60)}
  function close(){el.classList.remove("open");document.body.style.overflow="";lastFocus?.focus?.({preventScroll:true})}
  return{open,close};
 })();
@@ -280,7 +303,7 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-// her welcome, the first time someone comes to the home page (or any time with #meet-lumina; #welcome is the
+// her welcome, once per browser profile (or any time with #meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
@@ -292,32 +315,130 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
  function act(name,secs){if(live)live.act(name,secs);else pending=name}
- function figure(detail){return fig||(fig=import(new URL(asset("ui/lumina3d.js?v=arch"),location.href).href).then(m=>m.mountLumina3D({detail})).then(L=>{live=L;L.voice(readVoice);return L}))}
+ function figure(detail){return fig||(fig=import(new URL(asset("ui/lumina3d.js?v=lantern1"),location.href).href).then(m=>m.mountLumina3D({detail})).then(L=>{live=L;L.voice(readVoice);return L}))}
  let afterWelcome=null;
  // (not on a connection that's asked to save data, or a very slow one: her figure is about 2.5 MB)
  const thrifty=(c=>!!c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||"")))(navigator.connection);
- function alive(btn){if(thrifty)return;const go=()=>{if(welcoming){afterWelcome=go;return}figure().then(L=>{L.mount(btn,{frame:"face",active:()=>!panel.classList.contains("open")});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
+ function alive(btn){if(thrifty||reduce.matches)return;const go=()=>{if(welcoming){afterWelcome=go;return}figure().then(L=>{L.mount(btn,{frame:"face",active:()=>!panel.classList.contains("open")});L.mount(panel.querySelector(".g-guide-hero"),{frame:"guide",active:()=>panel.classList.contains("open")});const p=document.getElementById("hm-lumi-open");if(p)L.mount(p,{frame:"bust"});L.act(pending||"wave");pending=null;
    btn.addEventListener("pointerenter",()=>L.act("wave"));p&&p.addEventListener("pointerenter",()=>L.act("wave"));
    if(p)new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&!welcoming){o.disconnect();L.act("arrive")}},{threshold:.6}).observe(p);
    document.addEventListener("qk-pick",()=>L.act("nod"))}).catch(()=>{})};
   "requestIdleCallback" in window?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)}
  function img(spec){const [id,k]=spec.split(":");return thumb(id,k||"path")}
  function content(){const s=custom||SAY[page]||SAY.explore;return s}
+// Keep only known route keys. Never persist a question, free-form URL or journal content.
+const stops = new Map([
+ ["daily",["Daily Tending","tending.html"]],
+ ["tending",["Daily Tending","tending.html"]],
+ ["mira",["Mira at the Reflection Pool","mira.html"]],
+ ["amanda",["Amanda at the Observatory","observatory.html#amanda"]],
+ ["cove",["The Cove","cove.html"]],["observatory",["Star Observatory","observatory.html"]],
+ ["meditation",["Guided meditation","explore.html#meditation"]],
+ ["pool",["Reflection Pool","map.html#room-pool"]],
+ ["flowers",["Herbarium","explore.html#flowers"]],
+ ["atlas",["Personal Atlas","atlas.html"]],
+ ["quests",["Garden Quests","quests.html"]],
+ ["campfire",["Campfire","campfire.html"]],
+ ["map",["Garden Map","map.html"]]
+]);
+for(const [key,p] of Object.entries(PLACES)){
+ for(const step of ["room","arrive"]) stops.set(step+"-"+key,[p.name,"map.html#"+step+"-"+key]);
+}
+const bookmark="garden-lumina-stop-v1";
+if(!store.get(bookmark)&&stops.has(store.get("lumina-stop-v1")))store.set(bookmark,store.get("lumina-stop-v1"));
+let previous=store.get(bookmark);
+try{
+ const snapshot=bookmark+"-arrival";
+ if(sessionStorage.getItem(snapshot)===null)sessionStorage.setItem(snapshot,previous||"");
+ previous=sessionStorage.getItem(snapshot);
+}catch{}
+function markStop(){
+ const hash=location.hash.slice(1);
+ const key=page==="map"||page==="explore"?hash:page==="observatory"&&hash==="amanda"?"amanda":page;
+ if(window.self!==window.top||key==="map"||!stops.has(key))return;
+
+ store.set(bookmark,key);
+}
+markStop();
+addEventListener("hashchange",markStop);
+function addQuestions(){
+ const box=document.createElement("div");
+ box.className="lumi-ask";
+ box.innerHTML=`<form autocomplete="off"><input type="text" maxlength="150" aria-label="Ask Lumina about the Garden" placeholder="Ask me about the Garden…" required><button>Ask</button></form>
+ <div class="lumi-choices"><button type="button">Where’s Daily Tending?</button><button type="button">Where did we leave off?</button><button type="button">How can I learn to meditate?</button><button type="button">What can I explore here?</button></div>
+ <div role="status" aria-live="polite" aria-atomic="true"></div>`;
+ panel.querySelector(".g-guide-links").before(box);
+ const form=box.querySelector("form"),input=form.querySelector("input"),reply=box.lastElementChild;
+ function answer(question){
+  const q=question.toLowerCase();
+  let key, words;
+  if(/explore here|what can i do|surprise|hidden/.test(q)){
+   const target=location.hash.startsWith("#room-")&&document.querySelector("#room-key .w-obj");
+   if(target){
+    const noun=target.dataset.roomObject;
+    reply.textContent="Try this · "+noun+" — "+target.querySelector("small").textContent;
+    const go=document.createElement("button");
+    go.type="button";go.textContent="Explore · "+noun;
+    go.onclick=()=>{toggle(false);target.click()};
+    reply.append(document.createElement("br"),go);
+    reply.scrollIntoView({block:"nearest"});return;
+   }
+   key="arrive-labyrinth";words="Follow the lanterns to the Labyrinth. Look for the stone tokens to find Hidden Symbols.";
+  }else if(/left off|leave off|last (time|visit|stop|place)|where (was|were)|resume|continue/.test(q)){
+   key=stops.has(previous)?previous:null;
+   words=stops.has(key)?"I left a lantern at "+stops.get(key)[0]+". That’s the stop I remember on this browser.":"I don’t have a stop saved here yet. Shall we start with the map?";
+   if(!stops.has(key))key="map";
+  }else if(/daily|tend|journal|check.in/.test(q)){
+   key="daily";words="Your Daily Tending page is just here. We can start with a single line about your day.";
+  }else if(/medit|mediat|meditaion|breath|calm|relax/.test(q)){
+   key="meditation";words="Let’s follow the path to Quiet Grove. Choose a guided practice and begin with one easy breath.";
+  }else{
+   key=[[/mira|willow door|pearl vault/,"mira"],[/amanda|midnight gate|astrolog/,"amanda"],[/cove/,"cove"],[/keepsake|flower|herbarium/,"flowers"],[/reflect|pool/,"pool"],[/quest/,"quests"],[/atlas/,"atlas"],[/campfire/,"campfire"],[/map/,"map"]].find(([pattern])=>pattern.test(q))?.[1];
+   const room=Object.entries(PLACES).find(([,p])=>q.includes(p.name.toLowerCase().replace(/^the /,"")));
+   if(!key&&room)key="arrive-"+room[0];
+   words=key?"I can show you the way.":"I’m not sure which path you mean. Try a place name or one of the questions above.";
+  }
+  reply.textContent=words;
+  if(key){
+   const [label,path]=stops.get(key)||stops.get("map");
+   const link=document.createElement("a");
+   link.href=asset(path);link.textContent=label+" →";
+   link.onclick=()=>toggle(false);
+   reply.append(link);
+  }
+  reply.scrollIntoView({block:"nearest"});
+ }
+ form.onsubmit=e=>{e.preventDefault();answer(input.value);input.value=""};
+ for(const b of box.querySelectorAll(".lumi-choices button"))b.onclick=()=>answer(b.textContent);
+}
  function render(){const [text,...links]=content();panel.querySelector(".g-guide-say").textContent=text;
-  const room=location.hash.match(/^#(?:arrive|room)-([a-z]+)$/)?.[1];
-  links.push(["wardrobe.html#"+(room||"self"),"self:path","Lumina’s looks","See what she wears in "+(PLACES[room]?.name||"the Tree of Self")+"."]);
+  if(guideReplays)panel.querySelector(".g-guide-measure").textContent=text;
   panel.querySelector(".g-guide-links").innerHTML=links.map(([href,im,b,sm])=>'<a href="'+asset(href)+'"><img src="'+img(im)+'" alt=""><span><b>'+b+'</b><small>'+sm+"</small></span></a>").join("")}
  function build(){
   wrap=document.createElement("div");wrap.id="g-lumina";
   bubble=document.createElement("div");bubble.className="g-bubble";bubble.setAttribute("role","status");
-  const btn=document.createElement("button");btn.type="button";btn.className="g-lumi-btn";btn.setAttribute("aria-label","Ask Lumina, your guide");btn.setAttribute("aria-expanded","false");btn.innerHTML='<img src="'+asset("ui/lumina-face.webp")+'" alt=""><span class="g-dot"></span>';
+  const btn=document.createElement("button");btn.type="button";btn.className="g-lumi-btn";btn.setAttribute("aria-label","Ask Lumina, your guide");btn.setAttribute("aria-controls","g-guide");btn.setAttribute("aria-expanded","false");btn.innerHTML='<img src="'+asset("ui/lumina-face.webp")+'" alt=""><span class="g-dot"></span>';
   btn.onclick=()=>toggle();bubble.onclick=()=>toggle(true);
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
   panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close">×</button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
   panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"Leaves, birdsong and the occasional twinkle. Water by the pools."}));
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
-  document.body.append(panel);render();
+  if(guideReplays){
+   // Reserve the full greeting height so the actions stay still as Lumina speaks.
+   const greeting=panel.querySelector(".g-guide-bubble");
+   const measure=document.createElement("p");
+   measure.className="g-guide-say g-guide-measure";
+   measure.setAttribute("aria-hidden","true");
+   greeting.classList.add("g-stable-greeting");greeting.append(measure);
+   const actions=document.createElement("div");
+   actions.className="g-guide-replays";
+   actions.innerHTML='<button type="button">Replay my welcome</button>';
+   const intro=actions.firstElementChild;
+   intro.onclick=()=>{toggle(false);if(!welcoming)welcome()};
+   greeting.after(actions);
+  }
+  document.body.append(panel);addQuestions();render();
   const level=document.createElement("label");level.className="forest-volume";
   level.innerHTML='Garden sounds <input type="range" aria-label="Garden sound level" min="10" max="145" step="5"><output></output>';
   const range=level.querySelector("input"),value=level.querySelector("output");
@@ -327,18 +448,25 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
   let met=false;try{met=localStorage.getItem(WKEY)}catch{}
-  if(page==="index"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
-  if(!seen){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
+  if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
+  if(!seen&&page!=="index"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice
   // (ui/voice/<voiceKey>.mp3, each line rendered ahead of time; see ui/voice/README.md), or the browser's voice
   // for a line that has no clip yet
  let typing=0,clip=null,utterance=null,mouths=null,loadingMouths=null,readVoice=null;
+ let speechRequest=0;
+ function guideClips(){
+  if(!loadingMouths)loadingMouths=fetch(asset("ui/voice/mouth.json?v=arch"))
+   .then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>null)
+   .finally(()=>{if(!mouths)loadingMouths=null});
+  return loadingMouths;
+ }
  function follow(fn){
   readVoice=fn;Sound.speech(!!fn&&Sound.on);
   live?.voice(fn);
-  if(fn&&!loadingMouths)loadingMouths=fetch(asset("ui/voice/mouth.json?v=arch")).then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>{});
+  if(fn)guideClips();
  }
  // The media clock also works when her welcome is captioned and muted. Interpolate
  // between the 25 Hz samples, leading a fraction of a frame to allow for jaw easing.
@@ -367,12 +495,17 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   }catch{}
  }
  function stopClip(){
+  speechRequest++;
   if(clip){clip.pause();clip=null}
   if(utterance){utterance=null;try{speechSynthesis.cancel()}catch{}}
   follow(null);
  }
+ function quietGuide(){if(panel&&!welcoming)hush()}
  window.addEventListener("garden:sound",e=>{if(!welcoming)stopClip()});
- function speak(text){clearInterval(typing);stopClip();if(reduce.matches){panel.querySelector(".g-guide-say").textContent=text;return}
+ window.addEventListener("pagehide",quietGuide);
+ window.addEventListener("hashchange",quietGuide);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)quietGuide()});
+ async function speak(text){clearInterval(typing);stopClip();if(reduce.matches){panel.querySelector(".g-guide-say").textContent=text;return}
   const secs=Math.min(9,Math.max(2.5,text.length/34)),key=voiceKey(text);
   write(text,secs);
   if(!Sound.on){
@@ -386,7 +519,11 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
    });
    return;
   }
-  if(mouths&&!mouths[key]){browserVoice(text);return}
+  // Only request a recorded guide line when the local voice index includes it.
+  const request=speechRequest;
+  const index=mouths||await guideClips();
+  if(request!==speechRequest||!Sound.on||!panel.classList.contains("open"))return;
+  if(!index?.[key]){browserVoice(text);return}
   const a=clip=new Audio(asset("ui/voice/"+key+".mp3"));
   const fallback=()=>{if(clip===a){stopClip();browserVoice(text)}};
   follow(()=>movingLips(a,key));
@@ -397,7 +534,7 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
  function hush(){clearInterval(typing);stopClip();panel.querySelector(".g-guide-say").classList.remove("typing");live&&live.hush()}
  // the welcome: the Garden opens on her alone in the grove, filling the screen, close on her head and shoulders
  // (her full figure where the screen and connection can take it: lumina.glb). The place's name comes first, then
- // she says hello in four lines in her own voice, each with its own move and its own framing, her lips, head and hand
+ // she says hello in five lines in her own voice, each with its own move and its own framing, her lips, head and hand
  // keeping time with her voice (ui/voice/mouth.json), her words arriving big at the bottom
  // as she says them. Browsers only let sound start after a tap, so if hers is held back she waits for one. Then
  // she shrinks, face first, into her place at the bottom right. Skip, or Escape, sends her there at once.
@@ -409,17 +546,28 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
   el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-glow"></div>'+
    '<div class="g-wel-lights" aria-hidden="true">'+WEL_LIGHTS.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;transition-delay:'+i*150+'ms;animation-delay:'+(i%5)*-.7+'s"></i>').join("")+'</div>'+
-   '<div class="g-wel-lumi" aria-hidden="true"></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
+   '<div class="g-wel-lumi" aria-hidden="true"><img class="g-wel-painting" src="'+asset("art/wardrobe/beckon.webp")+'" alt="" fetchpriority="high"></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
    '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
    '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+'</div><button type="button" class="g-wel-next" aria-label="Next line">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>';
   const sound=soundButton();
   sound.classList.remove("g-nudge");
-  sound.setAttribute("aria-label","Lumina’s voice and Garden sounds");
+  sound.setAttribute("aria-description","Lumina’s voice and Garden sounds");
   el.querySelector(".g-wel-skip").before(sound);
-  document.body.append(el);document.body.style.overflow="hidden";requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
+  const oldOverflow=document.body.style.overflow;
+  document.body.append(el);document.body.style.overflow="hidden";
+  {
+   el.querySelector(".g-wel-skip").focus({preventScroll:true});
+   el.addEventListener("keydown",e=>{
+    if(e.key!=="Tab")return;
+    const buttons=[...el.querySelectorAll("button")].filter(b=>b.getClientRects().length);
+    const first=buttons[0],last=buttons[buttons.length-1];
+    if(e.target===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus()}
+   });
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("in")));
   const host=el.querySelector(".g-wel-lumi"),sayEl=el.querySelector(".g-wel-say"),dots=[...el.querySelectorAll(".g-wel-dots i")];
   let voice=new Audio(),n=-1,timer=0,ticker=0,lead=0,done=false,tapped=false,view=null,voiceId=null,walked=false;voice.preload="auto";
-  fireflies(el.querySelector(".g-wel-motes"));
+  const stopMotes=fireflies(el.querySelector(".g-wel-motes"));
   function soundChanged(){
    voice.muted=!Sound.on;
    Sound.speech(Sound.on);
@@ -429,8 +577,16 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   window.addEventListener("garden:sound",soundChanged);
   follow(()=>n<0||n>=WELCOME.length?null:movingLips(voice,voiceId));
   const big=!(navigator.connection&&/(^|-)[23]g$/.test(navigator.connection.effectiveType||""));
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const ready=figure(big).then(L=>{if(done)return;view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});L.act("wave")}).catch(()=>{});
+  const painting=host.querySelector(".g-wel-painting");
+  painting.addEventListener("error",()=>{painting.src=asset("ui/lumina.webp")},{once:true});
+  // Keep Campton's 3D welcome even when her model finishes loading after
+  // the first line starts. Leave the painting in place until a frame is drawn.
+  if(!thrifty&&!reduce.matches)figure(big).then(L=>{
+   if(done||n>=WELCOME.length)return;
+   view=L.mount(host,{frame:"welcome",active:()=>el.isConnected});
+   const [move,zoom,pan]=WEL_BEATS[Math.max(0,n)];
+   view.zoom=zoom;view.pan=pan;L.act(move);
+  }).catch(()=>{});
   // her words, one at a time as she says them (keeping pace with her clip once it plays)
   function words(text,secs){clearInterval(ticker);const parts=text.split(" ");let at=0;
    sayEl.innerHTML=parts.map(w=>{const s=at;at+=w.length+1;return'<span data-at="'+s/text.length+'"'+(WEL_GOLD.test(w)?' class="lit"':"")+">"+w.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</span>"}).join(" ");
@@ -454,27 +610,30 @@ const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=
   const nextBtn=el.querySelector(".g-wel-next");
   function onward(){if(done||n<0)return;voice.onended=voice.onerror=null;voice.pause();live&&live.hush();line(n+1)}
   nextBtn.onclick=onward;
-  function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0)}
+  function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0);nextBtn.focus({preventScroll:true})}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
-   try{localStorage.setItem(WKEY,"1")}catch{}
+   if(page==="index")try{localStorage.setItem(WKEY,"1")}catch{}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
-   const f=(view&&live&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
+   const f=(view&&live&&host.classList.contains("lumi3d-on")&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
+   if(host.classList.contains("lumi3d-on")){
    host.style.transformOrigin=f.x+"px "+f.y+"px";host.style.clipPath="circle(150vmax at "+f.x+"px "+f.y+"px)";
-   el.classList.add("out");document.body.style.overflow="";
    requestAnimationFrame(()=>{host.style.clipPath="circle("+f.r+"px at "+f.x+"px "+f.y+"px)";host.style.transform="translate("+(b.left+b.width/2-f.x)+"px,"+(b.top+b.height/2-f.y)+"px) scale("+(b.width/(2*f.r))+")"});
-   setTimeout(()=>{if(view&&live)live.unmount(view);el.remove();welcoming=false;wrap.classList.remove("g-welcome-in-flight");btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);btn.focus({preventScroll:true});
+   }
+   el.classList.add("out");document.body.style.overflow=oldOverflow;
+   setTimeout(()=>{stopMotes?.();if(view&&live)live.unmount(view);el.remove();welcoming=false;wrap.classList.remove("g-welcome-in-flight");btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);
     // she leaves you at the threshold, where the two ways in are (painted or 3D): the choice is the visitor's
-    if(walked){const ways=document.getElementById("ways");if(ways){ways.classList.add("lit");ways.querySelector("button").focus({preventScroll:true})}}
+    const ways=document.querySelector('#world[data-stage="door"]:not([hidden]) #ways');
+    if(ways){if(walked)ways.classList.add("lit");ways.querySelector("button").focus()}else btn.focus({preventScroll:true});
     if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
   el.addEventListener("click",e=>{if(e.target.closest(".g-wel-skip,.g-sound,.g-wel-next"))return;el.classList.contains("waiting")?begin():onward()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave();else if((e.key==="ArrowRight"||e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();el.classList.contains("waiting")?begin():onward()}});
-  // the place's name first, while she comes into the light; she speaks once she's there (or soon, without her)
-  Promise.all([wait(reduce.matches?300:2600),Promise.race([ready,wait(9000)])]).then(()=>{if(!done)line(0)});
-  setTimeout(()=>{if(!done)(el.classList.contains("waiting")?el.querySelector(".g-wel-tap"):el.querySelector(".g-wel-skip")).focus({preventScroll:true})},2800)}
- function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){render();speak(content()[0]);Sound.ui("open");setTimeout(()=>panel.querySelector(".g-guide-x").focus(),50)}}
+  // Keep the greeting on time even if the network or renderer stalls.
+  timer=setTimeout(()=>line(0),reduce.matches?300:2600);
+}
+ function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){panel.querySelector(".lumi-ask [role=status]").replaceChildren();panel.querySelector(".g-guide-body").scrollTop=0;render();speak(content()[0]);Sound.ui("open");setTimeout(()=>{if(panel.classList.contains("open"))panel.querySelector(".g-guide-x").focus()},50)}}
  return{build,tease,toggle,act,
-  // her 3D figure standing in an element of the page (the map's woodland walk); rejects where she can't be drawn
+  // her 3D figure standing in an element of the page (additional views); rejects where she can't be drawn
   stand(host,frame){return thrifty?Promise.reject(new Error("thrifty")):figure(!(navigator.connection&&/(^|-)[23]g$/.test(navigator.connection.effectiveType||""))).then(L=>L.mount(host,{frame,active:()=>!!host.offsetParent}))},
   set(s){custom=s;if(panel&&panel.classList.contains("open"))render()}};
 })();

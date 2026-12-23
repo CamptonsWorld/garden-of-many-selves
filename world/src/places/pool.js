@@ -58,26 +58,50 @@ async function build(w) {
   // ---- one light on the water for each moment already kept ------------------------------------------------------------------------------------
   const lights = [], shape = w.once('cup', () => { const g = []; for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 8; i++) { const a = ((i + ring * 0.5) / 8) * TAU, s = ring ? 0.8 : 1; g.push(sheet(4, 5, (u, v, q) => { const x = (u - 0.5) * 0.075 * Math.sin(Math.PI * (0.15 + v * 0.8)) * s, l = (0.02 + v * 0.085) * s, y = v * v * (ring ? 0.07 : 0.035) + 0.008; q.set(Math.cos(a) * l - Math.sin(a) * x, y, Math.sin(a) * l + Math.cos(a) * x); })); } return w.join(g); });
   const cup = w.once('cupMat', () => w.std({ color: '#f6dfe8', side: THREE.DoubleSide, emissive: '#e8a06a', emissiveIntensity: 0.55, roughness: 0.6 })), ball = new THREE.SphereGeometry(0.2, 8, 6), none = new THREE.MeshBasicMaterial({ visible: false });
+  try {
+  const portrait = await new THREE.TextureLoader().loadAsync('../art/mira-bank.webp');
+  portrait.colorSpace = THREE.SRGBColorSpace;
+  const mira = new THREE.Sprite(new THREE.SpriteMaterial({map:portrait,alphaTest:0.1,toneMapped:false}));
+  mira.scale.set(1.14,1.28,1);
+  mira.position.set(-2.1,0.52,2.5);
+  root.add(mira);
+  } catch { /* The guardian’s labelled interaction stays available even if the sprite fails. */ }
+  const lotus = w.group([0,LEVEL,1.64],0);
+  add(shape,cup,{to:lotus,scale:3.6,cast:false});
+  lotus.add(glow(V(0,0.18,0),0.72,'#ffd982',0.65));
+  const colors=['#ffcfe6','#e0bbff','#ffbda6','#fff5c9','#c6eaff'].map(color=>w.std({color,side:THREE.DoubleSide,emissive:color,emissiveIntensity:0.25}));
   function float(m, i, fresh) {
-    const r = rng(i * 13 + 5), a = i * 2.4 + 0.6, d = Math.sqrt((i + 0.6) / 20), x = Math.cos(a) * d * 2.9 - 0.1, z = Math.sin(a) * d * 1.7 + 0.5, g = w.group([x, LEVEL, z], r() * 6), halo = glow(V(0, 0.07, 0), 0.5, '#ffc277', 0.6);
-    add(shape, cup, { to: g, scale: 1.35, cast: false });
+    const r = rng(i * 13 + 5), a = i * 2.4 + 0.6, d = Math.sqrt((i + 0.6) / 20), x = i===0 ? 0.88 : Math.cos(a) * d * 2.7 - 0.1, z = i===0 ? 1.1 : Math.sin(a) * d * 1.6 + 0.2, g = w.group([x, LEVEL, z], r() * 6), halo = glow(V(0, 0.07, 0), 0.5, '#ffc277', 0.6);
+    const code = [...String(m.id)].reduce((n,c)=>n+c.charCodeAt(0),0);
+    add(shape, colors[code%colors.length], { to: g, scale: 1.6+(code%4)*0.11, cast: false });
     g.add(halo, new THREE.Mesh(ball, none));
     lights.push({ m, g, halo, x, z, born: fresh ? time.value : -9, p: r() * 9 });
     if (fresh) water.ripple(x, z, 1.4);
   }
-  const shown = moments().slice(0, SHELF);
-  shown.slice().reverse().forEach((m, i) => float(m, i));
+  function sync(fresh=false){
+    for(const l of lights){l.g.removeFromParent();l.halo.material.dispose()}
+    lights.length=0;
+    moments().reverse().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,SHELF).forEach((m,i)=>float(m,i,fresh&&i===0));
+  }
+  sync();
   const plane = new THREE.Plane(V(0, 1, 0), -LEVEL), hit = V();
   let picked = null, next = 2, show = null;
   return {
     lights, water, lamp,
     pick(m) { picked = m; },
-    /** A new moment: its light comes up on the water. */
-    rise(m) { if (lights.length < SHELF) float(m, lights.length, true); else water.ripple(0, 1, 1.4); },
+    /** A new moment: its flower comes up on the water. */
+    rise() { sync(true); },
+    sync,
     onpick(f) { show = f; },
+    flowerTap(ray) {
+      const hits=ray.intersectObjects(lights.map(q=>q.g.children.find(c=>c.geometry===ball)),false);
+      if(!hits.length)return false;
+      const m=lights.find(q=>q.g===hits[0].object.parent).m;
+      window.PoolBlooms.review(m,()=>{ sync(); show?.(null); });
+      return true;
+    },
     tap(ray, ctx) {
-      const l = lights.map((q) => [q, ray.intersectObject(q.g.children.find((c) => c.geometry === ball), false)[0]]).find(([, h]) => h)?.[0];
-      if (l) { picked = l.m; if (show) show(l.m); else ctx.open('lights'); return; }
+      if(ctx.state==='panel' && show && this.flowerTap(ray))return;
       if (ray.ray.intersectPlane(plane, hit) && shore(hit.x, hit.z) < 0.98) water.ripple(hit.x, hit.z, 0.8);
     },
     get picked() { return picked; },
@@ -106,25 +130,26 @@ visit({
     far: { at: [0.2, 1.8, 12.6], to: [0, 0.6, 0], wide: 62 }, path: { at: [0.1, 1.65, 10.2], to: [0.1, 0.55, 0], wide: 64 },
     seat: { at: [0.25, 1.42, 6.9], to: [0.25, 0.28, 0], wide: 70 }, water: { at: [0.1, 1.35, 4.6], to: [0, -0.1, 0.6], wide: 66 }, lights: { at: [0, 1.75, 4.3], to: [0, -0.1, 0.5], wide: 62 }, violets: { at: [2.5, 0.95, 6.75], to: [2.95, 0.22, 5.1], wide: 56 },
   },
-  spots: ({ world, h, button, link, row, choices }) => [
-    { id: 'water', label: 'The water', hint: 'Record a reflection', at: [-0.4, 0.1, 1.4], hit: [0, -0.15, 0], size: [8, 0.1, 5.4], aura: 1.5, view: 'water', title: 'Keep a moment',
+  spots: ({ world, h, button, link, row, choices, close }) => [
+    { id: 'water', label: 'Lotus', hint: 'Leave a reflection', at: [0, -0.32, 2.55], hit: [0, -0.15, 0], size: [8, 0.1, 5.4], aura: 1.5, view: 'water', title: 'Keep a moment',
       open(body) {
         let kind = KINDS[0];
         body.append(h('p', 'What would you like to remember?'), choices('What kind of moment', KINDS.map((k) => [k, k]), (k) => (kind = k), kind));
-        writing(body, { kind: () => kind, label: 'Optional reflection', kept: () => world.rise(moments()[0]), saveLabel: 'Keep this moment on this device', note: 'Only entries you choose to keep are stored, in this browser. Local browser storage is not encrypted; do not save sensitive material on shared devices.' });
+        writing(body, { kind: () => kind, label: 'Optional reflection', kept: () => world.rise(), saveLabel: 'Leave a reflection on this device', note: 'Only entries you choose to keep are stored, in this browser. Local browser storage is not encrypted; do not save sensitive material on shared devices.' });
       } },
-    { id: 'lights', label: 'Lights on the water', hint: 'Revisit what you kept', at: [1.35, 0.16, 0.2], hit: [1.35, 0, 0.2], size: [0.01, 0.01, 0.01], foot: [-0.8, 2.85], near: 0.6, aura: 1.2, view: 'lights', title: 'Your saved journey',
+    { id: 'lights', label: 'Flowers on the water', hint: 'Revisit what you kept', at: [1.65, 0.89, 0.2], hit: [1.35, 0, 0.2], size: [0.01, 0.01, 0.01], foot: [-0.8, 2.85], near: 0.6, aura: 1.2, view: 'lights', title: 'Your saved journey',
       open(body) {
         const list = h('ul.kept'), all = moments(), more = button('Show more', () => { n += 12; fill(); }, 'quiet');
         let n = 12;
-        const fill = () => { list.replaceChildren(...all.slice(0, n).map((m) => { const li = h('li', { tabindex: '-1' }, h('time', { datetime: m.date }, nice(m.date)), h('b', m.title), m.note ? h('p', m.note) : null); li.onpointerenter = () => world.pick(world.lights.find((l) => l.m.id === m.id)?.m); li.m = m; return li; })); more.hidden = all.length <= n; };
-        const show = (m) => { world.pick(m); n = Math.max(n, all.findIndex((x) => x.id === m.id) + 1); fill(); [...list.children].find((li) => li.m.id === m.id)?.scrollIntoView({ block: 'nearest' }); for (const li of list.children) li.style.borderColor = li.m.id === m.id ? 'var(--gold-hi)' : ''; };
-        body.append(all.length ? h('p.soft', 'Each light on the water is a moment you kept. Choose one to find it here.') : h('p', 'Nothing is floating yet. When you keep a moment, its light comes up on the water.'), list, row(more, button('See everything you have kept', () => window.GardenGuide?.open('all'), 'quiet'), link('Open the full pool page', '../explore.html?from=pool#pool')));
+        const fill = () => { list.replaceChildren(...all.slice(0, n).map((m) => { const li = h('li', { tabindex: '-1' }, h('time', { datetime: m.date }, nice(m.date)), h('b', m.title), m.note ? h('p', m.note) : null); li.append(button('Review reflection',()=>window.PoolBlooms.review(m,()=>{world.sync();close()}),'quiet')); li.onpointerenter = () => world.pick(world.lights.find((l) => l.m.id === m.id)?.m); li.m = m; return li; })); more.hidden = all.length <= n; };
+        const show = (m) => { if (!m) { close(); return; } world.pick(m); n = Math.max(n, all.findIndex((x) => x.id === m.id) + 1); fill(); [...list.children].find((li) => li.m.id === m.id)?.scrollIntoView({ block: 'nearest' }); for (const li of list.children) li.style.borderColor = li.m.id === m.id ? 'var(--gold-hi)' : ''; };
+        body.append(all.length ? h('p.soft', 'Each flower on the water is a moment you kept. Choose one to find it here.') : h('p', 'Nothing is floating yet. When you keep a moment, its flower comes up on the water.'), list, row(more, button('See everything you have kept', () => window.GardenGuide?.open('all'), 'quiet'), link('Open the full pool page', '../explore.html?from=pool#pool')));
         fill();
         if (world.picked) show(world.picked);
         world.onpick(show);
         return () => { world.pick(null); world.onpick(null); };
       } },
+    { id:'mira',label:'Mira',hint:'Meet the Pool guardian',at:[-2.1,1.53,2.5],hit:[-2.1,0.52,2.5],size:[1,1.27,0.45],foot:[-2.1,3.5],href:'../mira.html?from=3d' },
     { id: 'violets', label: 'Violets by the stone', hint: 'Press a flower', at: [2.95, 0.22, 5.35], hit: [2.95, 0.2, 5.3], size: [0.9, 0.4, 0.8], aura: 1.1, color: '#cdb0ff', view: 'violets', title: 'A flower for a reflection',
       open(body) {
         keepsake(body, { flower: 'wild-violet', kind: 'reflection', say: ['Some moments are worth pressing between the pages.'] });

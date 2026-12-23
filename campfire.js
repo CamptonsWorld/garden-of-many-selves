@@ -1,17 +1,23 @@
 (()=>{
 "use strict";
+try{const k="garden-visited-places-v1",v=JSON.parse(localStorage.getItem(k)||"[]");if(Array.isArray(v)&&!v.includes("campfire"))localStorage.setItem(k,JSON.stringify([...v,"campfire"]));}catch{}
 const get=id=>document.getElementById(id);
+try{sessionStorage.setItem("garden-map-here","campfire")}catch{}
 const space=get("fireplace"),canvas=get("embers"),pen=canvas.getContext("2d"),motion=matchMedia("(prefers-reduced-motion: reduce)");
 const start=new URLSearchParams(location.search).get("from");
 // Only return to known Garden rooms. Never take a URL from a query parameter.
-const rooms={moon:"Moon Garden",grove:"Quiet Grove",intuition:"Observatory"};
-const worlds={index:"Tree of Self",moon:"Moon Garden",grove:"Quiet Grove",oracle:"Oracle Nook",pool:"Reflection Pool",observatory:"Observatory",water:"Healing Waters",sun:"Sun Terrace",library:"Wisdom Library",atlas:"Personal Atlas",crypt:"Shadow Crypt",labyrinth:"Labyrinth"};
+const rooms={campfire:"the clearing",oracle:"Oracle Nook",moon:"Moon Garden",grove:"Quiet Grove",intuition:"Observatory"};
+const worlds={cove:"The Cove Community",index:"Tree of Self",moon:"Moon Garden",grove:"Quiet Grove",oracle:"Oracle Nook",pool:"Reflection Pool",observatory:"Observatory",water:"Healing Waters",sun:"Sun Terrace",library:"Wisdom Library",atlas:"Personal Atlas",crypt:"Shadow Crypt",labyrinth:"Labyrinth"};
 const world=start?.startsWith("world-")?start.slice(6):"";
 const inWorld=Object.hasOwn(worlds,world);
 const via=inWorld||Object.hasOwn(rooms,start)?"&via="+encodeURIComponent(start):"";
 if(via){
  get("return").href=inWorld?"world/"+world+".html":"map.html#room-"+start;
  get("return").querySelector("span").textContent="Back to "+(inWorld?worlds[world]:rooms[start]);
+}
+if(start==="trail" || (start?.startsWith("trail-") && window.GardenTrail?.loop.includes(start.slice(6)))){
+ get("return").href="trail.html"+(start==="trail"?"#campfire":"#"+start.slice(6));
+ get("return").querySelector("span").textContent="Back to the Trail";
 }
 get("return").setAttribute("aria-label",get("return").textContent);
 const skyButtons=[...document.querySelectorAll("[data-sky]")];
@@ -69,6 +75,13 @@ function animate(){
  raf=requestAnimationFrame(frame);
 }
 size();animate();window.addEventListener("resize",size);motion.addEventListener("change",animate);
+// WebKit can run deferred scripts before the final phone layout settles.
+// Keep the painted fire, its embers and the roasting controls aligned.
+function fitClearing(){
+ if(space.clientWidth!==width||space.clientHeight!==height)size();
+}
+window.addEventListener("load",fitClearing,{once:true});
+if("ResizeObserver" in window)new ResizeObserver(fitClearing).observe(space);
 document.addEventListener("visibilitychange",animate);
 function quiet(on){
  space.classList.toggle("still",on);get("quiet").setAttribute("aria-pressed",String(on));
@@ -146,7 +159,7 @@ function meet(i,more=false){
 get("dani").onclick=()=>tell("Oracle Nook","Divine with Dani",[
  "Let a question settle as you watch the flames. In the Oracle Nook, draw a card for a written reflection.",
  "What do you hear differently when you let the question change?"
-],[["Draw one card","explore.html?from=campfire"+via+"#reading"],["Stay by the fire",home]],"The music pauses as you leave the fire.");
+],[["Draw one card","explore.html?from=campfire"+via+"#reading"],["Stay by the fire",home]],"");
 const conversations=[
  ["Belonging","What part of yourself gets to come out around the people at this fire?","What’s the smallest thing someone does that tells you it’s safe to be that person?","What could we do to offer that welcome to the next person who sits down?"],
  ["Wonder","When did you last get so curious that you lost track of time?","What detail pulled you in first? Let the others tell you what caught their attention in your story.","If we had a free afternoon together, where would we go looking for that feeling?"],

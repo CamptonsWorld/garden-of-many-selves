@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Moon Almanac · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="ui/garden-ui.css?v=entry40">
+<link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/compass.css">
+<link rel="stylesheet" href="ui/almanac-room.css">
+<link rel="stylesheet" href="ui/moon-almanac.css">
+<script defer src="vendor/astronomy-engine-2.1.19.js"></script>
+<script defer src="star-chart-model.js"></script>
+<script defer src="ui/moon-model.js"></script>
+<script defer src="ui/garden-ui.js?v=almanac40"></script>
+<script defer src="garden-data.js"></script>
+<script defer src="ui/paths.js"></script>
+<script defer src="ui/compass.js"></script>
+<script defer src="ui/moon-almanac.js"></script>
+<script defer src="ui/almanac-room.js"></script>
+</head>
+<body data-lane="moon">
+<header class="g-topbar"><a class="brand" href="index.html">Garden of Many Selves</a></header>
+<main class="moonlight g-noglass g-norev">
+  <nav aria-label="Moonlight activities" id="lanes">
+    <a href="#moon">Moon Almanac</a><a href="#rest">Rest</a><a href="#deck">Garden Tarot</a>
+  </nav>
+  <noscript><p>The almanac needs JavaScript. <a href="map.html">Return to the map</a>.</p></noscript>
+  <section data-lane="moon" aria-labelledby="phase">
+    <div class="display">
+      <div class="astrolabe">
+        <svg viewBox="-165 -165 330 330" id="dial" aria-hidden="true">
+          <circle r="148"/><circle r="126"/><circle r="121"/><g id="ticks"></g>
+          <path fill="#ffe7a7" d="M0-163 3-151 11-148 3-145 0-133 -3-145 -11-148 -3-151Z"/>
+          <g id="hand"><circle cy="-148" r="7" fill="#f8d991"/><circle cy="-148" r="11"/></g>
+        </svg>
+        <canvas width="450" height="450" id="lunar-disc" role="img" aria-label="Moon"></canvas>
+      </div>
+      <div class="date-line">
+        <button id="day-back" aria-label="Previous day">‹</button>
+        <div><time id="when"></time><button id="now">Return to now</button></div>
+        <button id="day-on" aria-label="Next day">›</button>
+      </div>
+    </div>
+    <div class="verse">
+      <div aria-live="polite" aria-atomic="true">
+        <a class="place" href="map.html#room-moon">Moon Garden</a>
+        <h1 id="phase" tabindex="-1">Moonlight</h1>
+        <div id="position"></div>
+        <p id="invitation"></p>
+      </div>
+      <button id="moon-open" type="button" hidden>Explore this Moon <span aria-hidden="true">↓</span><small id="moon-next"></small></button>
+      <div class="label">Explore the next four phases</div>
+      <div id="milestones"></div>
+      <div class="choices"><a class="gold" href="observatory.html">Star Observatory</a><a href="explore.html?from=moon#moon">Dream journal</a></div>
+      <details><summary>About this sky</summary>
+        <p>The time is local to this device. The four buttons show the next lunar events from now. Use the arrows to explore a day at a time.</p>
+        <p>Astronomy Engine calculates the illuminated fraction and event times here. The picture shows lunar north up, with a little light on the dark side. Your view from the ground can be tilted.</p>
+        <p>The phase name is the closest of eight phases. The sign uses the tropical zodiac. The questions are our own invitations to reflect.</p>
+        <p>Visit a sky from AstroBella and compare the two calculations. They can differ slightly because they use different models of the Moon’s orbit.</p>
+        <div id="samples" aria-label="Compare sample skies"></div>
+        <p id="comparison" role="status"></p>
+        <p><a href="https://svs.gsfc.nasa.gov/4720/" target="_blank" rel="noopener noreferrer">Moon map by NASA’s Scientific Visualization Studio</a> · Ernie Wright, LRO / LROC.</p>
+      </details>
+    </div>
+    <article id="moon-almanac" aria-labelledby="moon-title" hidden>
+      <header>
+        <div class="al-date" id="moon-caption"></div>
+        <h2 tabindex="-1" id="moon-title"></h2>
+        <p id="moon-look"></p>
+        <p id="moon-tomorrow"></p>
+      </header>
+      <div class="al-columns">
+        <div>
+          <h3>Working with this Moon</h3>
+          <p id="moon-meaning"></p>
+          <p id="moon-symbol"></p>
+          <blockquote id="moon-action"></blockquote>
+          <h3 id="moon-season"></h3>
+          <label for="moon-half">Seasons for </label>
+          <select id="moon-half"><option value="0">Northern Hemisphere</option><option value="2">Southern Hemisphere</option></select>
+          <p id="moon-light"></p>
+          <p id="moon-question"></p>
+          <details id="moon-pause">
+            <summary id="moon-meditation-title">A quiet minute</summary>
+            <audio controls preload="none" id="moon-recording" aria-label="Guided Moon meditation" hidden></audio>
+            <p>Find a place to settle. You can keep your eyes open. Notice one steady point of contact, perhaps your feet on the floor or your back against a chair.</p>
+            <p>Let your breath find its own pace. Rest your gaze on the Moon, the picture above, or a patch of light nearby.</p>
+            <p id="moon-sit"></p>
+            <p>Stay for a few breaths. When you’re ready, notice a sound nearby. Move your fingers. Choose one small kindness to take with you.</p>
+            <a href="#rest">Continue with a breathing practice</a>
+          </details>
+        </div>
+        <div>
+          <h3>Moon &amp; Sun celebrations</h3>
+          <p>Choose a date to visit its sky. The list starts on your chosen day. It includes the next new and full Moons.</p>
+          <ol id="moon-dates"></ol>
+          <button type="button" id="moon-more" aria-expanded="false" aria-controls="moon-dates">See the year ahead</button>
+          <details>
+            <summary>How these dates are chosen</summary>
+            <p>Moon phases, solstices and equinoxes are calculated on this device and shown in local time. A phase name can span several days. The calendar gives the moment of the exact phase.</p>
+            <p>The hemisphere setting follows astronomical seasons. Daylight changes vary with latitude. Let local rain, heat and growing cycles guide your own practice.</p>
+            <p>The four Wheel of the Year festivals use common northern dates in modern Druid practice. Communities vary in when and how they observe them. These dates stay fixed when you switch hemispheres.</p>
+            <p>The Lantern and Mid-Autumn festivals fall on day 15 of months one and eight of the Chinese calendar. Your device identifies the month. We count from the local date of the new Moon in China, which can put a festival on a different day from the exact full Moon.</p>
+            <p id="chinese-note" hidden>This browser cannot calculate the Chinese calendar, so those two festivals are omitted.</p>
+            <p>The gatherings, prompts and meditation are Garden invitations. Zodiac themes are symbolic. They don’t predict how you’ll feel.</p>
+            <p class="al-refs"><a href="https://science.nasa.gov/moon/moon-phases/" target="_blank" rel="noopener noreferrer">NASA Moon phases</a> · <a href="https://druidry.org/druid-way/teaching-and-practice/druid-festivals" target="_blank" rel="noopener noreferrer">Druid festivals</a> · <a href="https://english.www.gov.cn/news/202402/25/content_WS65db0666c6d0868f4e8e4569.html" target="_blank" rel="noopener noreferrer">Lantern Festival</a> · <a href="https://english.www.gov.cn/news/202409/17/content_WS66e9490ac6d0868f4e8eb090.html" target="_blank" rel="noopener noreferrer">Mid-Autumn Festival</a></p>
+          </details>
+        </div>
+      </div>
+      <button id="moon-up" type="button">Back to the Moon</button>
+    </article>
+  </section>
+  <section data-lane="rest" aria-labelledby="rest-title" hidden>
+    <div class="display">
+      <div id="blossom">
+        <svg id="petals" viewBox="-140 -140 280 280" aria-hidden="true">
+          <defs><linearGradient id="dew" x1="0" y1="0" x2="0.35" y2="1">
+            <stop stop-color="#ffecad" stop-opacity=".92"/><stop offset=".48" stop-color="#68e1cb" stop-opacity=".36"/><stop offset="1" stop-color="#b087ff" stop-opacity=".7"/>
+          </linearGradient></defs>
+          <g id="petal-layer"></g>
+        </svg>
+        <div id="cue"><span id="word" aria-live="polite">Ready</span><strong id="number"></strong></div>
+      </div>
+      <div id="rounds" aria-label="Breaths completed"></div>
+    </div>
+    <div class="verse">
+      <a class="place" href="map.html#room-grove">Quiet Grove</a>
+      <h1 id="rest-title" tabindex="-1">One quiet minute</h1>
+
+      <p id="pacing">Follow the flower for six easy breaths. Five seconds in, five out, with no holds.</p>
+      <div class="choices"><button class="gold" id="start">Begin</button><button id="pause" hidden>Pause</button><button id="natural" aria-pressed="false">Rest without counts</button></div>
+      <div class="choices"><a class="to-daily" href="tending.html">Daily Tending</a><a href="explore.html#reading">Oracle Nook</a></div>
+      <small>Stay seated, away from water. Never practise while driving or using machinery. Let your breath stay comfortable and stop if dizzy or short of breath.</small>
+      <div class="credit">Joyful Exhale · Eric Bradley<br><a id="method" target="_blank" rel="noopener noreferrer">Six Breaths a Minute</a> · <a id="caution" target="_blank" rel="noopener noreferrer">Before you begin</a></div>
+    </div>
+  </section>
+  <section data-lane="deck" aria-labelledby="hold-title" hidden>
+    <div class="hold-window"><img src="art/oracle-room.webp" width="768" height="1024" alt=""></div>
+    <div class="verse">
+      <span class="place">Deck building</span>
+      <h1 id="hold-title" tabindex="-1">Garden Tarot</h1>
+      <p>We’re painting the cards and gathering their stories. They’ll have a home here when the deck is ready.</p>
+      <p>While you wait, you can draw a card for a written reflection in the Oracle Nook.</p>
+      <div class="choices"><a class="gold" href="explore.html#reading">Try a written reflection</a>
+      <a href="#moon">Explore the Moon</a></div>
+      <a class="subpath" href="map.html#map">Return to the Garden Map</a>
+    </div>
+  </section>
+</main>
+</body></html>

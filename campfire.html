@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09162e">
 <title>The Campfire · Garden of Many Selves</title>
-<meta name="description" content="Pull up a blanket under the stars. Play a tune, toast a marshmallow or take a question around the fire.">
+<meta name="description" content="Pull up a blanket under the stars. Toast a marshmallow or take a question around the fire.">
 <link rel="icon" href="favicon.ico">
 <link rel="preload" as="image" href="art/campfire.webp?v=lantern">
 <link rel="stylesheet" href="campfire.css?v=lantern">
-<script defer src="fire-music.js"></script>
+<script defer src="garden-data.js"></script>
+<script defer src="ui/paths.js"></script>
 <script defer src="campfire.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 <link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
@@ -33,8 +34,6 @@
  <header>
   <a class="control map" id="return" href="map.html"><svg aria-hidden="true"><use href="#map-icon"/></svg><span>Garden map</span></a>
   <div class="listen">
-   <button id="music" aria-pressed="false" aria-label="Play music"><svg aria-hidden="true"><use href="#note"/></svg><span id="now">Play music</span></button>
-   <button id="skip" aria-label="Next tune" title="Next tune" hidden><svg aria-hidden="true"><use href="#next"/></svg></button>
   </div>
   <button id="quiet" class="control" aria-label="Hide controls and rest" aria-pressed="false" title="Hide controls and rest"><svg aria-hidden="true"><use href="#eye"/></svg></button>
  </header>
@@ -82,7 +81,7 @@
  </div>
  <p id="message" role="status"></p>
  <button id="resume" class="control" hidden>Show controls</button>
- <noscript>Turn on JavaScript for music and activities, or enjoy the view.</noscript>
+ <noscript>Turn on JavaScript for activities, or enjoy the view.</noscript>
 </main>
  <details class="cohesion-scene camp-stroll" id="camp-stroll">
  <summary>Take the lantern path</summary>

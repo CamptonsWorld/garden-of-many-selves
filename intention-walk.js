@@ -70,12 +70,12 @@
     player.replaceChildren(); removeVideo.hidden=true; loadVideo.hidden=false;
     if(moveFocus)loadVideo.focus();
   }
-  const reikiId = 'v-3tje98czY';
+  const reikiId = 'fflf6kRkDHg';
   loadVideo.onclick=()=>{
     if(elements.quiet.hidden || player.childElementCount)return;
     const frame=document.createElement('iframe');
-    frame.title='Reiki for you, a one-minute video by Dani Downloads';
-    frame.width='640'; frame.height='360';
+    frame.title='Reiki Self Healing by Dani Downloads';
+    frame.style.height='auto';
     frame.referrerPolicy='strict-origin-when-cross-origin';
     frame.setAttribute('allow','encrypted-media; fullscreen');
     frame.allowFullscreen=true;
@@ -87,6 +87,7 @@
     fallback.textContent='Open the same Reiki video on YouTube ↗';
     player.append(frame,fallback);loadVideo.hidden=true;removeVideo.hidden=false;removeVideo.focus();
   };
+  window.addEventListener('pagehide',()=>clearVideo());
   removeVideo.onclick=()=>clearVideo(true);
   $('view-menu').hidden=false;
   elements.picture.addEventListener('load',()=>elements.picture.parentElement.classList.remove('failed'));

@@ -187,7 +187,7 @@ async function build(w) {
 
 // the site's own prompts (rooms.js and shadow-books.js)
 const TOPICS = [['Conflict or disagreement', 'What happened, what did you feel, and what need or boundary might be asking for attention?'], ['Fear or uncertainty', 'What feels uncertain? What would make the next small step feel more supported?'], ['Anger or frustration', 'What value or boundary might your anger be pointing toward?'], ['Grief or loss', 'What do you miss? What would feel kind to yourself today?'], ['A repeating pattern', 'When does this pattern show up? What might you try differently next time?']];
-const care = (h) => h('p.reader-note', h('a', { href: '../explore.html#support' }, 'Find support if you need it.'));
+const care = (h) => h('p.reader-note', 'You can pause or leave at any time. ', h('a', { href: '../crypt-chamber.html#support' }, 'Grounding and support in your country'));
 const KEEP = { kind: 'Shadow reflection', label: 'Reflection (optional)', placeholder: 'Nothing is saved unless you choose to.', saveLabel: 'Keep this in my Reflection Pool', note: 'Keeping it is your choice. It stays in this browser, which isn’t encrypted, so don’t keep anything sensitive on a shared device.' };
 visit({
   id: 'crypt', name: 'Shadow Crypt', short: 'the bench', painted: '../explore.html#crypt', sit: 'Step down inside', hello: 'Shadows are only the parts we haven’t met yet. Go gently.',
@@ -206,7 +206,7 @@ visit({
         const box = h('div', { 'aria-live': 'polite' });
         const show = (i) => { const b = books[KEYS[i]]; if (!b) return; [...tabs.children].forEach((x, j) => x.setAttribute('aria-pressed', String(i === j))); world.read(i); goTo(`book${i}`, 1.4, 1); box.replaceChildren(h('h3', b.title), h('p.ask', b.prompt)); writing(box, { ...KEEP }); box.append(row(link('Open in the shadow journal', `../explore.html?from=crypt-chamber#crypt/${KEYS[i]}`))); };
         const tabs = choices('Open a book', KEYS.map((k, i) => [i, books[k].title]), show, -1);
-        body.append(h('p', 'Three books are on the 3D pedestals. The painted Hidden Library has ten themed books and thirty optional prompts.'), row(link('Browse the full Hidden Library', '../crypt-chamber.html#books-title'), link('Pause or find support', '../crypt-chamber.html#support')), KEYS.length ? tabs : row(link('Open the painted chamber', '../crypt-chamber.html')), box, care(h));
+        body.append(h('p', 'Three books are on the 3D pedestals. The painted Hidden Library has ten themed books and thirty optional prompts.'), row(link('Browse the full Hidden Library', '../crypt-chamber.html#books-title')), care(h), KEYS.length ? tabs : row(link('Open the painted chamber', '../crypt-chamber.html')), box);
         world.onpick(show);
         return () => { world.onpick(null); world.read(-1); world.passage(false); };
       } },
@@ -216,8 +216,8 @@ visit({
         const ask = h('p.ask', { 'aria-live': 'polite' }, TOPICS[0][1]), pick = h('select', ...TOPICS.map(([t], i) => h('option', { value: i }, t)));
         pick.onchange = () => (ask.textContent = TOPICS[Number(pick.value)][1]);
         body.append(h('p', 'Shadow is not evil; it is a metaphor for parts of ourselves we may not yet understand. You can leave at any time.'), h('label.field', 'What are you experiencing?', pick), ask);
-        writing(body, { ...KEEP });
         body.append(care(h));
+        writing(body, { ...KEEP });
         return () => world.chest(false);
       } },
     { id: 'lantern', label: 'Lantern at the steps', hint: 'Up to the Quiet Grove', at: [Math.sin(-1.93) * 2.8, 2.5, Math.cos(-1.93) * 2.8], hit: [Math.sin(STAIR.a) * 3.1, 1.3, Math.cos(STAIR.a) * 3.1], size: [1.1, 2.2, 1.1], aura: 1.5, href: './grove.html' },

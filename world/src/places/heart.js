@@ -1,3 +1,4 @@
+import {doorPicture} from './door-picture.js';
 // The Heart of the Tree: the great hollow inside the Tree of Self, after the fairy door and star window of the Garden's
 // Tree of Self painting. Every place in the Garden has a doorway here, with its name over it and a real way through
 // behind it, so you can step from any one to any other.
@@ -18,7 +19,7 @@ const FRAME = { half: 1.72, hole: 1.08, deep: 0.35 };
 /** What each place's light and flowers are, for the way that leads to it. */
 const MOOD = {
   self: ['#ffd9a0', 'white'], oracle: ['#c9a0ff', 'lavender'], grove: ['#bfe8a0', 'white'], pool: ['#9fd0ff', 'violet'], moon: ['#b9c8ff', 'lilac'], intuition: ['#9fb0ff', 'aster'],
-  water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
+  cove: ['#ffc17b', 'lilac'], water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
 };
 /** The doorways, in the order the Garden's loop walks them; the first is the way back out to the meadow. */
 const WAYS = PLACES.map(([id, name, href], i) => ({
@@ -215,8 +216,7 @@ async function build(w) {
     }
     // what you see at its end is the place itself, as it looks the moment you arrive (tools/shots makes these)
     const view = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, fog: false });
-    const show = (t) => { t.colorSpace = THREE.SRGBColorSpace; view.map = t; view.needsUpdate = true; };
-    loader.load(q.vista, show, undefined, () => loader.load(q.painting, show));
+    const approach = doorPicture(loader, view, q, THREE.SRGBColorSpace);
     add(new THREE.PlaneGeometry(8.2, 4.6), view, { to: g, at: [0, 2.0, -FRAME.deep - WAY - 0.4], cast: false, get: false });
     const far = glow(V(0, 1.9, -FRAME.deep - WAY + 1.2), 5.2, q.glow, 0.4), halo = glow(V(0, 1.6, -0.5), 3.4, q.glow, 0.14);
     g.add(far, halo);
@@ -228,7 +228,7 @@ async function build(w) {
       m.userData.pass = true;
       const lit = glow(V(x - s * 0.3, y, z), 0.62, q.glow, 0.55); g.add(lit); caps.push(lit);
     }
-    doors.push({ q, g, far, halo, caps, at: V(...local(q, 0, 1.4, 0.95)), inside: V(...local(q, 0, 0, -4.6)) });
+    doors.push({ q, g, far, halo, caps, approach, at: V(...local(q, 0, 1.4, 0.95)), inside: V(...local(q, 0, 0, -4.6)) });
   }
 
   // ---- what grows in here ---------------------------------------------------------------------------------------------------------------
@@ -278,7 +278,8 @@ async function build(w) {
   /** Asked to go through a door: on her feet she walks in; from the cushions the eye goes for her. */
   async function enter(q, ctx) {
     const d = doors.find((x) => x.q === q);
-    warm(q.to, q.vista);
+    d.approach(true);
+    warm(q.to);
     if (ctx.walking) { ctx.walkTo(d.inside.x, d.inside.z); return; }
     await ctx.goTo({ at: V(...local(q, 0, 1.6, 3.4)), to: V(...local(q, 0, 1.6, -6)), wide: 66, tall: 0.62, shift: 0 }, 1.5);
     ctx.goTo({ at: V(...local(q, 0, 1.6, -2.6)), to: V(...local(q, 0, 1.7, -9)), wide: 66, tall: 0.62, shift: 0 }, 1.5);
@@ -299,9 +300,17 @@ async function build(w) {
       }
       // on her feet: the door she nears is fetched ahead; well into its way, she is through
       const feet = ctx?.walking ? ctx.feet : null;
+      if (!feet && !leaving) for (const d of doors) {
+        if (d.near) { d.near=false; d.approach(false); }
+      }
       if (feet && !leaving) for (const d of doors) {
         const s = Math.sin(d.q.a), c = Math.cos(d.q.a), out = feet.x * s + feet.z * c - D, side = Math.abs(feet.x * c - feet.z * s);
-        if (side < 2.2 && out > -4.5) warm(d.q.to, d.q.vista);
+        const near = side < (d.near ? 2.9 : 2.2) && out > (d.near ? -5.4 : -4.5);
+        if (near !== !!d.near) {
+          d.near=near;
+          d.approach(near);
+          if(near) warm(d.q.to);
+        }
         if (side < 1.9 && out > 3.7) leave(d.q);
       }
       for (let i = 0; i < FAIRIES; i++) {

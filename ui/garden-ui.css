@@ -28,7 +28,7 @@
 }
 
 /* ---------- cross-page transitions ---------- */
-@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root){animation:g-vt-out .55s var(--g-ease-soft) both}
 ::view-transition-new(root){animation:g-vt-in .7s var(--g-ease) both}
 @keyframes g-vt-out{to{opacity:0;transform:scale(1.06);filter:blur(6px) brightness(1.3)}}
@@ -184,6 +184,8 @@ html.g main img:not(.g-card img){border-radius:14px}
 @media (prefers-reduced-motion:reduce){
  ::view-transition-old(root),::view-transition-new(root){animation:none}
  html.g *,html.g *::before,html.g *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ /* Make the guide focusable as soon as the welcome closes. */
+ html.g #g-lumina,html.g #g-lumina .g-lumi-btn{transition:none!important}
  html.g .g-rev{opacity:1;transform:none}
 }
 
@@ -219,6 +221,14 @@ html.g body #g-guide{background-color:#0b1713!important}
 .g-guide-bubble::after{content:"";position:absolute;right:-9px;top:24px;width:16px;height:16px;transform:rotate(45deg) skew(-8deg,-8deg);background:rgb(15,31,25);border:1px solid rgba(233,201,131,.5);border-left:0;border-bottom:0;border-radius:0 4px 0 0}
 .g-guide-say{margin:0;font:500 1.08rem/1.42 var(--g-serif);color:var(--g-cream)}
 .g-guide-say::first-letter{font-family:var(--g-display);color:var(--g-gold-hi);font-size:1.4em}
+#g-guide .g-stable-greeting{display:grid;flex:none}
+#g-guide .g-stable-greeting .g-guide-say{grid-area:1/1}
+#g-guide .g-guide-measure{visibility:hidden;pointer-events:none}
+#g-guide .g-guide-replays{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;flex:none}
+#g-guide .g-guide-replays button{min-height:44px;padding:9px 6px;border:1px solid var(--g-line);border-radius:14px;background:linear-gradient(#234337,#132e25);color:var(--g-gold-hi);font:500 1rem/1.2 var(--g-serif);text-wrap:balance;cursor:pointer}
+#g-guide .g-guide-replays button:is(:hover,:focus-visible){border-color:var(--g-gold-hi);background:#2d5142}
+#g-guide .g-guide-replays button:focus-visible{outline:2px solid var(--g-gold-hi);outline-offset:2px}
+#g-guide .g-guide-body .g-guide-replays + .lumi-ask{margin-top:0}
 .g-guide-links{display:grid;gap:8px}
 .g-guide-links a{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:12px;border:1px solid var(--g-line-soft);background:rgba(255,246,227,.04);color:var(--g-cream);text-decoration:none;transition:border-color .3s,background .3s,transform .3s var(--g-ease)}
 .g-guide-links a:hover{border-color:var(--g-gold);background:rgba(233,201,131,.08);transform:translateX(3px)}
@@ -230,7 +240,7 @@ html.g body #g-guide{background-color:#0b1713!important}
 @media (max-width:600px){#g-guide .g-guide-hero{width:46%;height:216px}.g-guide-bubble{width:56%;min-height:120px}.g-guide-say{font-size:1rem}.g-guide-name h2{font-size:1.3rem!important}.g-guide-sound span{display:none}}
 
 
-/* ---- Lumina's welcome on the home page: her 3D figure filling the screen in the grove, close on her head and
+/* ---- Lumina's welcome at the threshold or replayed from her circle: her 3D figure filling the screen in the grove, close on her head and
    shoulders, then she flies down into her place at the bottom right ---- */
 #g-welcome{position:fixed;inset:0;z-index:300;overflow:hidden;background:#050b09;color:var(--g-cream);opacity:0;transition:opacity 1.1s var(--g-ease);cursor:default}
 #g-welcome.in{opacity:1}
@@ -240,10 +250,26 @@ html.g body #g-guide{background-color:#0b1713!important}
 /* warm light behind her, stronger as she says hello and goodbye */
 .g-wel-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 34% 46% at 50% 36%,rgba(255,214,150,.22),transparent 70%);opacity:.65;transition:opacity 2s}
 #g-welcome.beat-0 .g-wel-glow,#g-welcome.beat-4 .g-wel-glow{opacity:1}
-/* Only the animated guide appears in the welcome. Keep her landing target laid out. */
+/* Keep the guide button laid out while the welcome is open. */
 #g-lumina.g-welcome-in-flight{visibility:hidden}
 .g-wel-lumi{position:absolute;inset:0;transition:transform 1.3s var(--g-ease-soft),opacity .5s ease .85s,clip-path 1.3s var(--g-ease-soft)}
-.g-wel-lumi img{display:none}
+/* The lantern painting is the first frame as well as the no-WebGL greeting.
+   Keep her face in frame even in a tall phone crop. */
+.g-wel-lumi .g-wel-painting{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:39% 4%}
+.g-wel-lumi.lumi3d-on .g-wel-painting{visibility:hidden}
+#g-welcome.out .g-wel-lumi:not(.lumi3d-on){transition:opacity .7s ease}
+#g-welcome .g-wel-lumi:not(.lumi3d-on)~.g-wel-title{top:auto;bottom:clamp(94px,17vh,180px);padding:0 5%;letter-spacing:.24em;text-shadow:0 2px 6px #07140f,0 0 18px #07140f}
+#g-welcome:has(.g-wel-lumi:not(.lumi3d-on))::after{background:linear-gradient(180deg,#07110f40,transparent 20%,transparent 46%,#06150fbb 73%,#03100ef5)}
+@media(max-height:540px){
+ #g-welcome .g-wel-title small{display:none}
+ #g-welcome .g-wel-words{gap:.5rem;bottom:12px}
+ #g-welcome .g-wel-say{min-height:0;font-size:clamp(1.125rem,4.9vh,1.4rem);line-height:1.2}
+}
+@media(max-width:400px){
+ #g-welcome .g-wel-foot{gap:12px}
+ #g-welcome .g-wel-tap{padding-inline:1rem}
+ #g-welcome .g-wel-say{font-size:clamp(1.25rem,3.6vh,1.75rem);line-height:1.22}
+}
 .g-wel-lumi canvas.lumi3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--g-ease)}
 .g-wel-lumi.lumi3d-on canvas.lumi3d{opacity:1}
 /* the lanterns of the map, waking around her for her second line; drifting motes */
@@ -317,3 +343,16 @@ html.g :is(.g-topbar,.t-top) :is(.g-you,.g-join){margin-left:2px}
 html.g .g-also a{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(233,201,131,.38);background:rgba(10,22,18,.55);color:#f3e6c4;text-decoration:none;font:600 .68rem/1 var(--g-display,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase;transition:border-color .25s,background .25s,transform .25s var(--g-ease,ease)}
 html.g .g-also a:hover,html.g .g-also a:focus-visible{border-color:#e9c983;background:rgba(34,58,44,.85);transform:translateY(-1px)}
 html.g .g-also a:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+
+#g-guide .lumi-ask{margin:14px 0;color:#fff1cd;font:16px/1.45 Georgia,serif}
+#g-guide .lumi-ask form,#g-guide .lumi-choices{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#g-guide .lumi-ask :is(input,button,a){box-sizing:border-box;min-height:44px;border-radius:14px;border:1px solid #baa47599;background:#19392f;color:inherit;padding:9px 12px;font:inherit}
+#g-guide .lumi-ask input{min-width:0;flex:1;background:#081e19}
+#g-guide .lumi-ask input::placeholder{color:#d2cdbf}
+#g-guide .lumi-ask button{cursor:pointer;font-size:15px}
+#g-guide .lumi-ask form button,#g-guide .lumi-ask a{background:#ffe1a0;color:#193127;font-weight:bold}
+#g-guide .lumi-ask a{display:block;text-align:center;margin-top:8px}
+#g-guide .lumi-ask :focus-visible{outline:2px solid #ffdc86;outline-offset:2px}
+
+#g-menu .dev-note{margin:.25em 0 1em;color:#edd3a1;text-align:center;font:1.05rem/1.35 var(--g-serif)}
+#g-guide .lumi-ask{flex:none}

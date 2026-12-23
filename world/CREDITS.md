@@ -17,3 +17,7 @@
 The land, sky, clouds, mountains, village, trees, stones and water are made in code by Patch.
 
 Lumina (`figure/lumina.glb`) is Campton's own sculpt of the Garden's guide, cut down for the web and rigged on the starter man's skeleton here (see `tools/lumina-rig/`).
+
+The Observatory uses the Garden’s illustrated portrait of Amanda at the reading desk.
+
+Fairy Lumina, the optional tea guest, uses the Garden’s web-optimized *Aurora Leafwing Fairy* (art/visitor-models/fairy.glb), created in Meshy for the Garden. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

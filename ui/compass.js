@@ -53,7 +53,6 @@
         document.body.dataset.stop=page;
         if(page==="campfire"){
           document.querySelector("#fireplace header .listen").before(compass);
-          document.querySelector("#music").setAttribute("title","Play or pause music");
         }
         else document.body.prepend(compass);
       }
@@ -81,7 +80,7 @@
         const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
         const dawn=entries[date+"|dawn"],dusk=entries[date+"|dusk"];
         const visits=read("garden-visited-places-v1",[]);
-        const places=Array.isArray(visits)?new Set(visits).size:0;
+        const places=Array.isArray(visits)?new Set(visits.filter(id => id !== "atlas" && Object.hasOwn(window.Garden?.places || {},id))).size:0;
         let current;
         try{current=sessionStorage.getItem("garden-map-here")}catch{}
         const place=Object.hasOwn(window.Garden?.places||{},current)?Garden.places[current]:null;
@@ -90,7 +89,7 @@
           ["Daily Tending",dawn&&dusk?"Dawn & dusk saved":dawn?"Dawn saved":dusk?"Dusk saved":"Check in today","tending.html"],
           ["My garden plot",plots?plots+" of 3 beds planted":"Plant an intention","intentions.html#plots"],
           ["My goals",open?open+" open quest"+(open===1?"":"s"):"Set a quest","quests.html?from=atlas#my-quests"],
-          [place?"Return to "+place.name:"Walk with Lumina",places?places+" of 11 places visited":"Start at the oak",place?"map.html#room-"+current:"map.html#walk"]
+          [place?"Return to "+place.name:"Tree of Self",places?places+" of 13 places visited":"Start at the oak",place?"map.html#room-"+current:"map.html#room-self"]
         ]){
           const a=document.createElement("a"),b=document.createElement("b"),small=document.createElement("small");
           a.href=href;b.textContent=heading;small.textContent=caption;a.append(b,small);strip.append(a);

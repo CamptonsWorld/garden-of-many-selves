@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Glimmer in the Creek · Garden of Many Selves</title>
+<style>
+*{box-sizing:border-box}html{--gold:#ebcf97;--line:#edcb8f52;color-scheme:dark;background:#091719;color:#fff4db;font:17px/1.5 Georgia,serif}
+[hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% 0,#203d36,#07171a 83%);min-height:100vh;min-height:100dvh}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+header,footer,.controls,.choices,.mainnav{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;padding:15px clamp(16px,4vw,78px)}header{border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:12px;align-items:center;font:small-caps 19px/1.2 Georgia;letter-spacing:.055em}
+.brand svg{width:38px;stroke:var(--gold);stroke-width:1.2;fill:none;flex:none}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#102c2c;min-height:44px;border-radius:28px;padding:9px 18px;transition:background .18s,color .18s;line-height:1.24}
+button:hover{background:#244338;border-color:var(--gold)}button:focus-visible{outline:3px solid #fff5c9;outline-offset:4px}button:disabled{opacity:.35;cursor:default}
+.controls button,.text{font:14px system-ui,sans-serif}.text{background:none;border:none;color:var(--gold);padding:8px 10px}.mainnav{flex:none}
+.primary{background:linear-gradient(115deg,#ffe8b6,#d9b173);color:#13261e;padding-inline:24px;border-color:#ffe0a5}.primary:hover{background:#ffe7b2}
+#art{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;flex:1;background:#071413}
+#art:before{content:"";position:absolute;inset:-50px;z-index:-1;background:var(--bg) center/cover;filter:blur(34px) brightness(.39)}
+figure{position:relative;aspect-ratio:var(--ratio,1.777);width:min(100%,calc(max(275px,100dvh - 227px)*var(--ratio,1.777)));margin:0}
+img{display:block;width:100%;height:100%;object-fit:contain}#targets{position:absolute;inset:0}
+.spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;background:none;padding:0;width:max(48px,9%);height:max(48px,15%);border:0;border-radius:100%;touch-action:manipulation}
+.spot:hover,.spot:focus-visible,.hint .spot{background:radial-gradient(ellipse,#ffeec54a,transparent 68%)}.spot:hover,.spot:focus-visible,.hint .spot{box-shadow:inset 0 0 1px 1px #fff2bf90}
+.spot.glint:before{content:'';height:clamp(20px,2.85vw,54px);aspect-ratio:1;position:absolute;background:#fffcde;clip-path:polygon(50% 0,55% 42%,79% 28%,59% 47%,100% 50%,59% 54%,75% 72%,54% 59%,50% 100%,46% 59%,25% 72%,41% 54%,0 50%,41% 47%,21% 28%,45% 42%);animation:gleam 4s infinite}
+.glint:after{content:'';position:absolute;height:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff9d5,#ffaeae75 18%,transparent 63%);animation:gleam 4s infinite}
+@keyframes gleam{0%,60%,100%{opacity:.25;transform:scale(.54)}20%,34%{opacity:1;transform:scale(1)}}
+.hint .spot:after{content:"";position:absolute;aspect-ratio:1;height:75%;border:1px solid white;border-radius:50%;box-shadow:0 0 18px #ffdc8b;animation:none}
+footer{min-height:151px;border-top:1px solid var(--line);padding-block:17px;gap:24px}
+small{font:600 10px/1.6 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font:normal clamp(28px,2.65vw,44px)/1.12 Georgia;letter-spacing:-.02em;margin:4px 0 6px}
+p{margin:0;color:#deebe0}#message{max-width:680px}#hearts{flex-wrap:wrap;justify-content:end;gap:7px}#hearts button{font-size:16px;border-color:#d8a8a475;background:#3a2934;color:#ffd9d1}#hearts button:hover{background:#62424a}
+#walk:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:.23em}#nav{display:grid;gap:6px;justify-items:end}#back{min-width:75px}#tip{color:#ffe4b7}
+dialog{width:min(430px,94vw);border:1px solid #e8af946b;border-radius:25px;padding:32px;background:radial-gradient(circle at top left,#48323d,#142e2d 86%);color:#ffeddc;box-shadow:0 20px 70px #0008}
+dialog::backdrop{background:#050e10a8;backdrop-filter:blur(3px)}dialog p{margin:18px 0}dialog em{display:block;color:#ffdecb;font-size:1.23em;line-height:1.38;margin:14px 0}dialog .primary{width:100%}
+#restore{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);opacity:.75;z-index:5;white-space:nowrap;background:#0a1f20bd}
+.rest header,.rest footer,.rest #targets{display:none}.rest figure{width:min(100%,calc(100dvh * var(--ratio)))}.rest main{height:100dvh}.rest #art{height:100%}
+@media(max-width:950px){footer{flex-direction:column;align-items:stretch;gap:14px}#nav{justify-items:start}#hearts{justify-content:start}.mainnav{flex-wrap:wrap;gap:7px}figure{width:min(100%,calc(max(235px,100dvh - 315px)*var(--ratio)))}#art{flex:none}main{justify-content:center}header{padding-block:12px}}
+@media(max-width:610px){.brand{font-size:16px;max-width:155px;gap:7px}.brand svg{width:30px}.controls{gap:6px}.controls button,button{padding:8px 12px;font-size:15px}.controls button{font-size:13px}header{gap:5px;padding-inline:10px}footer{padding:16px 18px 24px}.primary{padding-inline:15px}.mainnav{width:100%;justify-content:space-between}#hearts{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#hearts button{font-size:15px;padding:8px}#nav{gap:12px}#back{min-width:65px}#message{font-size:16px}.text{font-size:13px}.rest #art{display:grid}}
+@media(max-height:500px) and (orientation:landscape){.brand{font-size:15px}.brand svg{width:24px}header{padding-block:4px}footer{flex-direction:row;justify-content:space-between;min-height:0;padding:6px 15px;align-items:center}footer small{display:none}h1{font-size:21px}#message,button,#hearts button{font-size:14px}.mainnav{flex-wrap:nowrap}figure{width:min(100%,calc(max(185px,100dvh - 184px)*var(--ratio)))}#art{flex:1}#hearts{gap:4px}#hearts button{padding:6px 9px}.mainnav{justify-content:end}#nav{justify-items:end}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main>
+<header><a href="heart-cave.html" class="brand" style="color:inherit"><svg viewBox="0 0 40 49" aria-hidden="true"><path d="M3 45V20A17 17 0 0 1 37 20V45ZM20 8C19 15 10 21 10 28a10 10 0 0 0 20 0C30 21 21 15 20 8Z"/><path d="M20 20Q20 28 26 28 20 28 20 36 20 28 14 28 20 28 20 20Z"/></svg>‹ Heart Crystal Cave</a>
+<nav class="controls"><button id="restart" class="text">Start over</button><button id="quiet">Quiet view</button></nav></header>
+<section id="art" aria-label="Painted scene"><figure id="frame"><img alt="" id="scene"><div id="targets"></div></figure></section>
+<footer>
+<div aria-live="polite"><small id="place"></small><h1 id="title"></h1><p id="message"></p><p id="tip" hidden></p><a id="walk" href="world/cave.html?via=creek" hidden>Walk inside the cave in 3D →</a></div>
+<div id="nav"><div id="hearts" class="choices" hidden></div><nav class="mainnav"><button id="back">← Back</button><button class="text" id="hint" hidden>A hint</button><button class="primary" id="next"></button></nav></div>
+</footer></main><button id="restore" hidden>Return to the path</button>
+<dialog id="reflection" aria-labelledby="heartTitle"><small id="focus"></small><h2 id="heartTitle"></h2><div id="words"></div><button class="primary" id="done">Return to the pool</button></dialog>
+<script>
+'use strict';
+const files=[{"ratio": 1.7768331562167907, "url": "art/creek/01-Above-the-Woods.webp"}, {"ratio": 1.33248730964467, "url": "art/water-aerial.webp"}, {"ratio": 1.7777777777777777, "url": "art/water-path.webp"}, {"ratio": 1.7777777777777777, "url": "art/water-room.webp"}, {"ratio": 1.7768331562167907, "url": "art/creek/05-Creek-Glimmer.webp"}, {"ratio": 1.7768331562167907, "url": "art/creek/06-Under-the-Roots.webp"}, {"ratio": 1.7768331562167907, "url": "art/creek/07-First-Glimpse.webp"}, {"ratio": 1.7765432098765432, "url": "art/heart-crystal-cave.webp"}], hearts=[{"name": "The Lantern Heart", "focus": "Gentleness toward yourself", "content": "<p>Its light warms one small patch of stone, and that is enough. <em>If someone you cared about felt as you do today, what would you say to them?</em></p>\n          <p>If those words feel too big for yourself, borrow just one.</p>", "x": 21.7, "y": 63.5}, {"name": "The Stillwater Heart", "focus": "Giving a feeling some room", "content": "<p>The pool holds both the lantern’s gleam and the ceiling’s shadow. <em>Is there a feeling you could let be here for a moment without having to explain it?</em></p>\n          <p>It’s fine to leave the question unanswered.</p>", "x": 52.3, "y": 42.0}, {"name": "The Cascade Heart", "focus": "Receiving care", "content": "<p>For a moment, the falling water rests in the pool. <em>What kind of care would you welcome today if you didn’t have to earn it first?</em></p>\n          <p>It can be as ordinary as a glass of water, a quiet minute, or the company of someone you trust.</p>", "x": 78.8, "y": 66.5}];
+const $=id=>document.getElementById(id);
+const steps=[
+ ['From above','In the morning woods','A thread of water winds through the trees.','Look closer','A gold and green canopy parts above a spring and a winding woodland stream.',51,49],
+ ['From above','Healing Waters','The spring spills over its stone rim into a little creek.','Find the path','An aerial view of the ivy-covered shrine, circular spring, and creek to its right.',47,67],
+ ['On the path','Beneath the old oak','Three worn steps lead to the edge of the pool.','Walk to the spring','A winding woodland path leads to the round stone basin with a gold spiral above it.',47,58],
+ ['Healing Waters','At the spring','Something catches the light just beyond the pool.','Look by the water','To the right of the shrine, water spills into the creek. A faint glimmer rests on the water.',83.3,60.5,'Look to the right, where the creek runs past the spring.'],
+ ['Healing Waters','A glimmer in the creek','A little rose-gold light lingers between the ripples.','Follow the glimmer','A tiny rosy glint reflects below the low waterfall, with a path along the right bank.',48.5,59.4,'Touch the reflection just below the falling water.'],
+ ['At the water’s edge','Under the roots','The violets part. A few flat stones lead into the hillside.','Step inside','A dry passage beneath a twisting root opens beside the cascade.',66.5,47,'Look beneath the arch of roots to the right of the waterfall.'],
+ ['Beneath Healing Waters','The first glimpse','The sound of the creek softens. A lantern shines just around the bend.','Approach the pool','A passage of moss and violets opens toward three rose-colored lights beside a turquoise pool.',49,50],
+ ['A secret beneath Healing Waters','The Heart Crystal Cave','Touch a heart or rest beside the water. Nothing here asks you to tell your story.','Back to Healing Waters','A mossy cave with a turquoise pool, a falling curtain of water, and three rose-quartz hearts on dry ledges.']
+];
+let index=0;
+function button(label,action){
+ let b=document.createElement('button');b.setAttribute('aria-label',label);b.onclick=action;return b
+}
+function spot(x,y,name,fn,lit){
+ let b=button(name,fn);b.className='spot'+(lit?' glint':'');
+ b.style.setProperty('--x',x+'%');b.style.setProperty('--y',y+'%');$('targets').append(b)
+}
+function choose(i){
+ const heart=hearts[i];
+ $('focus').textContent=heart.focus;$('heartTitle').textContent=heart.name;
+ $('words').innerHTML=heart.content;$('reflection').showModal()
+}
+hearts.forEach((h,i)=>{const b=button(h.name,()=>choose(i));b.textContent=h.name.replace('The ','');$('hearts').append(b)});
+function hint(on){$('tip').hidden=!on;$('targets').classList.toggle('hint',on);$('hint').textContent=on?'Hide hint':'A hint';$('hint').setAttribute('aria-expanded',String(on))}
+function show(n){
+ index=Math.max(0,Math.min(n,steps.length-1));
+ const [place,name,desc,action,alt,x,y,tip]=steps[index];
+ $('frame').style.setProperty('--ratio',files[index].ratio);
+ $('scene').src=files[index].url;$('scene').alt=alt;
+ $('art').style.setProperty('--bg','url("'+files[index].url+'")');
+ $('place').textContent=place;$('title').textContent=name;$('message').textContent=desc;
+ $('targets').replaceChildren();hint(false);$('tip').textContent=tip||'';$('hint').hidden=!tip;
+ $('back').disabled=index===0;$('restart').hidden=index===0;
+ $('next').textContent=action+(index===7?'':' →');$('hearts').hidden=index!==7;$('walk').hidden=index!==7;
+ if(index===7)hearts.forEach((h,i)=>spot(h.x,h.y,h.name,()=>choose(i),false));
+ else spot(x,y,action,advance,index===3||index===4);
+ $('restore').textContent=index===7?'Return to the hearts':'Return to the path';
+}
+function advance(){show(index===7?3:index+1)}
+function rest(on){document.body.classList.toggle('rest',on);$('restore').hidden=!on;(on?$('restore'):$('quiet')).focus({preventScroll:true})}
+$('next').onclick=advance;$('back').onclick=()=>show(index-1);$('restart').onclick=()=>show(0);
+$('hint').onclick=()=>hint($('tip').hidden);$('quiet').onclick=()=>rest(true);$('restore').onclick=()=>rest(false);
+$('done').onclick=()=>$('reflection').close();
+document.addEventListener('keydown',e=>{
+ if($('reflection').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Escape'&&document.body.classList.contains('rest'))rest(false);
+ if(e.key==='ArrowLeft'&&index>0)show(index-1);
+ if(e.key==='ArrowRight'&&index<7)advance();
+});
+show(location.hash==='#cave'?7:0);
+</script></body></html>

@@ -9,7 +9,9 @@
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <meta name="claude:search" content="An illustrated, full-screen fantasy garden website for reflection and rest. Visitors step through a lantern-lit stone arch, fly over a 3D painted map, and travel down into rooms like a reflection pool, star observatory and labyrinth, guided by a character named Lumina with an ambient soundscape. Similar to an interactive storybook world or a wellness journey site.">
 <link rel="preload" href="door.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="ui/garden-ui.css?v=arch">
+<link rel="stylesheet" href="ui/garden-ui.css?v=entry40">
+<!-- The arch has its own crossing. Avoid a second browser transition on this route. -->
+<style id="arch-transition" media="not all">@view-transition{navigation:none}</style>
 <style>
 html,body{margin:0;min-height:100%;background:#050b09}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -101,33 +103,12 @@ body{overflow-x:hidden}
 .paths a:hover{transform:translateY(-4px);border-color:#fff1c4;box-shadow:inset 0 0 0 4px rgba(6,14,11,.75),inset 0 0 0 5px rgba(251,231,180,.6),0 18px 36px -12px #000,0 0 40px -6px #f4b860aa}
 .paths a:hover span.shine{transform:translateX(120%)}
 .paths svg{width:24px;height:24px;fill:none;stroke:#f1d79e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.orb-hit{position:absolute;left:50%;top:41%;width:clamp(64px,6.4vw,104px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;
- background:radial-gradient(circle at 48% 46%,#fffffa 0 20%,#fff6c8 36%,#ffe08a 56%,#ffcf6a 68%,#fff3b8 76%,transparent 79%);
- box-shadow:0 0 .5em .15em #ffed96,0 0 2.2em .8em #ffc144d9,0 0 5em 2.4em #ffb42666,0 0 9em 4em #ffb42622;animation:t-orb 5.5s ease-in-out infinite}
-.orb-hit::after{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(circle,#fff9be55 10%,#ffbb4533 35%,transparent 70%);animation:t-orb2 4.5s ease-in-out infinite alternate}
-.orb-hit:hover{filter:brightness(1.15)}
-@keyframes t-orb{0%,100%{transform:translate(-50%,-50%) translateY(3px)}50%{transform:translate(-50%,-50%) translateY(-6px)}}
 @keyframes t-orb2{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
 .frame.crossing .scene{animation:t-cross 1.5s cubic-bezier(.55,0,.25,1) forwards}
 @keyframes t-cross{to{transform:scale(3.1)}}
 .frame.crossing .flash{animation:t-flash 1.5s ease-in forwards}
 @keyframes t-flash{60%{opacity:.4}100%{opacity:1}}
 .frame.crossing .door,.frame.crossing .t-top{transition:opacity .6s,transform 1.2s var(--g-ease);opacity:0;transform:scale(1.08)}
-
-/* grove / rest / flower stages */
-.rest{position:absolute;left:clamp(16px,4vw,64px);bottom:clamp(22px,7vh,80px);width:min(560px,calc(100% - 32px));padding:clamp(22px,3vw,34px);border-radius:24px;background:linear-gradient(160deg,rgba(12,26,21,.72),rgba(12,26,21,.42));border:1px solid var(--g-line-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px #000;animation:t-up 1s var(--g-ease) both}
-.rest h1{margin:.2rem 0 .7rem;font-size:clamp(2rem,4vw,3.4rem)}
-.rest .lede{margin:0 0 .6rem;font:400 clamp(1.15rem,1.6vw,1.35rem)/1.45 var(--g-serif);color:var(--g-cream)}
-.rest .tag{margin:0 0 1rem;font:italic 1.1rem var(--g-serif);color:var(--g-lilac)}
-.rest .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.flower{width:5rem;height:6rem;filter:drop-shadow(0 0 1.2rem #e3a6efa0);display:block;margin-bottom:.6rem;animation:bloom .9s cubic-bezier(.18,.78,.27,1) both}
-@keyframes bloom{from{opacity:.1;transform:translateY(8px) scale(.8)}}
-.breath{position:absolute;right:clamp(30px,12vw,220px);top:42%;width:clamp(120px,16vw,220px);aspect-ratio:1;transform:translate(50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fffbe6cc,#f4d79a55 40%,transparent 70%);animation:t-breath 10s ease-in-out infinite}
-@keyframes t-breath{0%,100%{transform:translate(50%,-50%) scale(.6);opacity:.55}45%{transform:translate(50%,-50%) scale(1.1);opacity:1}55%{transform:translate(50%,-50%) scale(1.1);opacity:1}}
-.flower-status{margin:.6rem 0 0;color:var(--g-mist);font-size:.9rem}
-.state{color:var(--g-mist);font-size:.95rem}
-.frame:not([data-stage="door"]) .door,.frame:not([data-stage="door"]) .t-scroll,.frame[data-stage="door"] .rest,.frame[data-stage="door"] .breath{display:none}
-body.inside-grove .t-top,body.inside-grove #g-lumina{display:none!important}
 
 /* about popover */
 .about{position:absolute;top:calc(100% - 4px);left:clamp(16px,4vw,60px);z-index:6;width:min(440px,calc(100vw - 32px));padding:20px 22px;border-radius:18px;background:var(--g-glass-strong);border:1px solid var(--g-line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 30px 70px -20px #000;animation:t-up .5s var(--g-ease)}
@@ -293,12 +274,14 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
  .hm-piles{gap:8px}.hm-pile{width:28vw}
 }
 @media (prefers-reduced-motion:reduce){.hm-place,.hm-place img,.hm-pile,.hm-arch img{transition:none!important;transform:none!important}}
-@media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.orb-hit,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+@media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
-<script defer src="ui/garden-ui.js?v=arch"></script>
+<script defer src="ui/garden-ui.js?v=entry40"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<link rel="stylesheet" href="ui/grove-air.css?v=aster">
+<script defer src="ui/grove-air.js?v=aster"></script>
 </head>
 <body>
 <main class="frame" id="world" data-stage="door">
@@ -322,7 +305,6 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 
  <section class="door" aria-labelledby="door-title">
   <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
-  <button class="orb-hit" type="button" aria-label="Walk with Lumina through the arch into the Garden"></button>
   <div class="low">
    <p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>
    <div class="ways" id="ways" role="group" aria-label="Choose how to enter the Garden">
@@ -339,29 +321,41 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   </div>
  </section>
 
- <div class="breath" aria-hidden="true"></div>
- <section class="rest" aria-labelledby="stage-title">
-  <svg class="flower" aria-hidden="true" id="flower" hidden viewBox="0 0 90 120"><path d="M45 105q5-18-1-45m2 29Q28 71 14 81q12 15 32 13m0-13q11-20 30-19-9 17-30 22" fill="none" stroke="#c1d9a7" stroke-width="3" stroke-linecap="round"/><g fill="#e2c5eb" stroke="#fff2e3" stroke-width="1.4"><path d="M44 49C18 25 32 6 43 26c6-27 28-17 19 7 24-7 22 16 2 21 8 15-9 24-20 8-11 19-29 10-23-4-19-13-6-29 23-9Z"/></g><circle cx="45" cy="48" r="7" fill="#f4d67e"/></svg>
-  <p class="eyebrow" id="kicker"></p>
-  <h1 tabindex="-1" id="stage-title"></h1>
-  <p class="lede" id="lede"></p>
-  <p class="tag" id="tag" hidden></p>
-  <p id="state" class="state" role="status" hidden></p>
-  <div class="acts">
-   <button id="main-action" class="button primary" type="button"><span id="action-label"></span></button>
-   <button id="back-action" class="button" type="button" hidden>Return to the map</button>
-   <button id="keep-rest" class="button keep-rest" type="button" hidden>Keep my Moon Aster</button>
-   <a class="button" id="visit-flowers" href="explore.html#flowers" hidden>Visit my Herbarium</a>
-   <a id="grove-guide" class="button" href="explore.html#meditation" hidden>Explore guided practices</a>
+ <section id="grove-still" hidden aria-label="Quiet Grove">
+  <canvas id="grove-air" aria-hidden="true"></canvas>
+  <div class="grove-arrival">
+   <p class="grove-name">Quiet Grove</p>
+   <h1 id="grove-title" tabindex="-1">There’s room to rest here</h1>
+   <p class="grove-note">Stay as long as you like.</p>
+   <button id="grove-begin" type="button">Take a quiet moment</button>
+   <a href="map.html#map" class="grove-map">Return to the map</a>
   </div>
-  <p id="rest-save-status" class="flower-status" role="status" hidden></p>
+  <button id="grove-reveal" type="button" hidden aria-label="Quiet Grove. Show or hide the controls for motion and leaving." aria-controls="grove-tools" aria-expanded="false"></button>
+  <nav id="grove-tools" aria-label="Quiet Grove controls" hidden>
+   <button type="button" id="grove-exit">I’m ready to leave</button>
+   <button id="grove-motion" type="button">Pause motion</button>
+  </nav>
+  <div id="rest-gift" hidden>
+   <div class="gift-paper">
+    <span id="flower" aria-hidden="true"></span>
+    <h1 id="gift-title" tabindex="-1">Rest deserves a flower, too</h1>
+    <p>A day spent resting deserves a flower just as much as a day spent accomplishing things.</p>
+    <button id="keep-rest" type="button">Keep my Moon Aster</button>
+    <p id="rest-save-status" role="status"></p>
+    <div class="grove-links">
+     <a id="visit-flowers" href="explore.html?view=saved#flowers">Visit my Herbarium</a>
+     <a href="map.html#map">Return to the map</a>
+    </div>
+   </div>
+  </div>
  </section>
  <a class="t-scroll" href="#home-more"><i></i>Scroll to wander</a>
 </main>
 
 <div class="home" id="home-more" aria-label="More about the Garden">
  <section class="hm-sec" aria-labelledby="hm-grounds">
-  <header class="hm-head g-reveal"><div><p class="eyebrow">Beyond the arch</p><h2 id="hm-grounds">Twelve places to wander</h2></div><p>Every light on the map is a room with something to try. Hover a place to look closer, and click to travel straight there.</p></header>
+  <header class="hm-head g-reveal"><div><p class="eyebrow">Beyond the arch</p><h2 id="hm-grounds">Thirteen places to wander</h2></div><p>Every light on the map is a room with something to try. Hover a place to look closer, and click to travel straight there.</p></header>
+  <div class="hm-acts"><a class="button" href="trail.html">Explore the thirteen spaces</a><a class="button" href="little-lanterns.html">Little Lanterns</a><a class="button" href="campfire.html">Sit by the Campfire</a></div>
   <div class="hm-rail" id="hm-places" role="list" aria-label="Places in the Garden"></div>
   <div class="hm-railbar g-reveal"><button type="button" class="button hm-arrow" data-dir="-1" aria-label="Previous places"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="button hm-arrow" data-dir="1" aria-label="More places"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><a class="button primary" href="map.html?from=door" data-enter-more>Fly over the living map</a></div>
  </section>
@@ -445,13 +439,13 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
   <button type="button" class="hm-lumi-portrait g-reveal" id="hm-lumi-open" aria-label="Ask Lumina where to begin"><img src="ui/lumina.webp" alt="" loading="lazy"></button>
   <div class="g-reveal"><p class="eyebrow">Your guide</p><h2 id="hm-lumi">Meet Lumina</h2>
    <blockquote>There’s no wrong way to wander. I keep the lanterns lit, so follow whichever one catches your eye.</blockquote>
-   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door#walk" data-enter-more>Step through the arch</a></div>
+   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door" data-enter-more>Step through the arch</a></div>
   </div>
  </section>
 
  <footer class="hm-foot">
   <img src="ui/emblem.svg" alt="">
-  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="explore.html#support">Safety &amp; support</a></nav>
+  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="resources.html">Resources</a><a href="explore.html#support">Safety &amp; support</a></nav>
   <a class="button" href="#world" id="hm-top">Back to the threshold ↑</a>
   <p class="fine">Anything you choose to save stays in this browser.</p>
  </footer>
@@ -472,67 +466,55 @@ html.g .hm-railbar .hm-arrow{width:46px;min-height:46px;padding:0!important;disp
 </main>
 
 <script defer src="garden-data.js"></script>
+<script defer src="ui/paths.js"></script>
 <script defer src="flower-catalog.js"></script>
-<script defer src="flowers.js"></script>
+<script defer src="flowers.js?v=aster"></script>
 <script>
 "use strict";
 document.addEventListener("DOMContentLoaded",()=>{
 const $=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const scenes={
- grove:{k:"Quiet Grove",h:"There’s room to rest here",copy:"Let your eyes settle on the grove. Breathe as you normally would, or simply notice what’s around you.",tag:"Stay as long as you like.",button:"Take a quiet moment"},
- rest:{k:"Quiet Grove",h:"Nothing to finish",copy:"Let the moment be as short or as long as you need. You don’t have to count, breathe a certain way, or feel any different.",tag:"Follow the soft light if you like. It moves at the pace of an easy breath.",button:"I’m ready to leave"},
- flower:{k:"A flower for rest",h:"Rest deserves a flower, too",copy:"A day spent resting deserves a flower just as much as a day spent accomplishing things.",tag:"This flower marks a pause, not a milestone.",button:"Return to the map"}
-};
-let stage="door";
+const grove=typeof mountQuietGrove==="function"?mountQuietGrove():null;
 // "Make it yours": someone who has joined is shown the way to their own place first
 try{const me=JSON.parse(localStorage.getItem("garden-profile-v1"));if(me&&typeof me.pub==="string"){$("hm-join").textContent="Your first steps";$("hm-join").classList.remove("primary");$("hm-place").hidden=false;$("hm-place").classList.add("primary");$("hm-join").before($("hm-place"))}}catch{}
 function show(next){
+ grove?.reset();
+ document.body.classList.toggle("inside-grove",next==="grove");
  const welcome=next==="welcome";$("garden-welcome").hidden=!welcome;$("world").hidden=welcome;$("home-more").hidden=next!=="door";
- if(welcome){stage=next;$("welcome-title").focus({preventScroll:true});scrollTo(0,0);return}
- stage=next;const w=$("world");w.classList.remove("crossing");w.dataset.stage=next;
+ if(welcome){$("welcome-title").focus({preventScroll:true});scrollTo(0,0);return}
+ const w=$("world");w.classList.remove("crossing");w.dataset.stage=next;
  const src=next==="door"?"door.webp":"art/grove-room.webp";if($("scene").getAttribute("src")!==src)$("scene").src=src;
  $("scene").alt=next==="door"?"":"An ancient mossy bench nestled among birches in Quiet Grove";
  if(window.Garden){Garden.sound.scene(next==="door"?"threshold":"forest")}
  if(next==="door"){$("door-title").focus({preventScroll:true});return}
- const s=scenes[next];$("kicker").textContent=s.k;$("stage-title").textContent=s.h;$("lede").textContent=s.copy;$("tag").textContent=s.tag;$("tag").hidden=!s.tag;$("action-label").textContent=s.button;
- $("flower").toggleAttribute("hidden",next!=="flower");$("back-action").hidden=next==="flower";$("grove-guide").hidden=next!=="grove";
- const f=next==="flower";$("keep-rest").hidden=!f;$("visit-flowers").hidden=!f;$("rest-save-status").hidden=!f;
- if(next==="grove"){$("keep-rest").removeAttribute("aria-disabled");$("keep-rest").textContent="Keep my Moon Aster";$("rest-save-status").textContent=""}
- document.querySelector(".rest").style.animation="none";document.querySelector(".rest").offsetWidth;document.querySelector(".rest").style.animation="";
- $("stage-title").focus({preventScroll:true});
+ if(grove)grove.enter();
+ else { $("grove-still").hidden=false; $("grove-begin").hidden=true; }
 }
 function cross(href){
  const w=$("world");if(w.classList.contains("crossing"))return;
  if(window.Garden){Garden.sound.ui("whoosh")}
  if(reduce){location.assign(href);return}
+ $("arch-transition").media="all";
  w.classList.add("crossing");setTimeout(()=>location.assign(href),1350);
 }
-$("main-door").addEventListener("click",()=>cross("map.html?from=door#walk"));
-$("way-2d").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("main-door").addEventListener("click",()=>cross("map.html?from=door"));
+$("way-2d").addEventListener("click",()=>cross("map.html?from=door"));
 $("way-3d").addEventListener("click",()=>cross("world/index.html"));
-document.querySelector(".orb-hit").addEventListener("click",()=>cross("map.html?from=door#walk"));
-$("t-enter").addEventListener("click",()=>cross("map.html?from=door#walk"));
+$("t-enter").addEventListener("click",()=>cross("map.html?from=door"));
 document.querySelector("[data-enter]").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();cross("map.html?from=door")},true);
 $("t-menu").addEventListener("click",()=>window.Garden&&Garden.menu.open());
-$("main-action").addEventListener("click",()=>{
- const next={grove:"rest",rest:"flower",flower:"map"}[stage];if(!next)return;
- if(next==="map"){location.href="map.html";return}
- show(next);
-});
-$("back-action").addEventListener("click",()=>{location.href="map.html"});
 // about popover
 const about=$("garden-explanation"),mast=$("garden-masthead");
 mast.addEventListener("click",()=>{const o=about.hidden;about.hidden=!o;mast.setAttribute("aria-expanded",String(o))});
 $("garden-about-close").addEventListener("click",()=>{about.hidden=true;mast.setAttribute("aria-expanded","false");mast.focus()});
 function route(){const page=location.hash.slice(1);if(page==="map"){location.replace("map.html");return}show(["welcome","grove"].includes(page)?page:"door")}
-addEventListener("hashchange",route);addEventListener("pageshow",e=>{if(e.persisted)$("world").classList.remove("crossing")});
+addEventListener("hashchange",route);addEventListener("pageshow",e=>{if(e.persisted){$("arch-transition").media="not all";$("world").classList.remove("crossing")}});
 route();
 
 // ---------- the optional scroll-down ----------
 const rail=$("hm-places");
 if(rail&&window.gardenPlaces){
- rail.innerHTML=gardenPlaces.map((p,i)=>'<a class="hm-place" role="listitem" href="map.html#arrive-'+p[0]+'"><img src="art/'+p[0]+'-path-small.webp" alt="" loading="lazy" draggable="false"><span class="n">'+(i+1)+'</span><span class="go">Travel</span><span class="t">'+p[1]+'</span><p class="d">'+p[3]+'</p></a>').join("");
+ rail.innerHTML=GardenTrail.loop.map(id=>gardenPlaces.find(p=>p[0]===id)).map((p,i)=>'<a class="hm-place" role="listitem" href="map.html#arrive-'+p[0]+'"><img src="art/'+p[0]+'-path-small.webp" alt="" loading="lazy" draggable="false"><span class="n">'+(i+1)+'</span><span class="go">Travel</span><span class="t">'+p[1]+'</span><p class="d">'+p[3]+'</p></a>').join("");
  if(!reduce&&matchMedia("(pointer:fine)").matches){
   rail.addEventListener("pointermove",e=>{const c=e.target.closest(".hm-place");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
    c.style.setProperty("--ry",((x-.5)*12).toFixed(2)+"deg");c.style.setProperty("--rx",((.5-y)*10).toFixed(2)+"deg");c.style.setProperty("--mx",(x*100).toFixed(1)+"%");c.style.setProperty("--my",(y*100).toFixed(1)+"%")});

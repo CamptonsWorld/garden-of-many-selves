@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; form-action 'none'; base-uri 'none'">
+<title>Little Lanterns · Garden of Many Selves</title>
+<style>
+/* Match the Garden's same-origin entrance and honor reduced motion on arrival. */
+@media (prefers-reduced-motion:no-preference){
+ @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
+ body{animation:garden-arrival .36s ease-out}
+}
+</style>
+<link rel="icon" href="ui/emblem.svg">
+<link rel="stylesheet" href="little-lanterns.css">
+</head>
+<body data-place="door">
+<svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="lantern" viewBox="0 0 80 96">
+  <defs>
+   <radialGradient id="glass"><stop stop-color="#ffffee"/><stop offset=".37" stop-color="#fff8a1"/><stop offset="1" stop-color="#e07925"/></radialGradient>
+   <linearGradient id="brass"><stop stop-color="#bf7432"/><stop offset=".48" stop-color="#fff2ac"/><stop offset="1" stop-color="#c58c38"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#brass)" stroke-width="3" stroke-linejoin="round">
+   <circle cx="40" cy="13" r="9"/><path d="M11 38Q28 33 37 19H43Q52 33 69 38L56 42H24Z" fill="#56382a"/>
+   <path d="M16 40L23 77L40 83L57 77L64 40Z" fill="url(#glass)"/>
+   <path d="M26 41L30 79M54 41L50 79M19 84L23 77H57L61 84L40 91Z" fill="#56382a"/>
+   <path d="M30 36L40 23L50 36" stroke-width="1.5"/>
+  </g>
+  <path fill="#fffef1" d="M40 40Q40 58 54 58Q40 58 40 76Q40 58 26 58Q40 58 40 40"/>
+ </symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21"/></symbol>
+ <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/></symbol>
+ <symbol id="waves" viewBox="0 0 24 24"><path d="M15.5 8.5Q19 12 15.5 15.5M18.5 5.5Q25 12 18.5 18.5"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M16 10L21 15M21 10L16 15"/></symbol>
+ <symbol id="leaf" viewBox="0 0 24 24"><path d="M5 17C-1 6 14 7 21 2C21 14 19 22 7 19M2 22Q9 14 15 11"/></symbol>
+ <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L15 14"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5V19M16 5V19"/></symbol>
+ <symbol id="firefly" viewBox="0 0 100 100">
+  <defs>
+   <radialGradient id="warm" cx=".45" cy=".6"><stop stop-color="#fff"/><stop offset=".42" stop-color="#fffca3"/><stop offset=".86" stop-color="#ffbd39"/><stop offset="1" stop-color="#b5611c"/></radialGradient>
+   <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#fffeed"/><stop offset="1" stop-color="#83ddd0" stop-opacity=".85"/></linearGradient>
+  </defs>
+  <g stroke="#fff9bc" stroke-width="1.6" stroke-linejoin="round">
+   <path fill="url(#wing)" d="M48 53Q24 9 9 28Q-3 52 48 53M52 53Q76 9 91 28Q103 52 52 53"/>
+   <path fill="none" opacity=".8" d="M15 33L45 51M85 33L55 51"/>
+   <ellipse cx="50" cy="62" rx="18" ry="23" fill="url(#warm)"/>
+   <path fill="none" stroke-width="2.5" d="M43 34Q37 14 29 18M57 34Q63 14 71 18"/>
+   <ellipse cx="50" cy="42" rx="19" ry="16" fill="#532c29"/>
+  </g>
+  <g fill="#fff9bf"><circle cx="43" cy="40" r="2.8"/><circle cx="57" cy="40" r="2.8"/><path d="M45 46Q50 49 55 46Q50 54 45 46"/></g>
+ </symbol>
+ <symbol id="lily" viewBox="0 0 120 100">
+  <defs><linearGradient id="petal" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#ffdbed"/><stop offset="1" stop-color="#c768b3"/></linearGradient></defs>
+  <path fill="#236351" stroke="#bcd687" stroke-width="1.5" d="M55 77L14 83C-25 58 67 41 102 60C138 80 84 98 29 88Z"/>
+  <g fill="url(#petal)" stroke="#fffae5" stroke-width="1.5">
+   <path d="M60 75Q32 48 60 7Q88 48 60 75"/>
+   <path d="M60 75Q28 72 24 23Q59 32 60 75M60 75Q92 72 96 23Q61 32 60 75"/>
+   <path d="M60 75Q25 83 8 49Q40 48 60 75M60 75Q95 83 112 49Q80 48 60 75"/>
+   <path d="M60 75Q37 61 39 36Q58 43 60 75M60 75Q83 61 81 36Q62 43 60 75"/>
+  </g>
+  <ellipse cx="60" cy="68" rx="12" ry="6" fill="url(#warm)"/>
+ </symbol>
+ <symbol id="star" viewBox="0 0 100 100"><path fill="#ffe5a1" d="M50 0Q54 39 76 24Q61 46 100 50Q61 54 76 76Q54 61 50 100Q46 61 24 76Q39 54 0 50Q39 46 24 24Q46 39 50 0"/><circle cx="50" cy="50" r="12" fill="white"/></symbol>
+</svg>
+<div id="painting" aria-hidden="true"><img id="acorn" src="art/lanterns-door.webp" alt=""><img id="bloomArt" src="art/marigold.webp" alt=""></div>
+<div id="motes" aria-hidden="true"></div>
+<header id="top">
+ <div class="brand"><img src="ui/emblem.svg" alt="">Garden of<br>Many Selves</div>
+ <div id="controls" hidden>
+  <button class="pill" id="finish"><svg class="icon"><use href="#leaf"/></svg>Finish</button>
+  <button class="pill" id="takeBreak" aria-label="Take a break" aria-haspopup="dialog"><svg width="22" height="27" aria-hidden="true"><use href="#lantern"/></svg>Break</button>
+  <span id="timeLeft" role="timer" aria-label="Play time remaining"></span>
+  <button class="pill" id="pause" aria-label="Pause visit"><svg class="icon"><use href="#pauseIcon"/></svg><span>Pause</span></button>
+ </div>
+ <button class="pill" id="grown" disabled><svg class="icon"><use href="#book"/></svg>Grown-ups</button>
+ <button class="pill" id="sound" disabled aria-pressed="false" aria-label="Lumina’s voice and chimes" title="Turn sound on"><svg class="icon"><use href="#volume"/><use id="soundIcon" href="#mute"/></svg></button>
+</header>
+<main>
+ <section id="door" aria-labelledby="doorTitle">
+  <button id="knock" disabled tabindex="-1" aria-label="Open the Acorn Door with Lumina" title="Open the Acorn Door with Lumina"><svg aria-hidden="true"><use href="#star"/></svg></button>
+  <div class="door-copy">
+   <div class="ornament"><svg aria-hidden="true"><use href="#lantern"/></svg></div>
+   <p class="overline">The Acorn Door</p>
+   <h1 id="doorTitle" tabindex="-1">Little Lanterns</h1>
+   <p class="invite">Two flowers, four friends<br>and a handful of fireflies.</p>
+   <button class="gold" id="guided" disabled><svg class="icon" aria-hidden="true"><use href="#volume"/><use href="#waves"/></svg>Play with Lumina<svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+   <button id="quiet" disabled class="pill"><svg class="icon" aria-hidden="true"><use href="#volume"/><use href="#mute"/></svg>Play quietly</button>
+  </div>
+ </section>
+ <section id="gate" aria-labelledby="title" hidden>
+  <div class="ornament" id="gateGuide">
+   <button id="again" class="portrait" aria-label="Hear Lumina again" title="Hear Lumina again">
+    <i id="face" aria-hidden="true"></i>
+    <span><svg class="icon" aria-hidden="true"><use href="#volume"/><use href="#waves"/></svg></span>
+   </button>
+  </div>
+  <h1 id="title" tabindex="-1">Pick a flower</h1>
+  <p class="subtitle" id="invitation">Then choose a friend to catch three dewdrops.</p>
+  <div id="pathways">
+   <div class="blooms">
+    <button class="bloom" id="lavenderVisit">
+     <span class="bloomImage"><img src="art/lavender-lanterns.webp" alt=""></span>
+     <strong>Lavender</strong>
+    </button>
+    <button class="bloom" id="marigoldVisit">
+     <span class="bloomImage"><img src="art/marigold.webp" alt=""></span>
+     <strong>Marigold</strong>
+    </button>
+   </div>
+   <button id="animalVisit" class="pill"><span class="minis"></span>Animal adventures</button>
+  </div>
+  <div id="friends" hidden></div>
+  <button id="chooseAgain" class="pill" hidden><span class="minis"></span>Back to flowers</button>
+ </section>
+ <section id="play" hidden aria-labelledby="game">
+  <div id="field" role="group" aria-label="Play area" aria-describedby="cue"></div>
+  <div id="dock">
+   <div id="gameGuide"></div>
+   <div id="message" aria-live="polite" aria-atomic="true">
+    <span class="overline" id="place"></span>
+    <h1 id="game" tabindex="-1"></h1>
+    <p id="cue"></p>
+    <ol id="pattern" aria-label="Dewdrop sequence" hidden></ol>
+    <progress id="dewTime" aria-label="Quiet pause" value="0" max="10000" hidden></progress>
+   </div>
+   <div id="dewActions">
+    <button class="pill" id="echo" hidden></button>
+    <button class="gold" id="next" hidden></button>
+   </div>
+  </div>
+ </section>
+ <section id="away" class="panel" hidden aria-labelledby="ending">
+  <div id="endGuide"><img class="portrait" id="endFriend" alt=""></div>
+  <div class="overline" id="why"></div>
+  <h1 id="ending" tabindex="-1"></h1>
+  <p id="idea"></p>
+  <div class="rule"></div>
+  <p class="small">You can put the screen down now.</p>
+  <button class="gold" id="sleep"><svg class="icon" aria-hidden="true"><path d="M20 15A10 10 0 0 1 9 3A9 9 0 1 0 20 15Z"/></svg>Let the garden rest</button>
+ </section>
+ <section id="rest" hidden>
+  <svg class="sleeping" aria-hidden="true"><use href="#lantern"/></svg>
+  <h1 tabindex="-1">The garden is resting.</h1>
+  <button class="pill" id="wake">New visit after a break</button>
+ </section>
+</main>
+<dialog id="break" aria-labelledby="pauseTitle" class="panel">
+ <div id="pauseGuide"></div>
+ <h2 id="pauseTitle">Time for a pause</h2>
+ <p id="pauseText"></p>
+ <button class="gold" id="resume" autofocus><svg width="16" height="18" aria-hidden="true" viewBox="0 0 16 18"><path d="M2 1L15 9L2 17Z" fill="currentColor"/></svg>Keep playing</button>
+ <button class="plain" id="leave"><svg class="icon" aria-hidden="true"><use href="#leaf"/></svg>Finish with an off-screen game</button>
+</dialog>
+<dialog id="interlude" class="panel" aria-labelledby="pauseName" aria-describedby="pauseIdea">
+ <button class="pill" id="otherBreak" hidden aria-label="Choose another break friend"><svg aria-hidden="true" class="icon"><use href="#right"/></svg>Friends</button>
+ <div id="visitGuide"></div>
+ <div id="pauseLabel" class="overline"></div>
+ <h2 id="pauseName" tabindex="-1" autofocus></h2>
+ <div id="breakFriends" hidden>
+  <button id="joinBeaver"><img src="art/beaver-cutout.webp" alt=""><b>Beaver</b><small>Breathe</small></button>
+  <button id="joinCrane"><img src="art/crane-cutout.webp" alt=""><b>Crane</b><small>Draw</small></button>
+  <button id="joinSquirrel"><img src="art/squirrel-cutout.webp" alt=""><b>Squirrel</b><small>Stretch</small></button>
+ </div>
+ <div id="beaverBank" hidden>
+  <div id="waterSigns" aria-hidden="true"></div>
+  <img src="art/beaver.webp" alt="A smiling beaver rests its paws on its tummy by the Reflection Pool.">
+ </div>
+ <div id="cranePool" hidden>
+  <button id="pond" aria-label="Draw a line on the pond or press Enter for a ripple" aria-describedby="pauseIdea">
+   <svg viewBox="0 0 460 260" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </button>
+ </div>
+ <div id="stretchGrove" hidden><div id="pawStars" aria-hidden="true"></div></div>
+ <p id="pauseIdea"></p>
+ <div id="lineChoices" hidden>
+  <button class="pill" data-line="curl">Curl</button>
+  <button class="pill" data-line="zigzag">Zigzag</button>
+ </div>
+ <span id="breakResult" role="status" class="breakSpeech"></span>
+ <div id="countdown" role="timer" aria-label="Time left on Fox’s break" hidden></div>
+ <div id="restActions">
+  <button class="pill" id="stopVisit"><svg class="icon" aria-hidden="true"><use href="#leaf"/></svg>Finish</button>
+  <button class="gold" id="continueVisit"><span></span><svg class="icon" aria-hidden="true"><use href="#right"/></svg></button>
+ </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle" class="panel">
+ <button id="close" aria-label="Close grown-ups’ guide" class="pill" autofocus>×</button>
+ <div class="overline">For grown-ups</div>
+ <h2 id="guideTitle">Play together</h2>
+ <p>Choose Play with Lumina for spoken directions. Tap her face to hear a step again. The speaker turns her voice and chimes on or off.</p>
+ <section id="breakGuide" aria-labelledby="breakGuideName">
+  <h3 id="breakGuideName">A break with a friend</h3>
+  <p>Tap the lantern marked <strong>Break</strong> during any game. Beaver, Crane and Squirrel offer different ways to play with each friend. Try a tiny move, imagine it, watch or pass. Back to play keeps your place.</p>
+  <label for="sampleAge">Preview and print for</label>
+  <div><select id="sampleAge"></select>
+   <button id="tryBreaks" class="pill">Try the three breaks</button></div>
+  <button id="printBreaks" class="plain">Print these three breaks</button>
+ </section>
+ <ul id="durations"></ul>
+ <p>Fawn gets a break invitation at 7 minutes and Owl at 20 and 40 minutes. Both can skip it. Fox rests away from the screen for two full minutes at 15, then can choose another 15 minutes. You can use Break with Fox before or after this rest.</p>
+ <p>Choose Lavender or Marigold, then a friend. Try three taps, then take your Little Lanterns card away from the screen. You can also choose Finish right away. For the fireflies, lilies and stars, choose Animal adventures. Your friend sets the same time limit on every path.</p>
+ <details id="playTips">
+  <summary>How to play the dewdrop games together</summary>
+  <p><strong>Duckling · 4–6</strong> Let the child lead a sway or a petal wave. Mirror their pace. A tiny motion or an imagined one counts.</p>
+  <p><strong>Fawn · 7–9</strong> Follow their movement code or rhythm. Repeats and rests belong. Play it back together, then let them change a move off screen.</p>
+  <p><strong>Fox · 10–12</strong> Try a sense or a response in a pretend situation. Ask which they would keep or change. They can pass or ask for help.</p>
+  <p><strong>Owl · 13+</strong> Offer a short, eyes-open meditation. Skip the pause or return attention to a detail. Feelings can stay private.</p>
+  <p>Play alone or together. No one has to feel calm, explain a choice or share a story. Ask what they’d change next time, then try their idea.</p>
+ </details>
+ <p>Switching tabs stops play time. On-screen breaks count toward each friend’s time limit. Pause stops the clock. Fox’s break runs even with the tab hidden. Choose Finish anytime. At the limit, play ends with an off-screen activity.</p>
+ <p>Ages are suggestions. Share one screen, take turns or just watch. Give everyone time to listen.</p>
+ <a href="little-lanterns-cards.pdf" class="gold" target="_top">Print all 12 Little Lanterns cards</a>
+ <p class="grown-print"><a href="facilitator-guide.pdf">Facilitator guide</a> · <a href="break-activities.pdf">Three Ways to Take a Break</a></p>
+ <button id="print" class="plain">Print the four original cards</button>
+ <button id="printFlower" class="plain">Print the marigold drawing page</button>
+ <p class="small">No names, birthdays, chat or tracking. Nothing is saved. Reloading starts a new visit.</p>
+ <p class="credit">Garden of Many Selves · AI-assisted art and voice · Fairy Lumina</p>
+</dialog>
+<section id="paper" aria-label="Printable activities"></section>
+<section id="breakPaper" aria-label="Printable break cards">
+ <h1>Three ways to take a break</h1>
+ <p>Cut out the cards. Invite a child to point to a friend. Read the words together, try the movement or simply imagine it. Anyone can pass.</p>
+ <article><div><h2>Breathing with Beaver</h2>
+  <p>Beaver’s paws rest on a fluffy tummy. Where would your hands like to rest?</p>
+  <p>Notice one breath come and go. Or picture a little ripple spreading across a pond.</p>
+ </div></article>
+ <article><div><h2>Creative Thoughts with Crane</h2>
+  <p>If your feeling were a line, would it curl or zigzag? Maybe it has its very own shape.</p>
+  <p>Draw it in the air, or trace it on your palm. You can keep the feeling just for you.</p>
+ </div></article>
+ <article><div><h2>Stretch with Squirrel</h2>
+  <p>Can your fingers wiggle like little paws? Reach a little, wherever feels comfortable.</p>
+  <p>Let your paws rest. What do you notice now? You can imagine Squirrel doing the stretch, too.</p>
+ </div></article>
+ <p class="credit">Garden of Many Selves　 ·　 Little Lanterns　 ·　 Human-led, AI-assisted artwork</p>
+</section>
+<section id="marigoldPaper" aria-label="Printable flower activity">
+ <header><div><p>Little Lanterns　·　The Herbarium</p>
+ <h1>A flower thank-you</h1>
+ <p>Think of someone who helps plants grow.</p></div></header>
+ <h2>Can your fingers be petals?</h2>
+ <p>With your grown-up, look at a plant where it grows. Leave it there for the next visitor. You can imagine a plant, too.</p>
+ <p>Find one little curve. Draw it in the air with a finger or follow it with your eyes. Who helps this plant grow? What might they do for it?</p>
+ <p>Make a little bud with your hands. Slowly open your fingers like petals to say thank you. You can imagine the petals opening instead.</p>
+ <div class="drawing"><h2>My plant and its helper</h2>
+ <p>Draw them together, or tell their story to your grown-up.</p></div>
+ <p class="credit">Garden of Many Selves　 ·　 Little Lanterns　 ·　 Human-led, AI-assisted artwork</p>
+</section>
+<noscript>Little Lanterns needs JavaScript to play. Try finding something golden nearby and tracing its shape in the air.</noscript>
+<script src="little-lanterns-voice.js"></script>
+<script src="little-lanterns.js"></script>
+</body>
+</html>

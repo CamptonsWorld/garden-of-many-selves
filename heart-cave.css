@@ -9,3 +9,10 @@ summary{cursor:pointer;min-height:56px;padding:.85rem;line-height:1.2;color:#fff
 footer{padding-block:.65rem 2rem}a:focus-visible,summary:focus-visible{outline:3px solid #d9f4ee;outline-offset:3px}summary:focus-visible{border-radius:.55rem}
 @media(max-width:680px){.reflections{grid-template-columns:1fr}.opening p:last-child{font-size:1.03rem}.heart{background:#311f319d;font-size:1.3rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.heart-scene{display:block;width:100%;height:auto;border-radius:.65rem;margin:.3rem 0 1rem;border:1px solid #976f98;object-fit:cover}
+
+.cave-paths{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.1rem}
+.cave-paths a{display:inline-flex;align-items:center;min-height:44px}
+#walk-cave{border:1px solid #f9c8ac95;border-radius:2rem;padding:.4rem 1rem;background:#603a4b;color:#fff3dd;text-decoration:none}
+#walk-cave:hover,#walk-cave:focus-visible{background:#814758}
