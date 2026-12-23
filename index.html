@@ -145,7 +145,7 @@ body{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){.door h1 .glint{display:none}.door h1 .w.w{filter:drop-shadow(0 2px 0 #4a2f0b) drop-shadow(0 8px 18px rgba(0,0,0,.75))!important}.scene,.door h1 .w,.door h1::before,.door h1::after,.door .low,.paths a,.breath{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 <script defer src="garden-backlinks.js"></script>
-<script defer src="ui/garden-ui.js?v=entry40"></script>
+<script defer src="ui/garden-ui.js?v=paper1"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 <link rel="stylesheet" href="ui/grove-air.css?v=aster">
@@ -171,7 +171,8 @@ body{overflow-x:hidden}
   </section>
  </header>
 
-<div id="cover-art" class="cover-art" aria-hidden="true"></div>
+ <div id="cover-art" class="cover-art" aria-hidden="true"></div>
+ <div id="grove-art" class="grove-art" aria-hidden="true"></div>
  <section class="door cover" aria-labelledby="door-title">
   <h1 id="door-title" tabindex="-1"><span>Garden of</span> <span>Many Selves</span></h1>
   <div class="cover-card">
@@ -341,7 +342,7 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const grove=typeof mountQuietGrove==="function"?mountQuietGrove():null;
 const paper=window.GardenPaper,story=paper.story;
-let cover=null,page=0;
+let cover=null,bench=null,page=0;
 const pages=[...document.querySelectorAll(".sp")];
 if(story.known){$("open-book").hidden=true;$("to-atlas").hidden=$("to-map").hidden=$("again").hidden=false}
 else document.body.classList.add("new-here");
@@ -356,9 +357,10 @@ function show(next){
  const w=$("world");w.classList.remove("crossing");w.dataset.stage=next;
  $("scene").hidden=next==="door";if(next!=="door"&&!$("scene").hasAttribute("src"))$("scene").src="art/grove-room.webp";
  if(next==="door")cover??=paper.mount($("cover-art"),"door",{pos:"50% 46%"});
+ else bench??=paper.mount($("grove-art"),"grove-room",{pos:"28.4% 46%"});
  $("scene").alt=next==="door"?"":"An ancient mossy bench nestled among birches in Quiet Grove";
  if(window.Garden){Garden.sound.scene(next==="door"?"threshold":"forest")}
- if(next==="door"){$("door-title").focus({preventScroll:true});return}
+ if(next==="door"){if(!$("g-welcome"))$("door-title").focus({preventScroll:true});return}
  if(grove)grove.enter();
  else { $("grove-still").hidden=false; $("grove-begin").hidden=true; }
 }
@@ -383,6 +385,7 @@ function turnTo(n){
  if(pages[n+1]){const s=pages[n+1].dataset.scene;for(let i=0;i<4;i++)new Image().src="art/paper/"+s+"-"+i+".webp"}
  next.querySelector("h2").focus({preventScroll:true});scrollTo(0,0);
 }
+$("grove-motion").addEventListener("click",e=>bench?.level(e.target.textContent==="Play motion")); // the paper holds still with the air
 $("open-book").addEventListener("click",()=>{window.Garden?.sound.ui("open");location.hash="story"});
 $("sp-next").addEventListener("click",()=>{if(turning)return;if(page===pages.length-1){story.set("read");location.assign("atlas.html")}else location.hash="story-"+(page+2)});
 $("sp-back").addEventListener("click",()=>{if(!turning)location.hash=page>1?"story-"+page:page?"story":""});

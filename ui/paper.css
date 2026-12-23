@@ -82,7 +82,12 @@ html.g #where-now a{display:flex;align-items:center;justify-content:space-betwee
 .way-more{margin-top:10px}.way-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#f3e6c8;font:500 1.05rem/1.2 "EB Garamond",Georgia,serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(246,233,204,.4);list-style:none}
 .way-more>summary::-webkit-details-marker{display:none}
 .way-favorites a{border:2px solid var(--p-rim);background:var(--p-moss);border-radius:var(--p-cut);font:600 1rem/1.2 "EB Garamond",Georgia,serif}
-.w-mist{opacity:.42}
+.w-mist{opacity:.14}
+/* landmarks: cut out of the map, in their own colours. Places not yet visited are stitched round, the next one is edged in gold */
+html.g #w-world .w-pin .landmark path{fill:transparent;stroke:#fdf1d3;stroke-width:2.2;filter:drop-shadow(0 2px 1px rgba(6,14,16,.75)) drop-shadow(0 5px 5px rgba(6,14,16,.45))}
+html.g #w-world .w-pin.mist:not(.quest-next) .landmark path{stroke:#fdf1d3d9;stroke-width:1.9;stroke-dasharray:5 5}
+html.g #w-world .w-pin:is(:hover,:focus-visible,.on,[aria-current]) .landmark path{stroke:#fff;stroke-width:3;stroke-dasharray:none;fill:#fff4bc14}
+html.g #w-world .w-pin.quest-next .landmark path{fill:transparent;stroke:#ffd471;stroke-width:3.6;stroke-dasharray:none;filter:drop-shadow(0 0 2px #7a4a08) drop-shadow(0 0 7px #ffc652)}
 .w-flat::before{background:#174750!important;filter:none;opacity:1}.w-flat img{mask-image:none!important}
 @media (prefers-reduced-motion:no-preference){
  .w-world:not(.gl) .w-flat.unfold{transform-origin:50% 62%;animation:map-unfold 1.15s cubic-bezier(.2,.95,.25,1) both}
@@ -111,6 +116,7 @@ html.g #where-now a{display:flex;align-items:center;justify-content:space-betwee
    same plain Garamond, in sentence case and at a size that can be read. */
 html.g{--g-display:"EB Garamond",Georgia,serif;--g-serif:"EB Garamond",Georgia,serif}
 html.g body :is(h1,h2,h3,h4,p,a,b,i,small,span,label,legend,summary,button,figcaption,dt,strong):not(.brand){letter-spacing:0!important;text-transform:none!important}
+html.g body :is(p,a,b,i,em,small,span,label,legend,summary,output,strong,time,li,dt,dd,figcaption,h1,h2,h3,h4,button,input,select,option,textarea):not(.gl,.emoji,#fm-prompt){font-family:"EB Garamond",Georgia,serif!important}
 html.g :is(.fs-head,.hh-head,.fm-head,.pf-join,.gc-gate,.gc-list-head) h1{background:none!important;-webkit-text-fill-color:currentColor;color:#fdf0cf!important;filter:none!important}
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker,.sheet-kicker,.gc-eyebrow,.plot-page-label,.tide,.g-hero-cue,.moonlight .place,.moonlight .label),html.g #island small#counter{font:500 1.1rem/1.3 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important}
 html.g :is(.sheet-kicker a,#tending .sheet-kicker,#island .trail-home){font:500 1.1rem/1.3 "EB Garamond",Georgia,serif!important}
@@ -122,6 +128,17 @@ html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker,.sheet-kicker)::before{d
 .pf-preview figcaption>small,.pf-preview li small,.pf-pron,.pf-pub li small,.pf-shown summary,.pf-foot summary,html.g body.pf .pf-chip b,.pf-invite-words small,
 .fs-walker legend,.fs-field span,.gc .gc-sec,.gc-sys.divider>span,html.g .realm-wrap label{font-size:1rem!important;line-height:1.3!important}
 .phase-switch button,.fs-step h3,.pf-drop b,.pf-tile b,.pf-way b,.pf-carried b{font-size:1.15rem!important;line-height:1.25!important}
+/* (Garamond is a small face, so helper words come up to reading size with it) */
+html.g body :is(.g-guide small,.g-guide-name p,.g-guide-sound span,.forest-volume,.forest-volume output,.lumi-ask button,.lumi-ask input,
+ .ledger-tab small,button[id^="tab-"] small,.seal-big div,#my-journey small,.muted,.moods span,.practice-grid span,.places-row a,.hair-pick,label small,
+ .pq-hint,.pq-button,.atlas-compass,.w-chip em,.about dt,.hm-steps b,.hm-foot a,.s-scroll span,.offer .tagline,.offer .more,.s-hero~* a small,
+ .review-note,.qk-bud-t,.qk-opt,.qk-chip-t,.qk-when-more em,.qk-priv *,.qk span,.realm-wrap small,.realm-wrap footer a,.flower-ways button,.plant-sources a,
+ .bed-label small,#bed-links a,#basket-count,.shelf-book span,.gc-row-main *,.gc-link-btn,.gc-switch span,.gc-list-foot,.gc-state span,.gc-jump,
+ .chosen a,#clues a,#pins~* a,#directory button,#enlarge span,#journey button,.date-line :is(time,button),#moon-next,#milestones :is(b,time),#samples button,
+ #moon-almanac time,.al-date,.credit a,.subpath,.hh small,.hh-t,.hh-time,.hh-other span){font-size:1rem!important;line-height:1.35!important}
+html.g #tending #tend-date{font:600 1.25rem/1.35 "EB Garamond",Georgia,serif!important;letter-spacing:0!important}
+html.g body :is(#tend-state,.review-note,#dailyHistory,#poolHistory,#elapsed,.btn){font-family:"EB Garamond",Georgia,serif!important}
+html.g #g-guide :is(small,p,span,label,output,button,input){font-family:"EB Garamond",Georgia,serif!important;font-size:1rem!important;line-height:1.35!important}
 
 /* ---------- small things to press: paper tags ---------- */
 html.g #location .w-spot{color:var(--p-ink);text-shadow:none;border:0;background:url(orn/grain.svg),var(--p-cream);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:50% 47% 52% 48%/48% 52% 47% 51%;box-shadow:0 3px 0 #bfa873,0 12px 16px -4px rgba(4,8,14,.7)}
@@ -182,6 +199,13 @@ html.g header.g-topbar.g-topbar{margin:0!important;width:100%!important;max-widt
 html.g body>main>.hero.hero{margin:0 auto 2rem!important}
 html.g.qk .realm-wrap .panel.qk-has-medal>.kicker{display:block}
 
+/* the bench in Quiet Grove */
+html.g #grove-still :is(h1,p,a,button,button *){font-family:"EB Garamond",Georgia,serif!important}
+html.g #grove-still .grove-name{font-size:1.1rem;letter-spacing:0;text-transform:none}
+html.g #grove-still :is(#grove-begin,#keep-rest,#grove-tools>*):not([aria-disabled="true"]){min-height:48px;padding:.62em 1.35em;font-weight:600;font-size:1.12rem;color:#fdf3dc;background:url(orn/grain.svg),var(--p-moss);border:2px solid var(--p-rim);border-radius:var(--p-cut);box-shadow:0 4px 0 var(--p-moss-edge),var(--p-drop)}
+html.g #grove-still :is(#grove-begin,#keep-rest):not([aria-disabled="true"]){color:#2a1a04;background:url(orn/grain.svg),var(--p-gold);border-color:#fff6df;box-shadow:0 4px 0 var(--p-gold-edge),var(--p-drop)}
+html.g #grove-still .gift-paper{background:url(orn/grain.svg),var(--p-night);border:3px solid var(--p-rim);border-radius:20px 16px 22px 15px/17px 21px 15px 20px}
+html.g #map .w-ctrl .button[aria-pressed="true"]{color:#2a1a04!important;background:url(orn/grain.svg),var(--p-gold)!important;border-color:#fff6df!important;outline:0;box-shadow:0 4px 0 var(--p-gold-edge),var(--p-drop)!important}
 /* the map's own buttons keep to one row on a phone, clear of the words below */
 @media (max-width:940px) and (orientation:portrait),(max-width:700px){
  html.g #map .w-intro .button{font-size:.95rem!important;min-height:38px!important;padding:5px 9px!important;white-space:nowrap}

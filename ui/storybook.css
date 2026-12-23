@@ -1,5 +1,6 @@
 /* The cover and the opening of the storybook (index.html), and the first look at the Atlas (atlas.html). */
-.cover-art{position:absolute;inset:0;z-index:-3}
+:is(.cover-art,.grove-art){position:absolute;inset:0;z-index:-3}
+.frame[data-stage="door"] .grove-art{display:none}
 .frame[data-stage="door"] .veil{background:linear-gradient(180deg,rgba(7,12,20,.6),transparent 20%)}
 .frame:not([data-stage="door"]) .cover-art{display:none}
 .t-brand span{font:600 clamp(1rem,1.4vw,1.3rem)/1.05 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none}

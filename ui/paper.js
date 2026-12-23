@@ -40,7 +40,7 @@ function mount(host,scene,{pop=true,pos="50% 50%",over=1.075}={}){
  const io=new IntersectionObserver(es=>{s.seen=es[es.length-1].isIntersecting;if(s.seen)wake()});io.observe(box);
  live.add(s);wake();
  const ready=Promise.race([Promise.all(waits),new Promise(r=>setTimeout(r,2500))]).then(()=>{box.offsetWidth;box.classList.remove("folded")});
- return{el:box,ready,level(){s.flat=true},remove(){s.stop();box.remove()},fold(){if(!reduce.matches)box.classList.add("folded")},open(){box.classList.remove("folded")}};
+ return{el:box,ready,level(on=true){s.flat=on},remove(){s.stop();box.remove()},fold(){if(!reduce.matches)box.classList.add("folded")},open(){box.classList.remove("folded")}};
 }
 const KEY="garden-storybook-v1",MARKS=["garden-visited-places-v1","garden-daily-tending-v1","atlas-reflection-pool-v1","garden-profile-v1","garden-character-v1","garden-flower-keepsakes-v1","garden-intention-plots-v1","garden-personal-quests-v1"];
 const tab={};
