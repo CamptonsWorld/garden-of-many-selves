@@ -9,9 +9,8 @@
 .pp-tilt{transform-style:preserve-3d;will-change:transform}
 .pp-sheet{background-size:cover;background-repeat:no-repeat;transform-origin:50% 55%;transform:translateZ(var(--z)) scale(var(--k));will-change:transform;backface-visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
- .pp-sheet{transition:transform .95s cubic-bezier(.2,1.25,.35,1),opacity .4s;transition-delay:calc(var(--i)*.08s)}
+ .pp-sheet{transition:transform .95s cubic-bezier(.2,1.25,.35,1),opacity .3s;transition-delay:calc(var(--i)*.08s)}
  .pp.folded .pp-sheet:not(:first-child){transform:translateZ(var(--z)) translateY(46%) rotateX(-84deg) scale(var(--k));opacity:0}
- .pp.folded .pp-sheet:first-child{opacity:0}
 }
 
 /* ---------- buttons ---------- */
@@ -83,13 +82,21 @@ html.g #where-now a{display:flex;align-items:center;justify-content:space-betwee
 .way-more{margin-top:10px}.way-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#f3e6c8;font:500 1.05rem/1.2 "EB Garamond",Georgia,serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(246,233,204,.4);list-style:none}
 .way-more>summary::-webkit-details-marker{display:none}
 .way-favorites a{border:2px solid var(--p-rim);background:var(--p-moss);border-radius:var(--p-cut);font:600 1rem/1.2 "EB Garamond",Georgia,serif}
-.w-mist{opacity:.62}
+.w-mist{opacity:.42}
+.w-flat::before{background:#174750!important;filter:none;opacity:1}.w-flat img{mask-image:none!important}
+@media (prefers-reduced-motion:no-preference){
+ .w-world:not(.gl) .w-flat.unfold{transform-origin:50% 62%;animation:map-unfold 1.15s cubic-bezier(.2,.95,.25,1) both}
+ @keyframes map-unfold{0%{opacity:0;transform:perspective(1500px) rotateX(52deg) scale(.7,.42)}30%{opacity:1}100%{transform:perspective(1500px)}}
+}
 /* a place's painting, standing up */
 .w-paper{position:absolute;transform-origin:var(--ox,50%) var(--oy,50%)}
 .w-layer.has-paper>img{opacity:0}
+.w-layer.zoom .w-paper{transition:transform 1.05s cubic-bezier(.6,.02,.3,1);transform:scale(2.1)}
+.w-layer.has-paper .w-portal.door:not(.opening) .p-leaf{opacity:0}
 .w-layer.near .w-paper{transition:transform .95s cubic-bezier(.55,0,.2,1);transform:scale(var(--near,2.4))}
 .w-layer.through .w-paper{transition:transform .75s cubic-bezier(.7,0,.5,1),opacity .75s;transform:scale(calc(var(--near,2.4)*2.4))}
-#location:not(.room) .w-scene::after{background:linear-gradient(180deg,rgba(6,12,16,.35),transparent 18%)}
+.w-loc,.w-scene{background:var(--p-night)}.w-layer{transition-duration:.5s}
+#location .w-scene::after{background:linear-gradient(180deg,rgba(6,12,16,.35),transparent 18%)}#location.room .w-scene::after{background:linear-gradient(180deg,rgba(6,12,16,.35),transparent 18% 80%,rgba(6,12,16,.4))}
 #walk-next{background:var(--p-night)}
 #room-key .w-obj{border:2px solid rgba(246,233,204,.7);border-radius:var(--p-cut);background:var(--p-night-2);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 /* first time on the map */
@@ -98,3 +105,85 @@ html.g #where-now a{display:flex;align-items:center;justify-content:space-betwee
 .map-note p{margin:0 0 18px;font:400 1.12rem/1.45 "EB Garamond",Georgia,serif!important;color:var(--p-ink)!important}
 .map-note div{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:700px){.map-note{inset:auto 16px 22px;width:auto}}
+
+/* ---------- one hand for every word ----------
+   The older pages set labels in small tracked capitals and gilded their titles. In the storybook every word is in the
+   same plain Garamond, in sentence case and at a size that can be read. */
+html.g{--g-display:"EB Garamond",Georgia,serif;--g-serif:"EB Garamond",Georgia,serif}
+html.g body :is(h1,h2,h3,h4,p,a,b,i,small,span,label,legend,summary,button,figcaption,dt,strong):not(.brand){letter-spacing:0!important;text-transform:none!important}
+html.g :is(.fs-head,.hh-head,.fm-head,.pf-join,.gc-gate,.gc-list-head) h1{background:none!important;-webkit-text-fill-color:currentColor;color:#fdf0cf!important;filter:none!important}
+html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker,.sheet-kicker,.gc-eyebrow,.plot-page-label,.tide,.g-hero-cue,.moonlight .place,.moonlight .label),html.g #island small#counter{font:500 1.1rem/1.3 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important}
+html.g :is(.sheet-kicker a,#tending .sheet-kicker,#island .trail-home){font:500 1.1rem/1.3 "EB Garamond",Georgia,serif!important}
+html.g :is(h1,h2,h3){background-image:none!important}
+html.g :is(.g-glass,.g-plaque,.panel,.leaf) :is(h2,h3){padding-bottom:0}
+html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker,.sheet-kicker)::before{display:none!important}
+.folio h2,.pf-home h2,html.g body.pf .pf-home h2{font-size:1.4rem!important}
+.fam-card h3 small,.stars-list b,.satchel-slot b,.dress-tabs button,.dress-pane legend,.dress-pane label.field,.kept .when,.day small,
+.pf-preview figcaption>small,.pf-preview li small,.pf-pron,.pf-pub li small,.pf-shown summary,.pf-foot summary,html.g body.pf .pf-chip b,.pf-invite-words small,
+.fs-walker legend,.fs-field span,.gc .gc-sec,.gc-sys.divider>span,html.g .realm-wrap label{font-size:1rem!important;line-height:1.3!important}
+.phase-switch button,.fs-step h3,.pf-drop b,.pf-tile b,.pf-way b,.pf-carried b{font-size:1.15rem!important;line-height:1.25!important}
+
+/* ---------- small things to press: paper tags ---------- */
+html.g #location .w-spot{color:var(--p-ink);text-shadow:none;border:0;background:url(orn/grain.svg),var(--p-cream);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:50% 47% 52% 48%/48% 52% 47% 51%;box-shadow:0 3px 0 #bfa873,0 12px 16px -4px rgba(4,8,14,.7)}
+html.g #location .w-spot:is(:hover,:focus-visible,.room-object-active){background:url(orn/grain.svg),var(--p-gold);box-shadow:0 5px 0 var(--p-gold-edge),0 18px 22px -6px rgba(4,8,14,.75)}
+html.g #location .w-spot::after{border-color:#fff3cf}
+html.g #location .w-spot span,html.g #location .w-spot:is(:hover,:focus-visible,.room-object-active) span,html.g #host-dani span,html.g .w-portal .p-label{font:600 1rem/1.2 "EB Garamond",Georgia,serif;color:var(--p-ink);text-shadow:none;background:var(--p-cream);border:0;border-radius:6px 5px 7px 5px;box-shadow:0 2px 0 #bfa873,0 6px 10px -3px rgba(4,8,14,.65);padding:4px 11px}
+html.g :is(#map .w-intro,#location .w-crumbs) .button{font:600 1rem/1.15 "EB Garamond",Georgia,serif!important}
+html.g #location #location-stage{font:500 1.1rem/1.2 "EB Garamond",Georgia,serif!important}
+html.g #location #room-key-title{font:500 1.1rem/1.2 "EB Garamond",Georgia,serif!important;color:#e8c486!important}
+#room-key .w-obj small{font:400 1rem/1.3 "EB Garamond",Georgia,serif}
+html.g #location #scene-main{font:600 1.2rem/1.2 "EB Garamond",Georgia,serif!important}
+#walk-next a{font-size:1.1rem;gap:3px;padding-inline:12px}#walk-next a small{font:500 1rem/1.1 "EB Garamond",Georgia,serif}
+html.g .cohesion-scene summary{font:500 1.08rem/1.2 "EB Garamond",Georgia,serif;color:var(--p-ink);background:url(orn/grain.svg),var(--p-cream);border:0;border-radius:var(--p-cut);box-shadow:0 3px 0 #bfa873;padding:.6em 1em}
+.cohesion-scene summary::marker{color:var(--p-plum);font-size:.75em}
+.cohesion-scene img{border:5px solid var(--p-rim);border-radius:10px 8px 12px 9px;box-shadow:var(--p-drop)}
+
+/* the same card for buttons that pages had drawn their own way */
+html.g :is(.moonlight .choices :is(button,a),.moonlight a.gold,.cove #steps :is(button,a),#island .actions>*,#journey .controls :is(button,a),.gk-join .gk-go,.gk .gk-row button,.gk .gk-file){
+ display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.62em 1.35em!important;font:600 1.08rem/1.15 "EB Garamond",Georgia,serif!important;letter-spacing:.005em!important;text-transform:none!important;text-decoration:none;
+ color:#fdf3dc!important;background:url(orn/grain.svg),var(--p-moss)!important;border:2px solid var(--p-rim)!important;border-radius:var(--p-cut)!important;box-shadow:0 4px 0 var(--p-moss-edge),var(--p-drop)!important}
+html.g :is(.moonlight .choices .gold,.moonlight a.gold,.cove #steps :is(a:first-child,button[aria-pressed="true"]),#island #walk,#journey #stride,.gk-join .gk-go){
+ color:#2a1a04!important;background:url(orn/grain.svg),var(--p-gold)!important;border-color:#fff6df!important;box-shadow:0 4px 0 var(--p-gold-edge),var(--p-drop)!important}
+/* small tags */
+html.g :is(.g-also a,.hh-chip,.hh-bubble .hh-go,.hh-tab,.gk-join .gk-pic-tag,#amanda-portrait span,#amanda-at-gate){
+ font:600 1.02rem/1.2 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none;color:var(--p-ink)!important;background:url(orn/grain.svg),var(--p-cream)!important;border:0!important;border-radius:10px 8px 11px 8px!important;box-shadow:0 3px 0 #bfa873,0 8px 12px -5px rgba(4,8,14,.6)!important}
+html.g .g-also{gap:12px}html.g .g-also a{min-height:44px;padding:0 1em}html.g :is(.hh-chip,.hh-tab){min-height:44px;padding:.4em .95em}html.g .hh-chips{gap:12px;padding-bottom:4px}
+html.g .hh-bubble .hh-go{padding:.55em .95em;margin:.5em 0 .3em}html.g .gk-join .gk-pic-tag{bottom:-14px;padding:.5em .9em}
+html.g :is(.g-also a,.hh-chip,.hh-bubble .hh-go):is(:hover,:focus-visible){transform:translateY(-2px);background:url(orn/grain.svg),#fff6df!important}
+html.g .hh-tab[aria-selected="true"]{background:url(orn/grain.svg),var(--p-gold)!important;box-shadow:0 3px 0 var(--p-gold-edge)!important}
+/* two-way switches: one strip of card, the chosen side in gold */
+html.g :is(.phase-switch,#island nav,#island #stills){gap:4px;padding:5px;background:url(orn/grain.svg),var(--p-night)!important;border:2px solid var(--p-rim)!important;border-radius:var(--p-cut)!important;box-shadow:0 4px 0 rgba(0,0,0,.35),var(--p-drop)}
+html.g :is(.phase-switch,#island nav,#island #stills) button{min-height:42px;box-sizing:border-box;border:0;border-radius:9px 7px 10px 8px;background:none;color:#f6ead0;font:600 1.05rem/1.2 "EB Garamond",Georgia,serif!important}
+html.g :is(.phase-switch,#island nav,#island #stills) button[aria-pressed="true"]{color:#2a1a04;background:url(orn/grain.svg),var(--p-gold);box-shadow:0 2px 0 var(--p-gold-edge)}
+/* the days along the top of Daily Tending */
+html.g .day{border:2px solid rgba(246,233,204,.35);border-radius:10px 8px 12px 9px;background:var(--p-night)}
+html.g .day small{font:500 1rem/1.1 "EB Garamond",Georgia,serif!important}html.g .day.today{border-color:var(--p-rim)}
+/* Lumina's words */
+html.g .g-bubble{font:italic 500 1.12rem/1.4 "EB Garamond",Georgia,serif!important}html.g .g-bubble b{font-size:1rem}
+/* joining: words and boxes big enough to read */
+html.g :is(.gk,.gk-join) :is(h2,b,legend,label,span,small,button){font-family:"EB Garamond",Georgia,serif!important}
+html.g .gk-join .gk-field>span,html.g .gk-join .gk-colours>legend{font-size:1.1rem!important;letter-spacing:0!important;text-transform:none!important;color:#f3e2b8}
+html.g .gk-join .gk-field>span small{font-size:1rem!important}
+html.g .fs-rail button{font:500 1rem/1.15 "EB Garamond",Georgia,serif!important;color:#efe4cb}html.g .fs-rail button:disabled{opacity:.7}
+html.g .fs-rail button[aria-current]{color:var(--p-ink);background:url(orn/grain.svg),var(--p-cream);border-color:transparent;border-radius:var(--p-cut);box-shadow:0 3px 0 #bfa873}
+html.g .fs-rail button[aria-current] .fs-ico{color:#fdf3dc;border-color:var(--p-moss);background:var(--p-moss);box-shadow:none}
+html.g .fs-rail button[aria-current] .fs-lbl{position:static;transform:none;margin:0}
+/* cream rims for the panels that had their own frame */
+html.g .cove article,html.g .intention-page>.earth,html.g #island .leaf,html.g #doors{background:url(orn/grain.svg),var(--p-night);border:3px solid var(--p-rim);border-radius:20px 16px 22px 15px/17px 21px 15px 20px;box-shadow:0 5px 0 rgba(0,0,0,.35),0 26px 38px -16px rgba(3,6,12,.85)}
+html.g :is(#island,#journey){font-family:"EB Garamond",Georgia,serif}html.g :is(#island,#journey) :is(h1,h2,p,strong,a,span,small,button){font-family:"EB Garamond",Georgia,serif!important}
+html.g #island #surface{border:0;box-shadow:0 26px 38px -16px rgba(3,6,12,.85)}html.g #island #surface>img{filter:none}
+html.g #island #pins button{color:var(--p-ink);background:var(--p-cream);border:0;box-shadow:0 3px 0 #bfa873,0 6px 10px -2px rgba(0,0,0,.6)}
+html.g #island #pins button[aria-pressed="true"]{background:var(--p-gold);box-shadow:0 3px 0 var(--p-gold-edge),0 0 0 3px #fff6df}
+html.g #island #pins span{color:var(--p-ink);background:var(--p-cream);border-radius:5px;box-shadow:0 2px 0 #bfa873;font-size:14px}
+html.g .moonlight :is(a,button,small,span,time,div,#position,summary){font-family:"EB Garamond",Georgia,serif!important}html.g .moonlight :is(small,.credit,summary,#position){font-size:1.05rem}
+html.g .hh-who :is(b,small),html.g .hh :is(label,b,small,select){font-family:"EB Garamond",Georgia,serif!important}
+/* a bar that spans the page, and a hero that sits in the middle of it */
+html.g header.g-topbar.g-topbar{margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+html.g body>main>.hero.hero{margin:0 auto 2rem!important}
+html.g.qk .realm-wrap .panel.qk-has-medal>.kicker{display:block}
+
+/* the map's own buttons keep to one row on a phone, clear of the words below */
+@media (max-width:940px) and (orientation:portrait),(max-width:700px){
+ html.g #map .w-intro .button{font-size:.95rem!important;min-height:38px!important;padding:5px 9px!important;white-space:nowrap}
+ html.g #location .w-crumbs .button{font-size:1rem!important}
+}

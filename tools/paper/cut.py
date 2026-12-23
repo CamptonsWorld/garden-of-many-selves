@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 from PIL import Image
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent.parent; OUT = ROOT / 'art/paper'
-W = 1280; RIM = 3; CREAM = np.array([246, 233, 204], 'f4')
+W = 1280; RIM = 3; CREAM = np.array([246, 233, 204], 'f4'); SEA = np.array([23, 71, 80], 'f4')
 
 def poly(shape, polys):
     h, w = shape; m = np.zeros(shape, 'u1')
@@ -89,8 +89,19 @@ def cut_map():
         sea *= (1 - .3*np.clip(sh - sheet, 0, 1))[..., None]
         e = cv2.GaussianBlur(sheet, (0, 0), .8)[..., None]; sea = sea*(1 - e) + (np.array([24, 74, 84], 'f4')*tint*.6 + sea*.4)*e
     paper = np.clip(4.5 - dist, 0, 1); shade = cv2.warpAffine(cv2.GaussianBlur(paper, (0, 0), 10), np.float32([[1, 0, -5], [0, 1, 10]]), (w, h))*.6
-    sea *= (1 - shade)[..., None]; body = cv2.GaussianBlur(land.astype('f4'), (0, 0), .8)[..., None]
+    # the sea runs out to the plain colour the page is painted in (ui/paper.css), so the sheet has no visible end
+    yy, xx = np.mgrid[0:h, 0:w].astype('f4'); out_edge = np.clip(np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy])/34, 0, 1)
+    sea *= (1 - shade)[..., None]; sea = sea*out_edge[..., None] + SEA*(1 - out_edge[..., None]); body = cv2.GaussianBlur(land.astype('f4'), (0, 0), .8)[..., None]
     out = (sea*(1 - paper[..., None]) + CREAM*paper[..., None])*(1 - body) + out*body
+    # it has been folded and carried: three panels across, two down, each catching the light a little differently
+    wear = cv2.GaussianBlur(np.random.default_rng(5).normal(size=(h, w)).astype('f4'), (0, 0), 2); wear = np.clip(.75 + wear/wear.std()*.25, 0, 1)
+    light = np.ones((h, w), 'f4')
+    for pos, size, n in ((xx, w, 3), (yy, h, 2)):
+        t = pos/size*n; panel = np.floor(t); light += .11*(t - panel - .5)*np.where(panel % 2, -1, 1)
+        for k in range(1, n):
+            d = pos - size*k/n; side = 1 if k % 2 else -1
+            light += wear*side*(.42*np.exp(-(d/1.4)**2) - .3*np.exp(-((d - 3.2*side)/2.6)**2))
+    out *= (1 + (light - 1)*out_edge)[..., None]
     Image.fromarray(out.clip(0, 255).astype('u1')).save(OUT/'map.webp', quality=84, method=6); return 'map'
 
 if __name__ == '__main__':

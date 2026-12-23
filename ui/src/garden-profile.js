@@ -1,7 +1,7 @@
 // The Garden's simple profile: a picture, a name, a colour and a line about you, kept in this browser, and
 // "Take your Garden with you" (save everything kept in this browser to one file, and drop it on any page to load it back).
 // Built into ui/garden-profile.js (a plain script, window.GardenProfile) with:
-//   npx esbuild@0.24.0 ui/src/garden-profile.js --bundle --format=iife --minify --outfile=ui/garden-profile.js
+//   npx esbuild@0.24.0 ui/src/garden-profile.js --bundle --format=iife --minify --global-name=GardenProfile --outfile=ui/garden-profile.js
 //
 // Nothing here talks to a server. Behind the profile is a key the browser makes at random and keeps (nobody has to see or
 // type it); walking together and Garden Chat (world/src/together/) send only the public card below, signed with that key
@@ -529,7 +529,7 @@ const LABELS = {
   'garden-intention-plots-v1': 'Intentions', 'garden-personal-quests-v1': 'Personal quests', 'garden-star-observations-v1': 'Star notes',
   'garden-character-v1': 'My character', 'garden-invitations-v1': 'Invitations',
 };
-const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1']);
+const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1']);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nice = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v);

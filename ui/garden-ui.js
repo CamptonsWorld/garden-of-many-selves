@@ -292,7 +292,7 @@ const Menu=(()=>{let el,lastFocus;
 
 /* ================================================================ LUMINA */
 const SAY={
- index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["map.html","grove","Open the Garden map","Fly over every place at once."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
+ index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","What the Garden is","The opening of the storybook."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a written reflection first","Draw one card and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
@@ -624,9 +624,9 @@ function addQuestions(){
    }
    el.classList.add("out");document.body.style.overflow=oldOverflow;
    setTimeout(()=>{stopMotes?.();if(view&&live)live.unmount(view);el.remove();welcoming=false;wrap.classList.remove("g-welcome-in-flight");btn.classList.add("g-pop");act("wave");setTimeout(()=>btn.classList.remove("g-pop"),1000);
-    // she leaves you at the threshold, where the two ways in are (painted or 3D): the choice is the visitor's
+    // she leaves you at the cover, beside the way in: the choice is the visitor's
     const ways=document.querySelector('#world[data-stage="door"]:not([hidden]) #ways');
-    if(ways){if(walked)ways.classList.add("lit");ways.querySelector("button").focus()}else btn.focus({preventScroll:true});
+    if(ways){if(walked)ways.classList.add("lit");ways.querySelector(":is(a,button):not([hidden])").focus()}else btn.focus({preventScroll:true});
     if(afterWelcome){const go=afterWelcome;afterWelcome=null;"requestIdleCallback"in window?requestIdleCallback(go,{timeout:2000}):setTimeout(go,600)}},reduce.matches?0:1400)}
   el.addEventListener("click",e=>{if(e.target.closest(".g-wel-skip,.g-sound,.g-wel-next"))return;el.classList.contains("waiting")?begin():onward()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave();else if((e.key==="ArrowRight"||e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();el.classList.contains("waiting")?begin():onward()}});
