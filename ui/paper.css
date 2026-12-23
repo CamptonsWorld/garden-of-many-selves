@@ -137,7 +137,7 @@ html.g body :is(.g-guide small,.g-guide-name p,.g-guide-sound span,.forest-volum
  .chosen a,#clues a,#pins~* a,#directory button,#enlarge span,#journey button,.date-line :is(time,button),#moon-next,#milestones :is(b,time),#samples button,
  #moon-almanac time,.al-date,.credit a,.subpath,.hh small,.hh-t,.hh-time,.hh-other span){font-size:1rem!important;line-height:1.35!important}
 html.g #tending #tend-date{font:600 1.25rem/1.35 "EB Garamond",Georgia,serif!important;letter-spacing:0!important}
-html.g body :is(#tend-state,.review-note,#dailyHistory,#poolHistory,#elapsed,.btn){font-family:"EB Garamond",Georgia,serif!important}
+html.g body :is(#tend-state,#tending #tend-state,.review-note,#dailyHistory,#poolHistory,#elapsed,.btn){font-family:"EB Garamond",Georgia,serif!important}
 html.g #g-guide :is(small,p,span,label,output,button,input){font-family:"EB Garamond",Georgia,serif!important;font-size:1rem!important;line-height:1.35!important}
 
 /* ---------- small things to press: paper tags ---------- */

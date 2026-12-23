@@ -4,7 +4,7 @@
 .frame[data-stage="door"] .veil{background:linear-gradient(180deg,rgba(7,12,20,.6),transparent 20%)}
 .frame:not([data-stage="door"]) .cover-art{display:none}
 .t-brand span{font:600 clamp(1rem,1.4vw,1.3rem)/1.05 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none}
-.cover{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(12px,2vh,22px);padding:0 16px clamp(26px,5vh,54px);text-align:center}
+.cover{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(12px,2vh,22px);padding:84px 16px clamp(26px,5vh,54px);text-align:center}
 html.g .cover h1{margin:0;font:600 clamp(3.2rem,7.6vw,6.8rem)/.88 "EB Garamond",Georgia,serif;letter-spacing:-.02em;color:#fbeecb;outline:none;
  text-shadow:0 1px 0 #e2c88f,0 2px 0 #d6b878,0 3px 0 #c5a462,0 4px 0 #a98a4d,0 5px 0 #8b6f3a,0 16px 20px rgba(3,6,12,.85),0 4px 44px rgba(3,6,12,.7)}
 .cover h1 span{display:inline-block}html.g .cover h1{padding-bottom:.12em}
@@ -44,13 +44,15 @@ body.reading #waylinks,body.reading #g-lumina{display:none!important}
 .sp-art{position:relative;overflow:hidden;background:#0c1626}
 .sp-art::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 12px var(--p-cream),inset 0 4px 14px 12px rgba(20,12,24,.55);background:linear-gradient(90deg,transparent 86%,rgba(30,18,34,.45))}
 .sp-text,.sp-rear{background:linear-gradient(90deg,rgba(70,45,60,.34),rgba(70,45,60,.07) 7%,transparent 15%),url(orn/grain.svg),linear-gradient(200deg,#fdf5e1,var(--p-cream))}
-.sp-text{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4vw,60px) clamp(26px,4.2vw,64px);overflow:auto;box-shadow:inset -1px 0 0 #dcc797,inset -4px 0 0 #f3e5c2,inset -5px 0 0 #d8c290,inset -8px 0 0 #f3e5c2,inset -9px 0 0 #d8c290}
+.sp-text{display:flex;flex-direction:column;padding:clamp(28px,4vw,60px) clamp(26px,4.2vw,64px);overflow:auto;box-shadow:inset -1px 0 0 #dcc797,inset -4px 0 0 #f3e5c2,inset -5px 0 0 #d8c290,inset -8px 0 0 #f3e5c2,inset -9px 0 0 #d8c290}
 html.g .sp-text h2{margin:0 0 18px;font:600 clamp(2rem,3.2vw,2.9rem)/1.04 "EB Garamond",Georgia,serif;letter-spacing:-.015em;color:var(--p-plum);text-shadow:none;outline:none;text-wrap:balance}
 html.g .sp-text :is(p,dd,li){margin:0 0 14px;font:400 clamp(1.14rem,1.45vw,1.3rem)/1.48 "EB Garamond",Georgia,serif!important;color:var(--p-ink)!important;text-shadow:none}
 html.g .sp-text .sp-big{margin:6px 0 0;font-size:clamp(1.5rem,2.2vw,1.95rem)!important;font-style:italic!important;color:#2e5a45!important}
 .sp-text dl{margin:0}.sp-text dt{font:600 clamp(1.18rem,1.5vw,1.34rem)/1.2 "EB Garamond",Georgia,serif;color:#2e5a45}
 html.g .sp-text dd{margin:1px 0 12px;font-size:clamp(1.06rem,1.3vw,1.18rem)!important;line-height:1.38!important}
 html.g .sp-text .sp-fine{margin:4px 0 0;font-size:1rem!important;line-height:1.4!important;color:var(--p-ink-2)!important}.sp-text a{color:var(--p-plum)}
+/* centred while there is room; a page taller than the book scrolls from its title */
+html.g .sp-text>:first-child{margin-top:auto}html.g .sp-text>:last-child{margin-bottom:auto}
 .sp-text ol{margin:0 0 8px;padding:0;list-style:none;counter-reset:n}
 .sp-text ol li{position:relative;padding-left:58px;counter-increment:n;min-height:46px}
 .sp-text ol li::before{content:counter(n);position:absolute;left:0;top:2px;width:40px;height:40px;display:grid;place-items:center;font:600 1.3rem/1 "EB Garamond",Georgia,serif;color:#2a1a04;background:var(--p-gold);border-radius:var(--p-cut);box-shadow:0 3px 0 var(--p-gold-edge)}
@@ -63,12 +65,25 @@ html.g .sp-text .sp-fine{margin:4px 0 0;font-size:1rem!important;line-height:1.4
 .sp-nav .p-btn{min-width:150px}
 html.g .sp-nav p,html.g .sp-skip{margin:0;font:400 1.08rem/1.2 "EB Garamond",Georgia,serif!important;color:#f3e6c8!important}
 html.g .sp-skip{margin-top:-10px}.sp-skip a{display:inline-flex;align-items:center;min-height:44px;color:#f3e6c8;text-underline-offset:4px}
+@media (min-width:900px) and (max-height:760px){
+ .story{gap:14px;padding:18px 16px 6px}.book-open{height:calc(100svh - 138px)}
+ .sp-text{padding-block:18px}
+ html.g .sp-text h2{margin-bottom:12px;font-size:clamp(1.8rem,2.7vw,2.1rem)}
+ html.g .sp-text :is(p,dd,li){font-size:1.1rem;line-height:1.4}
+ html.g .sp-text dd{margin-bottom:8px;font-size:1.04rem!important;line-height:1.32!important}.sp-text dt{font-size:1.16rem}
+}
+@media (min-width:900px) and (max-height:620px){
+ /* the way past the opening moves up beside the buttons, so the book keeps the height */
+ .story{gap:12px;padding:14px 16px 10px}.book-open{height:calc(100svh - 92px)}
+ .sp-text{padding-block:14px}html.g .sp-text dd{margin-bottom:6px}
+ html.g .sp-skip{position:absolute;right:calc(max(16px,50vw - 590px) + 178px);bottom:14px;margin:0}
+}
 @media (max-width:899px){
  .story{justify-content:flex-start;padding:16px 14px 12px;gap:16px}
  .book-open{height:auto;flex:1 0 auto;display:flex;box-shadow:0 0 0 6px #5b2c4e,0 3px 0 7px #3c1a33,0 26px 40px -12px rgba(2,5,10,.9)}
  .sp{position:relative;inset:auto;width:100%;grid-template:min(38svh,72vw) 1fr/1fr}
  .sp-art::after{box-shadow:inset 0 0 0 8px var(--p-cream),inset 0 4px 12px 8px rgba(20,12,24,.5);background:none}
- .sp-text{justify-content:flex-start;padding:20px 22px 22px;box-shadow:none;background:url(orn/grain.svg),linear-gradient(200deg,#fdf5e1,var(--p-cream))}
+ html.g .sp-text>:first-child{margin-top:0}.sp-text{padding:20px 22px 22px;box-shadow:none;background:url(orn/grain.svg),linear-gradient(200deg,#fdf5e1,var(--p-cream))}
  .sp-nav .p-btn{min-width:0}
  /* the way on stays in reach however long the page is */
  .sp-skip{order:1}.sp-nav{order:2;position:sticky;bottom:0;z-index:6;width:calc(100% + 28px);box-sizing:border-box;margin:0 -14px -12px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:url(orn/grain.svg),#14251f;border-top:3px solid var(--p-rim)}

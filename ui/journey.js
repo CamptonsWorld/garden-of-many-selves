@@ -281,7 +281,7 @@ function syncMist(){
   for(const anim of light.getAnimations())anim.currentTime=0;
  }
  for(const [id,el] of Object.entries(pinEls))el.classList.toggle("quest-next",id===next);
- $("where-now").innerHTML=(current?"You’re at <strong>"+places[current][1]+"</strong><br>":"")+'<a href="#arrive-'+next+'">Follow the light · '+(trail.loop.indexOf(next)+1)+' / 13 · '+places[next][1]+' →</a>';
+ $("where-now").innerHTML=(current?"You’re at <strong>"+places[current][1]+"</strong><br>":"")+'<a href="#arrive-'+next+'">Follow the light · '+(trail.loop.indexOf(next)+1)+' / 13 · '+places[next][1]+'\u00a0→</a>';
  document.querySelectorAll("[data-place]").forEach(el=>{
   if(el.dataset.place===current)el.setAttribute("aria-current","location");
   else el.removeAttribute("aria-current");
