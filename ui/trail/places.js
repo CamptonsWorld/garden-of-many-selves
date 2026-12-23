@@ -3,8 +3,8 @@ const rooms = {
   self: [
     ['My garden plot', 'Plant a seed or tend one of your three beds.', 'intentions.html#plots'],
     ['Daily Tending', 'Open your dawn or dusk journal.', 'tending.html'],
-    ['Fairy House', 'Open the painted fairy door.', 'fairy-house.html'],
-    ['Fairy House in 3D', 'Step inside the oak.', 'world/fairy.html'],
+    ['Fairy House (painted)', 'Open the painted fairy door.', 'fairy-house.html'],
+    ['Fairy House (3D)', 'Visit the little tea table.', 'world/fairy.html'],
     ['Intention Garden', 'Take the garden steps beside the tree.', 'intention-walk.html'],
     ['Heart of the Tree', 'Find the great hall of doors.', 'world/heart.html'],
   ],
