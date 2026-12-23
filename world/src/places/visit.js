@@ -1,3 +1,5 @@
+import { roomRenderer } from '../lib/room-renderer.js';
+import {graphics} from '../lib/graphics.js';
 // A visit to one of the Garden's places: the veil, the way in, the seat, the things you can touch and the panels they
 // open, the same in every place. A place gives its build, its views and its spots (see grove.js for the shape).
 import * as THREE from '../../vendor/three/three.module.js';
@@ -97,13 +99,16 @@ export function gardenPaths(mine) {
   const pathsClose = button('Close', () => showPaths(false), 'quiet');
   const trail = window.GardenTrail;
   const byId = new Map(PLACES.map(p => [p[0],p]));
-  const destinations = trail ? [...trail.loop, 'atlas'].map(id => byId.get(id)) : PLACES;
-  const next = trail && byId.get(trail.adjacent(mine,1));
+  const from = mine === 'intuition' ? 'observatory' : mine === 'self' || mine === 'fairy' ? 'index' : mine;
+  byId.set('campfire',['campfire','The Campfire','../campfire.html?from=world-'+from]);
+  const destinations = trail ? trail.loop.map(id => byId.get(id)) : PLACES;
+  const next = trail && trail.loop.includes(mine) && byId.get(trail.adjacent(mine,1));
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../explore.html#daily')),
-    h('ul', ...destinations.filter(([id]) => BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), mine !== 'fairy' && link('Fairy House','./fairy.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../tending.html')),
+    h('ul', ...destinations.filter(([id]) => id==="campfire" || BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
-      link('The Campfire', '../campfire.html?from=world-' + (mine === 'intuition' ? 'observatory' : mine === 'self' ? 'index' : mine)), pathsClose)));
+      mine !== 'atlas' && link('Personal Atlas in 3D', byId.get('atlas')[2]),
+      link('Painted Atlas', '../atlas.html?from=map'), pathsClose)));
   document.body.append(paths);
   function showPaths(on) { paths.hidden = !on; for (const x of document.body.children) if (x !== paths) x.inert = on; (on ? paths.querySelector('a') : open).focus({ preventScroll: true }); }
   paths.onclick = (e) => { if (e.target === paths) showPaths(false); };
@@ -128,20 +133,8 @@ export async function visit(def) {
   document.body.append(h('div', { id: 'begin' }, sitButton, walkIn || null), line, live, labelBox, reader);
   if (def.roam) document.body.append(h('div', { id: 'modes' }, change, how), controls.ring);
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  } catch {
-    veilLine.replaceChildren('This place needs WebGL 2. ', h('a', { href: def.painted }, 'Open the painted page instead'), '.');
-    throw new Error('no WebGL 2');
-  }
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    veilLine.replaceChildren('The picture was lost. ', h('a', { href: location.href }, 'Come back in'), '.');
-    $('loading').classList.remove('gone');
-  });
-  const full = Math.min(devicePixelRatio || 1, Number(params.get('dpr')) || (phone ? 1.4 : 1.6));
-  let sharp = full;
+  const renderer = roomRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }, def.id === 'cove' ? '../cove.html#quiet' : def.painted, def.id === 'cove' ? 'Sit by the water' : undefined);
+  let sharp = graphics.sharp();
   renderer.setPixelRatio(sharp);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = def.exposure ?? 1.05;
@@ -159,16 +152,18 @@ export async function visit(def) {
   const world = (await def.build(w)) ?? {};
   w.finish();
   scene.add(w.root);
-  await stage(0.7, 'Asking Lumina in');
+  await stage(0.7, def.lumina?.stand === false ? 'Letting the light settle' : 'Asking Lumina in');
   let her = null, light = null;
   if (def.lumina) {
     try {
-      const { standIn } = await import('./lumina.js');
       const lit = def.lumina, at = V(lit.at[0], lit.at[1] ?? w.ground(lit.at[0], lit.at[2]) + 0.015, lit.at[2]);
       light = { sun: V(...lit.sun).normalize(), sunColor: new THREE.Color(lit.sunColor).multiplyScalar(lit.sunStrength ?? 1.6),
         sky: new THREE.Color(lit.sky), lamp: V(...lit.lamp), lampColor: new THREE.Color(lit.lampColor ?? '#ffa550').multiplyScalar(lit.lampStrength ?? 2) };
-      her = await standIn({ at, face: lit.face ?? Math.atan2(lit.toward[0] - at.x, lit.toward[1] - at.z), ...light });
-      scene.add(her.object);
+      if (lit.stand !== false) {
+        const { standIn } = await import('./lumina.js');
+        her = await standIn({ at, face: lit.face ?? Math.atan2(lit.toward[0] - at.x, lit.toward[1] - at.z), ...light });
+        scene.add(her.object);
+      }
     } catch (e) {
       console.warn('Lumina could not come', e);
     }
@@ -410,6 +405,8 @@ export async function visit(def) {
     if (state !== 'walk') return;
     state = 'going';
     home = 'seat';
+    // There will be no more walking frames to hide the stick or clear a nearby action.
+    syncWalkControls();
     walk.still();
     eyeFromCamera();
     document.body.classList.remove('walking');
@@ -434,13 +431,16 @@ export async function visit(def) {
     mark.position.copy(s ? to : at).y += 0.06;
     mark.userData.life = 1;
   }
-  function walkTick(dt) {
+  function syncWalkControls() {
     if (gc) {
       const want = state === 'walk' && !paths.isOpen();
       if (want !== gcOn) { gcOn = want; gc.enable(want); }
       const n = want ? walk.near : null;
       if (n !== gcNear) { gcNear = n; gc.setInteract(n ? { label: n.label, run: () => openSpot(n.id), key: false } : null); }
     }
+  }
+  function walkTick(dt) {
+    syncWalkControls();
     walk.step(dt, state !== 'walk' || paths.isOpen());
     friend?.update(dt, !walk.hidden && (state === 'walk' || state === 'panel'));
     mark.material.opacity = 0.75 * (mark.userData.life = Math.max(0, (mark.userData.life ?? 0) - dt * 0.9));
@@ -504,7 +504,7 @@ export async function visit(def) {
     if (!tap) return;
     if (state === 'path') sit();
     else if (state === 'walk') send(e);
-    else if (state === 'here') { const s = spotAt(e); if (s) openSpot(s.id); else world.tap?.(ray, ctx); }
+    else if (state === 'here') { const s = spotAt(e); if (world.flowerTap?.(ray)) return; if (s) openSpot(s.id); else world.tap?.(ray, ctx); }
     else if (state === 'panel') { ray.setFromCamera(mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera); world.tap?.(ray, ctx); }
   });
   canvas.addEventListener('pointercancel', () => (drag = null));
@@ -525,6 +525,7 @@ export async function visit(def) {
   // ---- the loop ------------------------------------------------------------------------------------------------------------
   const finish = createFinish(renderer, def.finish);
   function fit() {
+    sharp = graphics.sharp();
     renderer.setPixelRatio(sharp);
     renderer.setSize(innerWidth, innerHeight, false);
     w.setView(renderer.domElement.height);
@@ -569,7 +570,7 @@ export async function visit(def) {
       s.el.classList.toggle('off', off);
     }
   }
-  let frames = 0, slow = 0, fast = 0;
+  let frames = 0;
   function tick(dt) {
     if (!calm) time.value += dt;
     for (const s of spots) {
@@ -581,19 +582,12 @@ export async function visit(def) {
     if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
     if (walk && home === 'walk') walkTick(dt);
     placeCamera(dt);
-    if (frames === 0 || (home === 'walk' && frames % (phone ? 4 : 2) === 0) || (!calm && frames % (phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
+    if (frames === 0 || (home === 'walk' && frames % (graphics.light ? 6 : phone ? 4 : 2) === 0) || (!calm && frames % (graphics.light ? 18 : phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
     world.before?.(renderer, scene, camera);
     w.before(renderer, scene, camera);
     finish.render(scene, camera);
     if (state === 'here' || state === 'walk') placeLabels();
     frames++;
-  }
-  // a slow device gets a softer picture rather than a slow one
-  function pace(ms) {
-    if (frames < 40 || params.has('dpr')) return;
-    slow = ms > 42 ? slow + 1 : Math.max(0, slow - 1);
-    fast = ms < 12 ? fast + 1 : 0;
-    if (slow > 45 && sharp > 0.65) { sharp = Math.max(0.65, sharp * 0.82); slow = 0; fit(); }
   }
   let last = performance.now();
   const loop = (now) => {
@@ -601,7 +595,8 @@ export async function visit(def) {
     if (document.hidden) return void (last = now);
     const ms = now - last;
     last = now;
-    if (ms < 250) pace(ms);
+    graphics.tick(now);
+    if (graphics.paused) return;
     tick(Math.min(0.1, ms / 1000));
   };
   placeCamera(0);
@@ -640,6 +635,7 @@ export async function visit(def) {
   her?.act('welcome', 4);
   // (for checking the place by eye: step it by hand)
   window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, get lit() { return light; }, def, frames: () => frames, sharp: () => sharp };
+  graphics.begin(renderer,fit);
   requestAnimationFrame(loop);
   if (!arriving) sitButton.focus({ preventScroll: true });
   if (params.has('seat')) sit();

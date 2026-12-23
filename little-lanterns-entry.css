@@ -1,0 +1,53 @@
+#plantStories{margin:22px auto;padding:clamp(14px,2.8vw,28px);border:1px solid #d9bd72a3;border-radius:16px;background:#102820f7;text-align:left;color:#fff5de}
+#plantStories h3,#plantStories h4{font:600 clamp(28px,3.1vw,40px)/1.08 "Cormorant Garamond",Georgia,serif;margin:5px 0 16px;color:#ffdf99}
+#plantStories h4{font-size:clamp(24px,2.5vw,31px);margin:0}
+#plantStories .kicker{color:#ffe2a8;letter-spacing:.13em;margin:0}
+.plantPair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.plantPair article{display:flex;flex-direction:column;overflow:hidden;border:1px solid #b8b57880;border-radius:13px;background:#20392f}
+.plantPair img{width:100%;aspect-ratio:1.75;object-fit:cover;object-position:center 40%}
+.plantPair article div{flex:1;display:flex;align-items:flex-start;flex-direction:column;padding:18px}
+#plantStories p{font-size:16px;color:#fff6e2;line-height:1.48;margin:9px 0 14px}
+#plantStories .btn{margin-top:auto;padding:12px 16px;display:inline-flex;color:#2e2813;background:#f1cd89;text-shadow:none;border-radius:24px;border:1px solid #ffde99}
+#plantStories #lavender-story .btn{background:#e5d6fa;border-color:#eedbff}
+#plantStories .plantLinks{display:flex;gap:6px 24px;flex-wrap:wrap;margin:14px 0 8px}
+#plantStories .plantLinks a{display:inline-flex;min-height:44px;align-items:center}
+#plantStories summary,#plantStories a{color:#ffe4a8;cursor:pointer;text-underline-offset:4px}
+#plantStories summary{padding:10px 0}
+#plantStories a:focus-visible{outline:3px solid white;outline-offset:3px}
+@media(max-width:700px){.plantPair{grid-template-columns:1fr}#plantStories .plantLinks{gap:0}.plantPair article div{padding:14px}}
+
+/* The painting and its caption are one link, including inside a room. */
+#flowers :is(#plantStories,#press-a-flower,#flower-search,#flower-picked,#kept-flowers,.pressed-flower summary){scroll-margin-top:86px}
+#flowers .flower-ways{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+#flowers .flower-ways button,#flowers #flower-picked button{
+ font:600 .95rem/1.25 var(--g-sans)!important;min-height:44px!important;padding:9px 13px!important;border-radius:24px!important;
+ color:#ffe1a1!important;text-transform:none!important;letter-spacing:normal!important;background:#10281e!important;border:1px solid #dcc08491!important
+}
+#flowers .flower-ways [hidden],#flowers .herbarium-shelf[hidden]{display:none!important}
+#plantStories .open-plant{display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none}
+#plantStories .open-plant:is(:hover,:focus-visible){background:#34503e;outline-offset:-4px}
+#plantStories .open-plant img{display:block;width:100%;height:auto;aspect-ratio:1.62;object-fit:cover;border-radius:0}
+#plantStories .open-plant .btn{font:600 1rem/1.3 var(--g-sans)!important;text-transform:none!important;letter-spacing:normal!important;color:#222112!important}
+#plantStories #lavender-story .btn{background:#e4d2f4!important}
+#flowers .collection-library{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr))}
+#flowers .collection-library button.flower-sample{
+ display:flex!important; flex-direction:column;justify-content:flex-start;align-items:center;min-width:0;
+ padding:10px 5px!important;min-height:150px;gap:5px;border:1px solid #cebc907a!important;border-radius:15px!important;
+ background:linear-gradient(160deg,#234238,#10261e)!important;color:#fff7dc!important;letter-spacing:0!important;
+ text-transform:none!important;font:500 1.1rem/1.2 var(--g-serif)!important;box-shadow:none!important;white-space:normal
+}
+#flowers button.flower-sample svg {height:66px;width:60px}
+#flowers button.flower-sample small {font:400 .83rem/1.32 var(--g-sans)!important; color:#d0e0d1!important;letter-spacing:0!important;text-transform:none!important}
+#flowers .collection-library button.flower-sample:is([aria-pressed=true],:hover,:focus-visible){border-color:#ffd590!important;background:#324937!important;box-shadow:inset 0 0 0 2px #edce8baa!important}
+#flowers #flower-picked {width:100%;text-align:center;overflow-wrap:anywhere;border:1px solid #d8bc7c77;border-radius:12px}
+#flowers #flower-picked :is(strong,span,svg){display:block;margin:0 auto 7px}
+#flowers #flower-picked svg{width:74px;height:85px}
+#flowers .pressed-flower summary{display:grid;justify-items:center;gap:4px;text-align:center;list-style:none;overflow-wrap:anywhere}
+#flowers .pressed-flower summary::-webkit-details-marker{display:none}
+#flowers .read-memory{color:#ffdb8f;text-decoration:underline;text-underline-offset:4px}
+#flowers .pressed-flower details[open] .read-memory{display:none}
+#flowers .pressed-flower summary:focus-visible,#flowers button:focus-visible{outline:3px solid #ffe6a6;outline-offset:3px}
+@media(max-width:400px){
+ #flowers .flower-ways button{flex:1 1 40%;padding:8px!important}
+ #flowers .collection-pager{flex-wrap:wrap}
+}

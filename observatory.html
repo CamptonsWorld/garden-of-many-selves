@@ -6,13 +6,39 @@
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-</head>
+<link rel="stylesheet" href="ui/amanda.css">
+<script defer src="ui/amanda.js"></script>
+<style>#amanda:not(:target){display:none}</style></head>
 <body><main class="wrap observatory">
 <header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><a class="button" href="map.html#room-intuition">Back</a><a class="button" href="map.html">Back to map</a></header>
 <section class="observatory-hero" aria-labelledby="star-title">
+ <button id="amanda-portrait" type="button" aria-haspopup="dialog" aria-controls="amanda-guide" aria-label="Ask Amanda">
+  <img src="art/guides/amanda-observatory.webp" width="576" height="720" alt="Amanda in her luna moth hair clip and purple glasses, holding her black kitten by the telescope">
+  <span>Ask Amanda</span>
+ </button>
+ <div class="star-intro">
  <p class="eyebrow">A map of your birth sky</p><h1 id="star-title">Star Observatory</h1>
  <p>See where the Sun and Moon were, and which sign was rising, when you were born. Use your chart to ask better questions about yourself, not to predict what happens next.</p>
- <div class="actions"><a class="button primary" href="#birth-chart">Make my chart</a><a class="button" href="#observation-notes">Observation Notes</a></div>
+ <div class="actions"><a class="button primary" href="#birth-chart">Make my chart</a><a class="button" href="#observation-notes">Observation Notes</a><a class="button" href="moonlight.html#moon">Moon Almanac</a></div>
+ </div>
+</section>
+<section class="chart-workbench" id="amanda" aria-labelledby="amanda-topics">
+ <p class="eyebrow">☾ · The Midnight Gate · ✦</p>
+ <h2 id="amanda-topics">Exploring with Amanda</h2>
+ <p>Welcome to the Observatory. I’m Amanda. Pick a question and we’ll find a place to start among the stars.</p>
+ <details><summary>Can we explore without my birth details?</summary>
+ <p>Yes. Choose a sign on the wheel and read its symbols. Which one reminds you of something you did this week?</p>
+ <a class="button" href="#zodiac-wheel-section">Turn the zodiac wheel</a></details>
+ <details><summary>What are my Sun, Moon and rising signs?</summary>
+ <p>Astrologers often read the Sun as a symbol of identity, the Moon as emotional needs and the rising sign as how you meet the world. Try these as questions. When do you feel most yourself? What comforts you? How do you enter a new room?</p>
+ <a class="button" href="#birth-chart">Find them on my chart</a></details>
+ <details><summary>What if I don’t know my birth time?</summary>
+ <p>Choose the unknown time option. The rising sign depends on what was on the eastern horizon at that hour. Even the Moon can change signs during a day, so leave room for uncertainty.</p>
+ <a class="button" href="#birth-chart">Explore with an unknown time</a></details>
+ <details><summary>What should I write in my notes?</summary>
+ <p>Try finishing this thought. “One part of the reading felt familiar when…” Then write down something that didn’t fit. Your own experience gets the last word.</p>
+ <a class="button" href="#observation-notes">Open Observation Notes</a></details>
+ <a class="button" id="amanda-return" href="map.html#room-intuition">Return to the telescope</a>
 </section>
 <section class="chart-workbench" id="birth-chart" aria-labelledby="chart-title">
  <h2 id="chart-title">Make a birth chart</h2>
@@ -73,4 +99,70 @@
  <p>City-center coordinates and time zones come from <a href="https://www.geonames.org/export/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the local index omits unrelated fields and rounds coordinates. Confirm the actual birth time and zone if the result is near a sign boundary.</p>
 </details>
 <noscript><p>A chart needs JavaScript. You can still <a href="map.html#room-intuition">return to the observatory room</a>.</p></noscript>
-</main></body></html>
+</main>
+<dialog id="amanda-guide" aria-labelledby="amanda-title">
+ <div class="amanda-head">
+  <img src="art/guides/amanda-small.webp" width="58" height="72" alt="">
+  <h2 id="amanda-title">Ask Amanda</h2>
+  <button type="button" aria-label="Close Amanda’s guide" autofocus>Close</button>
+ </div>
+ <p>What would you like to explore?</p>
+ <a class="button" href="#amanda" onclick="this.closest('dialog').close()">More ways to explore with Amanda</a>
+ <details name="amanda-question"><summary>Where do I begin?</summary>
+  <p>Try three questions. The Sun can stand for identity. When do I feel most like myself? The Moon can stand for comfort. What helps me feel at home? Your rising sign can suggest how you meet the world. How do I enter a room?</p>
+  <a class="amanda-go" href="#birth-chart">Make my chart</a>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2023/08/26/the-sun-moon-and-rising-sign-in-astrology/" target="_blank" rel="noopener noreferrer">The Sun, Moon, and Rising Sign in Astrology</a> · Chani Nicholas · The Astrology Podcast, 414</li>
+   <li><a href="https://openstax.org/books/astronomy-2e/pages/2-3-astrology-and-astronomy" target="_blank" rel="noopener noreferrer">Astrology and astronomy</a> · OpenStax · Astronomy 2e, §2.3</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>What if I don’t know my birth time?</summary>
+  <p>You can explore a sign here without any birth details. In the Garden’s chart, choose the unknown-time option. The rising sign depends on the local horizon at birth, so the chart leaves it out. Sometimes more than one Moon sign is possible.</p>
+  <a class="amanda-go" href="#birth-chart">Open the chart form</a>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2023/08/26/the-sun-moon-and-rising-sign-in-astrology/" target="_blank" rel="noopener noreferrer">The Sun, Moon, and Rising Sign in Astrology</a> · Chani Nicholas · The Astrology Podcast, 414</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>Can I try a sign?</summary>
+  <p>Pick any sign on the wheel. Its questions are invitations to reflect. See which ones feel right to you.</p>
+  <a class="amanda-go" href="#zodiac-wheel-section">Try the zodiac wheel</a>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2018/10/15/the-signs-of-the-zodiac-qualities-and-meanings-part-1/" target="_blank" rel="noopener noreferrer">The signs of the zodiac · Aries to Virgo</a> · The Astrology Podcast, 175</li>
+   <li><a href="https://theastrologypodcast.com/2018/11/13/the-signs-of-the-zodiac-qualities-and-meanings-part-2/" target="_blank" rel="noopener noreferrer">The signs of the zodiac · Libra to Pisces</a> · The Astrology Podcast, 180</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>How do I read planets, signs and houses?</summary>
+  <p>Imagine Mercury in Gemini in the third house. Mercury gives us a subject, communication. Gemini suggests a curious style. The third house gives us a setting, everyday conversations. Put them together and ask, “What would I love to ask a neighbor?”</p>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2016/02/24/significations-of-seven-traditional-planets/" target="_blank" rel="noopener noreferrer">The seven traditional planets</a> · The Astrology Podcast, 64</li>
+   <li><a href="https://theastrologypodcast.com/2019/11/27/significations-of-the-twelve-houses-part-1/" target="_blank" rel="noopener noreferrer">Houses 1–6</a> · The Astrology Podcast, 231</li>
+   <li><a href="https://theastrologypodcast.com/2019/12/05/significations-of-the-twelve-houses-part-2-houses-7-12/" target="_blank" rel="noopener noreferrer">Houses 7–12</a> · The Astrology Podcast, 233</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>What is an aspect?</summary>
+  <p>Picture two points on a clock face. At twelve and three they are a quarter turn apart, or 90°. Astrologers call this a square. At twelve and six they are opposite, or 180°. The angle is measurable. An interpretation is a matter of tradition.</p>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2021/10/16/aspects-in-astrology-the-five-major-configurations/" target="_blank" rel="noopener noreferrer">The five major aspects</a> · Chris Brennan and Claire Moon · Episode 323</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>What is a transit?</summary>
+  <p>Hold a birth chart still and imagine a second, moving sky around it. A transit compares a current planet’s position with a point on the original chart. This lesson explains the idea without forecasting an event.</p>
+  <ul>
+   <li><a href="https://theastrologypodcast.com/2022/08/24/transits-in-astrology/" target="_blank" rel="noopener noreferrer">Transits in astrology</a> · Chris Brennan and Leisa Schaim · Episode 365</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>Why does the Moon change shape?</summary>
+  <p>The Sun lights half the Moon. As the Moon orbits Earth, we see different fractions of that lit half. In the NASA diagram, find first quarter. How much of the Moon’s face looks bright from Earth?</p>
+  <ul>
+   <li><a href="https://science.nasa.gov/moon/moon-phases/" target="_blank" rel="noopener noreferrer">Moon phases</a> · NASA Science · Illustrated guide</li>
+  </ul>
+ </details>
+ <details name="amanda-question"><summary>What belongs in Observation Notes?</summary>
+  <p>Try keeping one observation and one question together. “I recognized the part about curiosity. Why didn’t the description of my rising sign fit?” Your notes stay in this browser, and you can return to them here.</p>
+  <a class="amanda-go" href="#observation-notes">Open Observation Notes</a>
+  <ul>
+   <li><a href="https://openstax.org/books/astronomy-2e/pages/2-3-astrology-and-astronomy" target="_blank" rel="noopener noreferrer">Astrology and astronomy</a> · OpenStax · Astronomy 2e, §2.3</li>
+  </ul>
+ </details>
+</dialog>
+</body></html>

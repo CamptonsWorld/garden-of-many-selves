@@ -429,6 +429,7 @@ export function createClouds(renderer, hero, { size = 1024, steps = 110, live = 
   let cycleTime = 0;
   let time = 0;
 
+  let pendingStrips = 0;
   function draw(face, strip) {
     const previous = renderer.getRenderTarget();
     const h = size / STRIPS;
@@ -446,6 +447,7 @@ export function createClouds(renderer, hero, { size = 1024, steps = 110, live = 
     uniforms,
     /** The light on them. Any of: sunDir, lit, mid, shade, under, haze (colours in linear light). */
     setLight(l) {
+      pendingStrips = FACES.length * STRIPS;
       if (l.sunDir) uniforms.uSunDir.value.copy(l.sunDir).normalize();
       for (const [k, u] of [['lit', 'uLit'], ['mid', 'uMid'], ['shade', 'uShade'], ['under', 'uUnder'], ['haze', 'uHaze']]) if (l[k]) uniforms[u].value.copy(l[k]);
     },
@@ -454,12 +456,13 @@ export function createClouds(renderer, hero, { size = 1024, steps = 110, live = 
       // (they hold their shape: redrawn a strip at a time, clouds that billowed moved in jumps)
       uniforms.uTime.value = 0;
       for (const face of FACES) draw(face, -1);
-      unit = 0;
+      unit = pendingStrips = 0;
     },
-    /** One strip of one face a frame: the clouds billow slowly, and nobody pays for it. */
+    /** Cloud shape is fixed. Refresh one strip per frame only when light changes. */
     update(dt) {
       time += dt;
-      if (!live) return;
+      if (!live || !pendingStrips) return;
+      pendingStrips--;
       if (unit === 0) cycleTime = time;
       uniforms.uTime.value = 0;
       draw(FACES[Math.floor(unit / STRIPS)], unit % STRIPS);

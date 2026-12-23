@@ -29,6 +29,19 @@ async function build(w) {
       return lerp(front, z > 8.2 ? -1.5 + y : lerp(hill, Math.max(hill, front - 0.1), 0.55), r < 4.9 && z < 4.9 ? 0 : side) + far;
     } });
 
+  // Amanda’s portrait is mounted at the guide hotspot behind the reading desk.
+  const frame = new THREE.Group();
+  frame.name = 'Amanda, Star Observatory guide';
+  frame.position.set(1.33, 0.98, -0.55);
+  frame.rotation.y = -0.29;
+  frame.add(new THREE.Mesh(new THREE.BoxGeometry(.83, 1.02, .06), std({ color: '#bf9048', metalness:.46 })));
+  const portrait = new THREE.TextureLoader().load(new URL('../../../art/guides/amanda-observatory.webp',import.meta.url).href);
+  portrait.colorSpace = THREE.SRGBColorSpace;
+  const picture = new THREE.Mesh(new THREE.PlaneGeometry(.76,.95),new THREE.MeshBasicMaterial({map:portrait,toneMapped:false}));
+  picture.position.z=.032;
+  frame.add(picture);
+  root.add(frame);
+
   // ---- the round wall, with its door, windows, side arch and open colonnade -------------------------------------------------------------
   const holes = [{ a: 0, half: 1.22, base: -1, spring: 1.72 }, { a: ARCH, half: 0.66, base: -1, spring: 1.75 }, ...[0.86, 1.34, -0.86, -1.34].map((a) => ({ a, half: 0.34, base: 0.95, spring: 1.7 }))];
   const turnTo = (a, b) => { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
@@ -233,7 +246,7 @@ const ROLES = {
 let carried = null;
 
 visit({
-  id: 'intuition', name: 'Star Observatory', short: 'the table', painted: '../observatory.html', sit: 'Climb to the dome', hello: 'The telescope points both ways: up at the sky, and inward.',
+  id: 'intuition', name: 'Star Observatory', short: 'the table', painted: '../observatory.html', sit: 'Climb to the dome', hello: 'Amanda’s portrait is by the table. Ask her a question or look through the telescope.',
   lines: ['Climbing the hill', 'Waiting for the stars'], background: '#3a3470', fog: ['#4c437f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
   lumina: { at: [-1.35, 0.05, -1.75], toward: [0, 3], sun: [-5, 4.4, -4.2], sunColor: '#c79be0', sky: '#6f6aa8', lamp: [0.9, 1.4, 0.3], lampStrength: 3.2 },
   roam: { from: [0.1, 9.6], face: [0, 0], at: [0, 2], reach: 8.8, eye: 2.8, light: 1.6, block: (x, z) => z < -1.1 && Math.hypot(x, z) > R - 0.5 },
@@ -243,10 +256,12 @@ visit({
     wheel: { at: [0.13, 1.72, 1.95], to: [0.13, 0.76, 1.02], wide: 54 }, notes: { at: [0.7, 1.4, 2.3], to: [0.78, 0.76, 1.4], wide: 50 },
   },
   spots: ({ world, h, button, link, row, open }) => [
+    { id: 'amanda', label: 'Ask Amanda', hint: 'Meet your guide', at: [1.43, 0.98, -0.48], hit: [1.33, 0.94, -0.55], size: [0.72, 1.65, 0.52], aura: 1.2, href: '../observatory.html#ask-amanda' },
     { id: 'telescope', label: 'Brass telescope', hint: 'See your birth sky', at: [0.75, 0.95, -2.35], hit: [0.75, 1.35, -2.4], size: [1.1, 1.7, 1.1], aura: 2, view: 'sky', title: 'A map of your birth sky',
       open(body) {
         world.sky(true);
         world.chart(null);
+        body.append(row(link('Ask Amanda about the stars', '../observatory.html?from=sky#amanda')));
         astronomy().catch(() => {});
         const date = h('input', { type: 'date', min: '1900-01-01', max: new Date().toISOString().slice(0, 10), autocomplete: 'off' }), clock = h('input', { type: 'time', autocomplete: 'off' }), unknown = h('input', { type: 'checkbox' });
         const find = h('input', { type: 'search', placeholder: 'e.g. Kansas City', autocomplete: 'off', spellcheck: 'false' }), match = h('select', h('option', { value: '' }, 'Search first')), found = h('p.soft', { 'aria-live': 'polite' });

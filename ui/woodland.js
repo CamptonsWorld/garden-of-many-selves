@@ -16,7 +16,7 @@ const profiles = {
 };
 
 export const sceneFor = id => ({
-  pool: 'pool', water: 'water', intuition: 'stars', moon: 'night', oracle: 'night',
+  pool: 'pool', water: 'water', cove: 'water', intuition: 'stars', moon: 'night', oracle: 'night',
   labyrinth: 'night', sun: 'day', library: 'library', atlas: 'library', crypt: 'cave',
 })[id] || 'forest';
 
@@ -37,7 +37,28 @@ export function createWoodland(ctx, destination = ctx.destination) {
   const master = gain(destination);
   const bus = Object.fromEntries(['leaves', 'birds', 'night', 'water', 'glint'].map(k => [k, gain(master)]));
   let active = false, talking = false, scene = '', waterReady = false;
-  const timers = new Set();
+  const timers = new Set(), notes = new Set();
+  let nextRipple = 0;
+  function hold(param, now) {
+    if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+    else {
+      const value = param.value;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(value, now);
+    }
+  }
+  function endPhrases() {
+    timers.forEach(clearTimeout);
+    timers.clear();
+    const t = ctx.currentTime;
+    for (const {osc, envelope} of notes) {
+      hold(envelope.gain, t);
+      envelope.gain.linearRampToValueAtTime(0, t + .035);
+      osc.stop(t + .04);
+    }
+    notes.clear();
+    nextRipple = 0;
+  }
   function fade(node, value, tau) {
     node.gain.setTargetAtTime(value, ctx.currentTime, tau);
   }
@@ -121,6 +142,9 @@ export function createWoodland(ctx, destination = ctx.destination) {
     a.linearRampToValueAtTime(level, t + attack);
     a.exponentialRampToValueAtTime(level * .001, t + length);
     a.linearRampToValueAtTime(0, t + length + .01);
+    const voice = {osc, envelope};
+    notes.add(voice);
+    osc.onended = () => { notes.delete(voice); osc.disconnect(); envelope.disconnect(); };
     osc.start(t); osc.stop(t + length + .02);
   }
   function birdsong() {
@@ -146,7 +170,10 @@ export function createWoodland(ctx, destination = ctx.destination) {
       note(out, k * .32 + i * .032, [freq, freq * 1.018], .04, .009, .005 * Math.sin((i + 1) * Math.PI / 6));
     }
   }
-  function ripple(delay = 0) {
+  function ripple() {
+    if (!active || talking || ctx.currentTime < nextRipple) return;
+    nextRipple = ctx.currentTime + 1.65;
+    const delay = 0;
     const out = pan(bus.water, random(-.5, .5));
     const pitch = random(480, 800);
     note(out, delay, [pitch, pitch * 1.27, pitch * 1.33], .26, .013, .025);
@@ -183,19 +210,23 @@ export function createWoodland(ctx, destination = ctx.destination) {
     if (active === enabled) return;
     active = enabled;
     mix();
-    if (!active) {
-      timers.forEach(clearTimeout); timers.clear();
-      return;
-    }
+    if (active) beginPhrases();
+    else endPhrases();
+  }
+  function beginPhrases() {
     every('leaves', breeze, 1, 2.5, 6.4);
     every('birds', birdsong, 3.1, 8, 21);
     every('night', cricket, 4.6, 9, 22);
-    if (scene === 'water') ripple(.72);
-    every('water', ripple, 1.35, 3.5, 9);
+    if (scene === 'water' || scene === 'pool') every('water', ripple, 2.4, 4.5, 10);
     every('glint', twinkle, 9, 19, 39);
   }
-  function place(name) {
-    if (scene === name) return;
+  let room = '';
+  function place(name, id = '') {
+    if (scene === name && id === room) return;
+    room = id;
+    // A room owns its own short notes. Cancel pending bird calls and ripples
+    // before bringing up the next room, even if both places have water.
+    endPhrases();
     scene = name;
     const profile = profiles[name] || profiles.forest;
     if (profile.water) stream();
@@ -203,9 +234,13 @@ export function createWoodland(ctx, destination = ctx.destination) {
     const levels = { leaves: 2.9, night: 2.6, birds: 1.7, water: 3.75, glint: 1.22 };
     for (const [k, layer] of Object.entries(bus)) {
       const amount = (profile[k] || 0) * (name === 'threshold' ? 1 : levels[k]);
-      fade(layer, amount, k === 'water' ? .24 : .4);
+      const t = ctx.currentTime;
+      const g = layer.gain;
+      hold(g, t);
+      g.linearRampToValueAtTime(0, t + .09);
+      if (amount) g.linearRampToValueAtTime(amount, t + .36);
     }
-    if (active && name === 'water') { ripple(.42); ripple(1.12); }
+    if (active) beginPhrases();
   }
   return {
     play, place,
@@ -225,7 +260,7 @@ export function createWoodland(ctx, destination = ctx.destination) {
 // The 3D pages do not load the Painted Garden's toolbar. Keep the same preference
 // on both sides of the doorway, and start only on a real user gesture.
 export function roomSound(id, container, existing = null) {
-  if (!container || new URLSearchParams(location.search).has('nosound')) return;
+  if (!container || window.frameElement?.id === 'activity-frame' || new URLSearchParams(location.search).has('nosound')) return;
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) return;
   const key = 'garden-sound-v2';
@@ -267,6 +302,7 @@ export function roomSound(id, container, existing = null) {
     if (!existing && ctx) sleep = setTimeout(() => ctx.suspend()?.catch(() => {}), 480);
   }
   reflect();
+  audioState();
   try { if (sessionStorage.getItem('garden-sound-started')) start(); } catch {}
   button.onclick = () => {
     if (on && ctx?.state !== 'running') { start(); return; }
@@ -283,6 +319,8 @@ export function roomSound(id, container, existing = null) {
     reflect();
     if (document.hidden) stop(); else if (woods) start();
   });
+  window.addEventListener('pagehide', () => { stop(); ctx?.suspend()?.catch(() => {}); });
+  window.addEventListener('pageshow', e => { if (e.persisted && woods) start(); });
   // Room readings and the valley's optional music can take the foreground.
   document.addEventListener('playing', e => { if (e.target instanceof HTMLMediaElement) woods?.speech(true); }, true);
   document.addEventListener('pause', e => { if (e.target instanceof HTMLMediaElement) woods?.speech(false); }, true);

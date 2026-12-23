@@ -60,30 +60,37 @@ function picker(box,items,name){
  picker[name]=sync;return sync;
 }
 picker($("moods"),MOODS,"mood");picker($("practices"),PRACTICES,"practice");
-const G=window.GardenCharacter;
-if(G)for(const t of G.TAROT){const o=el("option");o.value=t;$("tarot-names").append(o)}
-$("card").setAttribute("list","tarot-names");
-
-/* spoons: a jar of them */
 function jar(n){
- const shown=Math.min(n,14);let s='<defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#cfe3e6" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#a9c8cc" stop-opacity=".55"/></linearGradient></defs>';
- for(let i=0;i<shown;i++){const x=40+((i*37)%44),r=-22+((i*53)%44),y=70+((i*29)%30);s+=`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0v62" stroke="#b9a27a" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="-8" rx="7" ry="11" fill="#d8c294" stroke="#9a7f50" stroke-width="1.4"/><path d="M-3 -14q2-3 5-1" stroke="#fff6dc" stroke-width="1.4" fill="none"/></g>`}
- s+='<path d="M22 46h76v8c6 4 8 10 8 18v60c0 10-8 16-18 16H32c-10 0-18-6-18-16V72c0-8 2-14 8-18Z" fill="url(#jg)" stroke="#6b8a8e" stroke-width="2"/><rect x="18" y="36" width="84" height="12" rx="4" fill="#b58c3c" stroke="#6b4f38" stroke-width="1.5"/><path d="M28 80v50" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>';
- if(n>14)s+=`<text x="60" y="140" text-anchor="middle" font-family="Georgia" font-size="14" fill="#3d2a1c">+${n-14}</text>`;
- $("jar").innerHTML=`<svg viewBox="0 0 120 160">${s}</svg>`;
+ // Two staggered rows stay within the glass. The clip is a safeguard for SVG rounding.
+ const rim="M24 43h72v11q10 7 10 18v58q0 18-18 18H32q-18 0-18-18V72q0-11 10-18Z";
+ let s='<defs><clipPath id="inside-jar"><path d="'+rim+'"/></clipPath>'+
+ '<linearGradient id="jg"><stop stop-color="#a6d5cd" stop-opacity=".6"/><stop offset=".41" stop-color="#f9fff2" stop-opacity=".1"/><stop offset="1" stop-color="#6aa9aa" stop-opacity=".4"/></linearGradient>'+
+ '<linearGradient id="honey"><stop stop-color="#c18a35"/><stop offset=".52" stop-color="#ffdf8d"/><stop offset="1" stop-color="#b67e27"/></linearGradient></defs>'+
+ '<path d="'+rim+'" fill="#c3e2db" fill-opacity=".55"/><g clip-path="url(#inside-jar)">';
+ const visible=Math.min(14,n);
+ for(let i=0;i<visible;i++){
+  const row=i<7?0:1, count=row?visible-7:Math.min(visible,7);
+  const slot=i%7-(count-1)/2;
+  const x=60+slot*11, y=59+row*23+Math.abs(slot)*2;
+  s+='<g transform="translate('+x+' '+y+') rotate('+(slot*1.6)+')" stroke="#85511d" stroke-width="1.1">'+
+   '<path d="M-1.4 7L-2.2 '+(134-y)+'q2 4 4.4 0L1.4 7Z" fill="url(#honey)"/>'+
+   '<ellipse rx="5" ry="8.3" fill="url(#honey)"/><path d="M-2 2Q-4-3 0-5" stroke="#fff8d5" stroke-width="1.7" stroke-linecap="round" fill="none"/></g>';
+ }
+ s+='</g><path d="'+rim+'" stroke="#517b74" stroke-width="2.1" fill="url(#jg)"/>'+
+ '<path d="M20 78v39M25 131q1 8 9 8" fill="none" stroke="white" opacity=".8" stroke-width="2.8" stroke-linecap="round"/>'+
+ '<rect x="18" y="35" width="84" height="12" rx="4" fill="url(#honey)" stroke="#85511d" stroke-width="1.6"/>';
+ if(n>14)s+='<rect x="35" y="106" width="50" height="24" rx="11" fill="#fff6db" stroke="#ac8432"/><text x="60" y="123" text-anchor="middle" font-family="Georgia" font-size="15" fill="#3d2a1c">+'+(n-14)+'</text>';
+ $("jar").innerHTML='<svg viewBox="0 0 120 160">'+s+'</svg>';
 }
 function spoons(){const v=form.elements.spoons.value,n=v===""?0:Math.max(0,Math.min(999,Math.round(+v)||0));$("spoon-out").textContent=v===""?"–":String(n);jar(n)}
 $("spoon-more").onclick=()=>{const f=form.elements.spoons;f.value=String(Math.min(999,(+f.value||0)+1));spoons();changed()};
 $("spoon-less").onclick=()=>{const f=form.elements.spoons;f.value=String(Math.max(0,(+f.value||0)-1));spoons();changed()};
 $("spoon-clear").onclick=()=>{form.elements.spoons.value="";spoons();changed()};
 
-/* the card of the day: a drawn face when it names a card the Garden knows */
 function cardFace(){
- const v=form.elements.card.value.trim(),hit=G?.TAROT.find(t=>v.toLowerCase().startsWith(t.toLowerCase())),face=$("card-face");
- if(hit){face.innerHTML=G.tarotSVG(hit);face.style.padding="0";face.style.background="none";if(/revers/i.test(v))face.firstChild.style.transform="rotate(180deg)"}
- else{face.textContent=v?v.slice(0,40):"YOUR CARD";face.style.padding="";face.style.background=""}
+ form.elements.card.dispatchEvent(new Event("garden-show-card"));
  const morning=state.entries[date+"|dawn"];
- $("card-hint").textContent=phase==="dusk"&&morning?.card?"This morning’s card: "+morning.card+". Consider what it meant to you today.":"Record a card from your own deck or reading.";
+ $("card-hint").textContent=phase==="dusk"&&morning?.card?"This morning’s card: "+morning.card+". Consider what it meant to you today.":"Keep this page to remember your card.";
 }
 form.elements.card.addEventListener("input",cardFace);
 
@@ -94,10 +101,11 @@ function days(){
   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=ymd(d),b=el("button","day");b.type="button";
   if(k===today)b.classList.add("today");if(k===date)b.setAttribute("aria-current","date");
   const marks=el("span","marks");for(const p of ["dawn","dusk"]){const m=el("i",p+(state.entries[k+"|"+p]?" on":""));marks.append(m)}
-  b.append(el("small",null,k===today?"Today":d.toLocaleDateString(undefined,{weekday:"short"})),el("b",null,String(d.getDate())),marks);
+  // Keep the visible weekday and number as the button name. Announce the full date and saved visits separately.
+  b.append(el("small",null,k===today?"Today":d.toLocaleDateString(undefined,{weekday:"short"}))," ",el("b",null,String(d.getDate())),marks);
   const kept=["dawn","dusk"].filter(p=>state.entries[k+"|"+p]);
-  b.setAttribute("aria-label",d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(kept.length?", "+kept.join(" and ")+" kept":""));
-  b.onclick=()=>go(k,phase);box.append(b);
+  b.setAttribute("aria-description",d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(kept.length?", "+kept.join(" and ")+" kept":""));
+  b.onclick=()=>{if(go(k,phase))box.querySelector("[aria-current]")?.focus({preventScroll:true})};box.append(b);
  }
  requestAnimationFrame(()=>{const c=box.querySelector("[aria-current]");if(c)box.scrollLeft=c.offsetLeft-box.clientWidth/2+c.offsetWidth/2});
 }
@@ -106,22 +114,26 @@ function days(){
 function show(){
  const e=state.entries[key()]||{},w=WORDS[phase];
  main.dataset.phase=phase;
+ $("guided-tending").href="explore.html#daily/"+date+"/"+phase;
+ $("tend-status").textContent="";
  $("phase-dawn").setAttribute("aria-pressed",String(phase==="dawn"));$("phase-dusk").setAttribute("aria-pressed",String(phase==="dusk"));
  $("tend-date").textContent=(date===today?"Today · ":"")+nice(date)+" · "+(phase==="dawn"?"Dawn":"Dusk");
  $("tend-prompt").textContent=w.prompt;$("spoon-label").textContent=w.spoons;$("notes-label").textContent=w.notes;$("notes").placeholder=w.ph;
- for(const f of ["mood","spoons","card","dream","practice","minutes","notes"])form.elements[f].value=e[f]??"";
+ for(const f of ["mood","spoons","fatigue","card","dream","practice","minutes","notes","support"])form.elements[f].value=e[f]??"";
+ $("support").placeholder=phase==="dawn"?"A little help with…":"Tonight I can let go of…";
  picker.mood();picker.practice();spoons();cardFace();
- $("tend-state").textContent=e.savedAt?"Kept on "+new Date(e.savedAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Change anything and keep it again.":storageOK?"Nothing kept for this "+(phase==="dawn"?"morning":"evening")+" yet.":"This browser can’t keep pages right now. You can still reflect here.";
+ $("tend-state").textContent=e.savedAt?"Kept on "+new Date(e.savedAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Change anything and keep it again.":storageOK?"Nothing kept in this browser for this "+(phase==="dawn"?"morning":"evening")+" yet.":"This browser can’t keep pages right now. You can still reflect here.";
  $("delete").hidden=!e.savedAt;
  dirty=false;days();renderHistory();
  window.Garden?.setArt?.(phase==="dawn"?"sun-room":"moon-room");
 }
 function go(nextDate,nextPhase){
+ if(nextDate===date&&nextPhase===phase)return true;
  if(dirty&&!confirm("Leave this page without keeping it? Keep it first if you want it."))return false;
  date=nextDate;phase=nextPhase;history_replace();show();return true;
 }
 const history_replace=()=>{try{history.replaceState(null,"","#"+date+"/"+phase)}catch{}};
-function changed(){dirty=true;$("tend-status").textContent="Not kept yet.";}
+function changed(){dirty=true;$("tend-state").textContent="Changes stay here until you choose Keep this page.";$("tend-status").textContent="Not kept yet.";}
 form.addEventListener("input",e=>{if(e.target.name)changed()});
 $("phase-dawn").onclick=()=>go(date,"dawn");$("phase-dusk").onclick=()=>go(date,"dusk");
 
@@ -130,14 +142,14 @@ function renderHistory(){
  const keys=Object.keys(state.entries).sort().reverse();
  if(!keys.length){const li=el("li","page-empty","No pages kept yet. The first one can be a single word.");ul.append(li);return}
  for(const k of keys){const [d,p]=k.split("|"),e=state.entries[k]||{},li=el("li"),b=el("button");b.type="button";
-  const dot=el("span","dot "+p);dot.setAttribute("aria-hidden","true");const mid=el("div");mid.append(el("b",null,nice(d)+" · "+(p==="dawn"?"Dawn":"Dusk")),el("small",null,[e.mood,e.notes&&("“"+String(e.notes).slice(0,60)+(String(e.notes).length>60?"…":"")+"”")].filter(Boolean).join(" · ")||"A page kept"));
+  const dot=el("span","dot "+p);dot.setAttribute("aria-hidden","true");const mid=el("div");mid.append(el("b",null,nice(d)+" · "+(p==="dawn"?"Dawn":"Dusk")),el("small",null,[e.mood,e.support&&String(e.support).slice(0,60),e.notes&&("“"+String(e.notes).slice(0,60)+(String(e.notes).length>60?"…":"")+"”")].filter(Boolean).join(" · ")||"A page kept"));
   b.append(dot,mid,el("small",null,"Open"));b.onclick=()=>{if(go(d,p))scrollTo({top:0,behavior:reduce.matches?"auto":"smooth"})};li.append(b);ul.append(li)}
 }
 
 form.addEventListener("submit",e=>{
  e.preventDefault();
  const before=state.entries[key()],fields={};
- for(const f of ["mood","spoons","card","dream","practice","minutes","notes"])fields[f]=String(form.elements[f].value??"").slice(0,f==="card"?200:5000);
+ for(const f of ["mood","spoons","fatigue","card","dream","practice","minutes","notes","support"])fields[f]=String(form.elements[f].value??"").slice(0,f==="card"?200:5000);
  state.entries[key()]={...before,...fields,savedAt:new Date().toISOString()};
  if(write()){dirty=false;show();say("Kept on this device. This page is yours.");window.Garden?.lumina?.act?.("nod")}
  else{if(before)state.entries[key()]=before;else delete state.entries[key()];say("This browser couldn’t keep it. Copy your words somewhere safe before leaving.")}

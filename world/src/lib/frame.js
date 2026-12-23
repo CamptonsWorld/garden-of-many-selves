@@ -409,7 +409,7 @@ function createParticles(field, uniforms) {
  * @param options.samples MSAA for the scene. options.fireScale the flames' pixels against the screen's.
  * @param options.bloom, options.exposure the finish. Both can be changed later on the frame.
  */
-export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, bloom = 0.22, exposure = 1, flameHeight = 1.5 } = {}) {
+export function createFrame(renderer, field, { samples = 4, bloomLevels = 5, fireScale = 0.5, bloom = 0.22, exposure = 1, flameHeight = 1.5 } = {}) {
   const hdr = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
   const depth = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
   depth.minFilter = depth.magFilter = THREE.NearestFilter;
@@ -418,7 +418,7 @@ export function createFrame(renderer, field, { samples = 4, fireScale = 0.5, blo
   const rtFire = new THREE.WebGLRenderTarget(1, 1, { ...hdr, depthBuffer: false });
   const rtDown = [];
   const rtUp = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < Math.max(2, Math.min(5, bloomLevels)); i++) {
     rtDown.push(new THREE.WebGLRenderTarget(1, 1, { ...hdr, depthBuffer: false }));
     rtUp.push(new THREE.WebGLRenderTarget(1, 1, { ...hdr, depthBuffer: false }));
   }

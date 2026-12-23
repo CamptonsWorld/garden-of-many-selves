@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#112323">
+  <title>Heart Crystal Cave · The Garden in 3D</title>
+  <meta name="description" content="Follow a glimmer beneath Healing Waters. Walk the mossy bank with Fairy Lumina or rest with a rose-quartz heart.">
+  <link rel="icon" href="../ui/icon-32.png">
+  <link rel="stylesheet" href="garden.css">
+  <link rel="stylesheet" href="cave.css">
+</head>
+<body class="grotto">
+  <main>
+    <canvas id="waterlight" tabindex="0" aria-label="Walk beside a turquoise pool. The Lantern Heart is on the left, Stillwater across the water, and Cascade on the right." aria-describedby="controls"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <header class="rim">
+      <a id="home" href="water.html">‹ Healing Waters</a>
+      <h1>Heart Crystal Cave</h1>
+      <nav class="hud-actions" aria-label="Cave controls">
+        <button id="help" aria-haspopup="dialog">Paths</button>
+      </nav>
+    </header>
+    <div id="stick" aria-hidden="true"><span></span></div>
+    <div id="dock" hidden>
+      <p id="invitation">Touch a heart or follow the stones.</p>
+      <div id="near" hidden>
+        <button id="reflect" aria-haspopup="dialog"></button>
+        <button id="leave" aria-label="Return to the entrance">Step back</button>
+      </div>
+      <nav id="hearts" aria-label="Walk to a heart">
+        <button data-stop="gentleness" aria-label="Visit the Lantern Heart">Lantern</button>
+        <button data-stop="room" aria-label="Visit the Stillwater Heart">Stillwater</button>
+        <button data-stop="receive" aria-label="Visit the Cascade Heart">Cascade</button>
+      </nav>
+    </div>
+    <p class="sr" id="announce" role="status"></p>
+    <div id="threshold">
+      <div>
+        <img src="../ui/emblem.svg" width="52" height="52" alt="">
+        <h2>The Heart Crystal Cave</h2>
+        <p id="finding" role="status">Following the glimmer beneath the creek…</p>
+        <a data-painted href="../heart-cave.html">Visit the painted cave</a>
+        <a data-exit href="water.html">Return to Healing Waters</a>
+        <noscript><p>The 3D visit needs JavaScript. All three hearts are in the painted cave.</p></noscript>
+      </div>
+    </div>
+  </main>
+  <dialog id="paths" aria-labelledby="directions">
+    <button data-close aria-label="Close paths" autofocus>×</button>
+    <h2 id="directions">Beside the pool</h2>
+    <p id="controls">Drag to look around. Touch a stone to walk there, or use the thumb circle. On a keyboard, walk with W A S D, turn with the arrow keys, and look up or down with ↑ and ↓.</p>
+    <p>Choose a heart by name or press 1, 2 or 3. When you arrive, press E for its reflection. Touch the pool to make a ripple. Escape brings you back.</p>
+    <button id="still" aria-pressed="false">Still the water and movement</button>
+    <button id="entrance">Return to the entrance</button>
+    <nav aria-label="Other paths">
+      <a data-painted href="../heart-cave.html">Visit the painted cave</a>
+      <a href="water.html">Healing Waters</a>
+      <a href="cove.html?walk&amp;via=cave">The Cove Community</a>
+      <a href="../map.html#map">Garden Map</a>
+      <a href="../atlas.html">Personal Atlas</a>
+      <a href="../tending.html">Daily Tending</a>
+    </nav>
+  </dialog>
+  <dialog id="pause" aria-labelledby="heart-name">
+    <button data-close aria-label="Close reflection" autofocus>×</button>
+    <div id="picture"></div>
+    <div class="reading">
+      <p id="theme"></p>
+      <h2 id="heart-name"></h2>
+      <div id="prompt"></div>
+      <button data-close>Stay beside this heart</button>
+      <a data-painted href="../heart-cave.html">Open the painted reflection</a>
+    </div>
+  </dialog>
+  <script type="module">
+    import('./src/places/cave.js').catch(error => {
+      console.warn('The cave could not open in 3D.',error);
+      document.querySelector('#finding').textContent='The 3D view couldn’t open here. The three hearts are waiting in the painted cave.';
+      document.querySelector('#threshold').hidden=false;
+    });
+  </script>
+</body>
+</html>

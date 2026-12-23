@@ -166,7 +166,8 @@ const OFFERS=[
 const $=id=>document.getElementById(id);
 $("offers").innerHTML=OFFERS.map(o=>'<button type="button" class="offer'+(o.soon?" soon":"")+'" data-id="'+o.id+'" aria-haspopup="dialog"><span class="pic" style="background-image:url(\''+o.thumb+'\')"></span><span class="body"><span class="tagline">'+o.kicker+'</span><h3>'+o.title+'</h3><p>'+o.short+'</p><span class="more">'+(o.soon?"See what’s growing":"See how it flows")+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>').join("");
 // load full-size art after first paint
-requestIdleCallback?requestIdleCallback(swap):setTimeout(swap,600);
+if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(swap);
+else setTimeout(swap,600);
 function swap(){document.querySelectorAll(".offer").forEach(b=>{const o=OFFERS.find(x=>x.id===b.dataset.id),i=new Image();i.onload=()=>b.querySelector(".pic").style.backgroundImage="url('"+o.img+"')";i.src=o.img})}
 // tilt + parallax + light
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;

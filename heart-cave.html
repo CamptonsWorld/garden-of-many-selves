@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="A hidden cave beneath Healing Waters. Visit three heart crystals, reflect on one, or rest beside the water.">
   <title>The Heart Crystal Cave · Garden of Many Selves</title>
+  <!-- Constrain the artwork even while the external styles are on their way. -->
+  <style>main img{max-width:100%;height:auto}</style>
   <link rel="stylesheet" href="heart-cave.css">
   <script defer src="heart-cave.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
@@ -16,6 +18,7 @@
     <section class="opening" aria-labelledby="cave-title">
       <p class="kicker">A secret beneath Healing Waters</p>
       <h1 id="cave-title">The Heart Crystal Cave</h1>
+      <p class="cave-paths"><a id="walk-cave" href="world/cave.html?via=painting">Walk inside the cave in 3D</a><a href="creek.html">A Glimmer in the Creek · Follow the painted path</a></p>
       <p>Light from the pool ripples over the stone. Three rose-colored hearts have caught it. Touch one in the picture, choose by name below, or stay by the water a while.</p>
     </section>
     <figure>
@@ -31,6 +34,7 @@
       <details id="gentleness" data-reflection>
         <summary><span>The Lantern Heart</span><small>Gentleness toward yourself</small></summary>
         <div class="response">
+          <img class="heart-scene" src="art/heart-lantern-lumina.webp" width="900" height="507" loading="lazy" decoding="async" alt="Fairy Lumina embraces the softly glowing Lantern Heart.">
           <p>Its light warms one small patch of stone, and that is enough. <em>If someone you cared about felt as you do today, what would you say to them?</em></p>
           <p>If those words feel too big for yourself, borrow just one.</p>
         </div>
@@ -38,6 +42,7 @@
       <details id="room" data-reflection>
         <summary><span>The Stillwater Heart</span><small>Giving a feeling some room</small></summary>
         <div class="response">
+          <img class="heart-scene" src="art/heart-stillwater-lumina.webp" width="900" height="507" loading="lazy" decoding="async" alt="Fairy Lumina keeps quiet company beside the Stillwater Heart.">
           <p>The pool holds both the lantern’s gleam and the ceiling’s shadow. <em>Is there a feeling you could let be here for a moment without having to explain it?</em></p>
           <p>It’s fine to leave the question unanswered.</p>
         </div>
@@ -45,6 +50,7 @@
       <details id="receive" data-reflection>
         <summary><span>The Cascade Heart</span><small>Receiving care</small></summary>
         <div class="response">
+          <img class="heart-scene" src="art/heart-cascade-lumina.webp" width="900" height="507" loading="lazy" decoding="async" alt="Fairy Lumina with the rose-quartz Cascade Heart.">
           <p>For a moment, the falling water rests in the pool. <em>What kind of care would you welcome today if you didn’t have to earn it first?</em></p>
           <p>It can be as ordinary as a glass of water, a quiet minute, or the company of someone you trust.</p>
         </div>

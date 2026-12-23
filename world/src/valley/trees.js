@@ -570,6 +570,8 @@ export function createTrees(field, { cards = 1 } = {}) {
   const matrix = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new V3(0, 1, 0);
+  const canopy = [], viewCone = new THREE.Frustum();
+  const viewProj = new THREE.Matrix4(), bounds = new THREE.Sphere();
   kinds.forEach((kind, k) => {
     const mine = trees.filter((t) => t[2] === k);
     if (!mine.length) return;
@@ -585,6 +587,9 @@ export function createTrees(field, { cards = 1 } = {}) {
     });
     leaves.frustumCulled = wood.frustumCulled = core.frustumCulled = false;
     group.add(wood, core, leaves);
+    // Keep the trunk and crown silhouettes. Only nearby trees need individual leaf sprays.
+    if (k !== 0) canopy.push({leaves,wood,core,mine,matrices:leaves.instanceMatrix.array.slice(),
+      radius:Math.max(kind.height,kind.crown*2)+4,shown:new Uint8Array(mine.length).fill(2)});
   });
 
   // ---- their shade on the ground ----
@@ -600,6 +605,33 @@ export function createTrees(field, { cards = 1 } = {}) {
   return {
     group,
     trees,
+    detail(camera, reach) {
+      const eye = camera.position;
+      camera.updateMatrixWorld();
+      viewCone.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      for(const {leaves,wood,core,mine,matrices,shown,radius} of canopy) {
+        let dirty=false;
+        for(let i=0;i<mine.length;i++) {
+          const [x,z,,scale] = mine[i], y=matrices[i*16+13];
+          bounds.center.set(x,y,z); bounds.radius=radius*scale+5;
+          const range=reach+(shown[i]===2?16:0);
+          // Off camera, no geometry. Distant trees retain their trunk and shaded canopy.
+          const visible=!viewCone.intersectsSphere(bounds) ? 0 :
+            (eye.distanceToSquared(bounds.center)<range*range ? 2:1);
+          if(shown[i]!==visible){shown[i]=visible;dirty=true}
+        }
+        if(!dirty) continue;
+        let n=0, sprays=0;
+        for(let i=0;i<shown.length;i++)if(shown[i]){
+          const transform=matrices.subarray(16*i,16*i+16);
+          wood.instanceMatrix.array.set(transform,16*n);
+          core.instanceMatrix.array.set(transform,16*n++);
+          if(shown[i]===2) leaves.instanceMatrix.array.set(transform,16*sprays++);
+        }
+        wood.count=core.count=n; leaves.count=sprays;
+        for (const mesh of [wood,core,leaves])mesh.instanceMatrix.needsUpdate=true;
+      }
+    },
     /** Lays every crown's shadow on the ground for this sun. Call when the hour changes. */
     cast(sunDir) {
       data.fill(0);

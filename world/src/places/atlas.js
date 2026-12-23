@@ -23,7 +23,7 @@ const PAGES = [
     kept: () => flowers().map((f) => ({ date: f.date, when: nice(f.date), title: f.title || flowerName(f.flower), note: f.note, art: f.flower })) },
   { id: 'plot', name: 'Intention Plot', words: 'Plant an intention, tend it at your pace, and harvest or release it when you’re ready.', go: ['Visit the Intention Plot', '../intentions.html?from=atlas'], none: 'Nothing planted yet. Bare soil is resting, not empty.',
     kept: () => plots().beds.map((b) => ({ when: 'Growing', title: String(b.name || 'An intention') })) },
-  { id: 'grove', name: 'Quiet Grove', words: 'Take an unhurried pause with an optional breathing practice or a moment of rest.', go: ['Visit Quiet Grove', '../index.html?from=atlas#grove'], place: ['grove', 'Walk to the grove'], none: 'Nothing is kept here. Rest doesn’t need a record.', kept: () => [] },
+  { id: 'grove', name: 'Quiet Grove', words: 'Rest on the mossy bench beneath the birches.', go: ['Visit Quiet Grove', '../index.html?from=atlas#grove'], place: ['grove', 'Walk to the grove'], none: 'Nothing is kept here. Rest doesn’t need a record.', kept: () => [] },
 ];
 
 // ---- what is painted in the book ----------------------------------------------------------------------------------------------------------------

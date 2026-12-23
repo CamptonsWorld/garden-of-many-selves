@@ -1,11 +1,29 @@
 'use strict';
 (() => {
-  if(new URLSearchParams(location.search).get('from')==='water-3d'){for(const link of document.querySelectorAll('a[href="map.html#room-water"]'))link.href='world/water.html';}
+  const from = new URLSearchParams(location.search).get('from');
+  const walk = document.getElementById('walk-cave');
+  const home = new Map([['cove-3d', 'cove'], ['water-3d', 'water'], ['trail', 'trail']]).get(from) || 'painting';
+  if (home === 'trail') {
+    const back = document.querySelector('header a');
+    back.href = 'trail.html?view=inside#water';
+    back.textContent = '‹ Healing Waters on the trail';
+  } else if (home === 'water') {
+    for (const link of document.querySelectorAll('a[href="map.html#room-water"]')) link.href = 'world/water.html';
+  } else if (home === 'cove') {
+    const back = document.querySelector('header a');
+    back.href = 'world/cove.html?walk&via=cave';
+    back.textContent = '‹ Back to the Cove Community';
+  }
+  function setWalk(id = '') {
+    walk.href = 'world/cave.html?via=' + home + (id ? '#' + id : '');
+  }
+  setWalk();
   const objects = new Map([...document.querySelectorAll('[data-reflection]')].map(node => [node.id, node]));
   const hearts = [...document.querySelectorAll('[data-heart]')];
   function choose(id, focus) {
     const target = objects.get(id);
     if (!target) return;
+    setWalk(id);
     for (const node of objects.values()) node.open = node === target;
     for (const link of hearts) {
       if (link.hash.slice(1) === id) link.setAttribute('aria-current', 'true');
@@ -23,6 +41,7 @@
   for (const node of objects.values()) node.addEventListener('toggle', () => {
     if (node.open) choose(node.id, false);
     else if (![...objects.values()].some(item => item.open)) {
+      setWalk();
       for (const link of hearts) link.removeAttribute('aria-current');
     }
   });

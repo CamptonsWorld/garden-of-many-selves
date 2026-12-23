@@ -43,6 +43,7 @@
   /** What this place is for, in the site's own words (ui/paths.js). */
   function here() {
     const T = window.GardenTrail, room = place === "meadow" || place === "index" ? "self" : place === "observatory" ? "intuition" : place;
+    if (place === "fairy") return ["The Fairy House","Look for the acorn lantern, a tiny tea table and a rose stone."];
     if (place === "heart") return ["Heart of the Tree", "Every door has a sign over it: where it leads and what waits there. Walk through one and you are in that place."];
     if (T?.names?.[room] && T.invitation?.[room]) return [T.names[room], T.invitation[room] + "."];
     return null;

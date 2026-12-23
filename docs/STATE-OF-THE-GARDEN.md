@@ -1,9 +1,26 @@
 # State of the Garden
 
-**22 Dec 2026 · Proposed Oracle update.** The written card draw stays available. Exclude recording files and poster images from both source trees and any regenerated copies. See [Oracle recordings](../ORACLE-RECORDINGS.md).
+**23 Dec 2026 · Welcome and former gallery links.** Lumina greets visitors once per tab session, as in the advanced Garden. Her original five lines and 3D figure remain. Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.
+
+**23 Dec 2026 · Painted Garden release.** The Grove keeps its quiet animated bench and offers a Moon Aster on departure.
+The Herbarium paintings lead to two stories and flower games. Saved blooms reopen their memories in the same browser.
+The gold light follows one stretch at a time. The legend names the current stop. Daily Tending starts with room to write
+and keeps the same journal. The Wisdom Library links to Land, water & AI. The illustrated deck and story stay private.
+The new sunrise prism painting accompanies a dedicated response field, a spoon jar, an optional fatigue rating and a shuffle using the existing 22 Major Arcana. Earlier journal pages still open. Full 3D parity is a separate project.
+
+**22 Dec 2026 · Reconciliation for review.** The current public site retains the written card draw. The
+[recording protections](../ORACLE-RECORDINGS.md) still apply to both trees. No new deck is included.
+
+This candidate adds the thirteen-stop Trail and Atlas compass, Campfire at 12, Cove at 13, Fairy House,
+Heart Crystal Cave, Little Lanterns, Mira’s quest and Pool flowers, Amanda’s portrait and guide, and the
+updated Campton paintings. It carries the welcome replay and voice fixes and on-demand Grove and Reiki
+links. Existing account services, saves and settings keep their live behavior. Physical Safari and
+audio checks are still open. Campton’s five-line 3D Lumina welcome and entrance wording stay. Both choices enter directly,
+with no orb or intermediate page. The painted entrance opens the whole map with the Tree of Self lit.
+The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last brought up to date: 19 Dec 2026** (everything merged to `main` through PR 28).
+what is still open. **Last reviewed 23 Dec 2026** (production through PR 37).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -101,12 +118,12 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 **Work in progress**
 - **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
 - Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
-- The Herbarium in the Wisdom Library: not built.
+- The Herbarium is in the Atlas and Reflection Pool. The 3D Library has its own plant notes.
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
 - The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
-- The Wardrobe has no "back to first steps" link. `tending.html` scrolls ~20px sideways at 390px wide.
+- The Wardrobe has no "back to first steps" link.
 - Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
 - Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.

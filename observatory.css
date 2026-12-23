@@ -29,3 +29,9 @@
 .saved-star-notes li button{min-height:44px}
 .chart-workbench .note{font-size:.92rem;color:#dedccd}
 @media(max-width:520px){.observatory-hero{min-height:260px}.birth-fields{grid-template-columns:1fr}}
+
+#amanda{background:radial-gradient(ellipse at top right,#38345a,#101b2b 75%);color:#fff2dc;border:1px solid #cfb88680;scroll-margin-top:5rem}
+#amanda details{border-top:1px solid #cfb88659;padding:.45rem 0}
+#amanda summary{cursor:pointer;color:#ffe2a2;padding:.8rem .25rem;font-size:1.13rem;line-height:1.4}
+#amanda summary:focus-visible{outline:2px solid #f0c7ff}
+#amanda-return{margin-top:1rem}

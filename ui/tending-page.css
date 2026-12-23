@@ -1,0 +1,67 @@
+/* Keep the paintings unobscured and the day's question beside its response. */
+#tending .hero-in{min-width:0}
+#tending .sheet-kicker{font:600 .76rem/1.3 var(--g-sans)!important;letter-spacing:.19em}
+#tending .sheet-lead{margin-top:.45rem}
+#tending #guided-tending{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .3rem;vertical-align:middle;margin:.7rem 0 0 .75rem;text-decoration:underline;text-underline-offset:4px;font:500 1.05rem/1.3 var(--g-serif);color:#ffdf9a}
+#tending .phase-switch{vertical-align:middle;margin-top:.7rem}
+#tending .phase-switch button{min-height:40px;box-sizing:border-box}
+#tending .days{margin-top:.65rem}
+#tending .tend-grid{margin-top:5px}
+#tending .tend-mark{display:grid;place-items:center;color:#946023}
+#tending .tend-mark svg{display:block;max-width:100%}
+#tending[data-phase=dusk] .tend-mark{color:#604367}
+#tending[data-phase=dawn] .tend-mark .dusk,#tending[data-phase=dusk] .tend-mark .dawn{display:none}
+#tending #tend-date{font:600 .86rem/1.4 var(--g-sans)!important;text-transform:none!important;letter-spacing:.035em;margin:0 0 7px}
+#tending #tend-state{font:400 .94rem/1.4 var(--g-sans)!important;margin:6px 0 0}
+#tending .first-note textarea{margin:8px 0 12px;min-height:90px}
+#tending .first-note .sh-row{gap:12px}
+#tending .first-note .muted{line-height:1.42}
+#tending .first-note h2{margin-top:0}
+@media(max-width:730px){
+ #tending .sheet-title{font-size:clamp(1.7rem,8.3vw,2.45rem)!important}
+ #tending .sheet-lead{font-size:1.12rem!important;line-height:1.3}
+ #tending .prompt-card{grid-template-columns:46px 1fr;gap:12px;align-items:start;text-align:left;justify-items:stretch;padding:19px 16px}
+ #tending .tend-mark svg{width:46px;height:46px}
+ #tending #tend-prompt{font-size:1.35rem!important;line-height:1.22!important}
+ #tending .phase-switch button{font-size:.66rem;letter-spacing:.07em;padding:8px 10px}
+ #tending #guided-tending{font-size:1rem;margin-left:4px}
+ #tending .days{margin-top:6px;padding-bottom:6px}
+}
+@media(max-width:359px){#tending #guided-tending{margin:0;display:flex;width:max-content}}
+#tending .prompt-card{align-items:start}
+#tending .prompt-card>div,#tending .card-slot>div,#tending .spoon-jar>div{min-width:0}
+#tending .prompt-card textarea{display:block;margin:12px 0;min-height:88px}
+#tending #tend-state{margin:0;flex:1 1 13rem}
+#tending .spoon-jar{grid-template-columns:minmax(74px,32%) minmax(0,1fr);gap:10px}
+#tending .spoon-jar .jar{width:100%;height:auto;max-width:144px;justify-self:center}
+#tending .spoon-jar svg{display:block;height:auto;overflow:hidden}
+#tending .spoon-ctrl{gap:6px;flex-wrap:wrap}
+#tending .spoon-ctrl output{min-width:2.1ch;font-variant-numeric:tabular-nums}
+#tending .spoon-ctrl button{flex:0 0 44px;width:44px;height:44px}
+#tending .spoon-jar p{margin:.2rem 0 .55rem}
+#tending .fatigue-check{margin-top:14px;padding-top:14px;border-top:1px solid #ac843268}
+#tending .fatigue-check label{font:600 1.16rem/1.3 var(--g-text);letter-spacing:0;text-transform:none;color:var(--sh-ink)}
+#tending .fatigue-check select{margin:.5rem 0;min-height:46px}
+#tending .fatigue-check small{display:block;font-size:1rem}
+#tending .tend-source summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--sh-plum);padding:.7rem 0;font:600 1.08rem/1.3 var(--g-text)}
+#tending .tend-source p,#tending .tend-source a{font:400 1.08rem/1.4 var(--g-text)!important}
+#tending .card-slot{grid-template-columns:minmax(72px,30%) minmax(0,1fr);gap:14px}
+#tending .card-slot .face{justify-self:center;width:min(100%,126px);overflow-wrap:anywhere}
+#tending .card-slot img{width:100%;height:100%;object-fit:contain}
+#tending .card-slot label{display:block;font:500 1.05rem/1.25 var(--g-text);color:var(--sh-ink);letter-spacing:0;text-transform:none}
+#tending .card-slot input{margin-top:6px}
+#tending #shuffle-day{font-size:.93rem;letter-spacing:.03em;white-space:normal;min-height:44px;margin-bottom:.55rem;padding:10px 13px}
+#tending .day-deck{margin:.15rem 0 .65rem;font:italic 1.05rem/1.32 var(--g-text)}
+#tending #card-hint{margin:.5rem 0 0;line-height:1.28}
+#tending #draw-reading{margin:1rem 0 0;line-height:1.38;font-size:1.18rem}
+#tending #draw-reading:empty{display:none}
+@media(max-width:460px){
+ #tending .prompt-card .response{grid-column:1/-1}
+ #tending .prompt-card textarea{margin-top:0}
+ #tending .spoon-jar{grid-template-columns:minmax(74px,29%) minmax(0,1fr)}
+}
+@media(max-width:360px){
+ #tending .spoon-jar,#tending .card-slot{grid-template-columns:1fr;justify-items:center}
+ #tending .spoon-jar .jar{width:88px}
+ #tending .card-slot .face{width:90px}
+}

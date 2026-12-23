@@ -79,7 +79,7 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
 /* the map */
 .gmap{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,10,8,.72);backdrop-filter:blur(3px);animation:fade .35s}
 @keyframes fade{from{opacity:0}}
-.gmap-frame{width:min(1180px,94vw);padding:18px 22px 14px;box-sizing:border-box;background:var(--plaque);border:1px solid rgba(233,201,131,.5);border-radius:22px;box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.16),0 40px 90px -20px #000}
+.gmap-frame{width:min(1140px,94vw);padding:18px 22px 14px;box-sizing:border-box;background:url(../ui/orn/grain.svg),linear-gradient(#1a3028,#0a1914);border:1px solid rgba(233,201,131,.5);border-radius:22px;box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.16),0 40px 90px -20px #000}
 .gmap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .gmap-head h2{margin:.1em 0 0;font:400 1.5rem var(--display);letter-spacing:.06em;color:var(--gold-hi)}
 .gmap-art{position:relative;aspect-ratio:3/2;max-height:72vh;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.3)}
@@ -88,15 +88,56 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
 .gmap-foot b{color:var(--gold-hi);font-weight:500}
 .gmap-foot a{color:var(--gold-hi);text-underline-offset:3px;pointer-events:auto}
 .gmap-foot a:hover{color:#fff4d6}
-.pin{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);cursor:pointer}
-.pin i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0 25%,#f4b860 60%,rgba(244,184,96,0) 72%);box-shadow:0 0 16px 4px #f4b86088}
-.pin span{padding:2px 10px;border-radius:999px;font:600 .64rem var(--display);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:rgba(8,19,15,.78);border:1px solid rgba(233,201,131,.35);transition:background .2s}
-.pin:hover span,.pin:focus-visible span{background:rgba(64,48,16,.92);border-color:var(--gold)}
-.pin em{font:italic 400 .8rem var(--text);padding:0 8px;border-radius:8px;background:rgba(8,19,15,.7);opacity:0;transition:opacity .2s}
-.pin:hover em,.pin:focus-visible em{opacity:1}
-.pin.here i{width:22px;height:22px;animation:here 1.8s ease-in-out infinite}
-.pin.here span{color:#241804;background:linear-gradient(180deg,#fff0c4,#d8a954);border-color:#fff1c8}
-@keyframes here{50%{box-shadow:0 0 30px 10px #f4b860cc}}
+/* The 3D meadow map uses the same numbered stops as the Trail. */
+.gmap-frame{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 18px;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+.gmap-head,.gmap-foot{grid-column:1/-1;margin:0}
+.gmap-art{align-self:center;width:100%;max-height:none;box-sizing:border-box}
+.gmap-head{position:sticky;top:-1px;z-index:2;background:#1a3028;padding:4px;border-radius:12px;gap:8px}
+.gmap-key{display:grid;gap:4px;align-content:center}
+.gmap-key a,.pin{display:flex;align-items:center;border:1px solid #d5b67566;color:var(--gold-hi);text-decoration:none;background:#0a211bea}
+.gmap-key a{min-height:33px;gap:8px;padding:2px 10px;line-height:1.1;box-sizing:border-box;border-radius:10px}
+.gmap-key b{font:600 .74rem var(--display);min-width:1.3rem;text-align:center}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;justify-content:center;transform:translate(-50%,-50%);font:600 .85rem var(--display);box-shadow:0 1px 8px #041913,0 0 0 2px #f9d38999}
+.pin.here,.gmap-key [aria-current]{background:linear-gradient(#fff3c7,#d5a955);color:#291b08}
+.pin.fire{background:#622b12;color:#ffefbb;box-shadow:0 0 13px #ffac58;border-color:#ffc778}
+.pin:is(:hover,:focus-visible),.gmap-key a:is(:hover,:focus-visible){outline:2px solid #ffe5a8;outline-offset:2px;box-shadow:0 0 14px #ffd178}
+@media(max-width:950px),(max-height:720px){
+ .gmap-frame{grid-template-columns:1fr;padding:10px 14px;gap:10px;width:min(96vw,670px)}
+ .gmap-head h2{font-size:1.02rem;line-height:1.15}
+ .gmap-head .gbtn{font-size:.75rem;padding:7px 11px}
+ .gmap-head kbd{display:none}
+ .gmap-key{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gmap-key a{font-size:.88rem;padding:4px 6px;gap:4px;min-height:40px}
+ .gmap-key b{min-width:1rem;font-size:.68rem}
+ .gmap-foot{font-size:.86rem;line-height:1.3}
+ .pin{width:26px;height:26px;font-size:.72rem}
+ .pin.fire{margin-left:-28px}
+}
+@media(max-width:370px){
+ .gmap-key a{font-size:.81rem}
+ .pin{width:23px;height:23px}
+ .pin.fire{margin-left:-24px}
+}
+@media(max-width:700px){
+ body:has(#start) .hud-top{padding:8px;gap:5px}
+ body:has(#start) .hud-title{padding:4px 7px;box-sizing:border-box;min-height:38px;text-align:center}
+ body:has(#start) .hud-title span{font-size:.76rem;line-height:1.08}
+ body:has(#start) .hud-title :is(small,img){display:none}
+ body:has(#start) .hud-actions{gap:5px;flex-shrink:0}
+ body:has(#start) .hud-actions .gbtn{white-space:nowrap;font-size:.62rem;padding:6px 7px;box-sizing:border-box}
+ body:has(#start) .hud-actions kbd{display:none}
+}
+@media(max-width:350px){
+ body:has(#start) .hud-title span{font-size:.67rem;letter-spacing:.02em}
+}
+html.gc-touch #start{padding:0 12px calc(170px + env(safe-area-inset-bottom))}
+html.gc-touch .start-plaque{padding:14px 18px}
+html.gc-touch .start-plaque .keys{line-height:1.4}
+@media(max-height:520px) and (orientation:landscape){
+ html.gc-touch #start{align-items:center;padding:20px 20% 0}
+ html.gc-touch .start-plaque h2{font-size:1rem}
+ html.gc-touch .start-plaque .keys{font-size:.81rem}
+}
 .pin-you{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--lilac);box-shadow:0 0 0 3px rgba(8,19,15,.8),0 0 18px 4px #d6c1f0aa}
 
 @media (max-width:640px){
@@ -145,3 +186,11 @@ html.calm #step{transition:none}
 .hud-top #waylinks.way-extra a:is(:hover,:focus-visible,[aria-current]){color:#241804;outline:none;background:linear-gradient(180deg,#fff0c4,#f0cf86 30%,#d8a954 65%,#b98634);text-shadow:0 1px 0 rgba(255,246,214,.6);box-shadow:0 0 18px -6px #f4b860}
 .hud-top #waylinks.way-extra a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 @media (max-width:1050px){.hud-top #waylinks.way-extra a{min-height:32px;padding:0 11px;font-size:.6rem;letter-spacing:.12em;gap:6px}.hud-top #waylinks.way-extra a svg{width:14px;height:14px}}
+
+/* Preserve a usable painted exit even in a short landscape viewport. */
+#loading.painted-way{overflow:auto;padding:1rem}
+.painted-way .veil-inner{max-width:31rem}
+.painted-way .veil-line{font:1.18rem/1.35 var(--text);opacity:1;margin:1rem auto 1.5rem;text-wrap:balance}
+.restore-3d{color:var(--ink);text-align:center;width:min(26rem,80vw);padding:1.5rem}
+.restore-3d::backdrop{background:#02100fd6}
+.restore-3d .gbtn,.painted-way .gbtn{min-height:44px;box-sizing:border-box;margin:.3rem;font-size:.85rem}

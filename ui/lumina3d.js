@@ -137,6 +137,11 @@ const envelope = (t, dur, inn = 0.35, out = 0.45) => Math.min(ease(t / inn), eas
 // her welcome, where she fills the screen; the same skeleton, so the same clips play on both
 export async function mountLumina3D({ detail = false } = {}) {
   if (!window.WebGL2RenderingContext || navigator.connection?.saveData) throw new Error('no 3D here');
+  // Probe the real drawing surface before fetching models. Some browsers
+  // expose WebGL2RenderingContext but cannot allocate a context.
+  const surface = document.createElement('canvas');
+  const context = surface.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' });
+  if (!context) throw new Error('WebGL 2 unavailable');
   const man = await loadMan({ base: FIGURE, man: detail ? 'lumina.glb' : 'lumina-bubble.glb', clips: 'bubble-clips.glb' });
   const map = man.meshes[0]?.material?.map;
   if (map) map.colorSpace = THREE.SRGBColorSpace;
@@ -321,7 +326,7 @@ export async function mountLumina3D({ detail = false } = {}) {
   // One WebGL renderer draws every view, each into a corner of its own off-page canvas, and each view's canvas on
   // the page copies its picture from there. (A renderer per view meant a WebGL context per view: opening each one
   // froze the page for most of a second, and each held its own copy of her textures and shaders.)
-  const gl = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true, powerPreference: 'low-power' });
+  const gl = new THREE.WebGLRenderer({ canvas: surface, context, alpha: true });
   gl.outputColorSpace = THREE.SRGBColorSpace;
   gl.setPixelRatio(1);
   gl.setScissorTest(true);
@@ -332,6 +337,18 @@ export async function mountLumina3D({ detail = false } = {}) {
     if (w !== glW || h !== glH) { gl.setSize(w, h, false); glW = w; glH = h; }
   }
   const views = [];
+  surface.addEventListener('webglcontextlost', () => {
+    stop();
+    for (const view of views) {
+      view.ready = false;
+      view.host.classList.remove('lumi3d-on');
+      if (view.f === FRAMES.walk) view.host.classList.add('painted');
+    }
+  });
+  surface.addEventListener('webglcontextrestored', () => {
+    views.forEach(view => render(view, true));
+    start();
+  });
   function mount(host, { frame = 'face', active = null } = {}) {
     const canvas = document.createElement('canvas');
     canvas.className = 'lumi3d';
@@ -359,6 +376,7 @@ export async function mountLumina3D({ detail = false } = {}) {
   }
   const _h = new THREE.Vector3(), _p = new THREE.Vector3();
   function render(view, now = false) {
+    if (context.isContextLost()) return;
     const r = view.canvas.getBoundingClientRect(); // (the canvas's own size: in the guide panel it fills only a corner)
     if (r.width < 1 || r.height < 1) return;
     // sharp on high-density screens, but no more than about two million pixels for a big view (or the frame's own
@@ -389,7 +407,11 @@ export async function mountLumina3D({ detail = false } = {}) {
     scene.background = bg;
     view.ctx.clearRect(0, 0, w, h);
     view.ctx.drawImage(gl.domElement, 0, glH - h, w, h, 0, 0, w, h);
-    if (!view.ready) { view.ready = true; view.host.classList.add('lumi3d-on'); }
+    if (!view.ready && !context.isContextLost()) {
+      view.ready = true;
+      if (view.f === FRAMES.walk) view.host.classList.remove('painted');
+      view.host.classList.add('lumi3d-on');
+    }
   }
 
   // --- the loop: 30 frames a second while a view is on screen and the page is in front ---

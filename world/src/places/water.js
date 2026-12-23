@@ -2,7 +2,6 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, ease, fbm, glow, lerp, rng, sheet, taperTube, TAU, time, tinted, V } from './kit.js';
 import { visit } from './visit.js';
-import { writing } from './rites.js';
 
 const POOL = 0.31, R = 2.0, STONE = V(0, 0, -2.62), SIGN = V(0, 1.5, -2.2);
 // the creek: where it runs, and how high the water stands on each of its three steps
@@ -127,6 +126,18 @@ async function build(w) {
   w.dust([[-4, 0.1, -4], [5, 3, 5]], { count: 170, color: '#fff0b0', size: 0.019 });
   const restLight = glow(V(0.4, 0.8, 0.4), 0.6, '#ffe6a6', 0); root.add(restLight);
 
+  // A small rose-gold glint where the spring spills into the creek.
+  const glint = w.group([2.3, .22, 1.19]);
+  const rose = glow(V(), .51, '#ff978f', .69);
+  const fleck = glow(V(), .145, '#fff1c1', 1);
+  glint.add(rose, fleck);
+  w.each(() => {
+    const light = calm ? .8 : .5 + .5 * Math.sin(time.value * 1.85);
+    rose.material.opacity = .41 + .45 * light;
+    fleck.scale.setScalar(.104 + .08 * light);
+    glint.position.y = .22 + light * .045;
+  });
+
   // a light let go on the water: from the pool, over the spill, away down the creek
   const boat = new THREE.CatmullRomCurve3([V(-0.1, POOL + 0.04, 0.9), V(0.7, POOL + 0.04, 0.8), V(...over(1.8, 0.36)), V(...over(2.4, 0.12)), V(...over(2.7, -0.36)), V(3.7, -0.36, 1.8), V(4.6, -0.36, 3.4), V(5.8, -0.36, 5.6), V(7.8, -0.36, 8.6)]), ember = glow(V(), 0.55, '#ffd07a', 0);
   root.add(ember);
@@ -158,39 +169,38 @@ async function build(w) {
 }
 
 // the offerings, in the site's own words (services.html)
-const BOOK = 'https://planoly.store/danidownloads';
+const BOOK = ['../services.html?from=water#reiki', '../services.html?from=water#reading'];
 const OFFERS = [
   ['Reiki Sessions', 'Complementary wellness', 'A quiet space to pause and receive. See Dani Downloads for current session details or availability.', [['Arrive', 'Settle in. There’s nothing you need to prepare.'], ['Receive', 'A quiet session of Reiki with Dani.'], ['Return gently', 'Take a moment before stepping back into your day.']], 'Check Reiki availability'],
   ['General Question Reading', 'Personal reading', 'Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.', [['Bring a question', 'Choose one question or situation that’s on your mind.'], ['The reading', 'Dani offers a reading around what you brought.'], ['Take it with you', 'Keep what resonates. Note it in your Atlas if you like.']], 'Check reading availability'],
 ];
 visit({
-  id: 'water', name: 'Healing Waters', short: 'the spring', painted: '../map.html#room-water', sit: 'Come to the spring', hello: 'Rest by the shrine, or open Dani’s offerings when you feel ready.',
+  id: 'water', name: 'Healing Waters', short: 'the spring', painted: '../map.html#room-water', sit: 'Come to the spring', hello: 'Rest by the spring, visit the shrine, or look for a glimmer in the creek.',
   lines: ['Following the sound of water', 'Letting the spring fill'], background: '#8f9a56', fog: ['#939c58', 0.027], exposure: 1.02, finish: { warmth: 0.1, saturation: 1.12 }, build,
-  lumina: { at: [-2.15, null, -1.65], toward: [0.4, 5], sun: [-3.4, 7.4, -5.4], sunColor: '#ffdd95', sky: '#a5b088', lamp: [-1.2, 1.2, -1], lampStrength: 2.4 },
+  lumina: { stand: false, at: [-2.15, null, -1.65], toward: [0.4, 5], sun: [-3.4, 7.4, -5.4], sunColor: '#ffdd95', sky: '#a5b088', lamp: [-1.2, 1.2, -1], lampStrength: 2.4 },
   roam: { from: [0.4, 9], face: [0.2, 0], at: [-0.4, 1.4], reach: 8, block: (x, z) => Math.hypot(x, z) < R || creekAt(x, z) < 0.12 },
   views: {
     far: { at: [0.7, 1.9, 12.6], to: [0.5, 0.9, 0], wide: 62 }, path: { at: [0.25, 1.75, 8.9], to: [0.55, 0.85, 0], wide: 64 },
     seat: { at: [0.15, 1.6, 5.9], to: [0.55, 0.92, -0.6], wide: 72 }, shrine: { at: [0.05, 1.35, 1.2], to: [0.02, 1.32, -2.4], wide: 64 },
-    bank: { at: [0.7, 1.2, 3.9], to: [0.9, 0.8, -1], wide: 80 }, water: { at: [0.1, 1.55, 2.9], to: [0, 0.25, 0], wide: 64 },
+    bank: { at: [1.21, 1.39, 3.95], to: [2.3, 0.23, 1.19], wide: 69 }, water: { at: [0.1, 1.55, 2.9], to: [0, 0.25, 0], wide: 64 },
   },
   spots: ({ world, h, button, link, row, choices }) => [
     { id: 'shrine', label: 'Shrine', hint: 'Reiki and Dani’s sessions', at: [0, 1.0, -2.1], hit: [0, 1.35, -2.4], size: [2.3, 1.9, 0.6], aura: 2.4, view: 'shrine', title: 'Sessions with Dani',
       open(body) {
         world.lift(true);
         const box = h('div');
-        const show = (i) => { const [name, kind, say, steps, go] = OFFERS[i]; box.replaceChildren(h('p.eyebrow', kind), h('h3', name), h('p', say), h('ol.kept', ...steps.map(([a, b]) => h('li', h('b', a), h('p', b)))), row(link(`${go} ↗`, BOOK, 'primary'))); };
+        const show = (i) => { const [name, kind, say, steps, go] = OFFERS[i]; box.replaceChildren(h('p.eyebrow', kind), h('h3', name), h('p', say), h('ol.kept', ...steps.map(([a, b]) => h('li', h('b', a), h('p', b)))), row(link(go, BOOK[i], 'primary'))); };
         body.append(h('p', 'Personal readings and Reiki, offered beside the spring where the Garden’s water runs clear.'), choices('Choose an offering', OFFERS.map(([n], i) => [i, n]), show, 0), box,
-          h('p.reader-note', 'Current prices, availability and booking details are handled at Dani Downloads, outside the Garden.'), row(link('All offerings', '../services.html?from=water'), link('Try a free card pile', './oracle.html')));
+          h('p.reader-note', 'Current prices, availability and booking details are handled at Dani Downloads, outside the Garden.'), row(link('All offerings', '../services.html?from=water'), link('Visit the Oracle Nook', './oracle.html')));
         show(0);
         return () => world.lift(false);
       } },
-    { id: 'bank', label: 'Quiet bank', hint: 'Take an unpaced pause', at: [1.75, 0.55, 2.35], hit: [1.3, 0.4, 2.5], size: [1.2, 0.8, 1.0], aura: 1.4, view: 'bank', bare: true, title: 'Nothing to finish', back: 'I’m ready to leave the water',
-      open(body) { world.rest(true); body.append(h('p', 'Let the moment be as short or as long as you need. You don’t have to count, breathe a certain way, or feel any different.'), h('p.soft', 'Watch the water, or follow the soft light over it.'), row(link('Follow a faint glint behind the spring','../heart-cave.html?from=water-3d'))); return () => world.rest(false); } },
-    { id: 'still', label: 'Still water', hint: 'Reflect on a healing or growth moment', at: [-0.5, 0.35, 0.75], hit: [0, 0.3, 0.2], size: [3.2, 0.12, 2.8], aura: 1.5, color: '#bff0d8', view: 'water', title: 'A moment of healing or growth',
+    { id: 'cave', label: 'Faint glint', hint: 'Look between the creek stones', at: [2.3, 0.48, 1.19], hit: [2.3, 0.23, 1.19], size: [1.02, 0.79, 1.0], aura: 1.15, color: '#ffac96', view: 'bank', bare: true, title: 'A glimmer in the creek',
       open(body) {
-        let kind = 'Rest';
-        body.append(h('p', 'What would you like to remember?'), choices('What kind of moment', ['Rest', 'Meditation', 'Breathwork', 'Other experience'].map((k) => [k, k]), (k) => (kind = k), kind));
-        writing(body, { kind: () => kind, label: 'Optional reflection', placeholder: 'Something that eased, or something that grew.', saveLabel: 'Keep it, and let a light go', kept: () => { world.release(); world.lift(true); setTimeout(() => world.lift(false), 6000); }, note: 'Nothing is kept unless you press the button. Then it goes into your Reflection Pool, in this browser only. Browser storage is not encrypted.' });
+        body.append(h('p', 'A rose-colored glimmer slips between the creek stones. Beyond them, you can hear water falling.'),
+          row(link('Follow the faint glint in 3D', './cave.html?via=water', 'primary'),
+            link('Visit the painted cave', '../heart-cave.html?from=water-3d'),
+            link('Follow the creek to the Cove Community', './cove.html?walk&via=water')));
       } },
   ],
 });

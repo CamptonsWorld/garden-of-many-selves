@@ -1,0 +1,34 @@
+*{box-sizing:border-box}
+body{margin:0;background:#081913;color:#fff2d3;font:clamp(17px,1.38vw,21px)/1.5 Georgia,serif}
+main{min-height:100svh;display:grid;grid-template-columns:57% 43%}
+#painting{position:sticky;top:0;height:100svh;overflow:hidden}
+#scene{width:100%;height:100%;object-fit:cover;object-position:var(--x,38%) center;display:block}
+#story{display:grid;place-items:center;padding:clamp(18px,3vw,62px);background:radial-gradient(ellipse at top,#224438,transparent 66%),linear-gradient(#091915,#111521)}
+#card{width:min(100%,27em);border-block:1px solid #cfad715e;padding:1.6em 0}
+#kicker,#notice{color:#e9c881;font:600 .72em/1.6 system-ui;letter-spacing:.13em;text-transform:uppercase}
+h1{font-weight:400;font-size:clamp(34px,3.7vw,66px);letter-spacing:-.035em;line-height:1.04;margin:.35em 0;color:#ffe3a5}
+h1:focus{outline:none}
+#words{white-space:pre-line}
+#echo{color:#e4cbff;margin-bottom:1em}
+#actions{display:flex;flex-wrap:wrap;gap:10px}
+button,a{font:inherit;line-height:1.25;text-decoration:none;cursor:pointer;color:inherit;background:#112820eb;border:1px solid #dbc48d8f;border-radius:24px;min-height:46px;padding:11px 18px}
+#home{position:absolute;top:16px;left:16px;font-size:16px}
+#actions .primary{background:#ffe1a5;color:#192820}
+button:hover,a:hover{border-color:#ffe8af;box-shadow:0 0 16px #ffc76052}
+:focus-visible{outline:3px solid #edd6ff;outline-offset:3px}
+#notice{font-size:13px;text-transform:none;letter-spacing:0;margin-bottom:0}
+#lily{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%);width:16%;min-width:64px;height:13%;border-radius:50%;background:radial-gradient(#fff4b641,transparent);border:1px solid #ffeaca99;box-shadow:0 0 32px #ffdd89}
+@media(prefers-reduced-motion:no-preference){#lily{animation:light 2s alternate infinite}@keyframes light{to{box-shadow:0 0 54px 12px #ffda82}}#card{animation:rise .55s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}}
+@media(max-width:860px),(max-aspect-ratio:1/1){
+main{display:flex;flex-direction:column}
+#painting{height:clamp(210px,43svh,69vw);position:relative}
+#story{flex:1;padding:20px}
+#card{padding:1em 0}
+#home{top:9px;left:9px;font-size:14px;padding:12px}
+button{padding:10px 14px}
+}
+@media (prefers-reduced-motion:no-preference){
+ @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
+ body{animation:garden-arrival .36s ease-out}
+}
+#kicker.kept::before{content:"";display:inline-block;vertical-align:middle;margin-right:12px;width:29px;height:29px;border-radius:50%;background:radial-gradient(circle at 33% 25%,#fff 6%,#ffe8c5 19%,#b4ddd8 42%,#8779ab 70%,#ffe4ae 93%);box-shadow:0 0 17px #fbd69689,inset 0 0 4px ivory}

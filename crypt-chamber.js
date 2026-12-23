@@ -43,5 +43,5 @@ $("close-book").onclick=()=>{
  if(prior){prior.focus({preventScroll:true});prior.scrollIntoView({block:"nearest"});}
 };
 reader.addEventListener("keydown",e=>{if(e.key==="Escape")$("close-book").click();});
-window.addEventListener("hashchange",()=>render(true));render(books.has(location.hash.slice(1)));
+window.addEventListener("hashchange",()=>render(true));render(location.hash==="#support"||books.has(location.hash.slice(1)));
 })();

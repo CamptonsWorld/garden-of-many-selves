@@ -1,0 +1,606 @@
+body {
+  margin: 0;
+  background: #081d19 radial-gradient(ellipse at top left, #234538, transparent 70%) fixed;
+  color: #fff1d5;
+}
+#island,
+#journey {
+  --line: #dcb87566;
+  --gold: #f1ce8c;
+  --paper: #fff3d8;
+  --ink: #0d241e;
+  font:
+    17px/1.4 Georgia,
+    serif;
+  color: var(--paper);
+}
+:is(#island, #journey) * {
+  box-sizing: border-box;
+}
+:is(#island, #journey) [hidden] {
+  display: none !important;
+}
+#island {
+  max-width: 1540px;
+  margin: auto;
+  padding: 90px 4vw 110px;
+}
+#island :is(h1, h2, p),
+#journey :is(h2, p) {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: Georgia, serif;
+  font-weight: 400;
+  margin: 0;
+  color: inherit;
+  text-shadow: none;
+}
+#island h1 {
+  font-size: clamp(33px, 3.6vw, 60px);
+  line-height: 1.15;
+  margin-top: 4px;
+}
+#island h2,
+#journey h2 {
+  font-size: clamp(26px, 2.2vw, 40px);
+  line-height: 1.15;
+}
+#island small,
+#goal {
+  font: 600 11px/1.5 var(--g-sans, system-ui);
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 2.2px;
+}
+#island .heading,
+#island nav,
+#island .picker,
+#island .actions,
+#stills,
+#journey .top,
+#journey .controls > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#island .heading,
+#island .picker,
+#journey .top {
+  justify-content: space-between;
+}
+#island .heading {
+  margin-bottom: 24px;
+}
+#island nav {
+  padding: 4px;
+  background: #071814bf;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+:is(#island, #journey) :is(button, select, .actions a, .controls a) {
+  border: 1px solid var(--line);
+  background: #102a23e6;
+  color: var(--paper);
+  padding: 11px 18px;
+  cursor: pointer;
+  border-radius: 25px;
+  text-decoration: none;
+  font: 600 14px/1.3 var(--g-sans, system-ui);
+  text-align: center;
+  min-height: 42px;
+}
+#island nav button {
+  border: 0;
+  background: transparent;
+}
+:is(#island, #journey) :is(button, a):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+:is(#island, #journey) :is(button, a):hover {
+  border-color: var(--gold);
+  color: white;
+  filter: brightness(1.18);
+}
+#island button[aria-pressed='true'],
+#island #walk,
+#journey #stride {
+  background: linear-gradient(135deg, #feeabe, #e5b974);
+  color: #15251f;
+  border-color: #fce6ae;
+}
+#island .spread {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+#surface,
+.leaf,
+#doors {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 55px #0004;
+  overflow: hidden;
+}
+#surface {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.5;
+}
+#surface > img,
+#surface svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#surface > img {
+  filter: brightness(0.83);
+}
+#surface svg {
+  fill: none;
+  stroke: #ffdf99;
+  stroke-width: 0.37;
+  stroke-linecap: round;
+
+  filter: drop-shadow(0 0 2px #402400);
+}
+#island #pins button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid #ffe2a6;
+  color: #ffedbf;
+  background: #0e211bee;
+  box-shadow:
+    0 0 0 3px #120e0790,
+    0 0 17px #fdc556a8;
+  min-height: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font: 600 17px Georgia;
+}
+#island #pins button[aria-pressed='true'] {
+  color: #19231c;
+  background: #ffdc96;
+  box-shadow:
+    0 0 0 4px #0b241b,
+    0 0 0 6px #ffe4ac,
+    0 0 35px 9px #f8c15f;
+  z-index: 2;
+}
+#pins span {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  background: #081c16e8;
+  color: #ffebc2;
+  border-radius: 7px;
+  font: 600 13px Georgia;
+}
+#view {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 15vw, 245px);
+  object-fit: cover;
+}
+#island .copy {
+  padding: 14px 20px 22px;
+}
+#island .picker {
+  margin-bottom: 12px;
+}
+#island .picker button {
+  padding: 0;
+  width: 42px;
+  font-size: 21px;
+}
+#island p {
+  font-size: 17px;
+  color: #d5ddce;
+  margin: 9px 0 15px;
+}
+#island #stills {
+  gap: 0;
+  margin: 14px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+#island #stills button {
+  flex: 1;
+  border-radius: 0;
+  padding: 7px 3px;
+  font-size: 12px;
+}
+#island .actions > * {
+  flex: 1;
+  padding-inline: 8px;
+}
+#clues {
+  color: #c0cbbf;
+  font-size: 15px;
+}
+#clues:not(:empty) {
+  margin-top: 18px;
+}
+#clues a {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+#clues strong {
+  display: block;
+  color: var(--gold);
+  font-size: 17px;
+}
+#island #directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 6px;
+  margin-top: 24px;
+}
+#island #directory button {
+  font-size: 13px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+#doors {
+  padding: 24px;
+}
+#island.inside .spread { display: block }
+#island.inside :is(.leaf, #directory, .shore-links) { display: none }
+#island.inside .chart { position: static }
+#branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+#branches section {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+}
+#branches section.chosen {
+  border-color: #ffda89;
+  background: #224337;
+}
+#island #branches section > button {
+  align-self: stretch;
+  width: 43%;
+  padding: 8px;
+  font: 20px/1.2 Georgia, serif;
+  overflow-wrap: anywhere;
+  background-size: cover;
+  background-position: center;
+  min-height: 126px;
+  border: 0;
+  border-radius: 0;
+  text-shadow: 0 1px 6px black;
+}
+#island #branches :is(a,button):focus-visible { outline-offset: -3px }
+#branches section > div {
+  flex: 1;
+  position: relative;
+}
+#island #branches div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  position: relative;
+  font: 500 15px/1.35 var(--g-sans, system-ui);
+  color: #ffe3a6;
+  text-decoration: underline;
+  text-decoration-color: #dcb87580;
+  text-underline-offset: 4px;
+  padding: 9px 8px 9px 20px;
+  overflow-wrap: anywhere;
+}
+#island #branches div a:hover { background: #ffffff0d; color: white }
+#branches div a:before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  left: 0;
+  top: 50%;
+  border-top: 1px solid var(--gold);
+}
+#journey {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: #081816;
+  overflow: hidden;
+}
+body:has(#journey[open]) {
+  overflow: hidden;
+}
+#stage,
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+}
+#journey .top,
+#journey .controls {
+  position: absolute;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(#04130fef, transparent);
+}
+#goal {
+  text-align: center;
+  text-shadow: 0 1px 5px #000;
+}
+#journey .controls {
+  bottom: 0;
+  background: linear-gradient(transparent, #04130ff2);
+  text-align: center;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+#journey .controls > div {
+  justify-content: center;
+}
+#journey #notice {
+  font-size: 18px;
+  text-shadow: 0 1px 5px black;
+}
+#distance {
+  width: min(440px, 90%);
+  accent-color: #ffd98e;
+  cursor: pointer;
+  margin: 10px auto;
+  display: block;
+  height: 24px;
+}
+#company {
+  position: absolute;
+  right: 12px;
+  top: 75px;
+  width: min(320px, 93vw);
+  padding: 22px;
+  background: #10271ff7;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  display: grid;
+  gap: 14px;
+  z-index: 2;
+  max-height: 77dvh;
+  overflow: auto;
+}
+#company select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+#company a {
+  color: var(--gold);
+}
+@media (max-width: 1100px) {
+  #island #pins button {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+  #pins span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 850px) {
+  /* Let Lumina scroll with the title so the gallery and route buttons stay clear. */
+  body:has(#island) #g-lumina {
+    position: absolute;
+    top: 78px;
+    bottom: auto;
+    /* Keep the 44px button in place. Contain the rotating halo’s transparent corners. */
+    right: 0;
+    padding-inline: 14px;
+    overflow-x: clip;
+  }
+  body:has(#island) .g-lumi-btn { width: 44px; height: 44px }
+  body:has(#island) .g-bubble { display: none }
+  #island .spread {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #island .heading {
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  #island {
+    padding: 76px 12px 110px;
+  }
+  #view {
+    height: 195px;
+  }
+  #doors {
+    padding: 14px;
+  }
+  #island #directory {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 570px) {
+  #pins span {
+    display: none;
+  }
+  #island #pins button {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  #island nav button {
+    font-size: 13px;
+    padding: 10px 13px;
+  }
+  #island #directory button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #journey .top,
+  #journey .controls {
+    padding-inline: 8px;
+  }
+  #journey :is(button, .controls a) {
+    font-size: 13px;
+    padding: 9px;
+  }
+  #goal {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  #view {
+    height: 145px;
+  }
+}
+#island #enlarge {
+  display: block;
+  position: relative;
+  padding: 0;
+  border: none;
+  width: 100%;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+#enlarge span {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: #071913da;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #ffedbc;
+}
+#gallery {
+  padding: 12px;
+  background: #091e19;
+  color: #ffe7b3;
+  border: 1px solid #c59853;
+  border-radius: 16px;
+  width: min(1000px, 96vw);
+}
+#gallery::backdrop {
+  background: #051511ed;
+}
+#gallery img {
+  display: block;
+  width: 100%;
+  max-height: 65dvh;
+  object-fit: contain;
+  margin: 10px auto;
+}
+#gallery div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+}
+#gallery button {
+  cursor: pointer;
+  padding: 10px 16px;
+  background: #18342a;
+  border: 1px solid #927445;
+  border-radius: 24px;
+  color: inherit;
+  font: 16px Georgia;
+}
+#clues a:focus {
+  outline: 2px solid #ffda89;
+  outline-offset: 3px;
+}
+#journey:has(#company:not([hidden])) .controls {
+  visibility: hidden;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #company {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    width: calc(100% - 16px);
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    max-height: 42dvh;
+  }
+  #company h2 {
+    grid-column: 1/-1;
+    font-size: 21px;
+  }
+  #company select {
+    min-width: 0;
+    width: 100%;
+    max-width: 39vw;
+    text-overflow: ellipsis;
+  }
+  #company a {
+    font-size: 14px;
+  }
+}
+
+#surface { container-type:inline-size }
+#surface svg {stroke-width:.45;stroke:#ffe7a7;stroke-dasharray:none;pointer-events:none;filter:drop-shadow(0 0 1px #2d1600)}
+#island #pins button.quest-next {border:2px solid #ffe7a1;box-shadow:0 0 0 2px #51300c,0 0 14px 6px #ffc054ee}
+#pins button:is([data-place="moon"],[data-place="campfire"],[data-place="oracle"],[data-place="cove"]) span {
+  left:auto;top:50%;right:calc(100% + 5px);transform:translateY(-50%);
+}
+#island .trail-home { color:#f6d49a;font:600 14px/1.5 var(--g-sans,system-ui);text-underline-offset:.24em }
+#island .shore-links { display:flex;justify-content:center;align-items:center;gap:clamp(4px,1vw,18px);
+  margin:18px auto 0;padding:9px 0;flex-wrap:wrap;border-block:1px solid #dcb87533; }
+#island .shore-links a { display:flex;align-items:center;color:#ffe7b1;min-height:44px;text-underline-offset:4px;
+  font:500 clamp(14px,1.4vw,17px) Georgia,serif;gap:3px }
+#island .shore-links img { width:21px }
+#island .shore-links a:nth-child(2) { color:#ffcd8a }
+#island .actions a { display:flex;align-items:center;justify-content:center }
+#island #stills button { font-size:14px }
+@container (max-width: 680px) {
+  #pins span { display:none }
+  #island #pins button{width:27px;height:27px}
+}
+@media(max-width:380px) {
+  #island h1 { font-size:min(33px,9vw) }
+  #island .copy { padding:12px }
+  #island .shore-links { gap:8px }
+  #island .shore-links img { width:16px }
+  #island .actions > * { padding-inline:4px }
+}
+@media (min-width:700px) and (max-width:1024px) and (max-height:510px) and (orientation:landscape) {
+  #island {padding:78px max(14px,env(safe-area-inset-right)) 74px max(14px,env(safe-area-inset-left))}
+  #island .heading{flex-direction:row;text-align:left;margin:0 66px 8px 0;gap:6px}
+  #island .heading h1 {font-size:24px;margin:0}
+  #island nav button{padding:6px 10px;font-size:13px;min-height:38px}
+  #island .spread {grid-template-columns:minmax(0,min(51%,94svh)) minmax(0,1fr);gap:12px}
+  #island .chart{position:sticky;top:76px}
+  #island .leaf #view {height:auto;aspect-ratio:2.3}
+  #island .leaf .copy{padding:10px 12px}
+  #island .picker{margin-bottom:6px}
+  #island .heading .trail-home{font-size:13px}
+}
+
+#island .spread > *, #doors, #branches {min-width:0;max-width:100%}
+@media(max-width:850px) and (orientation:portrait), (max-width:699px) {
+ #island .spread {grid-template-columns:minmax(0,1fr)}
+}

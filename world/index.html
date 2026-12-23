@@ -9,6 +9,10 @@
     <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
     <link rel="stylesheet" href="./garden.css" />
   <link rel="stylesheet" href="../ui/compass.css"><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
+<style>@media (prefers-reduced-motion:no-preference){
+ @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
+ body{animation:garden-arrival .36s ease-out}
+}</style>
 </head>
   <body>
     <canvas id="view"></canvas>
@@ -21,6 +25,7 @@
         <h1>The Tree of Self</h1>
         <p class="veil-line" id="loading-line">Painting the sky</p>
         <div class="veil-bar"><i id="loading-bar"></i></div>
+        <a class="gbtn" href="../map.html#room-self" style="margin-top:1.25rem;min-height:44px">Open the Painted Garden</a>
       </div>
     </div>
 
@@ -40,7 +45,7 @@
       </a>
       <nav class="hud-actions">
         <button class="gbtn" id="btn-music" type="button" aria-pressed="false" title="Music on or off" hidden>Music <kbd>N</kbd></button>
-        <button class="gbtn" id="btn-map" type="button">Map <kbd>M</kbd></button>
+        <button class="gbtn" id="btn-map" type="button">3D map <kbd>M</kbd></button>
         <a class="gbtn" id="btn-leave" href="../map.html#arrive-self">Leave 3D</a>
       </nav>
     </header>
@@ -70,7 +75,7 @@
           <img src="../art/world-coastal-map.webp" alt="The painted map of the Garden of Many Selves" />
           <div id="map-pins"></div>
         </div>
-        <p class="gmap-foot">Every place opens in 3D. If you’d rather have the paintings, go to <a href="../map.html">the painted map</a>. Follow the lanterns to <a href="../campfire.html?from=world-index">the Campfire</a>. Or leave the Garden for the night sky and <a href="ley-lands.html">fly the Ley Lands</a>, isles of light made in Flint Engine.</p>
+        <p class="gmap-foot"><a href="./atlas.html">Personal Atlas in 3D</a> · For all thirteen illustrated stops, open <a href="../map.html">the painted map</a>. Follow the lanterns to <a href="../campfire.html?from=world-index">the Campfire</a>. Or leave the Garden for the night sky and <a href="ley-lands.html">fly the Ley Lands</a>, isles of light made in Flint Engine.</p>
       </div>
     </section>
 

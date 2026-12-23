@@ -127,6 +127,10 @@ h2{font-size:clamp(2rem,3.7vw,2.7rem);text-wrap:balance}
 @media(min-aspect-ratio:2/1) and (min-width:1041px){
  h1{font-size:3.1rem}.stars{top:24%}.stars svg{width:7rem}
 }
+@media (prefers-reduced-motion:no-preference){
+ @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
+ body{animation:garden-arrival .36s ease-out}
+}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;transform-origin:center}
  .stars button:is(:hover,:focus-visible) svg{transform:none}

@@ -160,19 +160,23 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   // ---- tiny doors in the roots, each with its lit window ----------------------------------------------------------
   const arch = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(-w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, Math.PI, 0, true); s.lineTo(w / 2, 0); return s; };
   const doorGeo = new THREE.ShapeGeometry(arch(0.5, 0.86), 10), frameGeo = new THREE.ShapeGeometry(arch(0.66, 0.98), 10), DOORS = [0x7a4a2a, 0x5b6f3c, 0x7a2f52, 0x3d5a78, 0xb5582e];
+  // Nine fixed little houses share five geometries and five draw calls.
+  const houses = [frameGeo,doorGeo,new THREE.SphereGeometry(0.03,6,5),
+    new THREE.CircleGeometry(0.16,12),new THREE.RingGeometry(0.16,0.205,14)]
+    .map((geo,i)=>new THREE.InstancedMesh(geo,flat([0xb9ab92,0xffffff,0xe9c983,0xffe3a0,0xb9ab92][i]),9));
   for (let i = 0; i < 9; i++) {
     const a = walkIn + 0.45 + (i / 8) * (TAU - 0.9), r = girth + 0.5 + 0.5 * rnd(), p = polar(a, r, 0.05), g = new THREE.Group();
     g.position.copy(p); g.rotation.y = a;
-    add(frameGeo, flat(0xb9ab92), new THREE.Vector3(0, 0, 0), g);
-    add(doorGeo, flat(DOORS[i % DOORS.length]), new THREE.Vector3(0, 0, 0.02), g);
-    add(new THREE.SphereGeometry(0.03, 6, 5), flat(0xe9c983), new THREE.Vector3(0.14, 0.38, 0.05), g);
-    const win = add(new THREE.CircleGeometry(0.16, 12), flat(0xffe3a0), new THREE.Vector3(0.1 + 0.5 * Math.sin(i * 2), 1.5 + 0.3 * Math.cos(i * 3), 0.02), g);
-    add(new THREE.RingGeometry(0.16, 0.205, 14), flat(0xb9ab92), win.position.clone().setZ(0.025), g);
-    group.add(g);
-    glow(p.clone().add(new THREE.Vector3(Math.sin(a) * 0.3, win.position.y, Math.cos(a) * 0.3)), 1.5, 0xffc878, 0.6);
+    g.updateMatrix();
+    const win = new THREE.Vector3(0.1 + 0.5 * Math.sin(i * 2), 1.5 + 0.3 * Math.cos(i * 3), 0.02);
+    const offsets = [[0,0,0],[0,0,0.02],[0.14,0.38,0.05],[win.x,win.y,win.z],[win.x,win.y,0.025]];
+    houses.forEach((mesh,k)=>mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(...offsets[k]).premultiply(g.matrix)));
+    houses[1].setColorAt(i,new THREE.Color(DOORS[i % DOORS.length]));
+    glow(p.clone().add(new THREE.Vector3(Math.sin(a) * 0.3, win.y, Math.cos(a) * 0.3)), 1.5, 0xffc878, 0.6);
   }
 
   // ---- a signpost where each path leaves the ring for its place ---------------------------------------------------
+  group.add(...houses);
   const board = new THREE.Shape();
   board.moveTo(-0.95, -0.2); board.lineTo(0.75, -0.2); board.lineTo(1.05, 0); board.lineTo(0.75, 0.2); board.lineTo(-0.95, 0.2); board.lineTo(-0.95, -0.2);
   const boardGeo = new THREE.ShapeGeometry(board);
@@ -204,7 +208,7 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   const make = makeCritters((map) => new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide }), { baked: true }), critters = [];
   const rabbit = (at, fur) => { const c = make.rabbit(fur); c.g.scale.setScalar(1.25); group.add(c.g); critters.push({ kind: 'rabbit', ...c, home: at.clone(), r: 1.6 + rnd() * 2.6, p: rnd() * TAU, speed: 0.25 + rnd() * 0.3 }); };
   const deer = (at, yaw, small) => { const c = make.deer(small); c.g.scale.multiplyScalar(1.15); c.g.position.copy(at); c.g.rotation.y = yaw; group.add(c.g); critters.push({ kind: 'deer', ...c, p: rnd() * TAU }); };
-  const squirrel = (a) => { const c = make.squirrel(); c.g.scale.setScalar(1.5); group.add(c.g); critters.push({ kind: 'squirrel', ...c, a, p: rnd() * TAU }); };
+  const squirrel = (a) => { const c = make.squirrel(); c.g.scale.setScalar(1.5); group.add(c.g); critters.push({ kind: 'squirrel', ...c, home: polar(a,girth+5), a, p: rnd() * TAU }); };
   const owl = (at, yaw) => { const c = make.owl(); c.g.position.copy(at); c.g.rotation.y = yaw; c.g.scale.setScalar(1.3); group.add(c.g); critters.push({ kind: 'owl', ...c, p: rnd() * TAU }); };
   [[girth + 52, 6.5, 0xb89a7a], [girth + 45, -7.5, 0xe9e0d2], [girth + 30, 8, 0x8f7558], [girth + 18, -7, 0xb89a7a], [girth + 9, 9, 0xe9e0d2]].forEach(([d, s, c]) => rabbit(along(d, s), c));
   rabbit(polar(walkIn + 2.2, 34), 0xb89a7a); rabbit(polar(walkIn - 1.7, 36), 0x8f7558);
@@ -252,18 +256,34 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
   add(flags, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   const cord = new THREE.LineBasicMaterial({ color: 0x3b2a1d });
   for (const l of lines) group.add(new THREE.Line(l, cord));
-  wisteria.forEach((w, k) => { w.count = counts[k]; w.instanceMatrix.needsUpdate = true; w.frustumCulled = false; group.add(w); });
+  wisteria.forEach((w, k) => { w.count = counts[k]; w.instanceMatrix.needsUpdate = true; w.computeBoundingSphere(); group.add(w); });
   leaves.count = nLeaf; gold.count = nGold;
   caps.count = stems.count = nCap; spots.count = nSpot;
-  for (const m of [leaves, gold, caps, stems, spots]) { m.instanceMatrix.needsUpdate = true; m.frustumCulled = false; group.add(m); }
+  for (const m of [leaves, gold, caps, stems, spots]) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); group.add(m); }
   if (caps.instanceColor) caps.instanceColor.needsUpdate = true;
 
-  let clock = 0;
+  let clock = 0, pending = 0, first = true;
+  const treeBase = new THREE.Vector3(tx,ground(tx,tz),tz);
+  const details = [spots,gold,houses[2],houses[4]];
+  const grove = [caps,stems,leaves,...wisteria];
+  const distanceGroup = (meshes, distance, limit) => {
+    const show = distance < limit + (meshes[0].visible ? 6 : 0);
+    for (const mesh of meshes) mesh.visible = show;
+  };
   const v = new THREE.Vector3();
   return {
     group,
     /** `dusk` 0 by day to 1 at sunset: the lights grow as the light goes. `still` holds everything where it is. */
-    update(dt, dusk = 0.5, still = false) {
+    update(dt, dusk = 0.5, still = false, eye = treeBase, light = false) {
+      const range = eye.distanceTo(treeBase);
+      distanceGroup(details,range,light?49:74);
+      distanceGroup(grove,range,light?95:145);
+      group.visible=range<(group.visible?245:226);
+      if (!group.visible)return;
+      pending+=dt;
+      const interval=range>114?0.16:range>(light?46:75)?0.055:0;
+      if (!first && pending<interval) return;
+      first=false; dt=pending; pending=0;
       if (!still) clock += dt;
       const t = clock;
       for (const g of glows) g.material.opacity = g.userData.base * (0.5 + 0.5 * dusk) * (0.9 + 0.1 * Math.sin(t * 6.1 + g.userData.seed));
@@ -275,6 +295,11 @@ export function createFairyClearing(field, tree, toward, girth, ways = []) {
       }
       headGeo.attributes.position.needsUpdate = trailGeo.attributes.position.needsUpdate = true;
       for (const c of critters) {
+        // Each creature is independent. Skip distant rigs and restore at a closer threshold.
+        const d = eye.distanceTo(c.home || c.g.position);
+        const limit = (c.kind==='deer'?94:62) * (light?0.8:1);
+        c.g.visible=d<limit+(c.g.visible?5:0);
+        if(!c.g.visible)continue;
         if (c.kind === 'rabbit') {
           // a few hops round its patch, then a sit
           const cycle = (t * c.speed + c.p) % 4, moving = cycle < 2.4, a = c.p + (Math.floor((t * c.speed + c.p) / 4) * 2.4 + Math.min(cycle, 2.4)) * 1.1;

@@ -156,3 +156,14 @@ window.addEventListener("pageshow",event=>{if(event.persisted)$("clear-chart").c
 function prepareAnchor(){if(location.hash==="#zodiac-wheel-section")$("zodiac-wheel-section").open=true;}
 window.addEventListener("hashchange",prepareAnchor);prepareAnchor();renderNotes();
 })();
+
+if(new URLSearchParams(location.search).get("from")==="sky"){
+ const skyReturn=document.getElementById("amanda-return");
+ skyReturn.href="world/observatory.html";
+ skyReturn.textContent="Return to the 3D Observatory";
+}
+if(new URLSearchParams(location.search).get("from")==="gate"){
+ const gateReturn=document.getElementById("amanda-return");
+ gateReturn.href="map.html#arrive-intuition";
+ gateReturn.textContent="Back to the Midnight Gate";
+}

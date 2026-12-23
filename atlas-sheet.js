@@ -18,8 +18,8 @@ const CHAPTERS=[
    (m.sun||m.moon||m.rising)&&{when:"Stars",title:[["Sun",m.sun],["Moon",m.moon],["Rising",m.rising]].filter(([,v])=>v).map(([a,b])=>a+" in "+b).join(" · "),svg:G.wheelSVG(m)},
    m.herb&&{when:"Herb",title:m.herb,svg:G.herbSVG(m.herb)},m.tarot&&{when:"Card",title:m.tarot,svg:G.tarotSVG(m.tarot)}].filter(Boolean)},
   none:"Your character page is open whenever you like."},
- {id:"daily",name:"Daily Tending",small:"Dawn and dusk pages",art:"art/sheets/tending-dawn-small.webp",words:"Start or end the day with a prompt, a check-in, or a few words in your journal.",go:["Open Daily Tending","tending.html"],in3d:"world/character.html#tending",
-  kept(){const e=read("garden-daily-tending-v1",{})?.entries||{};return Object.entries(e).map(([k,v])=>{const [d,p]=k.split("|");return{date:d,when:nice(d)+" · "+(p==="dawn"?"Dawn":"Dusk"),title:[v?.mood,v?.spoons!==undefined&&v?.spoons!==""&&v.spoons+" spoons",v?.practice].filter(Boolean).join(" · ")||"A page kept",note:v?.notes,href:"tending.html#"+d+"/"+p}}).sort((a,b)=>b.date.localeCompare(a.date))},
+ {id:"daily",name:"Daily Tending",small:"Dawn and dusk pages",art:"art/sheets/tending-prism-small.webp",words:"Start or end the day with a prompt, a check-in, or a few words in your journal.",go:["Open Daily Tending","tending.html"],in3d:"world/character.html#tending",
+  kept(){const e=read("garden-daily-tending-v1",{})?.entries||{};return Object.entries(e).map(([k,v])=>{const [d,p]=k.split("|");return{date:d,when:nice(d)+" · "+(p==="dawn"?"Dawn":"Dusk"),title:[v?.mood,v?.spoons!==undefined&&v?.spoons!==""&&v.spoons+" spoons",v?.fatigue!==undefined&&v.fatigue!==""&&"Fatigue "+v.fatigue+"/10",v?.practice].filter(Boolean).join(" · ")||"A page kept",note:[v?.support,v?.notes].filter(Boolean).join("\n"),href:"tending.html#"+d+"/"+p}}).sort((a,b)=>b.date.localeCompare(a.date))},
   none:"No page kept yet. A single word is a whole page."},
  {id:"pool",name:"Reflection Pool",small:"Moments you kept",art:"art/sheets/ch-pool.webp",words:"Revisit a moment you chose to keep or make space for a new reflection.",go:["Open the Reflection Pool","explore.html?from=atlas#pool"],in3d:"world/pool.html",
   kept(){const m=read("atlas-reflection-pool-v1",[]);return Array.isArray(m)?m.filter(x=>x&&x.title&&x.date).sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>({when:nice(x.date),title:x.title,note:x.note})):[]},
@@ -28,7 +28,7 @@ const CHAPTERS=[
   kept(){const l=read("garden-personal-quests-v1",[]);return Array.isArray(l)?l.filter(q=>q&&typeof q.title==="string"&&q.title.trim()).sort((a,b)=>String(b.updated||b.created).localeCompare(String(a.updated||a.created))).map(q=>({when:q.kind==="Quest"?(q.status==="done"?"Quest, done":"Quest"):"Note",title:q.title,note:q.note})):[]},
   none:"No quest or note yet."},
  {id:"flowers",name:"The Herbarium",small:"Pressed flowers",art:"art/sheets/ch-herbarium.webp",words:"Press a flower for a milestone, a small moment, or a day spent resting.",go:["Open the Herbarium","explore.html?from=atlas#flowers"],in3d:"world/atlas.html",
-  kept(){const l=read("garden-flower-keepsakes-v1",[]);return Array.isArray(l)?l.filter(a=>a&&typeof a.id==="string"&&Number.isFinite(Date.parse(a.date))).map(a=>{const f=a.flower||LEGACY[a.type],c=window.GardenFlowers?.byId?.[f];return{date:a.date,when:nice(a.date),title:a.title||c?.name||"A flower",note:a.note||c?.meaning,svg:window.GardenBotany?.art?.(f)||window.GardenFlowers?.svg?.(f)||""}}).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[]},
+  kept(){const l=read("garden-flower-keepsakes-v1",[]);return Array.isArray(l)?l.filter(a=>a&&typeof a.id==="string"&&Number.isFinite(Date.parse(a.date))).map(a=>{const f=a.flower||LEGACY[a.type],c=window.GardenFlowers?.byId?.[f];return{date:a.date,when:nice(a.date),title:a.title||c?.name||"A flower",href:"explore.html?from=atlas#flowers/"+encodeURIComponent(a.id),note:a.note||c?.meaning,svg:window.GardenBotany?.art?.(f)||window.GardenFlowers?.svg?.(f)||""}}).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[]},
   none:"No flower pressed yet. One is waiting for a memory."},
  {id:"plot",name:"Intention Plot",small:"What you're growing",art:"art/sheets/ch-plot.webp",words:"Plant an intention, tend it at your pace, and harvest or release it when you’re ready.",go:["Visit the Intention Plot","intentions.html?from=atlas"],
   kept(){const s=read("garden-intention-plots-v1",{});return [...(Array.isArray(s?.beds)?s.beds.filter(Boolean).map(b=>({when:"Growing",title:String(b.name||b.intention||"An intention")})):[]),...(Array.isArray(s?.basket)?s.basket.filter(Boolean).map(b=>({when:"In the basket",title:String(b.name||b.intention||"A harvest")})):[])]},
@@ -40,21 +40,22 @@ const CHAPTERS=[
 /* ------------------------------------------------------------------ the book */
 let current=CHAPTERS.find(c=>"#"+c.id===location.hash)?.id||"character";
 function toc(){
- const ol=$("toc");ol.replaceChildren();
+ const ol=$("toc");ol.setAttribute("aria-label","Chapters");ol.replaceChildren();
  CHAPTERS.forEach((c,i)=>{
   const li=el("li"),b=el("button"),m=el("span","medal"),img=el("img");img.src=c.art;img.alt="";img.loading="lazy";m.append(img);
   const t=el("span");t.append(el("b",null,c.name),el("small",null,c.small));
   b.type="button";b.id="tab-"+c.id;b.setAttribute("role","tab");b.setAttribute("aria-controls","page");b.append(m,t);
   b.onclick=()=>{current=c.id;sync();page(true)};
   b.onkeydown=e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();const n=CHAPTERS[(i+k+CHAPTERS.length)%CHAPTERS.length];current=n.id;sync();page(true);$("tab-"+n.id).focus()};
-  li.append(b);ol.append(li);
+  li.setAttribute("role","presentation");li.append(b);ol.append(li);
  });
  sync();
 }
 function sync(){for(const c of CHAPTERS){const b=$("tab-"+c.id),on=c.id===current;b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1}$("page").setAttribute("aria-labelledby","tab-"+current)}
 function page(mark){
  const c=CHAPTERS.find(x=>x.id===current),p=$("page");p.replaceChildren();
- const art=el("div","page-art"),img=el("img");img.src=c.art;img.alt="";art.append(img);
+ const art=el(c.id==="flowers"?"a":"div","page-art"),img=el("img");
+ if(c.id==="flowers"){art.href=c.go[1];art.setAttribute("aria-label",c.go[0]);art.style.display="block"}img.src=c.art;img.alt="";art.append(img);
  const h=el("h3","chapter",c.name);
  p.append(art,h,el("p",null,c.words));
  let rows=[];try{rows=c.kept()}catch{rows=[]}
@@ -62,7 +63,7 @@ function page(mark){
   const ul=el("ul","kept");
   for(const r of rows.slice(0,c.id==="character"?6:5)){
    const li=el("li");
-   if(r.svg||r.img){const a=el("div","art");if(r.svg)a.innerHTML=r.svg;else{const i=el("img");i.src=r.img;i.alt="";i.style.cssText="width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #b58c3c";a.append(i)}a.firstElementChild?.setAttribute("aria-hidden","true");li.append(a)}
+   if(r.svg||r.img){const a=el(c.id==="flowers"&&r.href?"a":"div","art");if(c.id==="flowers"&&r.href){a.href=r.href;a.setAttribute("aria-label","Open "+r.title);a.tabIndex=-1}if(r.svg)a.innerHTML=r.svg;else{const i=el("img");i.src=r.img;i.alt="";i.style.cssText="width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #b58c3c";a.append(i)}a.firstElementChild?.setAttribute("aria-hidden","true");li.append(a)}
    else li.append(el("span","when",r.when));
    const d=el("div");if(r.svg||r.img)d.append(el("span","when",r.when));
    const t=el("b",null,r.title||"");if(r.href){const a=el("a");a.href=r.href;a.append(t);d.append(a)}else d.append(t);

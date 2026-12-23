@@ -15,13 +15,15 @@ export function stepThrough(href, pictures = []) {
 }
 
 const warmed = new Set();
-/** Fetches a page, its scripts and its picture ahead of the step, so the step itself is quick. */
+/** Hints the next page and optional full-size arrival image only at the threshold. */
 export function warm(href, picture) {
+  if (navigator.connection?.saveData || document.hidden) return;
   const page = new URL(href, location.href);
-  if (warmed.has(page.pathname)) return;
+  if (page.origin!==location.origin || warmed.has(page.pathname)) return;
   warmed.add(page.pathname);
-  const hint = (url, as) => document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: url, as }));
-  hint(page.href, 'document');
-  if (picture) new Image().src = picture;
-  fetch(page.pathname).then((r) => (r.ok ? r.text() : '')).then((t) => { for (const m of t.matchAll(/<script[^>]+type="module"[^>]+src="([^"]+)"/g)) hint(new URL(m[1], page).href, 'script'); }).catch(() => {});
+  // One exact-URL hint, without also fetching the same HTML a second time.
+  const link = document.createElement('link');
+  link.rel='prefetch'; link.as='document'; link.href=page.href;
+  document.head.append(link);
+  if(picture) {const img=new Image(); img.fetchPriority='low';img.src=picture;}
 }

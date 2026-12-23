@@ -1,3 +1,5 @@
+import { roomRenderer } from '../lib/room-renderer.js';
+import {graphics} from '../lib/graphics.js';
 // The Wardrobe (world/wardrobe.html): a person dresses their own low-poly figure (avatar.js) on the starter man's
 // skeleton, so it stands, looks about, walks, runs and jumps with his clips while they choose. Begin with one of the
 // ready-made looks (avatar-kinds.js PRESETS), then change anything. Nothing is kept until "Keep this look"; it is kept
@@ -43,8 +45,8 @@ function colourName(hex) {
 
 // ---- the stage ---------------------------------------------------------------------------------------------------
 const canvas = $('view'), stage = canvas.parentElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: shot });
-renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || devicePixelRatio || 1));
+const renderer = roomRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: shot }, '../character.html', 'Open my painted character');
+renderer.setPixelRatio(graphics.sharp());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
 scene.add(new THREE.HemisphereLight(0xffe6bf, 0x3a4a2a, 1.15));
@@ -159,6 +161,7 @@ function frameCamera() {
 }
 function size() {
   const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setPixelRatio(graphics.sharp(w,h));
   renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
 }
 new ResizeObserver(size).observe(stage); size();
@@ -453,7 +456,9 @@ refresh(); markView();
 // ---- every frame ---------------------------------------------------------------------------------------------------
 const clock = new THREE.Clock();
 let first = true, cardsMade = 0;
-function frame() {
+function frame(now=performance.now()) {
+  graphics.tick(now);
+  if (graphics.paused) {clock.getDelta();requestAnimationFrame(frame);return}
   const dt = Math.min(0.05, clock.getDelta());
   if (dirtyBody) rebuild();
   mixer.update(dt);
@@ -466,6 +471,7 @@ function frame() {
   frameCamera();
   renderer.render(scene, camera);
   if (first) {
+    graphics.begin(renderer,size);
     first = false; bar.style.width = '100%';
     setTimeout(() => $('loading').classList.add('gone'), shot ? 0 : 300);
   } else if (cardsMade < presetPics.length) {

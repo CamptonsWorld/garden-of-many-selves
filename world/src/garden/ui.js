@@ -17,9 +17,10 @@ const TALK = {
     choices: [
       { label: 'My garden plot', hint: 'plant or tend an intention', href: 'intentions.html#plots' },
       { label: 'Walk the Intention Garden', hint: 'view the English cottage garden', href: 'intention-walk.html' },
-      { label: 'Open today’s Daily Tending', hint: 'a short prompt', href: 'explore.html#daily' },
+      { label: 'Open today’s Daily Tending', hint: 'a short prompt', href: 'tending.html' },
       { label: 'Go inside the Tree', hint: 'a door to every place in the Garden', href: 'world/heart.html?walk' },
-      { label: 'Step through the fairy door', hint: 'a little house for play and comfort', href: 'fairy-house.html?from=world' },
+      { label: 'Walk through the fairy door', hint: 'a little house in 3D', href: 'world/fairy.html' },
+      { label: 'Open the painted Fairy House', hint: 'the clockmaker, the fairy and a tiny tea table', href: 'fairy-house.html?from=world' },
       { label: 'Where do the other paths lead?', go: 'paths' },
       { label: 'Just rest here a while', go: 'rest' },
     ],
@@ -153,26 +154,47 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
 
   // ---- the map ---------------------------------------------------------------------------------------------------
   const pins = $('map-pins');
-  for (const p of window.gardenPlaces ?? []) {
-    const [id, name, , line] = p;
-    const [x, y] = p.slice(-2);
+  const key = document.createElement('nav');
+  key.className = 'gmap-key';
+  key.setAttribute('aria-label', 'Garden destinations');
+  pins.parentElement.after(key);
+  const places = new Map(window.gardenPlaces.map(p => [p[0], p]));
+  const route = window.GardenTrail?.loop ?? [...places.keys()];
+  function addStop(id, number, name, x, y, way, hint) {
     const here = id === 'self';
-    const a = document.createElement('a');
-    a.className = `pin${here ? ' here' : ''}`;
-    a.style.left = `${x}%`;
-    a.style.top = `${y}%`;
-    const way = PLACES.find(([q]) => q === id)?.[2] ?? `${SITE}map.html#arrive-${id}`;
-    a.href = here ? '#' : way;
-    a.innerHTML = '<i></i><span></span><em></em>';
-    a.querySelector('span').textContent = here ? `${name} · you are here` : name;
-    a.querySelector('em').textContent = here ? 'The door is open' : line;
-    a.onclick = (e) => {
+    const link = document.createElement('a');
+    link.href = here ? '#' : way;
+    link.title = hint;
+    if (here) link.setAttribute('aria-current', 'location');
+    link.onclick = (e) => {
       e.preventDefault();
       if (here) closeMap();
       else leave(way);
     };
-    pins.append(a);
+    const pin = link.cloneNode(false);
+    pin.onclick = link.onclick;
+    pin.className = 'pin' + (here ? ' here' : '') + (id === 'campfire' ? ' fire' : '');
+    pin.style.left = x + '%';
+    pin.style.top = y + '%';
+    pin.setAttribute('aria-label', name);
+    pin.textContent = number;
+    pins.append(pin);
+    const badge = document.createElement('b');
+    badge.textContent = number;
+    link.append(badge, document.createTextNode(name));
+    key.append(link);
   }
+  route.forEach((id, i) => {
+    const place = places.get(id);
+    const [, name, , hint] = place;
+    const [x, y] = place.slice(-2);
+    const way = id==="campfire" ? "../campfire.html?from=world-index" : PLACES.find(([q]) => q === id)?.[2] ?? `${SITE}map.html#arrive-${id}`;
+    addStop(id, i + 1, name, x, y, way, id === 'self' ? 'You are here' : hint);
+  });
+  const atlas=document.createElement("a");
+  atlas.href="../atlas.html?from=map";
+  atlas.innerHTML='<b aria-hidden="true">✥</b>Painted Atlas';
+  key.append(atlas);
   function openMap() {
     mapEl.hidden = false;
     setPanel('map');
