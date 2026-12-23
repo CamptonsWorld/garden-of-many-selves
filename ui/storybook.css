@@ -1,0 +1,102 @@
+/* The cover and the opening of the storybook (index.html), and the first look at the Atlas (atlas.html). */
+.cover-art{position:absolute;inset:0;z-index:-3}
+.frame[data-stage="door"] .veil{background:linear-gradient(180deg,rgba(7,12,20,.6),transparent 20%)}
+.frame:not([data-stage="door"]) .cover-art{display:none}
+.t-brand span{font:600 clamp(1rem,1.4vw,1.3rem)/1.05 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none}
+.cover{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(12px,2vh,22px);padding:0 16px clamp(26px,5vh,54px);text-align:center}
+html.g .cover h1{margin:0;font:600 clamp(3.2rem,7.6vw,6.8rem)/.88 "EB Garamond",Georgia,serif;letter-spacing:-.02em;color:#fbeecb;outline:none;
+ text-shadow:0 1px 0 #e2c88f,0 2px 0 #d6b878,0 3px 0 #c5a462,0 4px 0 #a98a4d,0 5px 0 #8b6f3a,0 16px 20px rgba(3,6,12,.85),0 4px 44px rgba(3,6,12,.7)}
+.cover h1 span{display:inline-block}
+.cover-card{width:min(600px,100%);padding:26px clamp(20px,4vw,44px) 24px;color:var(--p-ink);background:url(orn/grain.svg),linear-gradient(170deg,#fdf5e1,var(--p-cream) 70%,var(--p-cream-2));border-radius:18px 14px 20px 13px/15px 19px 13px 18px;box-shadow:0 6px 0 #c9b283,0 34px 50px -16px rgba(3,6,12,.9)}
+html.g .cover-card p{margin:0;color:var(--p-ink)!important;text-shadow:none}
+html.g .cover-what{font:600 clamp(1.3rem,2.1vw,1.6rem)/1.2 "EB Garamond",Georgia,serif!important;color:var(--p-plum)!important}
+html.g .cover-lede{margin:8px auto 0!important;max-width:40ch;font:400 1.18rem/1.45 "EB Garamond",Georgia,serif!important}
+.cover-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:20px 0 14px}
+.cover-acts .p-btn{min-width:200px;font-size:1.25rem!important;min-height:54px}
+.cover-acts [hidden],.cover-small [hidden]{display:none!important}
+.cover-small{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}
+.cover-small a{display:inline-flex;align-items:center;min-height:44px;color:var(--p-plum);font:500 1.08rem/1.2 "EB Garamond",Georgia,serif;text-underline-offset:4px}
+@media (prefers-reduced-motion:no-preference){
+ .cover h1 span{animation:cv-up .9s cubic-bezier(.2,1.3,.4,1) .55s both}.cover h1 span+span{animation-delay:.7s}
+ .cover-card{animation:cv-up .9s cubic-bezier(.2,1.2,.4,1) .95s both}
+ @keyframes cv-up{from{opacity:0;transform:translateY(46px) rotateX(-50deg)}}
+}
+@media (max-width:760px){
+ .cover-art{bottom:30svh}.frame[data-stage="door"]{background:#0a1512}
+ .cover h1 span{display:block}.cover-card{padding:22px 18px 14px}.cover-acts{margin:16px 0 8px}
+}
+
+/* the first time, the cover offers one thing: the opening. The map and journal links arrive once it has been read. */
+body.new-here:not(.inside-grove) #waylinks{display:none!important}
+body.new-here .t-nav{margin-left:auto}
+@media (max-width:899px){body:has(#world[data-stage="door"]:not([hidden])) .g-lumi-btn{display:none}}
+
+/* ---------- the open book ---------- */
+body.reading #waylinks,body.reading #g-lumina{display:none!important}
+.story{position:relative;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 16px 20px;
+ background:url(orn/ferns-l.svg) left -40px bottom -20px/min(420px,34vw) auto no-repeat,url(orn/ferns-r.svg) right -40px bottom -20px/min(420px,34vw) auto no-repeat,url(orn/grain.svg),radial-gradient(90% 80% at 50% 40%,#2b5644,#12241d 78%)}
+.story[hidden]{display:none}
+.book-open{position:relative;width:min(1180px,100%);height:min(660px,calc(100svh - 170px));perspective:2400px;border-radius:14px;
+ box-shadow:0 0 0 9px #5b2c4e,0 3px 0 10px #3c1a33,0 40px 70px -14px rgba(2,5,10,.9)}
+.sp{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;border-radius:8px;overflow:hidden;color:var(--p-ink)}
+.sp[hidden]{display:none}
+.sp-art{position:relative;overflow:hidden;background:#0c1626}
+.sp-art::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 12px var(--p-cream),inset 0 4px 14px 12px rgba(20,12,24,.55);background:linear-gradient(90deg,transparent 86%,rgba(30,18,34,.45))}
+.sp-text,.sp-rear{background:linear-gradient(90deg,rgba(70,45,60,.34),rgba(70,45,60,.07) 7%,transparent 15%),url(orn/grain.svg),linear-gradient(200deg,#fdf5e1,var(--p-cream))}
+.sp-text{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4vw,60px) clamp(26px,4.2vw,64px);overflow:auto;box-shadow:inset -1px 0 0 #dcc797,inset -4px 0 0 #f3e5c2,inset -5px 0 0 #d8c290,inset -8px 0 0 #f3e5c2,inset -9px 0 0 #d8c290}
+html.g .sp-text h2{margin:0 0 18px;font:600 clamp(2rem,3.2vw,2.9rem)/1.04 "EB Garamond",Georgia,serif;letter-spacing:-.015em;color:var(--p-plum);text-shadow:none;outline:none;text-wrap:balance}
+html.g .sp-text :is(p,dd,li){margin:0 0 14px;font:400 clamp(1.14rem,1.45vw,1.3rem)/1.48 "EB Garamond",Georgia,serif!important;color:var(--p-ink)!important;text-shadow:none}
+html.g .sp-text .sp-big{margin:6px 0 0;font-size:clamp(1.5rem,2.2vw,1.95rem)!important;font-style:italic;color:#2e5a45!important}
+.sp-text dl{margin:0}.sp-text dt{font:600 clamp(1.18rem,1.5vw,1.34rem)/1.2 "EB Garamond",Georgia,serif;color:#2e5a45}
+html.g .sp-text dd{margin:1px 0 12px;font-size:clamp(1.06rem,1.3vw,1.18rem)!important;line-height:1.38!important}
+html.g .sp-text .sp-fine{margin:4px 0 0;font-size:1rem!important;line-height:1.4!important;color:var(--p-ink-2)!important}.sp-text a{color:var(--p-plum)}
+.sp-text ol{margin:0 0 8px;padding:0;list-style:none;counter-reset:n}
+.sp-text ol li{position:relative;padding-left:58px;counter-increment:n;min-height:46px}
+.sp-text ol li::before{content:counter(n);position:absolute;left:0;top:2px;width:40px;height:40px;display:grid;place-items:center;font:600 1.3rem/1 "EB Garamond",Georgia,serif;color:#2a1a04;background:var(--p-gold);border-radius:var(--p-cut);box-shadow:0 3px 0 var(--p-gold-edge)}
+.sp-leaf{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;z-index:5;pointer-events:none;color:var(--p-ink)}
+.sp-leaf>*{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.sp-rear{transform:rotateY(180deg)}
+.sp-leaf.on{animation:sp-turn .95s cubic-bezier(.5,.05,.3,1) both}.sp-leaf.back{animation:sp-turn .95s cubic-bezier(.5,.05,.3,1) reverse both}
+@keyframes sp-turn{to{transform:rotateY(-180deg)}}
+.sp-nav,.sp-skip{position:relative;z-index:1}
+.sp-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(1180px,100%)}
+.sp-nav .p-btn{min-width:150px}
+html.g .sp-nav p,html.g .sp-skip{margin:0;font:400 1.08rem/1.2 "EB Garamond",Georgia,serif!important;color:#f3e6c8!important}
+html.g .sp-skip{margin-top:-10px}.sp-skip a{display:inline-flex;align-items:center;min-height:44px;color:#f3e6c8;text-underline-offset:4px}
+@media (max-width:899px){
+ .story{justify-content:flex-start;padding:16px 14px 12px;gap:16px}
+ .book-open{height:auto;flex:1 0 auto;display:flex;box-shadow:0 0 0 6px #5b2c4e,0 3px 0 7px #3c1a33,0 26px 40px -12px rgba(2,5,10,.9)}
+ .sp{position:relative;inset:auto;width:100%;grid-template:min(38svh,72vw) 1fr/1fr}
+ .sp-art::after{box-shadow:inset 0 0 0 8px var(--p-cream),inset 0 4px 12px 8px rgba(20,12,24,.5);background:none}
+ .sp-text{justify-content:flex-start;padding:20px 22px 22px;box-shadow:none;background:url(orn/grain.svg),linear-gradient(200deg,#fdf5e1,var(--p-cream))}
+ .sp-nav .p-btn{min-width:0}
+}
+
+/* ---------- under the cover ---------- */
+html.g .home{background:url(orn/grain.svg),#14251f}
+html.g .hm-offer,html.g .hm-arch{border:4px solid var(--p-rim);box-shadow:0 6px 0 rgba(0,0,0,.4),0 34px 46px -18px rgba(3,6,12,.9)}
+html.g .hm-offer{background:url(orn/grain.svg),#1c342a}.hm-offer-art::after{background:linear-gradient(180deg,transparent 55%,#1c342a)}
+html.g .hm-steps li{background:rgba(255,246,227,.07);border:0}
+
+/* ---------- the Atlas, met for the first time ---------- */
+.atlas-cover{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:calc(clamp(96px,12vh,128px)*-1 + 60px);margin-bottom:clamp(34px,5vw,60px);isolation:isolate}
+.atlas-scene{position:relative;height:min(74svh,52vw);min-height:340px;z-index:-1}
+.atlas-scene::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:var(--p-rim);box-shadow:0 8px 18px 2px rgba(3,6,12,.6)}
+.atlas-cover .hero-in{width:min(1020px,calc(100vw - 32px));box-sizing:border-box;margin:-96px auto 0;padding:clamp(24px,3.6vw,46px);color:var(--p-ink);background:url(orn/grain.svg),linear-gradient(170deg,#fdf5e1,var(--p-cream) 70%,var(--p-cream-2));border-radius:20px 15px 22px 14px/16px 21px 14px 19px;box-shadow:0 6px 0 #c9b283,0 34px 50px -16px rgba(3,6,12,.85)}
+html.g #atlas .hero-in h1{margin:0;font:600 clamp(2.3rem,4.8vw,3.9rem)/1 "EB Garamond",Georgia,serif;letter-spacing:-.02em;color:var(--p-plum);background:none;-webkit-text-fill-color:currentColor;text-shadow:none;filter:none;text-transform:none}
+html.g #atlas .hero-in :is(p,label,li){font:400 1.2rem/1.48 "EB Garamond",Georgia,serif!important;color:var(--p-ink)!important;text-shadow:none;text-transform:none;letter-spacing:0}
+html.g #atlas .hero-in .lead{margin:12px 0 0;max-width:58ch;font-size:1.3rem!important}
+.at-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);margin:26px 0 30px;padding:0;list-style:none}
+html.g #atlas .at-how li{font-size:1.12rem!important;padding-top:14px;border-top:3px dashed #cfb988}
+.at-how b{display:block;margin-bottom:3px;font-weight:600;font-size:1.28rem;line-height:1.2;color:#2e5a45}
+.at-first{padding:20px clamp(16px,2.4vw,28px) 22px;background:#fffaf0;border-radius:12px 15px 11px 14px;box-shadow:0 3px 0 #d6c294,0 14px 22px -14px rgba(50,30,30,.6)}
+html.g #atlas .at-first label{display:block;font-weight:600;font-size:1.35rem!important;color:var(--p-plum)!important}
+.at-first textarea{display:block;box-sizing:border-box;width:100%;min-height:92px;margin:10px 0 14px;padding:8px 2px;border:0;border-radius:0;color:var(--p-ink);font:400 1.22rem/34px "EB Garamond",Georgia,serif;resize:vertical;background:repeating-linear-gradient(transparent 0 33px,#dfcfa8 33px 34px) local}
+.at-first textarea:focus-visible{outline:3px solid #b98634;outline-offset:6px}
+.at-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+html.g #atlas .at-row p{margin:0;font-size:1.1rem!important}
+.at-on{margin-top:26px;justify-content:space-between}
+body.first-read :is(#waylinks,#my-journey,.at-back,.g-bubble){display:none!important}body:not(.first-read) .at-new{display:none!important}
+html.g .atlas-cover #my-journey{margin:22px 0 0;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html.g .atlas-cover #my-journey a{color:#fdf3dc;background:url(orn/grain.svg),var(--p-moss);border:2px solid var(--p-rim);border-radius:var(--p-cut);box-shadow:0 4px 0 var(--p-moss-edge),var(--p-drop);transition:transform .2s}
+html.g .atlas-cover #my-journey a:hover{transform:translateY(-3px) rotate(-.6deg)}
+@media (max-width:760px){.atlas-scene{height:60vw;min-height:240px}.atlas-cover .hero-in{margin-top:-34px}.at-how{grid-template-columns:1fr;gap:14px}html.g .atlas-cover #my-journey{grid-template-columns:1fr 1fr}}

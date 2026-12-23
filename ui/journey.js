@@ -370,9 +370,16 @@ async function show(src,cls,focus,opts={}){
  const next=layers[front^1],cur=layers[front];const img=next.querySelector("img");
  img.src=used;img.alt=opts.alt||"";next.className="w-layer";["--ox","--oy","--near"].forEach(k=>next.style.removeProperty(k));
  const box=cover(img,i.naturalWidth||1440,i.naturalHeight||810,focus);
+ // places whose painting has been cut into paper stand up as a scene; the flat painting stays underneath for its words and size
+ next._paper?.box.remove();next._paper=null;next.classList.remove("has-paper");
+ const sceneName=src.replace(/^art\/|\.webp$/g,"");
+ if(window.GardenPaper?.has(sceneName)){
+  const pbx=document.createElement("div");pbx.className="w-paper";pbx.style.cssText="left:"+box.left+"px;top:"+box.top+"px;width:"+box.w+"px;height:"+box.h+"px";next.append(pbx);
+  const pp=GardenPaper.mount(pbx,sceneName);next._paper={box:pbx};pp.ready.then(()=>{if(next._paper?.box===pbx)next.classList.add("has-paper")});
+ }
  next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus];placePortal(next,opts.portal,box,used);
  if(used!==src)load(src).then(f=>{if(f.naturalWidth&&img.getAttribute("src")===used){img.src=src;next.querySelector(".p-leaf")?.style.setProperty("background-image","url('"+src+"')")}});
- next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove()}},1100);front^=1;return box}
+ next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();cur._paper?.box.remove();cur._paper=null}},1100);front^=1;return box}
 
 /* painted portals: the entrance in the picture is the way in */
 function placePortal(layer,id,box,src){
@@ -557,7 +564,7 @@ function route(){
  const treeFlight=params.get("from")==="door"&&m?.[1]==="room"&&id==="self"&&firstFlight&&!reduce.matches;
  const target=Object.hasOwn(places,id)&&!treeFlight;
  setCohesionScene(target?m[1]+"-"+id:null);
- if(!$("w-flat-img").hasAttribute("src"))$("w-flat-img").src=window.gardenMap.image;
+ if(!$("w-flat-img").hasAttribute("src"))$("w-flat-img").src=location.protocol==="file:"?window.gardenMap.image:"art/paper/map.webp";
  $("map").hidden=target;
  worldBox.inert=!!(target);
  worldBox.setAttribute("aria-hidden",String(worldBox.inert));
@@ -574,7 +581,8 @@ function route(){
  refreshProgress();syncMist();setZoomUI(false);positionPins();
  const arrival=firstFlight&&!reduce.matches&&(treeFlight||!location.hash||location.hash==="#map");
  firstFlight=false;
- const auto3D=!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
+ // the map opens as cut paper; 3D is one tap away (or ?3d in the address)
+ const auto3D=params.has("3d")&&!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
  if(arrival)descend(turn,auto3D,treeFlight);
  else{
   world.overview(1);

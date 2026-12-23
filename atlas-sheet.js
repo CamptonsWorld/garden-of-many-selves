@@ -117,8 +117,26 @@ addEventListener("garden-profile",e=>{if(e.detail?.what==="opened"){toc();page()
 addEventListener("storage",()=>page());
 addEventListener("pageshow",()=>page());
 
+/* a first visit: what the Atlas is, a first page, then the map */
+const story=window.GardenPaper?.story;
+window.GardenPaper?.mount($("atlas-scene"),"atlas-room",{pos:"50% 62%"});
+if(story&&!story.known){
+ document.body.classList.add("first-read");$("atlas-title").textContent="This is your Atlas";
+ $("first-line").onsubmit=e=>{
+  e.preventDefault();const box=$("first-words"),note=box.value.trim(),status=$("first-status");
+  if(!note){status.textContent="Nothing written, and that’s fine. The page will wait.";return}
+  const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"),list=read("atlas-reflection-pool-v1",[]);
+  // the same shape the Reflection Pool keeps, so it can be read and deleted there
+  try{localStorage.setItem("atlas-reflection-pool-v1",JSON.stringify([...(Array.isArray(list)?list:[]),{type:"moment",id:String(Date.now())+Math.random(),date,title:"My first page",note}]))}
+  catch{status.textContent="This browser couldn’t keep it. Your words are still here to copy.";return}
+  box.readOnly=true;e.target.querySelector("button").hidden=true;status.textContent="Kept. It’s in your Reflection Pool chapter, just below.";
+  current="pool";sync();page();
+ };
+ $("to-map").onclick=()=>story.set("atlas");
+}else story?.set("atlas");
+
 /* the compass's journey strip sits under the hero's buttons */
-{const strip=$("my-journey");if(strip)document.querySelector(".atlas-hero .hero-in").append(strip)}
+{const strip=$("my-journey");if(strip)document.querySelector(".atlas-cover .hero-in").append(strip)}
 const start=location.hash;
 toc();page();loadProfile();
 if(start==="#keep")setTimeout(()=>$("keep").scrollIntoView(),300);

@@ -9,14 +9,15 @@
  }
  const firstPainting=document.createElement("link");
  firstPainting.rel="preload";firstPainting.as="image";
- firstPainting.href="art/world-coastal-map.webp";
+ firstPainting.href="art/paper/map.webp";
  document.head.append(firstPainting);
 </script>
 <link rel="stylesheet" href="ui/garden-ui.css?v=entry40"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
-<script defer src="garden-data.js?v=mist13"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=entry40"></script><script defer src="ui/paths.js"></script><script defer src="ui/pool-blooms.js"></script><script defer src="ui/journey.js?v=clear-coast"></script>
+<script src="ui/paper.js"></script><script defer src="garden-data.js?v=mist13"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=entry40"></script><script defer src="ui/paths.js"></script><script defer src="ui/pool-blooms.js"></script><script defer src="ui/journey.js?v=clear-coast"></script>
 <link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/way.css?v=clear-coast">
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-<link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"><link rel="stylesheet" href="ui/paper.css">
+</head>
 <body class="w-body">
 <header class="g-topbar w-top"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden shortcuts" id="map-shortcuts"><a class="button" href="quests.html">Quests</a><a class="button" href="atlas.html?from=map">My Atlas</a><a class="button primary" href="services.html?from=map">Book a session</a></nav></header>
 
@@ -48,10 +49,12 @@
  </aside>
  <nav class="w-dock" id="w-dock" aria-labelledby="legend-title">
   <div class="way-start">
-   <div class="way-heading"><h2 id="legend-title" tabindex="-1">Legend</h2><a class="atlas-compass" href="atlas.html?from=map" aria-label="Open Personal Atlas"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#102725" stroke="#f5d084" stroke-width="1.6"/><path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#f5d084" stroke-width="1.8"/><path d="M26 9L21 21L10 27L15 15Z" fill="#efd499" stroke="#ffe9ab"/><path d="M10 27L15 15L21 21Z" fill="#ba673a"/><circle cx="18" cy="18" r="1.6" fill="#0a2a21"/></svg>Personal Atlas</a></div>
-   <div class="way-favorites"><a href="trail.html">All 13 spaces</a><a href="little-lanterns.html">Little Lanterns</a></div>
-   <div class="way-favorites"><a href="tending.html"><span aria-hidden="true">☀</span> Daily Tending</a><a href="intentions.html#plots"><span aria-hidden="true">❧</span> My garden plot</a></div>
+   <div class="way-heading"><h2 id="legend-title" tabindex="-1">Where to next</h2><a class="atlas-compass" href="atlas.html?from=map" aria-label="Open Personal Atlas"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#102725" stroke="#f5d084" stroke-width="1.6"/><path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#f5d084" stroke-width="1.8"/><path d="M26 9L21 21L10 27L15 15Z" fill="#efd499" stroke="#ffe9ab"/><path d="M10 27L15 15L21 21Z" fill="#ba673a"/><circle cx="18" cy="18" r="1.6" fill="#0a2a21"/></svg>Personal Atlas</a></div>
  <p id="where-now" aria-live="polite"></p>
+   <details class="way-more"><summary>More ways to wander</summary>
+    <div class="way-favorites"><a href="trail.html">All 13 spaces</a><a href="little-lanterns.html">Little Lanterns</a></div>
+    <div class="way-favorites"><a href="intentions.html#plots">My garden plot</a><a href="world/index.html">Walk in 3D</a></div>
+   </details>
   </div>
   <button type="button" class="w-dock-arrow" data-dir="-1" aria-label="Scroll places left">‹</button>
   <ul id="destinations" class="w-dock-list"></ul>
@@ -92,4 +95,15 @@
  </section>
 </section>
 <div class="w-tip" id="map-tip" hidden></div>
+<aside class="map-note" id="map-note" aria-labelledby="map-note-title" hidden>
+ <h2 id="map-note-title">New to the Garden?</h2>
+ <p>Your Atlas is a good first stop. It’s the journal you’ll carry, and it explains how the places work.</p>
+ <div><a class="p-btn gold" href="atlas.html">Open my Atlas</a><button type="button" class="p-btn plain" id="map-note-x">Stay on the map</button></div>
+</aside>
+<script>
+{const note=document.getElementById("map-note"),story=window.GardenPaper?.story;
+ const check=()=>{note.hidden=!story||story.known||!(location.hash===""||location.hash==="#map")};
+ check();addEventListener("hashchange",check);
+ document.getElementById("map-note-x").onclick=()=>{story.set("atlas");note.hidden=true}}
+</script>
 </body></html>
