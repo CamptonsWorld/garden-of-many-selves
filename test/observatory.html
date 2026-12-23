@@ -1,76 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Build a private, browser-only astrology chart and reflect in the Star Observatory."><title>Star Observatory · Garden of Many Selves</title>
-<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="observatory.css"><script defer src="vendor/astronomy-engine-2.1.19.js"></script><script defer src="star-chart-model.js"></script><script defer src="observatory.js"></script><script defer src="star-observatory.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script><script defer src="ui/sky3d.bundle.js"></script>
-<link rel="stylesheet" href="ui/brand.css">
-<link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
-<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-</head>
-<body><main class="wrap observatory">
-<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><a class="button" href="map.html#room-intuition">Back</a><a class="button" href="map.html">Back to map</a></header>
-<section class="observatory-hero" aria-labelledby="star-title">
- <p class="eyebrow">A map of your birth sky</p><h1 id="star-title">Star Observatory</h1>
- <p>See where the Sun and Moon were, and which sign was rising, when you were born. Use your chart to ask better questions about yourself, not to predict what happens next.</p>
- <div class="actions"><a class="button primary" href="#birth-chart">Make my chart</a><a class="button" href="#observation-notes">Observation Notes</a></div>
-</section>
-<section class="chart-workbench" id="birth-chart" aria-labelledby="chart-title">
- <h2 id="chart-title">Make a birth chart</h2>
- <p>Use your birth date, local clock time, and birthplace. Your details stay on this page: they aren’t sent anywhere or saved.</p>
- <form id="birth-form" autocomplete="off" novalidate>
- <div class="birth-fields">
-  <label for="birth-date">Birth date<input type="date" id="birth-date" min="1900-01-01" required autocomplete="off"></label>
-  <label for="birth-time">Local birth time<input type="time" id="birth-time" autocomplete="off"></label>
- </div>
- <label class="unknown-time"><input type="checkbox" id="time-unknown"> I don’t know my birth time</label>
- <p class="note">Without a time, you’ll see possible Sun and Moon signs for that date, but no rising sign.</p>
- <div class="birth-fields">
-  <label for="place-search">Search for a birth city<input type="search" id="place-search" placeholder="e.g. Kansas City" autocomplete="off" spellcheck="false"></label>
-  <label for="place-match">Choose the exact city and region<select id="place-match"><option value="">Search first</option></select></label>
- </div>
- <p id="place-status" class="note" aria-live="polite"></p>
- <details class="coordinate-option" id="coordinate-option"><summary>My city is missing, or I want to enter coordinates</summary>
- <p>Enter the birthplace coordinates and an IANA time-zone name. These fields override the city search.</p>
- <div class="birth-fields">
-  <label>Latitude (north +)<input type="number" min="-90" max="90" step="any" id="birth-latitude" inputmode="decimal" placeholder="e.g. 38.95"></label>
-  <label>Longitude (east +)<input type="number" min="-180" max="180" step="any" id="birth-longitude" inputmode="decimal" placeholder="e.g. −92.33"></label>
-  <label>Time zone<input type="text" id="birth-zone" placeholder="e.g. America/Chicago" list="birth-zones" spellcheck="false" autocomplete="off"></label>
- </div>
- <datalist id="birth-zones"></datalist>
- </details>
- <div id="clock-choice-wrap" hidden><label for="clock-choice">This local time occurred twice. Which offset was recorded?</label><select id="clock-choice"><option value="">Choose the recorded offset</option></select></div>
- <div class="actions"><button id="make-chart" class="button primary" type="submit">Show my chart</button><button id="clear-chart" type="button">Clear details</button></div>
- <p id="chart-status" class="note" aria-live="polite"></p>
- </form>
-</section>
-<section class="chart-workbench chart-results" id="chart-results" hidden aria-labelledby="chart-result-title">
- <h2 id="chart-result-title" tabindex="-1">Your birth sky</h2><p id="result-explanation"></p>
- <div id="result-placements" class="result-placements"></div>
- <p class="note">Tropical astrology; city centers are approximate and historical time-zone records can vary. The chart calculates sky positions; the meanings are symbolic.</p>
-</section>
-<details class="wheel-drawer" id="zodiac-wheel-section"><summary>Explore the Zodiac Wheel without birth details</summary>
-<div class="observatory-workbench">
-<section class="wheel-panel" aria-labelledby="wheel-title"><h2 id="wheel-title">Choose a sign</h2>
-<div class="zodiac-wheel"><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="36" stroke-dasharray="1 1.3"/><circle cx="50" cy="50" r="18"/><path d="M50 35 L54 46 L65 50 L54 54 L50 65 L46 54 L35 50 L46 46 Z" class="wheel-star"/></svg><div id="signs" class="signs" aria-label="Zodiac signs"></div></div>
-<label for="sign-select">Or choose by name</label><select id="sign-select"><option value="">Select a sign</option></select>
-</section>
-<section class="reading-panel" aria-labelledby="reflection-title"><p class="eyebrow" id="sign-label">A symbolic reflection</p><h2 id="reflection-title">What catches your eye?</h2><div id="reflection-live" aria-live="polite" aria-atomic="true"><p id="reflection-theme">Turn the wheel by choosing a sign. You can keep one prompt or try another.</p><p id="reflection-prompt" class="observatory-prompt" hidden></p></div><div class="actions"><button type="button" id="another-prompt" hidden>Another prompt</button><a class="button" id="wheel-to-notes" href="#observation-notes" hidden>Reflect on this in Notes</a></div>
-<p class="note observatory-note">These themes are symbolic. Choose a sign you’re curious about; it doesn’t have to be your own.</p></section></div></details>
-<section class="chart-workbench" id="observation-notes" aria-labelledby="notes-title">
- <h2 id="notes-title" tabindex="-1">Observation Notes</h2>
- <p>What did you notice? Keep the question, not just the answer. Notes stay in this browser and don’t sync or appear in the Reflection Pool.</p>
- <p id="note-prompt" class="note-prompt" hidden></p>
- <p class="note" id="note-privacy">Anyone using the same browser profile may be able to open saved notes. Avoid private details on a shared device.</p>
- <form id="notes-form" aria-describedby="note-privacy">
-  <label for="note-text">Your observation</label>
-  <textarea id="note-text" rows="4" maxlength="1200" autocomplete="off" placeholder="A thought, a question, or what felt relevant today."></textarea>
-  <div class="actions"><button class="button primary" type="submit">Keep my note</button></div>
- </form>
- <p id="notes-status" class="note" role="status"></p><ul id="saved-notes" class="saved-star-notes"></ul>
-</section>
-<details class="chart-sources"><summary>How this works and data sources</summary>
- <p>Planet positions are calculated by <a href="https://github.com/cosinekitty/astronomy/tree/master/source/js">Astronomy Engine</a> (<a href="vendor/astronomy-engine-LICENSE.txt">MIT license</a>). This is a Big Three chart, not a full chart of houses, aspects, or transits. <a href="https://aa.usno.navy.mil/faq/GAST">USNO explains sidereal time</a>.</p>
- <p>City-center coordinates and time zones come from <a href="https://www.geonames.org/export/">GeoNames</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the local index omits unrelated fields and rounds coordinates. Confirm the actual birth time and zone if the result is near a sign boundary.</p>
-</details>
-<noscript><p>A chart needs JavaScript. You can still <a href="map.html#room-intuition">return to the observatory room</a>.</p></noscript>
-</main></body></html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Continue to the Garden of Many Selves</title>
+<link rel="canonical" href="https://gardenofmanyselves.com/observatory.html">
+<script>location.replace("/observatory.html" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=/observatory.html"></noscript>
+</head><body><a href="/observatory.html">Continue to the Garden</a></body></html>

@@ -1,34 +1,10 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Garden of Many Selves</title>
-<meta name="description" content="A path in the Garden of Many Selves. A friend link opens that person's page, where you can add each other as friends.">
-<!-- GitHub Pages shows this page for any address it doesn't have. A friend link (/u/<name>) goes on to that person's page. -->
-<script>
-(function () {
-  var m = location.pathname.match(/^\/u\/([A-Za-z0-9-]{1,40})\/?$/);
-  if (m) location.replace('/u.html?h=' + m[1].toLowerCase() + location.hash);
-})();
-</script>
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="/ui/icon-32.png">
-<link rel="stylesheet" href="/ui/garden-ui.css"><link rel="stylesheet" href="/ui/brand.css"><link rel="stylesheet" href="/ui/compass.css"><link rel="stylesheet" href="/profile.css">
-<script defer src="/garden-data.js"></script><script defer src="/ui/paths.js"></script><script defer src="/ui/garden-ui.js"></script><script defer src="/ui/compass.js"></script>
-</head>
-<body class="pf">
-<header class="bar">
- <a class="brand" href="/index.html">Garden of Many Selves</a>
- <nav aria-label="Garden navigation"><a class="button" href="/map.html">Back to map</a></nav>
-</header>
-<main id="pf-main">
- <section class="pf-join">
-  <p class="eyebrow">Garden of Many Selves</p>
-  <h1>This path isn’t in the Garden</h1>
-  <script>document.title = 'Not in the Garden · Garden of Many Selves';</script>
-  <p class="pf-lead">It may have moved, or the address has a small mistake in it. The map will help you find your way.</p>
-  <div class="pf-row" style="justify-content:center"><a class="button primary" href="/map.html">Open the Garden map</a><a class="button" href="/index.html">The Garden’s doorway</a><a class="button" href="/chat.html">Garden Chat</a></div>
-  <p class="pf-fine">Looking for a friend? Their link looks like gardenofmanyselves.com/u/their-name.</p>
- </section>
-</main>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Continue to the Garden of Many Selves</title>
+<link rel="canonical" href="https://gardenofmanyselves.com/">
+<script>location.replace("/" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>
+</head><body><a href="/">Continue to the Garden</a></body></html>

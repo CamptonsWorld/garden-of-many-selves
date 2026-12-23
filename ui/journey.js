@@ -227,7 +227,18 @@ function placeNames(pins,w,h){
     label.style.transform='translate(-50%,-50%) translate('+Math.round(cx-s.x)+'px,'+Math.round(cy-s.y)+'px)';
    }
   }
-  label.style.visibility=placed?"visible":"hidden";
+  // On narrow phones the Moon and Fire outlines nearly touch.
+  // Nudge a crowded label inside its own outline, away from its neighbour.
+  if(!placed && w<=430 && id==="moon" && a.l>=0 && a.r<=w && a.t>=0 && a.b<=h){
+   const x=cx-5, box={l:x-lw/2,r:x+lw/2,t:cy-lh/2,b:cy+lh/2};
+   if(box.l>=1&&box.t>=1&&box.b<h&&!occupied.some(r=>r!==a&&overlaps(box,r))){
+    occupied.push(box);placed=true;
+    label.style.transform='translate(-50%,-50%) translate('+Math.round(x-s.x)+'px,'+Math.round(cy-s.y)+'px)';
+   }
+  }
+  // Avoid stale inherited visibility on WebKit after the map unfolds.
+  label.style.opacity=placed?"1":"0";
+  label.style.pointerEvents=placed?"auto":"none";
  }
 }
 function labelPin(button,name,short,description){

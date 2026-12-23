@@ -1,61 +1,10 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>The Mirror Bower · The Garden in 3D</title>
-    <meta name="description" content="Meet your character in 3D: your portrait in a gilded mirror, your familiar on a mossy stone, your three stars, and the Daily Tending table for dawn and dusk." />
-    <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
-    <link rel="stylesheet" href="./garden.css" />
-    <link rel="stylesheet" href="./places.css" />
-    <link rel="stylesheet" href="../ui/compass.css"><script defer src="../garden-data.js"></script><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
-    <style>
-      /* the mirror's quick choices, the familiar's medallion, the star wheel and the satchel */
-      .swatch-row{display:grid;grid-template-columns:4.2em 1fr;align-items:center;gap:8px;margin:10px 0}
-      .swatch-row>span{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
-      .swatches{display:flex;flex-wrap:wrap;gap:7px}
-      .swatch{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,240,210,.35);background:var(--c);cursor:pointer;padding:0;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25)}
-      .swatch[aria-pressed=true]{border-color:var(--gold-hi,#f6d58a);box-shadow:0 0 0 2px rgba(246,213,138,.35),0 0 16px -2px #f4b860}
-      .swatch:focus-visible{outline:2px solid var(--gold-hi,#f6d58a);outline-offset:2px}
-      .fam-top{display:flex;gap:14px;align-items:center}
-      .fam-top img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(233,201,131,.6);box-shadow:0 0 24px -6px #f4c96b;flex:none}
-      .wheel{max-width:220px;margin:6px auto}
-      .wheel svg{display:block;width:100%;height:auto}
-      .carry-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-      .carry{margin:0;text-align:center;width:120px}
-      .carry svg{display:block;width:100%;height:auto;max-height:180px}
-      .carry figcaption{margin-top:6px;font-size:.85rem;opacity:.9}
-      ul.kept time{margin-right:.6em;opacity:.75}
-      @media (max-width:600px){.wardrobe-link{display:none}} /* (a phone reaches the wardrobe from the character page) */
-    </style>
-  </head>
-  <body class="place" style="--veil: url(../art/sheets/character-family.webp)">
-    <canvas id="view" aria-label="The Mirror Bower: a gilded oval mirror under a wisteria arch at golden hour, your familiar on a mossy stone, and a small table set for Daily Tending"></canvas>
-
-    <div id="loading">
-      <div class="veil-inner">
-        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
-        <p class="eyebrow">Garden of Many Selves</p>
-        <h1>The Mirror Bower</h1>
-        <p class="veil-line" id="loading-line">Finding the path</p>
-        <div class="veil-bar"><i id="loading-bar"></i></div>
-      </div>
-    </div>
-
-    <header class="hud-top">
-      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
-        <img src="../ui/emblem.svg" alt="" />
-        <span><small>Garden of Many Selves</small>The Mirror Bower</span>
-      </a>
-      <nav class="hud-actions" id="actions"><a class="gbtn quiet wardrobe-link" href="./wardrobe.html">The Wardrobe</a><a class="gbtn" href="../character.html">Leave 3D</a></nav>
-    </header>
-
-    <script>
-      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../character.html" style="color:#fbe7b4">Open the painted page instead</a>.';
-    </script>
-    <script src="../ui/character-model.js"></script>
-    <script src="../flower-catalog.js"></script>
-    <script src="../botanical-notes.js"></script>
-    <script type="module" src="./src/places/character.js"></script>
-  </body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Continue to the Garden of Many Selves</title>
+<link rel="canonical" href="https://gardenofmanyselves.com/world/character.html">
+<script>location.replace("/world/character.html" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=/world/character.html"></noscript>
+</head><body><a href="/world/character.html">Continue to the Garden</a></body></html>

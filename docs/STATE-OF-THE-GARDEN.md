@@ -1,5 +1,7 @@
 # State of the Garden
 
+**23 Dec 2026 · Public test retirement.** All 44 old HTML paths, including the fallback page, now point to live destinations. Links retain query strings and fragments. The phone map has lighter mist and clearer labels. The painting, visit history and route are unchanged.
+
 **23 Dec 2026 · Welcome and former gallery links.** Lumina greets visitors once per tab session, as in the advanced Garden. Her original five lines and 3D figure remain. Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.
 
 **23 Dec 2026 · Painted Garden release.** The Grove keeps its quiet animated bench and offers a Moon Aster on departure.
@@ -44,7 +46,7 @@ campaign are built but **parked** in `drafts/`.
 **Before you change anything:**
 1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
 2. Check who owns the files you are about to touch. If another area owns them, ask through the team rather than edit.
-3. Never edit `test/` (it is a published copy, see below). Never rename a `localStorage` key without migrating it.
+3. Keep the retired /test/ paths redirect-only. See the archive below. Never rename a `localStorage` key without migrating it.
 4. Work on a fresh branch and open a PR. Merging to `main` puts it live: it needs a person's clear yes for that PR.
 5. When you finish, update this page (and its date), so the next one of us is caught up too.
 
@@ -57,8 +59,9 @@ campaign are built but **parked** in `drafts/`.
 | | |
 |---|---|
 | Live site | `https://gardenofmanyselves.com` = GitHub Pages from `main` of `CamptonsWorld/garden-of-many-selves` (public) |
-| Test area | `https://gardenofmanyselves.com/test/` = the `test/` folder on `main`: a **published copy** of the 3D work in progress, rebuilt from the `lumina-intro-threshold` branch. Do not edit it by hand. |
-| 3D work branch | `lumina-intro-threshold` (built on Campton's PC, Flint Engine methods). It takes in `main` and publishes to `main` with "Publish ..." commits. |
+| Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
+| Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
+| 3D work branch | Keep Campton’s lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
 | Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
 | PRs | Opened under Campton's account (`CamptonsWorld`), so assign them to him; a review can't be requested from a PR's own author. |
 

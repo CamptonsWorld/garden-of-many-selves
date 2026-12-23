@@ -289,7 +289,11 @@ body.w-intro-play :is(#w-here,#w-pins,#map,.w-top,#g-lumina){visibility:hidden}
 #w-world .w-pin .landmark path{cursor:pointer}
 #w-world .w-pin:focus-visible path{stroke:#fff;filter:drop-shadow(0 0 4px #edc065)}
 @media(max-width:700px){
- #w-world .w-pin b{padding:1px 2px}
+ /* Let the smaller painting show through while retaining the discovery mist. */
+ #w-world .w-haze{opacity:.42}
+ #w-world .w-pin.mist:not(.quest-next) path{fill:#e1e9ff0d}
+ #w-world .w-pin b{padding:1px 1px;font-style:normal;font-size:clamp(10px,3.1vw,12px);text-shadow:0 1px 2px #04140e,0 0 3px #04140e}
+ #w-world .w-pin b::before{inset:-.28em -.5em;background:radial-gradient(ellipse closest-side,#071912ee 20%,#071912ab 68%,transparent)}
  #w-world .w-pin .landmark{filter:drop-shadow(0 1px 1px #13231777)}
  html.g body.w-body:has(#map:not([hidden])) #g-lumina{left:6px;right:auto;top:calc(var(--mast) + 5px)}
  html.g body.w-body:has(#map:not([hidden])) #g-lumina .g-lumi-btn{width:32px;height:32px}

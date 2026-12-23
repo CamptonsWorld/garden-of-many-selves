@@ -7,6 +7,12 @@
 <!-- GitHub Pages shows this page for any address it doesn't have. A friend link (/u/<name>) goes on to that person's page. -->
 <script>
 (function () {
+  // Old bookmarks beyond the retired preview's known HTML pages.
+  if (/^\/test(?:\/|$)/i.test(location.pathname)) {
+    var friend = location.pathname.match(/^\/test\/u\/([A-Za-z0-9-]{1,40})\/?$/i);
+    location.replace(friend ? '/u.html?h=' + friend[1].toLowerCase() + location.hash : '/');
+    return;
+  }
   var m = location.pathname.match(/^\/u\/([A-Za-z0-9-]{1,40})\/?$/);
   if (m) location.replace('/u.html?h=' + m[1].toLowerCase() + location.hash);
 })();
