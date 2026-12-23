@@ -1,5 +1,7 @@
 # State of the Garden
 
+**23 Dec 2026 · Welcome and former gallery links.** Lumina greets visitors once per tab session, as in the advanced Garden. Her original five lines and 3D figure remain. Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.
+
 **23 Dec 2026 · Painted Garden release.** The Grove keeps its quiet animated bench and offers a Moon Aster on departure.
 The Herbarium paintings lead to two stories and flower games. Saved blooms reopen their memories in the same browser.
 The gold light follows one stretch at a time. The legend names the current stop. Daily Tending starts with room to write

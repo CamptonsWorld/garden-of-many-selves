@@ -303,7 +303,7 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-// her welcome, once per browser profile (or any time with #meet-lumina; #welcome is the
+// her welcome, once per tab session (or any time with #meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
@@ -447,7 +447,7 @@ function addQuestions(){
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  let met=false;try{met=localStorage.getItem(WKEY)}catch{}
+  let met=false;try{met=sessionStorage.getItem(WKEY)}catch{}
   if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   if(!seen&&page!=="index"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
@@ -612,7 +612,7 @@ function addQuestions(){
   nextBtn.onclick=onward;
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0);nextBtn.focus({preventScroll:true})}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
-   if(page==="index")try{localStorage.setItem(WKEY,"1")}catch{}
+   if(page==="index")try{sessionStorage.setItem(WKEY,"1")}catch{}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
    const f=(view&&live&&host.classList.contains("lumi3d-on")&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
