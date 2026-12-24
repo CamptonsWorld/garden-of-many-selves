@@ -18,7 +18,7 @@ export const SUN = V(0.42, 0.42, -0.8).normalize();
 const PATH = [V(0.5, 0, 16), V(-0.5, 0, 11), V(0.35, 0, 7), V(0.1, 0, 4), V(0.05, 0, 1.4)];
 const BACK = [V(0.9, 0, -1), V(1.5, 0, -3), V(1.25, 0, -5.6), V(2.3, 0, -9), V(3.2, 0, -14), V(5.5, 0, -20)];
 const samples = [PATH, BACK].flatMap((p) => new THREE.CatmullRomCurve3(p).getPoints(60));
-function pathDistance(x, z) {
+export function pathDistance(x, z) {
   let d = Math.max(0, Math.hypot(x, z) - 1.55); // the floor of the shelter is paved too
   for (const p of samples) d = Math.min(d, Math.hypot(x - p.x, z - p.z));
   return d;
@@ -26,6 +26,14 @@ function pathDistance(x, z) {
 export function ground(x, z) {
   const d = pathDistance(x, z), off = ease((d - 0.6) / 2.6), far = Math.hypot(x, z);
   return off * ((fbm(x * 0.35 + 7, z * 0.35) - 0.35) * 0.55 + (fbm(x * 1.6, z * 1.6 + 3) - 0.5) * 0.1) + ease((far - 10) / 18) * off * 2.2 - 0.015;
+}
+
+/** What colour the soil is, by how far off the path it lies. */
+const SOIL = ['#5d452c', '#5f7329', '#3a4a20', '#7a5a30'].map((c) => new THREE.Color(c));
+export function soil(x, z, c) {
+  const d = pathDistance(x, z), f = fbm(x * 1.1, z * 1.1, 4), h = fbm(x * 0.5 + 9, z * 0.5);
+  c.copy(SOIL[0]).lerp(SOIL[1], ease((d - 0.35 + (f - 0.5) * 1.3) * 1.5));
+  return c.lerp(SOIL[2], ease((h - 0.45) * 3) * 0.6).lerp(SOIL[3], ease((f - 0.6) * 5) * 0.45);
 }
 
 export async function buildOracle({ phone = false } = {}) {
@@ -72,12 +80,7 @@ export async function buildOracle({ phone = false } = {}) {
       uv.setXY(i, x * 0.6, z * 0.6);
     }
     g.computeVertexNormals();
-    const soil = new THREE.Color('#5d452c'), moss = new THREE.Color('#5f7329'), deep = new THREE.Color('#3a4a20'), litter = new THREE.Color('#7a5a30');
-    tinted(g, (a, n, c) => {
-      const d = pathDistance(a.x, a.z), f = fbm(a.x * 1.1, a.z * 1.1, 4), h = fbm(a.x * 0.5 + 9, a.z * 0.5);
-      c.copy(soil).lerp(moss, ease((d - 0.35 + (f - 0.5) * 1.3) * 1.5));
-      c.lerp(deep, ease((h - 0.45) * 3) * 0.6).lerp(litter, ease((f - 0.6) * 5) * 0.45);
-    });
+    tinted(g, (a, n, c) => soil(a.x, a.z, c));
     add(g, std({ map, vertexColors: true, roughness: 1 }), { cast: false });
 
     // flagstones, each its own shape, seated in the soil
@@ -111,8 +114,8 @@ export async function buildOracle({ phone = false } = {}) {
     }
     trees.forEach(([x, z, k, s], i) => {
       const y = ground(x, z), near = Math.hypot(x, z) < 12, yaw = r() * TAU, o = { at: V(x, y, z), turn: [0, yaw, 0], scale: s, cast: near };
-      add(kinds[k].wood, bark, o);
-      add(kinds[k].leaves, i % 3 ? leafGreen.tree : leafGreen.dark, { ...o, get: false });
+      add(kinds[k].wood, bark, o).userData.tree = { kind: 'oak', x, z, scale: s, seed: k, leaves: i % 3 ? '#7d9638' : '#55773a' };
+      add(kinds[k].leaves, i % 3 ? leafGreen.tree : leafGreen.dark, { ...o, get: false }).userData.tree = true;
     });
     // bushes and young growth between them
     const bush = [growTree(61, { height: 0.7, girth: 0.03, crown: 0.85, limbs: 7, cards: 150, size: 0.42, from: 0.15 }), growTree(67, { height: 1.1, girth: 0.035, crown: 1, limbs: 7, cards: 190, size: 0.46, from: 0.15 })];
@@ -121,8 +124,8 @@ export async function buildOracle({ phone = false } = {}) {
       if (pathDistance(x, z) < 1.5 || (z > 0.8 && z < 6.4 && Math.abs(x) < 3.9)) continue;
       n++;
       const k = bush[n % 2], o = { at: V(x, ground(x, z) - 0.05, z), turn: [0, r() * TAU, 0], scale: r.in(0.7, 1.3) };
-      add(k.wood, bark, { ...o, cast: false });
-      add(k.leaves, n % 3 ? leafGreen.dark : leafGreen.tree, { ...o, cast: d < 6, get: false });
+      add(k.wood, bark, { ...o, cast: false }).userData.tree = { kind: 'bush', x, z, scale: o.scale, seed: n % 2, leaves: n % 3 ? '#55773a' : '#7d9638' };
+      add(k.leaves, n % 3 ? leafGreen.dark : leafGreen.tree, { ...o, cast: d < 6, get: false }).userData.tree = true;
     }
   }
   // the far woods: painted once round the edge, light coming through

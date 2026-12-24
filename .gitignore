@@ -8,3 +8,4 @@
 
 # The island tool's two development packages (tools/island/package.json)
 tools/island/node_modules/
+tools/island/.kept/

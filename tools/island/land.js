@@ -1,9 +1,9 @@
-// The island's ground, worked out from the plan: how high it is, where the paths, the sand, the rock and the streams
-// run, and where things may grow. Pure sums (no three, no page), so it runs in a worker (land.worker.js) and in node.
-import { at, COAST, CREEK, DEEP, HILLS, PATHS, PLACES, SKERRIES, SPRING, STAIRS, WIDE } from './plan.js';
+// The island's ground, worked out from the plan (world/src/island/plan.js): how high it is, and where the shore, the
+// paths and the streams run. Pure sums, no page and no three.
+import { at, COAST, CREEK, HILLS, PATHS, PLACES, SPRING, STAIRS } from '../../world/src/island/plan.js';
 
-/** The grid everything is kept on: half-metre squares, with sea all round. */
-export const GRID = { nx: 704, nz: 576, cell: 0.5, x0: -176, z0: -144 };
+/** The grid everything is kept on: quarter-metre squares, with a strip of sea all round. */
+export const GRID = { nx: 1121, nz: 929, cell: 0.25, x0: -140, z0: -116 };
 export const PATH = 1.15;   // half a path's width, metres
 const { nx, nz, cell, x0, z0 } = GRID, N = nx * nz;
 
@@ -11,7 +11,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-/** A quick smooth noise, 0 to 1 (a table, so the whole island takes a fraction of a second). */
+/** A quick smooth noise, 0 to 1. */
 const T = new Float32Array(65536);
 { let s = 20261224; for (let i = 0; i < 65536; i++) { s = (s * 16807) % 2147483647; T[i] = s / 2147483647; } }
 export function noise(x, z) {
@@ -79,13 +79,13 @@ export function makeLand(insets = {}) {
   }
   for (let k = 0; k < N; k++) if (!inside[k]) coast[k] = -coast[k];
   // (the steepness of the shore near by, not only of its nearest point: so no line runs inland where sand meets rock)
-  const some = shore.filter((_, i) => i % 5 === 0), slope = coarse(6, (x, z) => { let s = 0, w = 0; for (const p of some) { const q = 1 / ((x - p[0]) ** 2 + (z - p[1]) ** 2 + 9) ** 2; s += q * p[2]; w += q; } return s / w; });
+  const some = shore.filter((_, i) => i % 5 === 0), slope = coarse(12, (x, z) => { let s = 0, w = 0; for (const p of some) { const q = 1 / ((x - p[0]) ** 2 + (z - p[1]) ** 2 + 9) ** 2; s += q * p[2]; w += q; } return s / w; });
   const steep = new Float32Array(N);
   for (let b = 0, k = 0; b < nz; b++) for (let a = 0; a < nx; a++, k++) steep[k] = slope(X(a), Z(b));
 
   // ---- the lie of the land between the places --------------------------------------------------------------------------------
   const marks = [...Object.values(PLACES).map((p) => [...at(...p.pin), p.y, 2.2]), ...HILLS.map(([a, b, y, w]) => [...at(a, b), y, w])];
-  const base = coarse(8, (x, z) => { let s = 0, w = 0; for (const [mx, mz, y, k] of marks) { const q = (x - mx) ** 2 + (z - mz) ** 2 + 40, u = k / (q * q); s += u * y; w += u; } return s / w; });
+  const base = coarse(16, (x, z) => { let s = 0, w = 0; for (const [mx, mz, y, k] of marks) { const q = (x - mx) ** 2 + (z - mz) ** 2 + 40, u = k / (q * q); s += u * y; w += u; } return s / w; });
 
   // ---- the paths: their line, and how high each goes ----------------------------------------------------------------------------
   const lines = [], walk = [];
@@ -106,9 +106,7 @@ export function makeLand(insets = {}) {
   for (const [l, i] of ends) {
     let s = 0, w = 0;
     for (const m of lines) for (let j = 0; j < m.line.length; j++) if (Math.hypot(m.line[j][0] - l.line[i][0], m.line[j][1] - l.line[i][1]) < 0.6) { s += m.y[j]; w++; }
-    const want = s / w, off = want - l.y[i], n = l.line.length;
-    l.fix = [...(l.fix ?? []), [i, off]];
-    void n;
+    l.fix = [...(l.fix ?? []), [i, s / w - l.y[i]]];
   }
   for (const l of lines) for (const [i, off] of l.fix) for (let j = 0; j < l.y.length; j++) l.y[j] += off * ease(1 - Math.abs(j - i) / Math.min(24, l.y.length));
   for (const l of lines) l.line.forEach(([x, z], i) => walk.push([x, z, l.y[i], l.stairs, i * 0.5]));
@@ -149,7 +147,7 @@ export function makeLand(insets = {}) {
   }
   return { height, coast, path, wet, own, steep, walk, flow, pathAt: paths.at, wetAt: streams.at, lines, shore, base };
 }
-/** A number worked out on every eighth corner and smoothed between. */
+/** A number worked out on every `step`th corner and smoothed between. */
 function coarse(step, f) {
   const w = Math.ceil(nx / step) + 2, h = Math.ceil(nz / step) + 2, v = new Float32Array(w * h), s = cell * step;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) v[j * w + i] = f(x0 + i * s, z0 + j * s);
@@ -165,6 +163,3 @@ export function read(grid, x, z) {
   const a = clamp((x - x0) / cell, 0, nx - 1.001), b = clamp((z - z0) / cell, 0, nz - 1.001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * nx + i;
   return lerp(lerp(grid[k], grid[k + 1], u), lerp(grid[k + nx], grid[k + nx + 1], u), v);
 }
-void SKERRIES;
-void WIDE;
-void DEEP;

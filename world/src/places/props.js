@@ -778,7 +778,7 @@ export function workshop({ phone = false } = {}) {
   return {
     root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, openBook, tabletop, lieFlat, bookcase, bookRow, bookMat,
     carve, land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
-    ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z),
+    ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z), soil: (x, z, c) => soilAt(x, z, c),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
     /** Makes the meshes for everything collected in cards. */
     finish() { for (const [mat, { cards, o }] of decks) if (cards.p.length) add(cards.geometry(), mat, { get: true, ...o }); decks.clear(); },

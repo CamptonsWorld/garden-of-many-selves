@@ -1,6 +1,6 @@
 // The island's plan: art/world-coastal-map.webp, traced. Every number pair here is a place on that painting, per cent
 // across and per cent down, so the flat map, the 3D island and the pins in garden-data.js always agree. Nothing here
-// draws: land.js makes the ground from it, and the other files beside it stand things on that ground.
+// draws: tools/island makes the ground from it (run it again after a change here), and the files beside it draw that.
 //
 // The world: metres, y up, north (the top of the painting) is -z. One per cent across is 2.64 m, one down is 2.08 m.
 export const WIDE = 264, DEEP = 208;
@@ -10,9 +10,10 @@ export const at = (px, py) => [(px / 100 - 0.5) * WIDE, (py / 100 - 0.5) * DEEP]
 export const onMap = (x, z) => [(x / WIDE + 0.5) * 100, (z / DEEP + 0.5) * 100];
 
 /** Where each place's middle stands (garden-data.js has the same pins), how high its ground is, and how far its own
- *  ground reaches before the island's takes over: [east-west, north-south, middle's shift north-south], metres. */
+ *  ground reaches before the island's takes over: [east-west, north-south, middle's shift north-south], metres. `turn`
+ *  sets a place round on the map; `page` is the file in world/src/places that builds it, null for the two made here. */
 export const PLACES = {
-  self: { pin: [40.56, 38.87], y: 7.6, core: [13, 12, 0] },
+  self: { pin: [40.56, 38.87], y: 7.6, core: [13, 12, 0], page: null },
   grove: { pin: [16.28, 42.77], y: 5.4, core: [7.5, 9, 3] },
   pool: { pin: [24.67, 20.02], y: 6.2, core: [8.5, 9.5, 2] },
   intuition: { pin: [50.72, 12.89], y: 13.4, core: [7.5, 10, 4], page: 'observatory' },
@@ -24,8 +25,8 @@ export const PLACES = {
   crypt: { pin: [40.82, 65.23], y: 6.2, core: [8, 13, -1] },
   library: { pin: [20.05, 63.77], y: 5.6, core: [7.5, 13, 0] },
   atlas: { pin: [51.1, 53.1], y: 7.0, core: [9.5, 14, -4] },
-  campfire: { pin: [91, 48], y: 7.4, core: [6.5, 6.5, 0] },
-  cove: { pin: [81, 78], y: 1.9, core: [7, 8, 2] },
+  campfire: { pin: [91, 48], y: 7.4, core: [6.5, 6.5, 0], page: null },
+  cove: { pin: [81, 78], y: 0.21, core: [7, 8, -2], turn: Math.PI },
 };
 
 // The shore, clockwise from the north-west: [across, down, how steeply the land climbs from the water]. About 0.15 is
@@ -36,7 +37,7 @@ export const COAST = [
   [74, 3.6, 2.2], [77, 2, 3], [80.5, 1.4, 3.6], [84, 2.6, 3.6], [87.5, 4, 3.6], [91, 5.6, 3.6], [94, 7.2, 3.3], [96, 10, 3.3], [96.4, 13.5, 3.6], [95.6, 17.5, 4],
   [94.6, 21.5, 4.4], [93, 25.5, 4.4], [91, 29, 4.4], [88.6, 32, 4.2], [86.8, 34.6, 2.8], [85.9, 37.6, 1.7], [85.8, 40.4, 1.4], [87.4, 42.2, 1.3], [90, 42.4, 1.4], [93, 43, 1.5],
   [95.4, 45.4, 1.7], [96.6, 48.6, 1.7], [96, 51.6, 1.7], [94, 53.8, 1.6], [92.2, 56.2, 1.4], [92, 59, 1.4], [93.4, 62, 1.6], [94.6, 65.6, 1.8], [94.4, 69, 1.9], [93.6, 72.4, 1.8],
-  [91.6, 75.4, 1.5], [89.2, 77.4, 1.2], [87, 79.4, 1], [85.4, 81.8, 0.9], [83.8, 84.2, 0.6], [81.6, 85, 0.22], [79.4, 84.8, 0.13], [77, 85.8, 0.12], [75.2, 87.4, 0.13], [73.6, 88.8, 0.35],
+  [91.6, 75.4, 1.5], [89.2, 77.4, 1.2], [87.2, 78.9, 1], [86, 80.4, 0.9], [84.8, 81.2, 0.45], [83, 80.9, 0.2], [81, 80.7, 0.14], [79, 81.5, 0.13], [77.4, 83.5, 0.12], [75.6, 86.4, 0.13], [73.6, 88.6, 0.35],
   [72.2, 90.6, 0.9], [70.6, 92.4, 1.1], [68.6, 94.2, 1.2], [66.4, 94, 1.1], [64.6, 92.6, 0.5], [62.8, 93, 0.2], [60.6, 94.6, 0.17], [58.4, 95.2, 0.2], [56, 96.2, 0.6], [53.8, 97.4, 0.9],
   [51.6, 97.6, 0.55], [48, 97.2, 0.45], [45.4, 97.4, 0.8], [42.6, 97, 1.1], [40, 96.4, 1], [37.6, 95.4, 0.7], [35, 94.6, 0.17], [32, 94.2, 0.16], [29.6, 95.2, 0.5], [27.4, 95, 1],
   [25, 93.2, 1.1], [22.6, 91.6, 0.9], [19.6, 91.6, 0.9], [16.8, 92, 1.1], [13.8, 90.2, 1.2], [11.2, 87.4, 1.2], [8.6, 85.2, 1.1], [8.2, 83.2, 0.7], [9.6, 81.6, 0.2], [9.4, 79.4, 0.14],
@@ -79,8 +80,8 @@ export const PATHS = {
   sand: [[21, 50.2], [17.5, 52.8], [13.6, 55], [11.6, 57.6], [9.8, 58.8]],
   books: [[43.6, 56.2], [41.2, 57], [37.6, 57.6], [34.2, 59.6], [31.8, 63], [30.2, 67], [28.6, 70.4], [26, 73], [22.8, 74.4], [20.4, 73.2], [20.1, 71]],
   cellar: [[22.8, 74.4], [25.2, 77.6], [28.6, 79], [32, 79], [35.2, 77.6], [38.4, 76.2], [40.6, 74.6], [40.8, 72.4]],
-  shore: [[74, 79.2], [76.2, 81], [78.6, 82.6], [80.9, 82.6]],
-  tide: [[78.6, 82.6], [78.4, 84.8]],
+  shore: [[80.6, 71], [81.3, 72.2], [81.1, 73.8], [81, 75.4]],
+  tide: [[74, 79.2], [75.4, 81], [76.6, 82.8]],
 };
 export const STAIRS = ['climb', 'terrace', 'landing'];
 
