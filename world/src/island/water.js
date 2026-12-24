@@ -21,7 +21,7 @@ const poolPaint = (land, look) => paint({ transparent: true, uniforms: { ...land
     vec3 n = ripple(q * 1.6, 0.075 * vWay.y + quick * 0.32, uTime * 0.8, far);
     // rings, where someone wades
     { vec2 d = p - uWalker.xz; float l = length(d); if (l < 3.0 && uWalker.w > 0.01) { float w = sin(l * 17.0 - uTime * 8.0) * exp(-l * 1.5) * uWalker.w * 0.4; n = normalize(n + vec3(d.x, 0.0, d.y) / max(l, 0.05) * w); } }
-    float face = max(dot(n, v), 0.0), fres = 0.03 + 0.97 * pow(1.0 - face, 5.0); fres = mix(fres, max(fres, 0.42 * vWay.x), 0.5);
+    float face = max(dot(n, v), 0.0), fres = 0.03 + 0.97 * pow(1.0 - face, 5.0); fres = max(fres, 0.62 * vWay.x * vWay.x * vWay.x);
     vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.002; r = normalize(r); vec3 seen = skyBase(r);
     #ifdef ROUND
       { vec3 o = vP - uAbout.xyz; float b = dot(o, r), c = dot(o, o) - uAbout.w * uAbout.w; vec3 d = o + r * (-b + sqrt(max(b * b - c, 0.0))); seen = mix(seen, textureCube(tRound, d).rgb, smoothstep(1.2, 0.9, length(o.xz) / uAbout.w)); }
@@ -152,7 +152,7 @@ export function createWater(land, notes, renderer) {
     reflect(scene, eye, ready, all) {
       for (const [id, q] of Object.entries(looks)) {
         if (q.done >= 7 || Math.hypot(eye.x - q.x, eye.z - q.z) > 34 || !ready(id)) continue;
-        q.cams ??= [[1, 0, 0, 0, -1, 0], [-1, 0, 0, 0, -1, 0], [0, 1, 0, 0, 0, 1], [0, -1, 0, 0, 0, -1], [0, 0, 1, 0, -1, 0], [0, 0, -1, 0, -1, 0]].map(([a, b1, c, u, v, w]) => { const m = new THREE.PerspectiveCamera(-90, 1, 0.1, 600); m.position.set(q.x, q.y, q.z); m.up.set(u, v, w); m.lookAt(q.x + a, q.y + b1, q.z + c); m.updateMatrixWorld(); return m; });
+        q.cams ??= [[1, 0, 0, 0, 1, 0], [-1, 0, 0, 0, 1, 0], [0, 1, 0, 0, 0, -1], [0, -1, 0, 0, 0, 1], [0, 0, 1, 0, 1, 0], [0, 0, -1, 0, 1, 0]].map(([a, b1, c, u, v, w]) => { const m = new THREE.PerspectiveCamera(-90, 1, 0.1, 600); m.position.set(q.x, q.y, q.z); m.up.set(u, v, w); m.lookAt(q.x + a, q.y + b1, q.z + c); m.updateMatrixWorld(); return m; });
         if (q.done === 6) { q.done = 7; continue; }
         const was = U.uEye.value.clone(), target = renderer.getRenderTarget(), i = q.done++;
         all(true, q.cams[i]); U.uEye.value.copy(q.cams[i].position); root.visible = false; q.look.texture.generateMipmaps = i === 5;

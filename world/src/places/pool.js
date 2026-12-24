@@ -62,11 +62,12 @@ async function build(w) {
   const lights = [], shape = w.once('cup', () => { const g = []; for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 8; i++) { const a = ((i + ring * 0.5) / 8) * TAU, s = ring ? 0.8 : 1; g.push(sheet(4, 5, (u, v, q) => { const x = (u - 0.5) * 0.075 * Math.sin(Math.PI * (0.15 + v * 0.8)) * s, l = (0.02 + v * 0.085) * s, y = v * v * (ring ? 0.07 : 0.035) + 0.008; q.set(Math.cos(a) * l - Math.sin(a) * x, y, Math.sin(a) * l + Math.cos(a) * x); })); } return w.join(g); });
   const cup = w.once('cupMat', () => w.std({ color: '#f6dfe8', side: THREE.DoubleSide, emissive: '#e8a06a', emissiveIntensity: 0.55, roughness: 0.6 })), ball = new THREE.SphereGeometry(0.2, 8, 6), none = new THREE.MeshBasicMaterial({ visible: false });
   try {
-  const portrait = await new THREE.TextureLoader().loadAsync('../art/mira-bank.webp');
+  const portrait = await new THREE.TextureLoader().loadAsync(new URL('../../../art/mira-bank.webp', import.meta.url).href);
   portrait.colorSpace = THREE.SRGBColorSpace;
   const mira = new THREE.Sprite(new THREE.SpriteMaterial({map:portrait,alphaTest:0.1,toneMapped:false}));
   mira.scale.set(1.14,1.28,1);
   mira.position.set(-2.1,0.52,2.5);
+  mira.userData.picture = 'art/mira-bank.webp';
   root.add(mira);
   } catch { /* The guardian’s labelled interaction stays available even if the sprite fails. */ }
   const lotus = w.group([0,LEVEL,1.64],0);

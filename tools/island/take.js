@@ -86,7 +86,7 @@ function nameOf(t) {
 /** Everything left standing in `root`, sorted into solids and cards. */
 export function sort(root, skip = new Set()) {
   root.updateMatrixWorld(true);
-  const solids = [], cards = [], lights = [], glows = [], left = {}, pictures = new Map();
+  const solids = [], cards = [], lights = [], glows = [], frames = [], left = {}, pictures = new Map();
   const note = (k, n = 1) => { left[k] = (left[k] ?? 0) + n; };
   const p = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3(), nm = new THREE.Matrix3(), M = new THREE.Matrix4(), c = new THREE.Color(), uv = new THREE.Vector2();
   const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
@@ -98,6 +98,13 @@ export function sort(root, skip = new Set()) {
     if (!shown(o)) { if (o.isMesh) note('hidden'); return; }
     if (o.isPointLight) { o.getWorldPosition(p); lights.push({ at: p.toArray(), color: o.color.toArray(), power: o.intensity, reach: o.distance }); return; }
     if (o.isLight) { note('light'); return; }
+    // (a picture from the site's own art: the island hangs it up again where it was)
+    if (o.userData.picture) {
+      o.getWorldPosition(p); o.getWorldScale(q);
+      const flat = o.geometry?.parameters?.width ? o.geometry.parameters : { width: 1, height: 1 };
+      frames.push({ file: o.userData.picture, at: p.toArray(), size: [q.x * flat.width, q.y * flat.height], face: o.isSprite ? null : new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld).toArray() });
+      return;
+    }
     if (o.isSprite) {
       const m = o.material;
       if (m.map !== kit.glowTexture || m.opacity < 0.03) { note('sprite'); return; }
@@ -155,7 +162,7 @@ export function sort(root, skip = new Set()) {
       solids.push(S);
     }
   });
-  return { solids, cards, lights, glows, left, pictures };
+  return { solids, cards, lights, glows, frames, left, pictures };
 }
 
 /** Builds a place and sorts it. Also says what colour its soil is and where its grass may grow. */

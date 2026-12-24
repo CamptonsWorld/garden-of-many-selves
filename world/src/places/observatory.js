@@ -29,18 +29,21 @@ async function build(w) {
       return lerp(front, z > 8.2 ? -1.5 + y : lerp(hill, Math.max(hill, front - 0.1), 0.55), r < 4.9 && z < 4.9 ? 0 : side) + far;
     } });
 
-  // Amanda’s portrait is mounted at the guide hotspot behind the reading desk.
-  const frame = new THREE.Group();
+  // Amanda’s portrait stands on an easel at the guide hotspot behind the reading desk.
+  const easel = w.group([1.33, 0.02, -0.55], -0.29), frame = w.group([0, 0.98, 0], 0, easel);
   frame.name = 'Amanda, Star Observatory guide';
-  frame.position.set(1.33, 0.98, -0.55);
-  frame.rotation.y = -0.29;
-  frame.add(new THREE.Mesh(new THREE.BoxGeometry(.83, 1.02, .06), std({ color: '#bf9048', metalness:.46 })));
+  frame.rotation.x = -0.07;
+  add(w.join([[-0.09, -0.4, -0.05, 0.03], [0.09, 0.4, -0.05, 0.03], [0, 0, -0.07, -0.52]].map(([top, foot, back, out], i) => taperTube([V(top, 1.74, back), V(lerp(top, foot, 0.5), 0.86, lerp(back, out, 0.5) - 0.045), V(foot, 0, out)], [0.019, 0.026, 0.021], { seg: 5, round: 7, seed: i + 3 }))), mats.dark, { to: easel });
+  add(new THREE.BoxGeometry(0.94, 0.045, 0.13), mats.dark, { to: easel, at: [0, 0.445, 0.055] });
+  for (const [y, wide, high] of [[0.5, 0.86, 0.05], [-0.5, 0.86, 0.05]]) add(new THREE.BoxGeometry(wide, high, 0.075), std({ color: '#c9963f', metalness: 0.46, roughness: 0.4 }), { to: frame, at: [0, y, 0] });
+  for (const x of [-0.405, 0.405]) add(new THREE.BoxGeometry(0.05, 1.05, 0.075), std({ color: '#c9963f', metalness: 0.46, roughness: 0.4 }), { to: frame, at: [x, 0, 0] });
+  add(new THREE.BoxGeometry(0.8, 0.98, 0.04), mats.dark, { to: frame, at: [0, 0, -0.01] });
   const portrait = new THREE.TextureLoader().load(new URL('../../../art/guides/amanda-observatory.webp',import.meta.url).href);
   portrait.colorSpace = THREE.SRGBColorSpace;
   const picture = new THREE.Mesh(new THREE.PlaneGeometry(.76,.95),new THREE.MeshBasicMaterial({map:portrait,toneMapped:false}));
   picture.position.z=.032;
+  picture.userData.picture = 'art/guides/amanda-observatory.webp';
   frame.add(picture);
-  root.add(frame);
 
   // ---- the round wall, with its door, windows, side arch and open colonnade -------------------------------------------------------------
   const holes = [{ a: 0, half: 1.22, base: -1, spring: 1.72 }, { a: ARCH, half: 0.66, base: -1, spring: 1.75 }, ...[0.86, 1.34, -0.86, -1.34].map((a) => ({ a, half: 0.34, base: 0.95, spring: 1.7 }))];

@@ -696,16 +696,23 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   /** A straight or round wall of coursed stones. Round: give `radius` and angles; straight: x from a to b. `skip(x, y, w, h)` leaves openings. */
   function wall({ from, to, y0 = 0, y1 = 2.4, row = 0.3, long = 0.55, deep = 0.35, radius, seed = 1, color, moss = 0.3, skip }) {
     const list = [], r = rng(seed), len = radius ? (to - from) * radius : to - from, rows = Math.max(1, Math.round((y1 - y0) / row)), high = (y1 - y0) / rows;
+    const lay = (a, b, y, h, d, cuts) => {
+      const mid = (a + b) / 2;
+      if (skip?.(radius ? from + mid / radius : from + mid, y, (b - a) / 2, h / 2)) {
+        // (where a whole stone would reach into an opening, smaller ones are fitted round it)
+        if (cuts < 2 && b - a > 0.16) { lay(a, mid, y, h, d, cuts + 1); lay(mid, b, y, h, d, cuts + 1); }
+        else if (cuts < 3 && h > 0.2) { lay(a, b, y - h / 4, h / 2, d, 3); lay(a, b, y + h / 4, h / 2, d, 3); }
+        return;
+      }
+      const g = block((b - a) * 0.975, h * 0.965, d, seed * 31 + list.length, { color, moss }), m = mortar(b - a + 0.02, h * 1.04, d * 0.86, color, radius ? 3 : 1);
+      g.translate(0, y, 0); m.translate(0, y, 0);
+      if (radius) list.push(bend(g, radius, from + mid / radius, true), bend(m, radius, from + mid / radius, true)); else list.push(g.translate(from + mid, 0, 0), m.translate(from + mid, 0, 0));
+    };
     for (let j = 0; j < rows; j++) for (let x = j % 2 ? -long * 0.4 : 0; x < len;) {
       const w0 = long * r.in(0.65, 1.35), a = Math.max(0, x), b = Math.min(len, x + w0);
       x += w0;
       if (b - a < 0.06) continue;
-      const y = y0 + (j + 0.5) * high, mid = (a + b) / 2;
-      if (skip?.(radius ? from + mid / radius : from + mid, y, (b - a) / 2, high / 2)) continue;
-      const g = block((b - a) * 0.975, high * 0.965, deep * r.in(0.92, 1.06), seed * 31 + list.length, { color, moss });
-      const m = mortar(b - a + 0.02, high * 1.04, deep * 0.86, color, radius ? 3 : 1);
-      g.translate(0, y, 0); m.translate(0, y, 0);
-      if (radius) list.push(bend(g, radius, from + mid / radius, true), bend(m, radius, from + mid / radius, true)); else list.push(g.translate(from + mid, 0, 0), m.translate(from + mid, 0, 0));
+      lay(a, b, y0 + (j + 0.5) * high, high, deep * r.in(0.92, 1.06), 0);
     }
     return join(list);
   }

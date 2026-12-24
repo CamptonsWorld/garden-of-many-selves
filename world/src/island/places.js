@@ -37,6 +37,15 @@ export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
     varying vec3 vP, vN, vC, vL; varying vec2 vU; flat varying float vS; uniform highp sampler2DArray tLeaf; ${COMES} ${CUT}
     void main() { come(); vec2 u = vec2(vU.x, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, vS)); float a = edge(t.a, u); if (a < 0.02) discard;
       vec3 o = lit(vC * t.rgb, normalize(vN), vP, 0.92, vL, 0.24, 0.0); gl_FragColor = vec4(air(o, vP), a); }` });
+  /** A picture from the site's own art, hung where the place hangs it: flat on its frame, or turning to face you. */
+  const hang = (q) => {
+    const tPic = new THREE.TextureLoader().load(new URL(`../../../${q.file}`, import.meta.url).href); tPic.colorSpace = THREE.SRGBColorSpace; tPic.anisotropy = 4;
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(q.size[0], q.size[1]), paint({ uniforms: { tPic: { value: tPic } }, side: THREE.DoubleSide, vertex: q.face ? /* glsl */ `varying vec3 vP; varying vec2 vU; void main() { vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`
+      : /* glsl */ `varying vec3 vP; varying vec2 vU; void main() { vU = uv; vec3 a = modelMatrix[3].xyz, d = normalize(vec3(cameraPosition.x - a.x, 0.0, cameraPosition.z - a.z)); vP = a + vec3(d.z, 0.0, -d.x) * position.x + vec3(0.0, position.y, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
+      fragment: 'uniform sampler2D tPic; varying vec3 vP; varying vec2 vU; void main() { vec4 t = texture2D(tPic, vU); if (t.a < 0.3) discard; gl_FragColor = vec4(air(t.rgb * 0.82, vP), 1.0); }' }));
+    o.position.fromArray(q.at); if (q.face) o.lookAt(o.position.x + q.face[0], o.position.y + q.face[1], o.position.z + q.face[2]); o.addEventListener('gone', () => tPic.dispose());
+    return o;
+  };
   const quad = [new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3), [0, 1, 2, 0, 2, 3]];
   /** The two draws of one weight of one place. */
   const build = (c, p, k, far) => {
@@ -51,6 +60,7 @@ export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
       b.instanceCount = c.foot.length / 3; b.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2, 0), 21);
       mesh(b, leaves(k, far), leafShadow, 1);
     }
+    if (!far) for (const q of p.note.frames ?? []) g.add(hang(q));
     g.position.set(p.x, p.y, p.z); root.add(g);
     return g;
   };
@@ -80,7 +90,7 @@ export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
         const want = p.near && d < nearAt + (p.want ? 4 : 0) ? 1 : 0; p.want = want;
         p.k.value = quick ? want : THREE.MathUtils.clamp(p.k.value + (want ? dt : -dt) / 0.7, 0, 1);
         if (p.near) p.near.visible = p.k.value > 0.001; p.far.visible = p.k.value < 0.999;
-        if (p.near && d > nearAt + 90 && p.k.value === 0) { p.near.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); root.remove(p.near); p.near = null; p.state = 'far'; }
+        if (p.near && d > nearAt + 90 && p.k.value === 0) { p.near.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); o.dispatchEvent({ type: 'gone' }); }); root.remove(p.near); p.near = null; p.state = 'far'; }
       }
     },
   };

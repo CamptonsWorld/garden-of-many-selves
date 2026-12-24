@@ -113,7 +113,7 @@ export function grow({ land, near, painted, kept }) {
     if (r() < (rosy ? 0.62 : p < 5 ? 0.42 : 0.22) && shore(x, z) > 4) { const patch = noise(x * 0.07 + 11, z * 0.07 + 50); put('lilac', x, z, { scale: r.in(0.6, 1.1) * (p < 2.6 ? 0.72 : 1), tint: r.pick(rosy && c.hue > 290 ? FLOWER.pink : rosy ? FLOWER.violet : patch < 0.4 ? FLOWER.violet : patch < 0.62 ? FLOWER.pink : patch < 0.75 ? FLOWER.white : FLOWER.violet) }); return; }
     if (q < 0.5) put('round', x, z, { scale: r.in(0.55, 1.15) * (p < 2.4 ? 0.7 : 1), tint: r.pick([...LEAF.deep, ...LEAF.green, '#5f7f4a']) });
     else if (q < 0.62) put('round', x, z, { scale: r.in(0.5, 0.95), tint: r.pick(c.sat > 0.16 && (c.hue > 240 || c.hue < 10) ? [...LEAF.pink, ...LEAF.violet] : LEAF.gold) });
-    else if (q < 0.7) put('tall', x, z, { scale: r.in(0.7, 1.2), tint: r.pick(LEAF.deep) });
+    else if (q < 0.7 && Math.hypot(x - FIRE[0], z - FIRE[1]) > 15) put('tall', x, z, { scale: r.in(0.7, 1.2), tint: r.pick(LEAF.deep) });
     else put('fern', x, z, { scale: r.in(0.6, 1.25), tint: r.pick(['#7fa33d', '#8fae48', '#6c9440', '#9aae4e']) });
   });
   const BLOOM = ['#ffffff', '#fff3d8', '#f3c6dc', '#c9a8ee', '#a98ae0', '#e58fb6', '#ffd98a'];

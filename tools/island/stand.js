@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { MeshoptSimplifier as Thin } from '/tools/island/node_modules/meshoptimizer/meshopt_simplifier.module.js';
 import { MeshBVH } from '/tools/island/node_modules/three-mesh-bvh/build/index.module.js';
-import { read, rng } from './land.js';
+import { coreOf, read, rng } from './land.js';
 import { at } from '/world/src/island/plan.js';
 import { pack } from '/world/src/island/crate.js';
 import { HALF, SIDE } from './size.js';
@@ -102,6 +102,8 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
   const [cx, cz] = at(...p.pin), c = Math.cos(-(p.turn ?? 0)), s = Math.sin(-(p.turn ?? 0)), r = rng(seed + 5);
   const turn = (a, o = 0) => { const x = a[o], z = a[o + 2]; a[o] = x * c - z * s; a[o + 2] = x * s + z * c; };
   const own = (x, z) => T.w.ground(x * c + z * s, -x * s + z * c), isle = (x, z) => read(heights, cx + x, cz + z) - p.y;
+  // (on its own ground a place stands exactly as it was built; only out where the island's takes over is a thing moved)
+  const settle = (x, z) => { const k = clamp((1 - coreOf(p, cx + x, cz + z)) * 8); return k && (isle(x, z) - own(x, z)) * k; };
   const [rx, rz, dz = 0] = p.core, reach = (x, z) => Math.hypot(x / rx, (z - dz) / rz), KEEP = p.keep ?? 1.55;
 
   // ---- solids: turned, set down, welded -------------------------------------------------------------------------------------
@@ -111,16 +113,17 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
     for (let a = 0; a < n; a++) { turn(S.pos, a * 3); turn(S.nor, a * 3); for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], S.pos[a * 3 + j]); hi[j] = Math.max(hi[j], S.pos[a * 3 + j]); } }
     said.was += S.idx.length / 3;
     const mx = (lo[0] + hi[0]) / 2, mz = (lo[2] + hi[2]) / 2, big = Math.max(hi[0] - lo[0], hi[2] - lo[2]);
+    if (!Number.isFinite(big + lo[1] + hi[1])) { console.error(`left out: a shape with no place (${n} corners, ${S.pic ?? 'plain'}, ${S.col.slice(0, 3).map((c) => c.toFixed(2))})`); continue; }
     if (big < 5 && reach(mx, mz) > KEEP) continue;
     // (a thing moves as one, so nothing upright leans; only what runs along the ground follows it)
-    const lift = big < 3.2 ? isle(mx, mz) - own(mx, mz) : null, size = Math.hypot(big, hi[1] - lo[1]);
+    const lift = big < 3.2 ? settle(mx, mz) : null, size = Math.hypot(big, hi[1] - lo[1]);
     const v = new Float32Array(n * W), q = new Int32Array(n * 11);
     let u0 = 1e9, v0 = 1e9;
     for (let a = 0; a < n; a++) { u0 = Math.min(u0, S.uv[a * 2]); v0 = Math.min(v0, S.uv[a * 2 + 1]); }
     u0 = Math.floor(u0 + 0.001); v0 = Math.floor(v0 + 0.001);
     for (let a = 0; a < n; a++) {
       const o = a * W, x = S.pos[a * 3], z = S.pos[a * 3 + 2];
-      v[o] = x; v[o + 1] = S.pos[a * 3 + 1] + (lift ?? isle(x, z) - own(x, z)); v[o + 2] = z;
+      v[o] = x; v[o + 1] = S.pos[a * 3 + 1] + (lift ?? settle(x, z)); v[o + 2] = z;
       for (let j = 0; j < 3; j++) { v[o + 3 + j] = S.nor[a * 3 + j]; v[o + 8 + j] = S.col[a * 3 + j]; }
       v[o + 6] = S.uv[a * 2] - u0; v[o + 7] = S.uv[a * 2 + 1] - v0; v[o + 11] = 1;
       const K = a * 11;
@@ -136,8 +139,9 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
     }
     if (!i.length) continue;
     const emit = Math.max(...S.emit), glowing = S.glow || emit > 0.25;
-    let m = compact({ v, i: Uint32Array.from(i), size, sheet: S.pic ? layer[S.pic] ?? null : null, rough: S.rough, metal: S.metal, glow: S.glow ? 1 : clamp(emit), two: S.two, clear: S.clear, pass: S.pass, glowing });
-    if (emit > 0.03 && !S.glow) for (let a = 0; a < m.v.length; a += W) for (let j = 0; j < 3; j++) m.v[a + 8 + j] = Math.max(m.v[a + 8 + j], S.emit[j] * 0.8);
+    let m = compact({ v, i: Uint32Array.from(i), size, sheet: S.pic ? layer[S.pic] ?? null : null, rough: S.rough, metal: S.metal, glow: S.glow ? 1 : emit < 1 ? emit * (0.35 + 0.65 * emit) : 1, two: S.two, clear: S.clear, pass: S.pass, glowing });
+    // (what shines a little shines in its own colour, not in the colour of its paint)
+    if (emit > 0.03 && !S.glow) for (let a = 0, k = clamp(emit * 1.8) * (emit < 1 ? 0.55 : 0.2); a < m.v.length; a += W) { const pale = Math.max(m.v[a + 8], m.v[a + 9], m.v[a + 10]); for (let j = 0; j < 3; j++) m.v[a + 8 + j] = Math.max(m.v[a + 8 + j], S.emit[j] * 0.8) * (1 - k) + (S.emit[j] / emit) * pale * k; }
     m = thin(m, clamp(size * 0.03, size < 0.2 ? 0.0035 : 0.001, 0.006));
     parts.push(m);
   }
@@ -190,7 +194,7 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
     look(m.v[a], m.v[a + 1], m.v[a + 2], m.v[a + 3], m.v[a + 4], m.v[a + 5], seen);
     m.v.set(seen, a + 11);
   }
-  const close = near.map((m) => (m.size > 0.9 ? thin(m, 0.004) : m));
+  const close = near.map((m) => (m.size > 0.9 ? thin(m, m.size < 2.8 ? 0.0012 : 0.004) : m)); // (a small thing keeps what lies on it: a dial on its plate, boards on their table)
 
   // ---- the far weight: big shapes only, in few corners -------------------------------------------------------------------------------
   const far = close.filter((m) => m.size > 0.3 || m.glowing).map((m) => thin(m, 0.055, 0, [0.02, 0.02, 0.02, 0.01, 0.01, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], ['ErrorAbsolute', 'Prune'])).filter((m) => m.i.length);
@@ -262,6 +266,7 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
     foams: T.log.foams.map((f) => ({ at: move(Array.isArray(f.at) ? f.at : f.at.toArray()), size: f.size })),
     lamps: lamps.map((l) => ({ ...l, at: l.at.map((x) => +x.toFixed(3)) })),
     glows: T.glows.map((q) => { const a = [...q.at]; turn(a); a[1] += isle(a[0], a[2]) - own(a[0], a[2]); return { ...q, at: a.map((x) => +x.toFixed(3)) }; }).filter((q) => reach(q.at[0], q.at[2]) < KEEP),
+    frames: T.frames.map((q) => { const a = move(q.at); a[1] = +(a[1] + isle(a[0], a[2]) - own(a[0], a[2])).toFixed(3); return { ...q, at: a, size: q.size.map((x) => +x.toFixed(3)), face: q.face ? dir(q.face).map((x) => +x.toFixed(4)) : null }; }),
     dust: T.log.dust.map((q) => ({ box: q.box.map((e) => move(e)), count: q.count ?? 120, color: q.color ?? '#ffd98a', size: q.size ?? 0.022, drift: q.drift ?? 0.25 })),
     trees: T.log.trees.map((q) => { const a = move([q.x, 0, q.z]); return { ...q, x: a[0], z: a[2], y: q.y === undefined ? null : q.y }; }).filter((q) => reach(q.x, q.z) < 1.02),
   };
