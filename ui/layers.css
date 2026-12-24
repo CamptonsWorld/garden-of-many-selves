@@ -1,11 +1,11 @@
 /* The painted layers (ui/layers.js). Each one melts into the one behind it: soft edges, no outlines. */
-.gl{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
-.gl.on{opacity:1}
+.gl-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.gl-scene.on{opacity:1}
 .gl-view{position:absolute}
 .gl-layer{position:absolute;inset:0;background:0 0/100% 100% no-repeat;will-change:transform;backface-visibility:hidden}
 /* a breath of mist between the far layer and the nearer ones (the picture joins up with itself, so it can drift for ever) */
 .gl-mist{position:absolute;left:0;top:30%;width:200%;height:62%;background:url(../art/layers/mist.webp) 0 0/50% 100% repeat-x;opacity:.4;animation:gl-drift 140s linear infinite}
-.gl.still .gl-mist{animation-play-state:paused}
+.gl-scene.still .gl-mist{animation-play-state:paused}
 @keyframes gl-drift{to{transform:translate3d(-50%,0,0)}}
 
 /* a place on the map: the layers ride on the painting's own box, through the same moves (ui/map.css) */

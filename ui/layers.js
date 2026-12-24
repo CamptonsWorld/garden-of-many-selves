@@ -47,7 +47,7 @@ function frame(t){
 function wake(){if(!running&&live.size){running=true;requestAnimationFrame(frame)}}
 document.addEventListener("visibilitychange",wake);
 function mount(host,scene,{pos="50% 50%",over=1.075,calm=1,at="50% 45%",flat=null,enter=false,scrolls=false}={}){
- const el=document.createElement("div"),view=document.createElement("div");el.className="gl";view.className="gl-view";el.setAttribute("aria-hidden","true");el.append(view);host.append(el);
+ const el=document.createElement("div"),view=document.createElement("div");el.className="gl-scene";view.className="gl-view";el.setAttribute("aria-hidden","true");el.append(view);host.append(el);
  let nat=null;const layers=[],mist=document.createElement("i"),[ax,ay]=at.split(" ").map(v=>parseFloat(v)/100);mist.className="gl-mist";
  const s={el,layers,over,calm,enter,scrolls,x:0,y:0,amp:0,step:0,unit:1,born:performance.now(),shown:true,stop(){live.delete(s);io.disconnect();ro.disconnect()}};
  function fit(){
