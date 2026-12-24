@@ -41,10 +41,10 @@ return(host,items,{label="",left=false,seconds=9}={})=>{
   const wipe=leaving?k=>{const w=87*Math.pow(k,.8);o.v.style.setProperty("--at",(dir>0?w:100-w)+"%")}:null;
   if(leaving){o.v.classList.add("off");o.v.style.setProperty("--to",dir>0?"90deg":"270deg");wipe(0)}
   if(o.g)return o.g.pass(ms,dir,leaving,wipe);
-  const t0=performance.now(),far=leaving?-dir*14:dir*9;
+  const far=leaving?-dir*14:dir*9;let on=0,last=0;
   return new Promise(done=>(function step(t){
-   const m=Math.min(1,Math.max(0,t-t0)/ms),k=m<.5?4*m*m*m:1-Math.pow(2-2*m,3)/2;
-   o.im.style.translate=far*(leaving?k:1-k)+"%";wipe?.(k);m<1?requestAnimationFrame(step):done()})(t0))}
+   on+=last?Math.min(50,Math.max(0,t-last)):0;last=t;const m=Math.min(1,on/ms),k=m<.5?4*m*m*m:1-Math.pow(2-2*m,3)/2;
+   o.im.style.translate=far*(leaving?k:1-k)+"%";wipe?.(k);m<1?requestAnimationFrame(step):done()})(performance.now()))}
 
  // ---------- a sheet turns over, like a page ----------
  const running=()=>pile.querySelectorAll(".turning").forEach(s=>s.getAnimations({subtree:true}).forEach(a=>a.finish()));

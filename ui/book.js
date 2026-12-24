@@ -2,8 +2,11 @@
      const book = GardenBook(el)             el is a .bk with .bk-paper and a .bk-body of .bk-spread, all but one hidden
      book.show(spread)                       straight there, no turn
      book.turn(spread, change)               turns a page to it, forwards or back by the order they stand in; a promise.
-                                             change() is where the labels round the page switch over
+                                             change() is where the labels round the page switch over. Asked for while a page is
+                                             still turning, it hurries that one along and then turns to whatever was asked for last
      book.open()                             the closed book opens on the spread that is showing
+     book.wake(up)                           for a painting with an open book in it: ours comes up over that one, at a blank page,
+                                             and a leaf turns to the spread that is showing. up() is where the page lets it be seen
    A leaf is cut into strips that follow a soft curl. Each strip carries a slice of the page it lifts and of the page behind
    it, copied for the length of the turn and hidden from screen readers. Anyone who asks for less motion just sees the page. */
 window.GardenBook=(()=>{
@@ -19,10 +22,11 @@ function copy(node){
  c.hidden=false;c.classList.remove("bk-half-off");if(node.previousElementSibling?.classList.contains("bk-page"))c.classList.add("r");return c;
 }
 const art=n=>new URL("../art/book/"+n+".webp",ROOT).href;let ready=null;
-const pictures=()=>ready??=Promise.race([Promise.all([art("cover"),art("leaf"),art("wide"),art("single"),new URL("emblem.svg",ROOT).href].map(h=>{const i=new Image();i.src=h;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
+const pictures=()=>ready??=Promise.race([Promise.all([art("cover"),art("leaf"),art(document.querySelector(".bk.deep")?"tall":"wide"),art("single"),new URL("emblem.svg",ROOT).href].map(h=>{const i=new Image();i.src=h;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
 function make(book){
  const body=book.querySelector(".bk-body"),paper=book.querySelector(".bk-paper"),spreads=()=>[...body.children].filter(n=>n.classList.contains("bk-spread"));
- let now=spreads().find(s=>!s.hidden)||spreads()[0],busy=null;
+ let now=spreads().find(s=>!s.hidden)||spreads()[0],busy=null,asked=0,rush=1;
+ const free=()=>{book.classList.remove("turning");busy=null;rush=1};
  const single=()=>getComputedStyle(now).display==="block";
  const half=(s,i)=>single()?(i?null:s):s.children[i];
  // Back and Next are printed on the pages, as far as a turning leaf is concerned
@@ -55,19 +59,22 @@ function make(book){
  function play(leaves,{ms=950,gap=110,back=false,stiff=false,each}={}){
   const r=el("bk-shade r"),l=el("bk-shade l");book.append(r,l);
   return new Promise(done=>{
-   const t0=performance.now(),total=ms+gap*(leaves.length-1);
+   const total=ms+gap*(leaves.length-1);let at=0,last=0;
    (function step(t){
-    const at=t-t0;let shade=[0,0];
+    // the clock never runs far ahead of what has been drawn: a slow first picture holds the leaf, it doesn't skip it
+    at+=last?Math.min(50,Math.max(0,t-last))*rush:0;last=t;const shade=[0,0];
     leaves.forEach((f,i)=>{let p=Math.min(1,Math.max(0,(at-i*gap)/ms));if(back)p=1-p;const far=f.pose(p,stiff);f.turn.style.zIndex=String(far>0?20-i:20+i);
      const lift=1-Math.abs(far);if(far>0)shade[0]=Math.max(shade[0],Math.min(1,lift*2.4)*(.25+.75*far));else shade[1]=Math.max(shade[1],Math.min(1,lift*2.4)*(.25+.75*-far));each?.(i,far,p)});
     r.style.opacity=(shade[0]*.85).toFixed(3);l.style.opacity=(shade[1]*.85).toFixed(3);
     if(at<total)requestAnimationFrame(step);else{r.remove();l.remove();done()}
-   })(t0);
+   })(performance.now());
   });
  }
  function show(s){spreads().forEach(x=>x.hidden=x!==s);now=s;return s}
  function turn(to,change){
-  if(busy||to===now||!to){if(!busy)change?.();return busy||Promise.resolve()}
+  if(!to)return Promise.resolve();
+  if(busy){const mine=++asked;rush=3;return busy.then(()=>mine===asked?turn(to,change):undefined)}
+  if(to===now){change?.();return Promise.resolve()}
   const from=now,all=spreads(),back=all.indexOf(to)<all.indexOf(from);
   if(calm||document.hidden){change?.();show(to);return Promise.resolve()}
   const one=single(),before=print();change?.();const after=print();to.hidden=false;book.classList.add("turning");
@@ -76,7 +83,7 @@ function make(book){
   if(one){f=leaf(over,null,back?after:before);over.classList.add("bk-half-off")}
   else{f=leaf(half(over,1),half(under,0),back?after:before,back?before:after);half(over,1).classList.add("bk-half-off");half(under,0).classList.add("bk-half-off")}
   f.pose(back?1:0);now=to;
-  busy=play([f],{back}).then(()=>{book.querySelectorAll(".bk-half-off").forEach(n=>n.classList.remove("bk-half-off"));show(to);f.remove();book.classList.remove("turning");busy=null});
+  busy=play([f],{back}).then(()=>{book.querySelectorAll(".bk-half-off").forEach(n=>n.classList.remove("bk-half-off"));show(to);f.remove();free()});
   return busy;
  }
  // the closed book: its cover, then a leaf or two, swing over, and the left-hand side comes out from under them
@@ -89,10 +96,20 @@ function make(book){
   const one=single(),s=now,left=one?null:half(s,0),leaves=[leaf("cover",null),leaf(null,null),leaf(null,left)];
   book.classList.remove("closed");book.classList.add("turning","opening");left?.classList.add("bk-half-off");leaves.forEach(f=>f.pose(0));
   const clip=x=>{const c=one?"":"inset(-12% -6% -12% "+(50-Math.max(0,-x)*47.2-(x<-.98?6:0)).toFixed(2)+"%)";paper.style.clipPath=c};clip(1);
-  return new Promise(r=>setTimeout(r,650)).then(()=>{book.classList.add("swing");return play(leaves,{ms:1150,gap:170,each:(i,far)=>{if(!i)clip(far)}})}).then(()=>{
-   paper.style.clipPath="";left?.classList.remove("bk-half-off");leaves.forEach(f=>f.remove());book.classList.remove("turning","opening","swing");busy=null});
+  return soon(650).then(()=>{book.classList.add("swing");return play(leaves,{ms:1150,gap:170,each:(i,far)=>{if(!i)clip(far)}})}).then(()=>{
+   paper.style.clipPath="";left?.classList.remove("bk-half-off");leaves.forEach(f=>f.remove());book.classList.remove("opening","swing");free()});
  }
- return{show,turn,open,get now(){return now},get busy(){return !!busy},spreads,single};
+ // a moment's wait, a shorter one for somebody in a hurry
+ const soon=ms=>new Promise(r=>{const t0=performance.now();(function f(){performance.now()-t0>=ms/rush?r():requestAnimationFrame(f)})()});
+ function wake(up=()=>{}){
+  if(calm||document.hidden||busy){up();return Promise.resolve()}
+  return busy=pictures().then(async()=>{
+   const left=single()?null:half(now,0),f=leaf(null,left);
+   book.classList.add("turning");left?.classList.add("bk-half-off");f.pose(0);
+   await soon(30);up();await soon(340);await play([f],{ms:1150});
+   left?.classList.remove("bk-half-off");f.remove();free()});
+ }
+ return{show,turn,open,wake,get now(){return now},get busy(){return !!busy},spreads,single};
 }
 make.pictures=pictures;
 return make;

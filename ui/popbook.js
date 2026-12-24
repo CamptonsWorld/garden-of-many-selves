@@ -64,8 +64,8 @@ function to(target,ms){
  const token=++move,size=target.size??fit,a={...cam,s:u*cam.z},b={...home.base,...target,s:size};delete b.size;
  const at=e=>{for(const k of["fx","fy","cx","cy","tilt"])cam[k]=mix(a[k],b[k],e);cam.z=a.s*Math.pow(b.s/a.s,e)/u};
  if(ms<=1||calm.matches){at(1);busy=false;settle();return Promise.resolve()}
- busy=true;const t0=performance.now();
- return new Promise(done=>{(function step(now){if(token!==move)return done();const k=keep((now-t0)/ms,0,1);at(ease(k));draw();if(k<1)requestAnimationFrame(step);else{busy=false;settle();done()}})(t0)});
+ busy=true;let on=0,last=0;                                                 // held back while a picture is still being drawn
+ return new Promise(done=>{(function step(now){if(token!==move)return done();on+=last?keep(now-last,0,50):0;last=now;const k=keep(on/ms,0,1);at(ease(k));draw();if(k<1)requestAnimationFrame(step);else{busy=false;settle();done()}})(performance.now())});
 }
 const bounds=()=>{const k=u*cam.z,span=Math.max(0,home.half*(k/fit)-W/2)/k,fall=Math.max(0,BH*k*.76/2-H*.36)/k;return{x:[BW/2-span,BW/2+span],y:[BH/2-fall,BH/2+fall]}};
 const inside=c=>{const b=bounds();c.fx=keep(c.fx,...b.x);c.fy=keep(c.fy,...b.y);return c};

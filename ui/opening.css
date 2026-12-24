@@ -116,6 +116,7 @@ body.reading :is(#g-lumina,#waylinks){display:none!important}
  .st-art{height:62%;-webkit-mask:linear-gradient(#000 66%,transparent);mask:linear-gradient(#000 66%,transparent)}.story{background:#060d0a}
  .st-book .bk-page{padding-bottom:0}.st-book .bk-page+.bk-page{margin-top:5cqw}.st-book .bk-btn i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .st-book{align-self:start;width:calc(100% - 6px);margin-block:clamp(84px,19vh,200px) 0}
+ .st-book .bk-marks li:has([aria-current]){flex-grow:3.3}
  .st-lead p{max-width:none}.st-book .st-foot,.st-lead::after{display:none}
  .st-how{text-align:left}
  .st-steps{grid-template-columns:1fr;gap:2.4cqw;text-align:left;margin-top:2cqw}
@@ -125,7 +126,7 @@ body.reading :is(#g-lumina,#waylinks){display:none!important}
  .st-steps p{font-size:1rem!important}
  .st-steps li+li::before{display:none}
  .st-selves{margin-top:0;gap:2.4cqw}.st-selves img{width:27cqw}.st-family{margin-top:2cqw;gap:3cqw}.st-family img{width:44cqw}
- .st-book .st-rules{gap:3.4cqw;margin-top:4cqw}.st-rules div{gap:0 3cqw}.st-rules dd{font-size:1rem!important}
+ .st-book .st-rules{gap:3.4cqw;margin:0}.st-book h2+.st-rules{margin-top:3cqw}.st-book .bk-page:has(.st-rules)+.bk-page{margin-top:3.4cqw}.st-rules div{gap:0 3cqw}.st-rules dd{font-size:1rem!important}
  .st-book .st-fine{margin-top:3.4cqw!important}
 }
 @media (max-width:400px){.st-top{gap:8px;padding-inline:14px}.story .button{padding-inline:14px;letter-spacing:.06em}}

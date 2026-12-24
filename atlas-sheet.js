@@ -66,7 +66,7 @@ function toc(){
  $("toc").replaceChildren(...TABS.map((c,i)=>{
   const b=el("button","bk-mark");b.type="button";b.id="tab-"+c.id;b.setAttribute("role","tab");b.setAttribute("aria-controls",c.id==="keep"?"keep":"spread-"+c.id);b.innerHTML=icon(c.icon);b.append(el("span",null,c.tab));b.title=c.name||c.tab;
   b.onclick=()=>open(c.id);
-  b.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const n=TABS[(i+k+TABS.length)%TABS.length];open(n.id,true).then(()=>$("tab-"+n.id).focus())};
+  b.onkeydown=e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Home:-i,End:TABS.length-1-i}[e.key];if(k===undefined)return;e.preventDefault();const n=TABS[(i+k+TABS.length)%TABS.length];open(n.id,true).then(()=>$("tab-"+n.id).focus())};
   return b}));
  for(const c of [...CHAPTERS].reverse())if(!$("spread-"+c.id)){const s=el("article","bk-spread");s.id="spread-"+c.id;s.dataset.id=c.id;s.hidden=true;s.setAttribute("role","tabpanel");s.setAttribute("aria-labelledby","tab-"+c.id);$("spread-today").after(s)}
  labels();
@@ -78,7 +78,7 @@ function labels(){
  if(next)$("at-next").firstElementChild.replaceChildren("Next",el("i",null,": "+(next.id==="keep"?"Keep my Atlas":next.name||next.tab)));
 }
 function open(id,byKey){
- const to=spreadOf(id);if(!to||book.busy)return Promise.resolve();
+ const to=spreadOf(id);if(!to)return Promise.resolve();
  window.Garden?.sound.ui("open");
  const done=book.turn(to,()=>{current=id;labels()});
  try{history.replaceState(null,"",id==="today"?location.pathname+location.search:"#"+id)}catch{}
@@ -231,6 +231,6 @@ const at=()=>{const h=location.hash.slice(1);return TABS.some(t=>t.id===h)?h:"to
 current=at();book.show(spreadOf(current));labels();
 if(location.hash){scrollTo(0,0);addEventListener("load",()=>scrollTo(0,0),{once:true})}
 addEventListener("hashchange",()=>{if(at()!==current)open(at())});
-const opened=current==="today"?book.open():Promise.resolve();
+const up=()=>document.documentElement.classList.remove("waking"),opened=current==="today"?book.wake(up):GardenBook.pictures().then(up);
 window.GardenAtlas={open,book,fresh,opened,get current(){return current}};
 })();

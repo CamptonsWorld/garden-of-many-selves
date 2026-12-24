@@ -4,6 +4,10 @@
 .at-room,.at-flies{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .at-room{z-index:-2;background:#0a120e}.at-room>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0!important}
 .at-room::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 56%,rgba(6,10,7,.42),transparent 70%),linear-gradient(180deg,rgba(6,12,9,.5),transparent 22%,transparent 70%,rgba(6,10,7,.55))}
+/* the open book in the painting is there first; ours comes up over it once its pages are at hand (book.wake in ui/book.js) */
+#atlas-features{transition:opacity .5s ease}
+.waking #atlas-features{opacity:0;pointer-events:none;animation:at-late 0s 5s forwards}
+@keyframes at-late{to{opacity:1;pointer-events:auto}}
 .at-flies{z-index:-1;mix-blend-mode:screen}
 #atlas .bk{width:min(1180px,100%,calc(74svh + 590px))}
 #atlas .bk-page{padding-block:4.35cqw 10.7cqw}

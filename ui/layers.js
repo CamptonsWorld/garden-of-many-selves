@@ -25,7 +25,7 @@ const live=new Set();let px=0,py=0,seen=-1e5,running=false;
 addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;seen=performance.now()},{passive:true});
 function draw(s,t){
  const a=t/1000,u=s.unit*s.calm*s.amp,e=s.enter?1-Math.min(1,(t-s.born)/2600):0,settle=e*e*e,q=s.step,w=!s.through?q*q:q<.5?2*q*q:1-2*(1-q)*(1-q),reach=s.through?THROUGH:STEP,fall=s.scrolls?Math.min(1,scrollY/innerHeight)*s.unit:0;
- if(s.side){const c=s.side,m=Math.min(1,(t-(c.at??=t))/c.ms),k=m<.5?4*m*m*m:1-Math.pow(2-2*m,3)/2;s.aside=c.from+(c.to-c.from)*k;c.over=m>=1;c.each?.(k)}
+ if(s.side){const c=s.side,m=Math.min(1,(c.on+=Math.min(50,Math.max(0,t-(c.last??t))))/c.ms),k=m<.5?4*m*m*m:1-Math.pow(2-2*m,3)/2;c.last=t;s.aside=c.from+(c.to-c.from)*k;c.over=m>=1;c.each?.(k)}
  const side=s.aside*s.width;
  s.layers.forEach((el,i)=>{
   const x=side*SIDE[i]-s.x*LEAN[i]*u+DRIFT[i]*u*(Math.sin(a/2.7+i*1.3)*.7+Math.sin(a/1.6+i*2.1)*.3),y=-s.y*LEAN[i]*.5*u+DRIFT[i]*.45*u*Math.sin(a/3.3+i*1.9)+FALL[i]*fall;
@@ -70,7 +70,7 @@ function mount(host,scene,{pos="50% 50%",over=1.075,calm=1,at="50% 45%",flat=nul
  const asked=performance.now(),ready=Promise.all(waits).then(()=>{s.born=performance.now();if(s.born-asked>350)s.enter=false;live.add(s);draw(s,s.born);wake();el.offsetWidth;el.classList.add("on");return true},()=>{s.stop();el.remove();loose();return false});
  return{el,ready,level(on=true){s.flat=on;el.classList.toggle("still",on)},remove(){s.stop();el.remove();loose()},
   walk(ms=1400,through=false){if(!live.has(s))return Promise.resolve();s.through=through;return new Promise(done=>{s.go={at:performance.now(),ms,done};wake()})},
-  pass(ms,dir,leaving=false,each=null){if(!live.has(s))return Promise.resolve(each?.(1));return new Promise(done=>{s.side={ms,done,each,from:leaving?s.aside:dir*.6,to:leaving?-dir:0};draw(s,performance.now());wake()})},
+  pass(ms,dir,leaving=false,each=null){if(!live.has(s))return Promise.resolve(each?.(1));return new Promise(done=>{s.side={ms,done,each,on:0,from:leaving?s.aside:dir*.6,to:leaving?-dir:0};draw(s,performance.now());wake()})},
   rest(){s.go=null;s.step=0;s.born=performance.now();layers.forEach(l=>l.style.opacity="");wake()}};
 }
 const KEY="garden-storybook-v1",MARKS=["garden-visited-places-v1","garden-daily-tending-v1","atlas-reflection-pool-v1","garden-profile-v1","garden-character-v1","garden-flower-keepsakes-v1","garden-intention-plots-v1","garden-personal-quests-v1"];

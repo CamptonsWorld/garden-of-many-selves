@@ -376,7 +376,7 @@ body{overflow-x:hidden}
     <div class="bk-page">
      <ul class="st-selves">
      <li><img class="wash round" src="art/sheets/fam-duckling.webp" width="320" height="320" alt=""><p>The one who plays</p></li>
-     <li><img class="wash round" src="art/sheets/fam-owl.webp" width="320" height="320" alt=""><p>The one who protects you</p></li>
+     <li><img class="wash round" src="art/sheets/fam-hedgehog.webp" width="320" height="320" alt=""><p>The one who protects you</p></li>
      <li><img class="wash round" src="art/sheets/fam-snail.webp" width="320" height="320" alt=""><p>The one who needs rest</p></li>
      <li><img class="wash round" src="art/sheets/fam-butterfly.webp" width="320" height="320" alt=""><p>The one who’s still changing</p></li>
      </ul>
@@ -594,11 +594,13 @@ function turnTo(n){
  const read=()=>{if(page===n)on.querySelector("h2").focus({preventScroll:true})};
  if(first){labels();book.show(on);book.open().then(read)}else book.turn(on,labels).then(read);
 }
-$("st-next").addEventListener("click",()=>{if(book.busy)return;window.Garden?.sound.ui("open");if(page<pages.length-1){location.hash="story-"+(page+2);return}toAtlas()});
+// on a narrow screen the two pages follow one another, and the small print goes last
+const slim=matchMedia("(max-width:760px)"),fine=document.querySelector(".st-fine"),last=()=>pages[2].children[slim.matches?1:0].append(fine);last();slim.addEventListener("change",last);
+$("st-next").addEventListener("click",e=>{if(e.detail>1)return;window.Garden?.sound.ui("open");if(page<pages.length-1){location.hash="story-"+(page+2);return}toAtlas()});
 $("st-atlas").addEventListener("click",e=>{e.preventDefault();toAtlas()});
 function toAtlas(){story.set("read");$("story").classList.add("leaving");view?.walk(1300);setTimeout(()=>location.assign("atlas.html"),reduce?0:900)}
-$("st-back").addEventListener("click",()=>{if(!book.busy)location.hash=page>1?"story-"+page:page?"story":""});
-addEventListener("keydown",e=>{if($("story").hidden||e.altKey||e.ctrlKey||e.metaKey||document.querySelector("#g-menu.open,#g-guide.open"))return;if(e.key==="ArrowRight")$("st-next").click();else if(e.key==="ArrowLeft")$("st-back").click()});
+$("st-back").addEventListener("click",e=>{if(e.detail<2)location.hash=page>1?"story-"+page:page?"story":""});
+addEventListener("keydown",e=>{if($("story").hidden||e.repeat||e.altKey||e.ctrlKey||e.metaKey||document.querySelector("#g-menu.open,#g-guide.open"))return;if(e.key==="ArrowRight")$("st-next").click();else if(e.key==="ArrowLeft")$("st-back").click()});
 $("t-menu").addEventListener("click",()=>window.Garden&&Garden.menu.open());
 // about popover
 const about=$("garden-explanation"),mast=$("garden-masthead");
