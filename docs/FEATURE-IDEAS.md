@@ -1,7 +1,7 @@
 # Features worth building next
 
 Status: **ideas, 23 and 24 Dec 2026** (asked for by the team). None is agreed yet; the team marks each one *agreed*, *later* or
-*no*, as in `FEEDBACK.md`. They sit on top of the flyable world and the den, which are built and on `dev`.
+*no*, as in `FEEDBACK.md`. They sit on top of the flyable world and the den, which are live since 24 Dec 2026.
 
 | # | Feature | What happens | Builds on | Size |
 |---|---|---|---|---|
