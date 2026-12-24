@@ -11,7 +11,7 @@
 .bk-spread{grid-area:1/1;display:grid;grid-template-columns:1fr 1fr;min-width:0}
 .bk-spread[hidden]{display:none!important}
 /* the empty top of a page lies over the feet of the bookmarks: a press there goes to the bookmark */
-.bk-body,.bk-spread,.bk-page{pointer-events:none}.bk-page>*{pointer-events:auto}
+.bk-body,.bk-spread,.bk-page{pointer-events:none}.bk-page>*{pointer-events:auto!important}
 /* a steady book is always as deep as its longest spread, so it keeps still while the pages turn */
 @media (min-width:761px){.bk.steady .bk-spread[hidden]{display:grid!important;visibility:hidden}}
 .bk-page{position:relative;display:flex;flex-direction:column;min-width:0;padding:4.7cqw 3.6cqw 7cqw 6cqw}

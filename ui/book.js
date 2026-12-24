@@ -22,7 +22,8 @@ function copy(node){
  c.hidden=false;c.classList.remove("bk-half-off");if(node.previousElementSibling?.classList.contains("bk-page"))c.classList.add("r");return c;
 }
 const art=n=>new URL("../art/book/"+n+".webp",ROOT).href;let ready=null;
-const pictures=()=>ready??=Promise.race([Promise.all([art("cover"),art("leaf"),art(document.querySelector(".bk.deep")?"tall":"wide"),art("single"),new URL("emblem.svg",ROOT).href].map(h=>{const i=new Image();i.src=h;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
+const needs=()=>["leaf",matchMedia("(max-width:760px)").matches?"single":document.querySelector(".bk.deep")?"tall":"wide"].map(art);
+const pictures=()=>ready??=Promise.race([Promise.all([...needs(),...(document.querySelector(".bk.deep")?[]:[art("cover"),new URL("emblem.svg",ROOT).href])].map(h=>{const i=new Image();i.src=h;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);
 function make(book){
  const body=book.querySelector(".bk-body"),paper=book.querySelector(".bk-paper"),spreads=()=>[...body.children].filter(n=>n.classList.contains("bk-spread"));
  let now=spreads().find(s=>!s.hidden)||spreads()[0],busy=null,asked=0,rush=1;
