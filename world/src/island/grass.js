@@ -55,7 +55,9 @@ function field(land, { n, step, blades, segs, wide, tall, from, to, spread, seed
     at.set([x, y, z, 0], k * 4); own.set([s * (0.55 + 0.35 * thick + 0.5 * drift * thick + 0.2 * hash(i, j, 4)), hash(i, j, 5) * TAU, -sx, -sz], k * 4);
     if (!s) return;
     const c = land.paintOf(x, z), v = 0.86 + hash(i, j, 6) * 0.34, warm = hash(i, j, 7) * 0.16 + drift * 0.12;
-    tint[k * 4] = Math.min(255, 255 * v * (c[0] * (0.72 + warm) + 0.015)); tint[k * 4 + 1] = Math.min(255, 255 * v * (c[1] * 1.2 + 0.03)); tint[k * 4 + 2] = Math.min(255, 255 * v * c[2] * 0.62);
+    // (where the ground is bare earth the grass is still green, only paler)
+    const deep = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
+    tint[k * 4] = Math.min(255, 255 * v * ((c[0] * 0.4 + deep * 0.44) * (0.78 + warm) + 0.012)); tint[k * 4 + 1] = Math.min(255, 255 * v * ((c[1] * 0.4 + deep * 0.66) * 1.14 + 0.03)); tint[k * 4 + 2] = Math.min(255, 255 * v * (c[2] * 0.4 + deep * 0.22) * 0.8);
     const m = land.lampOf(x, z); for (let q = 0; q < 3; q++) lamp[k * 4 + q] = Math.min(255, Math.sqrt(m[q] / 4) * 255);
   };
   return {

@@ -108,7 +108,9 @@ export function grow({ land, near, painted, kept }) {
   // rock breaking through wherever the ground is too steep to hold earth, and along the water
   const crags = spread(60000, (x, z) => (slope(x, z, 1) > 1.2 ? 1.55 : 2.3) + 1.2 * noise(x * 0.2, z * 0.2), (x, z) => { const d = shore(x, z), s = steepness(x, z), g = slope(x, z, 1); return s > 0.36 && near(x, z).own < 0.3 && path(x, z) > PATH + 1 && ((d > -2.6 && d < 1.6) || g > 0.95); }, (x, z) => {
     const g = slope(x, z, 1), s = clamp((steepness(x, z) - 0.5) / 3.5), low = shore(x, z) < 1.2;
-    put('crag', x, z, { scale: r.in(0.7, 1.35) * lerp(1, 2.1, s) * (low && g < 1 ? 0.75 : 1), tint: r.pick(['#ece4db', '#f3eadf', '#dcd3cc', '#eadfd8', '#e2dad2']), jitter: 0.06 });
+    // (set back into the slope it breaks through, so that only its face stands out)
+    const size = r.in(0.7, 1.35) * lerp(1, 2.1, s) * (low && g < 1 ? 0.75 : 1), dx = H(x + 1, z) - H(x - 1, z), dz = H(x, z + 1) - H(x, z - 1), l = Math.hypot(dx, dz) || 1, into = size * 0.52 * clamp((g - 0.6) / 1.2);
+    put('crag', x + (dx / l) * into, z + (dz / l) * into, { y: H(x, z) - size * 0.2 * clamp(g - 0.6), scale: size, tint: r.pick(['#ece4db', '#f3eadf', '#dcd3cc', '#eadfd8', '#e2dad2']), jitter: 0.06 });
   });
   for (const [a, b, size] of SKERRIES) { const [x, z] = at(a, b); for (let i = 0, n = 2 + Math.round(size); i < n; i++) put('crag', x + r.in(-size, size) * 0.7, z + r.in(-size, size) * 0.7, { scale: size * r.in(0.55, 1.05), y: r.in(-0.6, 0.1), tint: r.pick(['#ece4db', '#dcd3cc', '#f3eadf']) }); }
   // (stones lie about on the beaches)

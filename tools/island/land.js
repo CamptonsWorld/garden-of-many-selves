@@ -1,6 +1,6 @@
 // The island's ground, worked out from the plan (world/src/island/plan.js): how high it is, and where the shore, the
 // paths and the streams run. Pure sums, no page and no three.
-import { at, COAST, CREEK, HILLS, PATHS, PLACES, SPRING, STAIRS } from '../../world/src/island/plan.js';
+import { at, COAST, CREEK, HILLS, LEDGE, PATHS, PLACES, SPRING, STAIRS } from '../../world/src/island/plan.js';
 
 /** The grid everything is kept on: quarter-metre squares, with a strip of sea all round. */
 export const GRID = { nx: 1121, nz: 929, cell: 0.25, x0: -140, z0: -116 };
@@ -132,6 +132,9 @@ export function makeLand(insets = {}) {
     const climb = d < 0 ? d * 0.4 : s < 0.4 ? 0.12 + d * s * (1 + d * 0.035) : s * d * (0.72 + 0.6 * noise(x * 0.35, z * 0.35)) + 0.2 * Math.min(1, d);
     const m = h - climb, soft = 0.8 + Math.min(1.6, s);   // (a soft lesser-of-the-two, so no crease runs round the island)
     h = m > soft ? climb : m < -soft ? h : h - ((m + soft) ** 2) / (4 * soft);
+    // (a cliff stands in courses, each worn back a little from the one below)
+    if (s > 1.2 && d > 0) { const course = 2.7, k2 = ease((s - 1.2) / 1.5) * ease(m / 1.6) * ease(d / 0.8), q = h + 2.4 * noise(x * 0.11 + 8, z * 0.11) + 0.7 * noise(x * 0.5, z * 0.5 + 30); h -= k2 * 0.92 * (course / 6.2832) * Math.sin((q / course) * 6.2832); }
+    { const [lx, lz, ly, lr] = LEDGE, q = Math.hypot(x - lx, z - lz) / lr; if (q < 1.7 && d > 0.9) h = lerp(h, ly - 0.35 * ease(1.1 - q), ease((1.62 - q) / 0.6)); }
     // the streams cut their beds
     if (wet[k] < 4.5) { const y = flow[streams.at[k]][2], bed = y - 0.5 + ease((wet[k] - 0.5) / 1.6) * 0.72; h = lerp(Math.min(h, bed), h, ease((wet[k] - 1.7) / 2.4)); }
     // and each place keeps its own ground

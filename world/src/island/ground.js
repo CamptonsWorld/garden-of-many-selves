@@ -79,7 +79,7 @@ function closeTextures() {
 
 // ---- the patches -----------------------------------------------------------------------------------------------------------------------------
 const CELLS = 16, LEAF = 4, TOP = 6;
-export function createGround(land, { reach = 11, fine = true } = {}) {
+export function createGround(land, { reach = 11.6, fine = true } = {}) {
   const { h, grid } = land, most = 420, node = new Float32Array(most * 4), g = new THREE.InstancedBufferGeometry(), pos = [], idx = [];
   for (let j = 0; j <= CELLS; j++) for (let i = 0; i <= CELLS; i++) pos.push(i, 0, j);
   for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) { const a = j * (CELLS + 1) + i; idx.push(a, a + CELLS + 1, a + 1, a + 1, a + CELLS + 1, a + CELLS + 2); }
@@ -96,14 +96,19 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
     }
     levels.push({ w, d, lo, hi });
   }
-  const shape = /* glsl */ `attribute vec4 node; varying vec3 vP;
+  const shape = /* glsl */ `attribute vec4 node; varying vec3 vP; uniform float uHigh;
     ${GROUND}
+    float ease1(vec2 q, float k) { vec2 w = node.xy + q * node.z; return clamp((length(vec3(w.x - uEye.x, uHigh, w.y - uEye.z)) / (node.w * k) - 0.7) / 0.24, 0.0, 1.0); }
     void main() {
-      vec2 q = position.xz, w = node.xy + q * node.z; float far = distance(vec3(w.x, groundAt(w), w.y), uEye), m = clamp((far / node.w - 0.7) / 0.24, 0.0, 1.0);
-      q -= fract(q * 0.5) * 2.0 * m; w = node.xy + q * node.z; vP = vec3(w.x, groundAt(w), w.y);
+      // every other corner slides onto its neighbour as it nears the edge of this fineness; one that has slid all the way
+      // goes on as a corner of the next, so a fine patch and a coarse one always meet
+      vec2 q = position.xz; float m = ease1(q, 1.0); q -= fract(q * 0.5) * 2.0 * m; if (m >= 1.0) q -= fract(q * 0.25) * 4.0 * ease1(q, 2.0);
+      vec2 w = node.xy + q * node.z; vP = vec3(w.x, groundAt(w), w.y);
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0);
     }`;
-  const uniforms = { ...land.uniforms, tFace: { value: land.tFace }, tClose: { value: closeTextures() } };
+  // (how high the eye is above the ground: with how far off a spot lies across it, this decides how fine the ground is there.
+  //  One measure for whole patches and for single corners, or gaps would open between a fine patch and a coarse one)
+  const uHigh = { value: 0 }, uniforms = { ...land.uniforms, uHigh, tFace: { value: land.tFace }, tClose: { value: closeTextures() } };
   const mat = paint({ uniforms, vertex: shape, defines: fine ? { FINE: 1 } : {}, fragment: /* glsl */ `
     varying vec3 vP; uniform sampler2D tFace; uniform highp sampler2DArray tClose; ${GROUND}
     /** One close texture: its tint, and a slope from how high its specks stand. */
@@ -122,6 +127,12 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
       if (sand > 0.01) t = mix(t, close(p * 0.36, 1.0), sand);
       if (steep > 0.01) { vec3 w = abs(n); vec4 s = close(vP.zy * 0.13, 2.0) * w.x + close(vP.xy * 0.13, 2.0) * w.z + close(p * 0.13, 2.0) * w.y; s /= w.x + w.y + w.z; t = mix(t, s, steep); }
       vec3 c = base * mix(vec3(1.0), t.rgb * 2.05, mix(0.55, 1.0, near));
+      // a cliff: great blocks, cracked apart, each its own grey
+      if (steep > 0.05) {
+        vec2 q = abs(n.x + (noise2(vP.xz * 1.7) - 0.5) * 0.2) > abs(n.z) ? vP.zy : vP.xy; q += (vec2(noise2(q * 1.1), noise2(q * 1.1 + 40.0)) - 0.5) * 0.5; q.y *= 1.12;
+        vec4 b = stones(q, 1.45), e = stones(q + 17.0, 0.52); float crack = smoothstep(0.005, 0.05 + fwidth(b.x), b.x), small = smoothstep(0.0, 0.02 + fwidth(e.x), e.x), rim = smoothstep(0.3, 0.05, b.x);
+        c = mix(c, c * mix(0.72, 1.3, b.y) * mix(mix(0.46, 0.92, noise2(q * 0.7 + 9.0)), 1.0, crack) * mix(0.8, 1.0, mix(1.0, small, near)) * (1.0 + rim * 0.16), steep); t.a = mix(t.a, 0.25 + 0.5 * smoothstep(0.0, 0.3, b.x) + 0.12 * small + (t.a - 0.5) * 0.3, steep);
+      }
       // the path: whole stones as far as its edge, moss and earth in the joints
       if (m.x > 0.3 && sand < 0.7) {
         vec4 s = stones(p + (noise2(p * 5.0) - 0.5) * 0.06, 0.66); float on = step(0.47 + (s.y - 0.5) * 0.07, matterAt(s.zw).x) * (1.0 - smoothstep(0.35, 0.7, sand)), soft = max(fwidth(s.x), 0.002), in1 = smoothstep(0.02 - soft, 0.032 + soft, s.x) * on;
@@ -131,7 +142,7 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
       }
       #ifdef FINE
         // the specks catch the light: the slope of how high they stand, straight from the picture's own change across the screen
-        if (near > 0.02) { vec3 dx = dFdx(vP), dy = dFdy(vP); float hx = dFdx(t.a), hy = dFdy(t.a); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); n = normalize(abs(det) * n - gr * 0.05 * near * (1.0 + path * 0.6 + steep)); }
+        if (near > 0.02) { vec3 dx = dFdx(vP), dy = dFdy(vP); float hx = dFdx(t.a), hy = dFdy(t.a); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); n = normalize(abs(det) * n - gr * 0.05 * near * (1.0 + path * 0.6 + steep * 3.0)); }
       #endif
       float wet = smoothstep(0.42, 0.02, vP.y - 0.05 * sin(uTime * 0.7 + p.x * 0.2) ) * step(-0.8, vP.y);
       c *= mix(1.0, 0.62, wet);
@@ -143,14 +154,14 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
     }` });
   const mesh = new THREE.Mesh(g, mat);
   mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = true;
-  mesh.customDepthMaterial = outline({ uniforms: land.uniforms, vertex: shape });
+  mesh.customDepthMaterial = outline({ uniforms: { ...land.uniforms, uHigh }, vertex: shape });
   const frustum = new THREE.Frustum(), M = new THREE.Matrix4(), box = new THREE.Box3(), eye = new THREE.Vector3();
   return {
     mesh, material: mat,
     /** Chooses the patches for this eye. */
     update(camera, scale = 1) {
       frustum.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); eye.setFromMatrixPosition(camera.matrixWorld);
-      let n = 0; const r0 = reach * scale;
+      let n = 0; const r0 = reach * Math.max(1, scale), high = (uHigh.value = Math.max(0, eye.y - Math.max(0, land.heightAt(eye.x, eye.z))));
       const visit = (l, i, j) => {
         const { w, d, lo, hi } = levels[l];
         if (i >= w || j >= d || n >= most) return;
@@ -158,7 +169,8 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
         if (hi[k] < -7) return;
         box.min.set(x, lo[k], z); box.max.set(x + size, hi[k], z + size);
         if (!frustum.intersectsBox(box)) return;
-        if (l && box.distanceToPoint(eye) < r0 * 2 ** (l - 1)) { for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) visit(l - 1, i * 2 + a, j * 2 + b); return; }
+        const dx = Math.max(x - eye.x, 0, eye.x - x - size), dz = Math.max(z - eye.z, 0, eye.z - z - size);
+        if (l && Math.sqrt(dx * dx + dz * dz + high * high) < r0 * 2 ** (l - 1)) { for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) visit(l - 1, i * 2 + a, j * 2 + b); return; }
         node.set([x, z, size / CELLS, r0 * 2 ** l], n * 4); n++;
       };
       const t = levels[TOP]; for (let j = 0; j < t.d; j++) for (let i = 0; i < t.w; i++) visit(TOP, i, j);

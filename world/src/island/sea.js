@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { paint } from './light.js';
 import { GROUND } from './ground.js';
 
-const WATER = /* glsl */ `
+export const WATER = /* glsl */ `
 /** Small waves: which way the water faces. k: how rough. */
 vec3 ripple(vec2 p, float k, float t, float far) {
   vec2 e = vec2(0.09 + far * 0.004, 0.0); float s = t * 0.9;
@@ -42,4 +42,3 @@ export function createSea(land) {
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 1; mesh.receiveShadow = true;
   return mesh;
 }
-export { WATER };

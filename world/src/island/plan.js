@@ -89,6 +89,8 @@ export const STAIRS = ['climb', 'terrace', 'landing'];
 // Sun Terrace's cliff into the bay beside the Moon Garden. [across, down, height of the water]
 export const CREEK = [[66.2, 71.8, 5.6], [67.2, 74, 5.3], [68.8, 76.6, 4.8], [70.1, 79, 4.4], [70.9, 82, 4.0], [71.2, 85, 3.6], [71.3, 87.4, 3.3], [71.5, 90.6, 3.1]];
 export const SPRING = [[84.4, 21.4, 19.2], [85.4, 24, 18.6], [86.6, 26.6, 18.1], [87.8, 29, 17.7], [89.4, 31.4, 17.4]];
+/** Halfway down that cliff the spring falls into a basin, and from there to the sea: metres [x, z, height, how wide]. */
+export const LEDGE = [102.6, -40.4, 8.9, 2.5];
 
 // High and low ground between the places: [across, down, height, how strongly it pulls]
 export const HILLS = [
