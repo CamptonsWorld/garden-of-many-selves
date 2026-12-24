@@ -102,7 +102,7 @@
     if (JSON.stringify(v) === before && !first) return 0;
     if (!write(v)) return 0;
     const n = got.reduce((a, x) => a + x.n, 0);
-    if (n) { toast(n, first ? "for everything you have kept here so far" : got.length === 1 ? `for ${got[0].why}` : `for ${got[0].why}, and more`); tell(); }
+    if (n) { toast(n, first && got.length > 1 ? "for everything you have kept here so far" : got.length === 1 ? `for ${got[0].why}` : `for ${got[0].why}, and more`); tell(); }
     return n;
   }
 

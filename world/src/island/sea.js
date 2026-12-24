@@ -25,7 +25,7 @@ export function createSea(land) {
         // the wash: the water's edge breathes in and out
         float out1 = -shore, wash = 0.13 * sin(uTime * 0.55 + p.x * 0.07 + p.y * 0.05) + 0.05; depth += wash * smoothstep(3.0, 0.0, out1); depth = max(depth, (out1 - 1.6) * 0.4);   // (a shelf of sand gives way to the deep without an edge)
         float calm = smoothstep(1.0, 14.0, out1); vec3 n = ripple(p, mix(0.2, 0.46, calm) * mix(1.0, 0.13, smoothstep(24.0, 300.0, far)), uTime, far);
-        float face = max(dot(n, v), 0.0), fres = (0.035 + 0.965 * pow(1.0 - face, 5.0)) * mix(1.0, 0.46, smoothstep(30.0, 500.0, far));
+        float face = clamp(dot(n, v), 0.0, 1.0), fres = (0.035 + 0.965 * pow(1.0 - face, 5.0)) * mix(1.0, 0.46, smoothstep(30.0, 500.0, far));
         float murk = 1.0 - exp(-depth * 0.42); vec3 body = mix(uShallow, uDeep, smoothstep(0.1, 0.95, murk)) * (uUpC * 1.75 + uSunC * 0.42 * max(uSunDir.y, 0.0) + 0.03) * 1.2;
         // lanes of wind over the open water, lighter and darker
         float lane = noise2(p * vec2(0.011, 0.03) + uTime * 0.006) * 0.6 + noise2(p * vec2(0.034, 0.09) - uTime * 0.011) * 0.4; body *= (0.72 + 0.56 * lane) * vec3(0.92, 1.07, 0.96);

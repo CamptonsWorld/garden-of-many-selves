@@ -57,6 +57,9 @@ THREE.ShaderChunk.shadowmap_pars_fragment = /* glsl */ `
 ` + THREE.ShaderChunk.shadowmap_pars_fragment;
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('vDirectionalShadowCoord[ i ] ) : 1.0;', 'vDirectionalShadowCoord[ i ] ) * throughLeaves( vDirectionalShadowCoord[ i ].xy ) : 1.0;');
 
+// (a colour painted on the corners is read inside the triangle, not beyond its edge, where a small one runs below black and leaves a speck)
+for (const k of ['color_pars_vertex', 'color_pars_fragment']) THREE.ShaderChunk[k] = THREE.ShaderChunk[k].replace('varying', 'centroid varying');
+
 // ---- metal --------------------------------------------------------------------------------------------------------
 // (there is no room around for metal to mirror, so brass and bronze carry the bands of light and dark a painter gives them)
 THREE.ShaderChunk.opaque_fragment = /* glsl */ `
@@ -715,6 +718,8 @@ export function motes(seed, count, box, { color = '#ffd98a', size = 0.02, drift:
 }
 
 // ---- the finish: Flint's painterly pass (Kuwahara patches, colour bleed, a warm and blue-green grade) ---------------------
+// (one pixel darker than black, or no number at all, would be a black blot once its neighbours are mixed with it)
+const CLEAN = /* glsl */ `vec3 clean(vec3 c, float most) { return any(equal(floatBitsToUint(c) & uvec3(0x7f800000u), uvec3(0x7f800000u))) ? vec3(0.0) : clamp(c, 0.0, most); }`;
 export function createFinish(renderer, over = {}) {
   const P = { radius: 2, bleed: 0.12, exposure: 1, saturation: 1.12, warmth: 0.07, strength: 0.75, mid: 0.94, vignette: 0.5, lift: 0.012, ...over };
   const vert = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -728,11 +733,12 @@ export function createFinish(renderer, over = {}) {
   const paint = new THREE.ShaderMaterial({ ...off, vertexShader: vert, uniforms, fragmentShader: /* glsl */ `
     uniform sampler2D tScene, tBloom; uniform vec2 uTexel; uniform float radius, bleed, exposure, saturation, warmth, strength, mid, vignette, lift; varying vec2 vUv;
     const vec3 L = vec3(0.2126, 0.7152, 0.0722);
+    ${CLEAN}
     void quad(vec2 d, out vec3 m, out float v) { vec3 s = vec3(0.0), q = vec3(0.0);
-      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 c = min(texture2D(tScene, vUv + vec2(float(i) * d.x, float(j) * d.y) * uTexel * radius * 0.5).rgb, vec3(8.0)); s += c; q += c * c; }
+      for (int i = 0; i <= 2; i++) for (int j = 0; j <= 2; j++) { vec3 c = clean(texture2D(tScene, vUv + vec2(float(i) * d.x, float(j) * d.y) * uTexel * radius * 0.5).rgb, 8.0); s += c; q += c * c; }
       m = s / 9.0; v = dot(q / 9.0 - m * m, L); }
     void main() {
-      vec3 src = min(texture2D(tScene, vUv).rgb, vec3(8.0)); vec3 a, b, c, d; float va, vb, vc, vd;
+      vec3 src = clean(texture2D(tScene, vUv).rgb, 8.0); vec3 a, b, c, d; float va, vb, vc, vd;
       quad(vec2(-1.0, -1.0), a, va); quad(vec2(1.0, -1.0), b, vb); quad(vec2(-1.0, 1.0), c, vc); quad(vec2(1.0, 1.0), d, vd);
       vec3 p = a; float best = va; if (vb < best) { best = vb; p = b; } if (vc < best) { best = vc; p = c; } if (vd < best) p = d;
       vec3 col = mix(mix(src, p, strength), (a + b + c + d) * 0.25, bleed) + texture2D(tBloom, vUv).rgb * 0.5;
@@ -746,8 +752,8 @@ export function createFinish(renderer, over = {}) {
       #include <colorspace_fragment>
     }` });
   const pick = new THREE.ShaderMaterial({ ...off, vertexShader: vert, uniforms: { tScene: uniforms.tScene, uTexel: uniforms.uTexel }, toneMapped: false, fragmentShader: /* glsl */ `
-    uniform sampler2D tScene; uniform vec2 uTexel; varying vec2 vUv;
-    void main() { vec3 s = vec3(0.0); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += min(texture2D(tScene, vUv + vec2(float(i), float(j)) * uTexel * 2.6).rgb, vec3(6.0));
+    uniform sampler2D tScene; uniform vec2 uTexel; varying vec2 vUv; ${CLEAN}
+    void main() { vec3 s = vec3(0.0); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += clean(texture2D(tScene, vUv + vec2(float(i), float(j)) * uTexel * 2.6).rgb, 6.0);
       s /= 9.0; float l = max(s.r, max(s.g, s.b)); gl_FragColor = vec4(s * smoothstep(0.9, 2.2, l), 1.0); }` });
   const blurU = { tIn: { value: null }, uDir: { value: new THREE.Vector2() } };
   const blur = new THREE.ShaderMaterial({ ...off, vertexShader: vert, uniforms: blurU, toneMapped: false, fragmentShader: /* glsl */ `

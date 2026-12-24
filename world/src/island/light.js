@@ -62,7 +62,7 @@ vec3 lit(vec3 paint, vec3 n, vec3 p, float open, vec3 lamp, float thru, float gl
   vec3 c = uSunC * (max(nl, 0.0) * s) + mix(uEarthC, uUpC, n.y * 0.5 + 0.5) * open * open + uFillC * (max(dot(n, uFillDir), 0.0) * open) + lamp * uLamps;
   c += uSunC * (thru * pow(clamp(dot(-v, uSunDir) * 0.5 + 0.5, 0.0, 1.0), 3.0) * mix(0.25, 1.0, s));
   c *= paint;
-  if (gloss > 0.01) { vec3 h = normalize(uSunDir + v); float e = exp2(3.0 + gloss * 7.0); c += uSunC * (s * gloss * 0.5 * pow(max(dot(n, h), 0.0), e) * (e + 2.0) * 0.12) + skyBase(reflect(-v, n)) * (gloss * gloss * open * (0.04 + 0.5 * pow(1.0 - max(dot(n, v), 0.0), 5.0))); }
+  if (gloss > 0.01) { vec3 h = normalize(uSunDir + v); float e = exp2(3.0 + gloss * 7.0); c += uSunC * (s * gloss * 0.5 * pow(max(dot(n, h), 0.0), e) * (e + 2.0) * 0.12) + skyBase(reflect(-v, n)) * (gloss * gloss * open * (0.04 + 0.5 * pow(clamp(1.0 - dot(n, v), 0.0, 1.0), 5.0))); }
   return c;
 }
 float hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -80,9 +80,17 @@ vec3 wind(vec3 p, float k) {
   return vec3(sin(uTime * 1.7 + p.x * 1.9 + p.y * 1.3) + 0.8 * gust, sin(uTime * 2.1 + p.z * 1.7) * 0.35, cos(uTime * 1.4 + p.z * 1.8 + p.y)) * (k * gust);
 }
 `;
+// A pixel that a triangle covers only in part takes its colour and light from inside the triangle (`centroid`). Taken at the pixel's
+// middle, beyond the edge, a small leaf's colour runs far below black or above white, and leaves specks. Where things are (vP) and
+// how a picture lies on them (vU, vQ, vW) stay as they were: their slopes are measured from pixel to pixel.
+const within = (glsl) => glsl.replace(/(flat )?varying (\w+) ([^;]+);/g, (all, flat, type, names) => {
+  if (flat) return all;
+  const own = names.split(',').map((n) => n.trim()), slopes = own.filter((n) => /^v[PQUW]$/.test(n)), rest = own.filter((n) => !slopes.includes(n));
+  return [slopes.length && `varying ${type} ${slopes.join(', ')};`, rest.length && `centroid varying ${type} ${rest.join(', ')};`].filter(Boolean).join(' ');
+});
 /** A paint for the island. `fragment` gives its colour to gl_FragColor and ends with air(colour, place). */
 export function paint({ uniforms = {}, vertex, fragment, ...o }) {
-  return new THREE.ShaderMaterial({ lights: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, ...uniforms }, vertexShader: FIELD + vertex, fragmentShader: SHADE + fragment, ...o });
+  return new THREE.ShaderMaterial({ lights: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, ...uniforms }, vertexShader: FIELD + within(vertex), fragmentShader: SHADE + within(fragment), ...o });
 }
 /**
  * For a paint whose own light and dark is raised a little, so that its grain and joints catch the sun. `slope`: how much the
@@ -90,7 +98,7 @@ export function paint({ uniforms = {}, vertex, fragment, ...o }) {
  * about one texel (`k` says how many times longer it is), or a close look would show the picture's squares.
  */
 export const RAISED = /* glsl */ `
-vec3 raised(vec3 n, vec3 p, vec2 slope, float k) { vec3 px = dFdx(p), py = dFdy(p), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); return normalize(abs(det) * n - sign(det) * (slope.x * r1 + slope.y * r2) * k); }
+vec3 raised(vec3 n, vec3 p, vec2 slope, float k) { vec3 px = dFdx(p), py = dFdy(p), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); vec3 r = abs(det) * n - sign(det) * (slope.x * r1 + slope.y * r2) * k; return dot(r, r) > 0.0 ? normalize(r) : n; }
 vec2 stride(vec2 d, float size, out float k) { k = max(1.0, 1.3 / max(length(d) * size, 1e-4)); return d * k; }`;
 /** The same shape for the shadow's picture: only its outline matters. */
 export const outline = ({ uniforms = {}, vertex, fragment = 'void main() { gl_FragColor = vec4(1.0); }', ...o }) => new THREE.ShaderMaterial({ uniforms: { ...U, ...uniforms }, vertexShader: FIELD + vertex, fragmentShader: fragment, ...o });

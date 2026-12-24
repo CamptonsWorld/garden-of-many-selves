@@ -36,3 +36,6 @@ Shared code in `world/src/places/`: `props.js` (the workshop: walls, arches, tre
 `living.js` (grass that bends and lies down underfoot, flowers with petals, falling petals, butterflies), `kit.js` (paint,
 stones, finish), `visit.js` (the page round a place: seat, buttons, panels, walking), `walk.js` (walking as Lumina or
 yourself), `out.js` (the path back to the island), `lumina.js` (her, standing in).
+
+Writing a paint (a shader) of your own: hand colour and light from corner to corner as `centroid varying`, and never raise a
+number that can fall below zero to a power (`pow(max(x, 0.0), n)`). Otherwise small leaves and petals leave black specks.

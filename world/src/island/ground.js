@@ -142,12 +142,12 @@ export function createGround(land, { reach = 11.6, fine = true } = {}) {
       }
       #ifdef FINE
         // the specks catch the light: the slope of how high they stand, straight from the picture's own change across the screen
-        if (near > 0.02) { vec3 dx = dFdx(vP), dy = dFdy(vP); float hx = dFdx(t.a), hy = dFdy(t.a); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); n = normalize(abs(det) * n - gr * 0.05 * near * (1.0 + path * 0.6 + steep * 3.0)); }
+        if (near > 0.02) { vec3 dx = dFdx(vP), dy = dFdy(vP); float hx = dFdx(t.a), hy = dFdy(t.a); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); gr = abs(det) * n - gr * 0.05 * near * (1.0 + path * 0.6 + steep * 3.0); if (dot(gr, gr) > 0.0) n = normalize(gr); }
       #endif
       float wet = smoothstep(0.42, 0.02, vP.y - 0.05 * sin(uTime * 0.7 + p.x * 0.2) ) * step(-0.8, vP.y);
       c *= mix(1.0, 0.62, wet);
       // sunlight wandering over the floor of the shallows
-      if (vP.y < 0.05) { vec2 q = p * 0.55; float w1 = noise2(q + uTime * 0.11), w2 = noise2(q * 1.9 - uTime * 0.13); float k = pow(1.0 - abs(w1 + w2 - 1.0), 7.0); c *= 1.0 + k * 1.1 * smoothstep(-5.0, -0.2, vP.y); }
+      if (vP.y < 0.05) { vec2 q = p * 0.55; float w1 = noise2(q + uTime * 0.11), w2 = noise2(q * 1.9 - uTime * 0.13); float k = pow(max(1.0 - abs(w1 + w2 - 1.0), 0.0), 7.0); c *= 1.0 + k * 1.1 * smoothstep(-5.0, -0.2, vP.y); }
       float open = m.w * mix(1.0, 0.72 + 0.5 * t.a, near);
       vec3 o = lit(c, n, vP, open, lampAt(p), 0.0, wet * 0.55);
       gl_FragColor = vec4(air(o, vP), 1.0);

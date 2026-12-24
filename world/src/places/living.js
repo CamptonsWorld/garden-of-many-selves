@@ -78,10 +78,10 @@ function bladePaint({ wide, tall, from, to, spread, still = 1 }) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uTime: time, uTread: tread, uWide: { value: wide }, uTall: { value: tall }, uFrom: { value: from }, uTo: { value: to }, uSpread: { value: spread }, uStill: { value: still } });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec4 how, at, own, tint; uniform float uTime, uWide, uTall, uFrom, uTo, uSpread, uStill; uniform vec4 uTread; varying vec3 vTint; varying float vUp;\n${BREEZE}`)
+      .replace('#include <common>', `#include <common>\nattribute vec4 how, at, own, tint; uniform float uTime, uWide, uTall, uFrom, uTo, uSpread, uStill; uniform vec4 uTread; centroid varying vec3 vTint; varying float vUp;\n${BREEZE}`)
       .replace('#include <beginnormal_vertex>', BLADE).replace('#include <begin_vertex>', 'vec3 transformed = q;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vTint; varying float vUp;')
+      .replace('#include <common>', '#include <common>\ncentroid varying vec3 vTint; varying float vUp;')
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vTint * mix(0.42, 1.95, vUp) + vec3(0.03, 0.036, 0.0) * vUp * vUp;')
       .replace('#include <normal_fragment_begin>', ONE_NORMAL)
       .replace('#include <opaque_fragment>', through('0.3 * vUp'));
@@ -170,14 +170,14 @@ export function flowerPaint(inner, outer, heart, { sway = 0.012, glow = 0.35, ow
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uTime: time, uInner: { value: new THREE.Color(inner) }, uOuter: { value: new THREE.Color(outer) }, uHeart: { value: new THREE.Color(heart) } });
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; varying vec2 vPetal;\n${BREEZE}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime; centroid varying vec2 vPetal;\n${BREEZE}`)
       .replace('#include <project_vertex>', /* glsl */ `vPetal = uv;
       vec4 mvPosition = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         mvPosition = instanceMatrix * mvPosition;
       #endif
       mvPosition = modelMatrix * mvPosition; mvPosition.xz += breeze(mvPosition.xyz) * ${(sway * 4).toFixed(4)}; mvPosition = viewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uInner, uOuter, uHeart; varying vec2 vPetal;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uInner, uOuter, uHeart; centroid varying vec2 vPetal;')
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
       { float up = vPetal.y, x = clamp(vPetal.x, -1.0, 1.0), vein = 0.5 + 0.5 * cos(x * 15.0); vec3 petal = mix(uInner, uOuter, smoothstep(0.1, 0.95, up)); petal *= (0.86 + 0.14 * vein * (1.0 - up * 0.6)) * mix(0.62, 1.0, smoothstep(0.02, 0.42, up)) * (1.0 - 0.14 * x * x);
         diffuseColor.rgb *= vPetal.x > 1.5 ? uHeart * (0.55 + 0.6 * up) : petal; }`)
@@ -202,7 +202,7 @@ export class Heads {
 // ---- in the air ---------------------------------------------------------------------------------------------------------------------------
 const instanced = (shape, lists, n) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(shape.pos, 3)); g.setIndex(shape.idx); for (const [name, list] of Object.entries(lists)) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(list.flat()), 4)); g.instanceCount = n; return g; };
 const flying = (mesh) => { mesh.frustumCulled = false; mesh.castShadow = false; mesh.userData.pass = true; return mesh; };
-const AIR = /* glsl */ `uniform float uTime; uniform vec3 uLight, uShade; varying vec3 vC; varying vec2 vQ; varying float vL, vF; float h1(float x) { return fract(sin(x * 91.7) * 4373.5); }`;
+const AIR = /* glsl */ `uniform float uTime; uniform vec3 uLight, uShade; centroid varying vec3 vC; varying vec2 vQ; centroid varying float vL, vF; float h1(float x) { return fract(sin(x * 91.7) * 4373.5); }`;
 const airPaint = (vertex, fragment, uniforms) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: time, ...uniforms }, vertexShader: `${AIR}\n#include <fog_pars_vertex>\n${vertex}`, fragmentShader: `${AIR}\n#include <fog_pars_fragment>\n${fragment}` });
 /**
  * Petals (or small leaves) coming down inside a box ([x, y, z] low, [x, y, z] high), turning as they fall. `colors`: what they are;

@@ -870,7 +870,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
         float w(vec2 p) { return n(p * 1.7 + uFlow * uTime * 14.0) * 0.6 + n(p * 4.6 - uFlow.yx * uTime * 26.0) * 0.28 + n(p * 11.0 + uFlow * uTime * 60.0) * 0.12; }
         void main() { vec2 p = vW.xz; float e = 0.04; vec2 g = vec2(w(p + vec2(e, 0.0)) - w(p - vec2(e, 0.0)), w(p + vec2(0.0, e)) - w(p - vec2(0.0, e))) * uChop;
           float ring = 0.0; for (int i = 0; i < 5; i++) { float a = uTime - uRings[i].z; if (a > 0.0 && a < 7.0) { vec2 d = p - uRings[i].xy; float l = length(d), k = sin((l - a * 0.55) * 26.0) * exp(-abs(l - a * 0.55) * 5.0) * exp(-a * 0.6) * uRings[i].w; g += (d / max(l, 0.05)) * k * 0.6; ring += abs(k); } }
-          vec3 V = normalize(cameraPosition - vW); float facing = max(V.y, 0.0), fres = mix(0.3, 1.0, pow(1.0 - facing, 2.2)) * uMirror;
+          vec3 V = normalize(cameraPosition - vW); float facing = clamp(V.y, 0.0, 1.0), fres = mix(0.3, 1.0, pow(1.0 - facing, 2.2)) * uMirror;
           float d = texture2D(tDepth, (p - uBox.xy) / uBox.zw).r;
           vec2 m = vM.xy / vM.w + g * vec2(0.16, 0.3); vec2 mm = clamp(m, 0.002, 0.998); vec3 mir = texture2D(tMirror, mm).rgb * uTint;
           // the pool remembers another season: the left of its mirror turns to autumn

@@ -21,7 +21,7 @@ const poolPaint = (land, look) => paint({ transparent: true, uniforms: { ...land
     vec3 n = ripple(q * 1.6, 0.075 * vWay.y + quick * 0.32, uTime * 0.8, far);
     // rings, where someone wades
     { vec2 d = p - uWalker.xz; float l = length(d); if (l < 3.0 && uWalker.w > 0.01) { float w = sin(l * 17.0 - uTime * 8.0) * exp(-l * 1.5) * uWalker.w * 0.4; n = normalize(n + vec3(d.x, 0.0, d.y) / max(l, 0.05) * w); } }
-    float face = max(dot(n, v), 0.0), fres = 0.03 + 0.97 * pow(1.0 - face, 5.0); fres = max(fres, 0.62 * vWay.x * vWay.x * vWay.x);
+    float face = clamp(dot(n, v), 0.0, 1.0), fres = 0.03 + 0.97 * pow(1.0 - face, 5.0); fres = max(fres, 0.62 * vWay.x * vWay.x * vWay.x);
     vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.002; r = normalize(r); vec3 seen = skyBase(r);
     #ifdef ROUND
       { vec3 o = vP - uAbout.xyz; float b = dot(o, r), c = dot(o, o) - uAbout.w * uAbout.w; vec3 d = o + r * (-b + sqrt(max(b * b - c, 0.0))); seen = mix(seen, textureCube(tRound, d).rgb, smoothstep(1.2, 0.9, length(o.xz) / uAbout.w)); }

@@ -597,7 +597,7 @@ export async function buildOracle({ phone = false, plain = false, dense = 1 } = 
         float go = -2.0 * dot(d1, N); vec3 p2 = N + d1 * go, d2 = refract(d1, -normalize(p2), 1.5);
         if (dot(d2, d2) < 0.01) d2 = reflect(d1, -normalize(p2));
         vec3 through = textureLod(tEnv, d2, 0.6).rgb * vec3(0.96, 0.95, 1.0), shine = textureLod(tEnv, reflect(I, N), 0.0).rgb;
-        float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-I, N), 0.0), 5.0);
+        float fres = 0.04 + 0.96 * pow(clamp(1.0 + dot(I, N), 0.0, 1.0), 5.0);
         // mist inside it, stirring when it wakes
         float mist = 0.0; vec3 q = N; for (int i = 0; i < 5; i++) { q += d1 * go * 0.2; vec3 s = q * 2.2; float a = uTime * 0.25 + length(q) * 2.0 * uWake; s.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * s.xz; mist += smoothstep(0.45, 0.8, n(s + vec3(0.0, uTime * 0.12, 0.0)) * 0.65 + n(s * 2.3) * 0.35) * (1.0 - dot(q, q) * 0.6); }
         mist *= 0.2; float core = pow(clamp(go * 0.5, 0.0, 1.0), 3.0);
