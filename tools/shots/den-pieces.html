@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>The den's catalogue</title>
+<!-- Every piece in the den, one by one. ?cat=grow draws one shelf; tools/den/thumbs.mjs uses it for the basket's pictures. -->
+<style>body{margin:0;background:#223;color:#fff;font:14px serif}#g{display:grid;grid-template-columns:repeat(auto-fill,160px)}figure{margin:0;width:160px;text-align:center}</style>
+<div id="g"></div>
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { PIECES, BY_ID, shapes } from '../../world/src/den/index.js';
+import { dress } from '../../world/src/den/stage.js';
+import { HOMES, makeHome } from '../../world/src/den/homes.js';
+import { LANDS, makeLand } from '../../world/src/den/land.js';
+const q = new URLSearchParams(location.search), size = +(q.get('size') || 160);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(size, size, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
+const sun = new THREE.DirectionalLight('#ffe2b4', 3.4); sun.position.set(3, 5, 4); const fill = new THREE.DirectionalLight('#c9c4f0', 1.1); fill.position.set(-4, 2, 2);
+scene.add(sun, fill, new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
+window.pieces = () => PIECES.map(({ id, cat, name, price }) => ({ id, cat, name, price }));
+window.draw = async (id) => {
+  const p = BY_ID[id], s = shapes(id, p.a, p.b); let o, box = s.box.clone();
+  if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
+  else { o = dress(s); o.userData.tick?.(0.6, 0.6); }
+  o.traverse((x) => { if (x.isSprite) x.visible = false; });
+  scene.add(o); const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.12, box.getSize(new THREE.Vector3()).length() / 2);
+  const d = r / Math.sin(13 * Math.PI / 180) * 0.95; cam.position.set(c.x + d * 0.42, c.y + d * (p.flat ? 0.75 : 0.36), c.z + d * 0.83).sub(c).setLength(d).add(c); cam.lookAt(c); cam.near = d / 20; cam.far = d * 4; cam.updateProjectionMatrix();
+  renderer.render(scene, cam); scene.remove(o);
+  return renderer.domElement.toDataURL('image/png');
+};
+// the homes and the places to stand them, as small views
+window.views = () => [...HOMES.map((h) => `home:${h.id}`), ...LANDS.map(([id]) => `land:${id}`)];
+window.view = (what) => {
+  const [kind, id] = what.split(':'), [w, h] = [320, 240], s = new THREE.Scene(), c = new THREE.PerspectiveCamera(34, w / h, 0.1, 260), home = kind === 'home';
+  const land = makeLand({ land: home ? (id === 'sky' ? 'clouds' : 'meadow') : id, season: id === 'wood' ? 'summer' : 'spring', hour: { dunes: 'gold', clouds: 'dawn' }[id] ?? 'day', weather: 'clear' }, home); s.add(land.root); s.fog = new THREE.FogExp2(...land.fog);
+  renderer.shadowMap.enabled = true; renderer.setSize(w, h, false);
+  if (home) { const m = makeHome(id, {}), g = new THREE.Group(); g.add(dress(m.shell), dress(m.roof), dress(m.floor)); g.position.z = -3.4; const l = new THREE.PointLight('#ffb870', 10, 7, 1.6); l.position.set(0, 2, -2.6); s.add(g, l); const t = id === 'sky' ? 2.4 : Math.min(m.top, 7.5); c.position.set(4.4, t * 0.62, -3.4 + 4.6 + t * 1.75); c.lookAt(0, t * 0.44, -3.4); }
+  else { c.fov = 40; c.position.set(4, 2.9, 10.5); c.lookAt(-0.6, 3, -8); }
+  c.updateProjectionMatrix(); renderer.render(s, c); const url = renderer.domElement.toDataURL('image/png'); land.dispose(); renderer.setSize(size, size, false); renderer.shadowMap.enabled = false; return url;
+};
+if (!q.has('quiet')) { for (const p of PIECES) { if (q.get('cat') && q.get('cat') !== p.cat) continue; const f = document.createElement('figure'), i = new Image(); try { i.src = await draw(p.id); } catch (e) { console.error(p.id, e); f.style.background = '#a00'; } f.append(i, p.id); document.getElementById('g').append(f); } }
+window.__ready = true;
+</script>

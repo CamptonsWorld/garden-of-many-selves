@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A home and a garden of your own in the Garden of Many Selves. Decorate it, walk about in it, and watch what you make come to live there.">
+<title>Your Den · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/garden-coins.css"><link rel="stylesheet" href="den.css">
+<script defer src="garden-data.js"></script><script defer src="flower-catalog.js"></script><script defer src="ui/garden-coins.js"></script>
+<script defer src="ui/garden-ui.js"></script>
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<script type="module" src="den.js"></script>
+</head>
+<body class="den-page">
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="index.html">Back</a><a class="button" href="map.html">Map</a><a class="button" href="atlas.html">My Atlas</a></nav></header>
+<main class="g-norev">
+ <section class="dn-hero" aria-labelledby="dn-title">
+  <picture class="dn-view"><source media="(max-aspect-ratio:1/1)" srcset="art/den/lantern-wood-tall.webp"><img id="dn-picture" src="art/den/lantern-wood.webp" alt="" fetchpriority="high"></picture>
+  <div class="dn-words">
+   <h1 id="dn-title">Your den</h1>
+   <p id="dn-lead">A home and a garden of your own. Set it out as you like, and what you make in the Garden comes to live there.</p>
+   <div class="dn-acts"><a class="button gold" id="dn-in" href="world/den.html">Step into your den</a><a class="button" href="world/den.html?walk">Walk about in it</a></div>
+   <p class="dn-soft" id="dn-soft" hidden></p>
+  </div>
+ </section>
+
+ <section class="dn-band" aria-labelledby="dn-made-title">
+  <h2 id="dn-made-title">What lives there</h2>
+  <p class="dn-lead">Nothing here is bought. Each thing grows from something you did, and only you can see what it says.</p>
+  <ul class="dn-made" id="dn-made"></ul>
+ </section>
+
+ <section class="dn-band" id="coins" aria-labelledby="dn-coins-title">
+  <div class="dn-purse"><div>
+   <h2 id="dn-coins-title">Your gold coins</h2>
+   <p class="dn-lead">The Garden’s thank-you for the things you do here. Coins bring home rarer decorations, houses and skies. They are never sold and never taken away.</p>
+  </div><p class="dn-sum" id="dn-sum"></p></div>
+  <ul class="dn-ways" id="dn-ways"></ul>
+ </section>
+
+ <section class="dn-band" aria-labelledby="dn-visit-title">
+  <h2 id="dn-visit-title">Look round a few dens</h2>
+  <p class="dn-lead">Everything in them is in the basket. Your own den has a link like these, for showing friends.</p>
+  <ul class="dn-visit" id="dn-visit"></ul>
+ </section>
+ <noscript><p class="dn-band">The den needs JavaScript. You can still <a href="map.html">wander the Garden</a>.</p></noscript>
+</main>
+<footer class="dn-foot"><p>Your den, your coins and everything in them stay in this browser. To keep a copy or move to another device, <a href="profile.html#pf-save">save your Garden</a>.</p></footer>
+</body>
+</html>
