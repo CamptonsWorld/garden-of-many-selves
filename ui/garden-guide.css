@@ -35,10 +35,10 @@ body.gg-wait:not(.ready) .gg,body.panel .gg:not(.open){opacity:0;visibility:hidd
 .gg-x:hover{background:rgba(233,201,131,.16);border-color:var(--gg-hi)}
 .gg-x svg{width:16px;height:16px}
 .gg-leaves{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 10px 0}
-.gg-leaves button{min-height:38px;padding:6px 4px;cursor:pointer;font:600 .62rem var(--gg-display);letter-spacing:.12em;text-transform:uppercase;color:#d9cfb8;background:rgba(255,255,255,.03);
- border:1px solid rgba(233,201,131,.26);border-bottom-color:transparent;border-radius:10px 10px 0 0}
+.gg-leaves button{min-height:42px;padding:6px 4px;cursor:pointer;font:600 1rem/1.1 var(--btn-face);color:#d9cfb8;background:rgba(255,255,255,.03);
+ border:0;border-radius:10px 10px 0 0}
 .gg-leaves button:hover{color:var(--gg-hi);background:rgba(233,201,131,.1)}
-.gg-leaves button[aria-selected=true]{color:#241804;border-color:#fff1c8;background:linear-gradient(180deg,#fff0c4,#f0cf86 34%,#d8a954 72%,#c0903c);text-shadow:0 1px 0 rgba(255,246,214,.6)}
+.gg-leaves button[aria-selected=true]{color:var(--btn-gold-ink);background:var(--btn-gold)}
 .gg-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 16px;border-top:1px solid rgba(233,201,131,.4);scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.5) transparent}
 .gg-body p{margin:.35em 0}
 .gg-date{font:400 1.25rem var(--gg-display);letter-spacing:.04em;color:var(--gg-hi)}
@@ -55,11 +55,11 @@ body.gg-wait:not(.ready) .gg,body.panel .gg:not(.open){opacity:0;visibility:hidd
 .gg-card.done h3{color:var(--gg-ink)}
 .gg-card.here{border-style:dashed;background:none}
 .gg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.gg-btn{display:inline-flex;align-items:center;min-height:36px;padding:.3em 1em;border-radius:999px;cursor:pointer;text-decoration:none;font:600 .66rem var(--gg-display);letter-spacing:.12em;text-transform:uppercase;
- color:#241804;border:1px solid #fff1c8;background:linear-gradient(180deg,#fff0c4,#f0cf86 30%,#d8a954 65%,#b98634);text-shadow:0 1px 0 rgba(255,246,214,.6);box-shadow:0 8px 18px -12px #000}
-.gg-btn:hover{filter:brightness(1.06)}
-.gg-btn.quiet{color:var(--gg-hi);text-shadow:none;background:rgba(255,255,255,.04);border-color:rgba(233,201,131,.5);box-shadow:none}
-.gg-btn.quiet:hover{background:rgba(233,201,131,.14);border-color:var(--gg-hi);filter:none}
+.gg-btn{display:inline-flex;align-items:center;min-height:42px;padding:.4em 1.2em;border-radius:999px;cursor:pointer;text-decoration:none;font:var(--btn-small);
+ color:var(--btn-gold-ink);border:0;background:var(--btn-gold);box-shadow:var(--btn-rest)}
+.gg-btn:hover{box-shadow:var(--btn-lit)}
+.gg-btn.quiet{color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
+.gg-btn.quiet:hover{box-shadow:var(--btn-lit)}
 
 .gg-how{margin-top:14px;border-top:1px solid rgba(233,201,131,.2);padding-top:8px}
 .gg-how summary{cursor:pointer;font:600 .66rem var(--gg-display);letter-spacing:.18em;text-transform:uppercase;color:var(--gg-gold)}
@@ -94,7 +94,7 @@ body.gg-wait:not(.ready) .gg,body.panel .gg:not(.open){opacity:0;visibility:hidd
  .gg-chip .gg-say,.gg-chip kbd{display:none}
  .gg-win,.gg-win.wide{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto;max-height:min(76svh,640px)}
  .gg-bar{cursor:default}
- .gg-leaves button{font-size:.58rem;letter-spacing:.06em}
+ .gg-leaves button{font-size:.95rem}
  .gg-read{height:46svh}
  body.gg-open .gc{display:none}
 }

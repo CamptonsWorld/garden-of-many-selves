@@ -1,11 +1,13 @@
 .cohesion-scene{max-inline-size:36rem;margin:.9rem 0;color:inherit}
 .cohesion-scene[hidden]{display:none}
-.cohesion-scene summary{display:list-item;cursor:pointer;width:fit-content;padding:.55rem .75rem;background:#202b27;color:#f6e9cc;border:1px solid #cdad7890;border-radius:.6rem}
+.cohesion-scene summary{display:list-item;cursor:pointer;width:fit-content;padding:.6em 1.2em;background:var(--btn-quiet);color:var(--btn-quiet-ink);border:0;border-radius:999px;box-shadow:var(--btn-soft);font:var(--btn-font)}
 .cohesion-scene summary:focus-visible{outline:2px solid #fff0bd;outline-offset:3px}
 .cohesion-scene figure{margin:.65rem 0}
 .cohesion-scene img{display:block;inline-size:100%;height:auto;border-radius:.6rem}
 .cohesion-scene figcaption{margin-block-start:.45rem}
-.camp-stroll{margin-inline:auto}
+.camp-stroll{margin-inline:auto;text-align:center}
+.camp-stroll summary{margin-inline:auto}
+
 .camp-stroll{margin-block:1.4rem;padding-inline:1rem 1rem;scroll-margin-block:1rem}
 .cohesion-trail{display:inline-block;color:#fff0d1;border-bottom:1px solid #e3be80}
 
@@ -13,9 +15,9 @@
 
 #amanda-at-gate {display:none}
 body[data-place-id="intuition"] #location.room #amanda-at-gate {
-  display:inline-flex;align-items:center;gap:.7rem;padding:3px 1rem 3px 3px;
-  background:#152823;border:1px solid #e3c07b;border-radius:3rem;
-  font:500 1.1rem/1.2 var(--g-text);color:#ffe3a9;text-decoration:none;
+  display:inline-flex;align-items:center;gap:.7rem;padding:3px 1.2rem 3px 3px;
+  background:var(--btn-quiet);border:0;border-radius:999px;
+  font:var(--btn-font);color:var(--btn-quiet-ink);text-decoration:none;box-shadow:var(--btn-soft)
 }
 #amanda-at-gate img {width:48px;height:48px;object-fit:cover;object-position:50% 16%;border-radius:50%}
 #amanda-at-gate:is(:hover,:focus-visible){outline:2px solid #ffedb7;outline-offset:3px}

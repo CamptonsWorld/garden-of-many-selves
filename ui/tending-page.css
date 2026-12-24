@@ -23,7 +23,7 @@
  #tending .prompt-card{grid-template-columns:46px 1fr;gap:12px;align-items:start;text-align:left;justify-items:stretch;padding:19px 16px}
  #tending .tend-mark svg{width:46px;height:46px}
  #tending #tend-prompt{font-size:1.35rem!important;line-height:1.22!important}
- #tending .phase-switch button{font-size:.66rem;letter-spacing:.07em;padding:8px 10px}
+ #tending .phase-switch button{padding:.5em .8em}
  #tending #guided-tending{font-size:1rem;margin-left:4px}
  #tending .days{margin-top:6px;padding-bottom:6px}
 }

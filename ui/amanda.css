@@ -34,7 +34,7 @@ html:has(#amanda-guide[open]) {overflow:hidden}
 .amanda-head {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.8rem;background:#12332f;padding:1rem 0;border-bottom:1px solid #edcf8640}
 .amanda-head img {object-fit:cover;border-radius:50% 50% 8px 8px;border:1px solid #deb66c;flex:none}
 #amanda-title {margin:0!important;font:500 clamp(1.25rem,4.8vw,2rem)/1.12 var(--g-serif,Georgia,serif)!important;color:#ffe6ab}
-#amanda-guide .amanda-head button {margin-left:auto;min-height:44px;color:#ffe8b5;background:#0b211f;border:1px solid #ddc89688;border-radius:2rem;padding:.45rem .85rem;font:inherit;cursor:pointer}
+#amanda-guide .amanda-head button {margin-left:auto;min-height:44px;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:2rem;padding:.45em 1.15em;font:var(--btn-small);cursor:pointer;box-shadow:var(--btn-rest)}
 #amanda-guide summary {display:list-item;padding:.8rem .25rem;color:#ffe2a5;cursor:pointer}
 #amanda-guide details {border-top:1px solid #d8c08e55}
 #amanda-guide p {margin:.8rem 0 1rem;color:inherit;font:inherit}
@@ -71,6 +71,5 @@ html:has(#amanda-guide[open]) {overflow:hidden}
   html.g main.observatory .star-intro #star-title{font-size:clamp(1.5rem,4.2vw,2.35rem)!important;margin:3px 0!important}
   html.g main.observatory .star-intro p:not(.eyebrow){font-size:1.02rem!important;line-height:1.26!important;margin:.4rem 0!important}
   html.g main.observatory .star-intro .actions{margin-top:8px;justify-content:flex-start}
-  html.g main.observatory .star-intro .actions a.button{font-size:.72rem!important;padding:10px!important}
   body:has(.observatory-hero) .g-bubble{display:none}
 }

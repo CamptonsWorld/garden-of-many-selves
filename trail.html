@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>The thirteen spaces · Garden of Many Selves</title>
     <link rel="icon" href="favicon.ico" />
-    <link rel="stylesheet" href="ui/garden-ui.css" />
+    <link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css" />
     <link rel="stylesheet" href="ui/brand.css" />
     <link rel="stylesheet" href="ui/compass.css" />
     <link rel="stylesheet" href="ui/trail/trail.css?v=paths2" />
@@ -21,7 +21,7 @@
     <main id="island">
       <div class="heading">
         <div>
-          <a class="trail-home" href="map.html#map">Living Map</a> &nbsp; <a class="trail-home" href="atlas.html?from=map">✥ Personal Atlas</a>
+          <a class="trail-home" href="map.html#map">Living Map</a> &nbsp; <a class="trail-home" href="atlas.html?from=map">Personal Atlas</a>
           <h1>Thirteen spaces</h1>
         </div>
         <nav aria-label="Map layers">
@@ -49,8 +49,8 @@
           </button>
           <div class="copy">
             <div class="picker">
-              <button id="prev" aria-label="Previous space">←</button><small id="counter"></small
-              ><button id="next" aria-label="Next space">→</button>
+              <button id="prev" aria-label="Previous space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><small id="counter"></small
+              ><button id="next" aria-label="Next space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
             <h2 id="name" aria-live="polite"></h2>
             <p id="detail"></p>
@@ -64,31 +64,31 @@
       <div id="directory" aria-label="All spaces"></div>
     </main>
     <dialog id="gallery" aria-label="Walkthrough gallery">
-      <button id="closeGallery">← Map</button>
+      <button id="closeGallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Map</button>
       <img id="frame" alt="" />
       <div>
-        <button id="earlier" aria-label="Previous space">←</button><span id="caption" aria-live="polite"></span
-        ><button id="later" aria-label="Next space">→</button>
+        <button id="earlier" aria-label="Previous space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="caption" aria-live="polite"></span
+        ><button id="later" aria-label="Next space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </dialog>
     <dialog id="journey" aria-label="Walk the Garden">
       <div id="stage"></div>
       <div class="top">
-        <button id="exit">← Map</button><span id="goal"></span><button id="party">Characters</button>
+        <button id="exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Map</button><span id="goal"></span><button id="party">Characters</button>
       </div>
       <section id="company" hidden>
         <h2>Walking companions</h2>
         <label>Walk as<select id="walker"></select></label>
         <label>Familiar<select id="pet"></select></label>
-        <a href="world/wardrobe.html">Open the Wardrobe ↗</a>
+        <a href="world/wardrobe.html">Open the Wardrobe</a>
         <button id="done">Back to the path</button>
       </section>
       <div class="controls">
         <p id="notice" role="status">Lighting the path…</p>
         <input id="distance" aria-label="Position on this path" type="range" min="0" max="100" value="0" />
         <div>
-          <button id="back" aria-label="Previous path">←</button><button id="stride">Walk</button
-          ><a id="enter">Enter space</a><button id="ahead" aria-label="Next path">→</button>
+          <button id="back" aria-label="Previous path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="stride">Walk</button
+          ><a id="enter">Enter space</a><button id="ahead" aria-label="Next path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </dialog>

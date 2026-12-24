@@ -1,5 +1,5 @@
 /* Garden of Many Selves · brand layer (round 1)
-   Loaded last on every page. EB Garamond text, Cinzel buttons, gilded framed panels with
+   Loaded last on every page. EB Garamond text, gilded framed panels with
    drawn botanical art, legible hero plaques, firefly cursor. Ornaments live in ui/orn/. */
 
 @font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -26,21 +26,6 @@ html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker){display:inline-flex;ali
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker)::before{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat}
 html.g :is(.g-glass,.g-plaque,.w-panel,.w-objects) h2:not(.g-no-orn){padding-bottom:16px;background:url(orn/divider.svg) left bottom/150px 13px no-repeat}
 html.g [style*="text-align:center"] h2,html.g .center h2{background-position:center bottom}
-
-/* ---------- buttons: Cinzel lettering, enamel pills, gilded primary ---------- */
-html.g :is(a.button,button.button,.button,.quest-button,.g-btn){
- font:600 .8rem/1.15 var(--g-display)!important;letter-spacing:.1em!important;text-transform:uppercase;border-radius:999px!important;padding:.85em 1.6em!important;min-height:46px;
- color:#fbe7b4!important;background:linear-gradient(180deg,#1f3d30,#0f241b)!important;border:1px solid rgba(233,201,131,.62)!important;
- box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(233,201,131,.26),inset 0 10px 18px -10px rgba(255,240,200,.25),0 10px 24px -12px #000!important;text-shadow:0 1px 2px #000}
-html.g :is(a.button,button.button,.button,.quest-button,.g-btn):hover{border-color:#fff0c8!important;color:#fff8e6!important;box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(251,231,180,.5),inset 0 10px 18px -10px rgba(255,240,200,.35),0 0 28px -6px #f4b86099,0 14px 28px -12px #000!important}
-html.g :is(.button.primary,.button.gold,.g-btn.gold,button.primary,a.primary){
- color:#241804!important;text-shadow:0 1px 0 rgba(255,246,214,.6)!important;border-color:#fff1c8!important;
- background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%)!important;
- box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),inset 0 -3px 6px rgba(120,80,20,.35),0 0 30px -6px #f4b860aa,0 12px 26px -12px #000!important}
-html.g :is(.button.primary,.button.gold,.g-btn.gold,button.primary,a.primary):hover{color:#1a1103!important;box-shadow:inset 0 0 0 3px rgba(255,245,215,.4),inset 0 0 0 4px rgba(130,90,25,.4),inset 0 -3px 6px rgba(120,80,20,.35),0 0 46px -4px #f4b860dd,0 16px 30px -12px #000!important}
-html.g .g-topbar :is(.button,.quest-button){min-height:38px!important;padding:.55em 1.15em!important;font-size:.72rem!important}
-html.g .g-icon-btn{font:600 .72rem var(--g-display);letter-spacing:.1em;text-transform:uppercase;border-color:rgba(233,201,131,.45);background:rgba(10,22,18,.8)}
-html.g .w-big{font-size:.86rem!important;border-radius:999px!important}
 
 /* ---------- framed panels: gilded corners, drawn botany, grain ---------- */
 html.g .g-glass,html.g .g-plaque{
@@ -82,7 +67,7 @@ html.g .w-card{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-r
 html.g .w-card-img{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
 html.g .w-card-img::after{background:linear-gradient(180deg,transparent 60%,rgba(8,19,15,.65))}
 html.g #g-guide .g-guide-hero{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
-html.g .g-bubble{background:linear-gradient(180deg,rgba(17,35,28,.95),rgba(8,19,15,.97))!important;border:1px solid rgba(233,201,131,.5)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -16px #000!important;font:italic 500 1.08rem/1.4 var(--g-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.g .g-bubble{background:linear-gradient(180deg,rgba(24,50,39,.96),rgba(11,26,20,.98))!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,240,205,.14),0 18px 40px -16px #000!important;font:italic 500 1.08rem/1.4 var(--g-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.g .w-obj{background:rgba(255,246,227,.04);border-color:rgba(233,201,131,.26)}
 html.g .w-obj b{font-family:var(--g-text)}
 html.g .w-chip span,html.g .w-pin b{font-family:var(--g-text)!important}
@@ -105,7 +90,6 @@ html.g-arrive body{animation:g-arrive2 .5s var(--g-ease) both!important}
 
 @media (max-width:720px){
  html.g :is(.field-hero,.quest-hero,.chapter-card)>div,html.g .plot-hero>.plot-intro,html.g body>main>.hero>.frame,html.g main.observatory>.observatory-hero,html.g .chamber .details{padding:22px 20px!important;background-size:40px 40px,40px 40px,40px 40px,40px 40px,180px auto,auto,auto,auto!important}
- html.g :is(a.button,button.button,.button,.quest-button,.g-btn){font-size:.74rem!important;padding:.8em 1.2em!important}
 }
 html.g .g-glass.g-slim{background:url(orn/grain.svg),radial-gradient(120% 80% at 50% 0%,rgba(84,124,92,.22),transparent 62%),linear-gradient(180deg,rgba(17,35,28,.93),rgba(8,19,15,.96))!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -20px #000!important}
 
@@ -113,12 +97,11 @@ html.g .g-glass.g-slim{background:url(orn/grain.svg),radial-gradient(120% 80% at
 html.g .realm-wrap>.panel{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important;border:1px solid rgba(233,201,131,.44)!important;border-radius:22px!important;box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 70px -28px #000!important}
 html.g .realm-wrap>.panel :is(.well,.room,.herbarium-door){background:rgba(255,240,200,.045)!important;border:1px solid rgba(233,201,131,.22)!important;border-radius:16px!important;box-shadow:none!important}
 html.g .realm-wrap :is(.btn,button:not(.pile):not(.g-icon-btn):not(.g-lumi-btn):not(.g-guide-x):not(.g-sound):not(.qk)){
- font:600 .78rem/1.15 var(--g-display)!important;letter-spacing:.1em!important;text-transform:uppercase;border-radius:999px!important;padding:.85em 1.5em!important;min-height:44px;
- color:#241804!important;text-shadow:0 1px 0 rgba(255,246,214,.6)!important;border:1px solid #fff1c8!important;background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%)!important;
- box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),0 10px 22px -12px #000!important}
-html.g .realm-wrap :is(.btn.secondary,button.secondary:not(.qk),.btn.services-shortcut~.btn){color:#fbe7b4!important;text-shadow:0 1px 2px #000!important;background:linear-gradient(180deg,#1f3d30,#0f241b)!important;border-color:rgba(233,201,131,.62)!important;box-shadow:inset 0 0 0 3px #0a1712,inset 0 0 0 4px rgba(233,201,131,.26),0 10px 22px -12px #000!important}
-html.g .realm-wrap :is(.btn,button:not(.qk)):hover{filter:brightness(1.08);box-shadow:inset 0 0 0 3px rgba(255,245,215,.3),0 0 28px -6px #f4b860aa,0 12px 24px -12px #000!important}
-html.g .realm-wrap button[aria-pressed="true"]:not(.qk){color:#241804!important;background:linear-gradient(180deg,#fff0c4,#e4bd6c)!important;text-shadow:none!important}
+ font:var(--btn-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;border:0!important;border-radius:999px!important;padding:.5em 1.4em!important;min-height:46px;
+ color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important;box-shadow:var(--btn-rest)!important;transition:box-shadow .3s ease}
+html.g .realm-wrap :is(.btn.secondary,button.secondary:not(.qk),.btn.services-shortcut~.btn){color:var(--btn-green-ink)!important;background:var(--btn-green)!important}
+html.g .realm-wrap :is(.btn,button:not(.qk)):hover{box-shadow:var(--btn-lit)!important}
+html.g .realm-wrap button[aria-pressed="true"]:not(.qk){color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important}
 html.g .realm-wrap :is(input,select,textarea){background:rgba(5,12,9,.7)!important;border:1px solid rgba(233,201,131,.32)!important;border-radius:12px!important;color:#f3ecdc!important;font:1.05rem var(--g-text)!important}
 html.g .realm-wrap :is(input,select,textarea):focus{outline:2px solid #e9c98399;outline-offset:2px}
 html.g .realm-wrap label{font:600 .72rem var(--g-display);letter-spacing:.12em;text-transform:uppercase;color:#e9d29a}
@@ -131,6 +114,4 @@ html.g .s-band::before{content:"";position:absolute;inset:0;z-index:-1;pointer-e
 html.g .s-hero{isolation:isolate}
 html.g .s-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 60% at 14% 82%,rgba(5,11,9,.86),rgba(5,11,9,.35) 60%,transparent 80%)}
 html.g .s-head p:not(.eyebrow){color:#ece3cf!important;font-family:var(--g-text)!important}
-html.g .chooser button{font:500 1.02rem var(--g-text)!important;background:linear-gradient(180deg,rgba(31,61,48,.92),rgba(15,36,27,.95))!important;border:1px solid rgba(233,201,131,.45)!important;color:#f6ecd6!important}
-html.g .chooser button[aria-pressed="true"]{background:linear-gradient(180deg,#fff0c4,#e4bd6c)!important;color:#241804!important}
 @media (max-width:760px){html.g .s-scroll{display:none}}

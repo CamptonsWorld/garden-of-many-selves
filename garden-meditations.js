@@ -17,7 +17,8 @@
       link.href = 'https://www.youtube.com/watch?v=' + id;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Watch ' + title + ' on YouTube · ' + duration + ' ↗';
+      link.textContent = 'Watch ' + title + ' on YouTube · ' + duration + ' ';
+      link.append(Object.assign(document.createElement('i'), { className: 'i-out' }));
       link.onclick = () => { clear(); audio.pause(); };
       list.append(link);
       continue;
@@ -50,7 +51,8 @@
       link.href = 'https://www.youtube.com/watch?v=' + id;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Watch on YouTube ↗';
+      link.textContent = 'Watch on YouTube ';
+      link.append(Object.assign(document.createElement('i'), { className: 'i-out' }));
       player.append(frame, close, ' ', link);
       frame.focus();
     };

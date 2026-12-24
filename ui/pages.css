@@ -63,8 +63,8 @@ html.g .chamber .details h1{font-size:clamp(2.4rem,5vw,4.6rem)!important}
 html.g .chamber-scene{width:100vw!important;max-width:none!important;margin:0 0 24px calc(50% - 50vw)!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:0 40px 80px -40px #000}
 html.g .chamber-scene img{border-radius:0!important;-webkit-mask:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%)}
 html.g .chamber .room-key{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:14px!important}
-html.g .chamber :is(.object-choice,.room-key button){min-height:72px;border-radius:16px!important;border:1px solid var(--g-line-soft)!important;background:var(--g-glass)!important;color:var(--g-cream)!important;transition:.35s var(--g-ease)}
-html.g .chamber :is(.object-choice,.room-key button):hover{border-color:var(--g-gold)!important;transform:translateY(-3px)}
+html.g .chamber :is(.object-choice,.room-key button){min-height:72px;border-radius:20px!important;border:0!important;background:var(--btn-green)!important;color:var(--btn-green-ink)!important;transition:box-shadow .3s ease;box-shadow:var(--btn-rest)!important;font:var(--btn-font)!important;letter-spacing:0!important;text-transform:none!important}
+html.g .chamber :is(.object-choice,.room-key button):hover{box-shadow:var(--btn-lit)!important}
 
 /* ---------- Labyrinth ---------- */
 html.g body>main>.hero>.frame{width:min(1320px,94vw)!important;max-width:none!important;margin:0 auto!important;padding:0!important}

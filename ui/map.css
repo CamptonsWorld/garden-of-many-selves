@@ -68,14 +68,14 @@ body.w-intro-play .w-intro,body.w-intro-play .w-dock{opacity:0;transform:transla
 @keyframes w-flash{30%{opacity:.85}100%{opacity:0}}
 
 .w-crumbs{position:absolute;z-index:6;top:calc(70px + env(safe-area-inset-top));left:clamp(14px,3vw,44px);display:flex;gap:8px;flex-wrap:wrap}
-.w-crumbs .button{min-height:40px!important;border-radius:999px!important;padding:.5em 1.05em!important;font-size:.88rem!important;background:rgba(8,18,14,.6)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.w-crumbs .button{min-height:42px!important;padding:.35em 1.15em!important}
 .w-panel{position:absolute;z-index:6;left:clamp(16px,3.4vw,56px);bottom:calc(clamp(20px,5vh,56px) + env(safe-area-inset-bottom));max-width:min(560px,calc(100vw - 32px));animation:w-panel .9s var(--g-ease) .25s both}
 @keyframes w-panel{from{opacity:0;translate:0 24px}}
 .w-panel h1{margin:.25rem 0 .55rem;font-size:clamp(2.3rem,5vw,4.4rem)}
 .w-panel p{margin:0 0 .6rem;color:var(--g-cream);font:400 clamp(1.15rem,1.6vw,1.4rem)/1.4 var(--g-serif);text-shadow:0 1px 10px #000}
 .w-panel .w-note{color:var(--g-lilac);font-style:italic}
 .w-enter{margin-top:1.1rem}
-.w-big{min-height:56px!important;padding:.9em 2em!important;font-size:1.02rem!important;border-radius:14px!important}
+.w-big{min-height:54px!important;padding:.5em 1.7em!important;font:var(--btn-large)!important}
 .w-loc.room .w-panel{max-width:min(460px,calc(100vw - 32px))}
 .w-loc.room .w-panel h1{font-size:clamp(1.9rem,3.6vw,3rem)}
 .w-loc.room .w-panel p{font-size:1.1rem}
@@ -151,7 +151,7 @@ body:has(#location:not([hidden])) .w-pins,body:has(#location:not([hidden])) .w-h
 .w-portal:is(:hover,:focus-visible) .p-light{animation:none;opacity:.6;transform:scale(1.02)}
 .w-portal.open .p-light{animation:none;opacity:1;transform:scale(1.9);transition:opacity .35s,transform 1.2s var(--g-ease)}
 .w-portal .p-label{position:absolute;left:50%;top:calc(100% + 12px);transform:translate(-50%,6px);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s,transform .45s var(--g-ease);
- font:600 .72rem var(--g-display);letter-spacing:.14em;text-transform:uppercase;color:#fbe7b4;padding:7px 14px;border-radius:999px;background:rgba(6,14,11,.86);border:1px solid rgba(233,201,131,.6);box-shadow:0 8px 20px -8px #000}
+ font:var(--btn-small);color:#fbe7b4;padding:7px 14px;border-radius:999px;background:rgba(12,28,22,.92);box-shadow:0 8px 20px -8px #000}
 .w-portal:is(:hover,:focus-visible) .p-label{opacity:1;transform:translate(-50%,0)}
 .w-portal.opening .p-label{opacity:0!important}
 .w-portal .p-spark{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff6d6;box-shadow:0 0 10px 3px #f4b860;opacity:0;pointer-events:none}

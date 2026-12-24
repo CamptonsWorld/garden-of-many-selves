@@ -7,68 +7,72 @@
 <meta name="description" content="Explore Dani’s personal readings and Reiki services, with current booking details at Dani Downloads.">
 <title>Sessions with Dani · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<link rel="stylesheet" href="ui/garden-ui.css">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css">
 <style>
 body{margin:0}
 [hidden]{display:none!important}
-.s-hero{position:relative;min-height:100svh;display:grid;align-content:end;padding:120px clamp(16px,4.5vw,72px) clamp(40px,9vh,100px)}
+.s-hero{position:relative;min-height:100svh;display:grid;align-content:end;padding:120px max(clamp(16px,4.5vw,72px),calc(50vw - 660px)) clamp(40px,9vh,100px)}
 .s-hero .eyebrow{margin:0 0 .6rem}
 .s-hero h1{margin:0 0 .9rem;font-size:clamp(2.6rem,6vw,5.6rem)}
-.s-hero .lead{max-width:34ch;margin:0 0 1.6rem;font:italic 500 clamp(1.3rem,2.1vw,1.9rem)/1.35 var(--g-serif);color:#fff4dc;text-shadow:0 2px 16px #000}
+html.g .s-hero p.lead{max-width:27em;margin:0 0 1.7rem;font:italic 500 clamp(1.3rem,1.75vw,1.6rem)/1.4 var(--g-serif)!important;color:#fff4dc;text-shadow:0 2px 16px #000;text-wrap:balance}
 .s-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.s-note{margin:1.2rem 0 0;max-width:52ch;color:var(--g-mist);font-size:.95rem;text-shadow:0 1px 8px #000}
-.s-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--g-gold);font:600 .68rem var(--g-display);letter-spacing:.24em;text-transform:uppercase;text-decoration:none}
+.s-note{margin:1.4rem 0 0;max-width:52ch;color:var(--g-mist);text-shadow:0 1px 8px #000}
+.s-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--g-gold-hi);font:var(--btn-small);text-decoration:none;text-shadow:0 1px 8px #000}
 .s-scroll i{width:1px;height:38px;background:linear-gradient(var(--g-gold),transparent);animation:s-drop 2.2s ease-in-out infinite}
 @keyframes s-drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-.s-band{padding:clamp(60px,10vh,120px) clamp(16px,4.5vw,72px)}
-.s-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px;margin:0 0 30px}
-.s-head h2{margin:.3rem 0 0;font-size:clamp(2rem,4vw,3.4rem)}
-.s-head p:not(.eyebrow){max-width:46ch;margin:0;color:var(--g-mist);font:1.15rem/1.5 var(--g-serif)}
+.s-band{padding:clamp(56px,6.4vw,100px) max(clamp(16px,4.5vw,72px),calc(50vw - 660px)) 0}
+.s-head{display:grid;gap:12px;margin:0 0 clamp(20px,2vw,28px)}
+.s-head h2{margin:.3rem 0 0;font-size:clamp(2rem,3.4vw,3rem);line-height:1.1}
+.s-head p:not(.eyebrow){max-width:44em;margin:0;color:var(--g-mist);text-wrap:pretty}
 
 /* chooser */
-.chooser{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 34px}
-.chooser button{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--g-line);background:rgba(10,22,18,.55);color:var(--g-cream);font:500 .98rem var(--g-sans);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:.35s var(--g-ease)}
-.chooser button i{font-style:normal;color:var(--g-gold-hi)}
-.chooser button:hover{border-color:var(--g-gold);transform:translateY(-2px)}
-.chooser button[aria-pressed="true"]{background:linear-gradient(180deg,#fbe7b4,#e2b866);color:#1c1608;border-color:#fff3cc}
-.chooser button[aria-pressed="true"] i{color:#1c1608}
+.chooser{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 clamp(22px,2.2vw,32px)}
+.chooser button{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:.5em 1.35em .5em 1.15em;border:0;border-radius:999px;background:var(--btn-green);color:var(--btn-green-ink);font:var(--btn-font);cursor:pointer;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.chooser button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.chooser button:hover{box-shadow:var(--btn-lit)}.chooser button:active{box-shadow:var(--btn-down)}
+.chooser button:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
+.chooser button[aria-pressed="true"]{background:var(--btn-gold);color:var(--btn-gold-ink)}
 
 /* offering cards */
 .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,26px);perspective:1400px}
-.offer{position:relative;min-height:520px;border-radius:24px;overflow:hidden;cursor:pointer;color:var(--g-cream);border:1px solid var(--g-line-soft);background:#0a1611;box-shadow:0 30px 70px -30px #000;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--g-ease),box-shadow .5s,border-color .4s,opacity .5s,filter .5s;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:0;font:inherit}
+.offer{position:relative;min-height:500px;border-radius:26px;overflow:hidden;cursor:pointer;color:var(--g-cream);border:0;background:#0a1611;box-shadow:0 34px 60px -34px #000;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--g-ease),box-shadow .5s,opacity .5s,filter .5s;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:0;font:inherit}
 .offer .pic{position:absolute;inset:-6%;background-size:cover;background-position:center;transform:translate3d(var(--px,0),var(--py,0),0) scale(1.02);transition:transform .8s var(--g-ease),filter .6s}
 .offer::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,11,9,.1) 0%,rgba(5,11,9,.2) 35%,rgba(5,11,9,.94) 78%)}
 .offer::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,236,190,.22),transparent 45%);opacity:0;transition:opacity .4s}
 .offer:hover::after,.offer:focus-visible::after{opacity:1}
-.offer:hover,.offer:focus-visible,.offer.pick{border-color:var(--g-gold);box-shadow:0 40px 80px -30px #000,0 0 60px -20px #f4b860}
+.offer:hover,.offer:focus-visible,.offer.pick{box-shadow:0 40px 80px -30px #000,0 0 60px -16px #f4b860}
+.offer:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
 .offer:hover .pic{filter:brightness(1.1) saturate(1.1)}
-.offer .body{position:relative;z-index:2;padding:26px 26px 24px;transform:translateZ(40px)}
-.offer .tagline{display:inline-flex;margin:0 0 12px;padding:5px 12px;border-radius:999px;background:rgba(233,201,131,.14);border:1px solid rgba(233,201,131,.35);font:600 .68rem var(--g-display);letter-spacing:.2em;text-transform:uppercase;color:var(--g-gold-hi)}
-.offer h3{margin:0 0 .5rem;font-size:clamp(1.8rem,2.6vw,2.4rem)!important;line-height:1.05}
-.offer p{margin:0 0 1rem;color:var(--g-mist);font:1.12rem/1.45 var(--g-serif)}
-.offer .more{display:inline-flex;align-items:center;gap:8px;color:var(--g-gold-hi);font:500 .95rem var(--g-sans)}
-.offer .more svg{width:18px;height:18px;transition:transform .4s var(--g-ease)}
-.offer:hover .more svg{transform:translateX(5px)}
-.offer.soon{min-height:340px}
-.s-credit{margin:14px 4px 0;font:1rem/1.4 var(--g-text);color:var(--g-mist)}
+.offer .body{position:relative;z-index:2;padding:clamp(22px,2.4vw,34px)}
+.offer .tagline{display:block;margin:0 0 6px;font:var(--btn-small);color:#f0d391;text-shadow:0 1px 6px #000}
+.offer h3{margin:0 0 .4rem;font-size:clamp(1.7rem,2.3vw,2.2rem)!important;line-height:1.08}
+.offer p{margin:0 0 1.2rem;color:var(--g-mist)}
+.offer .more{display:inline-flex;align-items:center;gap:.55em;min-height:48px;box-sizing:border-box;padding:.5em 1.45em;border-radius:999px;font:var(--btn-font);color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.offer:not(.soon) .more{color:var(--btn-gold-ink);background:var(--btn-gold)}
+.offer:is(:hover,:focus-visible) .more{box-shadow:var(--btn-lit)}
+.offer .more svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.offer.soon{min-height:320px}
+html.g .s-band .s-credit{margin:14px 4px 0;font-size:1rem;line-height:1.4;color:#b9b19f}
 @media (max-width:760px){.offers{grid-template-columns:1fr}.offer{min-height:440px}}
 .offer.soon .pic{filter:saturate(.6) brightness(.8)}
 .offers.dim .offer:not(.pick){opacity:.45;filter:saturate(.5)}
 .offer.pick{animation:s-pick 1.2s var(--g-ease)}
-@keyframes s-pick{30%{box-shadow:0 0 0 3px var(--g-gold-hi),0 0 90px -10px #f4b860}}
+@keyframes s-pick{30%{box-shadow:0 0 110px 0 #f4b860}}
 
 /* free row */
-.free{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
-.free a{position:relative;display:flex;gap:14px;align-items:center;padding:12px;border-radius:18px;border:1px solid var(--g-line-soft);background:var(--g-glass);color:var(--g-cream);text-decoration:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:.4s var(--g-ease)}
-.free a:hover{border-color:var(--g-gold);transform:translateY(-4px)}
-.free img{width:96px;height:96px;border-radius:12px;object-fit:cover;flex:none}
-.free b{display:block;font:500 1.25rem/1.1 var(--g-serif);margin-bottom:4px}
-.free small{color:var(--g-mist);font-size:.85rem;line-height:1.4}
-.decks{display:flex;gap:6px;flex:none}
-.decks img{width:40px;height:58px;border-radius:6px;object-fit:cover;box-shadow:0 6px 14px -4px #000;transition:transform .5s var(--g-ease)}
-.free a:hover .decks img:nth-child(1){transform:rotate(-8deg) translateY(-4px)}
-.free a:hover .decks img:nth-child(3){transform:rotate(8deg) translateY(-4px)}
+.free{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:clamp(12px,1.6vw,20px)}
+.free a{--veil:rgba(255,255,255,0);position:relative;display:flex;gap:18px;align-items:center;padding:14px 18px 14px 14px;border-radius:22px;background:linear-gradient(180deg,#152c23,#0d1e17);box-shadow:inset 0 0 0 99px var(--veil),inset 0 1px 0 rgba(255,240,205,.12),0 18px 34px -22px #000;color:var(--g-cream);text-decoration:none;transition:box-shadow .35s ease}
+.free a:hover{--veil:rgba(255,255,255,.05)}
+.free a:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
+.free img{width:88px;height:88px;border-radius:16px;object-fit:cover;flex:none}
+.free b{display:block;font:600 1.25rem/1.15 var(--btn-face);color:#fbe7b4;margin-bottom:4px}
+html.g .free small{display:block;color:#ddd3be;font:1.03rem/1.35 var(--g-text)}
+.free .decks{position:relative;display:block;width:88px;height:88px;flex:none}
+.free .decks img{position:absolute;left:50%;top:50%;width:48px;height:70px;margin:-35px 0 0 -24px;border-radius:7px;object-fit:cover;box-shadow:0 6px 14px -4px #000;transform-origin:50% 120%;transition:transform .5s var(--g-ease)}
+.free .decks img:nth-child(1){transform:rotate(-14deg)}.free .decks img:nth-child(3){transform:rotate(14deg)}
+.free a:hover .decks img:nth-child(1){transform:rotate(-19deg)}
+.free a:hover .decks img:nth-child(3){transform:rotate(19deg)}
 
 /* detail sheet */
 .sheet{position:fixed;inset:0;z-index:150;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#050b09;opacity:0;visibility:hidden;transition:opacity .5s var(--g-ease),visibility 0s .5s}
@@ -85,13 +89,13 @@ body{margin:0}
 .sheet h2{margin:.3rem 0 .8rem;font-size:clamp(2.2rem,4vw,3.6rem)!important;font-family:var(--g-display)!important;font-weight:400!important;color:var(--g-gold-hi)!important;letter-spacing:.02em}
 .sheet .say{font:500 1.35rem/1.45 var(--g-serif);color:var(--g-cream);margin:0 0 1.4rem}
 .steps{list-style:none;margin:0 0 1.6rem;padding:0;display:grid;gap:12px;counter-reset:s}
-.steps li{position:relative;padding:14px 16px 14px 64px;border-radius:16px;border:1px solid var(--g-line-soft);background:rgba(255,246,227,.04);counter-increment:s;font:1.1rem/1.4 var(--g-serif)}
-.steps li::before{content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 .85rem var(--g-display);color:#1c1608;background:radial-gradient(circle at 40% 35%,#fffbe6,#e9c983)}
-.steps b{display:block;font:600 .72rem var(--g-display);letter-spacing:.18em;text-transform:uppercase;color:var(--g-gold);margin-bottom:2px}
+.steps li{position:relative;padding:14px 18px 15px 62px;border-radius:18px;background:rgba(255,240,200,.055);counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 1.08rem/1 var(--btn-face);color:var(--btn-gold-ink);background:var(--btn-gold)}
+.steps b{display:block;font:600 1.14rem/1.3 var(--btn-face);color:#f6dfa4;margin-bottom:1px}
 .sheet .fine{color:var(--g-mist);font-size:.9rem;margin:1rem 0 0}
 .sheet>.button.x{position:absolute!important;top:18px;right:18px;z-index:3}
 @media (max-width:860px){.sheet{grid-template-columns:1fr;grid-template-rows:38svh 1fr}.sheet .art::after{background:linear-gradient(180deg,transparent 50%,#050b09)}.sheet .copy{padding-top:24px}}
-.s-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:30px 16px 120px;color:var(--g-mist)}
+.s-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:clamp(36px,4vw,56px) 16px 96px;color:var(--g-mist)}
 @media (prefers-reduced-motion:reduce){.offer{transform:none!important}}
 </style>
 <script defer src="services-return.js"></script>
@@ -106,7 +110,7 @@ body{margin:0}
  <p class="eyebrow">Healing Waters · Work with Dani</p>
  <h1 id="services-title">Sessions with Dani</h1>
  <p class="lead">Personal readings and Reiki, offered beside the spring where the Garden’s water runs clear.</p>
- <div class="s-acts"><a class="button primary" href="#offerings">Explore the offerings</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">See booking options ↗</a></div>
+ <div class="s-acts"><a class="button primary" href="#offerings">Explore the offerings</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">See booking options<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg></a></div>
  <p class="s-note">Current prices, availability and booking details are handled at Dani Downloads, outside the Garden.</p>
  <a class="s-scroll" href="#offerings"><span>Offerings</span><i></i></a>
 </section>
@@ -114,9 +118,9 @@ body{margin:0}
 <section class="s-band" id="offerings" aria-labelledby="offerings-title">
  <div class="s-head"><div><p class="eyebrow">Readings &amp; Reiki</p><h2 id="offerings-title">Choose what you need today</h2></div><p>Open a card to see what a session holds and how it flows. Booking happens at Dani Downloads.</p></div>
  <div class="chooser" role="group" aria-label="Help me choose">
-  <button type="button" data-want="reading" aria-pressed="false"><i>✦</i>I have a question on my mind</button>
-  <button type="button" data-want="reiki" aria-pressed="false"><i>≋</i>I need to rest and receive</button>
-  <button type="button" data-want="free" aria-pressed="false"><i>❧</i>I’d like to try something free</button>
+  <button type="button" data-want="reading" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.9 4.9 3.6 7.6 8.5 8.5-4.9.9-7.6 3.6-8.5 8.5-.9-4.9-3.6-7.6-8.5-8.5 4.9-.9 7.6-3.6 8.5-8.5z"/></svg>I have a question on my mind</button>
+  <button type="button" data-want="reiki" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0M3 12.5c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0M3 17c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0"/></svg>I need to rest and receive</button>
+  <button type="button" data-want="free" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13.5 14.5-14C19 14 14 19 5 19zM5 19l7.5-7.5"/></svg>I’d like to try something free</button>
  </div>
  <div class="offers" id="offers"></div>
  <p class="s-credit">Photos by Anastasia Shuraeva and Anete Lusina, from Pexels.</p>
@@ -150,7 +154,7 @@ body{margin:0}
 <script>
 "use strict";
 document.addEventListener("DOMContentLoaded",()=>{
-const BOOK="https://planoly.store/danidownloads";
+const BOOK="https://planoly.store/danidownloads",OUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg>';
 const OFFERS=[
  {id:"reading",kicker:"Personal reading",title:"General Question Reading",img:"art/photos/reading.webp",thumb:"art/photos/reading-small.webp",at:"64% 40%",alt:"Two hands beside an arc of cards on a round wooden table, one card drawn, in candlelight",short:"Bring one question or situation you’d like to explore.",
   say:"Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.",
@@ -166,7 +170,7 @@ const OFFERS=[
   say:"Space for new sessions and experiences as the Garden grows.",steps:[],cta:"",fine:"No dates or prices announced."}
 ];
 const $=id=>document.getElementById(id);
-$("offers").innerHTML=OFFERS.map(o=>'<button type="button" class="offer'+(o.soon?" soon":"")+'" data-id="'+o.id+'" aria-haspopup="dialog"><span class="pic" style="background-image:url(\''+o.thumb+'\')'+(o.at?";background-position:"+o.at:"")+'"></span><span class="body"><span class="tagline">'+o.kicker+'</span><h3>'+o.title+'</h3><p>'+o.short+'</p><span class="more">'+(o.soon?"See what’s growing":"See how it flows")+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>').join("");
+$("offers").innerHTML=OFFERS.map(o=>'<button type="button" class="offer'+(o.soon?" soon":"")+'" data-id="'+o.id+'" aria-haspopup="dialog"><span class="pic" style="background-image:url(\''+o.thumb+'\')'+(o.at?";background-position:"+o.at:"")+'"></span><span class="body"><span class="tagline">'+o.kicker+'</span><h3>'+o.title+'</h3><p>'+o.short+'</p><span class="more">'+(o.soon?"See what’s growing":"See how it flows")+' <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></span></button>').join("");
 // load full-size art after first paint
 if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(swap);
 else setTimeout(swap,600);
@@ -184,7 +188,7 @@ let last=null;
 function open(id,from){const o=OFFERS.find(x=>x.id===id);last=from;
  $("sheet-img").src=o.img;$("sheet-img").alt=o.alt||o.title;$("sheet-img").style.objectPosition=o.at||"";$("sheet-kicker").textContent=o.kicker;$("sheet-title").textContent=o.title;$("sheet-say").textContent=o.say;
  $("sheet-steps").innerHTML=o.steps.map(([b,t])=>"<li><b>"+b+"</b>"+t+"</li>").join("");$("sheet-steps").hidden=!o.steps.length;
- $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+' ↗</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a written reflection</a>';
+ $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+OUT+'</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a written reflection</a>';
  $("sheet-fine").hidden=!o.fine;$("sheet-fine").textContent=o.fine;
  $("sheet").classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>$("sheet-title").focus({preventScroll:true}),80);
  if(window.Garden){Garden.sound.ui("open");Garden.lumina.set([id==="reiki"?"Rest is a practice too. Let the water hold the rest of the day for a while.":id==="reading"?"Hold your question lightly. The cards tend to answer the one underneath it.":"Some things are still growing here. Check back as the Garden fills in.",["explore.html#reading","oracle:room","Try a written reflection","See what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water."]])}

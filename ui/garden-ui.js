@@ -405,7 +405,7 @@ function addQuestions(){
   if(key){
    const [label,path]=stops.get(key)||stops.get("map");
    const link=document.createElement("a");
-   link.href=asset(path);link.textContent=label+" →";
+   link.href=asset(path);link.innerHTML=label+' <i class="i-next" aria-hidden="true"></i>';
    link.onclick=()=>toggle(false);
    reply.append(link);
   }
@@ -657,9 +657,9 @@ function links(){
  addEventListener("pageshow",e=>{if(e.persisted)root.classList.remove("g-leaving")});
 }
 
-/* ========================================================== BUTTON FEEL */
+/* =============================================== SOUND WAKES WITH A TOUCH */
 function feel(){
- document.addEventListener("pointerdown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn();const t=e.target.closest("a.button,button.button,.button,.quest-button,.g-btn");if(!t||reduce.matches)return;const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");d.className="g-ripple";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left)+"px;top:"+(e.clientY-r.top)+"px";t.append(d);setTimeout(()=>d.remove(),800)},{passive:true});
+ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn()},{passive:true});
  document.addEventListener("keydown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn()});
  document.addEventListener("click",()=>Sound.resumeIfOn(),{passive:true});
 }

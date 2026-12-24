@@ -468,11 +468,12 @@ function drawObjects(id){
  });
 }
 
+const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',ICO={back:ico("M15 5l-7 7 7 7"),left:ico("M19 12H5.6M11.2 6.4 5.6 12l5.6 5.6"),right:ico("M5 12h13.4M12.8 6.4l5.6 5.6-5.6 5.6"),cube:ico("M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5zM12 12l8.5-4.75M12 12v9.5M12 12L3.5 7.25")};
 function setRoomLinks(id){
  document.body.dataset.placeId=id;
  window.dispatchEvent(new Event("garden:look"));
  $("field-book").scrollTop=0;
- $("return-entry").textContent=stage==="room"?"‹ Entrance":"‹ Map";
+ $("return-entry").innerHTML=ICO.back+(stage==="room"?"Entrance":"Map");
  const host=$("host-dani");
  host.hidden=!(stage==="room"&&["water","oracle"].includes(id));
  if(!host.hidden){
@@ -486,10 +487,10 @@ function setRoomLinks(id){
  const back=$("walk-back"),on=$("walk-on");
  const a=n>=0?trail.adjacent(id,-1):"library",b=n>=0?trail.adjacent(id,1):"self";
  back.href="#arrive-"+a;on.href="#arrive-"+b;
- back.innerHTML="<small>← Walk back</small>"+places[a][1];
- on.innerHTML="<small>Walk on →</small>"+places[b][1];
+ back.innerHTML="<small>"+ICO.left+"Walk back</small>"+places[a][1];
+ on.innerHTML="<small>Walk on"+ICO.right+"</small>"+places[b][1];
  const quick=$("location-quick");quick.hidden=!["water","library","self"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="intention-walk.html";quick.textContent="Walk the Intention Garden"}
- const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk in 3D ✦":"Enter 3D ✦"}
+ const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.innerHTML=(id==="self"?"Walk in 3D":"Enter 3D")+ICO.cube}
 }
 async function enterPlace(id,{walk=false}={}){
  const current=turn,p=places[id],now=loc.hidden;active=p;stage="arrive"; // now: straight from the map, so only the page itself fades in

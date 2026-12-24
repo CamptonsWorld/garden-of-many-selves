@@ -13,22 +13,22 @@ a{color:var(--amber)}
 .house-intro h1{font:clamp(2.65rem,8vw,5.2rem)/1.05 Georgia,serif;margin:.2em 0}
 .house-intro p:last-child,.house-foot,figcaption{color:var(--muted)}
 .house-scene{margin:0}
-.house-art{position:relative;isolation:isolate;border-radius:1rem;overflow:hidden;border:1px solid var(--line);box-shadow:0 15px 60px #0008;aspect-ratio:3/2;background:#392724}
+.house-art{position:relative;isolation:isolate;border-radius:1.5rem;overflow:hidden;box-shadow:0 15px 60px #0008;aspect-ratio:3/2;background:#392724}
 .house-art img{display:block;width:100%;height:100%;object-fit:cover}
-.house-spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:clamp(44px,5vw,58px);aspect-ratio:1;display:grid;place-items:center;text-decoration:none;color:#fff1bf;background:#251b29e6;border:1px solid #efd69e;box-shadow:0 0 21px #ffd482c9;z-index:1}
+.house-spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:clamp(44px,5vw,58px);aspect-ratio:1;display:grid;place-items:center;text-decoration:none;color:#fff1bf;background:rgba(43,27,48,.9);border:0;box-shadow:inset 0 1px 0 rgba(255,240,205,.2),0 0 21px #ffd482c9;z-index:1}
 .house-spot:where(:hover,:focus-visible){background:#4d2c53;box-shadow:0 0 25px 4px #ffd482da}
 .house-spot span{font-size:1.25rem;line-height:1}
 .house-spot-lantern{--x:28%;--y:55%}.house-spot-table{--x:50%;--y:69%}.house-spot-heart{--x:73%;--y:53%}
 figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
 .house-objects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.8rem}
-.house-objects details{scroll-margin-top:1rem;background:var(--panel);border:1px solid var(--line);border-radius:.75rem}
+.house-objects details{scroll-margin-top:1rem;background:var(--panel);border:0;border-radius:1.35rem;box-shadow:0 1rem 2rem -1.4rem #000}
 .house-objects summary{cursor:pointer;min-height:44px;padding:.8rem 1rem;color:var(--amber);font-weight:650}
-.house-objects summary span{font:700 1.2rem Georgia,serif}
+.house-objects summary span{font:600 1.35rem var(--btn-face)}
 .house-objects summary small{display:block;color:var(--muted);font-weight:400;margin-left:1.05em}
 .house-body{padding:0 1rem .7rem}
 .house-tea:not([hidden]){display:flex;gap:.45rem;flex-wrap:wrap}
-.house-tea button{font:inherit;min-height:44px;color:var(--ink);background:#352640;border:1px solid #ad89ae;border-radius:.55rem;padding:.4rem .65rem;cursor:pointer}
-.house-tea button[aria-pressed=true]{background:#f2d499;border-color:#f2d499;color:#23172c}
+.house-tea button{font:var(--btn-font);min-height:44px;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:999px;padding:.5em 1.1em;cursor:pointer;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.house-tea button[aria-pressed=true]{background:var(--btn-gold);color:var(--btn-gold-ink)}
 .house-guest{color:var(--amber)}
 .house-foot{text-align:center;margin:1.4rem 0 2rem}
 @media(max-width:640px){.house-objects{grid-template-columns:1fr}.house-intro{margin-top:1rem}.house-bar{justify-content:center}.house-bar nav{justify-content:center}}
@@ -39,27 +39,27 @@ figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
 }
 
 .house-ways{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem auto 1.35rem}
-.house-ways a,.house-ways button{font:500 1rem/1.25 Georgia,serif;border:1px solid #dfbe7e88;padding:.65rem .86rem;border-radius:44px;background:#35253b;color:#ffe5b0;text-decoration:none;display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:44px}
-.house-ways .through,.house-ways button[aria-pressed=true]{background:#efd495;color:#302034}
-.house-ways :is(a,button):hover{box-shadow:0 0 14px #edbf6a55}
+.house-ways a,.house-ways button{font:var(--btn-font);border:0;padding:.55em 1.25em;border-radius:999px;background:linear-gradient(180deg,#5b4166,#3f2b49 55%,#302039);color:var(--btn-green-ink);text-decoration:none;display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:44px;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.house-ways .through,.house-ways button[aria-pressed=true]{background:var(--btn-gold);color:var(--btn-gold-ink)}
+.house-ways :is(a,button):hover{box-shadow:var(--btn-lit)}
 .house-art:not(.table){aspect-ratio:16/9}
 .house-intro{margin:1.1rem auto}
-@media(max-width:530px){.house-ways{gap:6px}.house-ways button{font-size:.9rem;padding:.6rem .48rem}.house-ways a{padding:.5rem .7rem;font-size:.95rem}.house-kicker{font-size:.68rem}}
+@media(max-width:530px){.house-ways{gap:6px}.house-ways button{font-size:1rem;padding:.6rem .8rem}.house-ways a{padding:.55rem 1rem;font-size:1rem}.house-kicker{font-size:.68rem}}
 
 /* Match the acorn table and keep the guest visible in narrow columns. */
 #tea-table { scroll-margin-top: 5rem }
 #fairy-3d [hidden] { display:none !important }
 #fairy-3d .tea-visit, #fairy-3d button {
   display:flex; align-items:center; justify-content:center; text-align:center;
-  font:inherit; line-height:1.35; min-height:44px; padding:.5rem .65rem; width:100%;
-  border:1px solid #ad89ae; border-radius:.65rem; color:var(--ink); background:#352640;
-  cursor:pointer; text-decoration:none; margin:.45rem 0;
+  font:var(--btn-font); min-height:44px; padding:.5em 1em; width:100%;
+  border:0; border-radius:999px; color:var(--btn-green-ink); background:var(--btn-green);
+  cursor:pointer; text-decoration:none; margin:.45rem 0;box-shadow:var(--btn-rest);transition:box-shadow .3s ease
 }
-#fairy-3d .tea-visit { color:#23172c; background:var(--amber); border-color:var(--amber) }
+#fairy-3d .tea-visit { color:var(--btn-gold-ink); background:var(--btn-gold) }
 #fairy-3d .model-surface { height:auto; aspect-ratio:4/5; max-height:395px }
 #fairy-3d .model-controls button { width:auto; flex:1; margin:0 }
 #fairy-3d .model-hint { color:var(--muted); font-size:.9rem }
-#fairy-3d :is(a,button):hover { box-shadow:0 0 14px #edbf6a55 }
+#fairy-3d :is(a,button):hover { box-shadow:var(--btn-lit) }
 @media (min-width:641px) and (max-width:900px) {
   .house-objects:has(#tea-table[open]) { grid-template-columns:1fr }
 }

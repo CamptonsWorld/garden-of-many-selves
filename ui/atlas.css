@@ -14,7 +14,7 @@
 #atlas .bk-nav{bottom:5.5cqw}#atlas .bk-nav i{font-style:normal}#atlas .bk-nav>.bk-btn:not(.go):first-child,#at-home{margin-left:-.9em}#at-next{margin-right:-.9em}
 #atlas .bk-spread{scroll-margin-top:200px}#atlas .bk-nav>:last-child:not([hidden]),#atlas #to-map{margin-left:auto}
 #atlas .bk-marks{justify-content:space-between;gap:.4cqw}
-#atlas .bk-mark{flex:1 1 0;justify-content:center;padding-inline:.4em;font-size:clamp(.64rem,1.02cqw,.76rem);letter-spacing:.02em;gap:.45em}
+#atlas .bk-mark{flex:1 1 0;justify-content:center;padding-inline:.4em;font-size:clamp(.94rem,1.36cqw,1.06rem);gap:.45em}
 #atlas .bk h1{margin:0;padding:0;background:none;font:500 clamp(1.5rem,3.1cqw,2.3rem)/1.08 var(--g-display);letter-spacing:.01em;color:#4a2a14;text-shadow:none;outline:0}
 #atlas .bk p+p{margin-top:.55em}
 
@@ -95,7 +95,7 @@ body.first-read .at-old,body:not(.first-read) .at-new{display:none}
  .atlas-page{padding:clamp(112px,20vh,190px) 3px 88px;align-content:start}
  #atlas .bk{width:100%}
  #atlas .bk-page{padding-bottom:0}#atlas .bk-page+.bk-page{margin-top:6cqw}
- #atlas .bk-mark{flex:1 1 0;width:auto;min-width:0;padding-inline:0;font-size:.76rem}#atlas .bk-mark[aria-selected="true"]{flex:0 0 auto;padding-inline:.85em}
+ #atlas .bk-mark{flex:1 1 0;width:auto;min-width:0;padding-inline:0;font-size:1rem}#atlas .bk-mark[aria-selected="true"]{flex:0 0 auto;padding-inline:.85em}
  .at-line{margin-top:4cqw;gap:2cqw}.bk .at-line textarea{--row:2rem}
  .bk .at-h{margin-bottom:2.4cqw!important}
  .at-tiles{grid-template-columns:1fr 1fr;gap:2.4cqw;grid-auto-rows:auto}.bk .at-tile{padding:2.2cqw 1.4cqw 2.6cqw;align-content:start}

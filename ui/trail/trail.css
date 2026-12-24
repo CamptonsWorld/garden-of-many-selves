@@ -10,8 +10,7 @@ body {
   --paper: #fff3d8;
   --ink: #0d241e;
   font:
-    17px/1.4 Georgia,
-    serif;
+    17px/1.4 var(--btn-face);
   color: var(--paper);
 }
 :is(#island, #journey) * {
@@ -29,7 +28,7 @@ body {
 #journey :is(h2, p) {
   text-transform: none;
   letter-spacing: 0;
-  font-family: Georgia, serif;
+  font-family: var(--btn-face);
   font-weight: 400;
   margin: 0;
   color: inherit;
@@ -47,10 +46,8 @@ body {
 }
 #island small,
 #goal {
-  font: 600 11px/1.5 var(--g-sans, system-ui);
+  font: var(--btn-small);
   color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 2.2px;
 }
 #island .heading,
 #island nav,
@@ -73,41 +70,43 @@ body {
 }
 #island nav {
   padding: 4px;
-  background: #071814bf;
-  border: 1px solid var(--line);
+  background: rgba(7,24,20,.62);
   border-radius: 32px;
 }
 :is(#island, #journey) :is(button, select, .actions a, .controls a) {
-  border: 1px solid var(--line);
-  background: #102a23e6;
-  color: var(--paper);
-  padding: 11px 18px;
+  border: 0;
+  background: var(--btn-quiet);
+  color: var(--btn-quiet-ink);
+  padding: .5em 1.25em;
   cursor: pointer;
   border-radius: 25px;
   text-decoration: none;
-  font: 600 14px/1.3 var(--g-sans, system-ui);
+  font: var(--btn-small);
   text-align: center;
-  min-height: 42px;
+  min-height: 42px; box-shadow: var(--btn-soft); transition: box-shadow .3s ease;
 }
 #island nav button {
   border: 0;
-  background: transparent;
+  background: transparent; box-shadow: none;
 }
 :is(#island, #journey) :is(button, a):focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
 :is(#island, #journey) :is(button, a):hover {
-  border-color: var(--gold);
-  color: white;
-  filter: brightness(1.18);
+  color: #fff8e4;
+}
+:is(#island, #journey) button:hover {
+  box-shadow: var(--btn-lit);
 }
 #island button[aria-pressed='true'],
 #island #walk,
-#journey #stride {
-  background: linear-gradient(135deg, #feeabe, #e5b974);
-  color: #15251f;
-  border-color: #fce6ae;
+#journey #stride,
+#island button[aria-pressed='true']:hover,
+#island #walk:hover,
+#journey #stride:hover {
+  background: var(--btn-gold);
+  color: var(--btn-gold-ink);
 }
 #island .spread {
   display: grid;
@@ -119,9 +118,8 @@ body {
 .leaf,
 #doors {
   background: var(--ink);
-  border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 20px 55px #0004;
+  box-shadow: 0 26px 60px -30px #000;
   overflow: hidden;
 }
 #surface {
@@ -162,7 +160,7 @@ body {
   width: 36px;
   height: 36px;
   padding: 0;
-  font: 600 17px Georgia;
+  font: 600 17px var(--btn-face);
 }
 #island #pins button[aria-pressed='true'] {
   color: #19231c;
@@ -182,7 +180,7 @@ body {
   background: #081c16e8;
   color: #ffebc2;
   border-radius: 7px;
-  font: 600 13px Georgia;
+  font: 600 13px var(--btn-face);
 }
 #view {
   display: block;
@@ -198,8 +196,7 @@ body {
 }
 #island .picker button {
   padding: 0;
-  width: 42px;
-  font-size: 21px;
+  width: 44px; height: 44px;
 }
 #island p {
   font-size: 17px;
@@ -207,16 +204,14 @@ body {
   margin: 9px 0 15px;
 }
 #island #stills {
-  gap: 0;
-  margin: 14px 0;
-  border-radius: 12px;
-  overflow: hidden;
+  gap: 4px;
+  margin: 16px 0;
+  border-radius: 999px; padding: 4px; background: rgba(7,24,20,.62);
 }
 #island #stills button {
   flex: 1;
-  border-radius: 0;
-  padding: 7px 3px;
-  font-size: 12px;
+  border-radius: 999px;
+  padding: .4em .3em; background: transparent; box-shadow: none; min-height: 38px;
 }
 #island .actions > * {
   flex: 1;
@@ -224,7 +219,7 @@ body {
 }
 #clues {
   color: #c0cbbf;
-  font-size: 15px;
+  font-size: 16px;
 }
 #clues:not(:empty) {
   margin-top: 18px;
@@ -243,15 +238,14 @@ body {
 }
 #island #directory {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(186px, 1fr));
+  gap: 8px;
   margin-top: 24px;
 }
 #island #directory button {
-  font-size: 13px;
   text-align: left;
-  padding: 10px 12px;
-  border-radius: 9px;
+  padding: .55em 1em;
+  border-radius: 16px;
 }
 #doors {
   padding: 24px;
@@ -279,7 +273,7 @@ body {
   align-self: stretch;
   width: 43%;
   padding: 8px;
-  font: 20px/1.2 Georgia, serif;
+  font: 20px/1.2 var(--btn-face);
   overflow-wrap: anywhere;
   background-size: cover;
   background-position: center;
@@ -298,7 +292,7 @@ body {
   align-items: center;
   min-height: 44px;
   position: relative;
-  font: 500 15px/1.35 var(--g-sans, system-ui);
+  font: 500 15px/1.35 var(--btn-face);
   color: #ffe3a6;
   text-decoration: underline;
   text-decoration-color: #dcb87580;
@@ -450,25 +444,15 @@ body:has(#journey[open]) {
     height: 26px;
     font-size: 13px;
   }
-  #island nav button {
-    font-size: 13px;
-    padding: 10px 13px;
-  }
   #island #directory button {
-    font-size: 12px;
-    padding: 8px;
+    padding: .5em .8em;
   }
   #journey .top,
   #journey .controls {
     padding-inline: 8px;
   }
   #journey :is(button, .controls a) {
-    font-size: 13px;
-    padding: 9px;
-  }
-  #goal {
-    font-size: 10px;
-    letter-spacing: 1px;
+    padding: .5em .9em;
   }
   #view {
     height: 145px;
@@ -490,7 +474,7 @@ body:has(#journey[open]) {
   background: #071913da;
   padding: 6px 12px;
   border-radius: 20px;
-  font-size: 13px;
+  font-size: 15px;
   color: #ffedbc;
 }
 #gallery {
@@ -520,12 +504,12 @@ body:has(#journey[open]) {
 }
 #gallery button {
   cursor: pointer;
-  padding: 10px 16px;
-  background: #18342a;
-  border: 1px solid #927445;
-  border-radius: 24px;
-  color: inherit;
-  font: 16px Georgia;
+  padding: .5em 1.25em;
+  background: var(--btn-green);
+  border: 0;
+  border-radius: 999px;
+  color: var(--btn-green-ink);
+  font: var(--btn-small); box-shadow: var(--btn-rest); display: inline-flex; align-items: center; gap: .4em; min-height: 44px;
 }
 #clues a:focus {
   outline: 2px solid #ffda89;
@@ -567,15 +551,15 @@ body:has(#journey[open]) {
 #pins button:is([data-place="moon"],[data-place="campfire"],[data-place="oracle"],[data-place="cove"]) span {
   left:auto;top:50%;right:calc(100% + 5px);transform:translateY(-50%);
 }
-#island .trail-home { color:#f6d49a;font:600 14px/1.5 var(--g-sans,system-ui);text-underline-offset:.24em }
+#island .trail-home { color:#f6d49a;font:var(--btn-small);text-underline-offset:.24em }
 #island .shore-links { display:flex;justify-content:center;align-items:center;gap:clamp(4px,1vw,18px);
   margin:18px auto 0;padding:9px 0;flex-wrap:wrap;border-block:1px solid #dcb87533; }
 #island .shore-links a { display:flex;align-items:center;color:#ffe7b1;min-height:44px;text-underline-offset:4px;
-  font:500 clamp(14px,1.4vw,17px) Georgia,serif;gap:3px }
+  font:500 clamp(14px,1.4vw,17px) var(--btn-face);gap:3px }
 #island .shore-links img { width:21px }
 #island .shore-links a:nth-child(2) { color:#ffcd8a }
 #island .actions a { display:flex;align-items:center;justify-content:center }
-#island #stills button { font-size:14px }
+#island #stills button[aria-pressed='true'] { background:var(--btn-gold) }
 @container (max-width: 680px) {
   #pins span { display:none }
   #island #pins button{width:27px;height:27px}
@@ -591,16 +575,18 @@ body:has(#journey[open]) {
   #island {padding:78px max(14px,env(safe-area-inset-right)) 74px max(14px,env(safe-area-inset-left))}
   #island .heading{flex-direction:row;text-align:left;margin:0 66px 8px 0;gap:6px}
   #island .heading h1 {font-size:24px;margin:0}
-  #island nav button{padding:6px 10px;font-size:13px;min-height:38px}
+  #island nav button{padding:.4em .8em;min-height:38px}
   #island .spread {grid-template-columns:minmax(0,min(51%,94svh)) minmax(0,1fr);gap:12px}
   #island .chart{position:sticky;top:76px}
   #island .leaf #view {height:auto;aspect-ratio:2.3}
   #island .leaf .copy{padding:10px 12px}
   #island .picker{margin-bottom:6px}
-  #island .heading .trail-home{font-size:13px}
 }
 
 #island .spread > *, #doors, #branches {min-width:0;max-width:100%}
 @media(max-width:850px) and (orientation:portrait), (max-width:699px) {
  #island .spread {grid-template-columns:minmax(0,1fr)}
 }
+/* arrows are drawn, not typed */
+:is(#island,#journey,#gallery) button svg {width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+:is(#island,#journey) button:has(svg) {display:inline-flex;align-items:center;justify-content:center;gap:.4em}

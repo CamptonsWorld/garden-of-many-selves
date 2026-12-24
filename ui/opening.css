@@ -129,5 +129,5 @@ body.reading :is(#g-lumina,#waylinks){display:none!important}
  .st-book .st-rules{gap:3.4cqw;margin:0}.st-book h2+.st-rules{margin-top:3cqw}.st-book .bk-page:has(.st-rules)+.bk-page{margin-top:3.4cqw}.st-rules div{gap:0 3cqw}.st-rules dd{font-size:1rem!important}
  .st-book .st-fine{margin-top:3.4cqw!important}
 }
-@media (max-width:400px){.st-top{gap:8px;padding-inline:14px}.story .button{padding-inline:14px;letter-spacing:.06em}}
+@media (max-width:400px){.st-top{gap:8px;padding-inline:14px}.story .button{padding-inline:14px}}
 @media (max-width:760px){.door h1{margin-top:112px}.journal-tab{padding:6px 14px 8px;font-size:1.04rem;max-width:20.5rem}}

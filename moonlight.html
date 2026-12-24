@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <title>Moon Almanac · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico">
-<link rel="stylesheet" href="ui/garden-ui.css?v=entry40">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css?v=entry40">
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/compass.css">
 <link rel="stylesheet" href="ui/almanac-room.css">
@@ -38,9 +38,9 @@
         <canvas width="450" height="450" id="lunar-disc" role="img" aria-label="Moon"></canvas>
       </div>
       <div class="date-line">
-        <button id="day-back" aria-label="Previous day">‹</button>
+        <button id="day-back" aria-label="Previous day"><i class="i-back" aria-hidden="true"></i></button>
         <div><time id="when"></time><button id="now">Return to now</button></div>
-        <button id="day-on" aria-label="Next day">›</button>
+        <button id="day-on" aria-label="Next day"><i class="i-next" aria-hidden="true"></i></button>
       </div>
     </div>
     <div class="verse">
@@ -50,7 +50,7 @@
         <div id="position"></div>
         <p id="invitation"></p>
       </div>
-      <button id="moon-open" type="button" hidden>Explore this Moon <span aria-hidden="true">↓</span><small id="moon-next"></small></button>
+      <button id="moon-open" type="button" hidden>Explore this Moon <i class="i-down" aria-hidden="true"></i><small id="moon-next"></small></button>
       <div class="label">Explore the next four phases</div>
       <div id="milestones"></div>
       <div class="choices"><a class="gold" href="observatory.html">Star Observatory</a><a href="explore.html?from=moon#moon">Dream journal</a></div>

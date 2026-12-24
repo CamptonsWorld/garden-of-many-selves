@@ -3,7 +3,7 @@ body.inside-grove > nav,body.inside-grove .t-top,body.inside-grove #g-lumina,bod
 body.inside-grove #t-flies,body.inside-grove .veil,body.inside-grove #waylinks {display:none!important}
 body.inside-grove .scene {object-position:28.4% 46%;animation:none;transform:none}
 body.inside-grove #world {height:100vh;height:100dvh;min-height:0}
-#grove-still {position:absolute;inset:0;isolation:isolate;font:1rem/1.4 Georgia,serif;color:#fff4d8}
+#grove-still {position:absolute;inset:0;isolation:isolate;font:1.12rem/1.4 var(--btn-face);color:#fff4d8}
 #grove-still [hidden] {display:none!important}
 #grove-air,#grove-reveal {position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none}
 #grove-air {pointer-events:none}
@@ -11,31 +11,32 @@ body.inside-grove #world {height:100vh;height:100dvh;min-height:0}
 #grove-still #grove-reveal:focus {outline:none}
 .grove-arrival {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:1.5rem 1rem max(env(safe-area-inset-bottom),6vh);overflow:auto;background:linear-gradient(transparent 14%,#06150e0a 32%,#051912c2 73%,#04130ff2);transition:opacity 1.35s ease}
 .grove-arrival>* {flex-shrink:0}
-#grove-still .grove-name {color:#f8d99b;letter-spacing:.26em;text-transform:uppercase;font-size:.78rem;margin:0 0 .7rem}
-#grove-still h1 {color:#fff3d3;margin:0;max-width:15ch;letter-spacing:-.015em;font:normal clamp(2.15rem,5vw,3.85rem)/1.04 Georgia,serif;text-transform:none;text-shadow:0 2px 14px #082015}
-#grove-still .grove-note {font:italic 1.2rem/1.4 Georgia,serif;margin:.9rem 0 1.35rem}
-#grove-still :is(a,button):not(#grove-reveal) {display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;box-sizing:border-box;padding:.66rem 1.25rem;border-radius:100px;color:#fff0d1;cursor:pointer;text-decoration:none;font:1rem/1.3 Georgia,serif;letter-spacing:.025em}
-#grove-still button#grove-begin {background:linear-gradient(#fff1c7,#edc175);color:#241e0e;border:1px solid #fff1cb;box-shadow:0 0 25px #efa94245,inset 0 0 0 3px #a6702938;padding:.88rem 1.5rem}
+#grove-still .grove-name {color:#f8d99b;margin:0 0 .7rem;font:600 1.15rem/1.2 var(--btn-face)}
+#grove-still h1 {color:#fff3d3;margin:0;max-width:15ch;letter-spacing:-.015em;font:normal clamp(2.15rem,5vw,3.85rem)/1.04 var(--btn-face);text-transform:none;text-shadow:0 2px 14px #082015}
+#grove-still .grove-note {font:italic 1.35rem/1.4 var(--btn-face);margin:.9rem 0 1.35rem}
+#grove-still :is(a,button):not(#grove-reveal) {display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;box-sizing:border-box;padding:.5em 1.3em;border-radius:999px;color:#fff0d1;cursor:pointer;text-decoration:none;font:var(--btn-font);border:0}
+#grove-still button#grove-begin {background:var(--btn-gold);color:var(--btn-gold-ink);box-shadow:var(--btn-rest);padding:.65em 1.6em;font:var(--btn-large)}
+#grove-still button:is(#grove-begin,#keep-rest):hover {box-shadow:var(--btn-lit)}
 #grove-still .grove-map {margin-top:.3rem}
 #grove-still :is(a,button):focus-visible {outline:3px solid #ffe4a8;outline-offset:3px}
 #grove-still.resting .grove-arrival {opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.35s ease,visibility 0s 1.35s}
 #grove-tools {position:absolute;z-index:3;left:0;right:0;bottom:max(1rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.65rem;flex-wrap:wrap;pointer-events:none}
-#grove-tools > * {border:1px solid #e9d39490;background:#081d18e8;pointer-events:auto}
+#grove-tools > * {background:var(--btn-quiet);pointer-events:auto;box-shadow:var(--btn-soft)}
 #grove-tools .g-sound::before,#grove-tools .g-sound::after {display:none}
 @media(max-height:480px){.grove-arrival{justify-content:safe center;background:#05191288;padding:.6rem}#grove-still .grove-note{margin:.5rem 0}#grove-still h1{max-width:100%;font-size:1.8rem}}
 @media(prefers-reduced-motion:reduce){.grove-arrival,#grove-still.resting .grove-arrival{transition:none}}
 
 #grove-still .grove-links{display:flex;gap:0 .5rem;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:.45rem}
-#grove-still .grove-links a{padding:.55rem .75rem;text-decoration:underline;text-underline-offset:4px}
+#grove-still .grove-links a{padding:.5em .75em;text-decoration:underline;text-underline-offset:4px}
 #grove-still #flower svg{width:100%;height:100%}
 #rest-gift{position:absolute;inset:0;display:flex;overflow:auto;background:linear-gradient(180deg,#0613091c,#052011a6);padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
-.gift-paper{margin:auto;text-align:center;padding:clamp(16px,3vw,32px);background:radial-gradient(ellipse at top,#30432efa,#0c211bf7 60%);border:1px solid #d1b58299;border-radius:24px;max-width:30rem;box-shadow:0 12px 60px #0010097d}
+.gift-paper{margin:auto;text-align:center;padding:clamp(16px,3vw,32px);background:radial-gradient(ellipse at top,#30432efa,#0c211bf7 60%);border-radius:28px;max-width:30rem;box-shadow:inset 0 1px 0 rgba(255,240,205,.14),0 30px 70px -20px #000}
 #grove-still .gift-paper h1{font-size:clamp(2rem,4vw,2.8rem);margin:auto;text-wrap:balance}
-#grove-still .gift-paper p{margin:1rem auto;font:1.13rem/1.45 Georgia,serif;color:#f6eddb;max-width:34ch;text-wrap:pretty}
+#grove-still .gift-paper p{margin:1rem auto;font:1.22rem/1.45 var(--btn-face);color:#f6eddb;max-width:34ch;text-wrap:pretty}
 #grove-still #flower{display:block;width:5.4rem;height:6.5rem;margin:0 auto .5rem;filter:drop-shadow(0 0 14px #f0a1ff88)}
-#grove-still .gift-paper button#keep-rest{color:#1e1d12;background:linear-gradient(#fff1cb,#e7bf81);border:1px solid #ffeebf}
-#grove-still .gift-paper button#keep-rest[aria-disabled=true]{color:#dcebc3;background:#1c392b;border-color:#9cad72}
-#grove-still #rest-save-status{font-size:1rem;color:#e2d5fb}
+#grove-still .gift-paper button#keep-rest{color:var(--btn-gold-ink);background:var(--btn-gold);box-shadow:var(--btn-rest)}
+#grove-still .gift-paper button#keep-rest[aria-disabled=true]{color:var(--btn-green-ink);background:var(--btn-green)}
+#grove-still #rest-save-status{font-size:1.08rem;color:#e2d5fb}
 #grove-still #rest-save-status:empty{margin:0}
 @media(prefers-reduced-motion:no-preference){#rest-gift:not([hidden]) #flower{animation:aster-bloom .8s ease-out both}@keyframes aster-bloom{from{opacity:0;transform:translateY(8px) scale(.75)}}}
-@media(max-width:500px){#grove-still .grove-links a{font-size:.97rem;padding:.4rem .5rem}}
+@media(max-width:500px){#grove-still .grove-links a{padding:.4rem .5rem}}
