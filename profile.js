@@ -119,6 +119,7 @@
       ['You', [
         ['character.html', 'ui/thumbs/atlas-path.webp', 'My Character', 'Your portrait, familiar, herb and card.'],
         ['world/wardrobe.html', 'art/wardrobe-small.webp', 'The Wardrobe', m.avatar ? 'Your figure is dressed. Change it any time.' : 'Dress your figure for the 3D Garden.'],
+        ['den.html', 'art/den/lantern-wood-small.webp', 'Your den', 'Your own home and garden, and your gold coins.'],
         ['world/character.html', 'ui/thumbs/moon-path.webp', 'The Mirror Bower', 'Meet your character and familiar in 3D.']]],
       ['Your days', [
         ['atlas.html', 'ui/thumbs/atlas-room.webp', 'Personal Atlas', 'Everything you chose to keep.'],

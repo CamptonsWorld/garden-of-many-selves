@@ -20,3 +20,4 @@ who looks after it, names, saved keys and what is open.
 12. [TECHNICAL.md](TECHNICAL.md): how the site and 3D worlds are built
 13. [POP-UP-BOOK.md](POP-UP-BOOK.md): the real pop-up book, scene by scene *(proposal)*
 14. [FEATURE-IDEAS.md](FEATURE-IDEAS.md): website features worth building next *(ideas)*
+15. [DEN-AND-COINS.md](DEN-AND-COINS.md): the visitor's den and the gold coins: rules, prices, how to add a piece

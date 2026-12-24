@@ -20,6 +20,7 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
    - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`;
      the pop-up book: `docs/POP-UP-BOOK.md`; website ideas: `docs/FEATURE-IDEAS.md`
+   - your den and gold coins (what earns them, how to add a decoration): `docs/DEN-AND-COINS.md`
    - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
      Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:
@@ -71,7 +72,7 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 - Stay in your area (`docs/STATE-OF-THE-GARDEN.md`, "What lives where"); ask before editing another area's files.
 - **Never edit `test/`**: it is the published copy of the 3D work (from the `lumina-intro-threshold` branch).
 - Use the shared pieces instead of rebuilding them: `GardenProfile` (join, picture, Garden file), `GardenCharacter`,
-  `GardenToday`, `GardenControls`, `GardenBell`, `makeBody` and `makeFamiliar`, and `world/src/together/auto.js`
+  `GardenToday`, `GardenControls`, `GardenBell`, `GardenCoins`, `makeBody` and `makeFamiliar`, and `world/src/together/auto.js`
   to let a 3D page walk together.
 - Follow the names in `docs/STATE-OF-THE-GARDEN.md` (The Painted Garden, The Wardrobe, AI familiar, The Campfire
   Circle ...). Never show visitors keys or codes.
