@@ -11,20 +11,20 @@ html.g main.observatory > .observatory-hero:has(#amanda-portrait) {
   padding:0;cursor:pointer;box-shadow:none;line-height:1.15;
 }
 html.g #amanda-portrait img,#amanda-portrait img {
-  display:block!important;width:100%;height:auto;border-radius:inherit;border:1px solid #f5cf86;
-  box-shadow:0 0 0 3px #142325,0 0 0 4px #dfba75,0 8px 32px #07050296;
+  display:block!important;width:100%;height:auto;border-radius:inherit;border:0;
+  box-shadow:0 22px 44px -18px #020806,0 0 40px -12px #f6c16466;
 }
 #amanda-portrait span {
-  position:relative;margin-top:-1rem;background:linear-gradient(#fff1c7,#dfb369);
-  border-radius:3rem;border:1px solid #ffe5aa;color:#2b1b0d;
-  font:600 1.1rem/1.2 var(--g-text,Georgia,serif);letter-spacing:normal;
-  text-transform:none;padding:.68rem 1.15rem;box-shadow:0 3px 12px #00161199;white-space:nowrap;
+  position:relative;margin-top:-1.4rem;background:var(--btn-gold);
+  border-radius:3rem;border:0;color:var(--btn-gold-ink);
+  font:var(--btn-font);padding:.8rem 1.4rem;box-shadow:var(--btn-rest);white-space:nowrap;
 }
-#amanda-portrait:hover img {box-shadow:0 0 0 4px #ffe5ac,0 0 38px #f6c1648c}
+#amanda-portrait:hover img {box-shadow:0 22px 44px -18px #020806,0 0 46px -6px #f6c164a6}
+#amanda-portrait:hover span {box-shadow:var(--btn-lit)}
 #amanda-portrait:focus-visible,#amanda-guide :focus-visible {outline:3px solid #ffe7a1;outline-offset:4px}
 #amanda-guide {
   box-sizing:border-box;width:min(37rem,94vw);max-width:none;max-height:86vh;max-height:86dvh;
-  padding:0 clamp(1rem,3vw,1.65rem) 1rem;border:1px solid #e6c480;border-radius:1.4rem;
+  padding:0 clamp(1rem,3vw,1.65rem) 1rem;border:0;border-radius:1.4rem;
   background:linear-gradient(160deg,#12352f,#101d28);color:#faf0dd;
   font:400 1.16rem/1.44 var(--g-text,Georgia,serif);overflow:auto;overscroll-behavior:contain;
   margin:auto;box-shadow:0 12px 70px #0009;scroll-padding-top:6.5rem;
@@ -32,24 +32,25 @@ html.g #amanda-portrait img,#amanda-portrait img {
 #amanda-guide::backdrop {background:rgba(3,12,19,.78)}
 html:has(#amanda-guide[open]) {overflow:hidden}
 .amanda-head {position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.8rem;background:#12332f;padding:1rem 0;border-bottom:1px solid #edcf8640}
-.amanda-head img {object-fit:cover;border-radius:50% 50% 8px 8px;border:1px solid #deb66c;flex:none}
+.amanda-head img {object-fit:cover;border-radius:50% 50% 8px 8px;flex:none}
 #amanda-title {margin:0!important;font:500 clamp(1.25rem,4.8vw,2rem)/1.12 var(--g-serif,Georgia,serif)!important;color:#ffe6ab}
 #amanda-guide .amanda-head button {margin-left:auto;min-height:44px;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:2rem;padding:.45em 1.15em;font:var(--btn-small);cursor:pointer;box-shadow:var(--btn-rest)}
 #amanda-guide summary {display:list-item;padding:.8rem .25rem;color:#ffe2a5;cursor:pointer}
-#amanda-guide details {border-top:1px solid #d8c08e55}
+#amanda-guide>.button {margin-bottom:1.1rem}
+#amanda-guide details {border-top:1px solid #d8c08e38}
 #amanda-guide p {margin:.8rem 0 1rem;color:inherit;font:inherit}
 #amanda-guide details p {margin-top:0}
 #amanda-guide ul {padding:0;list-style:none;font:400 .98rem/1.45 var(--g-text,Georgia,serif);color:#d4e1dc}
 #amanda-guide li {margin:.66rem 0}
 #amanda-guide a {color:#ade9da;text-decoration:underline;text-underline-offset:.2em}
-#amanda-guide a.amanda-go {display:inline-block;padding:.55rem 1rem;color:#34220d;background:#f4d495;border-radius:2rem;text-decoration:none}
+#amanda-guide a.amanda-go {display:inline-flex;align-items:center;min-height:44px;padding:.45em 1.25em;color:var(--btn-gold-ink);background:var(--btn-gold);border-radius:2rem;text-decoration:none;font:var(--btn-font);box-shadow:var(--btn-rest)}
 #zodiac-wheel-section,#birth-chart,#observation-notes {scroll-margin-top:6rem}
 @media(max-width:730px) {
   html.g main.observatory > .observatory-hero:has(#amanda-portrait) {
     grid-template-columns:100%;justify-items:center;gap:.9rem;margin-top:5.6rem!important;
   }
   #amanda-portrait {grid-column:1;width:clamp(8rem,36vw,10rem)}
-  #amanda-portrait span {font-size:1rem;padding:.65rem .85rem}
+  #amanda-portrait span {font:var(--btn-small);padding:.65rem .95rem}
   .star-intro {grid-row:2;text-align:center}
   html.g main.observatory .star-intro #star-title {font-size:clamp(1.7rem,7.4vw,2.5rem)!important}
   html.g main.observatory .star-intro p:not(.eyebrow) {font-size:1.06rem!important;line-height:1.38!important}

@@ -85,6 +85,11 @@ body {
   text-align: center;
   min-height: 42px; box-shadow: var(--btn-soft); transition: box-shadow .3s ease;
 }
+#journey .controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 #island nav button {
   border: 0;
   background: transparent; box-shadow: none;
@@ -373,8 +378,8 @@ body:has(#journey[open]) {
   width: min(320px, 93vw);
   padding: 22px;
   background: #10271ff7;
-  border: 1px solid var(--line);
-  border-radius: 17px;
+  border: 0; box-shadow: 0 24px 60px -20px #000;
+  border-radius: 20px;
   display: grid;
   gap: 14px;
   z-index: 2;
@@ -481,8 +486,8 @@ body:has(#journey[open]) {
   padding: 12px;
   background: #091e19;
   color: #ffe7b3;
-  border: 1px solid #c59853;
-  border-radius: 16px;
+  border: 0; box-shadow: 0 34px 90px -20px #000;
+  border-radius: 22px;
   width: min(1000px, 96vw);
 }
 #gallery::backdrop {

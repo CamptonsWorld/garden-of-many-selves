@@ -61,7 +61,7 @@ export async function attach(o) {
   const joinSwitch = h('input', { type: 'checkbox', role: 'switch' });
   const body = h('div.tg-body');
   const panel = h('aside.tg-panel', { id: 'tg-panel', hidden: true, 'aria-label': 'Walk together' },
-    h('header', h('p.eyebrow', { text: o.name || 'The Garden' }), h('h2', { text: 'Walk together' }), h('button.tg-x', { type: 'button', 'aria-label': 'Close', onclick: () => showPanel(false), text: '×' })),
+    h('header', h('p.eyebrow', { text: o.name || 'The Garden' }), h('h2', { text: 'Walk together' }), h('button.tg-x', { type: 'button', 'aria-label': 'Close', onclick: () => showPanel(false) }, h('i.i-close', { 'aria-hidden': 'true' }))),
     status, body);
   const cue = h('div.tg-cue', { hidden: true, 'aria-live': 'polite' });
   document.body.append(layer, panel, cue);

@@ -579,17 +579,19 @@ export function readableCopy() {
 const CSS = `
 .gk-back{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:18px;background:rgba(4,10,8,.72);backdrop-filter:blur(6px);animation:gk-in .35s ease both}
 .gk{position:relative;width:min(560px,100%);max-height:calc(100svh - 36px);overflow:auto;box-sizing:border-box;color:#f3ecdc;background:linear-gradient(170deg,#163126f2,#0b1a14f7);border:0;border-radius:24px;padding:30px clamp(20px,5vw,38px) 26px;box-shadow:inset 0 1px 0 rgba(255,240,205,.14),0 30px 80px #000c;font:18px/1.5 "EB Garamond",Georgia,serif;animation:gk-rise .45s cubic-bezier(.2,.75,.2,1) both}
-.gk h2{font:500 31px/1.15 "EB Garamond",Georgia,serif;letter-spacing:0;color:#fbe7b4;margin:0 0 6px;text-align:center}
-.gk .gk-sub{text-align:center;color:#d9d2c0;margin:0 0 20px;font-style:italic}
-.gk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.gk h2{font:500 31px/1.15 "EB Garamond",Georgia,serif;letter-spacing:0;color:#fbe7b4;margin:0 0 6px;padding:0 34px;text-align:center;text-wrap:balance}
+.gk .gk-sub{text-align:center;color:#d9d2c0;margin:0 0 20px;font-style:italic;text-wrap:balance}
+.gk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;border-radius:999px;background:rgba(3,10,8,.4)}
 .gk button,.gk .gk-file,.gk-join .gk-go{box-sizing:border-box;min-height:46px;padding:.5em 1.3em;border:0;border-radius:999px;font:var(--btn-font);letter-spacing:0;text-transform:none;text-shadow:none;color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest);cursor:pointer;transition:box-shadow .3s ease}
 .gk button:hover,.gk .gk-file:hover,.gk-join .gk-go:not(:disabled):hover{box-shadow:var(--btn-lit)}
 .gk button:active,.gk .gk-file:active,.gk-join .gk-go:not(:disabled):active{box-shadow:var(--btn-down)}
 .gk button:focus-visible,.gk input:focus-visible,.gk .gk-file:focus-within,.gk-join .gk-go:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
 .gk button[aria-pressed=true]{background:var(--btn-gold);color:var(--btn-gold-ink)}
+.gk .gk-tabs button{padding:.4em .7em;color:#e8dfca;background:none;box-shadow:none}.gk .gk-tabs button:hover{color:#fbe7b4}
+.gk .gk-tabs button[aria-pressed=true]{color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-soft)}
 .gk .gk-go,.gk-join .gk-go{display:block;width:100%;min-height:52px;margin-top:14px;font:var(--btn-large);background:var(--btn-gold);color:var(--btn-gold-ink)}
 .gk .gk-go:disabled,.gk-join .gk-go:disabled{opacity:.5;cursor:default}
-.gk .gk-x{position:absolute;top:12px;right:12px;min-height:38px;padding:.4em 1em;font:var(--btn-small);color:var(--btn-quiet-ink);background:var(--btn-quiet);box-shadow:var(--btn-soft)}
+.gk .gk-x{position:absolute;z-index:1;top:14px;right:14px;display:grid;place-items:center;width:42px;height:42px;min-height:0;padding:0;color:var(--btn-quiet-ink);background:var(--btn-quiet);box-shadow:var(--btn-soft)}
 .gk label{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}
 .gk input[type=password]{width:100%;box-sizing:border-box;font:18px "EB Garamond",Georgia,serif;color:#f3ecdc;background:rgba(0,0,0,.28);border:1px solid rgba(233,201,131,.38);border-radius:12px;padding:11px 14px;margin:6px 0}
 .gk input[type=checkbox],.gk input[type=radio]{accent-color:#e9c983;width:18px;height:18px}
@@ -600,11 +602,11 @@ const CSS = `
 .gk .gk-or{display:flex;justify-content:center;margin-top:16px}
 .gk .gk-or button,.gk-join .gk-been{min-height:0;padding:4px 8px;border:0;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:4px;font:italic 18px/1.35 "EB Garamond",Georgia,serif;color:#e8dfca;cursor:pointer}
 .gk .gk-or button:hover,.gk-join .gk-been:hover{color:#fbe7b4;box-shadow:none}
-.gk .gk-drop{position:relative;display:grid;justify-items:center;gap:4px;margin:0;padding:28px 18px 24px;border:1.5px dashed rgba(233,201,131,.55);border-radius:18px;background:rgba(255,255,255,.03);text-align:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
-.gk .gk-drop:hover,.gk .gk-drop.over{background:rgba(233,201,131,.1);border-color:#fbe7b4}
+.gk .gk-drop{position:relative;display:grid;justify-items:center;gap:4px;margin:0;padding:28px 18px 24px;border-radius:18px;background:rgba(255,241,207,.07);text-align:center;cursor:pointer;transition:background .2s,transform .2s}
+.gk .gk-drop:hover,.gk .gk-drop.over{background:rgba(255,226,160,.16)}
 .gk .gk-drop.over{transform:scale(1.015)}
 .gk .gk-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-.gk .gk-drop i{font-style:normal;font-size:30px;line-height:1;color:#e9c983}
+.gk .gk-drop svg{width:34px;height:34px;color:#e9c983}
 .gk .gk-drop b{font:600 19px/1.3 "EB Garamond",Georgia,serif;color:#fbe7b4}
 .gk .gk-drop small{font-style:italic;color:#c9c1ad;font-size:16px}
 .gk .gk-whose{display:flex;gap:14px;align-items:center;justify-content:center;margin:16px 0 4px;text-align:left}
@@ -802,12 +804,15 @@ export function openJoin({ onDone, edit } = {}) {
   const had = !!profile();
   const { box, close } = modal('gk-join-title');
   const form = joinForm({ edit, onDone: (p) => { close(); onDone?.(p); } });
-  box.append(mk('button', { type: 'button', className: 'gk-x', textContent: 'Close', onclick: close }),
+  box.append(mk('button', { type: 'button', className: 'gk-x', ariaLabel: 'Close', innerHTML: '<i class="i-close" aria-hidden="true"></i>', onclick: close }),
     mk('h2', { id: 'gk-join-title', textContent: had ? 'Your profile' : 'Join the Garden' }),
     mk('p', { className: 'gk-sub', textContent: had ? 'How others see you by the fire and on the paths.' : 'A picture, a name and a colour, and you’re in.' }), form);
   form.focusName();
   return close;
 }
+
+// an arrow into a tray: a file goes in here
+const tray = () => mk('span', { innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10M8.2 10l3.8 3.8 3.8-3.8M4.5 14.5v3.2c0 1.3 1 2.3 2.3 2.3h10.4c1.3 0 2.3-1 2.3-2.3v-3.2"/></svg>' }).firstChild;
 
 /** Opens the ready-made Save / Open panel. which: 'save' (default) or 'open'; file: a .garden file to open at once. */
 export function openKeep(which = 'save', { file: given = null } = {}) {
@@ -816,7 +821,7 @@ export function openKeep(which = 'save', { file: given = null } = {}) {
   const status = mk('p', { className: 'gk-status', role: 'status' });
   const saveTab = mk('button', { type: 'button', textContent: 'Save my Garden' }), openTab = mk('button', { type: 'button', textContent: 'Load a saved Garden' });
   const body = mk('div');
-  box.append(mk('button', { type: 'button', className: 'gk-x', textContent: 'Close', onclick: close }),
+  box.append(mk('button', { type: 'button', className: 'gk-x', ariaLabel: 'Close', innerHTML: '<i class="i-close" aria-hidden="true"></i>', onclick: close }),
     mk('h2', { id: 'gk-title', textContent: 'Take your Garden with you' }),
     mk('p', { className: 'gk-sub', textContent: 'Everything stays in your hands. Nothing is sent anywhere.' }),
     mk('div', { className: 'gk-tabs' }, saveTab, openTab), body, status);
@@ -846,7 +851,7 @@ export function openKeep(which = 'save', { file: given = null } = {}) {
     let text = '';
     const file = mk('input', { type: 'file', accept: '.garden,.json,application/json', ariaLabel: 'Choose a saved Garden file' });
     const label = mk('b', { textContent: 'Drop your Garden file here' }), hint = mk('small', { textContent: 'or tap to choose it' });
-    const drop = mk('label', { className: 'gk-drop' }, file, mk('i', { ariaHidden: 'true', textContent: '❦' }), label, hint);
+    const drop = mk('label', { className: 'gk-drop' }, file, tray(), label, hint);
     const whose = mk('div', { className: 'gk-whose', hidden: true });
     const pw = mk('input', { type: 'password', placeholder: 'This file’s password', autocomplete: 'current-password', hidden: true });
     const rep = mk('input', { type: 'checkbox' });

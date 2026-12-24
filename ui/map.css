@@ -82,15 +82,20 @@ body.w-intro-play .w-intro,body.w-intro-play .w-dock{opacity:0;transform:transla
 
 /* in-scene hotspots */
 .w-spots{position:absolute;z-index:3}
-.w-spot{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);transform:translate(-50%,-50%);width:60px;height:60px;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
- font-size:1.45rem;color:#fff3cf;text-shadow:0 0 10px #f4b860;border:2px solid #fbe7b4;background:radial-gradient(circle,rgba(255,226,160,.35),rgba(10,22,18,.55) 70%);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
- box-shadow:0 0 0 5px rgba(251,231,180,.18),0 0 34px 8px #f4b86099,inset 0 0 14px #f4b86088;animation:w-spot-in .8s var(--g-ease) both;animation-delay:var(--dl,0s);transition:transform .35s var(--g-ease),box-shadow .35s}
+.w-spot{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);transform:translate(-50%,-50%);width:60px;height:60px;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+ color:#fbe7b4;background:radial-gradient(circle at 34% 28%,#4b8568,#1f4a38 52%,#12291f);
+ box-shadow:0 0 0 4px rgba(251,231,180,.22),0 0 30px 7px #f4b86088,inset 0 1px 1px rgba(255,255,255,.28);animation:w-spot-in .8s var(--g-ease) both;animation-delay:var(--dl,0s);transition:transform .35s var(--g-ease),box-shadow .35s}
+.w-spot i{display:contents}
+.w-spot svg{width:56%;height:56%}
+.w-spot .w-face{display:block;position:absolute;inset:0;border-radius:50%;background:center 30%/cover}
 @keyframes w-spot-in{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
-.w-spot::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px solid #fbe7b4;animation:w-ring 2.4s ease-out infinite;animation-delay:var(--dl,0s);pointer-events:none}
-.w-spot:hover,.w-spot:focus-visible,.w-spot.room-object-active{transform:translate(-50%,-50%) scale(1.15);box-shadow:0 0 0 6px rgba(251,231,180,.3),0 0 50px 14px #f4b860cc,inset 0 0 18px #ffe6a8}
-.w-spot span{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font:500 1.05rem var(--g-serif);color:var(--g-cream);text-shadow:none;padding:4px 13px;border-radius:999px;background:rgba(6,14,11,.78);border:1px solid var(--g-line);pointer-events:none;transition:.35s var(--g-ease)}
-.w-spot:hover span,.w-spot:focus-visible span,.w-spot.room-object-active span{background:rgba(30,52,40,.95);border-color:var(--g-gold)}
-.w-spot.room-object-active{border-color:#cfe9ff;box-shadow:0 0 0 6px rgba(191,227,255,.3),0 0 50px 14px #9fd0ffaa}
+/* a breath of light, not a ring, says it can be pressed */
+.w-spot::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;box-shadow:0 0 16px 5px rgba(251,231,180,.75);animation:w-breath 2.8s ease-out infinite;animation-delay:var(--dl,0s);pointer-events:none}
+@keyframes w-breath{from{transform:none;opacity:1}to{transform:scale(1.55);opacity:0}}
+.w-spot:has(>img)::after{display:none} /* the lotus carries its own glow */
+.w-spot:hover,.w-spot:focus-visible,.w-spot.room-object-active{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 5px rgba(251,231,180,.4),0 0 46px 14px #f4b860cc,inset 0 1px 1px rgba(255,255,255,.28)}
+.w-spot span{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font:500 1.05rem var(--g-serif);color:var(--g-cream);text-shadow:none;padding:4px 13px;border-radius:999px;background:rgba(6,14,11,.78);pointer-events:none;transition:background .35s var(--g-ease)}
+.w-spot:hover span,.w-spot:focus-visible span,.w-spot.room-object-active span{background:rgba(30,52,40,.95)}
 .w-objects{position:absolute;z-index:6;right:clamp(14px,3vw,44px);top:50%;transform:translateY(-50%);width:min(340px,calc(100vw - 28px));padding:16px;border-radius:20px;background:var(--g-glass);border:1px solid var(--g-line-soft);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px -24px #000;animation:w-panel .9s var(--g-ease) .45s both}
 .w-loc .w-objects h2{margin:0 0 10px;font-size:.85rem;font-family:var(--g-display)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--g-gold)!important}
 .w-key{display:grid;gap:8px}
@@ -111,7 +116,7 @@ body.w-intro-play .w-intro,body.w-intro-play .w-dock{opacity:0;transform:transla
 @keyframes w-sheet{from{opacity:0}}
 .w-activity-bar{display:flex;align-items:center;gap:10px;padding:14px clamp(14px,3vw,40px);flex-wrap:wrap}
 .w-activity-bar h2{margin:0 auto 0 0;font-family:var(--g-display)!important;font-size:clamp(1.1rem,2vw,1.5rem)!important;letter-spacing:.08em;color:var(--g-gold-hi)!important}
-.w-activity-frame{flex:1;width:min(1200px,calc(100% - 24px));margin:0 auto 14px;border:1px solid var(--g-line);border-radius:18px;background:#0b1712;box-shadow:0 30px 80px -20px #000;animation:w-frame .7s var(--g-ease)}
+.w-activity-frame{flex:1;width:min(1200px,calc(100% - 24px));margin:0 auto 14px;border:0;border-radius:18px;background:#0b1712;box-shadow:0 30px 80px -20px #000;animation:w-frame .7s var(--g-ease)}
 @keyframes w-frame{from{transform:translateY(30px) scale(.98);opacity:0}}
 
 @media (prefers-reduced-motion:reduce){.w-layer img{animation:none!important;transition:none!important}}

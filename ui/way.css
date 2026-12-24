@@ -40,7 +40,7 @@ body[data-place-id=oracle] #host-dani{left:2%;right:auto}
 #location .w-spot{
  --spot-inset:82px;
  left:clamp(calc(var(--crop-left) + var(--spot-inset)),calc(var(--x) * 1%),calc(var(--crop-right) - var(--spot-inset)));
- width:48px;height:48px;background:#11291c99;animation-delay:0s}
+ width:48px;height:48px;animation-delay:0s}
 #location .w-spot span{font-size:16px;top:calc(100% + 6px)}
 #location .w-spot::after{inset:-4px}
 #location #activity{padding-top:0;z-index:12;background:#06140fec}
@@ -62,7 +62,7 @@ body.w-body [hidden]{display:none!important}
  html.g #location #w-objects{padding-top:8px!important}
  #location #room-key-title{display:none}
  #room-key{gap:6px}
- #location .w-spot{--spot-inset:29px;width:40px;height:40px;font-size:20px}
+ #location .w-spot{--spot-inset:29px;width:40px;height:40px}
  #location .w-spot span{display:none}
  #host-dani{right:2%;height:78%;max-width:34%}
  #host-dani span{padding:.45em .9em;font:var(--btn-small)}
@@ -88,9 +88,7 @@ body.w-body [hidden]{display:none!important}
 #location .w-spot span{max-width:160px;text-align:center;white-space:normal;width:max-content}
 #location .w-layer:has(.w-portal):not(.on){pointer-events:none}
 #location .w-layer:not(.on){visibility:hidden}
-#location .w-spot{font-variant-emoji:text}
 body[data-place-id=oracle] #host-dani{left:4%}
-#location .w-obj i{font-variant-emoji:text}
 @media(max-width:940px) and (orientation:portrait), (max-width:700px){
  body:is([data-place-id=self],[data-place-id=labyrinth]) #location.room #location-copy{display:none}
  #location .w-obj{gap:8px}

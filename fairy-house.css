@@ -5,9 +5,10 @@ a{color:var(--amber)}
 :focus-visible{outline:3px solid #f9dc8e;outline-offset:4px}
 .house-bar,.house{width:min(100% - 2rem,1040px);margin-inline:auto}
 .house-bar{padding:1rem 0 .65rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
-.house-bar a{display:inline-flex;align-items:center;min-height:44px}
+.house-bar a{display:inline-flex;align-items:center;min-height:44px;font:var(--btn-small);text-decoration:none}
+.house-bar nav a{padding:.4em 1.1em;border-radius:999px;color:var(--btn-quiet-ink);background:rgba(70,49,80,.62);box-shadow:var(--btn-soft);transition:box-shadow .3s ease}.house-bar nav a:hover{box-shadow:var(--btn-lit)}
 .house-bar nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
-.house-brand{font-family:Georgia,serif;font-weight:bold}
+.house-bar .house-brand{font-size:1.15rem}
 .house-intro{max-width:42rem;margin:2rem auto 1.8rem;text-align:center}
 .house-kicker{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
 .house-intro h1{font:clamp(2.65rem,8vw,5.2rem)/1.05 Georgia,serif;margin:.2em 0}
@@ -17,7 +18,7 @@ a{color:var(--amber)}
 .house-art img{display:block;width:100%;height:100%;object-fit:cover}
 .house-spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border-radius:50%;width:clamp(44px,5vw,58px);aspect-ratio:1;display:grid;place-items:center;text-decoration:none;color:#fff1bf;background:rgba(43,27,48,.9);border:0;box-shadow:inset 0 1px 0 rgba(255,240,205,.2),0 0 21px #ffd482c9;z-index:1}
 .house-spot:where(:hover,:focus-visible){background:#4d2c53;box-shadow:0 0 25px 4px #ffd482da}
-.house-spot span{font-size:1.25rem;line-height:1}
+.house-spot svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .house-spot-lantern{--x:28%;--y:55%}.house-spot-table{--x:50%;--y:69%}.house-spot-heart{--x:73%;--y:53%}
 figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
 .house-objects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:.8rem}
