@@ -147,7 +147,7 @@ export function createPanel(den) {
 
   function photo() {
     const den_ = den, walking = den_.mode === 'walk';
-    let shape = phone ? 'tall' : 'wide', url = '';
+    let shape = innerHeight > innerWidth ? 'tall' : 'wide', url = '';
     const img = h('img', { alt: 'A photo of the den' }), save = h('a.gbtn', { download: 'my-den.png' }, 'Save the photo'), send = h('button.gbtn.quiet', { type: 'button', hidden: true, onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Send it');
     let file = null;
     const take = () => {
