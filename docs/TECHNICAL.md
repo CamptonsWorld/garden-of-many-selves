@@ -31,7 +31,7 @@ The script moves each outline on to the painted edge, by up to 2% across and 4% 
 far from small things such as a lantern, or they are cut in two. It invents nothing: what a nearer layer hides is filled
 with the colours beside it. A scene with people in it takes a `"hair"` value: the outlines grow by that much and what lies
 behind each head is cleaned, so no hair is seen twice when the layers part. When a painting in `art/` changes, part its scene
-again.
+again. `"shade"` sets how dark the shade behind a layer is: 0 for things seen against the sky, where it would show as a dark rim.
 
 `tools/layers/yours.py` puts together the pictures under "Make it yours" that no painting covers (the Wardrobe, walking
 together, an AI familiar): the site's own figures and familiars, photographed on a clear ground from `tools/shots/`, in the
@@ -270,7 +270,12 @@ it is and the rules it keeps: `world/places/island/design.md`. How it works:
   back: `world/index.html?at=<place>&out`. The pictures are `world/places/vistas/` and `vistas/isle/`; retake them with
   `node tools/shots/shoot.mjs vistas isle`.
 - Addresses: `?at=<place>`, `&out` (facing away from it), `?tour`, `?film` (no buttons, for filming), `?quality=gentle|natural|bloom|enchanted`,
-  `?calm`. `?step` stops the clock for tests: `window.__isle.tick(seconds, draw)` lets time pass.
+  `?calm`. `?step` stops the clock for tests: `window.__isle.tick(seconds, draw)` lets time pass. `?shot=x,y,z,tx,ty,tz,fov` is a still
+  from anywhere (y under 0: metres above the ground there); the pictures on the home page and the map are taken with it
+  (`node tools/shots/shoot.mjs home`).
+- **Friends** (`world/src/together/`): the island is the room `garden`. `main.js` hands who is here to `over.friends()`, which shows them on
+  the corner map and the painted one; `meet()` flies there. Where someone is comes about eight times a second, so `people.js` carries a
+  flying friend on by their speed in between, and `aloft.js` gives them the flight clips, banks and dives she has herself.
 - The meadow that was here before, with the Tree speaking at its door, is `world/meadow.html` (`world/src/valley/`, `world/src/garden/`).
   Nothing links to it now; the Tree speaks on the island instead (**Speak with the Tree**).
 

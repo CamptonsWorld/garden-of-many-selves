@@ -6,8 +6,8 @@ standing where its pin is. People walk it, fly over it, tap the map to be flown 
 
 **Reference.** The painted map for the land; each place's own painting for the place.
 
-**The landmark.** The great Tree of Self. It is 33 m high and in view from almost everywhere; its door leads into the Heart
-of the Tree.
+**The landmark.** The great Tree of Self. It is 25 m high on its own hill and in view from almost everywhere; its door leads
+into the Heart of the Tree.
 
 **The hour.** One golden afternoon over the island, and each place keeps its own: walk toward the Moon Garden and night comes
 down, toward the Sun Terrace and it is morning. The light changes with distance, never at a line (`moods.js`).
@@ -26,7 +26,9 @@ minute. Seven gold coins lie in new spots each day (`coins.js`, `docs/DEN-AND-CO
 - The map (M, or the round corner map): tap a place and be flown there. The tour (T): 110 seconds over everything, with
   *Land here* at every place.
 - From the ground beside a place, *Step into* opens the place itself. Every place has a path back out to the same spot.
-- With reduced motion there is no flight in, no tour glide and no whale: you are simply put down where you asked to be.
+- Together: friends show on both maps, each in their own colour. *Fly to* takes you to someone's side.
+- With reduced motion there is no flight in and no whale, and you are simply put down where you asked to be. The tour flies only
+  for someone who starts it.
 
 **Rules to keep**
 1. The numbers in `world/src/island/plan.js` are the painting's: per cent across and down, the same as the pins in
@@ -41,5 +43,6 @@ minute. Seven gold coins lie in new spots each day (`coins.js`, `docs/DEN-AND-CO
 56 m of it (0.3 to 2.1 MB). On the gentle setting the grass is thinner, shadows are drawn less often and full weights come
 later. A phone draws 1 to 1.7 million triangles on the ground and half that from the air, in 100 to 190 draws.
 
-**Check after a change:** the arrival over the sea, one place on foot (round the back too), the same place from the air, the
+**Check after a change:** every doorstep (`footing()` in `walk.js` stands her on the highest stone under her feet, or she can be
+held in a joint), the arrival over the sea, one place on foot (round the back too), the same place from the air, the
 way in and the way back out, a phone held upright, and reduced motion.

@@ -1,5 +1,18 @@
 # State of the Garden
 
+**24 Dec 2026 · The whole Garden as one island you can fly over (on `dev`, for review).** Asked for by the team: refine every 3D
+place, and join them into one experience where people fly around and see every part of the Garden.
+- `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the
+  map to be flown anywhere, or take the 110-second tour. What it is and the rules it keeps: `world/places/island/design.md`.
+- Every 3D place was held beside its painting and refined, and the Cove was built anew after its own. Each has a path back out, to
+  its own door on the island. All the pictures shown on the way in and out were taken again.
+- A whale leaps as you arrive, gulls fly beside you, and seven gold coins lie in new spots each day.
+- Friends who walk with you show on both maps, *Fly to* takes you to them, and they fly the way you do.
+- Ways in: *Fly over the Garden* on the home page (its first gallery and the 3D card) and beside the painted map. The painted site
+  stays the main experience, and the map's own 3D relief is unchanged.
+- The small meadow that was here before is `world/meadow.html`; nothing links to it.
+- After changing a 3D place, run `node tools/island/bake.mjs <place>` and commit `world/island/`, or the island keeps the old one.
+
 **23 Dec 2026 · Your den and gold coins (on `dev`, for review).** Asked for by the team: a personal home garden everyone can
 decorate without end, showing everything they have made on the site, and coins for doing things there. The den is
 `world/den.html`, its painted page is `den.html`, and the rules, the prices and how to add a piece are in `DEN-AND-COINS.md`.
@@ -64,7 +77,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 43; the den is on `dev`).
+what is still open. **Last reviewed 24 Dec 2026** (production through PR 43; the den and the island are on `dev`).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -119,7 +132,7 @@ campaign are built but **parked** in `drafts/`.
 | **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
-| **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
+| **The 3D Garden** | The island (walk, fly, map, tour, coins), the Heart of the Tree hall, the 12 places, Fairy House, Heart Crystal Cave, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/island/`, `world/src/places/*`; `world/island/` is made by `tools/island/` | `world/places/island/design.md`, `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
@@ -181,8 +194,10 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
   line needs a new clip (`ui/voice/README.md`).
 - The open books, the galleries and the buttons have been checked in Chromium at desktop, laptop and phone sizes, not yet in
   Safari, on Windows or on a real phone.
-- Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
-- The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
+- The island has been tried in Chromium at desktop, laptop and phone sizes, not yet in Safari, on Windows, on a real phone or on a
+  real graphics card. The slow parts were counted, not felt: see "How light it stays" in its `design.md`.
+- Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet. (On the island
+  two browsers met through a room server on one computer.)
 - The Wardrobe has no "back to first steps" link.
 - Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
 - Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.
