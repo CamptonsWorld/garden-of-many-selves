@@ -166,7 +166,7 @@ export function createWater(land, notes, renderer) {
     again() { for (const q of Object.values(looks)) if (q.done >= 7) q.done = 0; },
   };
 }
-export async function create({ scene, land, places, renderer, plants, ground }) {
+export async function create({ scene, land, places, renderer, plants, ground, light }) {
   const w = createWater(land, places.list, renderer); scene.add(w.root);
-  return { ...w, update(camera) { for (let i = 0; i < 14; i++) if (!w.reflect(scene, camera.position, (id) => places.list[id].near, (on, cam) => { if (on) { ground.update(cam); plants.update(cam); } else { ground.update(camera); plants.update(camera); } })) break; } };
+  return { ...w, update(camera) { if (light.drawn) for (let i = 0; i < 14; i++) if (!w.reflect(scene, camera.position, (id) => places.list[id].near, (on, cam) => { if (on) { ground.update(cam); plants.update(cam); } else { ground.update(camera); plants.update(camera); } })) break; } };
 }

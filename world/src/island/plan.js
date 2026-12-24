@@ -88,7 +88,7 @@ export const STAIRS = ['climb', 'terrace', 'landing'];
 /** Where each place's path comes in: the spot to land on, or to step out at, facing its pin. */
 export const WAY_IN = Object.fromEntries(Object.entries({
   self: 'roots', grove: 'bench', pool: 'willow', intuition: 'stars', sun: 'terrace', moon: 'moon', labyrinth: 'hedge', oracle: 'bower', water: 'spring', crypt: 'cellar', library: 'books', atlas: 'desk', campfire: 'fire', cove: 'shore',
-}).map(([id, path]) => [id, at(...PATHS[path].at(-1))]).concat([['den', at(35.5, 53.7)], ['fairy', at(31.2, 53.2)]]));
+}).map(([id, path]) => [id, at(...PATHS[path].at(-1))]).concat([['den', at(35.5, 53.7)], ['fairy', at(31.2, 54.2)]]));
 
 // The flying tour, once round the island in the Trail's order: [across, down, metres over the ground or the sea, the place it
 // passes there, 'low' where it goes between the trees and not over them].

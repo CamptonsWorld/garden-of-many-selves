@@ -5,7 +5,9 @@
 //
 //   ?at=<place>  start on that place's path        &out  facing away from it, as if you had just stepped out
 //   ?out         before the great Tree's door, facing the garden        ?tour  the flying tour at once        &film  no buttons
-//   ?shot, ?step for the tools: nothing moves until window.__isle.tick(seconds) says so
+//   ?shot, ?step for the tools: nothing moves until window.__isle.tick(seconds) says so (?shot with ?at or ?out is the
+//                view on arriving there, without her in it: the picture a doorway shows; ?shot=x,y,z,tx,ty,tz,fov is the island
+//                seen from x,y,z towards tx,ty,tz, and a y below 0 means that far above the ground)
 import * as THREE from '../../vendor/three/three.module.js';
 import { roomRenderer } from '../lib/room-renderer.js';
 import { graphics } from '../lib/graphics.js';
@@ -39,7 +41,7 @@ import { createOver, ICON, sight } from './over.js';
 import { LIGHTS, OWN, pinOf, PLACES, WAY_IN } from './plan.js';
 
 const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), base = new URL('../../island/', import.meta.url);
-const shot = params.has('shot'), stepped = params.has('step') || shot, film = params.has('film');
+const shot = params.has('shot'), still = shot && !params.has('at') && !params.has('out'), stepped = params.has('step') || shot, film = params.has('film');
 const detail = graphics.profile, gentle = detail.paint === 0;
 const stage = async (k, line) => { $('loading-bar').style.width = `${Math.round(k * 100)}%`; if (line) $('loading-line').textContent = line; await new Promise((r) => setTimeout(r)); };
 document.documentElement.classList.toggle('calm', calm);
@@ -73,7 +75,7 @@ const finish = createFinish(renderer, { warmth: 0.07, saturation: 1.12 }), lines
 await stage(0.74, 'Letting the light in');
 const top = skyline({ land, places, plants, far, tree });
 const coins = createCoins({ scene, land, top, purse: shot || film ? null : window.GardenCoins });
-const solids = shot ? null : loadSolids(base, { land, places, plants, tree, bits });
+const solids = still ? null : loadSolids(base, { land, places, plants, tree, bits });
 solids?.catch(() => {});   // (said again where it is waited for)
 
 function fit() {
@@ -143,9 +145,9 @@ async function comeIn() {
   const w = await createWalk({ w: { root: new THREE.Group(), ground: (x, z) => land.heightAt(x, z) }, scene, camera, lit, roam, spots, as: me });
   walk = w; words = walkWords(w.own); w.hide(true);
   pilot = createPilot({ walk: w, land, onEnd: landed });
-  import('../places/companion.js').then(({ createCompanion }) => { friend = createCompanion({ scene, feet: () => w.walker.feet, yaw: () => w.walker.yaw, floorAt: w.floorAt, flying: () => w.flying }); }).catch(() => {});
+  if (!shot) import('../places/companion.js').then(({ createCompanion }) => { friend = createCompanion({ scene, feet: () => w.walker.feet, yaw: () => w.walker.yaw, floorAt: w.floorAt, flying: () => w.flying }); }).catch(() => {});
 }
-const coming = shot ? Promise.resolve() : comeIn().catch((e) => { console.warn('Walking could not start', e); over.note(words.cannot); });
+const coming = still ? Promise.resolve() : comeIn().catch((e) => { console.warn('Walking could not start', e); over.note(words.cannot); });
 
 // ---- coming in from the sea --------------------------------------------------------------------------------------------------------------------
 // While she is on her way, the eye comes in over the water, under the flowered arch and up over the garden to the Tree.
@@ -378,7 +380,9 @@ function offering() {
   return (LANDS[best] ??= { id: best, label: `Land at ${sight(best).name.replace(/^The /, 'the ').replace(/^Your /, 'your ')}`, run: () => go(best) });
 }
 const LANDS = {};
+const posed = still ? (params.get('shot') || '').split(',').map(Number) : [];
 function place(dt) {
+  if (posed.length > 5 && posed.every(Number.isFinite)) { const spot = (x, y, z) => [x, y < 0 ? Math.max(0, land.heightAt(x, z)) - y : y, z]; camera.position.set(...spot(...posed)); camera.fov = posed[6] ?? 50; camera.up.set(0, 1, 0); camera.lookAt(...spot(...posed.slice(3))); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return; }
   if (state === 'rails') { if (rails(dt) && walk) arrive(); return; }
   if (state === 'sit') {
     const a = seat.base + seat.yaw, p = seat.pitch - 0.12;
@@ -468,16 +472,18 @@ const warmed = (id) => { const s = sight(id); if (s && !navigator.connection?.sa
 
 // ---- ready -----------------------------------------------------------------------------------------------------------------------------------------------------------
 const straight = calm || params.has('via') || known(wanted) || params.has('out') || params.has('walk') || params.has('tour');
-if (straight && !shot) {
+if (straight && !still) {
   // (through a door, or straight to a place: she is on her feet before the veil lifts)
   await stage(0.84, 'Asking Lumina in');
   await coming;
-  if (walk) { setOut({ quick: true }); if (params.has('tour')) tour({ from: 'sea' }); }
+  if (walk) { setOut({ quick: true }); if (shot) walk.hide(true); else if (params.has('tour')) tour({ from: 'sea' }); }
 }
 // (coming in over the water: the whale leaps beside her way, nearer the middle where the picture is narrow)
 if (state === 'rails') { rails(0); if (!shot) life.leap(...(innerHeight > innerWidth ? [-17, 121] : [-4, 124]), -2.2, 1.1); } else walk.follow(0.016);
 camera.updateMatrixWorld();
 await stage(0.92, 'Mixing the paint');
+// (whoever arrives beside a place finds it whole)
+if (state !== 'rails') await places.ready(camera.position, base);
 await finish.ready(scene, camera);
 tick(0.016); tick(0.016);
 await stage(1);

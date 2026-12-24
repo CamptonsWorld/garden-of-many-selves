@@ -21,10 +21,10 @@ const MOOD = {
   self: ['#ffd9a0', 'white'], oracle: ['#c9a0ff', 'lavender'], grove: ['#bfe8a0', 'white'], pool: ['#9fd0ff', 'violet'], moon: ['#b9c8ff', 'lilac'], intuition: ['#9fb0ff', 'aster'],
   cove: ['#ffc17b', 'lilac'], water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
 };
-/** The doorways, in the order the Garden's loop walks them; the first is the way back out to the meadow. */
+/** The doorways, in the order the Garden's loop walks them; the first is the way back out to the island. */
 const WAYS = PLACES.map(([id, name, href], i) => ({
   id, name, href, a: i * SECT, out: id === 'self', glow: MOOD[id]?.[0] ?? '#ffc873', flower: MOOD[id]?.[1] ?? 'violet',
-  vista: `./places/vistas/${id === 'self' ? 'meadow' : id}.webp`, painting: `../ui/thumbs/${id}-path.webp`,
+  vista: `./places/vistas/${id === 'self' ? 'garden' : id}.webp`, painting: `../ui/thumbs/${id}-path.webp`,
   /** Where stepping through leads: on your feet, told that you came this way. */
   to: id === 'self' ? './index.html?out&via=heart' : `${href}?walk&via=heart`,
 }));

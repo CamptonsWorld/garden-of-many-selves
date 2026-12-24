@@ -83,6 +83,11 @@ export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
       p.state = 'coming';
       return (p.coming = fetchCrate(new URL(`${id}.bin`, base)).then((c) => { p.near = build(c, p, p.k, false); p.near.visible = false; p.state = 'here'; }).catch((e) => { p.state = 'far'; console.warn(`${id} stays far`, e); }));
     },
+    /** The full weight of what stands round `eye`, for whoever arrives there: waits for it, but no longer than `most` seconds. */
+    async ready(eye, base, most = 5) {
+      const near = Object.values(this.list).filter((p) => Math.hypot(eye.x - p.x, eye.z - p.z) < nearAt); if (!near.length) return;
+      await Promise.race([Promise.all(near.map((p) => this.fetch(p.id, base))), new Promise((r) => setTimeout(r, most * 1000))]);
+    },
     /** Brings places near and lets them go again as the eye moves. */
     update(eye, dt, base, quick = false) {
       for (const p of Object.values(list)) {

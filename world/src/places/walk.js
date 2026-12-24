@@ -88,6 +88,7 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   scene.add(body);
   const animator = new Animator(man);
   walker = new Player({ RAPIER, world: physics, man, animator, spawn, yaw: yaw0, tuning: { ...TUNING, radius: 0.24, height: 1.7, stepHeight: 0.32, jumpHeight: 0.5 } });
+  body.position.copy(walker.feet);   // (the eye looks for her there, also before her first step)
   physics.step();
 
   // ---- the eye behind her --------------------------------------------------------------------------------------------------
@@ -284,7 +285,7 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     zoom(k) { eye.want = clamp(eye.want + k * 0.35, 1.6, Math.max(6, most - 1)); },
     hide(on) { hidden = on; body.visible = !on; },
     /** Back at the way in, or wherever she is put. */
-    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, floor(x, z, (roam.y ?? w.ground(x, z)) + 1.2)); walker.visualY = walker.feet.y; walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
+    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, floor(x, z, (roam.y ?? w.ground(x, z)) + 1.2)); walker.visualY = walker.feet.y; body.position.copy(walker.feet); walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
     /** Puts her in the air at a point, heading `yaw`, already under way at `speed` metres a second. */
     aloft(x, y, z, yaw, speed = 0) {
       wing?.stop(false, true); put(x, z, y);

@@ -139,6 +139,8 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
   };
   const light = {
     near, wide, fill, hemi, bright: 1, haze: 1, place: null, k: 0,
+    /** Whether the shadows have been drawn yet: until then nothing in this paint can be. */
+    get drawn() { return !!(near.shadow.map && wide.shadow.map); },
     /** Where you are decides the hour. `quick`: at once, not over a few seconds. */
     mood(at, high, dt, quick = false) {
       let best = null, k = 0;

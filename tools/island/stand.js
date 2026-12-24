@@ -91,6 +91,17 @@ function finer(m, most) {
   }
   return m;
 }
+/**
+ * Shade, evened out over a hand's breadth or two. Where few corners are left, a stone's one corner in the dark of its joint
+ * would darken the whole stone; so every corner takes most of its shade from the most open one close by.
+ */
+function even(m, wide = 0.32) {
+  if (m.glowing) return m;
+  const v = m.v.slice(), open = new Map(), cells = (a, tell) => { for (let k = 0; k < 8; k++) tell((Math.imul(Math.floor(v[a] / wide + (k & 1) * 0.5), 73856093) ^ Math.imul(Math.floor(v[a + 1] / wide + ((k >> 1) & 1) * 0.5), 19349663) ^ Math.imul(Math.floor(v[a + 2] / wide + (k >> 2) * 0.5), 83492791)) * 8 + k); };
+  for (let a = 0; a < v.length; a += W) cells(a, (key) => { if (!(open.get(key) >= m.v[a + 11])) open.set(key, m.v[a + 11]); });
+  for (let a = 0; a < v.length; a += W) { let most = 0; cells(a, (key) => { most = Math.max(most, open.get(key)); }); v[a + 11] = m.v[a + 11] * 0.2 + most * 0.8; }
+  return { ...m, v };
+}
 const triangles = (list) => Math.round(list.reduce((s, m) => s + m.i.length, 0) / 3);
 
 /**
@@ -197,7 +208,7 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
   const close = near.map((m) => (m.size > 0.9 ? thin(m, m.size < 2.8 ? 0.0012 : 0.004) : m)); // (a small thing keeps what lies on it: a dial on its plate, boards on their table)
 
   // ---- the far weight: big shapes only, in few corners -------------------------------------------------------------------------------
-  const far = close.filter((m) => m.size > 0.3 || m.glowing).map((m) => thin(m, 0.055, 0, [0.02, 0.02, 0.02, 0.01, 0.01, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], ['ErrorAbsolute', 'Prune'])).filter((m) => m.i.length);
+  const far = close.filter((m) => m.size > 0.3 || m.glowing).map((m) => thin(even(m), 0.055, 0, [0.02, 0.02, 0.02, 0.01, 0.01, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], ['ErrorAbsolute', 'Prune'])).filter((m) => m.i.length);
 
   // ---- the walker's weight: what can be stood on or bumped into, as bare shapes, up to a little over a head --------------------------------
   const walk = { pos: [], idx: [] };
