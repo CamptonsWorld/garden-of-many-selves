@@ -1,6 +1,6 @@
 # The Garden of Many Selves Tarot, and the Mystery Box
 
-Status: concept draft, 18 Dec 2026. Card names, the cast and the guidebook are for Dani and the team to decide.
+Status: concept draft, 18 Dec 2026; monthly packet added 23 Dec 2026. Card names, the cast and the guidebook are for Dani and the team to decide.
 Use `ART-STYLE.md` (STYLE block, places) and `CHARACTERS.md` (CHARACTER blocks) with every prompt here.
 
 ## The deck
@@ -84,9 +84,28 @@ The *Cast* column is a suggestion. Each real person approves their card before i
 
 ## The Mystery Box
 
-A seasonal box that brings the Garden into your hands. A surprise, but an honest one.
+The Garden in your hands. A surprise, but an honest one. It comes in two sizes *(decided 23 Dec 2026; prices and dates are
+still proposals)*: a flat **monthly packet**, and a **season box** four times a year for what can't go flat. A packet that posts
+as a large envelope costs far less to send than the smallest parcel, which is what makes a monthly rhythm affordable.
 
-**Every box always holds**
+### The monthly packet ($12, US postage included)
+
+1. **Something to build:** the month's pop-up scene. Twelve make a whole book (`POP-UP-BOOK.md`).
+2. **Something to keep:** two Major Arcana cards. All 22 arrive in eleven months; the twelfth brings two extra cards.
+3. **Something to read:** a short letter with one of the team's tales (`EBOOK.md`).
+4. **Something to do:** a practice card from that place, approved by Dani.
+5. **Something hidden:** a code that puts a matching object in your den on the site.
+
+- Everyone gets the same packet each month. The surprise is which place comes next.
+- Start with 60 members, time the packing, then raise the limit. Print a few extra so that late joiners can buy missed scenes.
+- Keep it flat, bendable, even and under 13 oz, or the post office charges it as a parcel. No pins, stones or seeds.
+- Post samples across the country before opening the list.
+
+### The season box ($68)
+
+First one: summer solstice 2027, at most 50, made only after enough pre-orders.
+
+**Every season box always holds**
 1. **Something to read:** a short illustrated story from the ebook world, or a seasonal letter from Lumina.
 2. **Something to hold:** a keepsake (a tarot card of the season, a pin, a pressed-flower card, a small crystal, sourced
    ethically).
@@ -99,7 +118,8 @@ A seasonal box that brings the Garden into your hands. A surprise, but an honest
 **Honest rules**
 - The product page says exactly what kinds of things are always inside and their typical value; the surprise is which.
 - No paid random "rare pulls"; every box of a season is equal.
-- If sold as a subscription: easy online cancel, a reminder before each renewal, and follow auto-renewal laws.
+- Subscriptions: clear terms and consent before the first charge, online cancel at any time, a yearly reminder with the price
+  and how to stop, notice before any price change, and follow auto-renewal laws. The same for everyone, wherever they live.
 - Packaging is plastic-free and recyclable or compostable; shipping emissions are counted in the Mission Fund.
 - Products from Kickstart Creators can be featured, credited, and paid for.
 

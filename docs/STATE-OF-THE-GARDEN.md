@@ -1,5 +1,9 @@
 # State of the Garden
 
+**23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
+order in which products open with little money up front, coins that become small store discounts, and ten website ideas. Decided so
+far: a flat packet each month and a bigger box each season. See `POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
+
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
   them, on one soft shape without rings or outlines. Pointing at a button adds light and moves nothing. Gold is the one main
@@ -52,7 +56,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 42).
+what is still open. **Last reviewed 23 Dec 2026** (production through PR 43).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -77,7 +81,8 @@ campaign are built but **parked** in `drafts/`.
 1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
 2. Check who owns the files you are about to touch. If another area owns them, ask through the team rather than edit.
 3. Keep the retired /test/ paths redirect-only. See the archive below. Never rename a `localStorage` key without migrating it.
-4. Work on a fresh branch and open a PR. Merging to `main` puts it live: it needs a person's clear yes for that PR.
+4. Work on a fresh branch cut from `dev` and open a PR into `dev`. Merging `dev` to `main` puts it live: it needs a person's
+   clear yes for that PR.
 5. When you finish, update this page (and its date), so the next one of us is caught up too.
 
 **Waiting on the team right now:** see *Open* at the bottom.
@@ -89,6 +94,7 @@ campaign are built but **parked** in `drafts/`.
 | | |
 |---|---|
 | Live site | `https://gardenofmanyselves.com` = GitHub Pages from `main` of `CamptonsWorld/garden-of-many-selves` (public) |
+| Next group of changes | Branch `dev`, cut from `main` on 23 Dec 2026 at the team's ask. Pull requests go there first; nothing on it is live. It has no web address of its own. |
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
 | 3D work branch | Keep Campton’s lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
@@ -148,6 +154,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
 - Tarot: guidebook author(s), traditional names or not; ebook title.
+- Whether the hardcover pop-up book's campaign replaces the $500,000 year; who hand-finishes the paintings for print.
 - When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
   appears by itself).
 
