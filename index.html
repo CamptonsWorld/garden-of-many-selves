@@ -157,9 +157,9 @@ body{overflow-x:hidden}
 /* places rail */
 .hm-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:clamp(14px,2vw,26px)}
 .hm-offer{position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:22px;overflow:hidden;isolation:isolate;border:1px solid rgba(233,201,131,.42);background:url(ui/orn/grain.svg),linear-gradient(180deg,#11231c,#08130f);box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.14),0 30px 60px -30px #000}
-.hm-offer-art{position:relative;height:clamp(200px,26vw,300px);overflow:hidden}
+.hm-offer-art{position:relative;height:clamp(230px,27vw,350px);overflow:hidden}
 .hm-offer-art img{width:100%;height:100%;object-fit:cover;border-radius:0!important;transform:scale(1.03);transition:transform 1.4s var(--g-ease)}
-.hm-offer-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#0d1d17)}
+.hm-offer-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,#0d1d17)}
 .hm-offer:hover .hm-offer-art img{transform:scale(1.1)}
 .hm-offer-body{position:relative;padding:4px clamp(20px,2.6vw,34px) clamp(22px,2.6vw,30px);margin-top:-46px}
 .hm-offer h3{margin:.3rem 0 .4rem;font:500 clamp(1.6rem,2.4vw,2.2rem)/1.1 var(--g-display);color:#fbe7b4}
@@ -174,6 +174,7 @@ body{overflow-x:hidden}
 .hm-after{margin:clamp(16px,2.4vh,26px) 0 0}
 .hm-join{display:grid;justify-items:start;gap:14px;max-width:47ch}.hm-join p{margin:0;font:1.18rem/1.55 var(--g-text);color:#e8dfcb}.hm-join [hidden]{display:none}
 .hm-offer .fine{margin:.9rem 0 0;font-size:.85rem;color:#b9b19f}
+.hm-credit{margin:.8rem 4px 0;font:1rem/1.4 var(--g-text);color:#b9b19f}
 /* take-home pieces */
 .hm-pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,1.6vw,20px);margin-top:clamp(16px,2vw,24px)}
 .hm-piece{position:relative;display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(17,35,28,.9),rgba(8,19,15,.94));border:1px solid rgba(233,201,131,.3);transition:transform .45s var(--g-ease),border-color .3s,box-shadow .4s}
@@ -418,20 +419,21 @@ body{overflow-x:hidden}
   <header class="hm-head g-reveal"><div><p class="eyebrow">Healing Waters · Work with Dani</p><h2 id="hm-sessions">Sessions with Dani</h2></div><p>Personal readings and Reiki. Here is how each one flows. Current prices, availability and booking live at Dani Downloads.</p></header>
   <div class="hm-offers">
    <article class="hm-offer g-reveal">
-    <div class="hm-offer-art"><img src="art/oracle-room-small.webp" alt="A reading table with three card decks, a veiled crystal ball and a lamp" loading="lazy"></div>
+    <div class="hm-offer-art"><img src="art/photos/reading-small.webp" srcset="art/photos/reading-small.webp 720w, art/photos/reading.webp 1440w" sizes="(max-width:1040px) 94vw, 600px" style="object-position:50% 4%" alt="Two hands beside an arc of cards on a round wooden table, one card drawn, in candlelight" loading="lazy"></div>
     <div class="hm-offer-body"><p class="eyebrow">Personal reading</p><h3>General Question Reading</h3><p>Bring one question or situation you’d like to explore.</p>
      <ol class="hm-steps"><li><b>Bring a question</b>Choose one question or situation that’s on your mind.</li><li><b>The reading</b>Dani offers a reading around what you brought.</li><li><b>Take it with you</b>Keep what resonates. Note it in your Atlas if you like.</li></ol>
      <div class="hm-acts"><a class="button primary" href="services.html#reading">See how it flows</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">Check availability ↗</a></div>
      </div>
    </article>
    <article class="hm-offer g-reveal">
-    <div class="hm-offer-art"><img src="art/water-room-small.webp" alt="A mossy water shrine with a glowing spiral symbol and a small pool" loading="lazy"></div>
+    <div class="hm-offer-art"><img src="art/photos/reiki-small.webp" srcset="art/photos/reiki-small.webp 720w, art/photos/reiki.webp 1440w" sizes="(max-width:1040px) 94vw, 600px" style="object-position:50% 22%" alt="One hand held just above someone lying under a soft blanket, the other resting lightly on it" loading="lazy"></div>
     <div class="hm-offer-body"><p class="eyebrow">Complementary wellness</p><h3>Reiki Sessions</h3><p>A quiet space to pause and receive.</p>
      <ol class="hm-steps"><li><b>Arrive</b>Settle in. There’s nothing you need to prepare.</li><li><b>Receive</b>A quiet session of Reiki with Dani.</li><li><b>Return gently</b>Take a moment before stepping back into your day.</li></ol>
      <div class="hm-acts"><a class="button primary" href="services.html#reiki">See how it flows</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">Check availability ↗</a></div>
      </div>
    </article>
   </div>
+  <p class="hm-credit">Photos by Anastasia Shuraeva and Anete Lusina, from Pexels.</p>
   <div class="hm-pieces">
    <a class="hm-piece g-reveal" href="https://planoly.store/danidownloads" target="_blank" rel="noopener"><img src="art/library-room-small.webp" alt="" loading="lazy"><span><small>The shop</small><b>Dani Downloads ↗</b><span>Booking, current details and Dani’s pieces to take home.</span></span></a>
    <a class="hm-piece g-reveal" href="services.html#recordings"><img src="art/moon-room-small.webp" alt="" loading="lazy"><span><small>In development</small><b>Guided Recordings</b><span>Dani’s original audio and self-paced practices, as they’re ready.</span></span></a>

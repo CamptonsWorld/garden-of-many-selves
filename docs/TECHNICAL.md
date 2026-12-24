@@ -48,8 +48,8 @@ first frame; other pages wait for `ui/garden-ui.js` to add it.
 
 ## The open books (23 Dec 2026)
 
-Everything here is drawn from the Garden's own paintings by the scripts in `tools/book/`; nothing is a photograph of paper.
-Run one again only when the painting it reads changes.
+The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
+else is cut from the Garden's own paintings. Run one again only when the painting it reads changes.
 
 - **`GardenBook(el)`** (`ui/book.js`, `ui/book.css`): an open book with bookmarks, for the opening (`index.html#story`) and
   the Atlas. `turn(spread)` turns a real curling page, `open()` swings the cover open, and `wake()` lets a book already lying
@@ -61,13 +61,17 @@ Run one again only when the painting it reads changes.
 - **`GardenWisp`** (`ui/wisp.js`): a guided tour of any page. It flies to each stop, scrolls there, dims everything else and
   says one line. Its words are the wisp's, not Lumina's, so they have no voice clips.
 - **`GardenPopbook`** (`ui/popbook.js`, pieces in `ui/popup-pieces.js`): the map as a pop-up book in plain CSS 3D, no WebGL.
-  `popup.py` cuts the places out of the map painting, `desk.py` draws the writing desk. The cover opens once in a visit
+  `popup.py` cuts the places out of the map painting, `desk.py` clears the painted book off the writing desk
+  (`art/atlas-room.webp`) so the pop-up book can lie there. The cover opens once in a visit
   (sessionStorage `garden-map-opened`). `map.html?3d` still opens the 3D map. A visit that starts inside a place
   (`map.html#arrive-pool`) shows that place's painting from the first moment (`w-inside`).
 - **`GardenGallery(host, items)`** (`ui/gallery.js`): one thing at a time in a hollow cut into the page (`niche.py`), used
   twice on the home page. It moves on by itself every nine seconds, waits for the mouse, the keyboard, the pause button or
   when out of sight, stops once someone uses it by touch, and never starts for anyone who asks for less motion. Without
   scripts the "Make it yours" list is plain links.
+
+**Photographs.** Real ones live in `art/photos/`, apart from the paintings, each credited in `world/CREDITS.md` and on the
+page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions (home page and `services.html`).
 
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns

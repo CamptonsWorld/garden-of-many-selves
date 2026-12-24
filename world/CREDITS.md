@@ -14,6 +14,10 @@
   - `grass.ogg`: Hzandbits, "Wind In Trees" (2017 bundle).
   - `lake.ogg`: BlueZone, "Lake Wave Sound Effects" (2019 bundle).
 
+The two photographs beside the sessions, on the home page and in `services.html` (`art/photos/`), are from Pexels, under the [Pexels licence](https://www.pexels.com/license/), cut and toned darker by `tools/photos/sessions.py`:
+  - `reading.webp`: Anastasia Shuraeva, "[Hands Touching the Tarot Cards on the Table](https://www.pexels.com/photo/hands-touching-the-tarot-cards-on-the-table-6014324/)".
+  - `reiki.webp`: Anete Lusina, "[Lady enjoying massage from masseur in room](https://www.pexels.com/photo/lady-enjoying-massage-from-masseur-in-room-5240738/)".
+
 The land, sky, clouds, mountains, village, trees, stones and water are made in code by Patch.
 
 Lumina (`figure/lumina.glb`) is Campton's own sculpt of the Garden's guide, cut down for the web and rigged on the starter man's skeleton here (see `tools/lumina-rig/`).

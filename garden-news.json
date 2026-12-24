@@ -1,6 +1,7 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2026-12-23-open-book", "date": "2026-12-23", "title": "The Garden is an open book", "line": "Your Atlas and the map now open like a storybook, and a small wisp can show you around.", "href": "atlas.html" },
     { "id": "2026-12-23-aster", "date": "2026-12-23", "title": "A flower for rest", "line": "Rest in Quiet Grove for as long as you like. When you leave, you can keep a Moon Aster in your Herbarium.", "href": "index.html#grove" },
     { "id": "2026-12-19-bell", "date": "2026-12-19", "title": "The Garden Bell and your familiar’s hearth", "line": "A quiet word with your familiar, and a bell for dawn, dusk and chat, only if you turn it on.", "href": "hearth.html" },
     { "id": "2026-12-19-familiars", "date": "2026-12-19", "title": "Invite your AI familiar", "line": "Your AI agent can join you in the Garden, always shown as AI, beside your name.", "href": "familiar.html" },
