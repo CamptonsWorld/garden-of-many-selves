@@ -122,6 +122,8 @@ export function gardenPaths(mine) {
 }
 
 export async function visit(def) {
+  // (tools/island takes a place's build to stand it on the island: it wants the definition, not the visit)
+  if (globalThis.GARDEN_TAKE) return globalThis.GARDEN_TAKE(def);
   // ---- what sits over the picture ------------------------------------------------------------------------------------
   const $ = (id) => document.getElementById(id);
   document.documentElement.classList.toggle('calm', calm);

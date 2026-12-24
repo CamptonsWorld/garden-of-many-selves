@@ -95,7 +95,7 @@ export function workshop({ phone = false } = {}) {
   const deck = (mat, o = {}) => { if (!decks.has(mat)) decks.set(mat, { cards: new Cards(), o }); return decks.get(mat).cards; };
 
   // ---- ground -------------------------------------------------------------------------------------------------------------
-  let ground = () => 0, pathDistance = () => 99;
+  let ground = () => 0, pathDistance = () => 99, soilAt = (x, z, c) => c.set('#5d452c');
   /**
    * The lie of the land. `paths`: lists of [x, z]; `clear`: rounds kept level [x, z, r]; `shape(x, z, y)` has the last word
    * on height; `tint(x, z, d, colour)` on colour.
@@ -118,14 +118,16 @@ export function workshop({ phone = false } = {}) {
     for (let i = 0; i < p.count; i++) { const x = f(p.getX(i)), z = f(p.getZ(i)); p.setXYZ(i, x, ground(x, z), z); uv.setXY(i, x * 0.6, z * 0.6); }
     g.computeVertexNormals();
     const C = { soil: hex(soil), moss: hex(moss), deep: hex(deep), litter: hex(litter), path: pathColor && hex(pathColor) };
-    tinted(g, (a, n, c) => {
-      const d = pathDistance(a.x, a.z), q = fbm(a.x * 1.1, a.z * 1.1, 4), h = fbm(a.x * 0.5 + 9, a.z * 0.5);
+    soilAt = (x, z, c) => {
+      const d = pathDistance(x, z), q = fbm(x * 1.1, z * 1.1, 4), h = fbm(x * 0.5 + 9, z * 0.5);
       c.copy(C.soil).lerp(C.moss, ease((d - width * 0.6 + (q - 0.5) * 1.3) * 1.5));
       c.lerp(C.deep, ease((h - 0.45) * 3) * 0.6).lerp(C.litter, ease((q - 0.6) * 5) * 0.45);
       if (C.path) c.lerp(C.path, ease((width + 0.12 - d + (q - 0.5) * 0.35) * 4));
-      tint?.(a.x, a.z, d, c);
-    });
-    add(g, std({ map: paints.ground(4), vertexColors: true, roughness: 1 }), { cast: false });
+      tint?.(x, z, d, c);
+      return c;
+    };
+    tinted(g, (a, n, c) => soilAt(a.x, a.z, c));
+    add(g, std({ map: paints.ground(4), vertexColors: true, roughness: 1 }), { cast: false }).name = 'land';
     return ground;
   }
   /**

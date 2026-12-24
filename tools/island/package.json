@@ -1,0 +1,7 @@
+{
+  "name": "garden-island-tools",
+  "private": true,
+  "description": "Makes world/island/ from the 3D places' own code. Only needed when a place or a model changes; the site itself needs none of this.",
+  "type": "module",
+  "dependencies": { "meshoptimizer": "0.24.0", "three-mesh-bvh": "0.9.1" }
+}

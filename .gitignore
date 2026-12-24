@@ -5,3 +5,6 @@
 **/media/pile-*.mp4
 **/media/poster-*.jpg
 **/ui/thumbs/poster-*.webp
+
+# The island tool's two development packages (tools/island/package.json)
+tools/island/node_modules/
