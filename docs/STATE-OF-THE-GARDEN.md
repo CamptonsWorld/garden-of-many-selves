@@ -1,5 +1,30 @@
 # State of the Garden
 
+**24 Dec 2026 · The whole Garden as one island you can fly over (PR 48, on `dev`, for review).** Asked for by the team: refine every 3D
+place, and join them into one experience where people fly around and see every part of the Garden.
+- `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the
+  map to be flown anywhere, or take the 110-second tour. What it is and the rules it keeps: `world/places/island/design.md`.
+- Every 3D place was held beside its painting and refined, and the Cove was built anew after its own. Each has a path back out, to
+  its own door on the island. All the pictures shown on the way in and out were taken again.
+- A whale leaps as you arrive, gulls fly beside you, and seven gold coins lie in new spots each day.
+- Friends who walk with you show on both maps, *Fly to* takes you to them, and they fly the way you do.
+- Ways in: *Fly over the Garden* on the home page (its first gallery and the 3D card) and beside the painted map. The painted site
+  stays the main experience, and the map's own 3D relief is unchanged.
+- The small meadow that was here before is `world/meadow.html`; nothing links to it.
+- After changing a 3D place, run `node tools/island/bake.mjs <place>` and commit `world/island/`, or the island keeps the old one.
+
+**23 Dec 2026 · Your den and gold coins (on `dev`, for review).** Asked for by the team: a personal home garden everyone can
+decorate without end, showing everything they have made on the site, and coins for doing things there. The den is
+`world/den.html`, its painted page is `den.html`, and the rules, the prices and how to add a piece are in `DEN-AND-COINS.md`.
+- 215 decorations, eight homes, six places, four seasons; walk about in it, photograph it, film it, send a link to it.
+- Pressed flowers, moments, dreams, tended days, intentions, quests, stars, places and friends grow there by themselves.
+- Every painted page now gives a small thank-you when coins come. The site makes no promise of discounts.
+- New ways in: the first sheet under "Make it yours" on the home page, the Menu's "Your own pages", and the profile.
+
+**23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
+order in which products open with little money up front, coins that become small store discounts, and ten website ideas. Decided so
+far: a flat packet each month and a bigger box each season. See `POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
+
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
   them, on one soft shape without rings or outlines. Pointing at a button adds light and moves nothing. Gold is the one main
@@ -52,7 +77,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 42).
+what is still open. **Last reviewed 24 Dec 2026** (production through PR 43; the den and the island are on `dev`).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -77,7 +102,8 @@ campaign are built but **parked** in `drafts/`.
 1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
 2. Check who owns the files you are about to touch. If another area owns them, ask through the team rather than edit.
 3. Keep the retired /test/ paths redirect-only. See the archive below. Never rename a `localStorage` key without migrating it.
-4. Work on a fresh branch and open a PR. Merging to `main` puts it live: it needs a person's clear yes for that PR.
+4. Work on a fresh branch cut from `dev` and open a PR into `dev`. Merging `dev` to `main` puts it live: it needs a person's
+   clear yes for that PR.
 5. When you finish, update this page (and its date), so the next one of us is caught up too.
 
 **Waiting on the team right now:** see *Open* at the bottom.
@@ -89,6 +115,7 @@ campaign are built but **parked** in `drafts/`.
 | | |
 |---|---|
 | Live site | `https://gardenofmanyselves.com` = GitHub Pages from `main` of `CamptonsWorld/garden-of-many-selves` (public) |
+| Next group of changes | Branch `dev`, cut from `main` on 23 Dec 2026 at the team's ask. Pull requests go there first; nothing on it is live. It has no web address of its own. |
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
 | 3D work branch | Keep Campton’s lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
@@ -105,11 +132,12 @@ campaign are built but **parked** in `drafts/`.
 | **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
-| **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
+| **The 3D Garden** | The island (walk, fly, map, tour, coins), the Heart of the Tree hall, the 12 places, Fairy House, Heart Crystal Cave, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/island/`, `world/src/places/*`; `world/island/` is made by `tools/island/` | `world/places/island/design.md`, `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
+| **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
@@ -127,6 +155,8 @@ something visitors would care about goes live.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
+- **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
+  **Den link** = a link that shows a den. The **Fairy House** and the **Heart of the Tree** are places in the Garden, not dens.
 - Joining never shows keys or codes: say "your picture", "your Garden file", "friend link".
 
 ## What a visitor keeps (browser only; never rename without migrating)
@@ -137,7 +167,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
 `garden-chat-v1` · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
@@ -148,6 +178,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
 - Tarot: guidebook author(s), traditional names or not; ebook title.
+- Whether the hardcover pop-up book's campaign replaces the $500,000 year; who hand-finishes the paintings for print.
 - When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
   appears by itself).
 
@@ -158,12 +189,15 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- The den has been tried in Chromium at desktop and phone sizes, not yet in Safari, on Windows or on a real phone.
 - Lumina's map line still says "choose an outlined place"; on the paper map the places stand up from the page instead. A new
   line needs a new clip (`ui/voice/README.md`).
 - The open books, the galleries and the buttons have been checked in Chromium at desktop, laptop and phone sizes, not yet in
   Safari, on Windows or on a real phone.
-- Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
-- The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
+- The island has been tried in Chromium at desktop, laptop and phone sizes, not yet in Safari, on Windows, on a real phone or on a
+  real graphics card. The slow parts were counted, not felt: see "How light it stays" in its `design.md`.
+- Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet. (On the island
+  two browsers met through a room server on one computer.)
 - The Wardrobe has no "back to first steps" link.
 - Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
 - Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.

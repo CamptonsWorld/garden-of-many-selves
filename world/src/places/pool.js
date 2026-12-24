@@ -13,12 +13,12 @@ async function build(w) {
   const { root, add, leaf } = w, sun = V(2.5, 3.2, -9);
   w.land({ paths: [[[0.5, 13], [-0.3, 10], [0.4, 7.4], [0.1, 5.2], [-0.35, 4]], [[0.3, -4.4], [0.8, -5.6], [1.6, -8]]], width: 0.62, clear: [[0.5, 6, 0.7], [0.7, -5.1, 0.6]], soil: '#5c4a3e', moss: '#5c6f34', deep: '#33472d', litter: '#7b5a3c', pathColor: '#6d5645', rise: 2.6,
     shape: (x, z, y) => { const e = shore(x, z), bank = Math.max(y, -0.03) + 0.04; return e < 1 ? lerp(-0.9, -0.14, ease((e - 0.35) / 0.6)) : lerp(-0.14, bank, ease((e - 1) / 0.14)); },
-    tint: (x, z, d, c) => { const e = shore(x, z); if (e < 1.08) c.lerp(new THREE.Color('#2c3226'), ease((1.08 - e) * 6)); } });
+    tint: (x, z, d, c) => { const e = shore(x, z); if (e < 1.08) c.lerp(new THREE.Color('#2c3226'), ease((1.08 - e) * 6)); else if (d < 1.4) c.lerp(new THREE.Color('#5c6b30'), ease((fbm(x * 1.4 + 4, z * 1.4) - 0.4) * 5) * 0.7); } });
   const outline = new THREE.Shape(Array.from({ length: 90 }, (_, i) => { const a = (i / 90) * TAU, k = 1.14 / (shore(Math.cos(a) * RX, Math.sin(a) * RZ)); return new THREE.Vector2(Math.cos(a) * RX * k, -Math.sin(a) * RZ * k); }));
-  const water = w.water(outline, { y: LEVEL, deep: '#0c2730', shallow: '#3c5a4c', mirror: 0.92, chop: calm ? 0.1 : 0.17, flow: [0.006, 0.004], tint: '#e6f3f2', amber: 0.95, murk: 0.3, res: 0.6 });
+  const water = w.water(outline, { y: LEVEL, deep: '#0a2029', shallow: '#3c5a4c', mirror: 0.94, chop: calm ? 0.1 : 0.17, flow: [0.006, 0.004], tint: '#a3b4c4', amber: 1.3, murk: 0.3, res: 0.6 });
 
   // ---- stones ---------------------------------------------------------------------------------------------------------------
-  for (const [x, z, a, b, n] of [[-0.85, 2.85, 0.34, 0.3, 1], [-0.4, 3.75, 0.36, 0.33, 2], [0.0, 4.5, 0.37, 0.34, 3], [0.15, 5.1, 0.36, 0.36, 4], [0.0, 5.75, 0.35, 0.33, 5], [0.25, 6.4, 0.34, 0.33, 6]]) w.flags([x - 0.01, x, z - 0.01, z], () => true, { step: 1, size: [a, a * 1.02], seed: 60 + n, lift: Math.max(0, LEVEL + 0.05 - w.ground(x, z)) });
+  for (const [x, z, a, b, n] of [[-0.85, 2.85, 0.34, 0.3, 1], [-0.4, 3.75, 0.36, 0.33, 2], [0.0, 4.5, 0.37, 0.34, 3], [0.15, 5.1, 0.36, 0.36, 4], [0.0, 5.75, 0.35, 0.33, 5], [0.25, 6.4, 0.34, 0.33, 6], [0.05, 7.05, 0.36, 0.33, 7], [0.4, 7.7, 0.34, 0.36, 8], [0.1, 8.35, 0.37, 0.34, 9], [-0.2, 9.0, 0.35, 0.34, 10], [-0.15, 9.7, 0.36, 0.35, 11], [-0.4, 10.4, 0.35, 0.35, 12]]) w.flags([x - 0.01, x, z - 0.01, z], () => true, { step: 1, size: [a, a * 1.02], seed: 60 + n, lift: Math.max(0, LEVEL + 0.05 - w.ground(x, z)) });
   // the flat sitting stone: a boulder with its top worn level
   const seat = add(sheet(48, 30, (u, v, q) => {
     const a = u * TAU, t = v, r = (t < 0.4 ? t / 0.4 : 1) * (1 + 0.16 * (fbm(Math.cos(a) * 1.5 + 4, Math.sin(a) * 1.5) - 0.5) * 2) * (t > 0.4 ? 1 + 0.1 * Math.sin((t - 0.4) * 4) : 0.97), k = t > 0.4 ? (t - 0.4) / 0.6 : 0;
@@ -38,9 +38,9 @@ async function build(w) {
   const lamp = w.lantern([-2.35, 1.62, 2.75], { scale: 1.4, hang: 0.78, strength: 2.6, reach: 6 });
   for (const [x, z, s, n] of [[-3.1, -4.6, 0.9, 1], [-2.5, -5.2, 0.95, 2], [-0.7, -5.0, 0.9, 3], [2.9, -4.9, 1, 4], [3.4, -5.4, 1, 5], [5.1, -1.6, 1.05, 7], [5.6, -0.7, 1.05, 8], [-5.6, -1.6, 0.9, 10], [0.1, -7.4, 1, 11], [5.6, 4.6, 1, 13]]) w.tree('birch', x, z, { leaves: spring, scale: s, seed: n });
   w.woods({ seed: 41, count: 54, from: 6.4, to: 23, apart: 2, avoid: (x, z) => shore(x, z) < 1.3 || (z > 3 && Math.abs(x) < 4.4), mix: [['birch', spring, 5], ['oak', dim, 3], ['young', spring, 2], ['young', plum, 1]] });
-  w.farWoods({ sky: ['#3f4a5c', '#75718c', '#8d7c8c', '#4a4c58'], layers: [['#6c7480', '#8b8274', '#5f6779'], ['#57645a', '#7c7a52', '#4a5260'], ['#43553c', '#66703e', '#353d47']], mist: '#5f667a', sun, sunColor: ['rgba(255,184,92,1)', 'rgba(190,118,66,.55)', 'rgba(90,70,90,0)'], sunSize: 330, birch: 0.45, seed: 8 });
-  w.mist([[-3, 0.5, -3, 6], [2, 0.4, -2.6, 6], [0, 0.8, -8, 11], [6, 0.8, -6, 7], [-7, 0.8, -4, 7]], '#a9b1c9', 0.2);
-  w.rays([[2.2, 3.2, -6.2, 1, 0.16, -0.25, 8], [3.6, 3.2, -6.6, 0.7, 0.13, -0.3, 8], [1.1, 3.4, -7, 0.8, 0.12, -0.2, 8]], '#ffcf90');
+  w.farWoods({ sky: ['#1f283a', '#4a4866', '#7c6270', '#2c3040'], layers: [['#4f5468', '#9a7a5e', '#3e4459'], ['#3d4a45', '#857a40', '#2f384a'], ['#2c3d28', '#667634', '#212833']], mist: '#3b4258', sun, sunColor: ['rgba(255,190,100,1)', 'rgba(214,128,66,.6)', 'rgba(90,70,90,0)'], sunSize: 400, birch: 0.45, seed: 8, flowers: ['#f2ead8', '#cbb0ee'] });
+  w.mist([[-3, 0.35, -2.4, 6], [2, 0.3, -1.6, 6], [0, 0.8, -8, 11], [6, 0.8, -6, 7], [-7, 0.8, -4, 7]], '#a9a9c4', 0.13);
+  w.rays([[2.2, 3.2, -6.2, 1, 0.34, -0.25, 8], [3.6, 3.2, -6.6, 0.7, 0.3, -0.3, 8], [1.1, 3.4, -7, 0.8, 0.28, -0.2, 8], [3.2, 2.8, -2.6, 0.8, 0.2, -0.28, 7], [-1.4, 3, -4.6, 0.9, 0.16, -0.2, 8]], '#ffc27c');
 
   // ---- what grows ------------------------------------------------------------------------------------------------------------------------
   const dry = (x, z) => shore(x, z) < 1.12;
@@ -51,19 +51,23 @@ async function build(w) {
   w.fallen(51, 70, (r) => { const x = r.in(-4.2, 0.4), z = r.in(-1.8, 3.1); return shore(x, z) < 0.96 && r() < 1.1 - (x + 4.2) / 4.6 ? [x, LEVEL + 0.012, z] : null; }, maple, [0.07, 0.14], ['#ffffff', '#ffce8a', '#e08a6a']);
   w.fallen(52, 130, (r) => { const x = r.in(-2.6, 2.4), z = r.in(4.2, 12.5); return shore(x, z) > 1.15 ? [x, undefined, z] : null; }, maple, [0.06, 0.12], ['#ffffff', '#c9a58a', '#a5785c']);
 
-  w.sunlight({ from: sun.toArray(), color: '#ffb980', strength: 2.5, reach: 8.5, at: [0, 0, 1] });
-  w.soft({ sky: '#a3a6cc', earth: '#4a4038', strength: 1.7, fill: '#e6dcec', fillStrength: 2.1, from: [2, 5, 8] });
+  w.sunlight({ from: [6.4, 5.4, -5.6], color: '#ffb46e', strength: 5.6, reach: 8.5, at: [0, 0, 1], leaves: 0.7, open: 0.54 });
+  w.soft({ sky: '#959ac8', earth: '#4a4038', strength: 1.35, fill: '#f0dccf', fillStrength: 1.6, from: [2, 5, 8] });
+  // maple leaves come down on the water, a few at a time
+  w.petals([-5.5, LEVEL + 0.02, -4], [4.5, 4.4, 8], ['#c8742c', '#e29a3e', '#b9552a', '#b7b34a'], { count: 64, size: 0.085, long: 1, light: '#ffdcae', shade: '#7d7690' });
+  w.butterflies([[-1.4, 0.7, 4.9], [2.9, 0.7, 5.6], [-4.7, 0.8, 1.8]], ['#f4e2b4', '#b9a2ec', '#e8a24c'], { size: 0.075 });
   w.dust([[-4, 0.1, -3], [4, 2.2, 5]], { count: 90, color: '#ffd58c', size: 0.024, reach: 0.4 });
 
   // ---- one light on the water for each moment already kept ------------------------------------------------------------------------------------
   const lights = [], shape = w.once('cup', () => { const g = []; for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 8; i++) { const a = ((i + ring * 0.5) / 8) * TAU, s = ring ? 0.8 : 1; g.push(sheet(4, 5, (u, v, q) => { const x = (u - 0.5) * 0.075 * Math.sin(Math.PI * (0.15 + v * 0.8)) * s, l = (0.02 + v * 0.085) * s, y = v * v * (ring ? 0.07 : 0.035) + 0.008; q.set(Math.cos(a) * l - Math.sin(a) * x, y, Math.sin(a) * l + Math.cos(a) * x); })); } return w.join(g); });
   const cup = w.once('cupMat', () => w.std({ color: '#f6dfe8', side: THREE.DoubleSide, emissive: '#e8a06a', emissiveIntensity: 0.55, roughness: 0.6 })), ball = new THREE.SphereGeometry(0.2, 8, 6), none = new THREE.MeshBasicMaterial({ visible: false });
   try {
-  const portrait = await new THREE.TextureLoader().loadAsync('../art/mira-bank.webp');
+  const portrait = await new THREE.TextureLoader().loadAsync(new URL('../../../art/mira-bank.webp', import.meta.url).href);
   portrait.colorSpace = THREE.SRGBColorSpace;
   const mira = new THREE.Sprite(new THREE.SpriteMaterial({map:portrait,alphaTest:0.1,toneMapped:false}));
   mira.scale.set(1.14,1.28,1);
   mira.position.set(-2.1,0.52,2.5);
+  mira.userData.picture = 'art/mira-bank.webp';
   root.add(mira);
   } catch { /* The guardian’s labelled interaction stays available even if the sprite fails. */ }
   const lotus = w.group([0,LEVEL,1.64],0);
@@ -123,7 +127,7 @@ async function build(w) {
 const KINDS = ['Other experience', 'Rest', 'Meditation', 'Dream reflection', 'Card reading', 'Breathwork', 'Yoga / qigong'];
 visit({
   id: 'pool', name: 'Reflection Pool', short: 'the pool', painted: '../explore.html#pool', sit: 'Sit by the water', hello: 'Still water shows what’s already in you. Sit a moment, then write what rises.',
-  lines: ['Walking down to the water', 'Waiting for the water to settle'], background: '#5f667a', fog: ['#626a80', 0.03], exposure: 1.12, finish: { warmth: 0.06, saturation: 1.12 }, build,
+  lines: ['Walking down to the water', 'Waiting for the water to settle'], background: '#3f475c', fog: ['#424a60', 0.03], exposure: 1.12, finish: { warmth: 0.06, saturation: 1.12 }, build,
   lumina: { at: [3.55, null, -2.95], toward: [0.6, 6], sun: [2.5, 3.2, -9], sunColor: '#ffb980', sky: '#8d90ac', lamp: [2.5, 1.9, -1.2], lampColor: '#ffcf9a', lampStrength: 2.4 },
   roam: { from: [0.1, 9], face: [0.1, 0], at: [0, 1.2], reach: 8.2, level: -0.24 },
   views: {

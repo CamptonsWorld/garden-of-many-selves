@@ -36,7 +36,8 @@ export function cutHeart(seed) {
   return geo;
 }
 
-function quartz(i) {
+/** Rose quartz: its own light inside, silk through it, bright edges. `i` picks one of three roses. */
+export function quartz(i) {
   return new T.ShaderMaterial({
     uniforms:{ t:time, awake:{value:0}, tint:{value:new T.Color(['#ffc2ab','#ffb4cc','#ffa29e'][i])} },
     side:T.DoubleSide,

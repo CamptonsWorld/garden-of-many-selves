@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Your Den · The Garden of Many Selves</title>
+    <meta name="description" content="A home and a garden of your own. Decorate it as you like, and watch what you make in the Garden come to live there." />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./den.css" />
+    <link rel="stylesheet" href="../ui/garden-coins.css" />
+  </head>
+  <body class="den" style="--veil: url(../art/den/lantern-wood.webp)">
+    <canvas id="view" aria-label="Your den: a small home with a garden round it, seen from the front path"></canvas>
+
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <h1>Your Den</h1>
+        <p class="veil-line" id="loading-line">Finding the path</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <header class="hud-top">
+      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+        <img src="../ui/emblem.svg" alt="" />
+        <span id="den-title">Your Den</span>
+      </a>
+      <nav class="hud-actions" id="actions" aria-label="Your den"><a class="gbtn quiet den-leave" id="leave" href="../den.html"><i class="i-back" aria-hidden="true"></i><span>Leave the den</span></a></nav>
+    </header>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The den needs the site to be served (see the README). <a href="../den.html" style="color:#fbe7b4">See it as a picture instead</a>.';
+    </script>
+    <script src="../garden-data.js"></script>
+    <script src="../flower-catalog.js"></script>
+    <script src="../botanical-notes.js"></script>
+    <script src="../ui/garden-coins.js"></script>
+    <script type="module" src="./src/den/den.js"></script>
+  </body>
+</html>

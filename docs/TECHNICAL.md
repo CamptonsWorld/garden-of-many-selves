@@ -31,7 +31,7 @@ The script moves each outline on to the painted edge, by up to 2% across and 4% 
 far from small things such as a lantern, or they are cut in two. It invents nothing: what a nearer layer hides is filled
 with the colours beside it. A scene with people in it takes a `"hair"` value: the outlines grow by that much and what lies
 behind each head is cleaned, so no hair is seen twice when the layers part. When a painting in `art/` changes, part its scene
-again.
+again. `"shade"` sets how dark the shade behind a layer is: 0 for things seen against the sky, where it would show as a dark rim.
 
 `tools/layers/yours.py` puts together the pictures under "Make it yours" that no painting covers (the Wardrobe, walking
 together, an AI familiar): the site's own figures and familiars, photographed on a clear ground from `tools/shots/`, in the
@@ -68,6 +68,13 @@ first frame; other pages wait for `ui/garden-ui.js` to add it.
 
 `ui/garden-ui.js` gives opaque boxes the framed panel with corner flourishes; put `g-noglass` on a box that should stay plain.
 Check buttons at 100%, 125% and 150% zoom: thin lines and small capitals break up at the sizes in between.
+
+## Your den and gold coins (23 Dec 2026)
+`world/den.html` is a 3D page of its own, built on the places' shared kit (paint, walking, companion, finish). Everything in it is made
+in code; its only pictures are the basket's (`world/places/den/`). While nobody is decorating, what stands still is poured into a few
+meshes, and six lamps at most (three on a phone) are lent to whatever glows nearest. `den.html` is its painted page and where a
+browser without WebGL goes. `ui/garden-coins.js` is loaded by `ui/garden-ui.js` on every painted page; it notices what has been
+kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-COINS.md`.
 
 ## The open books (23 Dec 2026)
 
@@ -240,22 +247,45 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
 - Brand rules in ui/brand.css skip anything with the `qk` class so the kit's buttons keep their own look.
 
 ## Walk the Garden in 3D (optional)
-The site above stays the main experience. `world/` adds an optional walkable 3D scene, reached from the
-**Walk it in 3D** button at the Tree of Self entrance (map.html#arrive-self), or directly at world/index.html.
+The site above stays the main experience. `world/` adds the optional 3D Garden, reached from the front page, the
+Menu, the map and **Walk it in 3D** at the Tree of Self entrance, or directly at world/index.html.
 The front page names the two ways in **The Painted Garden** (the 2D site; a name, so "Painted" takes a capital
-wherever it is written, decided 2026-12-18) and **Walk the Garden** (3D).
+wherever it is written, decided 2026-12-18) and **Fly over the Garden** (3D).
 
-- **The Tree of Self** is the first walkable place: you play as Lumina, her own sculpted figure (wild silver
-  hair, a moss-green robe in tatters, bare feet, a gold light at her throat), rigged on the starter man's
-  skeleton so she walks, runs, jumps and turns with all of its clips (`world/tools/lumina-rig/`), on a painted meadow held at golden hour, the sun
-  low behind the tree. The tree is a giant with a fairy door as tall as she is. Walk up the stones to it, press
-  **E** and the Tree speaks in a gilded text box, with choices that lead into the site (Intention Plot, Daily
-  Tending, the Tree of Self room, the map). **M** opens the Living Map; every other place links to its page on
-  the painted map. **Leave 3D** returns to the Tree of Self entrance.
-- Keys: WASD run (Caps Lock or Alt to walk), Shift sprint, Space jump, mouse look (click to lock), wheel zoom, V first person, E speak,
-  M map, T time of day, Esc to free the mouse or close a panel. A gamepad works too.
+**The island (24 Dec 2026).** `world/index.html` is the whole painted map as one island, with every 3D place standing on it. What
+it is and the rules it keeps: `world/places/island/design.md`. How it works:
+- **The plan** (`world/src/island/plan.js`) holds the painting's own numbers: pins, shore, paths, streams, hills, the tour.
+- **The heavy work is done beforehand.** `tools/island/bake.mjs` opens the places' own pages in a browser without a window, takes
+  their shapes, lays them on the ground (`stand.js`), grows the woods round them (`grow.js`), paints the ground (`paint.js`) and
+  writes `world/island/` (about 23 MB in small files, and only what is near is ever fetched). `node bake.mjs` makes all of it in two
+  minutes, `node bake.mjs pool` one place, `node bake.mjs ground` what lies between them. Run it after changing a place and commit
+  what it makes. The site itself still has no build step.
+- **Two weights.** Every place is there in a coarse weight from the start (`far.bin`); its full weight comes within 56 m and takes
+  over within 30 m through a thinning screen (`places.js`). Pictures that hang in a place are listed as `frames` and hung again.
+- **The page** (`main.js`) puts it together: `light.js` (sun, shadow, lamps, air, and the raised grain on bark and stone), `moods.js`
+  (each place's hour, blended by distance), `ground.js`, `sky.js`, `sea.js`, `water.js`, `grass.js`, `plants.js`, `tree.js`, `bits.js`
+  (campfire, arches, bridge, Fairy House, den door), `life.js` and `creatures.js`, `coins.js`, `solid.js` (what she can stand on),
+  `pilot.js` (being flown somewhere, and the tour), `over.js` (map, signs, names, cards).
+- **In and out.** A place's page opens from beside it (`places/step.js` with a picture of what waits there). `places/out.js` is the way
+  back: `world/index.html?at=<place>&out`. The pictures are `world/places/vistas/` and `vistas/isle/`; retake them with
+  `node tools/shots/shoot.mjs vistas isle`.
+- Addresses: `?at=<place>`, `&out` (facing away from it), `?tour`, `?film` (no buttons, for filming), `?quality=gentle|natural|bloom|enchanted`,
+  `?calm`. `?step` stops the clock for tests: `window.__isle.tick(seconds, draw)` lets time pass. `?shot=x,y,z,tx,ty,tz,fov` is a still
+  from anywhere (y under 0: metres above the ground there); the pictures on the home page and the map are taken with it
+  (`node tools/shots/shoot.mjs home`).
+- **Friends** (`world/src/together/`): the island is the room `garden`. `main.js` hands who is here to `over.friends()`, which shows them on
+  the corner map and the painted one; `meet()` flies there. Where someone is comes about eight times a second, so `people.js` carries a
+  flying friend on by their speed in between, and `aloft.js` gives them the flight clips, banks and dives she has herself.
+- The meadow that was here before, with the Tree speaking at its door, is `world/meadow.html` (`world/src/valley/`, `world/src/garden/`).
+  Nothing links to it now; the Tree speaks on the island instead (**Speak with the Tree**).
+
+- You walk as Lumina, her own sculpted figure (wild silver hair, a moss-green robe in tatters, bare feet, a gold light at her
+  throat), rigged on the starter man's skeleton so she walks, runs, jumps and turns with all of its clips
+  (`world/tools/lumina-rig/`), or as your own figure.
+- Keys on the island: W A S D or arrows, Shift to hurry, Space jump and climb, C sink, G fly, V first person, E do what the gold
+  button says, M map, T tour, N music, H hide the buttons, Esc back. A gamepad works too.
 - Built from the Painted Valley block of Flint Engine (MIT code, CC0 art; see world/LICENCE-NOTES.md) and
-  three.js r186 (world/vendor/three). No build step: plain ES modules, so it needs the site to be served
+  three.js r186 (world/vendor/three). Plain ES modules, so it needs the site to be served
   (GitHub Pages, or `python -m http.server`); opened from disk it points you to the painted map instead.
 - **Her hair and robe swing**: chains of bones in her hair and round her robe, moved after the clips by springs,
   gravity and the wind (world/src/figure/springs.js, in the manner of VRM spring bones), and pushed aside by
@@ -271,8 +301,8 @@ wherever it is written, decided 2026-12-18) and **Walk the Garden** (3D).
 - **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
   self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
   to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.
-- Garden layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),
-  world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
+- The meadow's own layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),
+  world/src/garden/ui.js (text box, map, prompts), world/garden.css (brand, used by every 3D page), Lumina in world/src/valley/lumina.js (the drawn figure, `?figure=drawn`, in
   world/src/valley/wanderer.js).
 
 ### A 3D world for each place (world/places/)

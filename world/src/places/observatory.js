@@ -29,18 +29,21 @@ async function build(w) {
       return lerp(front, z > 8.2 ? -1.5 + y : lerp(hill, Math.max(hill, front - 0.1), 0.55), r < 4.9 && z < 4.9 ? 0 : side) + far;
     } });
 
-  // Amanda’s portrait is mounted at the guide hotspot behind the reading desk.
-  const frame = new THREE.Group();
+  // Amanda’s portrait stands on an easel at the guide hotspot behind the reading desk.
+  const easel = w.group([1.33, 0.02, -0.55], -0.29), frame = w.group([0, 0.98, 0], 0, easel);
   frame.name = 'Amanda, Star Observatory guide';
-  frame.position.set(1.33, 0.98, -0.55);
-  frame.rotation.y = -0.29;
-  frame.add(new THREE.Mesh(new THREE.BoxGeometry(.83, 1.02, .06), std({ color: '#bf9048', metalness:.46 })));
+  frame.rotation.x = -0.07;
+  add(w.join([[-0.09, -0.4, -0.05, 0.03], [0.09, 0.4, -0.05, 0.03], [0, 0, -0.07, -0.52]].map(([top, foot, back, out], i) => taperTube([V(top, 1.74, back), V(lerp(top, foot, 0.5), 0.86, lerp(back, out, 0.5) - 0.045), V(foot, 0, out)], [0.019, 0.026, 0.021], { seg: 5, round: 7, seed: i + 3 }))), mats.dark, { to: easel });
+  add(new THREE.BoxGeometry(0.94, 0.045, 0.13), mats.dark, { to: easel, at: [0, 0.445, 0.055] });
+  for (const [y, wide, high] of [[0.5, 0.86, 0.05], [-0.5, 0.86, 0.05]]) add(new THREE.BoxGeometry(wide, high, 0.075), std({ color: '#c9963f', metalness: 0.46, roughness: 0.4 }), { to: frame, at: [0, y, 0] });
+  for (const x of [-0.405, 0.405]) add(new THREE.BoxGeometry(0.05, 1.05, 0.075), std({ color: '#c9963f', metalness: 0.46, roughness: 0.4 }), { to: frame, at: [x, 0, 0] });
+  add(new THREE.BoxGeometry(0.8, 0.98, 0.04), mats.dark, { to: frame, at: [0, 0, -0.01] });
   const portrait = new THREE.TextureLoader().load(new URL('../../../art/guides/amanda-observatory.webp',import.meta.url).href);
   portrait.colorSpace = THREE.SRGBColorSpace;
   const picture = new THREE.Mesh(new THREE.PlaneGeometry(.76,.95),new THREE.MeshBasicMaterial({map:portrait,toneMapped:false}));
   picture.position.z=.032;
+  picture.userData.picture = 'art/guides/amanda-observatory.webp';
   frame.add(picture);
-  root.add(frame);
 
   // ---- the round wall, with its door, windows, side arch and open colonnade -------------------------------------------------------------
   const holes = [{ a: 0, half: 1.22, base: -1, spring: 1.72 }, { a: ARCH, half: 0.66, base: -1, spring: 1.75 }, ...[0.86, 1.34, -0.86, -1.34].map((a) => ({ a, half: 0.34, base: 0.95, spring: 1.7 }))];
@@ -155,7 +158,7 @@ async function build(w) {
   for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; legs.push(taperTube([V(Math.sin(a) * 0.05, 0.92, Math.cos(a) * 0.05), V(Math.sin(a) * 0.24, 0.48, Math.cos(a) * 0.24), V(Math.sin(a) * 0.44, 0, Math.cos(a) * 0.44)], [0.03, 0.028, 0.02], { seg: 8, round: 8 })); }
   add(w.join(legs), mats.dark, { to: scope });
   add(w.join([turned([[0.1, 0.4], [0.11, 0.42], [0.1, 0.44]], 24, 0), turned([[0.07, 0.86], [0.085, 0.9], [0.075, 0.97], [0.04, 1.0], [0.035, 1.1]], 24), ...[-1, 1].map((s) => new THREE.BoxGeometry(0.02, 0.24, 0.06).translate(s * 0.115, 1.2, 0)), new THREE.BoxGeometry(0.25, 0.025, 0.06).translate(0, 1.09, 0)]), mats.brass, { to: scope });
-  const tube = w.group([0, 1.25, 0], 0, scope), gold = std({ color: '#e6b25c', metalness: 0.45, roughness: 0.28, emissive: '#6a4210', emissiveIntensity: 0.6 });
+  const tube = w.group([0, 1.25, 0], 0, scope), gold = std({ color: '#d6a04a', metalness: 0.5, roughness: 0.3, emissive: '#5a380c', emissiveIntensity: 0.5 });
   add(turned([[0, -0.86], [0.03, -0.86], [0.034, -0.82], [0.026, -0.79], [0.03, -0.66], [0.048, -0.65], [0.05, -0.42], [0.062, -0.41], [0.064, -0.36], [0.082, -0.35], [0.084, 0.5], [0.1, 0.51], [0.1, 0.56], [0.09, 0.57], [0.096, 0.78], [0.112, 0.79], [0.112, 0.84], [0.1, 0.84], [0.098, 0.8], [0, 0.8]], 40, 0), gold, { to: tube });
   add(turned([[0.02, -0.5], [0.02, -0.08], [0.026, -0.07], [0.026, 0.0], [0, 0]], 18, 0), gold, { to: tube, at: [0, 0, 0.125] });
   add(new THREE.CylinderGeometry(0.02, 0.02, 0.27, 14).rotateZ(Math.PI / 2), gold, { to: tube });
@@ -194,14 +197,17 @@ async function build(w) {
 
   // ---- light, sky, valley ------------------------------------------------------------------------------------------------------------------------------------------
   const SUN = V(-6.5, 0.35, -8.6);
-  w.sky({ top: '#0b0f38', mid: '#312d78', low: '#7d4f96', ground: '#3b3260', clouds: '#c76a86', cloudAmount: 0.27, stars: 1.35, milky: 1.2, sun: SUN, sunColor: '#a84a28' });
-  w.hills([[70, 15, '#6a4b86', 3, -9, 0.5], [52, 13, '#4b3c74', 7, -10, 0.7], [38, 11, '#352f5e', 11, -10.5, 0.9], [27, 8, '#2a2a4c', 17, -9.5, 1]]);
+  w.sky({ top: '#0b0f38', mid: '#312d78', low: '#5b4488', ground: '#2f2a58', clouds: '#8d5f96', cloudAmount: 0.24, stars: 1.5, milky: 1.3, sun: SUN, sunColor: '#8a3d24' });
+  w.hills([[70, 15, '#6a4b86', 3, -9, 0.5], [52, 13, '#4b3c74', 7, -10, 0.7], [38, 11, '#352f5e', 11, -10.5, 0.9], [27, 8, '#2a2a4c', 17, -9.5, 1]], { sun: SUN, light: '#c98aa0' });
   w.mist([[-9, -2, -8, 15], [7, -2.4, -11, 16], [-14, -1.5, 0, 14], [12, -1.6, 1, 13], [-6, -1.3, 8, 7], [6.5, -1.2, 8, 8], [0, -2.6, -14, 18]], '#a795cf', 0.3);
   const doors = [[-1.75, 4.78], [1.75, 4.78]].map(([x, z], i) => w.lantern([x, 1.5, z], { scale: 1.1, strength: i ? 1.8 : 1.8, reach: 4 }));
   for (const [x, z] of [[-2.05, 6.0], [2.05, 6.0], [-2.1, 8.0]]) { const y = Math.max(w.ground(x, z), stair(z)); add(cut(w.join([w.block(0.42, 0.85, 0.42, x * 9 + z, pale).translate(0, 0.3, 0), w.block(0.52, 0.1, 0.52, x * 9 + z + 1, pale).translate(0, 0.76, 0)])), stone, { at: [x, y, z] }); w.lantern([x, y + 0.81, z], { scale: 1.15, light: false }); }
   w.lantern([-2.45, w.ground(-2.45, 10.2) + 0.78, 10.2], { scale: 1.7, strength: 4, reach: 6 });
-  w.sunlight({ from: [-5, 4.4, -4.2], color: '#c79be0', strength: 2.1, reach: 9, at: [0, 0.5, 1] });
-  w.soft({ sky: '#7d83cf', earth: '#55403c', strength: 1.6, fill: '#ffcdb0', fillStrength: 1.4, from: [2, 4, 9] });
+  w.sunlight({ from: [-5, 4.4, -4.2], color: '#aab6ff', strength: 3, reach: 9, at: [0, 0.5, 1] });
+  w.soft({ sky: '#6474c8', earth: '#5a3c2c', strength: 1.15, fill: '#ffbd8a', fillStrength: 1.35, from: [2, 4, 9] });
+  // lamplight on the books, and a few petals off the wisteria
+  w.flame(V(2.7, 1.7, -0.6), { color: '#ffae62', strength: 2.6, reach: 4.6, halo: 0 });
+  w.petals([-4.5, 0.02, -4], [4.5, 3.4, 7], ['#cbb0f2', '#e8d8ff', '#a98be0'], { count: 44, size: 0.05, fall: 0.2, light: '#ffe6d2', shade: '#6f6cb0' });
   w.flame(V(-2.2, 2.2, -2.2), { strength: 1.5, reach: 5, halo: 0 });
   w.dust([[-4, 0.2, -4], [4, 3, 5]], { count: 110, color: '#ffe0a0', size: 0.018 });
 
@@ -247,7 +253,7 @@ let carried = null;
 
 visit({
   id: 'intuition', name: 'Star Observatory', short: 'the table', painted: '../observatory.html', sit: 'Climb to the dome', hello: 'Amanda’s portrait is by the table. Ask her a question or look through the telescope.',
-  lines: ['Climbing the hill', 'Waiting for the stars'], background: '#3a3470', fog: ['#4c437f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
+  lines: ['Climbing the hill', 'Waiting for the stars'], background: '#2b2b62', fog: ['#38366f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
   lumina: { at: [-1.35, 0.05, -1.75], toward: [0, 3], sun: [-5, 4.4, -4.2], sunColor: '#c79be0', sky: '#6f6aa8', lamp: [0.9, 1.4, 0.3], lampStrength: 3.2 },
   roam: { from: [0.1, 9.6], face: [0, 0], at: [0, 2], reach: 8.8, eye: 2.8, light: 1.6, block: (x, z) => z < -1.1 && Math.hypot(x, z) > R - 0.5 },
   views: {

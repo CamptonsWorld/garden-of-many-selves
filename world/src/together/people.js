@@ -8,6 +8,8 @@ import { clone as cloneSkinned } from '../../vendor/three/addons/utils/SkeletonU
 import { figure } from '../places/lumina.js';
 import { createSprings } from '../figure/springs.js';
 import { BODY, ROBE, HAIR } from '../figure/lumina-body.js';
+import { loadClipLibrary } from '../figure/flight/character.js';
+import { createAloft } from './aloft.js';
 import { createFamiliar } from './familiars.js';
 import { poser, poseStack } from './poses.js';
 
@@ -25,9 +27,9 @@ function cloakDye(hex) { const c = linear(hex); return new THREE.Vector3(c.r, c.
 /** The robe colour someone wears: their look's cloak, or else their profile colour. */
 const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-f]{6}$/i.test(c || '')) || '';
 const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
-const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
-export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false }) {
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false, sight = 28, flight }) {
   const people = new Map(); // s -> person
   let template = null, loading = null, failed = false, clock = 0;
   let own = null, ownLoading = null, ownFailed = false; // (the Wardrobe's figures: the starter man, dressed by makeBody)
@@ -70,7 +72,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     for (const [name, clip] of [['idle', clips.Idle], ['walk', clips.Walk], ['run', clips.Jog || clips.Run], ['jump', clips.Jump_Loop]]) if (clip) actions[name] = mixer.clipAction(clip);
     actions.idle?.play();
     const P = poser(body, bones);
-    return { body, bones, mat: null, dress, springs: null, mixer, actions, motion: own.man.motion, poser: P, poses: poseStack(P) };
+    return { body, bones, mat: null, dress, springs: null, mixer, actions, motion: own.man.motion, fit: own.man.pelvisFit, air: null, poser: P, poses: poseStack(P) };
   }
 
   /** Puts someone in the figure their card asks for (again, when that changed). */
@@ -89,11 +91,12 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     p.body.position.copy(p.pos); p.body.rotation.y = p.yaw;
     scene.add(p.body);
     p.springs?.reset?.();
+    if (p.target?.a === 'fly') wings(p);
   }
   function undress(p) {
     if (!p.body) return;
     scene.remove(p.body); p.mixer.stopAllAction(); p.mat?.dispose(); p.dress?.dispose();
-    p.body = p.mat = p.dress = null;
+    p.body = p.mat = p.dress = p.air = null;
   }
 
   function makeBody(card) {
@@ -116,7 +119,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     for (const [name, clip] of [['idle', clips.Idle], ['walk', clips.Walk], ['run', clips.Jog || clips.Run], ['jump', clips.Jump_Loop]]) if (clip) actions[name] = mixer.clipAction(clip);
     actions.idle?.play();
     const P = poser(body, bones);
-    return { body, bones, mat, springs, mixer, actions, motion, poser: P, poses: poseStack(P) };
+    return { body, bones, mat, springs, mixer, actions, motion, fit: t.man.pelvisFit, air: null, poser: P, poses: poseStack(P) };
   }
 
   function tag(p) {
@@ -142,7 +145,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
 
   async function add({ s, pub, card, at }) {
     if (people.has(s)) return update(s, { card, ...(at || {}) });
-    const p = { s, pub, card, target: at ? { ...at } : null, pos: new THREE.Vector3(), yaw: 0, anim: 'idle', playing: 'idle', gesture: null, ready: false };
+    const p = { s, pub, card, target: at ? { go: [0, 0, 0], spin: 0, ...at } : null, pos: new THREE.Vector3(), yaw: 0, anim: 'idle', playing: 'idle', gesture: null, ready: false };
     people.set(s, p);
     p.tag = tag(p); paintTag(p);
     p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' });
@@ -161,7 +164,12 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
       if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }); scene.add(p.familiar.group); }
     }
-    if (at) p.target = { p: at, r: r ?? 0, a: a || 'idle', k: k || null, v: v || 0 };
+    if (at) {
+      // (in the air someone covers metres between two words from the room: how fast they go and turn says where they are meanwhile)
+      const was = p.target, gap = was?.t ? clock - was.t : 0, known = a === 'fly' && was?.a === 'fly' && gap > 0.04 && gap < 1.5;
+      p.target = { p: at, r: r ?? 0, a: a || 'idle', k: k || null, v: v || 0, t: clock, go: known ? at.map((x, i) => (x - was.p[i]) / gap) : [0, 0, 0], spin: known ? wrap((r ?? 0) - was.r) / gap : 0 };
+      if (a === 'fly') wings(p);
+    }
   }
   function remove(s) {
     const p = people.get(s);
@@ -174,34 +182,44 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
   function gesture(s, name) { const p = people.get(s); if (p && GESTURE_TIME[name]) p.gesture = { name, t: 0, dur: GESTURE_TIME[name] }; }
   function say(s, text) { const p = people.get(s); if (!p) return; p.tag.say.textContent = text; p.tag.sayUntil = performance.now() / 1000 + Math.min(9, 3.5 + text.length * 0.06); p.tag.el.classList.add('saying'); }
 
-  const head = new THREE.Vector3(), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+  /** The flight clips, fetched the first time someone here takes off. */
+  async function wings(p) {
+    if (p.air || !p.body) return;
+    const { body, fit } = p, lib = await loadClipLibrary();
+    if (p.body === body) p.air ??= createAloft(body, lib, { pelvisFit: fit, tuning: flight });
+  }
+
+  const head = new THREE.Vector3(), gone = new THREE.Vector3(), still = { flying: false, go: [0, 0, 0], spin: 0 }, hover = { ...still, flying: true };
   /** Each frame, before the picture is drawn. */
   function tick(dt, { see = true } = {}) {
     clock += dt;
     const near = [...people.values()].filter((p) => p.body).map((p) => [p, p.pos.distanceToSquared(camera.position)]).sort((a, b) => a[1] - b[1]).slice(0, 5).map(([p]) => p);
     for (const p of people.values()) {
-      const t = p.target;
+      const t = p.target, age = t?.t ? clock - t.t : 9;
       if (t) {
-        const want = THREE.MathUtils.clamp(dt * 9, 0, 1);
-        const far = p.pos.distanceTo(head.fromArray(t.p));
-        if (far > 6) p.pos.copy(head); else p.pos.lerp(head, want);
-        p.yaw += wrap(t.r - p.yaw) * want;
+        const want = THREE.MathUtils.clamp(dt * 9, 0, 1), since = age < 0.3 ? age : Math.max(0, 0.6 - age);   // (no word for a while: they are where they last said)
+        head.fromArray(t.p);
+        if (since) head.addScaledVector(gone.fromArray(t.go), since);
+        if (p.pos.distanceTo(head) > (t.a === 'fly' ? 45 : 6)) p.pos.copy(head); else p.pos.lerp(head, want);
+        p.yaw += wrap(t.r + (t.spin ?? 0) * since - p.yaw) * want;
         p.anim = t.a;
       }
-      const moving = p.anim === 'walk' || p.anim === 'run';
+      const flying = p.anim === 'fly', moving = flying || p.anim === 'walk' || p.anim === 'run';
       p.familiar.update(dt, p.pos, p.yaw, moving);
       if (!p.body) { continue; }
       // the clip under everything
-      const want = p.anim === 'run' ? 'run' : p.anim === 'walk' ? 'walk' : p.anim === 'jump' ? 'jump' : 'idle';
+      const want = p.anim === 'run' ? 'run' : p.anim === 'walk' ? 'walk' : p.anim === 'jump' || flying ? 'jump' : 'idle';
       if (want !== p.playing && p.actions[want]) { const next = p.actions[want].reset().play(); p.actions[p.playing]?.crossFadeTo(next, 0.25, false); p.playing = want; }
       if (want === 'walk' && p.actions.walk) p.actions.walk.timeScale = THREE.MathUtils.clamp((t?.v || 1.3) / (p.motion.Walk?.speed || 1.3), 0.5, 1.6);
       if (want === 'run' && p.actions.run) p.actions.run.timeScale = THREE.MathUtils.clamp((t?.v || 3) / ((p.motion.Jog || p.motion.Run)?.speed || 3), 0.6, 1.5);
       p.mixer.update(dt);
-      p.body.position.copy(p.pos); p.body.rotation.set(0, p.yaw, 0);
-      p.body.updateMatrixWorld(true);
+      p.air?.update(dt, !flying ? still : age < 0.4 ? { flying, go: t.go, spin: t.spin } : hover);
+      if (p.air?.on) p.air.place(p.pos, p.yaw);
+      else { p.body.position.copy(p.pos); p.body.rotation.set(0, p.yaw, 0); p.body.updateMatrixWorld(true); }
       p.dress?.update(dt); // (what a Wardrobe figure carries: the lantern hangs straight, wings flutter)
-      // a pose held (sitting, yoga) and a gesture over it
+      // a pose held (sitting, yoga) or the way they fly, and a gesture over it
       const drop = p.poses.apply(t?.k || (p.anim === 'sit' ? 'sit' : null), dt, clock);
+      p.air?.apply();
       if (p.gesture) {
         const g = p.gesture; g.t += dt;
         const k = Math.min(ease(g.t / 0.45), ease((g.dur - g.t) / 0.5));
@@ -209,7 +227,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
         if (g.t >= g.dur) p.gesture = null;
       }
       if (drop) { p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
-      if (near.includes(p)) p.springs?.update(dt, null, () => p.pos.y);
+      if (near.includes(p)) p.springs?.update(dt, p.air?.on ? p.air.breeze : null, () => p.pos.y);
     }
     // the names
     const w = innerWidth, h = innerHeight;
@@ -219,11 +237,11 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       head.copy(p.pos); head.y += p.body ? 1.95 - p.poses.drop : 1.4;
       const d = head.distanceTo(camera.position);
       head.project(camera);
-      const show = see && head.z < 1 && d < 28 && Math.abs(head.x) < 1.15 && Math.abs(head.y) < 1.15;
+      const show = see && head.z < 1 && d < sight && Math.abs(head.x) < 1.15 && Math.abs(head.y) < 1.15;
       el.hidden = !show;
       if (!show) continue;
       el.style.transform = `translate(${((head.x + 1) / 2) * w}px, ${((1 - head.y) / 2) * h}px) translate(-50%, -100%) scale(${THREE.MathUtils.clamp(6 / d, 0.62, 1)})`;
-      el.style.opacity = String(THREE.MathUtils.clamp((28 - d) / 8, 0, 1));
+      el.style.opacity = String(THREE.MathUtils.clamp((sight - d) / 8, 0, 1));
     }
   }
 

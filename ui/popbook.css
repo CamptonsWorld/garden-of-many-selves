@@ -133,6 +133,17 @@ html.g #w-dock .way-you{display:flex;align-items:center;gap:.7em;margin:4px 0 0 
 #where-now b{font:600 1.42rem/1.05 var(--g-serif);color:#4a2a14}
 #where-now em{font:500 1.03rem/1.2 var(--g-text);font-style:normal;color:var(--ink)}
 #where-now .w-tool{margin-top:8px;text-decoration:none;min-height:40px}
+/* the same garden, from the air: the 3D island */
+html.g .way-fly{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;gap:12px;box-sizing:border-box;min-height:128px;margin:12px 0 4px;padding:12px 14px;border-radius:14px;color:#fff3d2;text-decoration:none}
+.way-fly img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.way-fly::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(rgba(8,24,34,0) 38%,rgba(8,24,34,.74) 88%);transition:opacity .3s}
+.way-fly:is(:hover,:focus-visible)::after{opacity:.78}
+html.g .way-fly:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.way-fly span{flex:1;display:grid;gap:2px;text-shadow:0 1px 6px rgba(8,12,16,.7)}
+html.g #w-dock .way-fly small{font:500 1.04rem/1.15 var(--g-serif);color:inherit}
+.way-fly b{font:600 1.42rem/1.05 var(--g-serif);color:#fff8e4}
+.way-fly i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fbe7b4;background:var(--green)}
+.way-fly svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html.g #w-dock .way-all{margin:14px 4px 4px;padding:0;background:none;font:600 1.12rem/1.2 var(--g-serif);letter-spacing:0;text-transform:none;color:#83551a;text-shadow:none}
 #destinations{display:grid;gap:0;margin:0;padding:0;list-style:none}
 #destinations li{margin:0;padding:0;list-style:none}

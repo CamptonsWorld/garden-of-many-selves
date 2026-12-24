@@ -24,7 +24,8 @@
       compass.append(a);
     }
     if(nested){
-      const room=page==="index"?"self":page==="observatory"?"intuition":page;
+      // (the island, world/index.html, tells of each place itself as someone comes to it: world/src/places/keep.js)
+      const room=page==="meadow"?"self":page==="observatory"?"intuition":page;
       if(window.GardenTrail?.loop.includes(room)){
         try{
           sessionStorage.setItem("garden-map-here",room);
