@@ -1,6 +1,6 @@
 # State of the Garden
 
-**24 Dec 2026 · The whole Garden as one island you can fly over (PR 48, on `dev`, for review).** Asked for by the team: refine every 3D
+**24 Dec 2026 · The whole Garden as one island you can fly over (live, PR 49).** Asked for by the team: refine every 3D
 place, and join them into one experience where people fly around and see every part of the Garden.
 - `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the
   map to be flown anywhere, or take the 110-second tour. What it is and the rules it keeps: `world/places/island/design.md`.
@@ -13,7 +13,7 @@ place, and join them into one experience where people fly around and see every p
 - The small meadow that was here before is `world/meadow.html`; nothing links to it.
 - After changing a 3D place, run `node tools/island/bake.mjs <place>` and commit `world/island/`, or the island keeps the old one.
 
-**23 Dec 2026 · Your den and gold coins (on `dev`, for review).** Asked for by the team: a personal home garden everyone can
+**23 Dec 2026 · Your den and gold coins (live, PR 49).** Asked for by the team: a personal home garden everyone can
 decorate without end, showing everything they have made on the site, and coins for doing things there. The den is
 `world/den.html`, its painted page is `den.html`, and the rules, the prices and how to add a piece are in `DEN-AND-COINS.md`.
 - 215 decorations, eight homes, six places, four seasons; walk about in it, photograph it, film it, send a link to it.
@@ -77,7 +77,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 24 Dec 2026** (production through PR 43; the den and the island are on `dev`).
+what is still open. **Last reviewed 24 Dec 2026** (production through PR 49).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
