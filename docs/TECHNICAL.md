@@ -17,8 +17,10 @@ back to front. Each layer melts into the one behind it, with no outline, and at 
 `GardenLayers.mount(host, scene, options)` in `ui/layers.js` lays them over the flat painting, which stays underneath, so
 a missing file costs only depth. They lean with the pointer, drift a little by themselves, and come forward when someone
 walks in. Anyone who asks for less motion or less data gets the flat painting. They are used for the arch and the Quiet
-Grove (`index.html`), the opening, the Atlas cover, and the entrance and room of all 13 places (`ui/journey.js`, where
-the layers, the painted doorway and the hotspots share one box, so everything lines up at any size).
+Grove (`index.html`), the opening, the desk behind the Atlas, the home page's galleries, and the entrance and room of all
+13 places (`ui/journey.js`, where the layers, the painted doorway and the hotspots share one box, so everything lines up at
+any size). `walk` steps forward into the picture and `pass` slides the scenery across, nearest quickest.
+`GardenTrail.spot` in `ui/paths.js` says where the way in is on each place's painting.
 
 **Parting one.** Rough outlines live in `tools/layers/scenes.json`, in % of the picture. Then:
 
@@ -27,7 +29,14 @@ the layers, the painted doorway and the hotspots share one box, so everything li
 
 The script moves each outline on to the painted edge, by up to 2% across and 4% down, so keep an outline at least that
 far from small things such as a lantern, or they are cut in two. It invents nothing: what a nearer layer hides is filled
-with the colours beside it. When a painting in `art/` changes, part its scene again.
+with the colours beside it. A scene with people in it takes a `"hair"` value: the outlines grow by that much and what lies
+behind each head is cleaned, so no hair is seen twice when the layers part. When a painting in `art/` changes, part its scene
+again.
+
+`tools/layers/yours.py` puts together the pictures under "Make it yours" that no painting covers (the Wardrobe, walking
+together, an AI familiar): the site's own figures and familiars, photographed on a clear ground from `tools/shots/`, in the
+site's own 3D vistas. `art/yours/mirror.webp` is a photograph of `world/character.html`. The fox at the arch is
+the Garden's own (`art/fox/guide.webp`), parted by `tools/layers/fox.py` so its tail, head and paw can move.
 
 **The first visit.** The arch leads someone new to `index.html#story`, `#story-2` and `#story-3`, then `atlas.html`, then
 `map.html`. Each page has its own address, so Back works. `garden-storybook-v1` (`{ read, atlas }`) remembers the visit:
@@ -37,8 +46,28 @@ kept in `atlas-reflection-pool-v1` like any other. Old addresses (`#grove`, `#we
 plays at `index.html#meet-lumina`. These three pages carry `class="g"` on `<html>`, so the shared look is on from the
 first frame; other pages wait for `ui/garden-ui.js` to add it.
 
-**The map.** It opens on the painting, under clouds that part while it can already be used. `map.html?3d` opens the 3D
-map. Places glow from within; only keyboard focus draws an edge.
+## The open books (23 Dec 2026)
+
+Everything here is drawn from the Garden's own paintings by the scripts in `tools/book/`; nothing is a photograph of paper.
+Run one again only when the painting it reads changes.
+
+- **`GardenBook(el)`** (`ui/book.js`, `ui/book.css`): an open book with bookmarks, for the opening (`index.html#story`) and
+  the Atlas. `turn(spread)` turns a real curling page, `open()` swings the cover open, and `wake()` lets a book already lying
+  open in a painting come to life. Asked for while a page still turns, it hurries that one and then turns to the last thing
+  asked for. Animations wait for a slow picture instead of skipping. `bind.py` draws the pages and cover, `ink.py` the small
+  ink drawings, `tiles.py` the Atlas's tiles.
+- **The Atlas** (`atlas-sheet.js`, `ui/atlas.css`): the first spread is the dashboard, each chapter is a spread with its own
+  address (`#pool`, `#keep` ...). It only reads what is kept, apart from the line written on its first page.
+- **`GardenWisp`** (`ui/wisp.js`): a guided tour of any page. It flies to each stop, scrolls there, dims everything else and
+  says one line. Its words are the wisp's, not Lumina's, so they have no voice clips.
+- **`GardenPopbook`** (`ui/popbook.js`, pieces in `ui/popup-pieces.js`): the map as a pop-up book in plain CSS 3D, no WebGL.
+  `popup.py` cuts the places out of the map painting, `desk.py` draws the writing desk. The cover opens once in a visit
+  (sessionStorage `garden-map-opened`). `map.html?3d` still opens the 3D map. A visit that starts inside a place
+  (`map.html#arrive-pool`) shows that place's painting from the first moment (`w-inside`).
+- **`GardenGallery(host, items)`** (`ui/gallery.js`): one thing at a time in a hollow cut into the page (`niche.py`), used
+  twice on the home page. It moves on by itself every nine seconds, waits for the mouse, the keyboard, the pause button or
+  when out of sight, stops once someone uses it by touch, and never starts for anyone who asks for less motion. Without
+  scripts the "Make it yours" list is plain links.
 
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns
