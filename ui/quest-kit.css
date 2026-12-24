@@ -8,19 +8,75 @@ html.qk{--qk-col:640px;--qk-wide:920px;--qk-gold:#e9c983;--qk-gold-hi:#fbe7b4;--
 /* ---------- one readable column ---------- */
 html.g.qk main.realm-wrap>section.panel{max-width:var(--qk-col)!important;margin-left:auto!important;margin-right:auto!important;font-size:1.12rem;line-height:1.6}
 html.g.qk main.realm-wrap>section.panel:is(#reading,#flowers,#free,#atlas){max-width:var(--qk-wide)!important}
-html.g.qk main.realm-wrap>.review-note{display:block;width:max-content;max-width:94vw;margin:0 auto 10px!important}
-html.g.qk main.realm-wrap>footer{text-align:center}
+html.g.qk main.realm-wrap>.review-note{display:block;width:max-content;max-width:94vw;margin:28px auto 0!important}
+html.g.qk main.realm-wrap>footer{text-align:center;font:500 1.05rem/1.5 var(--g-text)}
 html.g.qk:not(.g-embedded) main.realm-wrap>section.panel h2:first-of-type{font-size:clamp(2rem,4vw,3rem)!important;text-wrap:balance;line-height:1.08}
 html.g.qk .realm-wrap .journal-grid{grid-template-columns:1fr!important;gap:1.4rem!important}
 html.g.qk .realm-wrap .journal-grid>div{grid-column:auto!important}
 html.g.qk .realm-wrap .panel p{max-width:60ch}
-html.g.qk .realm-wrap small{font-size:.92rem;color:#d9cfb9}
+html.g.qk .realm-wrap small{font-family:var(--g-text);font-size:1rem;color:#d9cfb9}
 
 /* ---------- painted medallion at the top of each room ---------- */
 html.qk .qk-medal{width:104px;height:104px;border-radius:50%;margin:0 auto 14px;background-size:cover;border:2px solid var(--qk-gold);
  box-shadow:0 0 0 5px rgba(8,18,14,.9),0 0 0 6px rgba(233,201,131,.45),0 14px 34px -10px #000,0 0 50px -6px rgba(244,184,96,.45)}
 html.g.qk .realm-wrap .panel.qk-has-medal>:is(.kicker,h2:first-of-type){text-align:center;margin-left:auto;margin-right:auto}
-html.g.qk .realm-wrap .panel.qk-has-medal>.kicker{justify-content:center}
+/* the small line sits in the middle over its heading, with its little flourish on both sides */
+html.g.qk .realm-wrap :is(.panel.qk-has-medal,.journal-head>div)>.kicker:has(+h2){display:flex;justify-content:center;max-width:none!important;margin-bottom:.7rem}
+html.g.qk .realm-wrap .panel>.kicker:has(+h2)::after,html.g.qk .realm-wrap .center>.kicker::after,html.g.qk #daily .journal-head .kicker::after{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat;transform:scaleX(-1)}
+
+/* ---------- spacing: heading, a line of words, then the thing to do ---------- */
+html.g main.realm-wrap>section.panel{scroll-margin-top:104px}/* on arriving, the frame's top edge rests just under the top bar */
+html.g.qk .realm-wrap .panel{font-family:var(--g-text)}
+html.g.qk .realm-wrap .panel>h2:first-of-type{margin:0 auto .42em!important}
+html.g.qk .realm-wrap .room-lead{text-align:center;margin:0 auto 1.1rem;text-wrap:balance}
+html.g.qk .realm-wrap .room-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:none;margin:1.3rem 0 0}
+html.g.qk .realm-wrap .room-acts.room-lead{justify-content:center;margin:1.4rem auto 1.1rem}
+html.g.qk .realm-wrap .room-acts>:is(.qk-softlinks,.pq-source-actions){order:9;flex:1 1 100%;margin:.2rem 0 0!important}
+html.g.qk .realm-wrap .room-acts>[hidden]{display:none!important}
+html.g.qk .realm-wrap .panel>*+:is(.well,.rooms,.modes,.free-paths,.resources){margin-top:1.6rem}
+html.g.qk .realm-wrap .panel>:is(.well,.resources,.rooms)+:is(p,h3){margin-top:1.6rem}
+html.g.qk .realm-wrap :is(.room-lead,.qk-softlinks,.room-acts)+label.qk-label{margin-top:1.6rem!important}
+html.g.qk .realm-wrap :is(.qk-chips,.qk-native,textarea,input)+label.qk-label{margin-top:1.4rem!important}
+html.g.qk .realm-wrap :is(h2,h3)+label.qk-label{margin-top:.9rem!important}
+html.g.qk .realm-wrap #poolHistory{margin:1.2rem 0}
+html.g.qk .realm-wrap .prompt{margin:1.1rem 0}
+html.g.qk .realm-wrap .well>:first-child{margin-top:0}
+html.g.qk .realm-wrap .well>:last-child{margin-bottom:0}
+html.g.qk .realm-wrap .center :is(h3,p){margin-left:auto;margin-right:auto}
+html.g.qk .realm-wrap #affirmation{margin-bottom:1.1rem;font-size:1.5rem}
+html.g.qk .realm-wrap .actions{display:flex;flex-wrap:wrap;gap:12px}
+html.g.qk .realm-wrap .nowrap{white-space:nowrap}
+html.g.qk .realm-wrap .panel>p:last-child{margin-bottom:0}
+/* the tiles inside a room: words at the top, the button always on the same line at the foot */
+html.g.qk .realm-wrap :is(.free-paths>.well,.room){display:flex;flex-direction:column;align-items:flex-start;padding:22px!important}
+html.g.qk .realm-wrap .free-paths .well>p{flex:1}
+html.g.qk .realm-wrap .free-paths .well>a:not(.btn){margin:.75rem 0 0;font:var(--btn-small)}
+html.g.qk .realm-wrap :is(.free-paths,.rooms){gap:16px}
+html.g.qk .realm-wrap .room .symbol{display:grid;place-items:center;width:46px;height:46px;margin-bottom:.5rem;border-radius:50%;color:var(--qk-gold-hi);background:rgba(8,18,14,.45)}
+html.g.qk .realm-wrap .room .symbol .qk-ico{width:27px;height:27px}
+html.g.qk .realm-wrap .herbarium-door{gap:1.2rem;padding:18px 22px!important;margin:1.6rem 0}
+html.g.qk .realm-wrap .herbarium-door strong{font:500 1.3rem/1.2 var(--g-text);color:var(--qk-ink)}
+html.g.qk .realm-wrap .herbarium-door .btn{flex:none;white-space:nowrap}
+/* a list of outside places: a soft row each, its small arrow at the far end */
+html.g.qk .realm-wrap .resources a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.15rem;border-radius:14px;background:rgba(255,240,200,.07);
+ font:500 1.1rem/1.3 var(--g-text);color:var(--qk-ink);text-decoration:none;transition:background .3s ease}
+html.g.qk .realm-wrap .resources a:is(:hover,:focus-visible){background:rgba(255,240,200,.14)}
+html.g.qk .realm-wrap .resources a i{color:var(--qk-gold)}
+html.g.qk .realm-wrap .panel summary{font:500 1.12rem/1.35 var(--g-text);color:var(--qk-gold-hi);cursor:pointer}
+/* the hidden-symbols round */
+html.g.qk .realm-wrap .intuition-seal .qk-ico{width:58px;height:58px}
+html.g.qk .realm-wrap .int-choices{margin:1.2rem auto 1rem;gap:12px}
+html.g.qk .realm-wrap .int-choices button{display:inline-flex;align-items:center;justify-content:center;gap:.55em}
+html.g.qk .realm-wrap .int-choices button i{display:inline-flex}
+@media (max-width:720px){
+ html.g.qk .realm-wrap .panel .kicker{text-wrap:balance;gap:8px}
+ html.g.qk .realm-wrap .panel>.kicker:is(::before,::after),html.g.qk #daily .journal-head .kicker:is(::before,::after){width:24px}
+ html.g.qk .realm-wrap label.qk-label{flex-wrap:nowrap}
+ html.g.qk main.realm-wrap>section.panel{scroll-margin-top:84px;padding-bottom:34px!important}
+ html.g.qk .realm-wrap>.panel{background-size:0 0,0 0,0 0,0 0,min(190px,52%),auto,auto,auto!important}/* no corner flourishes behind the words */
+ html.g.qk .realm-wrap .journal-head p{text-wrap:balance}
+ html.g.qk .realm-wrap :is(.free-paths>.well,.room){padding:18px!important}
+}
 html.qk #daily .qk-medal,html.qk #daily .seal{display:none}
 
 /* ---------- questions: sentence case, an icon, an "optional" tag ---------- */
@@ -39,13 +95,14 @@ html.qk select.qk-native{position:absolute!important;width:1px!important;height:
 /* ---------- picture chips ---------- */
 html.qk .qk-chips{display:flex;flex-wrap:wrap;gap:10px;margin:.2rem 0 .4rem}
 html.qk .qk-chips[hidden]{display:none}
+html.qk .qk-chips:not(:has(.qk-chip:nth-child(4)))>button.qk-chip{max-width:none}/* three answers or fewer share the whole width */
 html.qk button.qk-chip{all:unset;box-sizing:border-box;cursor:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:96px;flex:1 1 96px;max-width:170px;min-height:84px;padding:12px 10px 10px;border-radius:18px;text-align:center;
- font:500 1rem/1.15 var(--g-text,"EB Garamond",Georgia,serif);color:var(--qk-ink);background:linear-gradient(180deg,rgba(31,61,48,.85),rgba(12,28,21,.9));border:1px solid var(--qk-line);
- box-shadow:inset 0 0 0 3px rgba(6,14,11,.55),0 8px 18px -12px #000;transition:transform .25s cubic-bezier(.2,.75,.2,1),border-color .2s,background .2s,box-shadow .25s}
-html.qk button.qk-chip:hover{transform:translateY(-3px);border-color:rgba(251,231,180,.7);box-shadow:inset 0 0 0 3px rgba(6,14,11,.55),0 0 24px -8px rgba(244,184,96,.7),0 12px 22px -12px #000}
+ font:500 1rem/1.15 var(--g-text,"EB Garamond",Georgia,serif);color:var(--qk-ink);background:linear-gradient(180deg,#28503f,#17342a);border:0;
+ box-shadow:var(--btn-rest);transition:box-shadow .3s ease,background .3s ease,color .3s ease}
+html.qk button.qk-chip:hover{box-shadow:var(--btn-lit)}
 html.qk button.qk-chip:focus-visible{outline:2px solid var(--qk-gold-hi);outline-offset:3px}
-html.qk button.qk-chip:is([aria-checked="true"],[aria-pressed="true"]){color:#241804;border-color:#fff1c8;background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 35%,#d8a954 75%,#b98634 100%);
- box-shadow:inset 0 0 0 3px rgba(255,245,215,.3),0 0 30px -6px rgba(244,184,96,.8),0 12px 22px -12px #000}
+html.qk button.qk-chip:is([aria-checked="true"],[aria-pressed="true"]){color:var(--btn-gold-ink);background:var(--btn-gold);
+ box-shadow:var(--btn-rest)}
 html.qk .qk-chip-ico{display:grid;place-items:center;width:34px;height:34px;color:var(--qk-gold-hi)}
 html.qk .qk-chip-ico .qk-ico{width:30px;height:30px}
 html.qk .qk-chip:is([aria-checked="true"],[aria-pressed="true"]) .qk-chip-ico{color:#3a2606}
@@ -69,9 +126,9 @@ html.qk .qk-many button.qk-chip{max-width:none;min-height:72px;font-size:.92rem}
 html.qk .qk-step{display:flex;align-items:center;gap:10px;max-width:280px}
 html.g.qk .qk-step input{text-align:center;font:600 1.5rem var(--g-text,Georgia,serif)!important;padding:.45rem .3rem!important;min-width:0;-moz-appearance:textfield}
 html.qk .qk-step input::-webkit-inner-spin-button,html.qk .qk-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-html.qk button.qk-step-b{all:unset;box-sizing:border-box;cursor:inherit;flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--qk-gold-hi);background:linear-gradient(180deg,#1f3d30,#0f241b);border:1px solid rgba(233,201,131,.55);box-shadow:inset 0 0 0 3px #0a1712,0 8px 16px -10px #000;transition:transform .15s}
-html.qk button.qk-step-b:hover{transform:scale(1.07)}
-html.qk button.qk-step-b:active{transform:scale(.93)}
+html.qk button.qk-step-b{all:unset;box-sizing:border-box;cursor:inherit;flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;color:var(--btn-green-ink);background:var(--btn-green);border:0;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+html.qk button.qk-step-b:hover{box-shadow:var(--btn-lit)}
+html.qk button.qk-step-b:active{box-shadow:var(--btn-down)}
 html.qk button.qk-step-b:focus-visible{outline:2px solid var(--qk-gold-hi);outline-offset:2px}
 html.qk .qk-step-b .qk-ico{width:22px;height:22px}
 html.qk .qk-spoons{display:flex;flex-wrap:wrap;gap:4px;margin:.8rem 0 .2rem;align-items:center}
@@ -82,9 +139,9 @@ html.qk button.qk-spoon:hover{transform:translateY(-3px) rotate(-8deg);color:var
 html.qk button.qk-spoon.on{color:var(--qk-gold-hi);filter:drop-shadow(0 0 6px rgba(244,184,96,.6))}
 html.qk button.qk-spoon.on path{fill:rgba(251,231,180,.35)}
 html.qk .qk-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
-html.qk button.qk-mini{all:unset;cursor:inherit;padding:.45rem .95rem;border-radius:99px;font:500 .98rem var(--g-text,Georgia,serif);color:var(--qk-ink);border:1px solid var(--qk-line);background:var(--qk-soft)}
+html.qk button.qk-mini{all:unset;cursor:inherit;padding:.6em 1.15em;border-radius:99px;font:var(--btn-small);color:var(--qk-ink);border:0;background:rgba(255,240,200,.1)}
 html.qk button.qk-mini:hover{border-color:var(--qk-gold)}
-html.g.qk button.qk-mini[aria-pressed="true"]{color:#241804!important;background:linear-gradient(180deg,#fff0c4,#e4bd6c)!important;border-color:#fff1c8!important;box-shadow:none!important}
+html.g.qk button.qk-mini[aria-pressed="true"]{color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important;box-shadow:none!important}
 
 /* ---------- "make a quest / keep a note" as quiet links ---------- */
 html.qk .qk-softlinks{display:flex!important;flex-wrap:wrap;gap:6px 18px!important;margin:.5rem 0 1rem!important;padding:0!important;border:0!important;background:none!important}
@@ -121,7 +178,7 @@ html.qk .qk-step-medal{position:relative;width:132px;height:132px;margin:0 auto 
 html.qk .qk-step-medal span{position:absolute;right:-4px;bottom:-2px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#2a1a04;background:linear-gradient(180deg,#fff0c4,#d8a954);border:2px solid #0b1913;box-shadow:0 6px 14px -6px #000}
 html.qk .qk-step-medal .qk-ico{width:24px;height:24px}
 html.qk .qk-step-n{margin:0!important;max-width:none!important;font:600 .74rem var(--g-display,serif);letter-spacing:.16em;text-transform:uppercase;color:#cdb98a}
-html.g.qk .realm-wrap h3.qk-step-title{margin:.15rem 0 0;font:400 clamp(1.6rem,3.6vw,2.15rem)/1.15 var(--g-text,"EB Garamond",Georgia,serif)!important;color:var(--qk-gold-hi)!important;outline:none}
+html.g.qk .realm-wrap h3.qk-step-title{max-width:none;margin:.15rem 0 0;font:400 clamp(1.6rem,3.6vw,2.15rem)/1.15 var(--g-text,"EB Garamond",Georgia,serif)!important;color:var(--qk-gold-hi)!important;outline:none}
 html.qk #daily.qk-one .qk-step-head ~ div>label.qk-label,html.qk #daily.qk-one .qk-step-head+div>label.qk-label{justify-content:center;text-align:center}
 html.qk #daily.qk-one [data-qk-step]:not(.qk-step-head){width:100%;max-width:520px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 html.qk #daily.qk-one .qk-chips,html.qk #daily.qk-one .qk-quick,html.qk #daily.qk-one .qk-spoons{justify-content:center}
@@ -133,18 +190,17 @@ html.qk #daily.qk-turn [data-qk-step]:not(.qk-off){animation:qk-turn .5s cubic-b
 /* dawn / dusk as two painted cards */
 html.qk #daily .qk-dawndusk{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;margin:0 auto 1.3rem}
 html.g.qk #daily .qk-dawndusk button.qk{all:unset;cursor:inherit;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-height:190px;padding:16px 10px;border-radius:20px;text-align:center;
- border:1px solid var(--qk-line);box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),0 14px 28px -16px #000;transition:transform .3s cubic-bezier(.2,.75,.2,1),box-shadow .3s,border-color .3s}
+ border:0;box-shadow:0 14px 28px -16px #000;transition:box-shadow .3s ease}
 html.qk .qk-dd-art{position:absolute;inset:0;z-index:-2;background-size:cover;transition:transform 1.2s cubic-bezier(.2,.75,.2,1),filter .3s;filter:saturate(.85) brightness(.75)}
 html.qk .qk-dawndusk button::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,12,9,.05) 25%,rgba(5,12,9,.88))}
 html.qk .qk-dd-ico{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;margin-bottom:4px;color:var(--qk-gold-hi);background:rgba(8,18,14,.7);border:1px solid var(--qk-line)}
 html.qk .qk-dd-ico .qk-ico{width:26px;height:26px}
 html.qk .qk-dd-t{font:400 1.45rem var(--g-display,serif);letter-spacing:.06em;color:#fff5dc}
 html.qk .qk-dawndusk small{font:italic 400 1rem var(--g-text,Georgia,serif);color:#e8dcc0}
-html.g.qk #daily .qk-dawndusk button.qk:hover{transform:translateY(-4px)}
 html.qk .qk-dawndusk button:hover .qk-dd-art{transform:scale(1.06)}
-html.g.qk #daily .qk-dawndusk button.qk[aria-pressed="true"]{border:2px solid var(--qk-gold-hi);box-shadow:0 0 0 4px rgba(233,201,131,.18),0 0 40px -6px rgba(244,184,96,.75),0 18px 30px -16px #000}
+html.g.qk #daily .qk-dawndusk button.qk[aria-pressed="true"]{box-shadow:0 0 0 3px var(--qk-gold-hi),0 0 40px -6px rgba(244,184,96,.75),0 18px 30px -16px #000}
 html.qk .qk-dawndusk button[aria-pressed="true"] .qk-dd-art{filter:none}
-html.qk .qk-dawndusk button[aria-pressed="true"] .qk-dd-ico{color:#2a1a04;background:linear-gradient(180deg,#fff0c4,#d8a954)}
+html.qk .qk-dawndusk button[aria-pressed="true"] .qk-dd-ico{color:var(--btn-gold-ink);background:var(--btn-gold)}
 html.qk #daily>.journal-grid{gap:1.2rem!important}
 html.qk #daily>.journal-grid small{display:block;margin-top:.35rem}
 
@@ -170,14 +226,14 @@ html.qk #daily .fine{font-size:.94rem;color:#cfc5ae;text-align:center}
 /* back / skip / next */
 html.qk .qk-nav{display:flex;align-items:center;gap:10px;margin:1.8rem 0 .2rem;padding-top:1.1rem;border-top:1px solid rgba(233,201,131,.16)}
 html.qk .qk-nav[hidden]{display:none}
-html.qk button.qk-navb{all:unset;cursor:inherit;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;font:600 .84rem var(--g-display,serif);letter-spacing:.1em;text-transform:uppercase;transition:transform .2s,box-shadow .2s}
+html.qk button.qk-navb{all:unset;cursor:inherit;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;font:var(--btn-font);transition:box-shadow .3s ease}
 html.qk button.qk-navb .qk-ico{width:20px;height:20px}
 html.qk button.qk-navb:focus-visible{outline:2px solid var(--qk-gold-hi);outline-offset:3px}
 html.qk button.qk-ghost{color:#e8dcc0}
 html.qk button.qk-ghost:hover{color:#fff5dc}
 html.qk button.qk-ghost:disabled{opacity:.3;cursor:default}
-html.qk button.qk-go{margin-left:auto;padding:0 22px 0 26px;color:#241804;background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%);border:1px solid #fff1c8;box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),0 10px 22px -12px #000}
-html.qk button.qk-go:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 3px rgba(255,245,215,.3),0 0 28px -6px #f4b860aa,0 12px 24px -12px #000}
+html.qk button.qk-go{margin-left:auto;padding:0 22px 0 26px;color:var(--btn-gold-ink);background:var(--btn-gold);border:0;box-shadow:var(--btn-rest)}
+html.qk button.qk-go:hover{box-shadow:var(--btn-lit)}
 html.qk button.qk-go[hidden],html.qk button.qk-ghost[hidden]{display:none}
 html.qk .qk-mode{text-align:center;margin:1rem 0 0!important;max-width:none!important}
 html.qk button.qk-linkish{all:unset;cursor:inherit;font:italic 400 1rem var(--g-text,Georgia,serif);color:#d8ccb0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(233,201,131,.35)}
@@ -203,7 +259,7 @@ html.qk #daily:not(.qk-one) .qk-step-medal span{width:34px;height:34px}
 
 /* date and rhythm tucked under the dawn / dusk cards */
 html.qk .qk-when-more{margin:0 auto;text-align:center}
-html.qk .qk-when-more>summary{list-style:none;display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;border:1px solid var(--qk-line);background:var(--qk-soft);font:500 1.08rem var(--g-text,Georgia,serif);color:var(--qk-ink)}
+html.qk .qk-when-more>summary{list-style:none;display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:99px;background:var(--qk-soft);font:500 1.08rem var(--g-text,Georgia,serif);color:var(--qk-ink)}
 html.qk .qk-when-more>summary::-webkit-details-marker{display:none}
 html.qk .qk-when-more>summary .qk-ico{width:22px;height:22px;color:var(--qk-gold-hi)}
 html.qk .qk-when-more>summary em{font-size:.9rem;color:#cbbf9f;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(233,201,131,.3)}
@@ -217,9 +273,9 @@ html.qk #daily.qk-one [data-qk-step]:not([data-qk-step="5"]):not(.qk-when-more) 
 html.qk .qk-step-n .qk-opt{margin-left:.6em;letter-spacing:0;text-transform:none;font-size:.86rem;vertical-align:1px}
 
 /* keep step */
-html.qk button.qk-save{all:unset;cursor:inherit;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:99px;font:600 .9rem var(--g-display,serif);letter-spacing:.12em;text-transform:uppercase;color:#241804;
- background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%);border:1px solid #fff1c8;box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),0 0 34px -8px rgba(244,184,96,.7),0 12px 24px -12px #000;transition:transform .2s}
-html.qk button.qk-save:hover{transform:translateY(-2px)}
+html.qk button.qk-save{all:unset;cursor:inherit;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:99px;font:var(--btn-large);color:var(--btn-gold-ink);
+ background:var(--btn-gold);border:0;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+html.qk button.qk-save:hover{box-shadow:var(--btn-lit)}
 html.qk button.qk-save:focus-visible,html.qk button.qk-quiet:focus-visible{outline:2px solid var(--qk-gold-hi);outline-offset:3px}
 html.qk button.qk-save .qk-ico{width:22px;height:22px}
 html.qk button.qk-quiet{all:unset;cursor:inherit;display:inline-flex;align-items:center;gap:7px;padding:8px 10px;font:500 1rem var(--g-text,Georgia,serif);color:#e3d6b8;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(233,201,131,.3)}

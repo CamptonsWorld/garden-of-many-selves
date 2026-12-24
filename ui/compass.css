@@ -1,13 +1,14 @@
-#waylinks{display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 auto;background:#0a201ad9;border:1px solid #ceb57a63;border-radius:26px;padding:2px;pointer-events:auto}
-#waylinks a{color:#f9ebca;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:22px;font:550 14px/1.15 var(--g-sans,system-ui);text-decoration:none;white-space:nowrap;letter-spacing:0;text-transform:none;min-height:38px;box-sizing:border-box}
+#waylinks{display:flex;align-items:center;justify-content:center;gap:2px;flex:0 0 auto;background:var(--btn-quiet,rgba(20,45,35,.86));border-radius:26px;padding:3px;pointer-events:auto;box-shadow:0 8px 16px -12px rgba(0,0,0,.8)}
+#waylinks a{color:var(--btn-quiet-ink,#f8ecce);display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border-radius:22px;font:var(--btn-small,600 1rem/1.1 "EB Garamond",Georgia,serif);text-decoration:none;white-space:nowrap;letter-spacing:0;text-transform:none;min-height:36px;box-sizing:border-box;transition:background .25s ease,color .25s ease}
 #waylinks a svg{width:18px;height:18px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;fill:none}
-#waylinks a:is(:hover,:focus-visible,[aria-current]){color:#ffe1a2;background:#34503c;outline:1px solid #c5ac6c80}
+#waylinks a:is(:hover,:focus-visible){color:#fff8e4;background:rgba(255,240,200,.12)}
+#waylinks a[aria-current]{color:#fff3d6;background:var(--btn-green,#25543f);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 #waylinks a:focus-visible{outline:2px solid #f4d180}
 #waylinks.way-extra{position:fixed;top:calc(64px + env(safe-area-inset-top));left:15px;z-index:14;box-shadow:0 6px 18px #00120755}
-#waylinks.way-extra a{font-size:13px;padding-inline:10px}
+#waylinks.way-extra a{padding-inline:12px}
 #waylinks.way-extra a svg,#waylinks.way-extra .way-wide{display:none}
-#waylinks a.way-you{color:#1c1408;background:linear-gradient(180deg,#fbe7b4,#e9c983 55%,#c99a4c);font-weight:700}
-#waylinks a.way-you:is(:hover,:focus-visible){color:#1c1408;background:linear-gradient(180deg,#fff3cf,#f0d391 55%,#d3a556)}
+#waylinks a.way-you{color:var(--btn-gold-ink,#2e1f0a);background:var(--btn-gold,#eecd89)}
+#waylinks a.way-you:is(:hover,:focus-visible){box-shadow:inset 0 0 0 99px rgba(255,255,255,.16)}
 .hud-top #waylinks.way-extra{position:static;order:1;align-self:center}
 .hud-top .hud-actions{order:2}
 body[data-stop=room-practice] #waylinks{top:8px;left:50%;transform:translateX(-50%)}
@@ -16,33 +17,35 @@ body[data-stop=campfire] #waylinks{top:calc(76px + env(safe-area-inset-top))}
 body[data-stop=campfire]:has(#quiet[aria-pressed=true]) #waylinks{display:none}
 /* the quick links already say these, so a page's own row of buttons leaves them out */
 html.g .has-ways #map-shortcuts,html.g .has-ways>nav:not(.t-nav) a:is([href="map.html"],[href="/map.html"],[href^="map.html#map"],[href="atlas.html"],[href="tending.html"],[href="explore.html#daily"],[href="profile.html"]):not([id]){display:none!important}
-/* inside a top bar the quick links wear the bar's own lettering and height */
-:is(.g-topbar,.t-top)>#waylinks{height:40px;box-sizing:border-box;padding:2px;gap:2px;border-radius:999px;border-color:rgba(233,201,131,.45);background:rgba(10,22,18,.8)}
-:is(.g-topbar,.t-top)>#waylinks a{min-height:34px;height:34px;padding:0 14px;gap:7px;border-radius:999px;font:600 .72rem/1 var(--g-display,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase}
-:is(.g-topbar,.t-top)>#waylinks a svg{width:16px;height:16px;flex:none}
-:is(.g-topbar,.t-top)>#waylinks a:is(:hover,:focus-visible){background:rgba(52,80,60,.7);outline:0}
-:is(.g-topbar,.t-top)>#waylinks a[aria-current]{color:#ffe1a2;background:#34503c;outline:1px solid #c5ac6c80}
-:is(.g-topbar,.t-top)>#waylinks a:focus-visible{outline:2px solid #f4d180}
+/* inside a top bar the quick links stand as tall as everything else in it */
+:is(.g-topbar,.t-top)>#waylinks{height:40px;box-sizing:border-box;border-radius:999px}
+:is(.g-topbar,.t-top)>#waylinks a{min-height:34px;height:34px;border-radius:999px}
+:is(.g-topbar,.t-top)>#waylinks a svg{width:17px;height:17px;flex:none}
 /* the home page: wordmark on the left, everything else gathered on the right */
 .t-top.has-ways{justify-content:flex-start;gap:8px}
 .t-top.has-ways>#waylinks{margin-left:auto}
 html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7,#091911cc)!important;border-bottom:1px solid #dcc48b36!important}
 #my-journey{margin:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:left;position:relative;z-index:2}
-#my-journey a{background:#0c211adb;border-radius:11px;border:1px solid #bc9d61a3;padding:11px 12px;text-decoration:none;color:#ffe9b7}
-#my-journey a:hover{background:#244434}
-#my-journey b{display:block;font:500 19px/1.05 var(--g-serif)}
-#my-journey small{display:block;font:400 13px/1.3 var(--g-sans);margin-top:6px;color:#dce8d7}
+#my-journey a{background:#0c211adb;border-radius:14px;border:0;padding:11px 12px;text-decoration:none;color:#ffe9b7;box-shadow:var(--btn-soft);transition:box-shadow .3s ease}
+#my-journey a:hover{box-shadow:var(--btn-lit)}
+#my-journey b{display:block;font:600 1.18rem/1.1 var(--btn-face)}
+#my-journey small{display:block;font:400 1rem/1.3 var(--btn-face);margin-top:4px;color:#dce8d7}
 #plots,#my-quests{scroll-margin-top:88px}
-.forest-volume{display:flex;align-items:center;gap:10px;padding:10px 4px;font:500 13px/1.4 var(--g-sans);color:#ffedc8}
+.forest-volume{display:flex;align-items:center;gap:10px;padding:10px 4px;font:600 1rem/1.3 var(--btn-face);color:#ffedc8}
 .forest-volume input{accent-color:#ddc082;min-width:0;flex:1}
-.g-sound.needs-tap:after,.garden-sound.waiting:after{content:"Tap for sound";position:absolute;top:100%;right:0;border-radius:12px;background:#132d21;color:#fde1a1;padding:7px 10px;font:600 12px/1 var(--g-sans,system-ui);white-space:nowrap}
+.g-sound.needs-tap:after,.garden-sound.waiting:after{content:"Tap for sound";position:absolute;top:calc(100% + 6px);right:0;border-radius:999px;background:#17372a;color:var(--btn-quiet-ink);padding:9px 14px;font:var(--btn-small);line-height:1;white-space:nowrap;box-shadow:var(--btn-soft);pointer-events:none}
+/* with room to spare, the sound button simply grows to hold its own words */
+@media(min-width:1100px){html.g :is(.g-topbar,.t-top) .g-sound.needs-tap{width:auto;padding:0 15px 0 12px!important;gap:8px;border-radius:999px}.g-sound.needs-tap:after{position:static;padding:0;background:none;box-shadow:none}}
+.garden-sound.waiting{position:relative}
+.garden-sound.waiting:after{right:50%;transform:translateX(50%)}
+@media(max-width:760px){.garden-sound.waiting{position:static}.garden-sound.waiting:after{top:100%;right:12px;transform:none}}
 @media(max-width:1280px){
  html.g .has-ways.g-topbar :is(.brand,.quest-brand,.masthead,.wordmark){font-size:0!important;min-width:34px!important;gap:0!important;letter-spacing:0!important}
  html.g .has-ways.g-topbar :is(.brand,.quest-brand,.masthead,.wordmark):before{content:"";display:block;width:34px;height:34px;background:url(emblem.svg) center/contain no-repeat}
 }
 @media(max-width:1050px){
- #waylinks a{padding:7px 10px;font-size:13px}
- :is(.g-topbar,.t-top)>#waylinks a{padding:0 12px;font-size:.7rem}
+ #waylinks a{padding:0 11px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 12px}
  #waylinks a svg,html.g .has-ways.g-topbar .g-lbl{display:none}
  .hud-top #waylinks.way-extra{position:absolute;top:calc(71px + env(safe-area-inset-top))}
  .t-top .t-brand span{display:none}
@@ -56,13 +59,13 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  .has-ways .t-brand img{width:36px}
  .has-ways .t-nav .t-link span{display:none}
  #waylinks .way-wide{display:none}
- #waylinks a{padding:6px 9px;min-height:37px}
- :is(.g-topbar,.t-top)>#waylinks a{padding:0 9px;min-height:34px;font-size:.66rem;letter-spacing:.07em}
+ #waylinks a{padding:0 9px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 9px}
  #waylinks.way-extra{left:8px;top:calc(60px + env(safe-area-inset-top))}
- #waylinks.way-extra a{padding:5px 9px;font-size:12px;min-height:32px}
+ #waylinks.way-extra a{padding:0 10px;min-height:34px}
  .hud-top #waylinks.way-extra{top:calc(58px + env(safe-area-inset-top))}
  #threshold-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}
- #threshold-links a{flex-direction:row;min-height:46px;gap:7px;font-size:13px;padding:4px;min-width:0;text-align:center}
+ #threshold-links a{flex-direction:row;min-height:48px;gap:8px;font-size:1.0625rem;padding:4px;min-width:0;text-align:center}
  #threshold-links svg{width:19px;height:19px}
  .door .low{padding-bottom:20px}
  body:has(#main-door):not(.inside-grove) #g-lumina{bottom:auto;top:calc(94px + env(safe-area-inset-top))}
@@ -71,21 +74,21 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  #my-journey b{font-size:17px}
 }
 @media(max-width:400px){
- :is(.g-topbar,.t-top)>#waylinks a{padding:0 7px;font-size:.62rem;letter-spacing:.05em}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 7px;font-size:.95rem}
 }
 @media(max-width:360px){
- #waylinks a{font-size:12px;padding:6px}
- :is(.g-topbar,.t-top)>#waylinks a{padding:0 6px;font-size:.6rem;letter-spacing:.03em}
+ #waylinks a{font-size:.95rem;padding:0 7px}
+ :is(.g-topbar,.t-top)>#waylinks a{padding:0 6px;font-size:.92rem}
  html.g .has-ways.g-topbar{padding-inline:6px!important}
  .t-top.has-ways .t-nav{gap:0!important}
- #threshold-links a{font-size:12px;gap:4px}
+ #threshold-links a{font-size:1rem;gap:6px}
 }
 @media(max-height:685px) and (orientation:portrait){
  html.g body .door h1{margin-top:105px;font-size:2rem}
  html.g body .door .calling{margin:5px auto!important}
 }
 
-body[data-stop]:not([data-stop=campfire]) #waylinks.way-extra{position:sticky;inset:0 auto auto;transform:none;margin:0 auto;width:fit-content;max-width:100%;background:#101e1b;z-index:19}
+body[data-stop]:not([data-stop=campfire]) #waylinks.way-extra{position:sticky;inset:8px auto auto;transform:none;margin:8px auto 0;width:fit-content;max-width:100%;background:#101e1b;z-index:19}
 body[data-stop=room-practice] main{margin-top:14px}
 body[data-stop=campfire] #waylinks{position:static;left:auto;top:auto;background:#0c1629d9}
 body[data-stop=campfire] #fireplace header{flex-wrap:nowrap}
@@ -100,9 +103,9 @@ body[data-stop=campfire] #waylinks a{padding-inline:8px}
 @media(min-width:751px) and (max-width:1180px){
  body[data-stop=campfire] #waylinks{position:absolute;left:0;top:52px}
 }
-#begin .dani-visit{display:flex;align-items:center;gap:10px;pointer-events:auto;color:#f6deac;text-decoration:none;background:#091c16e3;border:1px solid #d6b57488;padding:5px 18px 5px 6px;border-radius:32px}
+#begin .dani-visit{display:flex;align-items:center;gap:10px;pointer-events:auto;color:#f6deac;text-decoration:none;background:var(--btn-quiet);box-shadow:var(--btn-soft);font:var(--btn-font);padding:4px 20px 4px 5px;border-radius:32px;transition:box-shadow .3s ease}
 #begin .dani-visit img{object-fit:cover;object-position:50% 4%;border-radius:50%;width:45px;height:45px;background:#31583d}
-#begin .dani-visit:hover{border-color:#ffd794}
+#begin .dani-visit:hover{box-shadow:var(--btn-lit)}
 @media(max-width:820px){
  html.g body:has(#my-journey) :is(.chapter-card,.field-hero){min-height:0!important;margin-block:18px!important}
  html.g body:has(#my-journey) .chapter-emblem{display:none}

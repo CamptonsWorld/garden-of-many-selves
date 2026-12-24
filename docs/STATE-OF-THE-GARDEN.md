@@ -1,5 +1,16 @@
 # State of the Garden
 
+**23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
+- **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
+  them, on one soft shape without rings or outlines. Pointing at a button adds light and moves nothing. Gold is the one main
+  thing to do, green sits beside it, quiet is for small controls over a painting. Typed arrows, crosses and stars on
+  buttons are drawn now.
+- **Spacing** was evened out on every page, in Explore's rooms, in the small windows and in the 3D pages. On wide screens the
+  trail's thirteen stops lie under its map. Lumina's portrait keeps off buttons and words.
+- **The books** turn without cut words or hairlines, and the first one opens from its cover.
+
+No words of Lumina's changed, and nothing a visitor has kept changes. How it works: `docs/TECHNICAL.md`, "Buttons".
+
 **23 Dec 2026 · Soft layers, open books and a first visit (live, PR 41).** Asked for by the team. The original look
 and the full-screen paintings stay, in four gentle layers with no outlines. New in it:
 - **The way in.** The fox waits in the arch with a light "Follow me". A first visit opens a real book over the lower half of
@@ -41,7 +52,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 41).
+what is still open. **Last reviewed 23 Dec 2026** (production through PR 42).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -90,7 +101,7 @@ campaign are built but **parked** in `drafts/`.
 
 | Area | What it is | Main files | Read |
 |---|---|---|---|
-| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/buttons.css`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
 | **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
@@ -149,8 +160,8 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 **Known loose ends**
 - Lumina's map line still says "choose an outlined place"; on the paper map the places stand up from the page instead. A new
   line needs a new clip (`ui/voice/README.md`).
-- The open books and the galleries have been checked in Chromium at desktop, laptop and phone sizes, not yet in Safari or on
-  a real phone.
+- The open books, the galleries and the buttons have been checked in Chromium at desktop, laptop and phone sizes, not yet in
+  Safari, on Windows or on a real phone.
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
 - The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
 - The Wardrobe has no "back to first steps" link.

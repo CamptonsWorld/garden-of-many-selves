@@ -1,7 +1,7 @@
 /* Garden controls (ui/garden-controls.js): the thumb stick, the action buttons and the top bar on a phone.
-   Gilded like the Garden's buttons; nothing here shows until a 3D page mounts the controls. */
+   Dressed like the Garden's buttons (the --btn-* values of ui/buttons.css); nothing here shows until a 3D page mounts the controls. */
 .gc{--gc-gold:#f0cf86;--gc-hi:#fbe7b4;--gc-ink:#241804;--gc-glass:rgba(10,24,19,.78);--gc-safe-b:env(safe-area-inset-bottom,0px);--gc-safe-r:env(safe-area-inset-right,0px);--gc-safe-l:env(safe-area-inset-left,0px);
- position:fixed;inset:0;z-index:12;pointer-events:none;font-family:"Cinzel","Cormorant SC",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+ position:fixed;inset:0;z-index:12;pointer-events:none;font-family:"EB Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .gc>*{pointer-events:auto}
 .gc.gc-off,.panel .gc,body:not(.ready) .gc{display:none}
 .gc kbd{font:600 .62rem/1 inherit;padding:2px 5px;border-radius:5px;border:1px solid rgba(60,40,8,.4);background:rgba(255,255,255,.28);color:#3a2706}
@@ -22,32 +22,31 @@ html.gc-touch .gc-zone{display:block}
 .gc-ring.gc-empty{display:none}
 .gc button{appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:manipulation;font:inherit}
 .gc button[hidden]{display:none!important}
-.gc-btn{position:relative;display:grid;place-items:center;width:60px;height:60px;padding:0;border-radius:50%;color:var(--gc-hi);border:1px solid rgba(233,201,131,.6);background:var(--gc-glass);
- box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.18),0 10px 22px -10px #000;transition:transform .15s,box-shadow .25s,background .25s}
+.gc-btn{position:relative;display:grid;place-items:center;width:60px;height:60px;padding:0;border-radius:50%;color:var(--btn-quiet-ink);border:0;background:var(--btn-quiet);
+ box-shadow:var(--btn-soft);transition:transform .15s,box-shadow .25s,background .25s}
 .gc-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.gc-btn span{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:.56rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gc-hi);text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap}
+.gc-btn span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);color:var(--gc-hi);text-shadow:0 1px 3px #000,0 0 8px #000;white-space:nowrap;font:600 1rem/1.1 "EB Garamond",Georgia,serif}
 .gc-btn kbd{position:absolute;top:-6px;right:-6px}
 .gc-btn:active,.gc-btn.down{transform:scale(.92)}
-.gc-btn.lit{color:var(--gc-ink);border-color:#fff1c8;background:linear-gradient(180deg,#fff0c4,#f0cf86 30%,#d8a954 65%,#b98634);box-shadow:0 0 26px -4px #f4b860cc,0 10px 22px -10px #000}
+.gc-btn.lit{color:var(--btn-gold-ink);background:var(--btn-gold);box-shadow:var(--btn-rest),0 0 26px -6px #f4b860aa}
 .gc-btn.gc-jump{width:74px;height:74px}
 .gc-btn.gc-jump svg{width:28px;height:28px}
-.gc-ring{margin-bottom:16px}
+.gc-ring{margin-bottom:22px}
 /* the big one: names what she is beside */
-.gc-interact{display:inline-flex;align-items:center;gap:10px;min-height:58px;max-width:min(78vw,360px);padding:8px 20px 8px 10px;border-radius:999px;border:1px solid #fff1c8;color:var(--gc-ink);
- font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:left;text-shadow:0 1px 0 rgba(255,246,214,.6);
- background:linear-gradient(180deg,#fff0c4 0%,#f0cf86 28%,#d8a954 62%,#b98634 100%);
- box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),0 0 34px -4px #f4b860cc,0 14px 28px -12px #000;animation:gc-in .35s ease-out,gc-breathe 2.6s ease-in-out .35s infinite}
+.gc-interact{display:inline-flex;align-items:center;gap:10px;min-height:58px;max-width:min(78vw,360px);padding:8px 24px 8px 10px;border-radius:999px;border:0;color:var(--btn-gold-ink);text-align:left;
+ background:var(--btn-gold);
+ box-shadow:var(--btn-rest),0 0 34px -8px #f4b860aa;animation:gc-in .35s ease-out,gc-breathe 2.6s ease-in-out .35s infinite;font:600 1.2rem/1.15 "EB Garamond",Georgia,serif}
 .gc-interact svg{flex:none;width:40px;height:40px;padding:8px;border-radius:50%;background:rgba(36,24,4,.14);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .gc-interact span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gc-interact:active{transform:scale(.96)}
 @keyframes gc-in{from{opacity:0;transform:translateY(10px) scale(.94)}}
-@keyframes gc-breathe{50%{box-shadow:inset 0 0 0 3px rgba(255,245,215,.28),inset 0 0 0 4px rgba(130,90,25,.35),0 0 50px 0 #f4b860ee,0 14px 28px -12px #000}}
+@keyframes gc-breathe{50%{box-shadow:var(--btn-rest),0 0 48px -4px #f4b860dd}}
 
 /* ---- at a desk: no stick, no jump button; a slimmer row with the keys shown ---- */
 html.gc-desk .gc-btn.gc-jump,html.gc-desk .gc-btn.gc-sink{display:none}
 html.gc-desk .gc-btn{width:50px;height:50px}
 html.gc-desk .gc-btn svg{width:20px;height:20px}
-html.gc-desk .gc-interact{min-height:50px;font-size:.76rem}
+html.gc-desk .gc-interact{min-height:50px;font-size:1.12rem}
 html.gc-desk .gc-interact svg{width:34px;height:34px;padding:7px}
 
 /* ---- landscape phones: everything a little smaller and lower ---- */

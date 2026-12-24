@@ -11,11 +11,12 @@
 .gal-view.off{-webkit-mask:linear-gradient(var(--to,90deg),#000 40%,transparent 53%) var(--at,0%) 0/250% 100% no-repeat;mask:linear-gradient(var(--to,90deg),#000 40%,transparent 53%) var(--at,0%) 0/250% 100% no-repeat}
 .gal .gal-view:not(.first) .gl-scene{transition:none}
 .gal-into{position:absolute;z-index:1;inset:0 34% 0 0}
-.gal-cut{position:absolute;z-index:2;inset:0;pointer-events:none;border:0 solid transparent;border-image:url(../art/book/niche.webp) 260 300/130px 150px stretch}
+.gal-cut{position:absolute;z-index:2;inset:0;pointer-events:none;border:0 solid transparent;border-image:url(../art/book/niche.webp) 260 300/128px 148px stretch}
 
 /* ---------- the sheets beside it ---------- */
 .gal-pile{position:relative;z-index:3;grid-column:2;display:grid;margin:clamp(38px,3.6vw,50px) clamp(36px,3.4vw,48px) clamp(40px,3.8vw,52px) 0;perspective:1500px;perspective-origin:0 40%}
-.gal-paper,.gal-pile::before,.gal-pile::after{content:"";position:absolute;inset:-8px;border:0 solid transparent;border-image:url(../art/book/sheet.webp) 70 fill/30px/0 stretch}
+.gal-paper,.gal-pile::before,.gal-pile::after{content:"";position:absolute;inset:-8px;border:0 solid transparent;border-image:url(../art/book/sheet.webp) 70 fill/28px/0 stretch;
+ background:linear-gradient(#f1dfbb,#f1dfbb) 50%/calc(100% - 20px) calc(100% - 20px) no-repeat}/* plain paper under the torn sheet: where its nine pieces meet, a screen at 125% shows a hair of what lies behind */
 .gal-pile::before{rotate:1.1deg;translate:5px 5px;filter:brightness(.80) drop-shadow(0 16px 20px rgba(0,0,0,.62))}
 .gal-pile::after{rotate:-.7deg;translate:-2px 3px;filter:brightness(.90)}
 .gal-sheet{grid-area:1/1;position:relative;z-index:1;display:grid;visibility:hidden;transform-origin:0 50%;backface-visibility:hidden}
@@ -26,14 +27,14 @@
 .gal-dim{position:absolute;inset:-7px;opacity:0;pointer-events:none;background:linear-gradient(90deg,#1d0e03,rgba(29,14,3,.35))}
 .gal-words{align-self:center;display:grid;justify-items:start;gap:clamp(8px,1.3vh,13px);padding:clamp(18px,2vw,28px) clamp(20px,2.2vw,32px)}
 .gal .gal-words :is(p,h3){margin:0!important;color:var(--ink)!important;text-shadow:none!important;text-wrap:pretty}
-.gal .gal-over{display:flex;align-items:center;gap:12px;font:600 .82rem/1.2 var(--g-display)!important;letter-spacing:.08em;color:#83551a!important}
+.gal .gal-over{display:flex;align-items:center;gap:12px;font:600 1.06rem/1.2 var(--g-text)!important;color:#83551a!important}
 .gal-over .bk-seal{font-size:1.45rem}
 .gal .gal-words h3{padding:0!important;background:none!important;font:500 clamp(1.7rem,2.5vw,2.35rem)/1.08 var(--g-display)!important;letter-spacing:.005em;color:#4a2a14!important;text-wrap:balance}
 .gal .gal-line{font:500 clamp(1.16rem,1.45vw,1.3rem)/1.36 var(--g-text)!important}
 .gal .gal-note{font:italic 500 clamp(1.06rem,1.25vw,1.14rem)/1.38 var(--g-text)!important;color:#66472c!important}
-.gal-go{display:inline-flex;align-items:center;gap:.6em;min-height:48px;margin-top:4px;padding:.55em 1.35em;border-radius:999px;font:600 1.12rem/1.1 var(--g-serif);color:#fff3d2;text-decoration:none;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 9px 16px -8px rgba(40,22,8,.8),inset 0 1px 0 rgba(255,255,255,.2);transition:background .25s,translate .25s var(--g-ease),box-shadow .25s}
+.gal-go{display:inline-flex;align-items:center;gap:.6em;min-height:48px;margin-top:clamp(8px,1.5vh,16px);padding:.5em 1.4em;border-radius:999px;font:var(--btn-font);color:var(--btn-green-ink);text-decoration:none;background:var(--btn-green);box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
 .gal-go svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s var(--g-ease)}
-.gal-go:hover,.gal-into:hover~.gal-pile .on .gal-go{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232);translate:0 -2px;color:#fff8e2}
+.gal-go:hover,.gal-into:hover~.gal-pile .on .gal-go{box-shadow:var(--btn-lit)}.gal-go:active{box-shadow:var(--btn-down)}
 .gal-go:hover svg,.gal-into:hover~.gal-pile .on .gal-go svg{translate:3px 0}
 .gal-go:focus-visible{outline:2px solid #1f4a38;outline-offset:3px}
 
@@ -87,7 +88,7 @@ html.g .gal-pause:hover{color:#fff0c8}
  .gal .gal-well,.gal.left .gal-well{display:block;min-height:0;padding-top:calc(var(--pic) - 26px)}
  .gal .gal-stage,.gal.left .gal-stage{inset:var(--in) var(--in) auto;width:auto;height:var(--pic);border-radius:16px 16px 0 0;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
  .gal .gal-into,.gal.left .gal-into{inset:0 0 auto;height:var(--pic)}
- .gal-cut{border-image-width:78px 90px}
+ .gal-cut{border-image-width:76px 88px}
  .gal .gal-pile,.gal.left .gal-pile{margin:0 28px;padding-bottom:0;perspective:1200px}
  .gal .gal-well{padding-bottom:36px}
  .gal-words{padding:18px 18px 22px}

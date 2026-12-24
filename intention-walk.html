@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18221b">
   <title>The Intention Garden · Garden of Many Selves</title>
   <meta name="description" content="Walk through the English cottage garden, tend a living intention, and find a quiet space beneath the trees.">
-  <link rel="stylesheet" href="intention-walk.css">
+  <link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="intention-walk.css">
   <script defer src="intention-model.js"></script>
   <script defer src="intention-walk.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
@@ -14,7 +14,7 @@
 <body>
   <header class="walk-top">
     <a href="index.html">Garden of Many Selves</a>
-    <a href="map.html#arrive-self">Back to the Tree of Self ↗</a>
+    <a href="map.html#arrive-self">Back to the Tree of Self <i class="i-next" aria-hidden="true"></i></a>
   </header>
   <main id="walk">
     <div class="walk-intro">
@@ -30,7 +30,7 @@
     <section class="scene" aria-labelledby="scene-title">
       <div class="picture">
         <img id="scene-picture" src="art/intention-walk/gate.webp" width="1536" height="1024" alt="An iron gate opens onto a curving English cottage garden path.">
-        <a class="hotspot" id="picture-link" hidden href="#guide" aria-label="Walk through the gate"><span aria-hidden="true">✧</span></a>
+        <a class="hotspot" id="picture-link" hidden href="#guide" aria-label="Walk through the gate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5.6 3.4 8.2 9 9-5.6.8-8.2 3.4-9 9-.8-5.6-3.4-8.2-9-9 5.6-.8 8.2-3.4 9-9z"/></svg></a>
         <span id="scene-marker" aria-hidden="true">01 / 10</span>
       </div>
       <div class="scene-content">
@@ -43,7 +43,7 @@
           <section id="plot-status" hidden aria-label="Your intention beds">
             <h3>Your intention beds</h3>
             <p id="plot-count"></p>
-            <a class="quiet-link" href="intentions.html">Plant, tend, harvest, or release in the illustrated plot ↗</a>
+            <a class="quiet-link" href="intentions.html">Plant, tend, harvest, or release in the illustrated plot <i class="i-next" aria-hidden="true"></i></a>
             <p class="small">The views here show how a bed might look at different stages. Your actual plants are in the illustrated plot.</p>
           </section>
           <section id="quiet-choices" hidden aria-label="Quiet clearing activities">

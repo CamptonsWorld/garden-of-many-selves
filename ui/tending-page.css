@@ -23,7 +23,7 @@
  #tending .prompt-card{grid-template-columns:46px 1fr;gap:12px;align-items:start;text-align:left;justify-items:stretch;padding:19px 16px}
  #tending .tend-mark svg{width:46px;height:46px}
  #tending #tend-prompt{font-size:1.35rem!important;line-height:1.22!important}
- #tending .phase-switch button{font-size:.66rem;letter-spacing:.07em;padding:8px 10px}
+ #tending .phase-switch button{padding:.5em .8em}
  #tending #guided-tending{font-size:1rem;margin-left:4px}
  #tending .days{margin-top:6px;padding-bottom:6px}
 }
@@ -50,7 +50,7 @@
 #tending .card-slot img{width:100%;height:100%;object-fit:contain}
 #tending .card-slot label{display:block;font:500 1.05rem/1.25 var(--g-text);color:var(--sh-ink);letter-spacing:0;text-transform:none}
 #tending .card-slot input{margin-top:6px}
-#tending #shuffle-day{font-size:.93rem;letter-spacing:.03em;white-space:normal;min-height:44px;margin-bottom:.55rem;padding:10px 13px}
+#tending #shuffle-day{white-space:normal;min-height:44px;margin-bottom:.55rem}
 #tending .day-deck{margin:.15rem 0 .65rem;font:italic 1.05rem/1.32 var(--g-text)}
 #tending #card-hint{margin:.5rem 0 0;line-height:1.28}
 #tending #draw-reading{margin:1rem 0 0;line-height:1.38;font-size:1.18rem}
@@ -64,4 +64,15 @@
  #tending .spoon-jar,#tending .card-slot{grid-template-columns:1fr;justify-items:center}
  #tending .spoon-jar .jar{width:88px}
  #tending .card-slot .face{width:90px}
+}
+/* today is the last day of the strip: leave Lumina's corner free beside it */
+@media(min-width:731px) and (max-width:1460px){#tending .days{padding-right:84px}}
+/* side by side, the two short cards fill their height instead of ending halfway */
+@media(min-width:901px){
+ #tending section:is([aria-labelledby="mood-title"],[aria-labelledby="card-title"]){display:flex;flex-direction:column}
+ #tending #moods{flex:1;grid-auto-rows:minmax(0,1fr)}
+ #tending #moods .mood{align-content:center;gap:10px}
+ #tending #moods .mood svg{width:clamp(44px,4.6vw,68px);height:auto;aspect-ratio:1}
+ #tending .card-slot{flex:1;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:22px}
+ #tending .card-slot .face{width:min(100%,232px);font-size:.8rem}
 }

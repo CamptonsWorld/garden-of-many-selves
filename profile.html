@@ -5,7 +5,7 @@
 <title>Your place in the Garden · Garden of Many Selves</title>
 <meta name="description" content="Join the Garden in one step: a picture, a name and a colour. No email, no password. Choose what others see when you walk together, and take everything you keep with you in one file.">
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="profile.css">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="profile.css">
 <script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
 <script defer src="ui/character-model.js" onerror="this.remove()"></script><script defer src="quest.js"></script><script defer src="flower-catalog.js"></script><script defer src="ui/garden-today.js"></script>
 <script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="profile.js"></script><script type="module" src="profile-link.js"></script>
@@ -80,7 +80,7 @@
     <div class="pf-row"><button class="button primary" type="button" id="pf-save">Save my Garden file</button><button class="button" type="button" id="pf-lock">Lock it with a password</button></div>
     <label class="pf-drop" id="pf-drop">
      <input type="file" id="pf-drop-file" accept=".garden,.json,application/json" aria-label="Choose a saved Garden file">
-     <span class="pf-drop-art" aria-hidden="true">❦</span>
+     <span class="pf-drop-art"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10M8.2 10l3.8 3.8 3.8-3.8M4.5 14.5v3.2c0 1.3 1 2.3 2.3 2.3h10.4c1.3 0 2.3-1 2.3-2.3v-3.2"/></svg></span>
      <span><b>Drop your Garden file here</b><small>or tap to choose it</small></span>
     </label>
     <p class="pf-fine" id="pf-last-saved"></p>
@@ -89,13 +89,13 @@
   </div>
 
   <div class="pf-foot">
-   <details class="pf-quieted" id="pf-quieted">
+   <details class="pf-quieted g-noglass" id="pf-quieted">
     <summary>People you’ve quieted</summary>
     <p>Mute someone and their messages are hidden from you. Block them and you won’t see each other at all. Either one is undone here, and nobody is told.</p>
     <label class="pf-check"><input type="checkbox" id="pf-quiet"><span>Hide everyone’s messages while I walk (waves and bows still show)</span></label>
     <ul class="pf-people" id="pf-people"></ul>
    </details>
-   <details class="pf-leave">
+   <details class="pf-leave g-noglass">
     <summary>Forget me on this browser</summary>
     <p>Your profile is removed from this browser; everything else you’ve kept here stays. The only way to be you again is to load a Garden file you saved, so save one first.</p>
     <div class="pf-row"><button class="button" type="button" id="pf-forget-save">Save my Garden file first</button><button class="button" type="button" id="pf-forget">Forget me here</button></div>

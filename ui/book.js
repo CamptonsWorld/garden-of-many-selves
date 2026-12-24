@@ -8,10 +8,13 @@
      book.wake(up)                           for a painting with an open book in it: ours comes up over that one, at a blank page,
                                              and a leaf turns to the spread that is showing. up() is where the page lets it be seen
    A leaf is cut into strips that follow a soft curl. Each strip carries a slice of the page it lifts and of the page behind
-   it, copied for the length of the turn and hidden from screen readers. Anyone who asks for less motion just sees the page. */
+   it, copied for the length of the turn and hidden from screen readers. The cuts fall on whole pixels, each strip reaches a
+   little under the next, and the edge that lies on top is always the start of its own sheet: anywhere else the browser
+   softens it, and a pale line runs down the page. That is also why the back is mirrored inside its sheet. Anyone who asks for
+   less motion just sees the page. */
 window.GardenBook=(()=>{
 "use strict";
-const ROOT=document.currentScript.src,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STRIPS=14,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const ROOT=document.currentScript.src,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STRIPS=14,UNDER=6,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const el=(cls,...kids)=>{const n=document.createElement("div");n.className=cls;n.append(...kids);return n};
 function copy(node){
  const c=node.cloneNode(true),from=node.querySelectorAll("input,textarea,select"),to=c.querySelectorAll("input,textarea,select");
@@ -34,24 +37,29 @@ function make(book){
  const nav=book.querySelector(".bk-nav"),print=()=>{if(!nav)return null;const c=el("bk-printed",copy(nav));return c};
  // one leaf: what its front and its back carry (a page to copy, "cover", or nothing at all), and the labels printed on them
  function leaf(front,back,fn,bn){
-  const turn=el("bk-turn"),sheet=el("bk-leaf");turn.setAttribute("aria-hidden","true");turn.inert=true;turn.append(sheet);book.append(turn);
-  const W=turn.clientWidth,w=W/STRIPS,strips=[];
+  const turn=el("bk-turn");turn.setAttribute("aria-hidden","true");turn.inert=true;book.append(turn);
+  const css=getComputedStyle(turn),W=parseFloat(css.width),deep=parseFloat(css.perspective),cut=i=>i<STRIPS?Math.round(i*W/STRIPS):W;
   const side=(what,i,isBack)=>{
-   const inner=el("bk-in"),dim=el("bk-dim"),dim2=el("bk-dim far"),face=el("bk-face"+(isBack?" back":""),inner,dim,dim2),label=isBack?bn:fn;inner.style.width=W+"px";inner.style.left=-(isBack?W-(i+1)*w:i*w)+"px";
+   const inner=el("bk-in"),label=isBack?bn:fn;inner.style.width=W+"px";inner.style.left=-cut(i)+"px";
    if(what==="cover"){inner.classList.add("cover");const p=el("bk-plate"),e=new Image();e.src=new URL("emblem.svg",ROOT);e.alt="";p.append(e,"Garden of",document.createElement("br"),"Many Selves");inner.append(p)}
    else if(what){inner.append(what.cloneNode(true));if(label)inner.append(label.cloneNode(true))}
-   return[face,isBack?dim2:dim,isBack?dim:dim2];
+   return el("bk-face"+(isBack?" back":""),inner);
   };
   const f=front&&front!=="cover"?copy(front):front,b=back?copy(back):null;
-  for(let i=0;i<STRIPS;i++){const s=el("bk-strip"),[a,...ad]=side(f,i,false),[z,...zd]=side(b,i,true);s.style.width=w+.7+"px";s.append(a,z);sheet.append(s);strips.push([s,ad,zd])}
+  // from the fold outwards: each strip is painted over the edge of the one before it, and is always the nearer of the two
+  const strips=Array.from({length:STRIPS},(_,i)=>{
+   const w=cut(i+1)-cut(i),near=side(f,i,false),far=side(b,i,true),dim=el("bk-dim"),dim2=el("bk-dim far"),s=el("bk-strip",near,far,dim,dim2);
+   s.style.width=w+UNDER+"px";turn.append(s);return{s,w,near,far,dim,dim2,over:false};
+  });
   return{turn,W,pose(t,stiff){
    let x=0,z=0,was=null;const lag=stiff?.06:.34,turnAt=u=>Math.PI*ease(Math.min(1,Math.max(0,t*(1+lag)-lag*(1-u))));
-   strips.forEach(([s,ad,zd],i)=>{
-    const a=turnAt(i/(STRIPS-1)),here=.30*Math.pow(Math.sin(a),1.25)-Math.min(.1,(turnAt((i+1)/(STRIPS-1))-a)*.4);was??=here;
-    s.style.transform="translate3d("+x.toFixed(2)+"px,0,"+z.toFixed(2)+"px) rotateY("+(-a*180/Math.PI).toFixed(3)+"deg)";
-    x+=w*Math.cos(a);z+=w*Math.sin(a);
+   strips.forEach((p,i)=>{
+    const a=turnAt(i/(STRIPS-1)),here=.30*Math.pow(Math.sin(a),1.25)-Math.min(.1,(turnAt((i+1)/(STRIPS-1))-a)*.4),x1=x+p.w*Math.cos(a),z1=z+p.w*Math.sin(a);was??=here;
+    p.s.style.transform="translate3d("+x.toFixed(2)+"px,0,"+z.toFixed(2)+"px) rotateY("+(-a*180/Math.PI).toFixed(3)+"deg)";
+    // its back shows once its outer edge is seen to the left of its inner one
+    const over=x1*(deep-z)<x*(deep-z1);if(over!==p.over){p.over=over;p.near.style.visibility=over?"hidden":"visible";p.far.style.visibility=over?"visible":"hidden"}
     // each strip shades from its neighbour's tone to its own, so the curl reads as one surface
-    for(const[d,v]of[[ad[0],was],[ad[1],here],[zd[0],was*.9],[zd[1],here*.9]])d.style.opacity=Math.max(0,v).toFixed(3);was=here;
+    p.dim.style.opacity=Math.max(0,was).toFixed(3);p.dim2.style.opacity=Math.max(0,here).toFixed(3);was=here;x=x1;z=z1;
    });
    return x/W;
   },remove(){turn.remove()}};
@@ -95,7 +103,9 @@ function make(book){
  }
  function swing(){
   const one=single(),s=now,left=one?null:half(s,0),leaves=[leaf("cover",null),leaf(null,null),leaf(null,left)];
-  book.classList.remove("closed");book.classList.add("turning","opening");left?.classList.add("bk-half-off");leaves.forEach(f=>f.pose(0));
+  book.classList.remove("closed");book.classList.add("turning","opening");left?.classList.add("bk-half-off");
+  // the cover lies on top from the first moment: without this the bare leaf after it showed until the swing began
+  leaves.forEach((f,i)=>{f.pose(0);f.turn.style.zIndex=String(20-i)});
   const clip=x=>{const c=one?"":"inset(-12% -6% -12% "+(50-Math.max(0,-x)*47.2-(x<-.98?6:0)).toFixed(2)+"%)";paper.style.clipPath=c};clip(1);
   return soon(650).then(()=>{book.classList.add("swing");return play(leaves,{ms:1150,gap:170,each:(i,far)=>{if(!i)clip(far)}})}).then(()=>{
    paper.style.clipPath="";left?.classList.remove("bk-half-off");leaves.forEach(f=>f.remove());book.classList.remove("opening","swing");free()});

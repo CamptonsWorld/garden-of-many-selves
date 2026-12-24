@@ -1,6 +1,6 @@
 /* The painted map and the room share a reading rail. Keep the scene clear of text. */
 .w-body{--mast:calc(62px + env(safe-area-inset-top));--rail:clamp(350px,31vw,440px);--tools:64px;--edge:#ba9b5d66;--foot:calc(86px + env(safe-area-inset-bottom));--sheet:linear-gradient(120deg,#162d25,#0a1b16 47%,#0b1917)}
-html.g .w-top.g-topbar{height:var(--mast)!important;background:linear-gradient(#16291f,#091810)!important;border-bottom:1px solid var(--edge)!important;padding:env(safe-area-inset-top) 18px 0!important}
+html.g .w-top.g-topbar{height:var(--mast)!important;background:linear-gradient(#16291f,#091810)!important;border-bottom:1px solid var(--edge)!important;padding:env(safe-area-inset-top) clamp(14px,3vw,40px) 0!important}
 #w-world{inset:var(--mast) var(--rail) var(--tools) 0}
 .w-layer img{max-width:none!important;max-height:none!important}
 #w-world:after{background:radial-gradient(ellipse 75% 75% at center,transparent 60%,#05100988);z-index:1}
@@ -35,12 +35,12 @@ html.g #location #w-objects{clear:both;padding-top:14px!important}
 #w-objects .w-key{grid-auto-flow:row;grid-template-columns:1fr;grid-auto-columns:auto;overflow:visible}
 #host-dani{position:absolute;z-index:4;bottom:0;right:3%;height:76%;max-width:37%;display:flex;align-items:end;justify-content:center;text-decoration:none;color:#fbe6ae;pointer-events:none}
 #host-dani img{display:block;height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 16px #291610ba);pointer-events:auto}
-#host-dani span{position:absolute;bottom:5%;background:#0e211bea;border:1px solid #ebca84;border-radius:22px;white-space:nowrap;font:600 14px/1.3 var(--g-sans);padding:10px 14px;pointer-events:auto}
+#host-dani span{position:absolute;bottom:5%;background:var(--btn-quiet);border-radius:999px;white-space:nowrap;font:var(--btn-font);padding:.55em 1.2em;pointer-events:auto;color:var(--btn-quiet-ink);box-shadow:var(--btn-soft)}
 body[data-place-id=oracle] #host-dani{left:2%;right:auto}
 #location .w-spot{
  --spot-inset:82px;
  left:clamp(calc(var(--crop-left) + var(--spot-inset)),calc(var(--x) * 1%),calc(var(--crop-right) - var(--spot-inset)));
- width:48px;height:48px;background:#11291c99;animation-delay:0s}
+ width:48px;height:48px;animation-delay:0s}
 #location .w-spot span{font-size:16px;top:calc(100% + 6px)}
 #location .w-spot::after{inset:-4px}
 #location #activity{padding-top:0;z-index:12;background:#06140fec}
@@ -62,10 +62,10 @@ body.w-body [hidden]{display:none!important}
  html.g #location #w-objects{padding-top:8px!important}
  #location #room-key-title{display:none}
  #room-key{gap:6px}
- #location .w-spot{--spot-inset:29px;width:40px;height:40px;font-size:20px}
+ #location .w-spot{--spot-inset:29px;width:40px;height:40px}
  #location .w-spot span{display:none}
  #host-dani{right:2%;height:78%;max-width:34%}
- #host-dani span{padding:7px 9px;font-size:12px}
+ #host-dani span{padding:.45em .9em;font:var(--btn-small)}
  html.g body.w-body #g-lumina{right:13px;top:calc(var(--mast) + 10px)}
  html.g body.w-body:has(#map:not([hidden])) #g-lumina{top:calc(var(--mast) + var(--map-h) - 57px);right:12px}
  body.w-body .g-lumi-btn{width:40px;height:40px}
@@ -88,9 +88,7 @@ body.w-body [hidden]{display:none!important}
 #location .w-spot span{max-width:160px;text-align:center;white-space:normal;width:max-content}
 #location .w-layer:has(.w-portal):not(.on){pointer-events:none}
 #location .w-layer:not(.on){visibility:hidden}
-#location .w-spot{font-variant-emoji:text}
 body[data-place-id=oracle] #host-dani{left:4%}
-#location .w-obj i{font-variant-emoji:text}
 @media(max-width:940px) and (orientation:portrait), (max-width:700px){
  body:is([data-place-id=self],[data-place-id=labyrinth]) #location.room #location-copy{display:none}
  #location .w-obj{gap:8px}

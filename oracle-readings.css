@@ -20,8 +20,8 @@
 #reading .video-container {overflow:hidden;background:#0b120f;border-radius:.75rem;aspect-ratio:16/9}
 #reading video {display:block;width:100%;height:100%;object-fit:contain}
 #reading .controls {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:.8rem}
-#reading :is(.reading-btn,.chapter) {border:1px solid #879b85;background:#203a31;color:#fff3db;padding:.65rem .9rem;border-radius:1.2rem;font:inherit;cursor:pointer}
-#reading .sound-btn,#reading .chapter[aria-current="true"] {background:#f1d590;color:#232318;border-color:#f1d590}
+#reading :is(.reading-btn,.chapter) {border:0;background:var(--btn-green);color:var(--btn-green-ink);padding:.5em 1.25em;border-radius:999px;font:var(--btn-font);cursor:pointer;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+#reading .sound-btn,#reading .chapter[aria-current="true"] {background:var(--btn-gold);color:var(--btn-gold-ink)}
 #reading .chapters {gap:.4rem;flex-wrap:wrap}
 #reading .status {flex-basis:100%;font-size:.95rem}
 #reading .source-note {font-size:.95rem;margin:0}
@@ -31,7 +31,7 @@
 #reading .oracle-modes [aria-pressed=true]{background:#f1d590;color:#232318;border-color:#f1d590}
 #reading .oracle-mode-note{text-align:center;color:#eee1ed;font-size:.95rem}
 #reading .oracle-card{text-align:center;max-width:32rem;margin:1.25rem auto}
-#reading .oracle-reveal{margin:.8rem auto 0;padding:1.25rem;font:1.15rem/1.5 Georgia,serif;border:1px solid #b29bc7;border-radius:1rem;background:radial-gradient(ellipse at 50% 20%,#593b74,#292137 70%);color:#fff0e4}
-#reading .oracle-reveal h3{color:#fff0e4;margin:.2rem}
-#reading .card-sigil{font-size:1.6rem;color:#f9dfa7}
+#reading .oracle-reveal{margin:1.3rem auto 0;padding:1.5rem 1.4rem 1.6rem;font:1.15rem/1.5 "EB Garamond",Georgia,serif;border-radius:1.2rem;background:radial-gradient(ellipse at 50% 20%,#5f417b,#2a2239 72%);color:#fff0e4;box-shadow:0 22px 40px -26px #000}
+#reading .oracle-reveal h3{color:#fff0e4;margin:.2rem auto}
+#reading .card-sigil{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:1.5rem;color:#f9dfa7}
 #reading [hidden]{display:none!important}

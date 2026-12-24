@@ -56,6 +56,7 @@ const P={
  mask:'<path d="M3.5 6.5c5.5-2 11.5-2 17 0 0 7-3.2 12-8.5 12S3.5 13.5 3.5 6.5z"/><path d="M7.5 10.5q1.5-1.2 3 0M13.5 10.5q1.5-1.2 3 0M9.5 14.5q2.5 1.5 5 0"/>',
  gate:'<path d="M4 21V10a8 8 0 0 1 16 0v11M4 21h16M8.5 21v-9a3.5 3.5 0 0 1 7 0v9"/>',
  stones:'<ellipse cx="7" cy="16.5" rx="4" ry="2.5"/><ellipse cx="16.5" cy="14" rx="4.5" ry="3"/><ellipse cx="12" cy="8" rx="3" ry="2"/>',
+ paw:'<ellipse cx="12" cy="16.2" rx="4.6" ry="3.7"/><ellipse cx="5.2" cy="11" rx="1.7" ry="2.3"/><ellipse cx="9.4" cy="6.4" rx="1.7" ry="2.4"/><ellipse cx="14.6" cy="6.4" rx="1.7" ry="2.4"/><ellipse cx="18.8" cy="11" rx="1.7" ry="2.3"/>',
  animal:'<path d="M5 6l2.5 4M19 6l-2.5 4"/><path d="M6.5 10.5c0-1.5 2.4-3 5.5-3s5.5 1.5 5.5 3c0 4.8-2.5 9-5.5 9s-5.5-4.2-5.5-9z"/><circle cx="10" cy="12.5" r=".8" fill="currentColor"/><circle cx="14" cy="12.5" r=".8" fill="currentColor"/><path d="M11 16h2l-1 1z"/>',
  herb:'<path d="M12 21V8M12 12c-3 0-5.5-2-5.5-5 3 0 5.5 2 5.5 5zM12 15.5c3 0 5.5-2 5.5-5-3 0-5.5 2-5.5 5zM12 8c-1.6-1-2-3-1-5 1.8 1 2.2 3 1 5z"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',

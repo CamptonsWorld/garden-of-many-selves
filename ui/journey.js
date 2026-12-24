@@ -11,20 +11,20 @@ const trail=window.GardenTrail;
 
 /* ------------------------------------------------------------ data (from v1) */
 const objects={
- campfire:[["By the fire","Meet the stars or roast a marshmallow","campfire","✧",49,68],["Moon Garden","Go back up the shore","shore-moon","☾",25,42],["Oracle Nook","Take the lower path","shore-oracle","◇",78,50]],
- cove:[["Weekly table","Share gratitude or something learned","cove:circle","◌",45,72],["Passing stone","Choose a step and ask for support","cove:dream","◇",57,80],["Cushioned bench","Sit by the tide","cove:quiet","☾",21,63],["Creek path","Upstream to Healing Waters","upstream","≋",68,49]],
- pool:[["The water","Leave a reflection","pool","≋",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","❀",70,86],["Fox tracks","Meet the Fox Guide","fox-guide","✦",37,80],["Mira","Meet the Pool guardian","mira","☾",64,44]],
- intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","✦",59,29],["Observation Notes","Read or keep a note here","observatory:notes","✎",77,82],["Amanda","Ask about astrology","amanda","☾",36,49]],
- labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","◉",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","❧",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","◇",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","✦",69,54]],
- sun:[["Terrace seat","Meet the self you show the world","sun","☀",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","◌",63,68]],
- grove:[["Stone bench","Take a moment of rest","grove","❧",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","✦",76,31],["Moon Aster","Keep a rest flower","flowers:rest","❀",58,75]],
- self:[["My garden plot","Plant or tend an intention","intention-plot","❀",73,76],["Daily Tending","Open your dawn or dusk journal","daily","☀",28,45],["Garden steps","Walk the Intention Garden","intention-walk","❧",80,51],["Fairy House (painted)","Explore the little house in 2D","fairy-house","◇",49,70],["Fairy House (3D)","Visit the tea table in 3D","house-3d","✧",60,65]],
- moon:[["Moonlit bench","Open a dream journal prompt","moon","✎",74,57],["Moonflowers","Keep a dream flower","flowers:dream","❀",52,26],["Lantern by the bench","Follow the light to the Campfire","campfire","☽",80,33]],
- library:[["Bookshelves","Browse the free practices","library","▤",24,49],["Open folio","Learn how to choose a practice","library:folio","✎",52,56]],
- water:[["Shrine","Explore Reiki and Dani's sessions","booking","≋",48,34],["Still water","Notice a small sign of growth","water:growth","◈",48,62],["Creek mouth","Downstream to the Cove Community","downstream","≋",33,78],["Faint glint in the rocks","Look behind the spring","heart-cave","✧",12,54]],
- oracle:[["Tarot cards","Draw one card","reading","◇",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","✦",74,55],["Lantern path","Walk to the Campfire","campfire","☾",26,42]],
- crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","✧",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","❧",14,23]],
- atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
+ campfire:[["By the fire","Meet the stars or roast a marshmallow","campfire","flame",49,68],["Moon Garden","Go back up the shore","shore-moon","moon",25,42],["Oracle Nook","Take the lower path","shore-oracle","card",78,50]],
+ cove:[["Weekly table","Share gratitude or something learned","cove:circle","voice",45,72],["Passing stone","Choose a step and ask for support","cove:dream","stones",57,80],["Cushioned bench","Sit by the tide","cove:quiet","bed",21,63],["Creek path","Upstream to Healing Waters","upstream","wave",68,49]],
+ pool:[["The water","Leave a reflection","pool","drop",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","flower",70,86],["Fox tracks","Meet the Fox Guide","fox-guide","paw",37,80],["Mira","Meet the Pool guardian","mira","art/mira.webp",64,44]],
+ intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","star",59,29],["Observation Notes","Read or keep a note here","observatory:notes","pen",77,82],["Amanda","Ask about astrology","amanda","art/guides/amanda-small.webp",36,49]],
+ labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","spiral",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","gate",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","crystal",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","lantern",69,54]],
+ sun:[["Terrace seat","Meet the self you show the world","sun","sun",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","yoga",63,68]],
+ grove:[["Stone bench","Take a moment of rest","grove","bed",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","lantern",76,31],["Moon Aster","Keep a rest flower","flowers:rest","flower",58,75]],
+ self:[["My garden plot","Plant or tend an intention","intention-plot","sprout",73,76],["Daily Tending","Open your dawn or dusk journal","daily","sun",28,45],["Garden steps","Walk the Intention Garden","intention-walk","trail",80,51],["Fairy House (painted)","Explore the little house in 2D","fairy-house","gate",49,70],["Fairy House (3D)","Visit the tea table in 3D","house-3d","cube",60,65]],
+ moon:[["Moonlit bench","Open a dream journal prompt","moon","pen",74,57],["Moonflowers","Keep a dream flower","flowers:dream","flower",52,26],["Lantern by the bench","Follow the light to the Campfire","campfire","lantern",80,33]],
+ library:[["Bookshelves","Browse the free practices","library","book",24,49],["Open folio","Learn how to choose a practice","library:folio","note",52,56]],
+ water:[["Shrine","Explore Reiki and Dani's sessions","booking","lotus",48,34],["Still water","Notice a small sign of growth","water:growth","drop",48,62],["Creek mouth","Downstream to the Cove Community","downstream","wave",33,78],["Faint glint in the rocks","Look behind the spring","heart-cave","sparkle",12,54]],
+ oracle:[["Tarot cards","Draw one card","reading","card",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","pen",74,55],["Lantern path","Walk to the Campfire","campfire","lantern",26,42]],
+ crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","key",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","lantern",14,23]],
+ atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","pen",29,74],["Pressed flower","Open the Herbarium","flowers:saved","flower",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","book",53,39]]
 };
 const worlds={cove:"cove",self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
 const approachSpot=GardenTrail.spot;
@@ -457,22 +457,25 @@ function dismissActivity(restore){if(restore)window.PoolBlooms.paint();const pri
 $("activity-close").onclick=()=>dismissActivity(true);
 $("activity").addEventListener("keydown",e=>{if(e.key==="Escape")dismissActivity(true)});
 
+// what an object shows: a drawn icon (ui/quest-icons.js), or the portrait of whoever is there
+const sign=s=>s.includes("/")?'<i class="w-face" aria-hidden="true" style="background-image:url('+s+')"></i>':'<i aria-hidden="true">'+(ICO[s]||GardenIcons.svg(s))+"</i>";
 function drawObjects(id){
  const spots=$("room-hotspots"),key=$("room-key");spots.replaceChildren();key.replaceChildren();
  objects[id].forEach(([noun,label,href,symbol,x,y],i)=>{
-  const spot=document.createElement("button");spot.type="button";spot.className="w-spot";spot.dataset.roomObject=noun;spot.style.setProperty("--x",x);spot.style.setProperty("--y",y);spot.style.setProperty("--dl",(.5+i*.25)+"s");spot.setAttribute("aria-label",noun+": "+label);spot.innerHTML='<i aria-hidden="true" style="font-style:normal">'+symbol+"</i><span>"+noun+"</span>";if(href==="mira"){spot.style.background="url(art/mira.webp) center 40% / cover";spot.querySelector("i").remove()}
+  const spot=document.createElement("button");spot.type="button";spot.className="w-spot";spot.dataset.roomObject=noun;spot.style.setProperty("--x",x);spot.style.setProperty("--y",y);spot.style.setProperty("--dl",(.5+i*.25)+"s");spot.setAttribute("aria-label",noun+": "+label);spot.innerHTML=sign(symbol)+"<span>"+noun+"</span>";
   spot.onclick=()=>act(href,label,spot);
-  const c=document.createElement("button");c.type="button";c.className="w-obj";c.dataset.roomObject=noun;c.innerHTML='<i aria-hidden="true">'+symbol+"</i><span><b>"+noun+"</b><small>"+label+"</small></span>";c.onclick=()=>act(href,label,c);
+  const c=document.createElement("button");c.type="button";c.className="w-obj";c.dataset.roomObject=noun;c.innerHTML=sign(symbol)+"<span><b>"+noun+"</b><small>"+label+"</small></span>";c.onclick=()=>act(href,label,c);
   c.addEventListener("pointerenter",()=>spot.classList.add("room-object-active"));c.addEventListener("pointerleave",()=>{if(activeObject!==c)spot.classList.remove("room-object-active")});
   spots.append(spot);key.append(c);
  });
 }
 
+const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',ICO={back:ico("M15 5l-7 7 7 7"),left:ico("M19 12H5.6M11.2 6.4 5.6 12l5.6 5.6"),right:ico("M5 12h13.4M12.8 6.4l5.6 5.6-5.6 5.6"),cube:ico("M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5zM12 12l8.5-4.75M12 12v9.5M12 12L3.5 7.25")};
 function setRoomLinks(id){
  document.body.dataset.placeId=id;
  window.dispatchEvent(new Event("garden:look"));
  $("field-book").scrollTop=0;
- $("return-entry").textContent=stage==="room"?"‹ Entrance":"‹ Map";
+ $("return-entry").innerHTML=ICO.back+(stage==="room"?"Entrance":"Map");
  const host=$("host-dani");
  host.hidden=!(stage==="room"&&["water","oracle"].includes(id));
  if(!host.hidden){
@@ -486,10 +489,10 @@ function setRoomLinks(id){
  const back=$("walk-back"),on=$("walk-on");
  const a=n>=0?trail.adjacent(id,-1):"library",b=n>=0?trail.adjacent(id,1):"self";
  back.href="#arrive-"+a;on.href="#arrive-"+b;
- back.innerHTML="<small>← Walk back</small>"+places[a][1];
- on.innerHTML="<small>Walk on →</small>"+places[b][1];
+ back.innerHTML="<small>"+ICO.left+"Walk back</small>"+places[a][1];
+ on.innerHTML="<small>Walk on"+ICO.right+"</small>"+places[b][1];
  const quick=$("location-quick");quick.hidden=!["water","library","self"].includes(id);if(id==="water"){quick.href="services.html?from=water";quick.textContent="Sessions & booking"}else if(id==="library"){quick.href="explore.html?from=library#library";quick.textContent="Free resources"}else if(id==="self"){quick.href="intention-walk.html";quick.textContent="Walk the Intention Garden"}
- const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk in 3D ✦":"Enter 3D ✦"}
+ const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.innerHTML=(id==="self"?"Walk in 3D":"Enter 3D")+ICO.cube}
 }
 async function enterPlace(id,{walk=false}={}){
  const current=turn,p=places[id],now=loc.hidden;active=p;stage="arrive"; // now: straight from the map, so only the page itself fades in

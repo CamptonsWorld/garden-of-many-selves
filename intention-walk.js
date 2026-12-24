@@ -84,7 +84,7 @@
     const fallback=document.createElement('a');
     fallback.href='https://www.youtube.com/watch?v='+reikiId;
     fallback.rel='noopener noreferrer'; fallback.target='_blank'; fallback.className='quiet-link';
-    fallback.textContent='Open the same Reiki video on YouTube ↗';
+    fallback.innerHTML='Open the same Reiki video on YouTube <i class="i-out" aria-hidden="true"></i>';
     player.append(frame,fallback);loadVideo.hidden=true;removeVideo.hidden=false;removeVideo.focus();
   };
   window.addEventListener('pagehide',()=>clearVideo());

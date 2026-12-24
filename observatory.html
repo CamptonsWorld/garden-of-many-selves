@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Build a private, browser-only astrology chart and reflect in the Star Observatory."><title>Star Observatory · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
-<link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="observatory.css"><script defer src="vendor/astronomy-engine-2.1.19.js"></script><script defer src="star-chart-model.js"></script><script defer src="observatory.js"></script><script defer src="star-observatory.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script><script defer src="ui/sky3d.bundle.js"></script>
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="living-map.css"><link rel="stylesheet" href="observatory.css"><script defer src="vendor/astronomy-engine-2.1.19.js"></script><script defer src="star-chart-model.js"></script><script defer src="observatory.js"></script><script defer src="star-observatory.js"></script><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css"><script defer src="ui/garden-ui.js"></script><script defer src="ui/sky3d.bundle.js"></script>
 <link rel="stylesheet" href="ui/brand.css">
 <link rel="stylesheet" href="ui/quest-kit.css"><script defer src="ui/quest-icons.js"></script><script defer src="ui/quest-kit.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
@@ -65,7 +65,7 @@
  <datalist id="birth-zones"></datalist>
  </details>
  <div id="clock-choice-wrap" hidden><label for="clock-choice">This local time occurred twice. Which offset was recorded?</label><select id="clock-choice"><option value="">Choose the recorded offset</option></select></div>
- <div class="actions"><button id="make-chart" class="button primary" type="submit">Show my chart</button><button id="clear-chart" type="button">Clear details</button></div>
+ <div class="actions"><button id="make-chart" class="button primary" type="submit">Show my chart</button><button id="clear-chart" class="button" type="button">Clear details</button></div>
  <p id="chart-status" class="note" aria-live="polite"></p>
  </form>
 </section>
@@ -80,7 +80,7 @@
 <div class="zodiac-wheel"><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="36" stroke-dasharray="1 1.3"/><circle cx="50" cy="50" r="18"/><path d="M50 35 L54 46 L65 50 L54 54 L50 65 L46 54 L35 50 L46 46 Z" class="wheel-star"/></svg><div id="signs" class="signs" aria-label="Zodiac signs"></div></div>
 <label for="sign-select">Or choose by name</label><select id="sign-select"><option value="">Select a sign</option></select>
 </section>
-<section class="reading-panel" aria-labelledby="reflection-title"><p class="eyebrow" id="sign-label">A symbolic reflection</p><h2 id="reflection-title">What catches your eye?</h2><div id="reflection-live" aria-live="polite" aria-atomic="true"><p id="reflection-theme">Turn the wheel by choosing a sign. You can keep one prompt or try another.</p><p id="reflection-prompt" class="observatory-prompt" hidden></p></div><div class="actions"><button type="button" id="another-prompt" hidden>Another prompt</button><a class="button" id="wheel-to-notes" href="#observation-notes" hidden>Reflect on this in Notes</a></div>
+<section class="reading-panel" aria-labelledby="reflection-title"><p class="eyebrow" id="sign-label">A symbolic reflection</p><h2 id="reflection-title">What catches your eye?</h2><div id="reflection-live" aria-live="polite" aria-atomic="true"><p id="reflection-theme">Turn the wheel by choosing a sign. You can keep one prompt or try another.</p><p id="reflection-prompt" class="observatory-prompt" hidden></p></div><div class="actions"><button class="button" type="button" id="another-prompt" hidden>Another prompt</button><a class="button" id="wheel-to-notes" href="#observation-notes" hidden>Reflect on this in Notes</a></div>
 <p class="note observatory-note">These themes are symbolic. Choose a sign you’re curious about; it doesn’t have to be your own.</p></section></div></details>
 <section class="chart-workbench" id="observation-notes" aria-labelledby="notes-title">
  <h2 id="notes-title" tabindex="-1">Observation Notes</h2>

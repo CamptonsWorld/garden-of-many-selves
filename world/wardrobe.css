@@ -1,5 +1,5 @@
 /* The Wardrobe (world/wardrobe.html): your figure on a mossy stone, the choices on a gilded panel beside it
-   (below it on a phone). The brand comes from garden.css: Cinzel capitals, EB Garamond, gold on deep green. */
+   (below it on a phone). The brand and the buttons come from garden.css: gold on deep green. */
 .wd{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) min(470px,42vw)}
 .stage{position:relative;overflow:hidden;background:#1a130c}
 .stage::before{content:"";position:absolute;inset:-30px;background:url(../art/grove-path-small.webp) center 40%/cover no-repeat;filter:blur(7px) saturate(.9) brightness(.62)}
@@ -14,10 +14,10 @@
 .poses,.views{display:flex;gap:6px;flex-wrap:wrap}
 
 /* little pill buttons, for every one-of-several choice */
-.chip{min-height:34px;padding:.2em .95em;border-radius:999px;cursor:pointer;font:500 .92rem var(--text);color:var(--gold-hi);
- border:1px solid rgba(233,201,131,.42);background:rgba(10,24,19,.82);box-shadow:inset 0 0 0 2px rgba(6,14,11,.35);transition:background .2s,border-color .2s,color .2s}
-.chip:hover{border-color:var(--gold)}
-.chip[aria-pressed=true]{color:#241804;border-color:#fff1c8;background:linear-gradient(180deg,#fff0c4,#e7c27a 55%,#c9984a);box-shadow:0 0 18px -6px #f4b860}
+.chip{min-height:38px;padding:.3em 1.05em;border-radius:999px;cursor:pointer;font:600 1rem/1.1 var(--text);color:var(--btn-quiet-ink);
+ border:0;background:var(--btn-quiet);box-shadow:var(--btn-soft);transition:box-shadow .3s ease}
+.chip:hover{box-shadow:var(--btn-lit)}
+.chip[aria-pressed=true]{color:var(--btn-gold-ink);background:var(--btn-gold);box-shadow:var(--btn-rest)}
 .chip:disabled{opacity:.45;cursor:default}
 .chip:focus-visible,.card:focus-visible,.swatch:focus-visible,.tab:focus-visible,.gbtn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 
@@ -29,12 +29,12 @@
 .lede b{font-weight:500;color:var(--gold-hi)}
 .tabs{display:flex;gap:4px;padding:12px 22px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(233,201,131,.25)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;padding:8px 8px 9px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--ink);opacity:.72;font:600 .66rem var(--display);letter-spacing:.12em;text-transform:uppercase}
+.tab{flex:none;padding:8px 9px 9px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--ink);opacity:.8;font:600 1.06rem/1.1 var(--text)}
 .tab[aria-selected=true]{opacity:1;color:var(--gold-hi);border-bottom-color:var(--gold)}
 .panes{flex:1;min-height:0;overflow-y:auto;padding:6px 26px 18px;user-select:none;scrollbar-color:rgba(233,201,131,.4) transparent}
-.pane>p.soft{margin:.8em 0 .2em;font-size:.95rem;opacity:.8}
+.pane>p.soft{margin:.9em 0 .85em;font-size:1rem;line-height:1.4;opacity:.85}
 .group{margin:16px 0 0}
-.group>h3{margin:0 0 8px;font:600 .68rem var(--display);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.group>h3{margin:0 0 8px;font:600 1.12rem/1.2 var(--text);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 
 /* colours */
@@ -50,10 +50,10 @@
 
 /* the ready-made people and the outfits */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px 5px 7px;border-radius:12px;cursor:pointer;text-align:center;color:var(--ink);
- border:1px solid rgba(233,201,131,.3);background:rgba(10,24,19,.6);font:500 .86rem/1.15 var(--text)}
-.card:hover{border-color:var(--gold)}
-.card[aria-pressed=true]{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(246,213,138,.3),0 0 22px -6px #f4b860;background:rgba(40,52,30,.75)}
+.card{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px 5px 7px;border-radius:16px;cursor:pointer;text-align:center;color:var(--ink);
+ border:0;background:rgba(255,255,255,.07);font:600 1rem/1.15 var(--text)}
+.card:hover{background:rgba(255,255,255,.13)}
+.card[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold),0 0 22px -6px #f4b860;background:rgba(60,70,40,.8)}
 .card .pic{display:block;aspect-ratio:4/5;border-radius:8px;background:radial-gradient(80% 70% at 50% 35%,rgba(244,201,107,.28),rgba(8,19,15,.2) 70%),#0f1f18 center/cover no-repeat}
 .card img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .outfits{grid-template-columns:1fr 1fr}
@@ -61,13 +61,13 @@
 .outfit .dots{display:flex;flex:none;flex-direction:column;gap:3px}
 .outfit .dots i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,240,210,.35)}
 .outfit b{display:block;font-weight:500;color:var(--gold-hi)}
-.outfit small{display:block;font-size:.78rem;opacity:.75;line-height:1.25;margin-top:2px}
+.outfit small{display:block;font-size:.92rem;opacity:.75;line-height:1.25;margin-top:2px}
 .begin-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}
 .outfit-line{margin:.6em 0 0;font-style:italic;opacity:.85;font-size:.95rem}
 
 /* kept looks */
 .kept{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.kept li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;border:1px solid rgba(233,201,131,.25);background:rgba(10,24,19,.55)}
+.kept li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:16px;border:0;background:rgba(255,255,255,.06)}
 .kept .pic{width:56px;height:70px;border-radius:8px;background:#0f1f18 center/cover no-repeat}
 .kept b{font-weight:500;color:var(--gold-hi)}
 .kept .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -93,15 +93,15 @@
  .panes{padding:2px 16px 14px}
  .panel-foot{padding:10px 14px max(10px,env(safe-area-inset-bottom))}
  .toggle{font-size:.92rem}.toggle small{display:none}
- .foot-row{margin-top:8px}.foot-row .gbtn{min-height:36px;padding:.3em .9em;font-size:.7rem}
+ .foot-row{margin-top:8px}.foot-row .gbtn{min-height:38px;padding:.35em 1em;font-size:1rem}
  .wd-top{padding:max(8px,env(safe-area-inset-top)) 8px 0}
  .wd-top .hud-title{padding:4px 12px 4px 6px;gap:8px}.wd-top .hud-title img{width:26px;height:26px}.wd-top .hud-title span{font-size:.85rem}.wd-top .hud-title small{display:none}
- .wd-nav .gbtn{min-height:32px;padding:.2em .8em;font-size:.62rem;letter-spacing:.1em}
+ .wd-nav .gbtn{min-height:36px;padding:.3em .9em;font-size:.98rem}
  .wd-nav a+a{display:none}
  .stage-foot{padding:0 8px 8px;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  .stage-foot::-webkit-scrollbar{display:none}
  .poses,.views{flex-wrap:nowrap;gap:4px;flex:none}
- .chip{min-height:30px;padding:.1em .6em;font-size:.82rem}
+ .chip{min-height:34px;padding:.2em .75em;font-size:.95rem}
  #turn-round,#step-back{width:32px;padding:0;font-size:0}
  #turn-round::before{content:"\21BB";font-size:1.05rem}
  #step-back::before{content:"\21B6";font-size:1.05rem}
@@ -119,7 +119,7 @@
  #turn-round,#step-back{width:34px;padding:0;font-size:0}
  #turn-round::before{content:"\21BB";font-size:1.05rem}
  #step-back::before{content:"\21B6";font-size:1.05rem}
- .tab{padding:8px 5px 9px;letter-spacing:.08em}
+ .tab{padding:8px 6px 9px;font-size:1rem}
  .tabs{padding-left:18px;padding-right:12px}
 }
 @media (prefers-reduced-motion:reduce){.chip,.card{transition:none}}

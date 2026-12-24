@@ -19,7 +19,9 @@ const entries = new Map([
 const home=entries.get(via)||entries.get('water');
 const painted='../heart-cave.html'+home[2];
 for(const node of [$('home'),document.querySelector('[data-exit]')]){
-  node.textContent=(node===$('home')?'‹ ':'Return to ')+home[0];node.href=home[1];
+  if(node===$('home')){node.innerHTML='<i class="i-back" aria-hidden="true"></i>';node.append(home[0]);}
+  else node.textContent='Return to '+home[0];
+  node.href=home[1];
 }
 function setLinks(i) {
   const url=painted+(hearts[i]?'#'+hearts[i].id:'');
@@ -210,6 +212,7 @@ await finish.ready(scene,camera);
 frame(0);frame(0);
 if(!lost){
   $('threshold').hidden=true;$('dock').hidden=false;
-  graphics.begin(renderer,fit);canvas.focus({preventScroll:true});
+  graphics.begin(renderer,fit);canvas.classList.add('arrived');canvas.focus({preventScroll:true});
+  addEventListener('keydown',()=>canvas.classList.remove('arrived'),{once:true});
   requestAnimationFrame(loop);
 }

@@ -6,13 +6,13 @@
   if (home === 'trail') {
     const back = document.querySelector('header a');
     back.href = 'trail.html?view=inside#water';
-    back.textContent = '‹ Healing Waters on the trail';
+    back.innerHTML = '<i class="i-back" aria-hidden="true"></i> Healing Waters on the trail';
   } else if (home === 'water') {
     for (const link of document.querySelectorAll('a[href="map.html#room-water"]')) link.href = 'world/water.html';
   } else if (home === 'cove') {
     const back = document.querySelector('header a');
     back.href = 'world/cove.html?walk&via=cave';
-    back.textContent = '‹ Back to the Cove Community';
+    back.innerHTML = '<i class="i-back" aria-hidden="true"></i> Back to the Cove Community';
   }
   function setWalk(id = '') {
     walk.href = 'world/cave.html?via=' + home + (id ? '#' + id : '');

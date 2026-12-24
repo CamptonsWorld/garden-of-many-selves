@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' data:; form-action 'none'; base-uri 'none'">
 <title>Little Lanterns · Garden of Many Selves</title>
-<style>
+<link rel="stylesheet" href="ui/buttons.css"><style>
 /* Match the Garden's same-origin entrance and honor reduced motion on arrival. */
 @media (prefers-reduced-motion:no-preference){
  @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
@@ -188,7 +188,7 @@
  </div>
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle" class="panel">
- <button id="close" aria-label="Close grown-ups’ guide" class="pill" autofocus>×</button>
+ <button id="close" aria-label="Close grown-ups’ guide" class="pill" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="overline">For grown-ups</div>
  <h2 id="guideTitle">Play together</h2>
  <p>Choose Play with Lumina for spoken directions. Tap her face to hear a step again. The speaker turns her voice and chimes on or off.</p>

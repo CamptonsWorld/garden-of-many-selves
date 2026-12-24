@@ -5,7 +5,7 @@
 <title>Daily Tending · Garden of Many Selves</title>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <meta name="description" content="Daily Tending: a dawn or dusk page in your Personal Atlas. How you feel, your spoons, a card, a dream, a practice and a few words. Kept only in this browser.">
-<link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/pages.css">
 <link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/sheets.css">
 <link rel="stylesheet" href="ui/compass.css">
 <script defer src="ui/character-model.js"></script>
@@ -31,7 +31,7 @@
    <button type="button" id="phase-dawn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 18h20M5 15a7 7 0 0 1 14 0M12 3v3M4 7l2 2M20 7l-2 2"/></svg>Dawn</button>
    <button type="button" id="phase-dusk" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>Dusk</button>
   </div>
-  <a id="guided-tending" href="explore.html#daily">One question at a time →</a>
+  <a id="guided-tending" href="explore.html#daily">One question at a time <i class="i-next" aria-hidden="true"></i></a>
   <div class="days" id="days" role="group" aria-label="Choose a day"></div>
  </div>
 </section>
@@ -162,7 +162,7 @@
   <h2 id="priv-title">Private by default</h2>
   <p>Nothing is sent to a server. Pages stay in this browser on this device, not in an encrypted account, and others using the same browser may be able to read them.</p>
   <p>To keep a copy, use <a href="atlas.html#keep" style="color:#e9d29a">Keep my Atlas</a>, or download just this journal.</p>
-  <div class="sh-row"><label class="toggle" style="color:#f3ecdc"><span>I prefer</span><select id="preference" style="width:auto;background:rgba(5,12,9,.7);color:#f3ecdc;border:1px solid rgba(233,201,131,.4);border-radius:10px;padding:.35em .6em;font:1rem var(--g-text)"><option value="both">Morning &amp; evening</option><option value="dawn">Morning only</option><option value="dusk">Evening only</option></select></label></div>
+  <div class="sh-row"><label class="toggle" style="color:#f3ecdc"><span>I prefer</span><select id="preference" style="width:auto;background:rgba(5,12,9,.7);color:#f3ecdc;border:0;border-radius:10px;padding:.45em .7em;font:600 1rem var(--g-text)"><option value="both">Morning &amp; evening</option><option value="dawn">Morning only</option><option value="dusk">Evening only</option></select></label></div>
   <div class="sh-row" style="margin-top:12px"><button type="button" class="sh-btn small" id="export">Download my journal</button><button type="button" class="sh-btn small" id="clear-all">Delete every page</button></div>
  </section>
 </form>

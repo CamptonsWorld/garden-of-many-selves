@@ -1,5 +1,6 @@
 /* Your familiar's hearth (hearth.html): talking with your familiar, and the Garden Bell */
 body.hh{margin:0;min-height:100svh;color:#f3ecdc;background:#0a1712;font:19px/1.55 var(--g-text,"EB Garamond",Georgia,serif)}
+html.g body.hh,html.g .hh small{font-family:var(--g-text,"EB Garamond",Georgia,serif)}
 body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 110%,rgba(240,163,94,.16),transparent 60%),radial-gradient(120% 90% at 50% 0%,rgba(157,140,240,.1),transparent 55%),linear-gradient(180deg,rgba(6,15,11,.35),rgba(6,15,11,.85) 70%)}
 #hh-main{position:relative;z-index:1;width:min(1120px,100% - 28px);margin:0 auto;padding:clamp(92px,13vh,130px) 0 80px}
 .hh [hidden]{display:none!important}
@@ -17,10 +18,10 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 /* who you're talking with */
 .hh-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
 .hh-tabs:empty{display:none}
-.hh-tab{font:inherit;font-size:16px;color:#e3d9c3;background:rgba(6,15,11,.5);border:1px solid rgba(233,201,131,.22);border-radius:999px;padding:5px 14px 5px 6px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.hh-tab[aria-selected=true]{background:rgba(233,201,131,.16);border-color:rgba(251,231,180,.55);color:#fff3d6}
+.hh-tab{font:var(--btn-small);color:#e3d9c3;background:rgba(6,15,11,.5);border:0;border-radius:999px;padding:5px 14px 5px 6px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:box-shadow .3s ease}
+.hh-tab[aria-selected=true]{background:var(--btn-green);color:var(--btn-green-ink);box-shadow:var(--btn-rest)}
 .hh-tab img,.hh-tab .hh-av{width:28px;height:28px;border-radius:50%}
-.hh-tab small{color:#c9b8ff;font-size:13px;letter-spacing:.03em}
+.hh-tab small{color:#c9b8ff;font-size:.94rem}
 .hh-who{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid rgba(233,201,131,.16)}
 .hh-face{width:64px;height:64px;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3c2f17,#16110a);border:1px solid rgba(233,201,131,.45);display:grid;place-items:center;box-shadow:0 0 22px rgba(240,163,94,.22)}
 .hh-face img{width:100%;height:100%;object-fit:cover}
@@ -39,8 +40,8 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .hh-bubble{padding:8px 13px 9px;border-radius:16px;border-top-left-radius:5px;border:1px solid rgba(233,201,131,.14);background:rgba(243,236,220,.08);color:#f6efdd;font-size:17.5px;line-height:1.45;overflow-wrap:anywhere}
 .hh-msg.mine .hh-bubble{border-radius:16px;border-top-right-radius:5px;background:linear-gradient(180deg,rgba(236,198,118,.29),rgba(186,136,58,.23));border-color:rgba(251,231,180,.28);color:#fff7e2}
 .hh-bubble a{color:#fbe7b4;text-underline-offset:3px}
-.hh-bubble .hh-go{display:inline-block;margin-top:6px;font-size:15.5px;padding:3px 11px;border-radius:999px;border:1px solid rgba(251,231,180,.4);text-decoration:none}
-.hh-bubble .hh-go:hover{background:rgba(251,231,180,.12)}
+.hh-bubble .hh-go{display:inline-block;margin-top:6px;padding:.45em 1.1em;border-radius:999px;border:0;text-decoration:none;font:var(--btn-small);color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
+.hh-bubble .hh-go:hover{box-shadow:var(--btn-lit)}
 .hh-t{font-size:12.5px;color:#9f957f;margin:2px 6px 0}
 .hh-msg.waiting .hh-bubble{color:#cfc5ad;font-style:italic}
 @keyframes hh-in{from{opacity:0;transform:translateY(6px)}}
@@ -48,18 +49,18 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 
 .hh-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .hh-chips:empty{display:none}
-.hh-chip{font:inherit;font-size:15.5px;color:#f3ecdc;background:rgba(6,15,11,.55);border:1px solid rgba(233,201,131,.32);border-radius:999px;padding:5px 13px;cursor:pointer}
-.hh-chip:hover{background:rgba(233,201,131,.14)}
+.hh-chip{font:var(--btn-small);color:var(--btn-quiet-ink);background:var(--btn-quiet);border:0;border-radius:999px;padding:.45em 1.05em;cursor:pointer;box-shadow:var(--btn-soft)}
+.hh-chip:hover{box-shadow:var(--btn-lit)}
 .hh-compose{display:flex;gap:8px;align-items:flex-end;margin-top:12px;padding:6px 6px 6px 14px;border-radius:24px;background:rgba(6,15,11,.7);border:1px solid rgba(233,201,131,.3)}
 .hh-compose:focus-within{border-color:rgba(251,231,180,.7)}
 .hh-compose textarea:focus,.hh-compose textarea:focus-visible{outline:none!important;box-shadow:none!important}
 .hh-compose textarea{flex:1;font:inherit;font-size:17px;color:#f3ecdc;background:none;border:0;resize:none;padding:7px 0;max-height:140px;outline:none}
-.hh-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:linear-gradient(180deg,#f3d697,#c79a4f);color:#1c1408;display:grid;place-items:center;cursor:pointer}
+.hh-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--btn-gold);color:var(--btn-gold-ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--btn-rest)}
 .hh-send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .hh-send[disabled]{opacity:.45;cursor:not-allowed}
 .hh-chip:focus-visible,.hh-tab:focus-visible,.hh-send:focus-visible,.hh .button:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
 .hh-fine{font-size:15px;color:#bfb6a1;font-style:italic;margin:10px 4px 0}
-.hh-fine button{font:inherit;color:#e9c983;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hh-fine button{font:var(--btn-small);color:#e9c983;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* the Garden Bell */
 .hh-note{font-size:16px;color:#cfc5ad;margin:8px 0 0}
@@ -83,13 +84,13 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .hh-switch input:checked+.hh-knob::after{transform:translateX(20px);background:#fffaf0}
 .hh-switch input:focus-visible+.hh-knob{outline:2px solid #fbe7b4;outline-offset:2px}
 .hh-switch input:disabled{cursor:not-allowed}.hh-switch input:disabled+.hh-knob{opacity:.45}
-.hh-when{flex:none;font:inherit;font-size:16.5px;color:#fff3d6;background:rgba(6,15,11,.6);border:1px solid rgba(233,201,131,.4);border-radius:10px;padding:4px 10px;cursor:pointer;min-width:84px}
-.hh-when::after{content:" ▾";font-size:12px;color:#e9c983}
-.hh-when[aria-expanded=true]::after{content:" ▴"}
+.hh-when{flex:none;font:var(--btn-small);color:var(--btn-quiet-ink);background:var(--btn-quiet);border:0;border-radius:999px;padding:.45em .95em;cursor:pointer;min-width:84px;box-shadow:var(--btn-soft)}
+.hh-when::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.4em;vertical-align:-.08em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.hh-when[aria-expanded=true]::after{transform:rotate(180deg)}
 .hh-when[disabled]{opacity:.45;cursor:default}
 .hh-times{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-.hh-time{font:inherit;font-size:15px;color:#f3ecdc;background:rgba(6,15,11,.55);border:1px solid rgba(233,201,131,.28);border-radius:999px;padding:4px 11px;cursor:pointer}
-.hh-time.on{background:rgba(233,201,131,.24);border-color:#f3d697;color:#fff7e2}
+.hh-time{font:var(--btn-small);color:var(--btn-quiet-ink);background:var(--btn-quiet);border:0;border-radius:999px;padding:.4em .9em;cursor:pointer;box-shadow:var(--btn-soft)}
+.hh-time.on{background:var(--btn-gold);color:var(--btn-gold-ink);box-shadow:var(--btn-rest)}
 .hh-time:focus-visible,.hh-when:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
 .hh-other{display:flex;align-items:center;gap:8px;font-size:15px;color:#cfc5ad}
 .hh-other input{font:inherit;font-size:15px;color:#f3ecdc;background:rgba(6,15,11,.7);border:1px solid rgba(233,201,131,.35);border-radius:9px;padding:2px 7px;color-scheme:dark}
@@ -120,7 +121,7 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 }
 @media (max-width:520px){
  #hh-main{width:calc(100% - 16px)}
- .hh .g-plaque{padding:14px}
+ .hh .g-plaque{padding:18px 18px 20px}
  .hh-face{width:52px;height:52px}
  .hh-who b{font-size:20px}
  .hh-msg{max-width:92%}

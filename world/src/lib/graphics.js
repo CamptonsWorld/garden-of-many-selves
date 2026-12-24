@@ -58,7 +58,7 @@ function mount(){
   panel.id='garden-graphics';panel.setAttribute('aria-labelledby','gg-title');
   const choices=Object.entries(modes).map(([id,[name,detail]])=>
     '<label><input type="radio" name="quality" value="'+id+'"><span><b>'+name+'</b><small>'+detail+'</small></span></label>').join('');
-  panel.innerHTML='<form><div class="gg-top"><h2 id="gg-title">Garden graphics</h2><button type="button" aria-label="Close graphics" class="gg-dismiss">×</button></div>'+
+  panel.innerHTML='<form><div class="gg-top"><h2 id="gg-title">Garden graphics</h2><button type="button" aria-label="Close graphics" class="gg-dismiss"><i class="i-close" aria-hidden="true"></i></button></div>'+
     '<p class="gg-active"></p><fieldset aria-label="Graphics quality">'+choices+'</fieldset>'+
     '<details><summary>Performance check</summary><output aria-live="off"></output><p>Measurements stay on this device. Close this panel and walk to collect a sample.</p><button type="button" class="gg-reset">Start a fresh check</button></details>'+
     '<p class="gg-note">Applying a change reopens this scene from its entrance.</p><div class="gg-bottom"><button type="button" class="gg-cancel">Close</button><button type="submit" class="gg-apply">Apply &amp; reopen</button></div></form>';

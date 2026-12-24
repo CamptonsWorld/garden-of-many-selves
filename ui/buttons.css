@@ -1,0 +1,56 @@
+/* Every button in the Garden, set in one place.
+   The words are EB Garamond, written the way people write them: no capitals, no wide spacing, no shadow on the letters.
+   The shape is one soft form lit from above: no rings and no outlines. Pointing at a button brightens it and nothing moves
+   the words, so they stay smooth.
+   Three kinds: gold for the one thing to do here, green for what sits beside it, quiet for small controls over a painting.
+   This file dresses the shared classes; a page's own controls take the same look from the --btn-* values. */
+
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{
+ --btn-face:"EB Garamond",Georgia,serif;
+ --btn-font:600 1.0625rem/1.15 var(--btn-face);--btn-small:600 1rem/1.1 var(--btn-face);--btn-large:600 1.2rem/1.15 var(--btn-face);
+ --btn-gold:linear-gradient(180deg,#fbeabb,#eecd89 52%,#dfb468);--btn-gold-ink:#2e1f0a;
+ --btn-green:linear-gradient(180deg,#3b735a,#25543f 55%,#1b3f2f);--btn-green-ink:#fff3d6;
+ --btn-quiet:rgba(20,45,35,.86);--btn-quiet-ink:#f8ecce;
+ /* the light: at rest, pointed at, pressed. The first layer of each lies over the whole button, under its words */
+ --btn-rest:inset 0 0 0 99px rgba(255,255,255,0),inset 0 1px 0 rgba(255,255,255,.24),0 10px 20px -12px rgba(0,0,0,.8);
+ --btn-lit:inset 0 0 0 99px rgba(255,255,255,.11),inset 0 1px 0 rgba(255,255,255,.34),0 12px 24px -11px rgba(0,0,0,.85);
+ --btn-down:inset 0 0 0 99px rgba(10,6,0,.13),inset 0 1px 2px rgba(0,0,0,.22),0 4px 10px -8px rgba(0,0,0,.8);
+ --btn-soft:inset 0 0 0 99px rgba(255,255,255,0),0 8px 16px -12px rgba(0,0,0,.8);/* a quiet button at rest: no light along its top, which would read as an outline */
+}
+
+/* ---------- the shared classes ---------- */
+html.g :is(a.button,button.button,.button,.quest-button,.g-btn,.realm-wrap .btn){
+ position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:.5em 1.45em!important;
+ border:0!important;border-radius:999px!important;cursor:pointer;text-align:center;text-decoration:none!important;
+ font:var(--btn-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;
+ color:var(--btn-green-ink)!important;background:var(--btn-green)!important;box-shadow:var(--btn-rest)!important;transition:box-shadow .3s ease,color .3s ease}
+html.g :is(.button.primary,.button.gold,.g-btn.gold,button.primary,a.primary,.quest-button.primary){color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important}
+html.g :is(a.button,button.button,.button,.quest-button,.g-btn,.realm-wrap .btn):hover{box-shadow:var(--btn-lit)!important}
+html.g :is(a.button,button.button,.button,.quest-button,.g-btn,.realm-wrap .btn):active{box-shadow:var(--btn-down)!important}
+html.g :is(.button,.quest-button,.g-btn,.btn):focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
+html.g [aria-pressed="true"]:is(.button,.quest-button){color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important}
+html.g :is(.button,.quest-button,.g-btn,.btn):is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:default;box-shadow:var(--btn-rest)!important}
+html.g :is(.button,.quest-button,.g-btn,.btn) svg{flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:720px){html.g :is(a.button,button.button,.button,.quest-button,.g-btn,.realm-wrap .btn){min-height:46px;padding:.5em 1.2em!important}}
+
+/* ---------- drawn arrows, in place of typed ones: <i class="i-back" aria-hidden="true"></i> Back ---------- */
+:is(.i-back,.i-next,.i-up,.i-down,.i-out,.i-close,.i-sun,.i-moon,.i-book){display:inline-block;flex:none;width:1.05em;height:1.05em;vertical-align:-.17em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.i-back{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+.i-next{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+.i-up{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 15l7-7 7 7'/%3E%3C/svg%3E")}
+.i-down{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")}
+.i-out{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7h9v9M17 7L6.5 17.5'/%3E%3C/svg%3E")}
+.i-close{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+.i-sun{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'/%3E%3C/svg%3E")}
+.i-moon{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z'/%3E%3C/svg%3E")}
+.i-book{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3.5 4.8v13c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7v-13C17 4.5 14 5 12 6.5zM12 6.5v13'/%3E%3C/svg%3E")}
+
+/* ---------- what folds open carries a drawn arrow that turns, in place of the browser's triangle ---------- */
+:where(summary){list-style:none}
+:where(summary)::-webkit-details-marker{display:none}
+:where(summary:not(:is(.g-menu-group,.qk-when-more,.qk-priv,.pf-shown,.pressed-flower>details)>summary,.pf-foot summary))::before{content:"";display:inline-block;flex:none;width:1em;height:1em;margin-right:.32em;vertical-align:-.15em;background:currentColor;
+ -webkit-mask:var(--i-fold) center/contain no-repeat;mask:var(--i-fold) center/contain no-repeat;transition:rotate .25s ease;
+ --i-fold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+:where(details[open]>summary)::before{rotate:90deg}

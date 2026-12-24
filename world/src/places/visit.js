@@ -30,6 +30,12 @@ export function h(tag, props, ...kids) {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 }
+/** Puts the focus on something without a ring round it; the ring comes back with the first key somebody presses. */
+export function quietFocus(el) {
+  el.classList.add('arrived');
+  el.focus({ preventScroll: true });
+  addEventListener('keydown', () => el.classList.remove('arrived'), { once: true });
+}
 export const button = (label, onclick, kind = '') => h(`button.gbtn${kind ? `.${kind}` : ''}`, { type: 'button', onclick }, label);
 export const link = (label, href, kind = 'quiet') => h(`a.gbtn.${kind}`, { href, ...(/^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {}) }, label);
 export const row = (...kids) => h('div.reader-row', ...kids);
@@ -637,7 +643,7 @@ export async function visit(def) {
   window.__place = { VIEWS, eye, world, w, renderer, scene, camera, finish, spots, sit, open: openSpot, close, tick, goTo, look, setOut, sitDown, get walk() { return walk; }, get state() { return state; }, get lit() { return light; }, def, frames: () => frames, sharp: () => sharp };
   graphics.begin(renderer,fit);
   requestAnimationFrame(loop);
-  if (!arriving) sitButton.focus({ preventScroll: true });
+  if (!arriving) quietFocus(sitButton);
   if (params.has('seat')) sit();
   else if (params.has('walk')) setOut('path');
   return ctx;

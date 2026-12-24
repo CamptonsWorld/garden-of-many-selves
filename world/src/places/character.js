@@ -389,7 +389,7 @@ visit({
         world.turn(t.phase);
         body.append(row(link('The painted Daily Tending page', '../tending.html', '')));
         const past = rituals().slice(0, 4);
-        if (past.length) body.append(h('h3', 'Pages kept'), h('ul.kept', ...past.map((x) => h('li', h('time', nice(x.date)), h('b', x.ritual === 'dawn' ? '☀ Dawn' : '☾ Dusk'), x.mood ? h('p', x.mood) : null))));
+        if (past.length) body.append(h('h3', 'Pages kept'), h('ul.kept', ...past.map((x) => h('li', h('time', nice(x.date)), h('b', h(x.ritual === 'dawn' ? 'i.i-sun' : 'i.i-moon', { 'aria-hidden': 'true' }), x.ritual === 'dawn' ? ' Dawn' : ' Dusk'), x.mood ? h('p', x.mood) : null))));
       } },
     { id: 'stars', label: 'Three stars', hint: 'Sun, moon and rising', at: [0.84, 1.66, -1.6], hit: [0, 2.42, -1.75], size: [2.0, 0.45, 0.8], aura: 1.6, color: '#ffe2a8', view: 'stars', title: 'The sky you were born under',
       open(body) {

@@ -10,7 +10,8 @@ html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card,bo
 html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) h1,html.g body>main>.hero h1{font-size:clamp(2.8rem,6.4vw,6rem)!important;margin:.2rem 0 .8rem!important;max-width:16ch}
 html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) p:not(.eyebrow):not(.quest-kicker),html.g body>main>.hero p:not(.eyebrow){max-width:42ch!important;font:italic 500 clamp(1.2rem,1.8vw,1.6rem)/1.4 var(--g-serif)!important;color:#fff4dc!important;text-shadow:0 2px 14px #000;margin:0 0 .5rem}
 html.g :is(.field-hero,.plot-hero,.observatory-hero) img{display:none!important} /* the same art now fills the screen behind */
-html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) :is(.actions,nav){display:flex;flex-wrap:wrap;gap:10px;margin-top:1.1rem}
+html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card,body>main>.hero) :is(.actions,nav){display:flex;flex-wrap:wrap;gap:10px;margin-top:1.35rem}
+html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card) p+:is(.button,.quest-button){margin-top:1.1rem}
 html.g :is(.field-hero,.plot-hero,.quest-hero,.observatory-hero,.chapter-card,.hero)>div{background:none!important;padding:0!important}
 html.g .g-hero-cue{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:10px;color:var(--g-gold);font:600 .68rem var(--g-display);letter-spacing:.24em;text-transform:uppercase;opacity:.85}
 html.g .g-hero-cue::before{content:"";width:46px;height:1px;background:var(--g-gold)}
@@ -32,7 +33,7 @@ html.g .field-card .button{margin-top:auto;align-self:flex-start}
 html.g .field-page{padding-bottom:120px}
 
 /* ---------- Quests ---------- */
-html.g .quest-wrap{width:min(1320px,94vw)!important}
+html.g .quest-wrap:not(.g-topbar){width:min(1320px,94vw)!important}
 html.g body:has(.quest-hero){background:transparent!important}
 html.g .quest-hero h1 br{display:none}
 
@@ -58,17 +59,17 @@ html.g .chart-workbench,html.g #observation-notes{position:relative}
 
 /* ---------- Hidden Chamber: the painting goes edge to edge ---------- */
 html.g .chamber{max-width:none!important}
-html.g .chamber .details{min-height:auto!important;padding:clamp(96px,13vh,130px) 0 18px!important;margin:0!important}
+html.g .chamber .details{min-height:auto!important;padding:clamp(96px,13vh,130px) 0 18px!important;margin:0 0 28px!important}
 html.g .chamber .details h1{font-size:clamp(2.4rem,5vw,4.6rem)!important}
 html.g .chamber-scene{width:100vw!important;max-width:none!important;margin:0 0 24px calc(50% - 50vw)!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:0 40px 80px -40px #000}
 html.g .chamber-scene img{border-radius:0!important;-webkit-mask:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 9%,#000 88%,transparent 100%)}
 html.g .chamber .room-key{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:14px!important}
-html.g .chamber :is(.object-choice,.room-key button){min-height:72px;border-radius:16px!important;border:1px solid var(--g-line-soft)!important;background:var(--g-glass)!important;color:var(--g-cream)!important;transition:.35s var(--g-ease)}
-html.g .chamber :is(.object-choice,.room-key button):hover{border-color:var(--g-gold)!important;transform:translateY(-3px)}
+html.g .chamber :is(.object-choice,.room-key button){min-height:72px;border-radius:20px!important;border:0!important;background:var(--btn-green)!important;color:var(--btn-green-ink)!important;transition:box-shadow .3s ease;box-shadow:var(--btn-rest)!important;font:var(--btn-font)!important;letter-spacing:0!important;text-transform:none!important}
+html.g .chamber :is(.object-choice,.room-key button):hover{box-shadow:var(--btn-lit)!important}
 
 /* ---------- Labyrinth ---------- */
 html.g body>main>.hero>.frame{width:min(1320px,94vw)!important;max-width:none!important;margin:0 auto!important;padding:0!important}
-html.g body>main>.hero .g-hero-cue{left:3vw}
+html.g body>main>.hero.hero.hero{width:min(1320px,94vw);margin-inline:auto!important}
 html.g body>main>section.frame{width:min(1320px,94vw)!important;max-width:none!important}
 
 /* ---------- Explore rooms (explore.html#room) ---------- */
@@ -82,4 +83,4 @@ html.g main.realm-wrap .panel img{max-width:100%}
 html.g.g-embedded body{background:#0b1712!important}
 html.g.g-embedded #g-lumina,html.g.g-embedded .g-topbar{display:none!important}
 
-html.g .review-note{margin:0;padding-top:84px;font-size:.8rem;color:var(--g-mist);opacity:.8}
+html.g .review-note{margin:0;font-size:.8rem;color:var(--g-mist);opacity:.8}

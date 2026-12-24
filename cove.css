@@ -8,9 +8,9 @@ body.cove{margin:0;background:#0e201f;color:#fff2d4}
 .cove article .tide{letter-spacing:.13em;text-transform:uppercase;color:#eec888;font-size:.81rem;margin:1.3rem 0 .5rem}
 .cove h1{font:500 clamp(2rem,3.45vw,3.3rem)/1.02 'EB Garamond',Georgia,serif;margin:.3em 0;color:#fff1d5}
 .cove #steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.cove #steps :is(button,a){display:flex;align-items:center;justify-content:center;cursor:pointer;padding:.55em 1.1em;text-decoration:none;color:#ffedc8;background:#1b3734;border:1px solid #c3ae789c;border-radius:32px;font:600 1.08rem/1.25 'EB Garamond',Georgia,serif;min-height:44px;box-sizing:border-box}
-.cove #steps :is(a:first-child,button[aria-pressed=true]){color:#2a2412;background:#f7dda6}
-.cove #steps :is(a,button):hover{box-shadow:0 0 20px #ffe19456}
+.cove #steps :is(button,a){display:flex;align-items:center;justify-content:center;cursor:pointer;padding:.5em 1.35em;text-decoration:none;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:32px;font:var(--btn-font);min-height:48px;box-sizing:border-box;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.cove #steps :is(a:first-child,button[aria-pressed=true]){color:var(--btn-gold-ink);background:var(--btn-gold)}
+.cove #steps :is(a,button):hover{box-shadow:var(--btn-lit)}
 .cove #steps :focus-visible{outline:3px solid ivory;outline-offset:3px}
 .cove #answer{margin-bottom:0;color:#fae4b0}
 .cove #answer:empty{display:none}

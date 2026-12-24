@@ -1,37 +1,38 @@
-.observatory-hero{min-height:250px;padding:clamp(1.2rem,4.8vw,4.5rem);display:flex;flex-direction:column;justify-content:center;border:1px solid #c9ab7473;border-radius:1rem;overflow:hidden;background:linear-gradient(90deg,#10211bf5 0%,#10211be8 44%,#10211b60 80%),url('art/intuition-room.webp') center 44%/cover}.observatory-hero p:last-child{max-width:38ch}.observatory-workbench{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:1rem;margin-top:1rem}.wheel-panel,.reading-panel{border:1px solid #c9ab7473;border-radius:1rem;background:radial-gradient(ellipse at 40% 10%,#263345,#18251f 75%);padding:clamp(.85rem,3vw,1.6rem)}.wheel-panel h2,.reading-panel h2{font-size:clamp(1.45rem,4vw,2.15rem);margin:.25rem 0 .6rem}.zodiac-wheel{position:relative;width:min(100%,410px);aspect-ratio:1;margin:.55rem auto 1rem}.zodiac-wheel svg{position:absolute;inset:0;width:100%;height:100%;stroke:#dabc82b5;stroke-width:.42;fill:none;pointer-events:none}.zodiac-wheel .wheel-star{fill:#efd08a;stroke:#fff0c2;stroke-width:.5;filter:drop-shadow(0 0 2px #d4a35d)}.signs{position:absolute;inset:0}.signs button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:0;width:44px;height:44px;border-radius:50%;background:#182522;color:#f6deaa;font-size:1.25rem}.signs button[aria-pressed=true]{background:#ffe0a1;color:#202c23;box-shadow:0 0 16px #fcce7d99}.wheel-panel label{display:block;color:#ede4d3;margin-bottom:.3rem}.wheel-panel select{width:100%;padding:.56rem .7rem;border-radius:.45rem;background:#13241c;color:var(--ink);border:1px solid #886f49;font:inherit}.observatory-prompt{padding:.85rem 1rem;border-left:2px solid #d8b772;border-radius:0 .5rem .5rem 0;background:#34362b;line-height:1.55;margin:.8rem 0 1rem}.observatory-note{margin:1rem 0 0;border-top:1px solid #c9ab744f;padding-top:.7rem;max-width:50ch}.reading-panel .actions{margin-top:.65rem}@media(max-width:720px){.observatory-workbench{grid-template-columns:1fr}.zodiac-wheel{max-width:370px}.observatory-hero{min-height:210px;background-position:62% center}}@media(max-width:310px){.signs button{width:38px;min-height:38px;height:38px}}
+.observatory-hero{min-height:250px;padding:clamp(1.2rem,4.8vw,4.5rem);display:flex;flex-direction:column;justify-content:center;border:1px solid #c9ab7473;border-radius:1rem;overflow:hidden;background:linear-gradient(90deg,#10211bf5 0%,#10211be8 44%,#10211b60 80%),url('art/intuition-room.webp') center 44%/cover}.observatory-hero p:last-child{max-width:38ch}.observatory-workbench{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:1rem;margin-top:1rem}.wheel-panel,.reading-panel{border:1px solid #c9ab7473;border-radius:1rem;background:radial-gradient(ellipse at 40% 10%,#263345,#18251f 75%);padding:clamp(.85rem,3vw,1.6rem)}.wheel-panel h2,.reading-panel h2{font-size:clamp(1.45rem,4vw,2.15rem);margin:.25rem 0 .6rem}.zodiac-wheel{position:relative;width:min(100%,410px);aspect-ratio:1;margin:.55rem auto 1rem}.zodiac-wheel svg{position:absolute;inset:0;width:100%;height:100%;stroke:#dabc82b5;stroke-width:.42;fill:none;pointer-events:none}.zodiac-wheel .wheel-star{fill:#efd08a;stroke:#fff0c2;stroke-width:.5;filter:drop-shadow(0 0 2px #d4a35d)}.signs{position:absolute;inset:0}.signs button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;width:44px;height:44px;border-radius:50%;background:#182522;color:#f6deaa;border:0}
+.zodiac-wheel .signs svg{position:static;width:23px;height:23px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.signs button[aria-pressed=true]{background:#ffe0a1;color:#202c23;box-shadow:0 0 16px #fcce7d99}.wheel-panel label{display:block;color:#ede4d3;margin-bottom:.3rem;font:400 1.08rem/1.35 var(--btn-face)}.wheel-panel select{width:100%;padding:.56rem .7rem;border-radius:.7rem;background:#13241c;color:var(--ink);border:0;font:400 1.08rem var(--btn-face)}.observatory-prompt{padding:.85rem 1rem;border-left:2px solid #d8b772;border-radius:0 .5rem .5rem 0;background:#34362b;line-height:1.55;margin:.8rem 0 1rem}.observatory-note{margin:1rem 0 0;border-top:1px solid #c9ab744f;padding-top:.7rem;max-width:50ch}.reading-panel .actions{margin-top:.65rem}@media(max-width:720px){.observatory-workbench{grid-template-columns:1fr}.zodiac-wheel{max-width:370px}.observatory-hero{min-height:210px;background-position:62% center}}@media(max-width:310px){.signs button{width:38px;min-height:38px;height:38px}}
 @media(max-width:720px){.observatory-hero{background-image:linear-gradient(90deg,#10211bf5 0%,#10211be8 35%,#10211b4d 100%),url('art/intuition-room-small.webp')}}
 
 .observatory-hero{border:0}
 .observatory-hero>p,.observatory-hero>h1{max-width:40rem}
 
-.chart-workbench{margin:1.35rem 0;padding:clamp(.85rem,2.7vw,1.6rem);border-radius:.88rem;background:#23372f;scroll-margin-top:1rem}
+.chart-workbench{margin:1.35rem 0;padding:clamp(1.2rem,2.7vw,1.7rem);border-radius:.88rem;background:#23372f;scroll-margin-top:1rem}
 .chart-workbench h2{font:400 clamp(1.55rem,4vw,2.2rem)/1.2 Georgia,serif;margin:.05rem 0 .55rem}
 .chart-workbench p{max-width:68ch}
 .birth-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.7rem}
-.chart-workbench label{display:block;margin:.45rem 0;color:#f4e4cd}
+.chart-workbench label{display:block;margin:.45rem 0;color:#f4e4cd;font:400 1.08rem/1.35 var(--btn-face)}
 .chart-workbench input:not([type=checkbox]),.chart-workbench select,.chart-workbench textarea{display:block;width:100%;min-height:44px;margin:.26rem 0;padding:.48rem .65rem;background:#15291f;border:1px solid #849c89;border-radius:.45rem;font:inherit;color:#fff0da}
 .chart-workbench input[type=checkbox]{width:1.06rem;height:1.06rem;vertical-align:-.1em;margin-right:.35rem;accent-color:#bba7d2}
 .chart-workbench .actions button{min-height:44px}
 .chart-workbench .unknown-time{display:flex;align-items:center;min-height:44px;margin-bottom:0}
 .coordinate-option,.wheel-drawer,.chart-sources{padding:.45rem .65rem;border-radius:.55rem;background:#2b3d35;margin:.8rem 0}
-.coordinate-option summary,.wheel-drawer summary,.chart-sources summary{min-height:44px;padding:.55rem .2rem;color:#fff0d3;cursor:pointer}
+.coordinate-option summary,.wheel-drawer summary,.chart-sources summary{min-height:44px;padding:.55rem .2rem .55rem calc(.2rem + 1.32em);text-indent:-1.32em;color:#fff0d3;cursor:pointer;font:var(--btn-font)}
 .chart-sources{margin-bottom:1.8rem}
 .result-placements{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:.7rem}
 .placement-card{padding:.9rem;border-radius:.65rem;background:#343047}
 .placement-card h3{font:500 1.25rem Georgia,serif;margin:.2rem 0;color:#ffe4b6}
 .placement-card .place-sign{font-size:1.1rem;font-weight:700;color:#ecdcfa}
 .placement-card p{margin:.4rem 0}
-.placement-card button{min-height:44px;font-size:.9rem}
+.placement-card button{min-height:44px;padding:.45em 1.15em;border:0;border-radius:999px;font:var(--btn-small);color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
 .note-prompt{padding:.7rem .85rem;background:#372f48;border-radius:.55rem;color:#f0deff}
 .saved-star-notes{list-style:none;padding:0;margin:0}
 .saved-star-notes li{margin:.55rem 0;padding:.65rem .8rem;background:#1a2d24;border-radius:.52rem}
 .saved-star-notes li p{white-space:pre-wrap;overflow-wrap:anywhere}
-.saved-star-notes li button{min-height:44px}
+.saved-star-notes li button{min-height:44px;padding:.45em 1.15em;border:0;border-radius:999px;font:var(--btn-small);color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
 .chart-workbench .note{font-size:.92rem;color:#dedccd}
 @media(max-width:520px){.observatory-hero{min-height:260px}.birth-fields{grid-template-columns:1fr}}
 
 #amanda{background:radial-gradient(ellipse at top right,#38345a,#101b2b 75%);color:#fff2dc;border:1px solid #cfb88680;scroll-margin-top:5rem}
 #amanda details{border-top:1px solid #cfb88659;padding:.45rem 0}
-#amanda summary{cursor:pointer;color:#ffe2a2;padding:.8rem .25rem;font-size:1.13rem;line-height:1.4}
+#amanda summary{cursor:pointer;color:#ffe2a2;padding:.8rem .25rem .8rem calc(.25rem + 1.32em);text-indent:-1.32em;font:var(--btn-font)}
 #amanda summary:focus-visible{outline:2px solid #f0c7ff}
 #amanda-return{margin-top:1rem}

@@ -193,7 +193,7 @@ export function createGardenUI({ input, canvas, onPanel = () => {} }) {
   });
   const atlas=document.createElement("a");
   atlas.href="../atlas.html?from=map";
-  atlas.innerHTML='<b aria-hidden="true">✥</b>Painted Atlas';
+  atlas.innerHTML='<b aria-hidden="true"><i class="i-book"></i></b>Painted Atlas';
   key.append(atlas);
   function openMap() {
     mapEl.hidden = false;

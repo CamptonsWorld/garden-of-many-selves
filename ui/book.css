@@ -5,8 +5,12 @@
 .bk{--ink:#3c2716;--ink2:#66472c;--green:#1f4a38;--pl:50cqw;--pw:46.5cqw;--pt:.9cqw;--pb:3.3cqw;
  position:relative;isolation:isolate;container-type:inline-size;box-sizing:border-box;width:min(1180px,100%);margin-inline:auto;color:var(--ink)}
 .bk *,.bk ::before,.bk ::after{box-sizing:border-box}
-.bk-paper{position:absolute;inset:0;z-index:0;pointer-events:none;border:0 solid transparent;border-image:url(../art/book/wide.webp) 150 0 145 0 fill/7.5cqw 0 7.25cqw 0 stretch}
-.bk.deep .bk-paper{border-image-source:url(../art/book/tall.webp)}
+.bk-paper{--art:url(../art/book/wide.webp);--top:7.5cqw;--foot:7.25cqw;position:absolute;inset:0;z-index:0;pointer-events:none;border:0 solid transparent;border-image:var(--art) 150 0 145 0 fill/var(--top) 0 var(--foot) 0 stretch}
+.bk.deep .bk-paper{--art:url(../art/book/tall.webp)}
+/* where two bands meet, a screen at 125% or 150% shows a hair of what lies behind: a strip of the same paper goes over each join */
+.bk-paper::before,.bk-paper::after{content:"";position:absolute;left:0;right:0;height:1.6cqw;background:var(--art) 0 calc(.8cqw - var(--top))/100% auto no-repeat;-webkit-mask:linear-gradient(transparent,#000 35% 65%,transparent);mask:linear-gradient(transparent,#000 35% 65%,transparent)}
+.bk-paper::before{top:calc(var(--top) - .8cqw)}
+.bk-paper::after{bottom:calc(var(--foot) - .8cqw);background-position:0 calc(100% + var(--foot) - .8cqw)}
 .bk-body{position:relative;z-index:1;display:grid}
 .bk-spread{grid-area:1/1;display:grid;grid-template-columns:1fr 1fr;min-width:0}
 .bk-spread[hidden]{display:none!important}
@@ -34,7 +38,7 @@
 
 /* bookmarks: they stand up from behind the pages, and the open one is the colour of the paper */
 .bk-marks{position:absolute;z-index:-1;left:5.4cqw;right:5.4cqw;bottom:calc(100% - 3cqw);display:flex;align-items:flex-end;gap:6px;margin:0;padding:0;list-style:none}
-.bk-mark{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:.55em;padding:.62em 1.05em calc(2.1cqw + .7em);border-radius:13px 13px 0 0;white-space:nowrap;color:#f6e6bd;font:600 clamp(.7rem,1.16cqw,.86rem)/1 var(--g-display);letter-spacing:.04em;
+.bk-mark{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:.55em;padding:.62em 1.05em calc(2.1cqw + .7em);border-radius:13px 13px 0 0;white-space:nowrap;color:#f6e6bd;font:600 clamp(1rem,1.46cqw,1.12rem)/1 var(--g-text);
  background:linear-gradient(180deg,#34684f,#1c4333 58%,#143226);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 -4px 14px -6px rgba(0,0,0,.6);transition:translate .35s var(--g-ease);translate:0 .5em}
 .bk-mark svg{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .bk-mark:hover{translate:0 .1em;color:#fff6dc}
@@ -44,28 +48,33 @@
 /* Back and Next sit at the foot of the pages */
 .bk-nav{position:absolute;z-index:2;left:6cqw;right:6cqw;bottom:6.9cqw;display:flex;align-items:center;justify-content:space-between;gap:1rem;pointer-events:none}
 .bk-nav>*{pointer-events:auto}
-.bk .bk-btn{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;padding:.55em 1.3em;border-radius:999px;white-space:nowrap;font:600 clamp(1.03rem,1.5cqw,1.16rem)/1.1 var(--g-serif);color:#4a2a14;transition:background .25s,translate .25s var(--g-ease),box-shadow .25s}
+.bk .bk-btn{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:44px;padding:.55em 1.3em;border-radius:999px;white-space:nowrap;font:600 clamp(1.0625rem,1.5cqw,1.16rem)/1.1 var(--g-serif);color:#4a2a14;transition:background .25s,box-shadow .3s ease}
 .bk .bk-btn[hidden]{display:none}
 .bk .bk-btn svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .bk .bk-btn:hover{background:rgba(120,78,36,.13)}
-.bk .bk-btn.go{color:#fff3d2;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 8px 16px -8px rgba(40,22,8,.75),inset 0 1px 0 rgba(255,255,255,.2)}
-.bk .bk-btn.go:hover{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232);translate:0 -2px;box-shadow:0 12px 20px -9px rgba(40,22,8,.75),inset 0 1px 0 rgba(255,255,255,.24)}
+.bk .bk-btn.go{color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
+.bk .bk-btn.go:hover{box-shadow:var(--btn-lit)}.bk .bk-btn.go:active{box-shadow:var(--btn-down)}
 .bk .bk-btn:focus-visible{outline:2px solid #1f4a38;outline-offset:3px}
 
 /* ---------- the page that turns: strips of one leaf, each carrying its slice of both sides ---------- */
 .bk-turn{position:absolute;z-index:3;left:var(--pl);width:var(--pw);top:var(--pt);bottom:var(--pb);pointer-events:none;perspective:2600px;perspective-origin:0 42%}
-.bk-leaf{position:absolute;inset:0;transform-style:preserve-3d}
-.bk-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
-.bk-face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.bk-face.back{transform:rotateY(180deg)}
+/* No preserve-3d here: strips that share one space are cut where they meet, and light shows through the cut. Each side of a
+   strip is a sheet of its own (will-change), or the shade over it lets a pale line through at the same places. */
+.bk-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;will-change:transform}
+.bk-face{position:absolute;inset:0;overflow:hidden;will-change:transform}
+.bk-face.back{visibility:hidden}.bk-face.back>.bk-in{transform:scaleX(-1)}
 .bk-in{position:absolute;top:0;bottom:0}
-.bk-in::before{content:"";position:absolute;inset:0;border:0 solid transparent;border-image:url(../art/book/leaf.webp) 90 0 90 0 fill/4.5cqw 0 4.5cqw 0 stretch}
+/* plain paper colour lies under the painted paper: a browser may draw the picture a moment after the words, and without it the
+   words of two pages would show through each other */
+.bk-in::before{content:"";position:absolute;inset:0;border:0 solid transparent;background:linear-gradient(90deg,#a17a4f,#e2c396 5%,#f0dcb8 11%,#f4e5c7 28%,#f2e2c3 50%,#f3e3c5 74%,#efdcb8 94%,#e9d2a9) 0 50%/100% calc(100% - 5cqw) no-repeat;border-image:url(../art/book/leaf.webp) 90 0 90 0 fill/4.5cqw 0 4.5cqw 0 stretch}
 .bk-face.back .bk-in::before{transform:scaleX(-1)}
 .bk-in.cover::before{border-image:none;background:url(../art/book/cover.webp) center/100% 100% no-repeat}
 .bk-in>.bk-page,.bk-in>.bk-spread{position:absolute!important;top:calc(var(--pt)*-1);width:50cqw;height:calc(100% + var(--pt) + var(--pb));animation:none!important}
 .bk-in>.bk-page *{animation:none!important;transition:none!important}
 .bk-face.back .bk-in>.bk-page{right:0}
-.bk-dim{position:absolute;inset:0;background:linear-gradient(90deg,#2b1504,rgba(43,21,4,0));opacity:0}.bk-dim.far{background:linear-gradient(90deg,rgba(43,21,4,0),#2b1504)}
+/* the shade lies on its own sheet, so as it deepens the words under it are not drawn again */
+/* the last 6px lie under the next strip (UNDER in book.js) and keep the tone of the edge they meet */
+.bk-dim{position:absolute;inset:0;background:linear-gradient(90deg,#2b1504,rgba(43,21,4,0) calc(100% - 6px));opacity:0;will-change:opacity}.bk-dim.far{background:linear-gradient(90deg,rgba(43,21,4,0),#2b1504 calc(100% - 6px))}
 .bk-printed{position:absolute;top:calc(var(--pt)*-1);bottom:calc(var(--pb)*-1);left:calc(var(--pl)*-1);width:100cqw}
 .bk-face.back .bk-printed{left:auto;right:calc(var(--pl)*-1)}
 .bk.closed>*{visibility:hidden}
@@ -79,7 +88,7 @@
 /* a phone holds one page at a time, with the fold at its left */
 @media (max-width:760px){
  .bk{--pl:6.2cqw;--pw:88cqw;--pt:1.6cqw;--pb:5.6cqw}
- .bk-paper,.bk.deep .bk-paper{border-image:url(../art/book/single.webp) 130 0 120 0 fill/13cqw 0 12cqw 0 stretch}
+ .bk-paper,.bk.deep .bk-paper{--art:url(../art/book/single.webp);--top:13cqw;--foot:12cqw;border-image-slice:130 0 120 0 fill}
  .bk-spread{display:block;padding:8cqw 10.5cqw 24cqw 11cqw}
  .bk-page,.bk-page+.bk-page,.bk-page.r{padding:0}
  .bk h2{font-size:clamp(1.4rem,6.6cqw,1.9rem)!important}.bk h3{font-size:1.14rem!important}.bk :is(p,li,dd){font-size:1.04rem!important;line-height:1.34!important}
@@ -88,7 +97,7 @@
  .bk-nav{left:9cqw;right:8cqw;bottom:10.5cqw}
  .bk-marks{left:9cqw;right:7cqw;bottom:calc(100% - 5.4cqw);gap:4px}
  .bk-marks li{flex:1 1 0;min-width:0}.bk-marks li:has([aria-current],[aria-selected="true"]){flex-grow:2.6}
- .bk-mark{width:100%;justify-content:center;padding:.62em .4em calc(4.4cqw + .55em);font-size:.76rem;letter-spacing:.01em}
+ .bk-mark{width:100%;justify-content:center;padding:.55em .4em calc(4.4cqw + .5em);font-size:1.02rem}
  .bk-mark svg{width:1.7em;height:1.7em}.bk-mark:not([aria-current],[aria-selected="true"]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .bk-shade.l{display:none}
  .bk-plate{font-size:6.4cqw}.bk-plate img{width:30cqw}

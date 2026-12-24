@@ -4,15 +4,19 @@
   try{const rows=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(rows))return rows}catch{}
   return [];
  }
+ // both windows, here and in the 3D Pool, share one look and the buttons of ui/buttons.css
+ const box="box-sizing:border-box;width:min(90vw,440px);max-height:80vh;overflow:auto;overflow-wrap:anywhere;padding:28px 30px 26px;border:0;border-radius:24px;background:linear-gradient(170deg,#1c4434,#0f2a20 60%);color:#fff1cf;font:500 1.15rem/1.5 'EB Garamond',Georgia,serif;box-shadow:0 34px 90px -20px #000";
+ const nice=d=>{const t=new Date(d+"T12:00");return isNaN(t)?d:t.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})};
+ const pill=tone=>"border:0;border-radius:999px;min-height:46px;padding:.6em 1.35em;cursor:pointer;text-shadow:none;font:var(--btn-font);color:var(--btn-"+tone+"-ink);background:var(--btn-"+tone+");box-shadow:var(--btn-rest)";
  function review(m,refresh){
   const d=document.createElement("dialog");
-  d.style.cssText="width:min(90vw,420px);box-sizing:border-box;padding:25px;background:#112b27;color:#fff1cf;border:1px solid #ebc980;border-radius:22px;font:18px/1.5 Georgia;overflow-wrap:anywhere";
-  d.innerHTML='<small></small><h2></h2><p style="white-space:pre-wrap"></p><button>Keep reflection</button> <button>Discard</button><div role="status"></div>';
-  d.querySelector("small").textContent=m.date;
+  d.style.cssText=box;
+  d.innerHTML='<small style="font:500 1.05rem/1.2 \'EB Garamond\',Georgia,serif;color:#f3d99a"></small><h2 style="margin:.15em 0 .5em;padding:0;background:none;font:500 1.7rem/1.15 \'EB Garamond\',Georgia,serif;color:#ffe9b7"></h2><p style="margin:0 0 1.4em;white-space:pre-wrap"></p><div style="display:flex;flex-wrap:wrap;gap:12px"><button type="button">Keep reflection</button><button type="button">Discard</button></div><div role="status"></div>';
+  d.querySelector("small").textContent=nice(m.date);
   d.querySelector("h2").textContent=m.title;
   d.querySelector("p").textContent=m.note||"A moment remembered.";
   const [keep,discard]=d.querySelectorAll("button");
-  for(const b of [keep,discard])b.style.cssText="background:#ffe2ab;color:#10241b;border-radius:24px;padding:12px 16px;min-height:44px;font:16px Georgia;cursor:pointer";
+  keep.style.cssText=pill("gold");discard.style.cssText=pill("green");
   keep.onclick=()=>d.close();
   discard.onclick=()=>{
    if(!confirm("Discard this reflection and its flower from this browser?"))return;
@@ -35,7 +39,7 @@
   const host=document.getElementById("room-hotspots"),lotus=host?.querySelector('[data-room-object="The water"]');
   if(!lotus||location.hash!=="#room-pool")return;
   if(lotus.firstElementChild.tagName!=="IMG")lotus.firstElementChild.outerHTML=flower(0);
-  lotus.style.cssText+=";background:transparent;border:none;width:72px;height:58px;filter:drop-shadow(0 0 8px #ffce79)";
+  lotus.style.cssText+=";background:transparent;box-shadow:none;width:72px;height:58px;filter:drop-shadow(0 0 8px #ffce79)";
   host.querySelectorAll(".memory-flower").forEach(b=>b.remove());
   const rows=read().filter(m=>m?.id&&m.title&&m.date).reverse();
   const positions=[[35,40],[56,33],[26,51],[55,65],[43,31],[17,44],[34,60],[69,32]];
@@ -50,8 +54,19 @@
   const list=document.getElementById("room-key");
   list.querySelector(".all-blooms")?.remove();
   if(rows.length){
-   const b=document.createElement("button");b.className="w-obj all-blooms";b.textContent="Review all reflections ("+rows.length+")";
-   b.onclick=()=>{const menu=document.createElement("dialog");menu.style.cssText="padding:24px;background:#122821;color:#ffe1ac;max-height:75vh;overflow:auto;border-radius:22px";const done=document.createElement("button");done.className="w-obj";done.textContent="Back to Pool";done.onclick=()=>menu.close();menu.append(done);rows.forEach((m,i)=>{const item=document.createElement("button");item.className="w-obj";item.textContent=(i+1)+" · "+m.date+" · "+m.title;item.onclick=()=>{menu.close();review(m,paint)};menu.append(item)});menu.onclose=()=>menu.remove();menu.onkeydown=e=>e.stopPropagation();document.body.append(menu);menu.showModal()};list.append(b);
+   const b=document.createElement("button");b.type="button";b.className="w-obj all-blooms";
+   b.innerHTML='<i aria-hidden="true">'+window.GardenIcons.svg("book")+"</i><span><b>Review all reflections</b><small>"+rows.length+" kept</small></span>";
+   b.onclick=()=>{
+    const menu=document.createElement("dialog"),done=document.createElement("button");menu.style.cssText=box;menu.setAttribute("aria-label","All reflections");
+    rows.forEach((m,i)=>{
+     const item=document.createElement("button");item.type="button";
+     item.style.cssText="display:block;width:100%;margin:0 0 8px;padding:12px 16px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:500 1.12rem/1.3 var(--btn-face);color:#fff1cf;background:rgba(255,241,207,.09)";
+     item.textContent=m.title;item.append(Object.assign(document.createElement("small"),{textContent:nice(m.date),style:"display:block;margin-top:2px;font:inherit;font-size:1rem;color:#d9ceb0"}));item.onclick=()=>{menu.close();review(m,paint)};menu.append(item);
+    });
+    done.type="button";done.textContent="Back to Pool";done.style.cssText=pill("gold")+";margin-top:10px";done.onclick=()=>menu.close();menu.append(done);
+    menu.onclose=()=>menu.remove();menu.onkeydown=e=>e.stopPropagation();document.body.append(menu);menu.showModal();
+   };
+   list.append(b);
   }
  }
  window.PoolBlooms={review,paint};

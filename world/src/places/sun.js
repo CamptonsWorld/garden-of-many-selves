@@ -243,7 +243,7 @@ visit({
       } },
     { id: 'mats', label: 'Mats', hint: 'Free ways to move', at: [2.35, 0.2, -0.3], hit: [2.35, 0.2, -0.3], size: [1.7, 0.4, 3.2], aura: 1.6, view: 'mats', title: 'Move if it feels good',
       open(body) {
-        body.append(h('p', 'Free practices from teachers outside the Garden. They open in a new tab.'), row(link('Yoga With Adriene · beginner yoga ↗', 'https://yogawithadriene.com/free-yoga-videos/yoga-for-beginners/'), link('Qigong for Vitality · free practice videos ↗', 'https://www.qigongforvitality.com/blog/')));
+        body.append(h('p', 'Free practices from teachers outside the Garden. They open in a new tab.'), row(link(['Yoga With Adriene · beginner yoga', h('i.i-out', { 'aria-hidden': 'true' })], 'https://yogawithadriene.com/free-yoga-videos/yoga-for-beginners/'), link(['Qigong for Vitality · free practice videos', h('i.i-out', { 'aria-hidden': 'true' })], 'https://www.qigongforvitality.com/blog/')));
         writing(body, { kind: 'Yoga / qigong', label: 'How was it? (optional)', placeholder: 'What your body noticed.', saveLabel: 'Remember this practice', note: 'Nothing is kept unless you press the button. Then it goes into your Reflection Pool, in this browser only.' });
       } },
   ],

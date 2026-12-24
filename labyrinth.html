@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="A Garden space for free play, noticing first hunches, and changing your mind."><title>The Labyrinth · Garden of Many Selves</title><link rel="stylesheet" href="labyrinth.css"><script defer src="labyrinth-model.js"></script><script defer src="labyrinth.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="description" content="A Garden space for free play, noticing first hunches, and changing your mind."><title>The Labyrinth · Garden of Many Selves</title><link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="labyrinth.css"><script defer src="labyrinth-model.js"></script><script defer src="labyrinth.js"></script>
 <link rel="stylesheet" href="ui/garden-ui.css">
 <link rel="stylesheet" href="ui/pages.css">
 <script defer src="ui/garden-ui.js"></script>
@@ -20,9 +20,9 @@
  <p class="eyebrow">The Crossroads</p><h2 id="hunch-title">What calls to you first?</h2>
  <p>Pick a path before explaining why. Then notice what changes as you learn a little more.</p>
  <div class="hunch-options" role="group" aria-label="Pick one path">
-  <button class="button" type="button" data-hunch="moss" aria-pressed="false"><b aria-hidden="true">❧</b> Moss Gate</button>
-  <button class="button" type="button" data-hunch="stone" aria-pressed="false"><b aria-hidden="true">◇</b> River Stones</button>
-  <button class="button" type="button" data-hunch="lantern" aria-pressed="false"><b aria-hidden="true">✦</b> Amber Lantern</button>
+  <button class="button" type="button" data-hunch="moss" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10a8 8 0 0 1 16 0v11M4 21h16M8.5 21v-9a3.5 3.5 0 0 1 7 0v9"/></svg>Moss Gate</button>
+  <button class="button" type="button" data-hunch="stone" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="16.5" rx="4" ry="2.5"/><ellipse cx="16.5" cy="14" rx="4.5" ry="3"/><ellipse cx="12" cy="8" rx="3" ry="2"/></svg>River Stones</button>
+  <button class="button" type="button" data-hunch="lantern" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M12 2.5V5M8 7.5h8l-.8 10H8.8z"/><path d="M7 20.5h10M12 11v3.5"/></svg>Amber Lantern</button>
  </div>
  <div id="hunch-response" class="reflection" aria-live="polite" hidden>
   <h3 id="hunch-pick"></h3><p id="hunch-beat"></p><p id="hunch-question"></p>

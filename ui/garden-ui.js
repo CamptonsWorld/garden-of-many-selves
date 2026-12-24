@@ -405,7 +405,7 @@ function addQuestions(){
   if(key){
    const [label,path]=stops.get(key)||stops.get("map");
    const link=document.createElement("a");
-   link.href=asset(path);link.textContent=label+" →";
+   link.href=asset(path);link.innerHTML=label+' <i class="i-next" aria-hidden="true"></i>';
    link.onclick=()=>toggle(false);
    reply.append(link);
   }
@@ -424,7 +424,7 @@ function addQuestions(){
   btn.onclick=()=>toggle();bubble.onclick=()=>toggle(true);
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
-  panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close">×</button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
+  panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close"><i class="i-close" aria-hidden="true"></i></button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
   panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"Leaves, birdsong and the occasional twinkle. Water by the pools."}));
   panel.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
   if(guideReplays){
@@ -454,7 +454,11 @@ function addQuestions(){
   // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
   if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
- let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
+ // her small line on arrival stays away where it would lie over something to press or to read
+ function clear(){const r=bubble.getBoundingClientRect(),on="a,button,input,select,textarea,summary,label,[role=button],h1,h2,h3,h4,p,li,dt,dd,small";
+  for(let x=r.left+6;x<r.right;x+=22)for(let y=r.top+6;y<r.bottom;y+=14)if(document.elementsFromPoint(x,y).some(e=>!wrap.contains(e)&&e.closest(on)))return false;
+  return true}
+ let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));if(!clear())return;bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice
   // (ui/voice/<voiceKey>.mp3, each line rendered ahead of time; see ui/voice/README.md), or the browser's voice
   // for a line that has no clip yet
@@ -657,9 +661,9 @@ function links(){
  addEventListener("pageshow",e=>{if(e.persisted)root.classList.remove("g-leaving")});
 }
 
-/* ========================================================== BUTTON FEEL */
+/* =============================================== SOUND WAKES WITH A TOUCH */
 function feel(){
- document.addEventListener("pointerdown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn();const t=e.target.closest("a.button,button.button,.button,.quest-button,.g-btn");if(!t||reduce.matches)return;const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement("span");d.className="g-ripple";d.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left)+"px;top:"+(e.clientY-r.top)+"px";t.append(d);setTimeout(()=>d.remove(),800)},{passive:true});
+ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn()},{passive:true});
  document.addEventListener("keydown",e=>{if(!e.target.closest(".g-sound"))Sound.resumeIfOn()});
  document.addEventListener("click",()=>Sound.resumeIfOn(),{passive:true});
 }

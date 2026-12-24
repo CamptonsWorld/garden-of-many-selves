@@ -2,23 +2,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A Glimmer in the Creek · Garden of Many Selves</title>
-<style>
+<link rel="stylesheet" href="ui/buttons.css"><style>
 *{box-sizing:border-box}html{--gold:#ebcf97;--line:#edcb8f52;color-scheme:dark;background:#091719;color:#fff4db;font:17px/1.5 Georgia,serif}
 [hidden]{display:none!important}body{margin:0;background:radial-gradient(ellipse at 50% 0,#203d36,#07171a 83%);min-height:100vh;min-height:100dvh}
 main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 header,footer,.controls,.choices,.mainnav{display:flex;align-items:center;gap:12px}
 header,footer{justify-content:space-between;padding:15px clamp(16px,4vw,78px)}header{border-bottom:1px solid var(--line)}
-.brand{display:flex;gap:12px;align-items:center;font:small-caps 19px/1.2 Georgia;letter-spacing:.055em}
+.brand{display:flex;gap:12px;align-items:center;font:600 1.15rem/1.2 var(--btn-face)}
 .brand svg{width:38px;stroke:var(--gold);stroke-width:1.2;fill:none;flex:none}
-button{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#102c2c;min-height:44px;border-radius:28px;padding:9px 18px;transition:background .18s,color .18s;line-height:1.24}
-button:hover{background:#244338;border-color:var(--gold)}button:focus-visible{outline:3px solid #fff5c9;outline-offset:4px}button:disabled{opacity:.35;cursor:default}
-.controls button,.text{font:14px system-ui,sans-serif}.text{background:none;border:none;color:var(--gold);padding:8px 10px}.mainnav{flex:none}
-.primary{background:linear-gradient(115deg,#ffe8b6,#d9b173);color:#13261e;padding-inline:24px;border-color:#ffe0a5}.primary:hover{background:#ffe7b2}
+button{font:var(--btn-font);cursor:pointer;color:var(--btn-green-ink);border:0;background:var(--btn-green);min-height:46px;border-radius:999px;padding:.5em 1.25em;transition:box-shadow .3s ease;box-shadow:var(--btn-rest);display:inline-flex;align-items:center;justify-content:center;gap:.4em}
+button:hover{box-shadow:var(--btn-lit)}button:focus-visible{outline:3px solid #fff5c9;outline-offset:4px}button:disabled{opacity:.35;cursor:default}
+.controls button,.text{font:var(--btn-small)}.text{background:none;border:none;color:var(--gold);padding:8px 10px;box-shadow:none}.text:hover{box-shadow:none;color:#fff2cc}.mainnav{flex:none}
+.primary{background:var(--btn-gold);color:var(--btn-gold-ink);padding-inline:24px}
 #art{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;flex:1;background:#071413}
 #art:before{content:"";position:absolute;inset:-50px;z-index:-1;background:var(--bg) center/cover;filter:blur(34px) brightness(.39)}
 figure{position:relative;aspect-ratio:var(--ratio,1.777);width:min(100%,calc(max(275px,100dvh - 227px)*var(--ratio,1.777)));margin:0}
 img{display:block;width:100%;height:100%;object-fit:contain}#targets{position:absolute;inset:0}
-.spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;background:none;padding:0;width:max(48px,9%);height:max(48px,15%);border:0;border-radius:100%;touch-action:manipulation}
+.spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center;background:none;padding:0;width:max(48px,9%);height:max(48px,15%);border:0;border-radius:100%;touch-action:manipulation;box-shadow:none;min-height:0}
 .spot:hover,.spot:focus-visible,.hint .spot{background:radial-gradient(ellipse,#ffeec54a,transparent 68%)}.spot:hover,.spot:focus-visible,.hint .spot{box-shadow:inset 0 0 1px 1px #fff2bf90}
 .spot.glint:before{content:'';height:clamp(20px,2.85vw,54px);aspect-ratio:1;position:absolute;background:#fffcde;clip-path:polygon(50% 0,55% 42%,79% 28%,59% 47%,100% 50%,59% 54%,75% 72%,54% 59%,50% 100%,46% 59%,25% 72%,41% 54%,0 50%,41% 47%,21% 28%,45% 42%);animation:gleam 4s infinite}
 .glint:after{content:'';position:absolute;height:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff9d5,#ffaeae75 18%,transparent 63%);animation:gleam 4s infinite}
@@ -27,24 +27,24 @@ img{display:block;width:100%;height:100%;object-fit:contain}#targets{position:ab
 footer{min-height:151px;border-top:1px solid var(--line);padding-block:17px;gap:24px}
 small{font:600 10px/1.6 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:var(--gold)}
 h1,h2{font:normal clamp(28px,2.65vw,44px)/1.12 Georgia;letter-spacing:-.02em;margin:4px 0 6px}
-p{margin:0;color:#deebe0}#message{max-width:680px}#hearts{flex-wrap:wrap;justify-content:end;gap:7px}#hearts button{font-size:16px;border-color:#d8a8a475;background:#3a2934;color:#ffd9d1}#hearts button:hover{background:#62424a}
-#walk:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:.23em}#nav{display:grid;gap:6px;justify-items:end}#back{min-width:75px}#tip{color:#ffe4b7}
-dialog{width:min(430px,94vw);border:1px solid #e8af946b;border-radius:25px;padding:32px;background:radial-gradient(circle at top left,#48323d,#142e2d 86%);color:#ffeddc;box-shadow:0 20px 70px #0008}
+p{margin:0;color:#deebe0}#message{max-width:680px}#hearts{flex-wrap:wrap;justify-content:end;gap:7px}#hearts button{background:linear-gradient(180deg,#7a4d63,#573649 55%,#432839);color:#ffe6df}
+#walk:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-underline-offset:.23em;font:600 1.06rem/1.3 var(--btn-face);gap:.35em}#nav{display:grid;gap:6px;justify-items:end}#back{min-width:75px}#tip{color:#ffe4b7}
+dialog{width:min(430px,94vw);border:0;border-radius:25px;padding:32px;background:radial-gradient(circle at top left,#48323d,#142e2d 86%);color:#ffeddc;box-shadow:inset 0 1px 0 rgba(255,240,205,.16),0 24px 70px #000a}
 dialog::backdrop{background:#050e10a8;backdrop-filter:blur(3px)}dialog p{margin:18px 0}dialog em{display:block;color:#ffdecb;font-size:1.23em;line-height:1.38;margin:14px 0}dialog .primary{width:100%}
-#restore{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);opacity:.75;z-index:5;white-space:nowrap;background:#0a1f20bd}
+#restore{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:5;white-space:nowrap;background:var(--btn-quiet);color:var(--btn-quiet-ink);box-shadow:var(--btn-soft)}
 .rest header,.rest footer,.rest #targets{display:none}.rest figure{width:min(100%,calc(100dvh * var(--ratio)))}.rest main{height:100dvh}.rest #art{height:100%}
 @media(max-width:950px){footer{flex-direction:column;align-items:stretch;gap:14px}#nav{justify-items:start}#hearts{justify-content:start}.mainnav{flex-wrap:wrap;gap:7px}figure{width:min(100%,calc(max(235px,100dvh - 315px)*var(--ratio)))}#art{flex:none}main{justify-content:center}header{padding-block:12px}}
-@media(max-width:610px){.brand{font-size:16px;max-width:155px;gap:7px}.brand svg{width:30px}.controls{gap:6px}.controls button,button{padding:8px 12px;font-size:15px}.controls button{font-size:13px}header{gap:5px;padding-inline:10px}footer{padding:16px 18px 24px}.primary{padding-inline:15px}.mainnav{width:100%;justify-content:space-between}#hearts{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#hearts button{font-size:15px;padding:8px}#nav{gap:12px}#back{min-width:65px}#message{font-size:16px}.text{font-size:13px}.rest #art{display:grid}}
-@media(max-height:500px) and (orientation:landscape){.brand{font-size:15px}.brand svg{width:24px}header{padding-block:4px}footer{flex-direction:row;justify-content:space-between;min-height:0;padding:6px 15px;align-items:center}footer small{display:none}h1{font-size:21px}#message,button,#hearts button{font-size:14px}.mainnav{flex-wrap:nowrap}figure{width:min(100%,calc(max(185px,100dvh - 184px)*var(--ratio)))}#art{flex:1}#hearts{gap:4px}#hearts button{padding:6px 9px}.mainnav{justify-content:end}#nav{justify-items:end}}
+@media(max-width:610px){.brand{font-size:1rem;gap:7px;white-space:nowrap}.brand svg{width:30px}.controls{gap:6px}.controls button,button{padding:8px 14px;font-size:16px}.controls button{font-size:15px}header{gap:5px;padding-inline:10px}footer{padding:16px 18px 24px}.primary{padding-inline:15px}.mainnav{width:100%;justify-content:space-between}#hearts{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#hearts button{font-size:16px;padding:8px}#nav{gap:12px}#back{min-width:65px}#message{font-size:16px}.text{font-size:15px}.rest #art{display:grid}}
+@media(max-height:500px) and (orientation:landscape){.brand{font-size:15px}.brand svg{width:24px}header{padding-block:4px}footer{flex-direction:row;justify-content:space-between;min-height:0;padding:6px 15px;align-items:center}footer small{display:none}h1{font-size:21px}#message,button,#hearts button{font-size:15px}.mainnav{flex-wrap:nowrap}figure{width:min(100%,calc(max(185px,100dvh - 184px)*var(--ratio)))}#art{flex:1}#hearts{gap:4px}#hearts button{padding:6px 9px}.mainnav{justify-content:end}#nav{justify-items:end}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
 </style></head>
 <body><main>
-<header><a href="heart-cave.html" class="brand" style="color:inherit"><svg viewBox="0 0 40 49" aria-hidden="true"><path d="M3 45V20A17 17 0 0 1 37 20V45ZM20 8C19 15 10 21 10 28a10 10 0 0 0 20 0C30 21 21 15 20 8Z"/><path d="M20 20Q20 28 26 28 20 28 20 36 20 28 14 28 20 28 20 20Z"/></svg>‹ Heart Crystal Cave</a>
+<header><a href="heart-cave.html" class="brand" style="color:inherit"><svg viewBox="0 0 40 49" aria-hidden="true"><path d="M3 45V20A17 17 0 0 1 37 20V45ZM20 8C19 15 10 21 10 28a10 10 0 0 0 20 0C30 21 21 15 20 8Z"/><path d="M20 20Q20 28 26 28 20 28 20 36 20 28 14 28 20 28 20 20Z"/></svg><i class="i-back" aria-hidden="true"></i>Heart Crystal Cave</a>
 <nav class="controls"><button id="restart" class="text">Start over</button><button id="quiet">Quiet view</button></nav></header>
 <section id="art" aria-label="Painted scene"><figure id="frame"><img alt="" id="scene"><div id="targets"></div></figure></section>
 <footer>
-<div aria-live="polite"><small id="place"></small><h1 id="title"></h1><p id="message"></p><p id="tip" hidden></p><a id="walk" href="world/cave.html?via=creek" hidden>Walk inside the cave in 3D →</a></div>
-<div id="nav"><div id="hearts" class="choices" hidden></div><nav class="mainnav"><button id="back">← Back</button><button class="text" id="hint" hidden>A hint</button><button class="primary" id="next"></button></nav></div>
+<div aria-live="polite"><small id="place"></small><h1 id="title"></h1><p id="message"></p><p id="tip" hidden></p><a id="walk" href="world/cave.html?via=creek" hidden>Walk inside the cave in 3D <i class="i-next" aria-hidden="true"></i></a></div>
+<div id="nav"><div id="hearts" class="choices" hidden></div><nav class="mainnav"><button id="back"><i class="i-back" aria-hidden="true"></i>Back</button><button class="text" id="hint" hidden>A hint</button><button class="primary" id="next"></button></nav></div>
 </footer></main><button id="restore" hidden>Return to the path</button>
 <dialog id="reflection" aria-labelledby="heartTitle"><small id="focus"></small><h2 id="heartTitle"></h2><div id="words"></div><button class="primary" id="done">Return to the pool</button></dialog>
 <script>
@@ -85,7 +85,7 @@ function show(n){
  $('place').textContent=place;$('title').textContent=name;$('message').textContent=desc;
  $('targets').replaceChildren();hint(false);$('tip').textContent=tip||'';$('hint').hidden=!tip;
  $('back').disabled=index===0;$('restart').hidden=index===0;
- $('next').textContent=action+(index===7?'':' →');$('hearts').hidden=index!==7;$('walk').hidden=index!==7;
+ $('next').innerHTML=action+(index===7?'':'<i class="i-next" aria-hidden="true"></i>');$('hearts').hidden=index!==7;$('walk').hidden=index!==7;
  if(index===7)hearts.forEach((h,i)=>spot(h.x,h.y,h.name,()=>choose(i),false));
  else spot(x,y,action,advance,index===3||index===4);
  $('restore').textContent=index===7?'Return to the hearts':'Return to the path';
