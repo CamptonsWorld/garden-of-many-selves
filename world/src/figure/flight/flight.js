@@ -81,8 +81,9 @@ export function createFlight(F) {
 
     // up and down
     s.descend = !!inp.descend;
-    const up = (inp.jump ? 1 : 0) - (inp.descend ? 1 : 0);
-    let ty = up > 0 ? (s.boosting ? F.climbBoost : F.climbSpeed) : up < 0 ? -(s.boosting ? F.diveBoost : F.diveSpeed) : 0;
+    // (`lift`, -1 to 1: a guided flight climbs and sinks by as much as it needs, where a key is all or nothing)
+    const up = Number.isFinite(inp.lift) ? clamp(inp.lift, -1, 1) : (inp.jump ? 1 : 0) - (inp.descend ? 1 : 0);
+    let ty = up > 0 ? up * (s.boosting ? F.climbBoost : F.climbSpeed) : up * (s.boosting ? F.diveBoost : F.diveSpeed);
     if (s.fromGround && s.t < F.takeoffTime) ty = Math.max(ty, F.liftoff * (1 - s.t / F.takeoffTime));
     const alt = Number.isFinite(sense.y) && Number.isFinite(sense.groundY) ? sense.y - sense.groundY : 0;
     if (ty > 0 && alt > F.ceiling - 10) ty *= clamp((F.ceiling - alt) / 10, 0, 1);

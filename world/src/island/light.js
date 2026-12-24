@@ -28,7 +28,7 @@ vec3 skyBase(vec3 d) {
 vec3 air(vec3 c, vec3 p) {
   vec3 v = p - cameraPosition; float l = length(v); vec3 d = v / max(l, 0.001);
   float a = uFog.y * v.y, thin = exp(-uFog.y * max(cameraPosition.y - uFog.z, 0.0)) * (abs(a) < 0.001 ? 1.0 : (1.0 - exp(-clamp(a, -30.0, 30.0))) / a);
-  float k = l * uFog.x * mix(0.18, 1.0, clamp(thin, 0.0, 1.4)); k = 1.0 - exp(-k * k - k * 0.35);
+  float k = l * uFog.x * mix(0.07, 1.0, clamp(thin, 0.0, 1.4)); k = 1.0 - exp(-k * k - k * 0.35);
   float s = pow(max(dot(d, uSunDir), 0.0), 6.0);
   vec3 f = mix(uFogC + uGlow * s * 0.35, skyBase(normalize(vec3(d.x, max(d.y, 0.015), d.z))), smoothstep(60.0, 420.0, l));
   return mix(c, f, clamp(k, 0.0, 1.0));
@@ -113,7 +113,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
   const read = () => {
     const n = now; let i = 0;
     const c = (u) => { u.value.setRGB(n[i], n[i + 1], n[i + 2]); i += 3; }, f = (u) => { u.value = n[i++]; }, d = (u) => { u.value.set(n[i], n[i + 1], n[i + 2]).normalize(); i += 3; };
-    c(U.uTop); c(U.uMid); c(U.uLow); c(U.uUnder); c(U.uCloudC); f(U.uCloudK); f(U.uStars); f(U.uMilky); d(U.uSunDir); c(U.uSunC); c(U.uUpC); c(U.uEarthC); c(U.uFillC); d(U.uFillDir); c(U.uFogC); U.uFog.value.x = n[i++]; c(U.uGlow); f(U.uLamps); c(U.uDeep); c(U.uShallow);
+    c(U.uTop); c(U.uMid); c(U.uLow); c(U.uUnder); c(U.uCloudC); f(U.uCloudK); f(U.uStars); f(U.uMilky); d(U.uSunDir); c(U.uSunC); c(U.uUpC); c(U.uEarthC); c(U.uFillC); d(U.uFillDir); c(U.uFogC); U.uFog.value.x = n[i++] * light.haze; c(U.uGlow); f(U.uLamps); c(U.uDeep); c(U.uShallow);
     light.bright = n[i++]; d(U.uMoon); f(U.uMoonK);
     // (the sun never lies so low that a shadow runs the length of the island)
     if (U.uSunDir.value.y < 0.3) { U.uSunDir.value.y = 0.3; U.uSunDir.value.normalize(); }
@@ -130,7 +130,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
     l.target.position.copy(p); l.position.copy(p).addScaledVector(dir, far); l.target.updateMatrixWorld(); l.updateMatrixWorld(); l.shadow.needsUpdate = true;
   };
   const light = {
-    near, wide, fill, hemi, bright: 1, place: null, k: 0,
+    near, wide, fill, hemi, bright: 1, haze: 1, place: null, k: 0,
     /** Where you are decides the hour. `quick`: at once, not over a few seconds. */
     mood(at, high, dt, quick = false) {
       let best = null, k = 0;
@@ -138,6 +138,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
       k *= ease((30 - high) / 14);
       light.place = best && k > 0.02 ? best.id : null; light.k = k;
       const a = LIST.garden, b = best ? LIST[best.id] : a, t = quick ? 1 : 1 - Math.exp(-dt / 1.1);
+      light.haze = 1 - 0.55 * ease((high - 4) / 14);   // (from the air you look over the mist, not through it)
       for (let i = 0; i < now.length; i++) { want[i] = lerp(a[i], b[i], k); now[i] = lerp(now[i], want[i], t); }
       read();
     },

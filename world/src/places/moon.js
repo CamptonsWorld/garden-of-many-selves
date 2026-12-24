@@ -1,6 +1,6 @@
 // Moon Garden, after art/moon-room.webp and moon-path.webp. The rules it keeps: world/places/moon/design.md.
 import * as THREE from '../../vendor/three/three.module.js';
-import { calm, clamp, ease, fbm, glow, lerp, mergeGeometries, pillow, rng, sheet, taperTube, TAU, time, V } from './kit.js';
+import { calm, clamp, ease, fbm, glow, lerp, mergeGeometries, mergeVertices, pillow, rng, sheet, taperTube, TAU, time, V } from './kit.js';
 import { visit } from './visit.js';
 import { keepsake, nice, writing } from './rites.js';
 import { moments } from './keep.js';
@@ -43,7 +43,8 @@ async function build(w) {
 
   // ---- pebbles on the path, a row of kerb stones beside it ------------------------------------------------------------------------
   {
-    const r = rng(19), one = new THREE.IcosahedronGeometry(1, 0), n = w.phone ? 2600 : 5200, m = new THREE.InstancedMesh(one, std({ color: '#b3a0a8', roughness: 0.7 }), n), o = new THREE.Object3D(), c = new THREE.Color();
+    const r = rng(19), one = mergeVertices(new THREE.IcosahedronGeometry(1, 0).deleteAttribute('uv').deleteAttribute('normal')), n = w.phone ? 2600 : 5200, m = new THREE.InstancedMesh(one, std({ color: '#b3a0a8', roughness: 0.7 }), n), o = new THREE.Object3D(), c = new THREE.Color();
+    one.computeVertexNormals();
     let k = 0;
     for (let i = 0; k < n && i < n * 8; i++) {
       const z = lerp(9.2, -5.5, r() ** 0.8), x = (z > 0 ? 0.2 : 0.2) + r.in(-1.7, 1.9);

@@ -136,7 +136,7 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
     }
     if (!i.length) continue;
     const emit = Math.max(...S.emit), glowing = S.glow || emit > 0.25;
-    let m = compact({ v, i: Uint32Array.from(i), size, sheet: S.pic ? layer[S.pic] ?? null : null, rough: S.rough, metal: S.metal, glow: S.glow ? 1 : clamp(emit), two: S.two, clear: S.clear, glowing });
+    let m = compact({ v, i: Uint32Array.from(i), size, sheet: S.pic ? layer[S.pic] ?? null : null, rough: S.rough, metal: S.metal, glow: S.glow ? 1 : clamp(emit), two: S.two, clear: S.clear, pass: S.pass, glowing });
     if (emit > 0.03 && !S.glow) for (let a = 0; a < m.v.length; a += W) for (let j = 0; j < 3; j++) m.v[a + 8 + j] = Math.max(m.v[a + 8 + j], S.emit[j] * 0.8);
     m = thin(m, clamp(size * 0.03, size < 0.2 ? 0.0035 : 0.001, 0.006));
     parts.push(m);
@@ -195,6 +195,43 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
   // ---- the far weight: big shapes only, in few corners -------------------------------------------------------------------------------
   const far = close.filter((m) => m.size > 0.3 || m.glowing).map((m) => thin(m, 0.055, 0, [0.02, 0.02, 0.02, 0.01, 0.01, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], ['ErrorAbsolute', 'Prune'])).filter((m) => m.i.length);
 
+  // ---- the walker's weight: what can be stood on or bumped into, as bare shapes, up to a little over a head --------------------------------
+  const walk = { pos: [], idx: [] };
+  for (const m of close) {
+    // (cups, books and pebbles are left out: nobody walks on those)
+    if (m.pass || m.glowing || m.clear < 0.6 || m.size < 0.55) continue;
+    const n = m.v.length / W, q = new Int32Array(n * 3), P = new Float32Array(n * 3);
+    for (let a = 0; a < n; a++) for (let j = 0; j < 3; j++) { P[a * 3 + j] = m.v[a * W + j]; q[a * 3 + j] = Math.round(P[a * 3 + j] * 500); }
+    const to = weld(q, 3, n), i = [];
+    for (let k = 0; k < m.i.length; k += 3) {
+      const a = to[m.i[k]], b1 = to[m.i[k + 1]], e = to[m.i[k + 2]];
+      if (a === b1 || b1 === e || e === a) continue;
+      if (Math.min(P[a * 3 + 1], P[b1 * 3 + 1], P[e * 3 + 1]) - isle((P[a * 3] + P[b1 * 3] + P[e * 3]) / 3, (P[a * 3 + 2] + P[b1 * 3 + 2] + P[e * 3 + 2]) / 3) > 2.7) continue;
+      i.push(a, b1, e);
+    }
+    // (each piece by itself: what is smaller than a footstool is left out, what is smaller than a chair is roughly itself)
+    const up = Int32Array.from({ length: n }, (_, a) => a), top = (a) => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; }, pieces = new Map();
+    for (let k = 0; k < i.length; k += 3) { const a = top(i[k]); up[top(i[k + 1])] = a; up[top(i[k + 2])] = a; }
+    for (let k = 0; k < i.length; k += 3) { const a = top(i[k]); if (!pieces.has(a)) pieces.set(a, []); pieces.get(a).push(i[k], i[k + 1], i[k + 2]); }
+    for (const own of pieces.values()) {
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (const a of own) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j], P[a * 3 + j]); hi[j] = Math.max(hi[j], P[a * 3 + j]); }
+      const big = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+      if (big < 0.42 || (big < 1.3 && hi[1] - isle((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2) < 0.12)) continue;
+      // (a carved or knobbly thing first has its corners gathered on a coarse grid)
+      let list = own;
+      if (big < 2.6 && own.length > 180) {
+        const cell = clamp(big * 0.075, 0.05, 0.13), at3 = new Map(), to3 = new Map();
+        for (const a of new Set(own)) { const key = `${Math.round(P[a * 3] / cell)},${Math.round(P[a * 3 + 1] / cell)},${Math.round(P[a * 3 + 2] / cell)}`; if (!at3.has(key)) at3.set(key, a); to3.set(a, at3.get(key)); }
+        list = [];
+        for (let k = 0; k < own.length; k += 3) { const [a, b1, e] = [to3.get(own[k]), to3.get(own[k + 1]), to3.get(own[k + 2])]; if (a !== b1 && b1 !== e && e !== a) list.push(a, b1, e); }
+      }
+      if (!list.length) continue;
+      const [few] = Thin.simplify(Uint32Array.from(list), P, 3, Math.min(list.length, big < 1.3 ? 40 * 3 : big < 2.6 ? 100 * 3 : 0), big < 1.3 ? big * 0.12 : big < 2.6 ? 0.09 : 0.045, ['ErrorAbsolute', 'Prune']), at2 = new Map();
+      for (const a of few) { if (!at2.has(a)) { at2.set(a, walk.pos.length / 3); walk.pos.push(P[a * 3], P[a * 3 + 1], P[a * 3 + 2]); } walk.idx.push(at2.get(a)); }
+    }
+  }
+
   // ---- cards --------------------------------------------------------------------------------------------------------------------------
   const cards = [];
   for (const deck of T.cards) for (const q of deck.quads) {
@@ -246,7 +283,8 @@ export async function stand({ T, p, heights, layer, seed = 1, rays = 26 }) {
   said.kept = triangles(close);
   return {
     near: pack({ ...solids(close), ...leaves(cards) }, note), far: { solids: solids(far), leaves: leaves(farCards) }, note, full, lit,
-    said: { ...said, was: Math.round(said.was), near: triangles(close), nearCorners: close.reduce((q, m) => q + m.v.length / W, 0), far: triangles(far), farCorners: far.reduce((q, m) => q + m.v.length / W, 0), cards: cards.length, farCards: farCards.length, lamps: lamps.length, trees: note.trees.length },
+    walk: pack({ pos: [Int16Array.from(walk.pos, (x) => Math.round(clamp(x, -31.9, 31.9) * 1024)), 3], idx: [walk.pos.length / 3 > 65535 ? Uint32Array.from(walk.idx) : Uint16Array.from(walk.idx), 1] }),
+    said: { ...said, was: Math.round(said.was), near: triangles(close), nearCorners: close.reduce((q, m) => q + m.v.length / W, 0), far: triangles(far), farCorners: far.reduce((q, m) => q + m.v.length / W, 0), walk: walk.idx.length / 3, cards: cards.length, farCards: farCards.length, lamps: lamps.length, trees: note.trees.length },
   };
 }
 

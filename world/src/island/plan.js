@@ -85,6 +85,22 @@ export const PATHS = {
 };
 export const STAIRS = ['climb', 'terrace', 'landing'];
 
+/** Where each place's path comes in: the spot to land on, or to step out at, facing its pin. */
+export const WAY_IN = Object.fromEntries(Object.entries({
+  self: 'roots', grove: 'bench', pool: 'willow', intuition: 'stars', sun: 'terrace', moon: 'moon', labyrinth: 'hedge', oracle: 'bower', water: 'spring', crypt: 'cellar', library: 'books', atlas: 'desk', campfire: 'fire', cove: 'shore',
+}).map(([id, path]) => [id, at(...PATHS[path].at(-1))]).concat([['den', at(35.5, 53.7)], ['fairy', at(31.2, 53.2)]]));
+
+// The flying tour, once round the island in the Trail's order: [across, down, metres over the ground or the sea, the place it
+// passes there, 'low' where it goes between the trees and not over them].
+export const TOUR = [
+  [47.95, 97, 5], [47.95, 91.5, 2.6, 'low'], [47.95, 86.5, 3, 'low'], [51.5, 79, 9], [51, 70, 15], [46.5, 60, 13], [42.6, 53.5, 8, 'self', 'low'], [36.4, 50, 7, 'low'], [31.2, 53.2, 9], [23.5, 53.5, 9],
+  [16.6, 51.5, 8, 'grove'], [11.4, 43, 9], [14.4, 33, 11], [20.6, 26.6, 9], [25.2, 26.4, 7.5, 'pool'], [30.4, 20, 9], [36, 15.5, 13], [44, 19.4, 11], [50.6, 22, 9, 'intuition'], [57, 17.4, 12], [62.4, 8, 12], [70, 6, 12],
+  [76, 11.5, 11], [80, 22.6, 8, 'sun'], [86.4, 24.6, 10], [92.4, 30.6, 13], [95.6, 38, 8], [91.6, 43.6, 6], [85.6, 48.8, 8, 'moon'], [84.4, 54, 9], [89.4, 54.4, 6.5, 'campfire'], [95.4, 50.6, 8], [93.4, 43.2, 10], [84, 39.4, 15],
+  [74.4, 40.4, 15], [66, 50.6, 12, 'labyrinth'], [58.6, 52, 11], [54.6, 58.4, 9, 'atlas'], [58, 62.6, 11], [68, 62.4, 12], [77.4, 66.6, 9], [84.8, 69.6, 7, 'oracle'], [92.4, 69, 8], [95.4, 76, 5], [92.4, 83.4, 3.4, 'low'], [87.2, 85.4, 2.6, 'low'],
+  [81.6, 83.6, 4.4, 'cove', 'low'], [76.4, 88.4, 5], [71.6, 90.8, 4, 'low'], [71, 84, 3.4, 'low'], [69.6, 78, 3.6, 'low'], [66.4, 73.6, 6.5, 'water'], [59.4, 74.6, 10], [51.6, 77.2, 11], [43.2, 76.4, 8.5, 'crypt'], [35, 75.6, 10], [27, 77.6, 9],
+  [20.2, 74.8, 8, 'library'], [12.4, 70.6, 10], [12, 61.4, 11], [21.6, 57.4, 14], [32.6, 58.6, 20], [44.6, 56, 26], [51, 44, 27], [45, 33, 27], [34.6, 32.4, 24], [30.6, 42, 17], [36.4, 52, 10], [40.7, 53.4, 7],
+];
+
 // The two streams, each ending in a fall to the sea: from the Healing Waters south, under the little bridge, and off the
 // Sun Terrace's cliff into the bay beside the Moon Garden. [across, down, height of the water]
 export const CREEK = [[66.2, 71.8, 5.6], [67.2, 74, 5.3], [68.8, 76.6, 4.8], [70.1, 79, 4.4], [70.9, 82, 4.0], [71.2, 85, 3.6], [71.3, 87.4, 3.3], [71.5, 90.6, 3.1]];
@@ -105,6 +121,8 @@ export const OWN = {
   den: { pin: [35.6, 51.1], clear: 3.2 },
   fairy: { pin: [31.3, 50.9], clear: 2.6 },
 };
+/** Where any of them stands, in metres. */
+export const pinOf = (id) => at(...(PLACES[id] ?? OWN[id]).pin);
 /** The lamps of the pieces made in the page: metres in the world; colour as light; how strong and how far. The ground
  *  is painted with their light too (tools/island). `cord`: hangs on one this long. */
 const from = (id, y, list) => { const [x, z] = at(...(PLACES[id] ?? OWN[id]).pin); return list.map(({ at: [a, b, c], ...o }) => ({ of: id, ...o, at: [x + a, y + b, z + c] })); }, FLAME = [1, 0.5, 0.17];
@@ -114,6 +132,6 @@ export const LIGHTS = [
     { at: [-6.1, 3.3, 5.2], color: FLAME, power: 6, reach: 8, cord: 7.4 }, { at: [5.4, 4.3, 6.4], color: FLAME, power: 6, reach: 8, cord: 6.6 }, { at: [8.8, 3.1, 0.6], color: FLAME, power: 6, reach: 8, cord: 8 },
     { at: [-9.2, 4.6, -1.2], color: FLAME, power: 6, reach: 8, cord: 6.6 }, { at: [3.4, 5.6, 9.4], color: FLAME, power: 6, reach: 8, cord: 5.6 }, { at: [-3.2, 6.2, 8.4], color: FLAME, power: 6, reach: 8, cord: 5.2 }, { at: [-5.4, 3.4, -7.4], color: FLAME, power: 6, reach: 8, cord: 8 }, { at: [6.2, 3.8, -6.6], color: FLAME, power: 6, reach: 8, cord: 8 },
   ]),
-  ...from('campfire', PLACES.campfire.y, [{ at: [0, 0.75, 0], color: [1, 0.42, 0.12], power: 15, reach: 9.5 }]),
+  ...from('campfire', PLACES.campfire.y, [{ at: [0, 0.75, 0], color: [1, 0.42, 0.12], power: 8.5, reach: 9.5 }]),
   ...from('arch', 3.4, [{ at: [-2.75, 2.5, 0.75], color: FLAME, power: 3.2, reach: 7 }, { at: [2.75, 2.5, 0.75], color: FLAME, power: 3.2, reach: 7 }]),
 ];

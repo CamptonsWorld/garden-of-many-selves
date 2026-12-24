@@ -35,7 +35,7 @@ export function stuffs(stacks, { sharp = true, own = {} } = {}) {
   };
   const leaves = () => paint({ side: THREE.DoubleSide, alphaToCoverage: true, vertex: LEAVES, uniforms: { ...own, tLeaf: stacks.tLeaf }, fragment: /* glsl */ `
     varying vec3 vP, vN, vC; varying vec2 vU; varying vec4 vL; flat varying float vS; uniform highp sampler2DArray tLeaf; ${CUT}
-    void main() { vec2 u = vec2(vU.x, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, vS)); float a = edge(t.a, u); if (a < 0.02) discard;
+    void main() { fade(smoothstep(0.5, 2.6, distance(vP, cameraPosition))); vec2 u = vec2(vU.x, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, vS)); float a = edge(t.a, u); if (a < 0.02) discard;
       vec3 o = lit(vC * t.rgb * 1.45, normalize(vN), vP, vL.a, vL.rgb, 0.3, 0.0); gl_FragColor = vec4(air(o, vP), a); }` });
   return { of: (kind) => (kept[kind] ??= kind === 'leaves' ? leaves() : solid(kind)), shadeOf: (kind) => (kind === 'leaves' ? leafShade : shade) };
 }

@@ -107,10 +107,10 @@ function flames([x, y, z]) {
   const m = new THREE.Mesh(g, paint({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide, vertex: 'attribute vec4 one; varying vec2 vQ; varying vec3 vP; varying float vS; void main() { vec3 c = (modelMatrix * vec4(one.x, 0.0, one.y, 1.0)).xyz; vec2 d = normalize(cameraPosition.xz - c.xz); vQ = position.xy; vS = one.z; vP = c + vec3(d.y, 0.0, -d.x) * position.x * 1.5 * one.w + vec3(0.0, position.y * 2.05 * one.w, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }', fragment: /* glsl */ `
     varying vec2 vQ; varying vec3 vP; varying float vS;
     void main() { float t = uTime * 1.25 + vS * 7.3; vec2 p = vec2(vQ.x * 2.0, vQ.y); float a = noise2(vec2(p.x * 1.7 + vS * 3.0, p.y * 2.3 - t * 1.5)), b = noise2(vec2(p.x * 4.2 - vS, p.y * 4.4 - t * 2.7));
-      float x = p.x + (a - 0.5) * 1.1 * p.y + (b - 0.5) * 0.34 * p.y, w = 0.6 * smoothstep(-0.12, 0.2, p.y) * (1.0 - smoothstep(0.12, 0.94, p.y + (b - 0.5) * 0.34)) + 0.015;
-      float d = abs(x) / w, body = 1.0 - smoothstep(0.62, 1.0, d); if (body < 0.01) discard;
-      float heat = clamp((1.0 - d) * 1.35 + 0.42 - p.y * 0.95 + (a - 0.5) * 0.5, 0.0, 1.0); vec3 c = mix(vec3(0.95, 0.13, 0.015), vec3(1.0, 0.42, 0.05), smoothstep(0.0, 0.4, heat)); c = mix(c, vec3(1.0, 0.84, 0.36), smoothstep(0.42, 0.85, heat)); c = mix(c, vec3(1.0, 0.95, 0.66), smoothstep(0.88, 1.0, heat));
-      float k = body * mix(0.35, 0.95, heat) * smoothstep(0.0, 0.05, p.y); gl_FragColor = vec4(air(c * mix(0.8, 1.15, heat), vP) * k, k * 0.8); }` }));
+      float x = p.x + (a - 0.5) * 1.1 * p.y + (b - 0.5) * 0.34 * p.y, w = 0.6 * smoothstep(-0.12, 0.2, p.y) * (1.0 - smoothstep(0.12, 0.94, p.y + (b - 0.5) * 0.34));
+      if (w < 0.004) discard; float d = abs(x) / w, body = (1.0 - smoothstep(0.55, 1.0, d)) * smoothstep(0.004, 0.05, w); if (body < 0.01) discard;
+      float heat = clamp((1.0 - d) * 1.05 + 0.3 - p.y * 0.85 + (a - 0.5) * 0.6, 0.0, 1.0); vec3 c = mix(vec3(0.5, 0.03, 0.002), vec3(0.8, 0.14, 0.006), smoothstep(0.0, 0.45, heat)); c = mix(c, vec3(0.95, 0.34, 0.025), smoothstep(0.42, 0.85, heat)); c = mix(c, vec3(1.0, 0.62, 0.14), smoothstep(0.84, 1.0, heat));
+      float k = body * mix(0.3, 0.8, heat) * smoothstep(0.0, 0.05, p.y); gl_FragColor = vec4(air(c * mix(0.75, 1.0, heat), vP) * k, k * 0.85); }` }));
   m.position.set(x, y, z); m.frustumCulled = false; m.renderOrder = 5;
   return m;
 }

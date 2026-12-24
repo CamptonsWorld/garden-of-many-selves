@@ -7,18 +7,18 @@ import { calm, clamp, lerp, rng, taperTube, TAU, V } from '../places/kit.js';
 import { paint, U } from './light.js';
 import { at, LIGHTS, PLACES } from './plan.js';
 
-const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+export const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 const MIX = { transparent: true, depthWrite: false };
 /** Many small things in one draw: `list` holds each one's numbers, four to a name. */
-function swarm(names, list, shape, material) {
+export function swarm(names, list, shape, material) {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(shape.pos, 3)); g.setIndex(shape.idx);
   names.forEach((name, k) => { const a = new Float32Array(list.length * 4); list.forEach((q, i) => a.set(q[k], i * 4)); g.setAttribute(name, new THREE.InstancedBufferAttribute(a, 4)); });
   g.instanceCount = list.length; const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.renderOrder = 6;
   return m;
 }
-const QUAD = { pos: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], idx: [0, 1, 2, 0, 2, 3] };
+export const QUAD = { pos: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], idx: [0, 1, 2, 0, 2, 3] };
 /** Faces a card at the eye: `right` and `up` from the picture's own axes. */
-const FACE = 'vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);';
+export const FACE = 'vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);';
 /** A box of air that goes with you: things drift through it and come in again at the other side. */
 const WRAP = 'vec3 around(vec3 p, vec3 box) { vec3 c = uEye; return c + (fract((p - c) / box + 0.5) - 0.5) * box; } float inside(vec3 p, vec3 box) { vec3 d = abs(p - uEye) / (box * 0.5); return 1.0 - smoothstep(0.72, 1.0, max(d.x, max(d.y, d.z))); }\n';
 
@@ -31,7 +31,7 @@ function halos(land, places, plants) {
   const [fx, fz] = at(...PLACES.campfire.pin); list.push([[fx, PLACES.campfire.y + 0.9, fz, 7], [1, 0.36, 0.08, 0.34]]);
   return swarm(['spot', 'tone'], list, QUAD, paint({ ...ADD, vertex: `attribute vec4 spot, tone; varying vec2 vQ; varying vec3 vP; varying vec4 vC;
     void main() { ${FACE} vQ = position.xy * 2.0; vC = tone; vec3 c = spot.xyz, d = cameraPosition - c; float l = length(d); float s = spot.w * (1.0 + 0.05 * sin(uTime * 3.1 + spot.x)) * (1.0 + smoothstep(30.0, 160.0, l) * 1.2);
-      vP = c + (right * position.x + up * position.y) * s + d / l * min(0.3, l * 0.3); vC.a *= smoothstep(0.5, 2.0, l); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`, fragment: `varying vec2 vQ; varying vec3 vP; varying vec4 vC;
+      vP = c + (right * position.x + up * position.y) * s + d / l * min(0.3, l * 0.3); vC.a *= smoothstep(0.5, 2.0, l) * smoothstep(0.1, 0.8, l / spot.w); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`, fragment: `varying vec2 vQ; varying vec3 vP; varying vec4 vC;
     void main() { float r = length(vQ); if (r > 1.0) discard; float k = pow(1.0 - r, 2.6) + 0.5 * exp(-r * r * 60.0); vec3 f = air(vec3(0.0), vP); float through = 1.0 - clamp(max(f.r, max(f.g, f.b)) * 1.1, 0.0, 0.9); gl_FragColor = vec4(vC.rgb * k * vC.a * (0.25 + 0.62 * uLamps) * through, 1.0); }` }));
 }
 
@@ -125,11 +125,37 @@ function whale() {
   } };
 }
 
+// ---- gold in the air behind whoever flies, and a ring of light where you sent them ---------------------------------------------------------------------------
+function trail(many) {
+  const from = new Float32Array(many * 4).fill(-99), how = new Float32Array(many * 4), r = rng(141), was = new THREE.Vector3(), at = new THREE.Vector3();
+  const m = swarm(['from', 'how'], Array.from({ length: many }, () => [[0, -99, 0, -99], [0, 0, 0, 0]]), QUAD, paint({ ...ADD, vertex: `attribute vec4 from, how; varying vec2 vQ; varying float vK; varying vec3 vP;
+    void main() { ${FACE} float t = (uTime - from.w) / (1.5 + how.w * 14.0); vK = t < 0.0 || t > 1.0 ? 0.0 : smoothstep(0.0, 0.06, t) * pow(1.0 - t, 1.6) * (0.65 + 0.35 * sin(uTime * 13.0 + how.x * 40.0)); vQ = position.xy * 2.0;
+      vP = from.xyz + how.xyz * t * 1.6 + vec3(0.0, -0.5 * t * t, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vP + (right * position.x + up * position.y) * how.w * step(0.001, vK), 1.0); }`, fragment: 'varying vec2 vQ; varying float vK; varying vec3 vP; void main() { float r = length(vQ); if (r > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.62, 0.2) * vK * (pow(1.0 - r, 2.4) * 1.5 + 3.4 * exp(-r * r * 42.0)), 1.0); }' }));
+  const A = m.geometry.attributes.from, H = m.geometry.attributes.how; let next = 0, owed = 0, dirty = false;
+  m.onBeforeRender = () => { dirty = false; };
+  return { root: m, add(p, speed, now) {
+    const gone = was.distanceTo(p); if (gone > 6) { was.copy(p); return; }
+    owed += gone * clamp((speed - 2.5) / 5) * 4.4;
+    for (; owed > 1; owed--) {
+      at.copy(was).lerp(p, r()); const k = next++ % many, s = r.in(0.05, 0.16);
+      A.setXYZW(k, at.x + r.in(-0.4, 0.4), at.y + 0.9 + r.in(-0.35, 0.35), at.z + r.in(-0.4, 0.4), now); H.setXYZW(k, r.in(-0.5, 0.5), r.in(-0.3, 0.4), r.in(-0.5, 0.5), s); dirty = true;
+    }
+    if (dirty) A.needsUpdate = H.needsUpdate = true;
+    was.copy(p);
+  } };
+}
+function ring() {
+  const uAge = { value: 9 }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), paint({ ...ADD, uniforms: { uAge }, vertex: 'varying vec2 vQ; uniform float uAge; void main() { vQ = position.xz * 2.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position * (0.5 + 0.9 * sqrt(uAge)), 1.0); }', fragment: 'varying vec2 vQ; uniform float uAge; void main() { float r = length(vQ), k = 1.0 - uAge; if (r > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.72, 0.32) * k * k * (smoothstep(0.55, 0.9, r) * smoothstep(1.0, 0.9, r) * 1.6 + 0.25 * (1.0 - r)), 1.0); }' }));
+  m.visible = false; m.renderOrder = 6;
+  return { root: m, put(p) { m.position.copy(p); m.position.y += 0.05; uAge.value = 0; m.visible = true; }, tick(dt) { if (!m.visible) return; uAge.value += dt * 1.3; if (uAge.value > 1) m.visible = false; } };
+}
+
 export function create({ scene, land, places, plants, tree = null, light, phone = false }) {
-  const root = new THREE.Group(), air = motes(phone ? 170 : 420), big = whale(), near = air.material.uniforms.uNear;
-  root.add(halos(land, places, plants), air, falling(land, plants, tree), butterflies(plants, phone ? 90 : 220), gulls(), shafts(), sparks(), big.root); scene.add(root);
-  void light; void calm;
-  return { root, update(camera) {
+  const root = new THREE.Group(), air = motes(phone ? 170 : 420), big = whale(), near = air.material.uniforms.uNear, gold = trail(phone ? 120 : 280), sent = ring();
+  root.add(halos(land, places, plants), air, falling(land, plants, tree), butterflies(plants, phone ? 90 : 220), gulls(), shafts(), sparks(), big.root, gold.root, sent.root); scene.add(root);
+  void light;
+  return { root, mark: (p) => sent.put(p), /** Someone flies past `p`, `speed` metres a second. */ pass: (p, speed) => { if (!calm) gold.add(p, speed, U.uTime.value); }, update(camera, dt = 0) {
+    sent.tick(dt);
     // (motes are for whoever is near the ground)
     near.value = clamp((22 - (camera.position.y - Math.max(0, land.heightAt(camera.position.x, camera.position.z)))) / 10);
     big.tick(U.uTime.value);

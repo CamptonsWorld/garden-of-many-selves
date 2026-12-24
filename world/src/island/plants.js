@@ -129,15 +129,15 @@ function lamp(fine) {
   return { wood: mergeGeometries([tinted(crook, (a, n, c) => c.set('#2f2925')), lanternHead().translate(0.3, 1.91, 0)]), leaves: null };
 }
 
-/** How each kind is drawn: its shapes, and how far each weight reaches, metres. */
+/** How each kind is drawn: its shapes, and how far each weight reaches, metres. (`trunk`: how thick each shape's is, to bump into.) */
 const kinds = () => ({
-  maple: { shapes: (f) => [tree(11, { height: 9.4, girth: 0.42, crown: 3.7, limbs: 9, cards: 620, size: 0.98, leaf: LEAF.maple }, f), tree(23, { height: 8.2, girth: 0.33, crown: 3.3, limbs: 8, cards: 540, size: 0.95, lean: 1.1, leaf: LEAF.maple }, f), tree(37, { height: 10.6, girth: 0.46, crown: 3.9, limbs: 10, cards: 680, size: 1.0, from: 0.42, leaf: LEAF.maple }, f)], reach: [19, 58, 900], wood: 'bark', cast: true },
-  blossom: { shapes: (f) => [tree(53, { height: 6.4, girth: 0.3, crown: 3.2, limbs: 8, cards: 560, size: 0.8, lean: 1.2, from: 0.32, leaf: LEAF.blossom }, f), tree(59, { height: 7.2, girth: 0.34, crown: 3.5, limbs: 9, cards: 600, size: 0.82, lean: 0.9, from: 0.3, drop: 0.12, leaf: LEAF.blossom }, f)], reach: [19, 58, 900], wood: 'bark', cast: true },
-  birch: { shapes: (f) => [tree(71, { height: 9.6, girth: 0.16, crown: 2.1, limbs: 9, cards: 340, size: 0.72, lean: 0.55, from: 0.4, flat: 0.7, leaf: LEAF.small }, f), tree(79, { height: 8.4, girth: 0.14, crown: 1.9, limbs: 8, cards: 300, size: 0.7, lean: 0.9, from: 0.42, flat: 0.7, leaf: LEAF.small }, f)], reach: [19, 52, 700], wood: 'birch', cast: true },
-  young: { shapes: (f) => [tree(83, { height: 4.2, girth: 0.09, crown: 1.6, limbs: 7, cards: 240, size: 0.58, lean: 0.5, from: 0.32, roots: 3, leaf: LEAF.small }, f)], reach: [16, 44, 420], wood: 'bark', cast: true },
+  maple: { trunk: [0.42, 0.33, 0.46], shapes: (f) => [tree(11, { height: 9.4, girth: 0.42, crown: 3.7, limbs: 9, cards: 620, size: 0.98, leaf: LEAF.maple }, f), tree(23, { height: 8.2, girth: 0.33, crown: 3.3, limbs: 8, cards: 540, size: 0.95, lean: 1.1, leaf: LEAF.maple }, f), tree(37, { height: 10.6, girth: 0.46, crown: 3.9, limbs: 10, cards: 680, size: 1.0, from: 0.42, leaf: LEAF.maple }, f)], reach: [19, 58, 900], wood: 'bark', cast: true },
+  blossom: { trunk: [0.3, 0.34], shapes: (f) => [tree(53, { height: 6.4, girth: 0.3, crown: 3.2, limbs: 8, cards: 560, size: 0.8, lean: 1.2, from: 0.32, leaf: LEAF.blossom }, f), tree(59, { height: 7.2, girth: 0.34, crown: 3.5, limbs: 9, cards: 600, size: 0.82, lean: 0.9, from: 0.3, drop: 0.12, leaf: LEAF.blossom }, f)], reach: [19, 58, 900], wood: 'bark', cast: true },
+  birch: { trunk: [0.16, 0.14], shapes: (f) => [tree(71, { height: 9.6, girth: 0.16, crown: 2.1, limbs: 9, cards: 340, size: 0.72, lean: 0.55, from: 0.4, flat: 0.7, leaf: LEAF.small }, f), tree(79, { height: 8.4, girth: 0.14, crown: 1.9, limbs: 8, cards: 300, size: 0.7, lean: 0.9, from: 0.42, flat: 0.7, leaf: LEAF.small }, f)], reach: [19, 52, 700], wood: 'birch', cast: true },
+  young: { trunk: [0.09], shapes: (f) => [tree(83, { height: 4.2, girth: 0.09, crown: 1.6, limbs: 7, cards: 240, size: 0.58, lean: 0.5, from: 0.32, roots: 3, leaf: LEAF.small }, f)], reach: [16, 44, 420], wood: 'bark', cast: true },
   round: { shapes: (f) => [bush(61, { leaf: LEAF.round }, f), bush(67, { r: 1.05, tall: 1.15, cards: 190, size: 0.46, leaf: LEAF.round }, f)], reach: [13, 36, 320], cast: true },
   lilac: { shapes: (f) => [lilac(63, f), lilac(69, f)], reach: [13, 38, 900], cast: true },
-  tall: { shapes: (f) => [flame(91, { leaf: LEAF.round }, f)], reach: [16, 44, 500], cast: true },
+  tall: { trunk: [0.22], shapes: (f) => [flame(91, { leaf: LEAF.round }, f)], reach: [16, 44, 500], cast: true },
   fern: { shapes: (f) => [fern(97, f, LEAF.fern), fern(101, f, LEAF.fern)], reach: [9, 26, 95] },
   flowers: { shapes: (f) => [flowers(103, f), flowers(107, f)], reach: [10, 30, 150] },
   spires: { shapes: (f) => [spires(109, f, LEAF.bell)], reach: [10, 28, 130] },
@@ -177,7 +177,7 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
       gl_FragColor = vec4(air(o, vP), 1.0); }` })]));
   const leafy = paint({ vertexColors: true, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...uniforms, uSheet: { value: 0 }, uSheet2: { value: 0 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: `
     varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform highp sampler2DArray tLeaf; uniform float uSheet, uSheet2; ${THIN} ${PRE} ${CUT}
-    void main() { thin(); float two = step(1.5, vU.x); vec2 u = vec2(vU.x - two * 2.0, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, two > 0.5 ? uSheet2 : uSheet)); float a = edge(t.a, u); if (a < 0.02) discard;
+    void main() { thin(); fade(smoothstep(0.4, 2.3, distance(vP, cameraPosition))); float two = step(1.5, vU.x); vec2 u = vec2(vU.x - two * 2.0, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, two > 0.5 ? uSheet2 : uSheet)); float a = edge(t.a, u); if (a < 0.02) discard;
       vec3 o = lit(vC * t.rgb * 1.45, normalize(vN), vP, 0.62 + 0.38 * smoothstep(0.0, 1.0, vR), lampAt(vP.xz) * 0.7, 0.3, 0.0); gl_FragColor = vec4(air(o, vP), a); }` });
   const woodShadow = outline({ vertex: WOOD.replace('PAINTED', '1.0').replace('vec3(1.0)', 'vec3(1.0)'), vertexColors: true, side: THREE.DoubleSide });
   const leafShadow = (sheet1, sheet2 = 0) => outline({ vertexColors: true, side: THREE.DoubleSide, uniforms: { tLeaf: stacks.tLeaf, uSheet: { value: sheet1 }, uSheet2: { value: sheet2 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: 'uniform highp sampler2DArray tLeaf; uniform float uSheet, uSheet2; varying vec2 vU; void main() { float two = step(1.5, vU.x); if (texture(tLeaf, vec3(vU.x - two * 2.0, 1.0 - vU.y, two > 0.5 ? uSheet2 : uSheet)).a < 0.4) discard; gl_FragColor = vec4(1.0); }' });
@@ -213,7 +213,7 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
           }
           return { out, A, H, T, n: 0, w };
         });
-        groups.push({ name, reach: k.reach, n: mine.length, at: at4, how, tint, draws, size: { maple: 7, blossom: 6, birch: 7, young: 4, tall: 4, crag: 2.4, boulder: 1.4, round: 1.4, lilac: 1.5 }[name] ?? 1.2, cast: !!k.cast });
+        groups.push({ name, trunk: k.trunk?.[s], reach: k.reach, n: mine.length, at: at4, how, tint, draws, size: { maple: 7, blossom: 6, birch: 7, young: 4, tall: 4, crag: 2.4, boulder: 1.4, round: 1.4, lilac: 1.5 }[name] ?? 1.2, cast: !!k.cast });
       }
     }
     from += count;

@@ -1,0 +1,148 @@
+/* The 3D Garden (world/index.html): what lies over the island. Soft shapes with no outlines, drawn icons, few words,
+   one gold button in a view. The shared pieces (buttons, the veil, the Tree's box, the top bar) are in garden.css. */
+.isle{touch-action:none;overscroll-behavior:none}
+.isle #view{position:fixed;inset:0;width:100%;height:100%;outline:0;touch-action:none;cursor:grab}
+.isle #view:active{cursor:grabbing}
+.isle .gbtn svg,.isle .ico svg,.sign svg,.map-pin svg,#here svg{display:block;width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.isle .gbtn .ico{display:grid;place-items:center;margin-left:-.2em}
+.isle .gbtn.round{width:46px;height:46px;min-height:46px;padding:0;flex:none}
+.isle .gbtn{pointer-events:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#over{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .7s}
+.ready #over{opacity:1}
+.bare #over,.bare .hud-top,.bare .gc,.bare #btn-tour,.film #over,.film .hud-top,.film .gc,.film #btn-tour,.film #title,.film #tg,.film .gg-open{display:none!important}
+
+/* the veil: the island from the air */
+.isle #loading{background:radial-gradient(60% 50% at 50% 45%,rgba(12,26,20,.34),transparent 72%),linear-gradient(180deg,rgba(8,18,15,.42),rgba(8,18,15,.72)),#0d1f19 url(./places/vistas/garden.webp) center/cover}
+.isle #loading .gbtn{margin-top:1.4rem;min-height:44px}
+.isle .veil-line{font-size:1.15rem}
+.isle .hud-top{z-index:14}
+
+/* the name over the arrival */
+#title{position:fixed;inset:auto 0 auto 0;top:22vh;z-index:7;margin:0;text-align:center;pointer-events:none;font:400 clamp(2.3rem,7.2vw,6.2rem)/1.02 var(--display);letter-spacing:.05em;color:#fff6dd;text-shadow:0 2px 34px rgba(24,40,34,.62),0 0 90px rgba(255,214,140,.5);opacity:0;transform:translateY(14px) scale(.985);filter:blur(7px);transition:opacity 1.6s ease,transform 5.5s cubic-bezier(.16,.7,.3,1),filter 1.6s ease}
+#title span{display:block;font-size:.42em;letter-spacing:.2em;margin-bottom:.35em}
+#title.on{opacity:1;transform:none;filter:none}
+#cover{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 55%,#f8e3b4,#8d6a35 45%,#1c1a12);opacity:0;pointer-events:none;transition:opacity .4s ease}
+#cover.on,.leaving #cover{opacity:1}
+
+/* cards: soft, dark, no lines round them */
+.isle-card{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;max-width:calc(100vw - 24px);padding:16px 18px;border-radius:30px;pointer-events:auto;text-align:center;
+ color:var(--ink);background:linear-gradient(180deg,rgba(24,50,39,.9),rgba(11,27,21,.93));box-shadow:0 26px 60px -26px rgba(0,0,0,.9);animation:isle-up .6s cubic-bezier(.2,.75,.2,1)}
+@keyframes isle-up{from{opacity:0;transform:translate(-50%,18px)}}
+.isle-row{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;justify-content:center}
+.isle-row .gbtn{white-space:nowrap}
+#begin .gbtn{min-height:52px;font:var(--btn-large);padding-inline:1.35em}
+#begin .gbtn.quiet{background:rgba(255,240,205,.1)}
+.isle-keys{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;margin:12px 0 0;font:500 1rem/1.5 var(--text);color:#dfe6d2}
+.isle-keys b{font-weight:600;color:var(--gold-hi)}
+.isle-keys kbd{border:0;background:rgba(255,240,205,.13);padding:.05em .5em}
+
+/* the round map in the corner */
+#mini{position:absolute;right:20px;top:calc(82px + env(safe-area-inset-top,0px));width:136px;height:136px;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:pointer;pointer-events:auto;background:radial-gradient(circle,#2c7d86,#1d6572);box-shadow:0 14px 34px -14px rgba(0,0,0,.85);transition:box-shadow .3s}
+#mini:hover{box-shadow:0 14px 40px -10px rgba(0,0,0,.9),0 0 44px -10px #ffe0a0}
+.mini-coin{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#ffd45f;box-shadow:0 0 8px 2px #ffca4a}
+.mini-paper{position:absolute;left:50%;top:50%;width:340px;height:268px;background:center/100% 100% no-repeat;will-change:transform;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+#mini:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 22px 4px rgba(20,36,24,.6)}
+.mini-you,.map-you{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 3.5 20.5 21 13 16.8 5.5 21z' fill='%23fff3cf' stroke='%233a2407' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.map-you{margin:0;width:30px;height:30px;z-index:3;pointer-events:none}
+#btn-tour{position:fixed;right:20px;top:calc(230px + env(safe-area-inset-top,0px));width:136px;z-index:9;opacity:0;transition:opacity .7s,box-shadow .3s}
+.ready.begun #btn-tour{opacity:1}
+#purse{position:absolute;right:20px;top:calc(280px + env(safe-area-inset-top,0px));width:136px;margin:0;display:flex;align-items:center;justify-content:center;gap:7px;font:600 1.06rem/1 var(--text);color:#fff3d6;text-shadow:0 1px 6px rgba(20,30,20,.9)}
+#purse .gcoin{width:22px;height:22px}
+body:not(.begun) :is(#mini,#btn-tour,#purse){visibility:hidden}
+.touring :is(#btn-tour,.gc,#purse,.gg-open),.panel :is(#btn-tour,#mini,#purse,.sign,#here){visibility:hidden}
+.hud-top{transition:opacity .6s}.touring .hud-top{opacity:0;pointer-events:none}.touring .hud-top>*{pointer-events:none}
+
+/* a sign over each place, while you fly */
+.sign{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;min-height:40px;padding:4px 14px 4px 5px;border:0;border-radius:999px;font:600 1.06rem/1 var(--text);color:#fff3d6;background:rgba(17,40,31,.78);box-shadow:0 8px 20px -10px rgba(0,0,0,.8);white-space:nowrap;cursor:pointer;opacity:0;transform-origin:50% 100%;pointer-events:none;will-change:transform,opacity;transition:background .2s}
+.sign.on{pointer-events:auto}
+.sign:not(.on){visibility:hidden}
+.sign i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#2e1f0a;background:var(--btn-gold)}
+.sign svg{width:20px;height:20px}
+.sign:after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:8px;margin-left:-7px;background:inherit;clip-path:polygon(0 0,100% 0,50% 100%)}
+.sign:hover,.sign:focus-visible{background:#2d5a45;outline:0}
+
+/* where you have come to */
+#here{position:absolute;left:50%;top:15vh;transform:translate(-50%,-10px);display:grid;grid-template-columns:auto auto;align-items:center;gap:0 14px;padding:10px 24px 12px 12px;border-radius:44px;opacity:0;transition:opacity .7s,transform .7s cubic-bezier(.2,.75,.2,1);background:linear-gradient(180deg,rgba(24,50,39,.82),rgba(11,27,21,.86));box-shadow:0 20px 50px -24px rgba(0,0,0,.9);max-width:calc(100vw - 32px);box-sizing:border-box}
+#here.on{opacity:1;transform:translate(-50%,0)}
+#here i{grid-row:1/3;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#2e1f0a;background:var(--btn-gold)}
+#here svg{width:32px;height:32px;stroke-width:1.5}
+#here b{font:400 clamp(1.2rem,2.4vw,1.75rem)/1.1 var(--display);letter-spacing:.04em;color:var(--gold-hi);align-self:end}
+#here span{font:500 1.06rem/1.25 var(--text);color:#eef0dd;align-self:start}
+.isle #note{z-index:9;top:auto;bottom:calc(120px + env(safe-area-inset-bottom,0px));font:500 1.3rem var(--text);letter-spacing:0}
+
+/* the tour */
+#tour{display:flex;align-items:center;gap:22px;padding:12px 14px 12px 16px;border-radius:44px;text-align:left}
+.tour-say{display:flex;align-items:center;gap:13px;min-width:290px}
+.tour-say .ico{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;color:var(--gold-hi);background:rgba(255,240,205,.12)}
+.tour-say .ico svg{width:30px;height:30px;stroke-width:1.5}
+.tour-say p{margin:0}
+.tour-say b{display:block;font:400 1.2rem/1.15 var(--display);letter-spacing:.03em;color:var(--gold-hi)}
+.tour-say span{font:500 1.02rem/1.25 var(--text);color:#e6ead6}
+#tour .gbtn.quiet,#card .gbtn.quiet{background:rgba(255,240,205,.11)}
+
+/* the painted map */
+.isle-map{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:12px;box-sizing:border-box;background:rgba(6,16,12,.66);animation:fade .3s;touch-action:auto}
+.map-sheet{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 280px;gap:10px 20px;width:min(1220px,100%,(100dvh - 120px)*1.5 + 344px);max-height:calc(100dvh - 24px);box-sizing:border-box;padding:16px 20px 20px;border-radius:30px;background:linear-gradient(180deg,#1e3f31,#0e221a);box-shadow:0 40px 90px -30px #000;overflow:auto;overscroll-behavior:contain}
+.map-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+.map-head h2{margin:0;font:400 clamp(1.3rem,2.6vw,1.8rem)/1.1 var(--display);letter-spacing:.03em;color:var(--gold-hi)}
+.map-head .gbtn{background:rgba(255,240,205,.11)}
+.map-art{position:relative;align-self:start;border-radius:20px;overflow:hidden;background:#7db3aa}
+.map-art img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+#map-pins{position:absolute;inset:0}
+.map-pin{position:absolute;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:none;cursor:pointer;color:#fff3d6}
+.map-pin i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(17,40,31,.9);box-shadow:0 5px 14px -5px #000;transition:background .2s,color .2s}
+.map-pin svg{width:22px;height:22px}
+.map-pin span{position:absolute;top:41px;left:50%;transform:translateX(-50%);padding:3px 9px 4px;border-radius:999px;font:600 .98rem/1 var(--text);white-space:nowrap;background:rgba(14,34,26,.82);pointer-events:none}
+.map-pin.small{width:36px;height:36px;margin:-18px 0 0 -18px}
+.map-pin.small i{width:28px;height:28px}.map-pin.small svg{width:17px;height:17px}.map-pin.small span{top:33px}
+.map-pin.den span{left:4px;transform:none}.map-pin.fairy span{left:auto;right:4px;transform:none}
+.map-pin:is(:hover,:focus-visible){z-index:4;outline:0}
+.map-pin:is(:hover,:focus-visible) i{background:#3b735a}
+.map-pin.on{z-index:5}
+.map-pin.on :is(i,span),.map-pin.on:hover i{color:#2e1f0a;background:var(--btn-gold)}
+.map-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+#map-pick{flex:1}
+#map-pick img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px;background:#28483a}
+#map-pick h3{margin:.7em 0 .1em;font:400 1.35rem/1.15 var(--display);letter-spacing:.03em;color:var(--gold-hi)}
+#map-pick p{margin:0 0 1em;font:500 1.12rem/1.35 var(--text);color:#e6ead6}
+#map-pick .isle-row{justify-content:flex-start;flex-wrap:wrap}
+.isle-map .gbtn.quiet{background:rgba(255,240,205,.11)}
+.map-foot{display:flex;flex-direction:column;gap:7px;margin:0;font:500 1.02rem/1.25 var(--text)}
+.map-foot a{color:#f3e3b6;text-underline-offset:3px;text-decoration-color:rgba(243,227,182,.4)}
+
+/* the Tree's box, softened like the rest */
+.isle .talk{z-index:20;border:0;border-radius:32px;background:linear-gradient(180deg,rgba(28,56,44,.95),rgba(11,27,21,.97));box-shadow:0 30px 70px -24px #000}
+.isle .talk-portrait{border:0;box-shadow:none}
+.isle .talk-name{font:400 1.15rem var(--display);letter-spacing:.03em;text-transform:none;color:var(--gold-hi);padding:0;background:none}
+
+@media (max-width:1100px),(max-height:640px){.map-pin span{display:none}.map-pin.on span,.map-pin:is(:hover,:focus-visible) span{display:block}}
+@media (max-width:900px){
+ .map-sheet{grid-template:auto auto auto/minmax(0,1fr);width:min(620px,100%);padding:12px 14px 16px;gap:10px;border-radius:26px}
+ .map-pin i{width:30px;height:30px}.map-pin{width:40px;height:40px;margin:-20px 0 0 -20px}.map-pin svg{width:19px;height:19px}.map-pin.small i{width:24px;height:24px}
+ #map-pick>*{min-width:0}#map-pick{display:grid;grid-template-columns:38% 1fr;gap:14px;align-items:start}#map-pick h3{margin-top:0}#map-pick p{margin-bottom:.7em;font-size:1.05rem}#map-pick .isle-row{gap:8px}
+ .map-foot{flex-direction:row;flex-wrap:wrap;gap:4px 18px}
+}
+/* a phone held upright */
+@media (max-width:640px){
+ #mini{width:88px;height:88px;right:12px;top:calc(66px + env(safe-area-inset-top,0px))}
+ #btn-tour{width:88px;right:12px;top:calc(162px + env(safe-area-inset-top,0px));min-height:38px;padding:.3em .5em;font-size:1rem}
+ #begin .isle-row{flex-direction:column;align-items:stretch}#begin{width:min(340px,calc(100vw - 24px))}
+ #tour{flex-direction:column;align-items:stretch;gap:10px;width:calc(100vw - 24px);border-radius:30px;padding:14px}
+ .tour-say{min-width:0}
+ .sign{font-size:1rem;min-height:36px;padding:3px 11px 3px 4px;gap:6px}.sign i{width:28px;height:28px}.sign svg{width:18px;height:18px}
+ #purse{width:88px;right:12px;top:calc(208px + env(safe-area-inset-top,0px));font-size:1rem}
+ #here{top:calc(232px + env(safe-area-inset-top,0px))}#here i{width:46px;height:46px}#here svg{width:27px;height:27px}
+ #map-pick{grid-template-columns:1fr}#map-pick img{display:none}
+ #title{top:26vh}
+}
+html.gc-touch .isle:has(#begin:not([hidden])) .gc,html.gc-touch .isle:has(#card:not([hidden])) .gc{visibility:hidden}
+html.gc-touch .isle #note{bottom:calc(230px + env(safe-area-inset-bottom,0px))}
+/* a phone on its side */
+@media (max-height:500px){
+ #mini{width:78px;height:78px;top:calc(58px + env(safe-area-inset-top,0px))}#btn-tour,#purse{display:none}
+ #here{top:62px}#begin .gbtn{min-height:44px}.isle-card{bottom:12px;padding:10px 12px}
+ .map-sheet{grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(200px,1fr);width:100%}
+ #map-pick{display:block}#map-pick img{display:none}
+}
+@media (prefers-reduced-motion:reduce){#title{display:none}}

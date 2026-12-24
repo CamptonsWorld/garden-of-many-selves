@@ -2,94 +2,78 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="./src/places/arrive.js" data-place="meadow"></script>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Tree of Self · Walk the Garden in 3D</title>
-    <meta name="description" content="An optional walkable 3D scene of the Garden of Many Selves: walk as Lumina to the Tree of Self." />
+    <script src="./src/places/arrive.js" data-place="garden"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The 3D Garden · Walk it, fly over it</title>
+    <meta name="description" content="The whole Garden of Many Selves in one piece: walk its paths, fly over its treetops, and step into any of its places." />
     <link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
     <link rel="stylesheet" href="./garden.css" />
-  <link rel="stylesheet" href="../ui/compass.css"><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
-<style>@media (prefers-reduced-motion:no-preference){
- @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
- body{animation:garden-arrival .36s ease-out}
-}</style>
-</head>
-  <body>
-    <canvas id="view"></canvas>
+    <link rel="stylesheet" href="./island.css" />
+    <link rel="stylesheet" href="../ui/compass.css"><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
+    <link rel="stylesheet" href="../ui/garden-coins.css" /><script defer src="../ui/garden-coins.js"></script>
+    <link rel="preload" as="fetch" href="./island/far.bin" crossorigin /><link rel="preload" as="fetch" href="./island/land.bin" crossorigin />
+  </head>
+  <body class="isle">
+    <canvas id="view" aria-label="The Garden, seen from where you stand"></canvas>
 
-    <!-- the loading veil, in the Garden's threshold look -->
+    <!-- the veil while it loads -->
     <div id="loading">
       <div class="veil-inner">
         <img class="veil-mark" src="../ui/emblem.svg" alt="" />
         <p class="eyebrow">Garden of Many Selves</p>
-        <h1>The Tree of Self</h1>
-        <p class="veil-line" id="loading-line">Painting the sky</p>
+        <h1>The 3D Garden</h1>
+        <p class="veil-line" id="loading-line">Finding the way</p>
         <div class="veil-bar"><i id="loading-bar"></i></div>
-        <a class="gbtn" href="../map.html#room-self" style="margin-top:1.25rem;min-height:44px">Open the Painted Garden</a>
+        <a class="gbtn quiet" href="../map.html#map">Open the painted map</a>
       </div>
     </div>
 
-    <!-- shown once ready, until the first click -->
-    <div id="start">
-      <div class="plaque start-plaque">
-        <p class="eyebrow">You walk as Lumina</p>
-        <h2>Click to begin</h2>
-        <p class="keys"><b>W A S D</b> run · <b>Caps Lock</b> walk · <b>Shift</b> sprint · <b>Space</b> jump<br /><b>G</b> or <b>Space</b> twice fly (<b>Space</b> up · <b>C</b> down · <b>Shift</b> faster)<br /><b>Mouse</b> look · <b>E</b> interact · <b>M</b> map · <b>V</b> first person · <b>N</b> music · <b>Esc</b> free the mouse</p>
-      </div>
-    </div>
+    <h1 id="title" aria-hidden="true"><span>Garden of</span> Many Selves</h1>
 
     <header class="hud-top">
       <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
         <img src="../ui/emblem.svg" alt="" />
-        <span><small>Garden of Many Selves</small>The Tree of Self</span>
+        <span><small>Garden of Many Selves</small>The 3D Garden</span>
       </a>
       <nav class="hud-actions">
         <button class="gbtn quiet" id="btn-music" type="button" aria-pressed="false" title="Music on or off" hidden>Music <kbd>N</kbd></button>
-        <button class="gbtn quiet" id="btn-map" type="button">3D map <kbd>M</kbd></button>
-        <a class="gbtn" id="btn-leave" href="../map.html#arrive-self">Leave 3D</a>
+        <a class="gbtn quiet" id="btn-leave" href="../map.html#map">Leave 3D</a>
       </nav>
     </header>
+    <button class="gbtn quiet" id="btn-tour" type="button" title="Fly the tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5c4.5.3 7-1.7 8.5-5.5C13 4.8 16.5 3.5 21 4c-.7 2-2 3.1-3.8 3.5 1.3.3 2 .8 2.3 1.5-1.3 1.5-2.9 2.1-4.7 2 .9.6 1.3 1.3 1.2 2.2-1.9 1.1-3.7 1.2-5.3.5C9 16.5 6.5 17.8 3 17.5"/></svg>Tour</button>
+    <div id="note" aria-hidden="true"></div>
 
-    <div id="prompt" class="prompt" hidden><kbd>E</kbd> <span id="prompt-text">Speak with the Tree of Self</span></div>
-    <div id="note"></div>
-
-    <!-- the text box -->
+    <!-- what the Tree says -->
     <section id="talk" class="talk" hidden aria-live="polite" role="dialog" aria-labelledby="talk-name">
-      <div class="talk-portrait"><img id="talk-face" src="../art/self-path-small.webp" alt="" /></div>
+      <div class="talk-portrait"><img id="talk-face" src="../art/self-path-small.webp" alt="" loading="lazy" /></div>
       <div class="talk-body">
         <p class="talk-name" id="talk-name">The Tree of Self</p>
         <p class="talk-text" id="talk-text"></p>
         <ol class="talk-choices" id="talk-choices"></ol>
-        <p class="talk-hint" id="talk-hint">Click or press <kbd>E</kbd> to continue</p>
+        <p class="talk-hint" id="talk-hint">Tap to go on</p>
       </div>
     </section>
 
-    <!-- the map -->
-    <section id="map" class="gmap" hidden role="dialog" aria-labelledby="map-title">
-      <div class="gmap-frame">
-        <div class="gmap-head">
-          <div><p class="eyebrow">The Living Map</p><h2 id="map-title">Where would you like to go?</h2></div>
-          <button class="gbtn" id="map-close" type="button">Close <kbd>Esc</kbd></button>
+    <!-- the painted map: tap a place, fly there -->
+    <section id="map" class="isle-map" hidden role="dialog" aria-modal="true" aria-labelledby="map-title">
+      <div class="map-sheet">
+        <div class="map-head"><h2 id="map-title">Where to?</h2><button class="gbtn quiet round" id="map-close" type="button" title="Close" aria-label="Close the map"><i class="i-close" aria-hidden="true"></i></button></div>
+        <div class="map-art"><img data-src="../art/world-coastal-map.webp" alt="The painted map of the Garden" width="1536" height="1024" /><div id="map-pins"></div></div>
+        <div class="map-side">
+          <div id="map-pick" aria-live="polite"></div>
+          <button class="gbtn quiet" id="map-tour" type="button">Fly the tour of every place</button>
+          <p class="map-foot"><a href="../map.html#map">The painted book of the map</a><a href="./ley-lands.html">The Ley Lands, isles of light</a></p>
         </div>
-        <div class="gmap-art">
-          <img src="../art/world-coastal-map.webp" alt="The painted map of the Garden of Many Selves" />
-          <div id="map-pins"></div>
-        </div>
-        <p class="gmap-foot"><a href="./atlas.html">Personal Atlas in 3D</a> · For all thirteen illustrated stops, open <a href="../map.html">the painted map</a>. Follow the lanterns to <a href="../campfire.html?from=world-index">the Campfire</a>. Or leave the Garden for the night sky and <a href="ley-lands.html">fly the Ley Lands</a>, isles of light made in Flint Engine.</p>
       </div>
     </section>
+
+    <div id="cover"></div>
 
     <script>
       // modules can't load from a file opened by double-click: say so, and offer the painted map instead
-      if (location.protocol === 'file:') {
-        document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../map.html#arrive-self" style="color:#fbe7b4">Open the painted map instead</a>.';
-      } else if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
-        document.querySelector('.start-plaque h2').textContent = 'Touch to begin';
-        document.querySelector('.start-plaque .keys').innerHTML = '<b>Left thumb</b> walk (push further to run) · <b>Drag</b> look · <b>Pinch</b> nearer or further<br />The buttons bottom right speak, jump and change the view';
-      }
+      if (location.protocol === 'file:') document.getElementById('loading-line').textContent = 'The 3D Garden needs the site to be served (see the README). The painted map opens from here.';
     </script>
     <script src="../garden-data.js"></script>
-    <script type="module" src="./src/valley/main.js"></script>
-    <script type="module" src="./src/together/auto.js"></script>
+    <script type="module" src="./src/island/main.js"></script>
   </body>
 </html>

@@ -90,6 +90,8 @@ export function sort(root, skip = new Set()) {
   const note = (k, n = 1) => { left[k] = (left[k] ?? 0) + n; };
   const p = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3(), nm = new THREE.Matrix3(), M = new THREE.Matrix4(), c = new THREE.Color(), uv = new THREE.Vector2();
   const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+  // (curtains, reeds and the like: a walker goes through them, as in the place itself)
+  const passes = (o) => { for (let a = o; a; a = a.parent) if (a.userData.pass) return true; return false; };
   root.traverse((o) => {
     // (a painted view stands in for the outdoors; here the outdoors is real)
     if (skip.has(o) || o.userData.view) return;
@@ -140,7 +142,7 @@ export function sort(root, skip = new Set()) {
         cards.push({ pic, quads });
         continue;
       }
-      const count = P.count, S = { pic, rough: m.roughness ?? 1, metal: m.metalness ?? 0, glow: m.isMeshBasicMaterial ? 1 : 0, emit: m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity).toArray() : [0, 0, 0], two: m.side === THREE.DoubleSide, clear: m.transparent ? m.opacity : 1, pos: new Float32Array(count * 3), nor: new Float32Array(count * 3), uv: new Float32Array(count * 2), col: new Float32Array(count * 3), idx: null };
+      const count = P.count, S = { pic, rough: m.roughness ?? 1, metal: m.metalness ?? 0, glow: m.isMeshBasicMaterial ? 1 : 0, emit: m.emissive ? m.emissive.clone().multiplyScalar(m.emissiveIntensity).toArray() : [0, 0, 0], two: m.side === THREE.DoubleSide, clear: m.transparent ? m.opacity : 1, pass: passes(o), pos: new Float32Array(count * 3), nor: new Float32Array(count * 3), uv: new Float32Array(count * 2), col: new Float32Array(count * 3), idx: null };
       for (let i = 0; i < count; i++) {
         p.fromBufferAttribute(P, i).applyMatrix4(M).toArray(S.pos, i * 3);
         if (N) n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize().toArray(S.nor, i * 3);

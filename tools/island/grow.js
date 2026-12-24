@@ -1,6 +1,6 @@
 // What grows on the island and what lies on it: trees, undergrowth, flowers, stones, lamps and steps, set out by rule from
 // the plan, the ground (land.js) and the painting's own colours. Pure sums; bake.mjs calls it once.
-import { at, onMap, OWN, PLACES, SKERRIES } from '../../world/src/island/plan.js';
+import { at, onMap, OWN, PLACES, SKERRIES, TOUR } from '../../world/src/island/plan.js';
 import { along, fbm, GRID, noise, PATH, read, rng } from './land.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t;
@@ -58,7 +58,14 @@ export function grow({ land, near, painted, kept }) {
   const inView = (x, z) => views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return dz > 0 && dz < v.rz + 9 && dx < 2.6 + dz * 0.32; });
   /** Where no tall tree may stand, so that every place can be seen from the air as it can on the painting. */
   const tree0 = at(...PLACES.self.pin);
-  const inOpen = (x, z) => OWNS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2.2 || (z > b && z < b + 13 && Math.abs(x - a) < r * 0.6 + (z - b) * 0.24)) || Math.hypot(x - FIRE[0], z - FIRE[1]) < 8 || views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return (dz > 0 && dz < v.rz + 14 && dx < v.rx * 0.62 + dz * 0.3) || (dx < v.rx + 2.6 && Math.abs(z - v.z) < v.rz + 1.5); });
+  const inOpen = (x, z) => OWNS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2.2 || (z > b && z < b + 13 && Math.abs(x - a) < r * 0.6 + (z - b) * 0.24)) || Math.hypot(x - FIRE[0], z - FIRE[1]) < 8 || views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return (dz > 0 && dz < v.rz + 14 && dx < v.rx * 0.62 + dz * 0.3) || (dx < v.rx + 4.2 && Math.abs(z - v.z) < v.rz + 3.2); });
+  /** The tour's own windows: from where it comes toward a place, the line of sight to it stays open over the low bushes. */
+  const sights = TOUR.flatMap((q, k) => {
+    const id = PLACES[q[3]] && q[3]; if (!id || id === 'self') return [];
+    const [cx, cz] = at(...PLACES[id].pin), from = [TOUR[k - 1], q, TOUR[k + 1]].filter(Boolean).flatMap((p, i, all) => { const a = at(p[0], p[1]), n = all[i + 1] && at(all[i + 1][0], all[i + 1][1]); return [[...a, p[2]], ...(n ? [[(a[0] + n[0]) / 2, (a[1] + n[1]) / 2, (p[2] + all[i + 1][2]) / 2]] : [])]; });
+    return from.map(([x, z, h]) => ({ x, z, y: Math.max(0, H(x, z)) + h + 2.4, cx, cz, cy: PLACES[id].y + 0.9, wide: PLACES[id].core[0] * 0.55 }));
+  });
+  const hides = (x, z, tall, crown) => sights.some((s) => { const dx = s.cx - s.x, dz = s.cz - s.z, l2 = dx * dx + dz * dz, t = ((x - s.x) * dx + (z - s.z) * dz) / l2; if (t < 0.03 || t > 1) return false; const off = Math.hypot(s.x + dx * t - x, s.z + dz * t - z), y = lerp(s.y, s.cy, t), g = H(x, z); return off < crown + s.wide * t && y < g + tall && y > g + tall * 0.12; });
   const underTree = (x, z) => Math.hypot(x - tree0[0], (z - tree0[1]) * 1.06) < 22, byTree = (x, z) => Math.hypot(x - tree0[0], z - tree0[1]) < 13.5;
 
   // ---- trees: the painting says which colour stands where -------------------------------------------------------------------------
@@ -91,6 +98,7 @@ export function grow({ land, near, painted, kept }) {
     else if (r() < 0.16) { kind = 'young'; tint = r.pick(LEAF.spring); scale = r.in(0.8, 1.25); }
     // (beside a path only small trees stand, so it stays open to the sky and can be followed from the air)
     if (path(x, z) < PATH + 3.1 && kind !== 'young') { if (r() < 0.55 || kind === 'blossom') { kind = 'blossom'; tint = r.pick(r() < 0.55 ? LEAF.pink : LEAF.violet); scale = r.in(0.46, 0.62); } else { kind = 'young'; tint = r.pick([...LEAF.spring, ...LEAF.gold]); scale = r.in(0.75, 1.15); } }
+    { const [tall, crown] = { maple: [9.6, 3.6], blossom: [7, 3.3], birch: [9.4, 2], young: [4.4, 1.5] }[kind]; if (hides(x, z, tall * scale, crown * scale)) { if (kind !== 'young' && !hides(x, z, 3.2, 1.4)) { kind = 'young'; tint = r.pick(LEAF.spring); scale = 0.72; } else return; } }
     trunks.push([x, z, kind === 'young' ? 1.2 : 2.2 * scale]);
     put(kind, x, z, { scale, tint, lean: r.in(-0.05, 0.05) }); trees++;
   });

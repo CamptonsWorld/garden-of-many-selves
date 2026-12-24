@@ -158,7 +158,7 @@
       { id: "visit", name: "Find a new place", line: "The first time you step into each one", coins: 10, href: `${base}map.html`, done: has(/^visit-/) },
       { id: "star", name: "Write to the stars", line: "A note at the Observatory", coins: 5, href: `${base}observatory.html`, done: has(/^star-/) },
       { id: "quest", name: "Finish a quest of your own", line: "Any size, in your own words", coins: 10, href: `${base}quests.html`, done: has(/^quest-/) },
-      { id: "find", name: "Look for the lost coin", line: "One hides in your den each day", coins: 5, href: `${base}world/den.html`, done: has(/^(world|den)-/) },
+      { id: "find", name: "Look for the lost coins", line: "Seven over the 3D Garden each day, and one in your den", coins: 3, href: `${base}world/index.html`, done: Object.entries(v.given).filter(([id, [, d]]) => d === today && /^world-/.test(id)).length >= 7 },
     ];
   }
   const NAMES = [[/^welcome/, "A welcome to your den"], [/^tend-.*dawn$/, "A dawn page"], [/^tend-/, "A dusk page"], [/^flower-/, "A pressed flower"], [/^moment-/, "A moment in the pool"], [/^star-/, "A note to the stars"], [/^quest-/, "A quest finished"], [/^visit-/, "A new place"], [/^character/, "Meeting yourself in the mirror"], [/^familiar/, "Naming your familiar"], [/^first-friend/, "A garden friend"], [/^seed-/, "An intention planted"], [/^round-/, "An intention, full circle"], [/^den-/, "A coin in your den"], [/^world-/, "A coin in the 3D Garden"]];

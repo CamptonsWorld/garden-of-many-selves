@@ -93,11 +93,11 @@ await each(todo, async (id) => {
   const r = await pages[id].evaluate(async ({ p, layer, seed }) => {
     const { stand } = await import('/tools/island/stand.js'), { pack } = await import('/world/src/island/crate.js');
     const R = await stand({ T, p, heights: await get('/__land/height', Float32Array), layer, seed });
-    return { near: text64(R.near), far: text64(pack({ ...R.far.solids, ...R.far.leaves })), note: R.note, full: text64(R.full), lit: text64(R.lit), said: R.said };
+    return { near: text64(R.near), far: text64(pack({ ...R.far.solids, ...R.far.leaves })), note: R.note, walk: text64(R.walk), full: text64(R.full), lit: text64(R.lit), said: R.said };
   }, { p: PLACES[id], layer, seed: BUILT.indexOf(id) + 1 });
   const near = gzipSync(bytes(r.near), { level: 9 });
   writeFileSync(join(OUT, `${id}.bin`), near);
-  writeFileSync(join(KEPT, `${id}.far`), bytes(r.far)); writeFileSync(join(KEPT, `${id}.full`), bytes(r.full)); writeFileSync(join(KEPT, `${id}.lit`), bytes(r.lit)); writeFileSync(join(KEPT, `${id}.note.json`), JSON.stringify(r.note));
+  writeFileSync(join(KEPT, `${id}.far`), bytes(r.far)); writeFileSync(join(KEPT, `${id}.walk`), bytes(r.walk)); writeFileSync(join(KEPT, `${id}.full`), bytes(r.full)); writeFileSync(join(KEPT, `${id}.lit`), bytes(r.lit)); writeFileSync(join(KEPT, `${id}.note.json`), JSON.stringify(r.note));
   say('stood', id, `${(near.length / 1024).toFixed(0)} KB near, ${(gzipSync(bytes(r.far)).length / 1024).toFixed(0)} KB far`, JSON.stringify(r.said));
   await pages[id].close();
 });
@@ -138,6 +138,10 @@ file('plants.bin', { where: [plants.where, 3], how: plants.how, tint: plants.tin
   const { open: openCrate } = await import('../../world/src/island/crate.js'), lists = {}, note = { places: {} };
   for (const id of BUILT) { const c = openCrate(readFileSync(join(KEPT, `${id}.far`))); for (const [k, v] of Object.entries(c)) if (k !== 'note') lists[`${id}.${k}`] = [v, { pos: 3, nor: 3, uv: 2, col: 4, lit: 3, kind: 4, idx: 1, foot: 3, up: 3, side: 3, face: 3, tint: 3, glow: 3, leaf: 3 }[k]]; note.places[id] = notes[id]; }
   file('far.bin', lists, { ...note, stacks: Object.fromEntries(Object.entries(stacks).map(([k, v]) => [k, v.length])) });
+  // what a walker stands on and bumps into, every place in one file: it comes with the figure
+  const walk = {};
+  for (const id of BUILT) { const c = openCrate(readFileSync(join(KEPT, `${id}.walk`))); walk[`${id}.pos`] = [c.pos, 3]; walk[`${id}.idx`] = [c.idx, 1]; }
+  file('walk.bin', walk);
 }
 loose.set('/__ground', Buffer.from(ground.rgb.buffer));
 writeFileSync(join(OUT, 'ground.webp'), bytes(await page.evaluate(async ({ w, h }) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(await get('/__ground', Uint8ClampedArray), w, h), 0, 0); return c.toDataURL('image/webp', 0.84).split(',')[1]; }, { w: GRID.nx, h: GRID.nz })));
