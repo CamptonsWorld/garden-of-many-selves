@@ -8,8 +8,8 @@ html.qk{--qk-col:640px;--qk-wide:920px;--qk-gold:#e9c983;--qk-gold-hi:#fbe7b4;--
 /* ---------- one readable column ---------- */
 html.g.qk main.realm-wrap>section.panel{max-width:var(--qk-col)!important;margin-left:auto!important;margin-right:auto!important;font-size:1.12rem;line-height:1.6}
 html.g.qk main.realm-wrap>section.panel:is(#reading,#flowers,#free,#atlas){max-width:var(--qk-wide)!important}
-html.g.qk main.realm-wrap>.review-note{display:block;width:max-content;max-width:94vw;margin:0 auto 10px!important}
-html.g.qk main.realm-wrap>footer{text-align:center}
+html.g.qk main.realm-wrap>.review-note{display:block;width:max-content;max-width:94vw;margin:28px auto 0!important}
+html.g.qk main.realm-wrap>footer{text-align:center;font:500 1.05rem/1.5 var(--g-text)}
 html.g.qk:not(.g-embedded) main.realm-wrap>section.panel h2:first-of-type{font-size:clamp(2rem,4vw,3rem)!important;text-wrap:balance;line-height:1.08}
 html.g.qk .realm-wrap .journal-grid{grid-template-columns:1fr!important;gap:1.4rem!important}
 html.g.qk .realm-wrap .journal-grid>div{grid-column:auto!important}

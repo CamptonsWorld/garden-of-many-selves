@@ -1,7 +1,7 @@
 .moonlight section[data-lane="moon"]{row-gap:42px;align-content:start}
-.moonlight #moon-open{display:block;margin:4px auto 14px;padding:9px 20px;min-height:46px;color:#ffe2a4;font:500 21px/1.2 var(--g-serif);border-block:1px solid #ffd99552}
-.moonlight #moon-open:hover{background:#8fcce511}
-#moon-open #moon-next{margin:5px 0 0;font:400 14px/1.4 var(--g-sans);color:#c8e5ef}
+.moonlight #moon-open{display:block;margin:4px auto 14px;padding:10px 26px 11px;min-height:46px;color:var(--btn-quiet-ink);font:var(--btn-large);border-radius:24px;background:var(--btn-quiet);box-shadow:var(--btn-soft);text-shadow:none;transition:box-shadow .3s ease}
+.moonlight #moon-open:hover{color:var(--btn-quiet-ink);box-shadow:var(--btn-lit)}
+#moon-open #moon-next{margin:5px 0 0;font:400 1rem/1.35 var(--btn-face);color:#c8e5ef}
 #moon-almanac{grid-column:1/-1;min-width:0;scroll-margin-top:88px;border:1px solid #e9cb863f;border-radius:26px;background:radial-gradient(ellipse at 50% 0,#213b52a8,transparent 57%),linear-gradient(155deg,#081424f5,#08181cf7);padding:clamp(20px,4vw,54px);color:#f9efd9}
 #moon-almanac header{max-width:680px;margin:auto}
 #moon-almanac .al-date{color:#f4d393;letter-spacing:.1em;font:500 14px/1.5 var(--g-sans)}
@@ -13,7 +13,7 @@ html.g main #moon-almanac #moon-look{font:400 clamp(20px,2vw,24px)/1.4 var(--g-s
 html.g #moon-almanac h3{font:400 clamp(25px,2.45vw,33px)/1.15 var(--g-serif);color:#ffe4ae;margin:28px 0 15px;text-transform:none;letter-spacing:0}
 #moon-almanac blockquote{border-left:2px solid #f0d38a;padding:4px 0 4px 18px;margin:20px 0;font:400 22px/1.4 var(--g-serif);color:#ffe8bd}
 #moon-almanac :is(a,button,summary,select,label){font:600 1.0625rem/1.4 var(--btn-face);color:#ffdfa5}
-#moon-almanac select{border:1px solid #9caeaa85;border-radius:10px;padding:8px;background:#102332;min-height:44px;max-width:100%}
+#moon-almanac select{border:0;border-radius:10px;padding:8px;background:#1c3a4c;min-height:44px;max-width:100%}
 #moon-almanac details{margin:18px 0;max-width:none;background:#172e3c;padding:4px 16px 10px;border:1px solid #a2cfe231}
 #moon-almanac summary{padding:12px 0 6px;min-height:44px;text-align:left;cursor:pointer}
 #moon-almanac #moon-pause summary{font:400 22px/1.3 var(--g-serif)}
@@ -27,6 +27,6 @@ html.g #moon-almanac h3{font:400 clamp(25px,2.45vw,33px)/1.15 var(--g-serif);col
 #moon-dates time{display:block;color:#b5dceb;font-size:14px}
 #moon-dates strong{display:block;font:400 24px/1.3 var(--g-serif);margin:5px 0}
 #moon-dates span{color:#e1eaf0;font-weight:400}
-#moon-almanac :is(#moon-more,#moon-up){padding:10px 18px;border:1px solid #f4d39370;border-radius:32px;min-height:44px;margin:16px auto 0}
+#moon-almanac :is(#moon-more,#moon-up){padding:.5em 1.35em;border:0;border-radius:32px;min-height:44px;margin:16px auto 0;color:var(--btn-green-ink);background:var(--btn-green);box-shadow:var(--btn-rest)}
 @media(max-width:850px){.al-columns{display:block}#moon-almanac{margin-top:24px}}
 @media(max-width:520px){#moon-almanac{padding:20px 15px;margin-inline:-6px}#moon-almanac select{display:block;margin-top:7px}}

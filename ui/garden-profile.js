@@ -60,11 +60,11 @@ p{margin:4px 0}b{font-weight:600;color:#4b5a44;margin-right:.4em}@media print{bo
 .gk-join .gk-pic-or{margin:4px 0 0;font-style:italic;font-size:16px;color:#c9c1ad;text-align:center}
 .gk-join .gk-pic-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px}
 .gk-join .gk-pic-row button{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:#10241c;box-shadow:none;cursor:pointer;overflow:hidden;font:600 19px/1 "EB Garamond",Georgia,serif;color:#1c1408;transition:transform .2s,border-color .2s,box-shadow .2s}
-.gk-join .gk-pic-row button:hover{transform:translateY(-2px);border-color:rgba(233,201,131,.55);background:#10241c;box-shadow:none}
+.gk-join .gk-pic-row button:hover{border-color:rgba(233,201,131,.55);background:#10241c;box-shadow:none}
 .gk-join .gk-pic-row button[aria-pressed=true]{border-color:#fbe7b4;box-shadow:0 0 0 3px rgba(251,231,180,.25);transform:scale(1.08);background:#10241c}
 .gk-join .gk-pic-row button:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
 .gk-join .gk-pic-row img{width:100%;height:100%;object-fit:cover;display:block}
-.gk-join .gk-pic-row .gk-initial{background:var(--c,#e9c983)}
+.gk-join .gk-pic-row button.gk-initial{background:var(--c,#e9c983)}
 .gk-join .gk-pic-row .gk-look svg{width:155%;height:auto;margin-top:42%}
 .gk-join .gk-field{display:grid;gap:7px;margin:0;cursor:auto}
 .gk-join .gk-field>span,.gk-join .gk-colours>legend{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 18px/1.2 "EB Garamond",Georgia,serif;color:#f0dca8;padding:0}
@@ -73,7 +73,8 @@ p{margin:4px 0}b{font-weight:600;color:#4b5a44;margin-right:.4em}@media print{bo
 .gk-join .gk-field input::placeholder,.gk-join .gk-field textarea::placeholder{color:#8f8774;font-style:italic}
 .gk-join .gk-field input:focus,.gk-join .gk-field textarea:focus{outline:none;border-color:#fbe7b4;background:rgba(0,0,0,.36);box-shadow:0 0 0 3px rgba(233,201,131,.18)}
 .gk-join .gk-field textarea{resize:none;min-height:70px}
-.gk-join .gk-colours{display:grid;gap:10px;border:0;padding:0;margin:0;min-width:0}
+.gk-join .gk-colours{display:block;border:0;padding:0;margin:0;min-width:0}
+.gk-join .gk-colours>legend{margin:0 0 10px}
 .gk-join .gk-swatches{display:flex;flex-wrap:wrap;gap:9px}
 .gk-join .gk-swatches label{position:relative;display:block;width:34px;height:34px;margin:0;cursor:pointer}
 .gk-join .gk-swatches label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}

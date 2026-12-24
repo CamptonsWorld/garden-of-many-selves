@@ -26,9 +26,9 @@ html.g .has-ways #map-shortcuts,html.g .has-ways>nav:not(.t-nav) a:is([href="map
 .t-top.has-ways>#waylinks{margin-left:auto}
 html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7,#091911cc)!important;border-bottom:1px solid #dcc48b36!important}
 #my-journey{margin:16px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:left;position:relative;z-index:2}
-#my-journey a{background:#0c211adb;border-radius:11px;border:1px solid #bc9d61a3;padding:11px 12px;text-decoration:none;color:#ffe9b7}
-#my-journey a:hover{background:#244434}
-#my-journey b{display:block;font:500 19px/1.05 var(--g-serif)}
+#my-journey a{background:#0c211adb;border-radius:14px;border:0;padding:11px 12px;text-decoration:none;color:#ffe9b7;box-shadow:var(--btn-soft);transition:box-shadow .3s ease}
+#my-journey a:hover{box-shadow:var(--btn-lit)}
+#my-journey b{display:block;font:600 1.18rem/1.1 var(--btn-face)}
 #my-journey small{display:block;font:400 1rem/1.3 var(--btn-face);margin-top:4px;color:#dce8d7}
 #plots,#my-quests{scroll-margin-top:88px}
 .forest-volume{display:flex;align-items:center;gap:10px;padding:10px 4px;font:600 1rem/1.3 var(--btn-face);color:#ffedc8}

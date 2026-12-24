@@ -9,7 +9,7 @@ html.g #g-stage .g-art{animation:none}
 .moonlight a:hover,.moonlight button:hover{color:var(--gold)}
 .moonlight :is(a,button):focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 #lanes{scroll-margin-top:96px;display:flex;gap:clamp(12px,2.5vw,36px);align-self:center;position:relative;z-index:1;justify-content:center;padding:0 26px;background:linear-gradient(90deg,transparent,#0b1325dc 18% 82%,transparent)}
-#lanes a{display:grid;place-items:center;min-height:44px;text-decoration:none;position:relative;font:600 clamp(12px,1.2vw,15px)/1.3 var(--g-display);color:#e0d9d2;text-shadow:0 2px 4px black}
+#lanes a{display:grid;place-items:center;min-height:44px;text-decoration:none;position:relative;font:var(--btn-font);color:#e0d9d2;text-shadow:0 2px 4px black}
 #lanes a[aria-current]{color:#ffe0a1}
 #lanes a[aria-current]:after{content:"";position:absolute;bottom:2px;height:1px;width:120%;background:linear-gradient(90deg,transparent,#ffe3a4,transparent);box-shadow:0 1px 8px #f9c15877}
 #lanes a[aria-current]:before{content:"";position:absolute;bottom:-1px;width:7px;height:7px;transform:rotate(45deg);background:#ffe3a4;box-shadow:0 0 8px #e69930}
@@ -26,15 +26,15 @@ html.g main.moonlight details p{font:400 16px/1.5 var(--g-sans)!important;max-wi
 #position{color:var(--ice);font:500 15px/1.5 var(--g-sans)}
 .date-line,.choices{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .choices{margin:16px 0 0}
-.moonlight .choices :is(button,a),.moonlight a.gold{border:0;border-radius:40px;min-height:48px;padding:.5em 1.35em;display:inline-flex;align-items:center;justify-content:center;background:var(--btn-quiet);box-shadow:var(--btn-soft);text-decoration:none;transition:box-shadow .3s ease}
-.moonlight .choices :is(button,a):is(:hover,:focus-visible){border-color:var(--gold);filter:brightness(1.1)}
+.moonlight .choices :is(button,a),.moonlight a.gold{border:0;border-radius:40px;min-height:48px;padding:.5em 1.35em;display:inline-flex;align-items:center;justify-content:center;background:var(--btn-quiet);box-shadow:var(--btn-soft);text-decoration:none;transition:box-shadow .3s ease;text-shadow:none}
+.moonlight .choices :is(button,a):is(:hover,:focus-visible){box-shadow:var(--btn-lit)}
 .moonlight .choices .gold,.moonlight a.gold{background:var(--btn-gold);color:var(--btn-gold-ink);box-shadow:var(--btn-rest)}
 .moonlight .subpath{display:inline-block;color:var(--gold);margin:8px 0;padding:12px;min-height:42px;text-decoration:none}
 .moonlight .credit,.moonlight small{display:block;font:400 14px/1.5 var(--g-sans);color:#d7d2de;max-width:52ch;margin:18px auto 0}
 .moonlight .credit{font-size:13px;color:#e5ceb0}
 .moonlight details{margin:10px auto 0;max-width:450px;text-align:left;background:#0c1722d9;border-radius:16px;padding:8px 16px}
 .moonlight details:not([open]){background:none}
-.moonlight summary{text-align:center;font:400 13px/1.5 var(--g-sans);color:#e4d9c9;padding:8px;cursor:pointer}
+.moonlight summary{text-align:center;font:var(--btn-small);color:#e4d9c9;padding:8px;cursor:pointer}
 .astrolabe{position:relative;width:min(100%,51svh,455px);aspect-ratio:1;display:grid;place-items:center;isolation:isolate;filter:drop-shadow(0 5px 32px #0e102998)}
 .astrolabe:before{content:"";position:absolute;inset:5%;z-index:-1;border-radius:50%;background:radial-gradient(#3a475c,#111530cb 84%);box-shadow:0 0 45px #120e32aa,0 0 100px #b0acff38}
 #dial{position:absolute;width:100%;height:100%;stroke:#fbe0a1;fill:none;stroke-width:.8;overflow:visible}
@@ -49,8 +49,8 @@ html.g main.moonlight details p{font:400 16px/1.5 var(--g-sans)!important;max-wi
 #milestones button{border-radius:16px;border:0;display:grid;justify-items:center;align-content:start;padding:8px 0 11px;gap:5px;color:#f3e9d5}
 #milestones button:hover,#milestones [aria-pressed=true]{background:rgba(150,180,230,.16)}
 #milestones canvas{display:block;width:38px;height:38px;filter:drop-shadow(0 0 5px #becaff70)}
-#milestones b{font:500 14px/1.3 var(--g-serif)}
-#milestones time{font:400 12px/1.5 var(--g-sans);color:#bdcfe6}
+#milestones b{font:600 1rem/1.15 var(--btn-face)}
+#milestones time{font:400 .94rem/1.3 var(--btn-face);color:#bdcfe6}
 #blossom{position:relative;display:grid;place-items:center;width:min(100%,50svh,450px);aspect-ratio:1;isolation:isolate}
 #petals{position:absolute;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 17px #86ffc555)}
 #petal-layer{transform:scale(.76);transform-origin:0 0}
@@ -77,17 +77,17 @@ html.g main.moonlight details p{font:400 16px/1.5 var(--g-sans)!important;max-wi
  html.g main.moonlight p{font-size:20px!important;margin:12px auto}
  #milestones{gap:0;margin:0 auto 10px}
  #milestones canvas{width:30px;height:30px}
- #milestones b{font-size:13px}
+ #milestones b{font-size:15px}
  #milestones button{gap:3px}
- #milestones time{font-size:11px}
+ #milestones time{font-size:13.5px}
  #milestones button b{white-space:nowrap}
  #position{font-size:14px}
 }
 @media(max-width:375px){
  #lanes{gap:13px}
  .moonlight section{padding-inline:10px}
- #milestones b{font-size:12px}
- #milestones time{font-size:10px}
+ #milestones b{font-size:14px}
+ #milestones time{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){
  .moonlight *{animation:none!important;transition:none!important}
@@ -122,7 +122,7 @@ body[data-lane="moon"] #g-stage .g-art{background-position:50% 48%}
 body[data-lane=deck] .verse{background:linear-gradient(#091825e8,#0b1724cf);border:1px solid #eaca8545;padding:clamp(18px,3vw,36px);border-radius:26px}
 .moonlight section{min-width:0}
 #lanes{justify-content:center;flex-wrap:wrap;row-gap:6px}
-#lanes a{font-size:clamp(13px,3.7vw,17px);letter-spacing:.025em}
+#lanes a{font-size:clamp(14.5px,4vw,17px)}
 #moon-dates button{overflow-wrap:anywhere}
 @media(max-width:760px){
  .hold-window{width:min(47vw,205px);margin:12px auto 18px}

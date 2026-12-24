@@ -454,7 +454,11 @@ function addQuestions(){
   // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
   if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
- let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
+ // her small line on arrival stays away where it would lie over something to press
+ function clear(){const r=bubble.getBoundingClientRect(),on="a,button,input,select,textarea,summary,label,[role=button]";
+  for(let x=r.left+6;x<r.right;x+=22)for(let y=r.top+6;y<r.bottom;y+=14)if(document.elementsFromPoint(x,y).some(e=>!wrap.contains(e)&&e.closest(on)))return false;
+  return true}
+ let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));if(!clear())return;bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice
   // (ui/voice/<voiceKey>.mp3, each line rendered ahead of time; see ui/voice/README.md), or the browser's voice
   // for a line that has no clip yet

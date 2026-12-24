@@ -46,7 +46,7 @@ function makeCard(scope,task,data){
  const card=e("article",null,"quest-card "+(scope==="day"?"daily":""));card.dataset.done=String(done);
  const header=e("header");header.append(e("p",kind,"quest-kicker"),e("h3",title));card.append(header,e("p",description));
  const buttons=e("div",null,"quest-actions"),link=e("a",linkText,"quest-button primary");link.href=href;
- const mark=e("button",done?"Completed · Undo":"Mark complete");mark.type="button";mark.id="quest-"+scope+"-"+id;mark.setAttribute("aria-pressed",String(done));mark.setAttribute("aria-label",(done?"Undo mark for ":"Mark this moment: ")+title);
+ const mark=e("button",done?"Completed · Undo":"Mark complete","quest-button");mark.type="button";mark.id="quest-"+scope+"-"+id;mark.setAttribute("aria-pressed",String(done));mark.setAttribute("aria-label",(done?"Undo mark for ":"Mark this moment: ")+title);
  mark.onclick=()=>{
    const now=rotation(new Date()),periodChanged=scope==="day"?now.day!==data.day.key:now.week!==data.week.key;
    if(periodChanged){render();status("New invitations are ready.");return;}

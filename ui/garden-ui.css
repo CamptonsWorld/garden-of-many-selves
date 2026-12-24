@@ -68,7 +68,7 @@ html.g .g-glass{background-color:var(--g-glass)!important;background-image:linea
 html.g .g-glass .g-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(255,246,227,.04)!important}
 
 /* wider, airier page column */
-html.g :is(main.wrap,.quest-wrap){width:min(1320px,94vw)!important;max-width:none!important;margin-inline:auto!important}
+html.g :is(main.wrap,.quest-wrap:not(.g-topbar)){width:min(1320px,94vw)!important;max-width:none!important;margin-inline:auto!important}
 html.g-art main.wrap{padding-top:88px}
 
 /* ---------- top bar ---------- */
@@ -82,7 +82,7 @@ html.g .g-topbar :is(.button,.quest-button):not(.primary){color:var(--btn-quiet-
 html.g .g-topbar :is(.button,.quest-button):not(.primary):not(:hover){box-shadow:var(--btn-soft)!important}
 .g-brand,html.g .g-topbar :is(.brand,.quest-brand,.masthead,.wordmark){display:inline-flex!important;align-items:center;gap:.65rem;margin-right:auto!important;
  font:600 clamp(.82rem,1.2vw,1rem)/1.05 var(--g-display)!important;letter-spacing:.12em!important;text-transform:uppercase;color:var(--g-gold-hi)!important;text-decoration:none!important;border:0!important;background:none!important;padding:0!important;white-space:nowrap;text-shadow:0 1px 10px #000}
-html.g .g-topbar :is(.brand,.quest-brand)::before,.g-brand::before{content:"";flex:none;width:42px;height:42px;background:url(emblem.svg) center/contain no-repeat;filter:drop-shadow(0 0 8px #f4b86055)}
+html.g .g-topbar :is(.brand,.quest-brand,.wordmark)::before,.g-brand::before{content:"";flex:none;width:42px;height:42px;background:url(emblem.svg) center/contain no-repeat;filter:drop-shadow(0 0 8px #f4b86055)}
 .g-tools{display:flex;align-items:center;gap:.4rem;flex:none}
 .g-icon-btn{position:relative;display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:0 .9rem;border-radius:999px;border:0;background:var(--btn-quiet);color:var(--btn-quiet-ink);font:var(--btn-small);cursor:pointer;box-shadow:var(--btn-soft);transition:box-shadow .3s ease,color .3s ease}
 /* who you are: your picture in the corner of every page, or Join */

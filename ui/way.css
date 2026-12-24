@@ -1,6 +1,6 @@
 /* The painted map and the room share a reading rail. Keep the scene clear of text. */
 .w-body{--mast:calc(62px + env(safe-area-inset-top));--rail:clamp(350px,31vw,440px);--tools:64px;--edge:#ba9b5d66;--foot:calc(86px + env(safe-area-inset-bottom));--sheet:linear-gradient(120deg,#162d25,#0a1b16 47%,#0b1917)}
-html.g .w-top.g-topbar{height:var(--mast)!important;background:linear-gradient(#16291f,#091810)!important;border-bottom:1px solid var(--edge)!important;padding:env(safe-area-inset-top) 18px 0!important}
+html.g .w-top.g-topbar{height:var(--mast)!important;background:linear-gradient(#16291f,#091810)!important;border-bottom:1px solid var(--edge)!important;padding:env(safe-area-inset-top) clamp(14px,3vw,40px) 0!important}
 #w-world{inset:var(--mast) var(--rail) var(--tools) 0}
 .w-layer img{max-width:none!important;max-height:none!important}
 #w-world:after{background:radial-gradient(ellipse 75% 75% at center,transparent 60%,#05100988);z-index:1}

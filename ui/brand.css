@@ -21,7 +21,7 @@
 /* ---------- type ---------- */
 html.g h2,html.g h3{font-family:var(--g-serif);font-weight:500;letter-spacing:0}
 html.g :is(main,.g-glass,.w-panel,.w-card,#g-guide,.g-plaque,.home) :is(p,li,dd):not(.eyebrow):not(.kicker):not(.quest-kicker):not(.field-kicker):not(.g-hero-cue){font-family:var(--g-text);font-size:max(1.08rem,1em);line-height:1.55;color:var(--g-ink)}
-html.g :is(small,.save-note,.s-note,.fine,.flower-status,.state,.review-note){font-family:var(--g-sans)}
+html.g :is(small,.save-note,.s-note,.fine,.flower-status,.state){font-family:var(--g-sans)}
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker){display:inline-flex;align-items:center;gap:10px;color:#ecd08f;text-shadow:0 1px 8px #000}
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker)::before{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat}
 html.g :is(.g-glass,.g-plaque,.w-panel,.w-objects) h2:not(.g-no-orn){padding-bottom:16px;background:url(orn/divider.svg) left bottom/150px 13px no-repeat}
@@ -106,7 +106,7 @@ html.g .realm-wrap :is(input,select,textarea){background:rgba(5,12,9,.7)!importa
 html.g .realm-wrap :is(input,select,textarea):focus{outline:2px solid #e9c98399;outline-offset:2px}
 html.g .realm-wrap label{font:600 .72rem var(--g-display);letter-spacing:.12em;text-transform:uppercase;color:#e9d29a}
 html.g .realm-wrap .prompt{font:italic 500 1.3rem/1.45 var(--g-serif)!important;color:#fbf1da!important;border-left:2px solid #e9c983;padding-left:16px}
-html.g .review-note{display:inline-block;margin:0 0 10px!important;padding:6px 14px!important;border-radius:999px;background:rgba(6,14,11,.82)!important;border:1px solid rgba(233,201,131,.3);color:#e9dfc9!important;font-size:.8rem!important}
+html.g .review-note{display:inline-block;margin:28px 0 0!important;padding:6px 14px!important;border-radius:999px;background:rgba(6,14,11,.82)!important;color:#e9dfc9!important;font-size:1rem!important;font-family:var(--g-text)}
 
 /* ---------- services: bands sit on a dark veil so copy never floats on bright foliage ---------- */
 html.g .s-band{position:relative;isolation:isolate}
