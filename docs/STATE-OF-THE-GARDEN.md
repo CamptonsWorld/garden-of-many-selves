@@ -1,6 +1,6 @@
 # State of the Garden
 
-**24 Dec 2026 · The whole Garden as one island you can fly over (on `dev`, for review).** Asked for by the team: refine every 3D
+**24 Dec 2026 · The whole Garden as one island you can fly over (PR 48, on `dev`, for review).** Asked for by the team: refine every 3D
 place, and join them into one experience where people fly around and see every part of the Garden.
 - `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the
   map to be flown anywhere, or take the 110-second tour. What it is and the rules it keeps: `world/places/island/design.md`.
