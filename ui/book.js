@@ -101,7 +101,9 @@ function make(book){
  }
  function swing(){
   const one=single(),s=now,left=one?null:half(s,0),leaves=[leaf("cover",null),leaf(null,null),leaf(null,left)];
-  book.classList.remove("closed");book.classList.add("turning","opening");left?.classList.add("bk-half-off");leaves.forEach(f=>f.pose(0));
+  book.classList.remove("closed");book.classList.add("turning","opening");left?.classList.add("bk-half-off");
+  // the cover lies on top from the first moment: without this the bare leaf after it showed until the swing began
+  leaves.forEach((f,i)=>{f.pose(0);f.turn.style.zIndex=String(20-i)});
   const clip=x=>{const c=one?"":"inset(-12% -6% -12% "+(50-Math.max(0,-x)*47.2-(x<-.98?6:0)).toFixed(2)+"%)";paper.style.clipPath=c};clip(1);
   return soon(650).then(()=>{book.classList.add("swing");return play(leaves,{ms:1150,gap:170,each:(i,far)=>{if(!i)clip(far)}})}).then(()=>{
    paper.style.clipPath="";left?.classList.remove("bk-half-off");leaves.forEach(f=>f.remove());book.classList.remove("opening","swing");free()});

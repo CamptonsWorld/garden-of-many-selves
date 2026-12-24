@@ -155,12 +155,10 @@ body {
   position: absolute;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 1px solid #ffe2a6;
+  border: 0;
   color: #ffedbf;
-  background: #0e211bee;
-  box-shadow:
-    0 0 0 3px #120e0790,
-    0 0 17px #fdc556a8;
+  background: radial-gradient(circle at 34% 28%, #2f5e4a, #15392c 55%, #0b211a);
+  box-shadow: 0 3px 8px -2px #0009, 0 0 18px 1px #fdc55699;
   min-height: 0;
   width: 36px;
   height: 36px;
@@ -168,12 +166,9 @@ body {
   font: 600 17px var(--btn-face);
 }
 #island #pins button[aria-pressed='true'] {
-  color: #19231c;
-  background: #ffdc96;
-  box-shadow:
-    0 0 0 4px #0b241b,
-    0 0 0 6px #ffe4ac,
-    0 0 35px 9px #f8c15f;
+  color: #2e1f0a;
+  background: radial-gradient(circle at 34% 28%, #fff3cf, #f2cf8b 60%, #dfb468);
+  box-shadow: 0 0 0 7px #ffe4ac3d, 0 0 35px 9px #f8c15f;
   z-index: 2;
 }
 #pins span {
@@ -227,14 +222,17 @@ body {
   font-size: 16px;
 }
 #clues:not(:empty) {
-  margin-top: 18px;
+  display: grid;
+  gap: 4px;
+  margin: 18px -8px 0;
 }
 #clues a {
   display: block;
   text-decoration: none;
   color: inherit;
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
+  border-radius: 14px;
+  padding: 8px;
+  transition: background .3s;
 }
 #clues strong {
   display: block;
@@ -266,13 +264,13 @@ body {
 #branches section {
   display: flex;
   align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 18px;
   overflow: hidden;
+  background: #17362b;
+  box-shadow: 0 18px 34px -24px #000;
 }
 #branches section.chosen {
-  border-color: #ffda89;
-  background: #224337;
+  background: #2b5241;
 }
 #island #branches section > button {
   align-self: stretch;
@@ -302,18 +300,10 @@ body {
   text-decoration: underline;
   text-decoration-color: #dcb87580;
   text-underline-offset: 4px;
-  padding: 9px 8px 9px 20px;
+  padding: 9px 8px 9px 16px;
   overflow-wrap: anywhere;
 }
 #island #branches div a:hover { background: #ffffff0d; color: white }
-#branches div a:before {
-  content: '';
-  position: absolute;
-  width: 14px;
-  left: 0;
-  top: 50%;
-  border-top: 1px solid var(--gold);
-}
 #journey {
   position: fixed;
   inset: 0;
@@ -516,6 +506,9 @@ body:has(#journey[open]) {
   color: var(--btn-green-ink);
   font: var(--btn-small); box-shadow: var(--btn-rest); display: inline-flex; align-items: center; gap: .4em; min-height: 44px;
 }
+#clues a:hover {
+  background: #fff1cf14;
+}
 #clues a:focus {
   outline: 2px solid #ffda89;
   outline-offset: 3px;
@@ -552,13 +545,13 @@ body:has(#journey[open]) {
 
 #surface { container-type:inline-size }
 #surface svg {stroke-width:.45;stroke:#ffe7a7;stroke-dasharray:none;pointer-events:none;filter:drop-shadow(0 0 1px #2d1600)}
-#island #pins button.quest-next {border:2px solid #ffe7a1;box-shadow:0 0 0 2px #51300c,0 0 14px 6px #ffc054ee}
+#island #pins button.quest-next {color:#fff3cf;box-shadow:0 0 18px 7px #ffc054e6}
 #pins button:is([data-place="moon"],[data-place="campfire"],[data-place="oracle"],[data-place="cove"]) span {
   left:auto;top:50%;right:calc(100% + 5px);transform:translateY(-50%);
 }
 #island .trail-home { color:#f6d49a;font:var(--btn-small);text-underline-offset:.24em }
 #island .shore-links { display:flex;justify-content:center;align-items:center;gap:clamp(4px,1vw,18px);
-  margin:18px auto 0;padding:9px 0;flex-wrap:wrap;border-block:1px solid #dcb87533; }
+  margin:14px auto 0;flex-wrap:wrap; }
 #island .shore-links a { display:flex;align-items:center;color:#ffe7b1;min-height:44px;text-underline-offset:4px;
   font:500 clamp(14px,1.4vw,17px) var(--btn-face);gap:3px }
 #island .shore-links img { width:21px }
@@ -595,3 +588,18 @@ body:has(#journey[open]) {
 /* arrows are drawn, not typed */
 :is(#island,#journey,#gallery) button svg {width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 :is(#island,#journey) button:has(svg) {display:inline-flex;align-items:center;justify-content:center;gap:.4em}
+/* on a wide window the thirteen spaces sit right under the map, beside the one you chose; Lumina waits over the sea, clear of
+   the buttons in the card */
+@media (min-width:851px) and (min-height:511px) {
+  #island { display:grid;grid-template-columns:minmax(0,2.4fr) minmax(300px,1fr);gap:0 24px;align-items:start }
+  #island .heading { grid-column:1/-1 }
+  #island .spread { display:contents }
+  #island .chart { grid-area:2/1 }
+  #island .leaf { grid-area:2/2/span 3 }
+  #island .shore-links { grid-area:3/1 }
+  #island #directory { grid-area:4/1;margin-top:10px }
+  #island.inside .spread { grid-column:1/-1 }
+  body:has(#island) #g-lumina { right:auto;left:clamp(14px,2.4vw,30px);flex-direction:row-reverse }
+  body:has(#island) .g-bubble { border-radius:16px 16px 16px 4px;transform-origin:0 100% }
+  html.g body:has(#island) #g-guide { right:auto;left:clamp(14px,2.4vw,30px) }
+}

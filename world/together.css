@@ -10,13 +10,14 @@
 
 /* the panel */
 .tg-panel{position:fixed;z-index:7;top:76px;right:16px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow:auto;box-sizing:border-box;
- padding:20px 22px 18px;background:var(--plaque);border:1px solid rgba(233,201,131,.44);border-radius:18px;user-select:text;overscroll-behavior:contain;
- box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 70px -28px #000,0 0 60px -34px #f4b86066;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent}
+ padding:22px 24px 22px;background:url(../ui/orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,#13281f,#0a1712);border:0;border-radius:20px;user-select:text;overscroll-behavior:contain;
+ box-shadow:0 30px 70px -28px #000,0 0 60px -34px #f4b86066;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent}
 .tg-panel header{position:relative;padding-right:34px}
 .tg-panel h2{margin:.1em 0 .3em;font:400 1.45rem var(--display);letter-spacing:.06em;color:var(--gold-hi)}
 .tg-panel h3{margin:1.1em 0 .45em;font:600 1.12rem/1.2 var(--text);color:var(--gold)}
 .tg-panel p{margin:.4em 0}
 .tg-panel .gbtn{min-height:38px;padding:.35em 1.05em;font-size:1rem}
+.tg-panel p+.gbtn{margin-top:.55em}
 .tg-x{position:absolute;top:-6px;right:-8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--btn-quiet);color:var(--btn-quiet-ink);font:400 1.3rem/1 var(--text);cursor:pointer;box-shadow:var(--btn-soft)}
 .tg-x:hover,.tg-x:focus-visible{box-shadow:var(--btn-lit)}
 .tg-status{min-height:0;margin:0 0 .4em!important;font-style:italic;color:var(--gold-hi)}

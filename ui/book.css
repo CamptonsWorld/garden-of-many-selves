@@ -64,7 +64,9 @@
 .bk-face{position:absolute;inset:0;overflow:hidden;will-change:transform}
 .bk-face.back{transform:scaleX(-1);visibility:hidden}
 .bk-in{position:absolute;top:0;bottom:0}
-.bk-in::before{content:"";position:absolute;inset:0;border:0 solid transparent;border-image:url(../art/book/leaf.webp) 90 0 90 0 fill/4.5cqw 0 4.5cqw 0 stretch}
+/* plain paper colour lies under the painted paper: a browser may draw the picture a moment after the words, and without it the
+   words of two pages would show through each other */
+.bk-in::before{content:"";position:absolute;inset:0;border:0 solid transparent;background:linear-gradient(90deg,#a17a4f,#e2c396 5%,#f0dcb8 11%,#f4e5c7 28%,#f2e2c3 50%,#f3e3c5 74%,#efdcb8 94%,#e9d2a9) 0 50%/100% calc(100% - 5cqw) no-repeat;border-image:url(../art/book/leaf.webp) 90 0 90 0 fill/4.5cqw 0 4.5cqw 0 stretch}
 .bk-face.back .bk-in::before{transform:scaleX(-1)}
 .bk-in.cover::before{border-image:none;background:url(../art/book/cover.webp) center/100% 100% no-repeat}
 .bk-in>.bk-page,.bk-in>.bk-spread{position:absolute!important;top:calc(var(--pt)*-1);width:50cqw;height:calc(100% + var(--pt) + var(--pb));animation:none!important}
