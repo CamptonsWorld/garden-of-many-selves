@@ -8,11 +8,6 @@ export function doorPicture(loader, view, sources, colorSpace) {
     if (first) view.needsUpdate = true;
   }
   function small(texture) {thumbnail=texture;if(!full)show(texture)}
-  // The Cove ships a single compact vista. Reuse it at both distances.
-  if (sources.id === 'cove') {
-    loader.load(sources.vista, small, undefined, () => loader.load(sources.painting, small));
-    return () => {};
-  }
   loader.load(sources.vista.replace('vistas/', 'vistas/small/'),small,undefined,
     ()=>loader.load(sources.painting,small));
   return function approach(near) {

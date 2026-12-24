@@ -5,6 +5,7 @@
 //
 //   node tools/shots/shoot.mjs               every set in shots.json
 //   node tools/shots/shoot.mjs hall          one set (or several: hall vistas)
+//   node tools/shots/shoot.mjs vistas:grove,pool     only these of a set
 //   node tools/shots/shoot.mjs --url "world/pool.html?shot=far" --out pool.png [--size 1280x720]
 //
 // Each set also gets a contact sheet (tools/shots/out/<set>-sheet.jpg): every picture side by side, for a quick look.
@@ -127,14 +128,23 @@ async function sheet(cdp, site, name, shots) {
   return out;
 }
 
+/** The same picture again, small (320 wide), for where many are shown at once. */
+async function smaller(cdp, site, shot) {
+  const w = 320, h = Math.round((w * SIZE[1]) / SIZE[0]), page = join(outDir, `small-${shot.name}.html`);
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(page, `<!doctype html><style>body{margin:0}img{display:block;width:${w}px;height:${h}px}</style><img src="/${shot.out.slice(root.length + 1).replaceAll('\\', '/')}"><script>document.images[0].decode().then(()=>window.__shotReady=true)</script>`);
+  await take(cdp, site, { url: page.slice(root.length + 1).replaceAll('\\', '/'), out: shot.small, size: [w, h], quality: 80 });
+}
+
 const fill = (text, id) => text.replaceAll('{id}', id).replaceAll('{page}', plan.pages?.[id] ?? id);
-function shotsOf(setName) {
+function shotsOf(setName, only = null) {
   const list = [];
   for (const s of plan.sets[setName] ?? []) {
     const ids = s.each ? plan[s.each] : [null];
     for (const id of ids) {
       const name = id ? fill(s.name, id) : s.name;
-      list.push({ ...s, name, url: id ? fill(s.url, id) : s.url, run: s.run && id ? fill(s.run, id) : s.run, out: resolve(root, s.out ? (id ? fill(s.out, id) : s.out) : join('tools/shots/out', `${name}.${s.format === 'jpeg' ? 'jpg' : s.format ?? 'png'}`)) });
+      if (only && !only.includes(name)) continue;
+      list.push({ ...s, name, small: s.small && resolve(root, id ? fill(s.small, id) : s.small), url: id ? fill(s.url, id) : s.url, run: s.run && id ? fill(s.run, id) : s.run, out: resolve(root, s.out ? (id ? fill(s.out, id) : s.out) : join('tools/shots/out', `${name}.${s.format === 'jpeg' ? 'jpg' : s.format ?? 'png'}`)) });
     }
   }
   return list;
@@ -150,8 +160,8 @@ try {
     bad += problems.length;
   } else {
     const sets = args.length ? args : Object.keys(plan.sets);
-    for (const name of sets) {
-      const shots = shotsOf(name);
+    for (const set of sets) {
+      const [name, only] = set.split(':'), shots = shotsOf(name, only?.split(','));
       if (!shots.length) { console.log(`No set called ${name}. Sets: ${Object.keys(plan.sets).join(', ')}`); continue; }
       for (const s of shots) {
         const t = Date.now();
@@ -159,8 +169,9 @@ try {
         if (problems.some((p) => /Shader Error|not ready/.test(p))) problems = await take(cdp, site.url, s); // (a lost picture: once more)
         console.log(`${name}/${s.name}  ${((Date.now() - t) / 1000).toFixed(1)} s${problems.length ? '\n  ' + [...new Set(problems)].slice(0, 4).join('\n  ') : ''}`);
         bad += problems.length;
+        if (s.small) await smaller(cdp, site.url, s);
       }
-      console.log('sheet:', await sheet(cdp, site.url, name, shots));
+      if (!only) console.log('sheet:', await sheet(cdp, site.url, name, shots));
     }
   }
 } finally {

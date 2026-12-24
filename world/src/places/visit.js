@@ -6,89 +6,18 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { gardenControls } from '../lib/controls.js';
 import { gardenGuide } from '../lib/guide.js';
 import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
+import { button, carryOver, choices, h, link, phone, quietFocus, row, walkControls } from './page.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
+import { tread } from './living.js';
+import { outside, stepOut, wayOut } from './out.js';
 import { visited } from './keep.js';
 import { walkingAs, walkWords } from './self.js';
 import { roomSound } from '../../../ui/woodland.js';
 
 const params = new URLSearchParams(location.search);
-export const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-
-/** Makes an element: h('p.note', { id: 'x', onclick }, 'text', child) */
-export function h(tag, props, ...kids) {
-  const [name, ...classes] = tag.split('.');
-  const el = document.createElement(name || 'div');
-  if (classes.length) el.className = classes.join(' ');
-  if (props && (typeof props !== 'object' || props.nodeType || Array.isArray(props))) { kids.unshift(props); props = null; }
-  for (const [k, v] of Object.entries(props ?? {})) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith('on')) el[k] = v;
-    else if (k === 'html') el.innerHTML = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
-  return el;
-}
-/** Puts the focus on something without a ring round it; the ring comes back with the first key somebody presses. */
-export function quietFocus(el) {
-  el.classList.add('arrived');
-  el.focus({ preventScroll: true });
-  addEventListener('keydown', () => el.classList.remove('arrived'), { once: true });
-}
-export const button = (label, onclick, kind = '') => h(`button.gbtn${kind ? `.${kind}` : ''}`, { type: 'button', onclick }, label);
-export const link = (label, href, kind = 'quiet') => h(`a.gbtn.${kind}`, { href, ...(/^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {}) }, label);
-export const row = (...kids) => h('div.reader-row', ...kids);
-/** Buttons where one is chosen at a time. */
-export function choices(label, items, onpick, chosen) {
-  const g = h('div.choices', { role: 'group', 'aria-label': label });
-  for (const [value, text] of items) {
-    const b = button(text, () => { for (const x of g.children) x.setAttribute('aria-pressed', String(x === b)); onpick(value); }, 'quiet');
-    b.setAttribute('aria-pressed', String(value === chosen));
-    g.append(b);
-  }
-  return g;
-}
-
 export { BUILT, PLACES };
-
-/** Eases the camera over from where it is now to wherever it is put each frame. Call it after placing; true when it is there. */
-export function carryOver(camera, seconds = 1.3) {
-  const at = camera.position.clone(), turn = camera.quaternion.clone(), fov = camera.fov;
-  let t = 0;
-  return (dt) => {
-    const k = ease(clamp((t += dt / seconds)));
-    camera.position.lerpVectors(at, camera.position, k);
-    camera.quaternion.slerpQuaternions(turn, camera.quaternion, k);
-    camera.fov = lerp(fov, camera.fov, k);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    return k >= 1;
-  };
-}
-/** The hint and the thumb's ring for walking; the wheel brings the eye nearer. (The keys are the page's own.) */
-export function walkControls({ canvas, phone, walk, on }) {
-  const how = h('p.how', phone ? 'Slide your thumb to walk, drag to look round, or tap where you want to go. The buttons open things, jump, fly and sit.' : 'W A S D or arrow keys to walk, Shift to hurry, drag to look round, or click where you want to go. E opens what you are beside. G to fly: Space rises, C sinks.');
-  const knob = h('i'), ring = h('div.stick', { 'aria-hidden': 'true' }, knob);
-  let hold = null;
-  const slide = (e) => {
-    const b = ring.getBoundingClientRect(), half = b.width / 2;
-    let x = (e.clientX - b.left - half) / (half * 0.72), y = (e.clientY - b.top - half) / (half * 0.72);
-    const l = Math.hypot(x, y);
-    if (l > 1) { x /= l; y /= l; }
-    walk().stick.x = x;
-    walk().stick.y = -y;
-    knob.style.transform = `translate(${x * half * 0.6}px,${y * half * 0.6}px)`;
-  };
-  const rest = () => { hold = null; if (walk()) walk().stick.x = walk().stick.y = 0; knob.style.transform = ''; };
-  ring.addEventListener('pointerdown', (e) => { if (!walk()) return; hold = e.pointerId; ring.setPointerCapture(hold); slide(e); });
-  ring.addEventListener('pointermove', (e) => { if (hold === e.pointerId) slide(e); });
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) ring.addEventListener(n, rest);
-  addEventListener('blur', () => walk()?.still());
-  addEventListener('keyup', (e) => walk()?.key(e.code, false));
-  canvas.addEventListener('wheel', (e) => { if (on()) { e.preventDefault(); walk().zoom(Math.sign(e.deltaY)); } }, { passive: false });
-  return { how, ring, rest };
-}
+export { button, carryOver, choices, h, link, phone, quietFocus, row, walkControls };
 
 /** "Garden paths": the way to every other place. Returns { button, isOpen(), show(on) }. */
 export function gardenPaths(mine) {
@@ -109,8 +38,9 @@ export function gardenPaths(mine) {
   byId.set('campfire',['campfire','The Campfire','../campfire.html?from=world-'+from]);
   const destinations = trail ? trail.loop.map(id => byId.get(id)) : PLACES;
   const next = trail && trail.loop.includes(mine) && byId.get(trail.adjacent(mine,1));
+  const isle = link('Out to the island', outside(mine)); isle.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); stepOut(mine); };
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), mine !== 'fairy' && link('Fairy House','./fairy.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../tending.html')),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), isle, mine !== 'heart' && link('Heart of the Tree','./heart.html'), mine !== 'fairy' && link('Fairy House','./fairy.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../tending.html')),
     h('ul', ...destinations.filter(([id]) => id==="campfire" || BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
       mine !== 'atlas' && link('Personal Atlas in 3D', byId.get('atlas')[2]),
@@ -122,6 +52,8 @@ export function gardenPaths(mine) {
 }
 
 export async function visit(def) {
+  // (tools/island takes a place's build to stand it on the island: it wants the definition, not the visit)
+  if (globalThis.GARDEN_TAKE) return globalThis.GARDEN_TAKE(def);
   // ---- what sits over the picture ------------------------------------------------------------------------------------
   const $ = (id) => document.getElementById(id);
   document.documentElement.classList.toggle('calm', calm);
@@ -154,7 +86,7 @@ export async function visit(def) {
 
   // ---- the place --------------------------------------------------------------------------------------------------------
   await stage(0.12, def.lines?.[0] ?? 'Finding the path');
-  const w = workshop({ phone });
+  const w = workshop({ phone, dense: clamp(graphics.profile.density * 1.25, 0.5, 1) });
   const world = (await def.build(w)) ?? {};
   w.finish();
   scene.add(w.root);
@@ -274,7 +206,7 @@ export async function visit(def) {
   if (def.roam) { who = whoWalks(); addEventListener('garden-character', whoWalks); addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-character-v1') whoWalks(); }); }
   let hover = null, closing = null, opened = null;
   const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, walkTo: (x, z) => walk?.go(V(x, 0, z)), step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
-  const spots = def.spots(ctx).map((s) => {
+  const spots = [...def.spots(ctx), ...(def.roam && def.id !== 'heart' ? [wayOut(def.id, def.roam, w.ground(...def.roam.from))] : [])].map((s) => {
     const at = V(...s.at), el = h('button.pile-label', { type: 'button', 'aria-label': `${s.label}. ${s.hint}` }, h('b', s.label), h('small', s.hint));
     const hit = new THREE.Mesh(new THREE.BoxGeometry(...(s.size ?? [0.6, 0.6, 0.6])), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.copy(s.hit ? V(...s.hit) : at);
@@ -525,7 +457,7 @@ export async function visit(def) {
     }
     if (e.target.closest?.('button,a,video,audio,input,textarea,select')) return;
     if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
-    else if (state === 'here' && spots[Number(e.key) - 1]) openSpot(spots[Number(e.key) - 1].id);
+    else if (state === 'here' && spots[Number(e.key) - 1] && spots[Number(e.key) - 1].id !== 'out') openSpot(spots[Number(e.key) - 1].id);
   });
 
   // ---- the loop ------------------------------------------------------------------------------------------------------------
@@ -586,7 +518,7 @@ export async function visit(def) {
     w.update(dt);
     world.update?.(dt, ctx);
     if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
-    if (walk && home === 'walk') walkTick(dt);
+    if (walk && home === 'walk') { walkTick(dt); const f = walk.walker.feet; tread.value.set(f.x, walk.hidden ? -99 : f.y, f.z, 0); }
     placeCamera(dt);
     if (frames === 0 || (home === 'walk' && frames % (graphics.light ? 6 : phone ? 4 : 2) === 0) || (!calm && frames % (graphics.light ? 18 : phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
     world.before?.(renderer, scene, camera);

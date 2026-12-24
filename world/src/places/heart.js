@@ -21,10 +21,10 @@ const MOOD = {
   self: ['#ffd9a0', 'white'], oracle: ['#c9a0ff', 'lavender'], grove: ['#bfe8a0', 'white'], pool: ['#9fd0ff', 'violet'], moon: ['#b9c8ff', 'lilac'], intuition: ['#9fb0ff', 'aster'],
   cove: ['#ffc17b', 'lilac'], water: ['#9fe8e0', 'white'], sun: ['#ffe08a', 'gold'], library: ['#ffc880', 'magnolia'], atlas: ['#ffc0d0', 'pink'], crypt: ['#a890d0', 'clematis'], labyrinth: ['#ffb080', 'lupin'],
 };
-/** The doorways, in the order the Garden's loop walks them; the first is the way back out to the meadow. */
+/** The doorways, in the order the Garden's loop walks them; the first is the way back out to the island. */
 const WAYS = PLACES.map(([id, name, href], i) => ({
   id, name, href, a: i * SECT, out: id === 'self', glow: MOOD[id]?.[0] ?? '#ffc873', flower: MOOD[id]?.[1] ?? 'violet',
-  vista: `./places/vistas/${id === 'self' ? 'meadow' : id}.webp`, painting: `../ui/thumbs/${id}-path.webp`,
+  vista: `./places/vistas/${id === 'self' ? 'garden' : id}.webp`, painting: `../ui/thumbs/${id}-path.webp`,
   /** Where stepping through leads: on your feet, told that you came this way. */
   to: id === 'self' ? './index.html?out&via=heart' : `${href}?walk&via=heart`,
 }));
@@ -235,8 +235,11 @@ async function build(w) {
   w.ferns(WAYS.flatMap((q, i) => [-1, 1].flatMap((s) => [[...local(q, s * 2.05, 0, 0.55), 0.6 + 0.2 * ((i + s + 3) % 3)], [...local(q, s * 1.05, 0, -1.3 - (i % 3) * 0.6), 0.42]].map(([x, , z, size]) => [x, z, size, 0.02]))), '#86a046');
   w.beds(WAYS.flatMap((q) => [[1.75, 0.75, 12], [-1.75, 0.75, 12], [0.95, -2.4, 9], [-0.95, -3.6, 9], [0.95, -5.0, 9]].map(([x, z, count]) => { const p = local(q, x, 0, z); return [p[0], p[2], q.flower, { count, spread: 0.38, ground: () => 0.01 }]; })));
   w.wisteria(WAYS.flatMap((q, i) => [-1.45, -0.75, 0.75, 1.45].map((x, k) => { const p = local(q, x, 5.26, 0.58); return [p[0], p[1], p[2], 0.55 + 0.3 * (((i + k) * 5) % 3) / 2]; })), 'lilac');
-  w.sunlight({ from: [1.2, HIGH - 1, 0.8], color: '#ffd9a0', strength: 1.7, reach: 20, at: [0, 0, 0] });
-  w.soft({ sky: '#d9b888', earth: '#5a4130', strength: 1.5, fill: '#ffd9a8', fillStrength: 1.2, from: [0, 6, 5] });
+  // (day falls in through the crown far above, and the leaves up there dapple the floor)
+  w.sunlight({ from: [1.8, HIGH - 1, 1.2], color: '#ffd08c', strength: 3.4, reach: 20, at: [0, 0, 0], leaves: 0.72, open: 0.5 });
+  w.soft({ sky: '#c9a47a', earth: '#5a4130', strength: 1.15, fill: '#ffcf98', fillStrength: 1.0, from: [0, 6, 5] });
+  w.rays([[-2.4, 9, -2.2, 1.6, 0.34, -0.14, 13], [0.6, 9.4, -3.4, 2.2, 0.36, -0.1, 13], [3.4, 9, -1.4, 1.5, 0.26, -0.16, 13], [1.2, 9.2, 2.2, 1.8, 0.24, -0.12, 13], [-4.6, 8.6, 1.2, 1.3, 0.22, -0.15, 12]], '#ffdc9c');
+  w.petals([-7, 0.03, -7], [7, 9, 7], ['#d9b8f2', '#f4d6ea', '#d8b24e'], { count: 90, size: 0.075, fall: 0.3, light: '#ffe4b4', shade: '#9a7a6a' });
   w.dust([[-7, 0.3, -7], [7, 12, 7]], { count: 260, color: '#ffd58c', size: 0.03, reach: 0.5 });
 
   // ---- who lives in here: fairies about the lantern, and small creatures along the wall ---------------------------------------------------

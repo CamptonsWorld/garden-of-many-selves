@@ -1,7 +1,8 @@
 // A room under the oak. The visitor, camera, shadows, controls and panels belong to the Garden.
 import * as T from '../../vendor/three/three.module.js';
 import { visit } from './visit.js';
-import { V, turned, taperTube, canvasTexture, rng, TAU, time } from './kit.js';
+import { V, turned, taperTube, canvasTexture, glow, paints, rng, sheet, TAU, time } from './kit.js';
+import { cutHeart, quartz } from './cave-jewels.js';
 
 // The guest is independent of the visitor's character. One model per visit, only on invitation.
 function teaGuests(w) {
@@ -154,13 +155,44 @@ function build(w) {
   for(let i=0;i<4;i++)rim([0,.136+i*.047,0],.256+.04*Math.sin(i*.91),.012,gold,lamp);
   add(new T.CylinderGeometry(.018,.018,3.56,8),gold,{at:[0,2.04,0],to:lamp});
   const bulb=new T.PointLight(0xffac4d,3.7,4);lamp.add(bulb);
-  const rock=std({color:'#eb7795',emissive:'#9e234d',emissiveIntensity:.65,roughness:.25,flatShading:true});
   spin([1.625,0,-1.27],[[0,0],[.33,.03],[.22,.42],[.29,.75],[.34,.83],[0,.86]],bark);
-  add(new T.OctahedronGeometry(.31),rock,{at:[1.625,1.12,-1.27],scale:[.82,1.34,.82],turn:[.05,.4,.1]});
+  // the rose stone is a cut heart, bedded in moss
+  add(new T.SphereGeometry(1,24,12),std({map:paints.ground?.(5)??null,color:'#7f9a45'}),{at:[1.625,.85,-1.27],scale:[.31,.075,.31]});
+  add(cutHeart(111),quartz(1),{at:[1.625,.88,-1.27],scale:.66,turn:[0,.32,0]});
   rim([1.625,.845,-1.27],.28,.024,gold);
-  w.dust([[-2,.25,-3],[2,3.7,2]],{count:88,size:.018,color:'#fff3ac'});
-  w.soft({sky:'#ffe3b1',earth:'#936855',strength:1.65,fill:'#ffdfac',fillStrength:1.65,from:[1,3,4]});
-  w.sunlight({from:[0,3.68,-3.7],color:'#ffe9b9',strength:1.39,reach:6,at:[0,.5,0]});
+  // The oak has been lived in for a long time: moss at its foot, ivy up its ribs, small lights grown into the wood.
+  const ribAt=y=>y<1.8?[4.43+.256*y,.47-.133*y]:[4.89-.247*(y-1.8),.23+.038*(y-1.8)]; // (how far out a rib stands at a height, and how thick it is)
+  const lights=[],glowing=['#ffd98a','#a8f0d4','#ffb9dc'],blossom=[];
+  for(let i=1;i<17;i++){
+    const a=.61+i*(TAU-1.22)/17,p=[round(4.0,.06,a+.02),round(4.42,1.2,a+.06),round(4.44,2.2,a+.05),round(4.2,3.3,a),round(3.78,4.1,a-.06)];
+    if(Math.abs(a-Math.PI)<.36)continue;
+    if(i%2)w.climb(200+i,p.slice(0,3+i%3),q=>V(-q.x,.25,-q.z).normalize(),{size:.15,every:.012,spread:.17,color:i%4===1?'#7f9a3c':'#6d8a42'});
+    for(let j=0;j<3;j++){const y=.7+j*.74+r()*.5,[out,thick]=ribAt(y),b=a+.028*Math.min(y,1.8)+(j%2?.03:-.03);for(const k of [0,1])lights.push([round(out-thick-.05,y+k*.13,b+k*.035),b,(.1+r()*.05)*(1-k*.4),glowing[(i+(j>1))%3]]);}
+    if(i%2)blossom.push(...Array.from({length:7},()=>{const q=round(3.98,.5+r()*2.4,a+r.in(-.05,.13));return [...q,.07+r()*.04,[-q[0],.6,-q[2]]];}));
+  }
+  w.blooms(blossom.filter((_,i)=>i%2),'white');w.blooms(blossom.filter((_,i)=>i%2===0),'clematis');
+  // little shelf mushrooms, each with a light of its own
+  const shelfCap=turned([[0,.78],[.34,.72],[.7,.48],[.95,.12],[1,-.04],[.82,-.1],[.24,-.02],[.2,-.3],[.26,-.62],[0,-.64]],22);
+  glowing.forEach(color=>{
+    const m=std({color,emissive:color,emissiveIntensity:.95});
+    for(const [q,a,s,c] of lights)if(c===color)add(shelfCap,m,{at:q,scale:s,turn:[.16,a+Math.PI,.1*Math.sin(s*90)],cast:false});
+  });
+  for(const [q,,s,c] of lights.filter((_,i)=>i%2===0)){const g=glow(V(q[0]*.96,q[1]+.02,q[2]*.96),s*5.5,c,.3);w.root.add(g);}
+  // strings of tiny lanterns from rib to rib, and wisteria let down from the crown of the roof
+  for(let k=0;k<5;k++){
+    const a0=1.25+k*.78,a1=a0+.8,line=Array.from({length:11},(_,i)=>{const t=i/10;return V(...round(3.5-.35*Math.sin(t*Math.PI),3.62-.5*Math.sin(t*Math.PI),a0+(a1-a0)*t));});
+    add(taperTube(line,()=>.008,{seg:26,round:5}),dark,{cast:false});
+    for(let i=1;i<10;i+=2){const b=line[i].clone().add(V(0,-.05,0));add(new T.SphereGeometry(.032,10,8),w.once('bead',()=>new T.MeshBasicMaterial({color:new T.Color('#ffd08a').multiplyScalar(2.2)})),{at:b,cast:false});w.root.add(glow(b,.34,'#ffb45a',.4));}
+  }
+  w.wisteria(Array.from({length:46},()=>{const a=.9+r()*4.5,d=2.1+r()*1.5;return [...round(d,4.95-d*.3,a),.3+r()*.7];}));
+  // The window throws its flower across the floor.
+  const thrown=add(sheet(24,24,(u,v,q)=>{const x=u*2-1,y=v*2-1;q.set(x*1.32,.034,.35+y*1.75);}),new T.MeshBasicMaterial({map:glass,transparent:true,opacity:.17,blending:T.AdditiveBlending,depthWrite:false,alphaMap:canvasTexture(256,256,g=>{const f=g.createRadialGradient(128,128,40,128,128,122);f.addColorStop(0,'#fff');f.addColorStop(.86,'#ddd');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(0,0,256,256);},{srgb:false}),fog:false}),{cast:false,get:false,order:2});
+  thrown.userData.pass=true;
+  w.rays([[-.34,2.4,-3.6,.6,.34,-.06,4.6],[.3,2.5,-3.5,.7,.3,.08,4.6],[0,2.7,-3.4,.5,.36,.01,4.6]],'#ffe6b0');
+  w.dust([[-3,.25,-3.2],[3,4,3]],{count:170,size:.02,color:'#fff0ac',drift:.4});
+  w.butterflies([[-2.4,1.4,-1.6],[2.2,1.7,-.9],[.2,2.2,-2.6]],['#ffe2a0','#cdb2ff','#a8ecd8'],{size:.06,light:'#ffe6c0'});
+  w.soft({sky:'#d8b088',earth:'#7a4a44',strength:1.15,fill:'#ffd2a0',fillStrength:1.15,from:[1,3,4]});
+  w.sunlight({from:[0,3.9,-3.7],color:'#ffe2a8',strength:2.7,reach:6,at:[0,.3,.4]});
   const extra=new T.PointLight(0xff91ba,2.15,4);extra.position.set(1.62,1.55,-1.25);w.root.add(extra);
   return teaGuests(w);
 }

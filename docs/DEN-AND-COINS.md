@@ -37,6 +37,7 @@ made on the site, with coins earned by doing things there.
 | Find a new place | 10 | each place once |
 | Your character; your familiar's name; your first friend | 15; 10; 15 | once |
 | The lost coin in the den | 5 | one a day |
+| A lost coin on the island (the 3D Garden) | 3 | seven a day |
 
 The everyday ones stop at 60 coins a day. Someone who already keeps things here is thanked for them once, with up to 300.
 Pieces cost 5 to 180, homes 50 to 150, places 60 to 120, the northern lights 40, falling stars 30. What is bought is owned for good, as
@@ -64,7 +65,8 @@ it there. Options: `a`, `b` (colours), `two` (both can be changed), `small` (sta
 height), `solid` (how wide it is to walk round), `pass`, `flat`, `hang`, `tall`. Then run `node tools/den/thumbs.mjs` (site served on port 8099).
 
 **Adding a way to earn:** call `GardenCoins.give('an-id-given-once', 5, 'why, in a few words')`, or teach `due()` to notice something kept.
-**A hidden coin elsewhere:** `GardenCoins.find('place-name-2026-12-24')` gives 3, once for each id.
+**A hidden coin elsewhere:** `GardenCoins.find('place-name-2026-12-24')` gives 3, once for each id. The island's seven are in
+`world/src/island/coins.js`: 36 hiding places, seven of them each day, the same for everyone, most to be reached by flying.
 
 Saved in the browser: `garden-den-v1` (the den), `garden-den-picture-v1` (its last picture), `garden-den-met-v1` (has read the welcome),
 `garden-coins-v1` (what was given and spent, with ids and days). All travel in the Garden file. When two Gardens are joined, the

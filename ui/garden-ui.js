@@ -224,7 +224,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Guides & help",[
    {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
-   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
+   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The whole Garden as one island. Walk it or fly over it, alone or with friends."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
    {href:"cove-tea.html",img:asset("art/cove-tea-path.webp"),name:"Tea at the Cove",line:"Follow the wisteria path to a quiet circle."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],

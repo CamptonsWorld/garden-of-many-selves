@@ -507,7 +507,7 @@ const api = {
 (async () => {
   fit(); lookHome(true);
   await stage(0.15, guest ? 'Finding their den' : 'Finding your den');
-  if (params.get('via') === 'world') { const a = $('leave'); a.href = './index.html'; a.lastElementChild.textContent = 'Back to the 3D Garden'; }
+  if (params.get('via') === 'world') { const a = $('leave'); a.href = './index.html?at=den&out&via=den'; a.lastElementChild.textContent = 'Back to the 3D Garden'; }
   if (!den.started && !guest) den.started = new Date().toISOString().slice(0, 10);
   raiseLand(); await stage(0.45, 'Raising the roof');
   raiseHome(); await stage(0.6, 'Setting things out');

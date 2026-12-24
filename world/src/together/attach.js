@@ -201,7 +201,7 @@ export async function attach(o) {
   function gone(s) { names.delete(s); people?.remove(s); }
   function start() {
     if (line) return;
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       switch (type) {
@@ -267,7 +267,7 @@ export async function attach(o) {
       const nextText = n.at.waiting ? `Starting in ${Math.ceil(n.at.waiting)}` : n.at.done ? 'Finished' : `${FLOWS[flow.flow].name} · round ${n.at.round + 1} of ${n.at.rounds}`;
       if (cue.dataset.text !== n.at.cue + nextText) { cue.dataset.text = n.at.cue + nextText; fill(cue, h('small', { text: nextText }), h('p', { text: n.at.cue })); if (n.at.done) paintFlow(); }
       const me = o.self();
-      if (me.a === 'walk' || me.a === 'run') leaveCircle(); // walking away steps out
+      if (me.a === 'walk' || me.a === 'run' || me.a === 'fly') leaveCircle(); // walking away steps out
     }
     if (selfPoser) {
       const drop = selfPoses.apply(myPose, dt, clock);
@@ -293,7 +293,7 @@ export function attachPlace(place, def) {
     id: def.id, name: def.name, scene: place.scene, camera: place.camera, lit: place.lit, ground,
     self() {
       const walk = place.walk, cam = place.camera;
-      if (walk && place.state === 'walk') { const f = walk.walker.feet, v = walk.walker.speed; return { p: [f.x, f.y, f.z], r: walk.walker.yaw, a: v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v }; }
+      if (walk && place.state === 'walk') { const f = walk.walker.feet, v = walk.walker.speed; return { p: [f.x, f.y, f.z], r: walk.walker.yaw, a: walk.flying ? 'fly' : v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v: Math.min(v, 19) }; }
       // seated: where the eye is, sitting
       const yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]);
       return { p: [cam.position.x, ground(cam.position.x, cam.position.z), cam.position.z], r: yaw, a: place.state === 'path' || place.state === 'going' ? 'idle' : 'sit' };

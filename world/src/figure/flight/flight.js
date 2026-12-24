@@ -23,6 +23,16 @@ const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a || 1), 0, 1); ret
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
+/** Which move a flight is in, told from its numbers (after the take-off). Also for friends seen in the air: together/aloft.js. */
+export function moveOf(s, F) {
+  if (s.vy < -4 && -s.vy > s.hs * 0.45) return 'dive';
+  if (s.vy > 3.5 && s.vy > s.hs * 0.45) return 'climb';
+  if (s.bank > 0.3) return 'bankL';
+  if (s.bank < -0.3) return 'bankR';
+  if (s.boosting && s.hs > F.cruiseSpeed * 1.1) return 'boost';
+  return s.hs > F.hoverSpeed ? 'glide' : 'hover';
+}
+
 export function createFlight(F) {
   const s = {
     active: false, t: 0, vx: 0, vy: 0, vz: 0, yaw: 0, yawRate: 0, bank: 0, pitch: 0, prone: 0, speed: 0, hs: 0,
@@ -81,8 +91,9 @@ export function createFlight(F) {
 
     // up and down
     s.descend = !!inp.descend;
-    const up = (inp.jump ? 1 : 0) - (inp.descend ? 1 : 0);
-    let ty = up > 0 ? (s.boosting ? F.climbBoost : F.climbSpeed) : up < 0 ? -(s.boosting ? F.diveBoost : F.diveSpeed) : 0;
+    // (`lift`, -1 to 1: a guided flight climbs and sinks by as much as it needs, where a key is all or nothing)
+    const up = Number.isFinite(inp.lift) ? clamp(inp.lift, -1, 1) : (inp.jump ? 1 : 0) - (inp.descend ? 1 : 0);
+    let ty = up > 0 ? up * (s.boosting ? F.climbBoost : F.climbSpeed) : up * (s.boosting ? F.diveBoost : F.diveSpeed);
     if (s.fromGround && s.t < F.takeoffTime) ty = Math.max(ty, F.liftoff * (1 - s.t / F.takeoffTime));
     const alt = Number.isFinite(sense.y) && Number.isFinite(sense.groundY) ? sense.y - sense.groundY : 0;
     if (ty > 0 && alt > F.ceiling - 10) ty *= clamp((F.ceiling - alt) / 10, 0, 1);
@@ -107,15 +118,7 @@ export function createFlight(F) {
     s.fx.lines = F.lines * smooth(F.cruiseSpeed * 0.75, F.boostSpeed * 0.95, s.speed);
 
     // which move is on (the animation set); a move holds at least a moment so it never flickers
-    let ph;
-    if (s.t < F.takeoffTime) ph = 'takeoff';
-    else if (s.vy < -4 && -s.vy > hs * 0.45) ph = 'dive';
-    else if (s.vy > 3.5 && s.vy > hs * 0.45) ph = 'climb';
-    else if (s.bank > 0.3) ph = 'bankL';
-    else if (s.bank < -0.3) ph = 'bankR';
-    else if (s.boosting && hs > F.cruiseSpeed * 1.1) ph = 'boost';
-    else if (hs > F.hoverSpeed) ph = 'glide';
-    else ph = 'hover';
+    const ph = s.t < F.takeoffTime ? 'takeoff' : moveOf(s, F);
     s.phaseT += dt;
     if (ph !== s.phase && (s.phaseT > 0.12 || s.phase === 'takeoff')) { s.phase = ph; s.phaseT = 0; }
     return { x: s.vx, y: s.vy, z: s.vz };

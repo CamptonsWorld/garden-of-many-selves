@@ -23,7 +23,19 @@ a small place (a clearing or a room, 10 to 40 m) needs.
     least 80 cm wide, and no bare back to anything she can walk behind. `roam` in the place's file says where she starts
     and how far she may go; mark a mesh `userData.pass` if she should pass through it.
 
-Check: from the path, from the seat, walking (round the back too), at phone size, and beside the painting.
+12. **It also stands on the island** (`world/index.html`, notes in `island/design.md`). Every place is seen there from the
+    ground and from the air, so its back and its roofs count too. The path in is also the path out (`out.js`).
 
-Shared code: `world/src/places/kit.js` (paint, plants, stones, finish), `world/src/places/lumina.js` (her, standing in),
-`world/src/places/walk.js` (walking as her).
+Check: from the path, from the seat, walking (round the back too), at phone size, beside the painting, and on the island.
+
+After changing a place, bake it again and commit `world/island/`:
+`cd tools/island && npm install && node bake.mjs <place>` (under a minute; without a name it makes everything, two minutes).
+Then take its picture for the doorways: `node tools/shots/shoot.mjs vistas:<place> isle:isle-<place>`.
+
+Shared code in `world/src/places/`: `props.js` (the workshop: walls, arches, trees, lamps, water, cloth, small things),
+`living.js` (grass that bends and lies down underfoot, flowers with petals, falling petals, butterflies), `kit.js` (paint,
+stones, finish), `visit.js` (the page round a place: seat, buttons, panels, walking), `walk.js` (walking as Lumina or
+yourself), `out.js` (the path back to the island), `lumina.js` (her, standing in).
+
+Writing a paint (a shader) of your own: hand colour and light from corner to corner as `centroid varying`, and never raise a
+number that can fall below zero to a power (`pow(max(x, 0.0), n)`). Otherwise small leaves and petals leave black specks.

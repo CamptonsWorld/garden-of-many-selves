@@ -127,7 +127,7 @@
         ['intentions.html#plots', 'art/intention-walk/empty.webp', 'My garden plot', 'Plant a seed or tend an intention.']]],
       ['Together', [
         ['chat.html', 'art/campfire-small.webp', 'Garden Chat', 'The Campfire Circle, circles and friends.'],
-        ['world/index.html', 'ui/thumbs/way-3d.webp', 'Walk the Garden', m.walker === 'self' ? 'The 3D Garden, as your own figure.' : 'The 3D Garden, alone or with friends.'],
+        ['world/index.html', 'ui/thumbs/way-3d.webp', 'Fly over the Garden', m.walker === 'self' ? 'The whole island in 3D, as your own figure.' : 'The whole island in 3D, alone or with friends.'],
         ['familiar.html', 'ui/thumbs/moon-room.webp', 'An AI familiar', bonded.length === 1 ? `${bonded[0].name || 'One familiar'} is bonded with you.` : bonded.length ? `${bonded.length} familiars are bonded with you.` : 'Bring your own AI agent in, shown as AI.']]],
     ];
     $('pf-lanes').replaceChildren(...lanes.map(([title, items]) => node('section', { className: 'pf-lane' }, node('h2', { className: 'g-no-orn', textContent: title }),
