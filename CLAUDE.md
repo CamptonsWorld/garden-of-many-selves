@@ -65,8 +65,9 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 
 ## 4. How to make changes
 
-- Work on a fresh branch and open a pull request. `main` is the live site: merge only with a person's clear yes for
-  that PR. Assign PRs to `CamptonsWorld`.
+- Work on a fresh branch cut from `dev` and open a pull request into `dev`, where the next group of changes gathers
+  (since 23 Dec 2026). `main` is the live site: `dev` goes to `main` in one pull request, merged only with a person's
+  clear yes for that PR. After any change made straight to `main`, merge `main` into `dev`. Assign PRs to `CamptonsWorld`.
 - Stay in your area (`docs/STATE-OF-THE-GARDEN.md`, "What lives where"); ask before editing another area's files.
 - **Never edit `test/`**: it is the published copy of the 3D work (from the `lumina-intro-threshold` branch).
 - Use the shared pieces instead of rebuilding them: `GardenProfile` (join, picture, Garden file), `GardenCharacter`,
