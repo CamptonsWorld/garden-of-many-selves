@@ -3,9 +3,9 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import {
   bloomTexture, boulder, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
-  mergeGeometries, motes, noise, paints, petalTexture, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
+  mergeGeometries, motes, noise, overhead, paints, petalTexture, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
 } from './kit.js';
-import { butterflies, flowerHead, flowerPaint, Heads, lawn, petals } from './living.js';
+import { butterflies, flowerHead, flowerPaint, Heads, lawn, petals, tufts } from './living.js';
 
 const hex = (c) => new THREE.Color(c);
 /** Puts geometries of different makes into one mesh. */
@@ -51,15 +51,17 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   // ---- paint, made once when first asked for ----------------------------------------------------------------------------
   const made = new Map();
   const once = (key, make) => { if (!made.has(key)) made.set(key, make()); return made.get(key); };
+  /** Lets the light catch what is painted: what is dark lies deep. */
+  const relief = (m, k) => { if (!phone) { m.bumpMap = m.map; m.bumpScale = k; } return m; };
   const mats = {
-    get wood() { return once('wood', () => std({ map: paints.wood(1), roughness: 0.8 })); },
+    get wood() { return once('wood', () => relief(std({ map: paints.wood(1), roughness: 0.8 }), 1.2)); },
     get dark() { return once('dark', () => std({ map: paints.wood(9, '#5a3219', ['#2e170a', '#3f2111', '#7a4524', '#94582e', '#21100a']), roughness: 0.42 })); },
-    get bark() { return once('bark', () => std({ map: paints.bark(2) })); },
+    get bark() { return once('bark', () => relief(std({ map: paints.bark(2) }), 5)); },
     /** Bark with its own vertex tints (moss on the weather side). */
-    get mossBark() { return once('mossBark', () => std({ map: paints.bark(2), vertexColors: true })); },
-    get stone() { return once('stone', () => std({ map: paints.stone(3), vertexColors: true, roughness: 0.92 })); },
+    get mossBark() { return once('mossBark', () => relief(std({ map: paints.bark(2), vertexColors: true }), 5)); },
+    get stone() { return once('stone', () => relief(std({ map: paints.stone(3), vertexColors: true, roughness: 0.92 }), 2.4)); },
     /** Living rock: boulders and outcrops. */
-    get rock() { return once('rock', () => std({ map: paints.rock(6), vertexColors: true, roughness: 0.94 })); },
+    get rock() { return once('rock', () => relief(std({ map: paints.rock(6), vertexColors: true, roughness: 0.94 }), 2.4)); },
     /** Dressed stone: speckled, with no grain to it. Give it geometry that has been through `planar`. */
     get masonry() { return once('masonry', () => std({ vertexColors: true, roughness: 0.95, map: canvasTexture(256, 256, (g, W, H) => {
       const q = rng(14);
@@ -70,7 +72,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       g.fillStyle = '#6d6068';
       for (let i = 0; i < 120; i++) g.fillRect(q() * W, q() * H, q.in(1, 3), q.in(1, 3));
     }, { repeat: [1, 1] }) })); },
-    get brass() { return once('brass', () => std({ color: '#b98a3e', metalness: 0.75, roughness: 0.34, emissive: '#3a2206', emissiveIntensity: 0.5 })); },
+    get brass() { return once('brass', () => std({ color: '#c08d3a', metalness: 0.42, roughness: 0.36, emissive: '#3a2206', emissiveIntensity: 0.35 })); },
     get iron() { return once('iron', () => std({ color: '#2b2522', metalness: 0.5, roughness: 0.5 })); },
     get birch() {
       return once('birch', () => std({ map: canvasTexture(256, 512, (g, W, H) => {
@@ -142,7 +144,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
    * A floor of fitted, many-sided stones, painted: lay the material on a flat shape whose uv covers `size` metres square.
    * `tones`: the stones' colours; `gap`: the joint's colour; `moss`: how often a joint is green.
    */
-  function paving({ size = 9, step = 0.8, seed = 1, tones = ['#dcbf98', '#e6cdaa', '#cfae86', '#d8b78f'], gap = '#7c5c40', moss = 0.3, px = phone ? 1024 : 2048, rough = 0.92 } = {}) {
+  function paving({ size = 9, step = 0.8, seed = 1, tones = ['#dcbf98', '#e6cdaa', '#cfae86', '#d8b78f'], gap = '#7c5c40', moss = 0.4, px = phone ? 1024 : 2048, rough = 0.92 } = {}) {
     const r = rng(seed), n = Math.ceil(size / step) + 2, at = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) at.push([(i - 0.5 + (j % 2) * 0.5 + r.in(-0.27, 0.27)) * step, (j - 0.5 + r.in(-0.27, 0.27)) * step]);
     const cells = at.map(([x, y], k) => {
@@ -175,6 +177,14 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
         if (q() < 0.3) { g.globalAlpha = 0.5; g.strokeStyle = '#6b4a30'; g.lineWidth = 2 * (k / 230); g.beginPath(); let x = q.in(x0, x1), y = y0; g.moveTo(x, y); while (y < y1) { x += q.in(-9, 9) * (k / 230); y += q.in(6, 16) * (k / 230); g.lineTo(x, y); } g.stroke(); }
         g.restore(); g.globalAlpha = 1;
       });
+      if (relief) return;
+      // moss in the joints, spilling onto the stones where it is damp
+      for (const poly of cells) if (poly.length > 2) poly.forEach((a, i) => {
+        const b = poly[(i + 1) % poly.length], long = Math.hypot(b[0] - a[0], b[1] - a[1]), damp = noise((a[0] + b[0]) * 0.55 + seed, (a[1] + b[1]) * 0.55, 5);
+        if (damp > 0.24 + moss * 0.75) return;
+        for (let j = 0, n = Math.round(long / 0.022); j < n; j++) { const t = q(), x = a[0] + (b[0] - a[0]) * t + q.in(-0.022, 0.022), y = a[1] + (b[1] - a[1]) * t + q.in(-0.022, 0.022), e = q.in(0.006, 0.019) * k; g.globalAlpha = q.in(0.45, 0.95); g.fillStyle = q.pick(['#5a6a2c', '#74843a', '#8d9b48', '#47572a', '#66762f']); g.beginPath(); g.ellipse(x * k, y * k, e, e * 0.75, q() * 3, 0, TAU); g.fill(); }
+      });
+      g.globalAlpha = 1;
     };
     return std({ map: canvasTexture(px, px, draw(false)), bumpMap: canvasTexture(px / 2, px / 2, draw(true), { srgb: false }), bumpScale: 2.4, roughness: rough });
   }
@@ -226,12 +236,12 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       tree(m[0], x, z, { leaves: m[1], scale: r.in(...size), seed: 1 + Math.floor(r() * 90) });
     }
     if (plain) return;
-    // under them, bushes of the same greens, to fill the ground between the lawn and the far woods
-    const low = [], q = rng(seed + 400), most = Math.round(Math.min(64, count) * (phone ? 0.5 : 1));
-    for (let i = 0; i < tries && low.length < most; i++) {
-      const a = q() * TAU, d = lerp(from, Math.min(to, 25), q() ** 0.8), x = Math.sin(a) * d, z = Math.cos(a) * d;
-      if (pathDistance(x, z) < 1.7 || avoid?.(x, z) || low.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 1.3)) continue;
-      low.push([x, z]); thickets.push([x, z, q.in(0.75, 1.7), q.pick(mix)[1], Math.floor(q() * 2), q() * TAU, q() < 0.42]);
+    // under them, bushes of the same greens and ferns between, to fill the ground from the lawn to the far woods
+    const low = [], q = rng(seed + 400), most = Math.round(Math.min(130, count * 2.3) * (phone ? 0.45 : 1));
+    for (let i = 0; i < tries * 2 && low.length < most; i++) {
+      const a = q() * TAU, d = lerp(from * 0.92, Math.min(to, 23), q() ** 0.9), x = Math.sin(a) * d, z = Math.cos(a) * d, fernHere = q() < 0.4;
+      if (pathDistance(x, z) < 1.7 || avoid?.(x, z) || low.some(([bx, bz, f]) => Math.hypot(bx - x, bz - z) < (f || fernHere ? 0.75 : 1.2))) continue;
+      low.push([x, z, fernHere]); thickets.push({ x, z, s: fernHere ? q.in(0.8, 1.5) : q.in(0.75, 1.75) * (0.8 + d * 0.02), paint: q.pick(mix)[1], shape: Math.floor(q() * 2), yaw: q() * TAU, blooms: !fernHere && q() < 0.42, fern: fernHere });
     }
   }
   /**
@@ -271,26 +281,28 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
 
   // ---- what grows low -------------------------------------------------------------------------------------------------------
   const plants = { ferns: 0 };
+  let fernColor = '#7fa33d';
   /** Ferns at [x, z, size]. */
-  const ferns = (list, color = '#7fa33d') => { const c = deck(leaf('fern', color), { cast: false }); for (const [x, z, s, y] of list) fern(c, 100 + plants.ferns++, V(x, (y ?? ground(x, z)) - 0.02, z), s); };
+  const ferns = (list, color = '#7fa33d') => { fernColor = color; const c = deck(leaf('fern', color), { cast: false }); for (const [x, z, s, y] of list) fern(c, 100 + plants.ferns++, V(x, (y ?? ground(x, z)) - 0.02, z), s); };
   // where grass was asked for, and what it grows round; it is sown at the end, when everything stands (living.js)
   const lawns = [], stones = [], thickets = [];
   /** Grass from `from` metres out to `reach`, `gap` metres off the path, up to `size[1]` tall. */
   function grass({ reach = 12, from = 1.2, color = '#7d9440', size = [0.12, 0.3], avoid, gap = 0.5 } = {}) { lawns.push({ reach, from, color, size, avoid, gap }); }
   /** The kinds of flower a place's beds have. */
   const kindsHere = () => [...posies.keys()].map((k) => k.split('|')[0]).filter((k, i, all) => !/magnolia|clematis/.test(k) && all.indexOf(k) === i);
-  /** The bushes under the trees, all of one paint and shape at once, some of them in flower. */
+  /** The bushes and ferns under the trees, all of one paint and shape at once, some of the bushes in flower. */
   function bushes() {
     const shapes = grown('bush'), kinds = kindsHere(), r = rng(811), M = new THREE.Matrix4(), Y = V(0, 1, 0), turn = new THREE.Quaternion(), sets = new Map(), n = V(), at = V();
-    for (const b of thickets) { const key = `${b[4]}|${b[3].uuid}`; if (!sets.has(key)) sets.set(key, []); sets.get(key).push(b); }
-    for (const list of sets.values()) {
-      const m = new THREE.InstancedMesh(shapes[list[0][4]].leaves, list[0][3], list.length);
-      list.forEach(([x, z, s, , , yaw], i) => m.setMatrixAt(i, M.compose(at.set(x, ground(x, z) - 0.1, z), turn.setFromAxisAngle(Y, yaw), V(s, s * 0.86, s))));
+    const frond = once('fernShape', () => [5, 8].map((seed) => { const c = new Cards(); fern(c, seed, V(), 0.9, 10); return c.geometry(); })), green = leaf('fern', fernColor);
+    for (const b of thickets) { const g = (b.fern ? frond : shapes.map((k) => k.leaves))[b.shape], m = b.fern ? green : b.paint, key = `${g.uuid}|${m.uuid}`; if (!sets.has(key)) sets.set(key, { g, m, list: [] }); sets.get(key).list.push(b); }
+    for (const { g, m: paint, list } of sets.values()) {
+      const m = new THREE.InstancedMesh(g, paint, list.length);
+      list.forEach(({ x, z, s, yaw, fern: f }, i) => m.setMatrixAt(i, M.compose(at.set(x, ground(x, z) - (f ? 0.02 : 0.1), z), turn.setFromAxisAngle(Y, yaw), V(s, s * (f ? 1 : 0.86), s))));
       m.receiveShadow = true; m.frustumCulled = false; m.userData.pass = true; root.add(m);
     }
     if (!kinds.length) return;
     const t = new THREE.Color();
-    for (const [x, z, s, , , yaw, blooms] of thickets) {
+    for (const { x, z, s, yaw, blooms } of thickets) {
       if (!blooms) continue;
       const kind = kinds[Math.floor(yaw * 7) % kinds.length], c = heads(kind), y = ground(x, z);
       for (let i = 0, many = phone ? 16 : 30; i < many; i++) {
@@ -299,6 +311,45 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
         c.add(at.set(x + n.x * s * 1.05, y + s * (0.42 + n.y * 0.82), z + n.z * s * 1.05).addScaledVector(up, -size / 2), up.multiplyScalar(size), side.multiplyScalar(size), n, t.setScalar(r.in(0.8, 1.15)));
       }
     }
+  }
+  /**
+   * Moss, wherever stone or bark has been painted green and looks up: short and thick, so that a boulder's shoulder, a bench's
+   * back and the joints of a path have a soft edge against the light. Most of it goes near the path.
+   */
+  function moss() {
+    const grown2 = ['stone', 'rock', 'masonry', 'mossBark'].map((k) => made.get(k)).filter(Boolean), found = [], a = V(), b = V(), c = V(), n = V(), e = V(), t = [new THREE.Color(), new THREE.Color(), new THREE.Color()], r = rng(977);
+    let sum = 0;
+    root.traverse((m) => {
+      const g = m.geometry, col = g?.attributes.color, p = g?.attributes.position;
+      if (!col || !m.isMesh || !grown2.includes(m.material)) return;
+      m.updateWorldMatrix(true, false);
+      const idx = g.index, many = idx ? idx.count : p.count, get = (i) => (idx ? idx.getX(i) : i);
+      for (let i = 0; i < many; i += 3) {
+        const q = [get(i), get(i + 1), get(i + 2)];
+        q.forEach((k, j) => t[j].fromBufferAttribute(col, k));
+        t[0].add(t[1]).add(t[2]).multiplyScalar(1 / 3);
+        const green = t[0].g / Math.max(t[0].r, t[0].b * 1.6, 0.001);
+        if (green < 1.12) continue;
+        a.fromBufferAttribute(p, q[0]).applyMatrix4(m.matrixWorld); b.fromBufferAttribute(p, q[1]).applyMatrix4(m.matrixWorld); c.fromBufferAttribute(p, q[2]).applyMatrix4(m.matrixWorld);
+        n.crossVectors(e.copy(b).sub(a), c.clone().sub(a));
+        const area = n.length() / 2;
+        if (area < 1e-7) continue;
+        n.multiplyScalar(0.5 / area);
+        if (n.y < 0.16) continue;
+        const d = Math.min(pathDistance(a.x, a.z), Math.hypot(a.x, a.z) * 0.6), w = area * Math.min(1, (green - 1.05) * 2.4) / (1 + (d / 3.2) ** 2);
+        found.push([(sum += w), a.toArray(), b.toArray(), c.toArray(), n.toArray(), t[0].toArray()]);
+      }
+    });
+    if (!found.length) return;
+    const most = Math.min(phone ? 1600 : 7000, Math.round(sum * 900)), list = [];
+    for (let i = 0; i < most; i++) {
+      const w = r() * sum; let lo = 0, hi = found.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (found[mid][0] < w) lo = mid + 1; else hi = mid; }
+      const [, A, B, C, N, T] = found[lo]; let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+      const at = A.map((x, k) => x + (B[k] - x) * u + (C[k] - x) * v), f = noise(at[0] * 5, at[1] * 5, at[2] * 5), k = 0.62 + r() * 0.5, steep = Math.max(0.35, N[1]);
+      list.push([at[0], at[1] + 0.012, at[2], (0.55 + r() * 0.75) * (0.7 + 0.6 * f), T[0] * k * (0.85 + f * 0.5), T[1] * k, T[2] * k, N[0] / steep, N[2] / steep]);
+    }
+    root.add(tufts(list));
   }
   /** The flowers of a place come up here and there all over its lawn, in the kinds its beds have. */
   function wild() {
@@ -331,8 +382,8 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   /** Hanging bunches of wisteria: [x, y, z, length]. */
   function wisteria(list, kind = 'lilac') {
     const r = rng(431), c = deck(bloom(kind), { cast: false }), t = new THREE.Color();
-    for (const [x, y, z, l] of list) for (let i = 0, n = Math.round(l * 210); i < n; i++) {
-      const k = r() ** 0.8, a = r() * TAU, d = 0.075 * (1 - k) ** 0.6 + 0.008, s = 0.054 * (1 - k * 0.5);
+    for (const [x, y, z, l] of list) for (let i = 0, n = Math.round(l * 290); i < n; i++) {
+      const k = r() ** 0.8, a = r() * TAU, d = 0.105 * (1 - k) ** 0.6 + 0.008, s = 0.066 * (1 - k * 0.5);
       t.setScalar(0.75 + 0.35 * (1 - k));
       c.add(V(x + Math.cos(a) * d, y - k * l, z + Math.sin(a) * d), V(Math.cos(a) * 0.3, 1, Math.sin(a) * 0.3).multiplyScalar(s), V(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(s), V(Math.cos(a), 0.2, Math.sin(a)), t);
     }
@@ -387,29 +438,37 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       // from here on a unit is a metre: round the edge, and up from the trunks' feet. What crosses the seam is drawn on both sides.
       const both = (x, wide, draw) => { for (const o of [-round, 0, round]) if (x + o > -wide && x + o < round + wide) { g.save(); g.translate(x + o, 0); draw(); g.restore(); } };
       const toSun = (x) => { if (!sun) return -0.4; const d = ((sx - x + round * 1.5) % round) - round / 2; return clamp(d / 14, -1, 1); };
-      /** Leaves heaped round a point, bright on the side the light comes from. */
-      const clump = (y, rad, flat, cols, side, n, a, bits) => { for (let i = 0; i < n; i++) { const q = r() * TAU, d = Math.sqrt(r()), cx = Math.cos(q) * d, cy = Math.sin(q) * d, l = cy * 0.75 + cx * side * 0.6 + r.in(-0.5, 0.5), t = r.in(0.1, 0.24) * bits; g.globalAlpha = a * r.in(0.45, 1); g.fillStyle = l > 0.42 ? cols[1] : l < -0.28 ? cols[2] : cols[0]; g.beginPath(); g.ellipse(cx * rad, y + cy * rad * flat, t * 1.5, t, q + 1.2, 0, TAU); g.fill(); } };
+      // leaves in heaps, bright on the side the light comes from: painted once for each row and side, then laid down many times
+      const heap = (cols, side, bits) => {
+        const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = 192; c.height = 144;
+        for (let i = 0; i < 260; i++) {
+          const a = r() * TAU, d = Math.sqrt(r()) * (0.7 + 0.28 * Math.sin(a * 3 + bits * 9) * Math.sin(a * 5 + side)), cx = Math.cos(a) * d, cy = Math.sin(a) * d, l = cy * 0.75 + cx * side * 0.6 + r.in(-0.45, 0.45), t = r.in(2.4, 5.4) * bits;
+          q.globalAlpha = r.in(0.55, 1); q.fillStyle = l > 0.4 ? cols[1] : l < -0.24 ? cols[2] : cols[0]; q.beginPath(); q.ellipse(96 + cx * 92, 72 + cy * 68, t * 1.6, t, a + 1.2 + r.in(-0.6, 0.6), 0, TAU); q.fill();
+        }
+        return c;
+      };
+      const clump = (y, rad, flat, heaps, side, a) => { g.globalAlpha = a; g.drawImage(heaps[Math.round(side) + 1][Math.floor(r() * 2)], -rad * 1.12, y - rad * flat * 1.1, rad * 2.24, rad * flat * 2.2); };
       layers.forEach((cols, layer) => {
-        const k = layer / Math.max(1, layers.length - 1), rise = (1 - k) * 0.8, n = Math.round(58 - k * 16), sizeUp = 0.75 + k * 0.45;
+        const k = layer / Math.max(1, layers.length - 1), rise = (1 - k) * 0.8, n = Math.round(84 - k * 34), sizeUp = 0.75 + k * 0.45, heaps = [-1, 0, 1].map((side) => [1, 1.25].map((b) => heap(cols, side, b)));
         g.save(); g.setTransform(px, 0, 0, -py, 0, foot);
         for (let i = 0; i < n; i++) {
           const x = ((i + r.in(-0.9, 0.9)) / n) * round, wide = r.in(0.1, 0.27) * sizeUp * thick, tall = r.in(12, 18.5), lean = r.in(-1.3, 1.3), mid = r.in(-0.5, 0.5), white = r() < birch, at = (t) => lean * t * t + mid * Math.sin(t * Math.PI), side = toSun(x), limbs = [];
           both(x, 6, () => {
-            const bark = white ? ['#b9b2b6', '#cfc8c0', '#e2dbcd'][Math.min(2, layer)] : cols[2];
+            const bark = white ? ['#8b8496', '#a59d9f', '#c0b6a8'][Math.min(2, layer)] : cols[2];
             g.globalAlpha = 0.75 + k * 0.25; g.fillStyle = bark;
             g.beginPath(); for (let j = 0; j <= 14; j++) { const t = j / 14; g.lineTo(at(t) - wide * (1 - t * 0.7) * (1 + 1.5 * Math.exp(-t * 26)), rise + t * tall); } for (let j = 14; j >= 0; j--) { const t = j / 14; g.lineTo(at(t) + wide * (1 - t * 0.7) * (1 + 1.5 * Math.exp(-t * 26)), rise + t * tall); } g.fill();
             // the side the light is on, and the limbs
-            g.strokeStyle = white ? '#fff6ea' : cols[1]; g.lineCap = 'round'; g.globalAlpha = 0.2 + 0.32 * Math.abs(side); g.lineWidth = wide * 0.34; g.beginPath(); for (let j = 0; j <= 10; j++) { const t = j / 10; g.lineTo(at(t) + Math.sign(side || 1) * wide * (1 - t * 0.7) * 0.72, rise + t * tall); } g.stroke();
+            g.strokeStyle = white ? '#e6dccb' : cols[1]; g.lineCap = 'round'; g.globalAlpha = 0.2 + 0.32 * Math.abs(side); g.lineWidth = wide * 0.34; g.beginPath(); for (let j = 0; j <= 10; j++) { const t = j / 10; g.lineTo(at(t) + Math.sign(side || 1) * wide * (1 - t * 0.7) * 0.72, rise + t * tall); } g.stroke();
             g.globalAlpha = 0.75 + k * 0.25; g.strokeStyle = bark;
             if (!limbs.length) for (let j = 0, m = 3 + Math.floor(r() * 3); j < m; j++) limbs.push([r.in(0.3, 0.72), (j % 2 ? 1 : -1) * r.in(1.1, 3), r.in(1, 2.8)]);
             for (const [t, dx, dy] of limbs) { g.lineWidth = wide * (1.1 - t) * 1.1; g.beginPath(); g.moveTo(at(t), rise + t * tall); g.quadraticCurveTo(at(t) + dx * 0.6, rise + t * tall + dy * 0.3, at(t) + dx, rise + t * tall + dy); g.stroke(); }
             if (white) { g.fillStyle = '#51474a'; for (let j = 0; j < 30; j++) { const t = r(), w = wide * (1 - t * 0.7); g.globalAlpha = r.in(0.3, 0.8); g.fillRect(at(t) - w + r() * w * 0.9, rise + t * tall, w * r.in(0.3, 1), r.in(0.03, 0.09)); } }
           });
           // its crown, in heaps with sky between them
-          for (const [t, dx, dy] of [...limbs, [0.95, 0, 0.6], [0.8, r.in(-1.4, 1.4), 0.4]]) both(x + at(t) + dx, 6, () => clump(rise + t * tall + dy, r.in(0.9, 1.9) * (0.8 + sizeUp * 0.3), 0.66, cols, side, 34, 0.5 + k * 0.4, sizeUp));
+          for (const [t, dx, dy] of [...limbs, [0.95, 0, 0.6], [0.8, r.in(-1.4, 1.4), 0.4], [0.62, r.in(-2.2, 2.2), 0.8], [0.7, r.in(-2.6, 2.6), 0.2]]) both(x + at(t) + dx, 6, () => clump(rise + t * tall + dy, r.in(1, 2.1) * (0.8 + sizeUp * 0.3), 0.66, heaps, side, 0.7 + k * 0.3));
         }
         // what grows at their feet: bushes, lit along their tops, and flowers among them
-        for (let i = 0, m = 74; i < m; i++) { const x = r() * round, rad = r.in(0.5, 1.5) * sizeUp, side = toSun(x); both(x, 3, () => { clump(rise + rad * 0.3, rad, 0.62, cols, side, 26, 0.55 + k * 0.4, sizeUp * 0.8); if (flowers.length && r() < 0.5) for (let j = 0; j < 9; j++) { g.globalAlpha = 0.35 + k * 0.5; g.fillStyle = r.pick(flowers); g.beginPath(); g.ellipse(r.in(-rad, rad) * 0.8, rise + rad * r.in(0.3, 0.85), 0.07 * sizeUp, 0.07 * sizeUp, 0, 0, TAU); g.fill(); } }); }
+        for (let i = 0, m = 120; i < m; i++) { const x = r() * round, rad = r.in(0.5, 1.7) * sizeUp, side = toSun(x); both(x, 3, () => { clump(rise + rad * 0.3, rad, 0.62, heaps, side, 0.75 + k * 0.25); if (flowers.length && r() < 0.5) for (let j = 0; j < 9; j++) { g.globalAlpha = 0.35 + k * 0.5; g.fillStyle = r.pick(flowers); g.beginPath(); g.ellipse(r.in(-rad, rad) * 0.8, rise + rad * r.in(0.3, 0.85), 0.07 * sizeUp, 0.07 * sizeUp, 0, 0, TAU); g.fill(); } }); }
         g.fillStyle = cols[2]; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, -4); for (let i = 0; i <= 90; i++) g.lineTo((i / 90) * round, rise + 0.12 * Math.sin((i / 90) * TAU * 7 + layer) + 0.1); g.lineTo(round, -4); g.fill();
         g.restore(); g.globalAlpha = 1;
         // air between one row and the next
@@ -451,6 +510,9 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
             for (int i = 0; i < 2; i++) { float sc = i == 0 ? 75.0 : 170.0; vec3 g = d * sc, id = floor(g); float r = h(id + float(i) * 7.0); float on = step(1.0 - (i == 0 ? 0.035 : 0.05 + band * 0.2 * uMilky), r);
               vec3 ce = fract(g) - 0.5 - (vec3(h(id + 3.0), h(id + 5.0), h(id + 9.0)) - 0.5) * 0.5; float s = exp(-dot(ce, ce) * (i == 0 ? 46.0 : 34.0)); float tw = 0.65 + 0.35 * sin(uTime * (1.0 + r * 60.0 - 57.0) + r * 900.0);
               c += mix(vec3(0.75, 0.83, 1.0), vec3(1.0, 0.88, 0.7), h(id + 11.0)) * on * s * tw * (i == 0 ? 2.6 : 1.1) * uStars * up; } }
+          // now and then one falls
+          if (uStars > 0.0 && y > 0.05) { float turn = floor(uTime / 8.0), k = fract(uTime / 8.0) * 8.0; vec3 from = normalize(vec3(h(vec3(turn, 1.0, 2.0)) * 2.0 - 1.0, 0.5 + 0.4 * h(vec3(turn, 3.0, 4.0)), h(vec3(turn, 5.0, 6.0)) * 2.0 - 1.0)), way = normalize(cross(from, vec3(h(vec3(turn, 7.0, 8.0)) - 0.5, 1.0, 0.3)) - vec3(0.0, 0.45, 0.0));
+            float at = dot(d - from, way), off = length(d - from - way * at), head = k * 0.62; c += vec3(1.0, 0.95, 0.86) * 2.4 * uStars * clear * exp(-off * off * 260000.0) * smoothstep(head - 0.24, head, at) * step(at, head) * step(k, 1.5) * smoothstep(1.5, 0.7, k); }
           if (uMoonR > 0.0) { float a = acos(clamp(dot(d, uMoon), -1.0, 1.0)); vec3 s = d - uMoon; float face = 0.86 + 0.14 * fbm(s * (2.2 / uMoonR) * 1.2 + 4.0) * 2.0 - 0.1; c = mix(c, uMoonC * 2.1 * face, smoothstep(uMoonR, uMoonR * 0.93, a)); c += uMoonC * (exp(-a * 9.0) * 0.22 + exp(-a / uMoonR * 0.8) * 0.3); }
           gl_FragColor = vec4(c, 1.0); }`,
     });
@@ -459,14 +521,32 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
     befores.push((r, sc, cam) => s.position.copy(cam.position));
     return m;
   }
-  /** Rings of hills fading with distance: [radius, height, colour, seed, base]. */
-  function hills(list, { gap } = {}) {
+  /**
+   * Rings of hills fading with distance: [radius, height, colour, seed, base, trees]. They are wooded: crowns stand along their tops and
+   * down their sides, lit from the side `sun` is on.
+   */
+  function hills(list, { gap, sun, light = '#ffe2b4' } = {}) {
+    const woods2 = once('hillwoods', () => canvasTexture(1024, 256, (g, W, H) => {
+      const r = rng(37), f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#dcdcdc'); f.addColorStop(1, '#8c8c8c'); g.fillStyle = f; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 1500; i++) {
+        const y = (i / 1500) * (H + 20) - 8, x = r() * W, t = r.in(7, 17) * (0.6 + (y / H) * 0.7), lo = 96 + r() * 50;
+        for (const o of [-W, 0, W]) if (x + o > -30 && x + o < W + 30) {
+          g.globalAlpha = 0.5; g.fillStyle = '#4c4c4c'; g.beginPath(); g.ellipse(x + o, y + t * 0.5, t * 1.05, t * 0.8, 0, 0, TAU); g.fill();
+          g.globalAlpha = 0.9; g.fillStyle = `rgb(${lo},${lo},${lo})`; g.beginPath(); g.ellipse(x + o, y, t, t * 0.78, 0, 0, TAU); g.fill();
+          // (leaves in it: dark low down, bright on top)
+          for (let k = 0; k < 13; k++) { const a = k * 2.4 + i, d = Math.sqrt((k + 0.5) / 13), px = Math.cos(a) * d, py = Math.sin(a) * d; g.globalAlpha = 0.34; g.fillStyle = py < -0.1 ? '#ffffff' : py > 0.45 ? '#3c3c3c' : '#a8a8a8'; g.beginPath(); g.ellipse(x + o + px * t * 0.95, y + py * t * 0.72, t * 0.2, t * 0.13, a, 0, TAU); g.fill(); }
+        }
+      }
+      g.globalAlpha = 1;
+    }, { repeat: [1, 1] }));
+    const lit = hex(light), toward = sun ? Math.atan2(sun.x, sun.z) : 0, own2 = (n) => { const x = Math.sin(n * 127.1 + 11.3) * 43758.5453; return x - Math.floor(x); };
     for (const [rad, high, color, seed, base = -1, trees = 0.4] of list) {
-      const g = sheet(220, 1, (u, v, q) => {
-        const a = u * TAU, n = fbm(Math.cos(a) * 3 + seed, Math.sin(a) * 3, seed) + (noise(Math.cos(a) * 60 + seed, Math.sin(a) * 60) - 0.5) * trees * 0.16, cut = gap ? gap(a) : 1;
-        q.set(Math.sin(a) * rad, base + (1 - v) * high * n * cut, Math.cos(a) * rad);
-      });
-      add(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false }), { cast: false, get: false, order: -5 });
+      // (a hill's own line, and along it one round crown after another, each its own height)
+      const crowns = Math.round((rad * TAU) / 3.4), up = (a) => { const k = (a / TAU) * crowns, i = Math.floor(k), f = (k - i) * 2 - 1; return high * fbm(Math.cos(a) * 3 + seed, Math.sin(a) * 3, seed) + trees * (0.7 + 1.5 * own2((i % crowns) + seed * 31)) * Math.sqrt(Math.max(0, 1 - f * f)); };
+      const g = sheet(Math.min(1400, crowns * 6), 5, (u, v, q) => { const a = u * TAU; q.set(Math.sin(a) * rad, base + (1 - v) * up(a) * (gap ? gap(a) : 1), Math.cos(a) * rad); }, (u, v) => [u * Math.max(1, Math.round(rad * 0.05)), 1 - (v * up(u * TAU)) / 30 - seed * 0.13]), p = g.attributes.position, c = new Float32Array(p.count * 3), own = hex(color), t = new THREE.Color();
+      for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), k = sun ? Math.max(0, Math.cos(a - toward)) ** 3 : 0; t.copy(own).multiplyScalar(1.5).lerp(lit, k * 0.22); t.toArray(c, i * 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      add(g, new THREE.MeshBasicMaterial({ map: woods2, vertexColors: true, side: THREE.DoubleSide, fog: false }), { cast: false, get: false, order: -5 });
     }
   }
   /** Low drifting mist: soft sheets that face the eye. */
@@ -481,21 +561,27 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       updates.push(() => { s.position.x = x + Math.sin(time.value * 0.06 + p) * wide * 0.08; s.material.opacity = strength * (0.8 + 0.2 * Math.sin(time.value * 0.11 + p)); });
     }
   }
-  /** Shafts of light: [x, y, z, width, strength, lean, length]. */
+  /**
+   * Shafts of light: [x, y, z, width, strength, lean, length], where the middle of each is and how far it leans from upright. Each
+   * turns about itself to face the eye, so you can walk round it; it is streaked, moves a little, and thins as you step into it.
+   */
   function rays(list, color = '#ffd38a') {
-    const map = once('ray', () => canvasTexture(64, 256, (g, W, H) => {
-      const f = g.createLinearGradient(0, 0, 0, H);
-      f.addColorStop(0, 'rgba(255,255,255,.9)'); f.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = f; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'destination-in';
-      const e = g.createLinearGradient(0, 0, W, 0);
-      e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(0.5, 'rgba(0,0,0,1)'); e.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = e; g.fillRect(0, 0, W, H);
-    }));
-    list.forEach(([x, y, z, wide, k, lean = -0.5, l = 7], i) => {
-      const m = add(new THREE.PlaneGeometry(wide, l), new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: k, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }), { at: V(x, y, z), turn: [0, 0, lean], cast: false, get: false });
-      updates.push(() => (m.material.opacity = k * (0.75 + 0.25 * Math.sin(time.value * 0.3 + i))));
-    });
+    const at = [], way = [], how = [];
+    list.forEach(([x, y, z, wide, k, lean = -0.5, l = 7], i) => { at.push(x, y, z, wide); way.push(-Math.sin(lean), Math.cos(lean), 0, l); how.push(k, i * 7.31 + x); });
+    const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(1, 1, 1, 6);
+    g.index = quad.index; g.setAttribute('position', quad.attributes.position);
+    g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('way', new THREE.InstancedBufferAttribute(new Float32Array(way), 4)); g.setAttribute('how', new THREE.InstancedBufferAttribute(new Float32Array(how), 2));
+    g.instanceCount = list.length;
+    const m = add(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: time, uColor: { value: hex(color) } },
+      vertexShader: /* glsl */ `attribute vec4 at, way; attribute vec2 how; varying vec3 vP; varying float vK;
+        void main() { vec3 eye = cameraPosition - at.xyz, side = normalize(cross(way.xyz, eye) + vec3(1e-4)), p = at.xyz + way.xyz * position.y * way.w + side * position.x * at.w * (1.25 - position.y * 0.5);
+          float near = length(eye - way.xyz * dot(eye, way.xyz)); vK = how.x * smoothstep(0.3, 1.8, near); vP = vec3(position.x * 2.0, position.y + 0.5, how.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform vec3 uColor; uniform float uTime; varying vec3 vP; varying float vK;
+        float h(float x) { return fract(sin(x * 91.7) * 4373.5); } float n(float x) { float i = floor(x), f = fract(x); return mix(h(i), h(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+        void main() { float x = vP.x, side = (1.0 - x * x), streak = n(x * 4.0 + vP.z + uTime * 0.05) * 0.6 + n(x * 11.0 - vP.z - uTime * 0.09) * 0.4;
+          float k = vK * side * side * mix(0.35, 1.5, streak) * smoothstep(0.0, 0.45, vP.y) * smoothstep(1.0, 0.8, vP.y) * (0.8 + 0.2 * sin(uTime * 0.3 + vP.z)); gl_FragColor = vec4(uColor * k * 1.35, 1.0); }` }), { cast: false, get: false, order: 3 });
+    m.frustumCulled = false; m.userData.pass = true;
+    return m;
   }
   function dust(box, { count = 120, color = '#ffd98a', size = 0.022, seed = 7, drift: reach = 0.25 } = {}) {
     const p = motes(seed, Math.round(count * (phone ? 0.5 : 1)), new THREE.Box3(V(...box[0]), V(...box[1])), { color, size, drift: reach });
@@ -505,9 +591,10 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   }
 
   // ---- light ----------------------------------------------------------------------------------------------------------------------
-  /** The one great light of the place, with its shadow. */
-  function sunlight({ from, color = '#ffc678', strength = 4, reach = 8, at = [0, 0.5, 0], size = 2048 }) {
+  /** The one great light of the place, with its shadow. `leaves`: how deep the shade of what grows overhead is (0 to 1); `open`: how much light gets through it. */
+  function sunlight({ from, color = '#ffc678', strength = 4, reach = 8, at = [0, 0.5, 0], size = 2048, leaves = 0, open = 0.5 }) {
     const l = new THREE.DirectionalLight(color, strength), t = V(...at);
+    overhead.x = leaves; overhead.y = reach * 2; overhead.w = open;
     l.position.copy(V(...from).normalize().multiplyScalar(18)).add(t);
     l.target.position.copy(t);
     l.castShadow = true;
@@ -591,13 +678,15 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
     const g = hewn(w, high, d, seed, o.wear ?? 0.022), k = 0.86 + 0.28 * (((seed * 37) % 17) / 17), t = stoneTint(o.color, o.moss, seed);
     return tinted(g, (a, n, c) => { t(a, n, c); c.multiplyScalar(k); });
   };
+  /** What lies between the stones: dark, a little green, set back from their faces, so that no light shows through a wall. */
+  const mortar = (w, high, d, color = '#b3a48e', parts = 1) => { const b = hex(color).multiplyScalar(0.46), m = hex('#5c6c32'); return tinted(new THREE.BoxGeometry(w, high, d, parts, 1, 1).toNonIndexed(), (a, n, c) => c.copy(b).lerp(m, noise(a.x * 5, a.y * 5, a.z * 5) > 0.56 ? 0.55 : 0)); };
   /** An arch of wedge stones round the origin, in x and y, facing z. */
   function arch({ r = 1, thick = 0.26, deep = 0.4, n = 13, from = 0, to = Math.PI, seed = 1, color, moss = 0.35, key = 0 }) {
     const list = [], step = ((to - from) * r) / n;
     for (let i = 0; i < n; i++) {
       const k = key && i === (n - 1) / 2 ? key : 0, g = block(step * 0.97, thick + k, deep + k * 0.5, seed + i, { color, moss });
       g.translate(0, thick / 2 + k * 0.3, 0);
-      list.push(bend(g, r, from + (step * (i + 0.5)) / r));
+      list.push(bend(g, r, from + (step * (i + 0.5)) / r), bend(mortar(step * 1.03, thick * 0.8, deep * 0.82, color, 3).translate(0, thick / 2, 0), r, from + (step * (i + 0.5)) / r));
     }
     return join(list);
   }
@@ -611,8 +700,9 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       const y = y0 + (j + 0.5) * high, mid = (a + b) / 2;
       if (skip?.(radius ? from + mid / radius : from + mid, y, (b - a) / 2, high / 2)) continue;
       const g = block((b - a) * 0.975, high * 0.965, deep * r.in(0.92, 1.06), seed * 31 + list.length, { color, moss });
-      g.translate(0, y, 0);
-      list.push(radius ? bend(g, radius, from + mid / radius, true) : g.translate(from + mid, 0, 0));
+      const m = mortar(b - a + 0.02, high * 1.04, deep * 0.86, color, radius ? 3 : 1);
+      g.translate(0, y, 0); m.translate(0, y, 0);
+      if (radius) list.push(bend(g, radius, from + mid / radius, true), bend(m, radius, from + mid / radius, true)); else list.push(g.translate(from + mid, 0, 0), m.translate(from + mid, 0, 0));
     }
     return join(list);
   }
@@ -774,8 +864,8 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
           float d = texture2D(tDepth, (p - uBox.xy) / uBox.zw).r;
           vec2 m = vM.xy / vM.w + g * vec2(0.16, 0.3); vec2 mm = clamp(m, 0.002, 0.998); vec3 mir = texture2D(tMirror, mm).rgb * uTint;
           // the pool remembers another season: the left of its mirror turns to autumn
-          if (uAmber > 0.0) { float at = (p.x - uBox.x) / uBox.z + (n(p * 1.1) - 0.5) * 0.16, l = dot(mir, vec3(0.3, 0.55, 0.15)); vec2 q = mm * vec2(26.0, 20.0);
-            float leaves = smoothstep(0.44, 0.6, n(q) * 0.55 + n(q * 2.7 + 5.0) * 0.45) * smoothstep(0.25, 0.75, n(mm * 7.0 + 3.0) + 0.15);
+          if (uAmber > 0.0) { float at = (p.x - uBox.x) / uBox.z + (n(p * 1.1) - 0.5) * 0.16, l = dot(mir, vec3(0.3, 0.55, 0.15)); vec2 q = mm * vec2(46.0, 36.0);
+            float leaves = smoothstep(0.44, 0.6, n(q) * 0.55 + n(q * 2.7 + 5.0) * 0.45) * smoothstep(0.25, 0.75, n(mm * 9.0 + 3.0) + 0.1);
             mir = mix(mir, vec3(0.95, 0.4, 0.12) * (0.35 + l * 0.9), smoothstep(0.5, 0.18, at) * leaves * uAmber);
             mir = mix(mir, vec3(0.55, 0.42, 0.75) * (0.2 + l), exp(-pow((at - 0.5) * 6.0, 2.0)) * 0.5 * uAmber);
             mir = mix(mir, vec3(0.5, 0.72, 0.2) * (0.3 + l * 0.8), smoothstep(0.58, 0.8, at) * leaves * 0.7 * uAmber); }
@@ -827,14 +917,17 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
     return { mesh, uniforms: u, ripple(x, z, k = 1) { rings[next++ % 5].set(x, z, time.value, k); } };
   }
   /** A fall of water down a line of points, `wide` across. */
-  function fall(points, side, wide, { speed = 1, strength = 0.75 } = {}) {
+  function fall(points, side, wide, { speed = 1, strength = 0.75, clear = '#7fa09c' } = {}) {
     const path = new THREE.CatmullRomCurve3(points.map((p) => V(...p))), s = V(...side).normalize(), at = V();
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: time, uK: { value: strength }, uL: { value: path.getLength() / wide }, uS: { value: speed } },
+    // (threads of white over clear water, breaking up on the way down, and torn at the sides)
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: time, uK: { value: strength }, uL: { value: path.getLength() / wide }, uS: { value: speed }, uClear: { value: hex(clear) } },
       vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: /* glsl */ `uniform float uTime, uK, uL, uS; varying vec2 vUv; float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      fragmentShader: /* glsl */ `uniform float uTime, uK, uL, uS; uniform vec3 uClear; varying vec2 vUv; float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-        void main() { float v = vUv.y * uL; float k = n(vec2(vUv.x * 9.0, v * 1.4 - uTime * 2.2 * uS)) * 0.6 + n(vec2(vUv.x * 24.0, v * 3.0 - uTime * 3.6 * uS)) * 0.4; float e = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
-          vec3 c = mix(vec3(0.35, 0.52, 0.52), vec3(1.0, 0.99, 0.95), smoothstep(0.35, 0.75, k)); gl_FragColor = vec4(c, e * uK * (0.45 + 0.55 * smoothstep(0.25, 0.7, k))); }` });
+        void main() { float v = vUv.y * uL, x = vUv.x + (n(vec2(v * 1.3, 4.0)) - 0.5) * 0.05, t = uTime * uS;
+          float thread = n(vec2(x * 13.0, v * 0.9 - t * 1.9)) * 0.5 + n(vec2(x * 34.0, v * 1.7 - t * 3.1)) * 0.32 + n(vec2(x * 70.0, v * 3.6 - t * 4.4)) * 0.18, white = smoothstep(0.42, 0.68, thread + (vUv.y - 0.5) * 0.12);
+          float ragged = 0.1 + 0.12 * n(vec2(v * 3.0 - t * 2.4, 7.0)), e = smoothstep(0.0, ragged, vUv.x) * smoothstep(1.0, 1.0 - ragged, vUv.x) * smoothstep(0.0, 0.05, vUv.y);
+          vec3 c = mix(uClear, vec3(1.0, 0.99, 0.95), white * 0.92); gl_FragColor = vec4(c, e * uK * mix(0.34, 1.0, white)); }` });
     return add(sheet(6, 26, (u, v, q) => { path.getPointAt(v, at); q.copy(at).addScaledVector(s, (u - 0.5) * wide * (1 + 0.2 * v)); }, (u, v) => [u, v]), m, { cast: false, get: false, order: 2 });
   }
   /** Foam where water lands. */
@@ -858,7 +951,9 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       decks.clear();
       for (const { kind, o, heads: h } of posies.values()) if (h.list.length) { const [n, inner, outer, heart, round] = BLOOMS[kind]; root.add(h.mesh(once(`head|${kind}`, () => flowerHead(n, round)), flowerPaint(inner, outer, heart, { own: o.own ?? 0.06 }))); }
       posies.clear();
-      if (plain || !lawns.length) return;
+      if (plain) return;
+      moss();
+      if (!lawns.length) return;
       const l = lawn({ ground, soil: soilAt, path: pathDistance, beds: lawns, stones, phone, dense });
       root.add(l.root);
       befores.push((r, s, camera) => l.follow(camera.position));

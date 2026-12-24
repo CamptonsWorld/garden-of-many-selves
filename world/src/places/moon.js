@@ -182,12 +182,14 @@ async function build(w) {
         c += vec3(1.0, 0.88, 0.72) * path * smoothstep(0.45, 0.8, w) * 1.1 + vec3(0.6, 0.5, 0.75) * path * 0.07; gl_FragColor = vec4(c, 1.0); }` }), { at: [0, SEA, 0], cast: false, get: false }).frustumCulled = false;
   // the headland that runs down into the sea behind the gate
   const behind = (a) => ease((2.62 - a) / 0.35) * 0 + ease((a - 2.55) / 0.5) + ease((-a - 0.2) / 0.6);
-  w.hills([[62, 24, '#453a72', 4, SEA - 1, 0.8], [40, 17, '#2f2c58', 9, SEA - 1, 0.9], [31, 12, '#25274a', 15, SEA + 1, 1]], { gap: (a) => { const q = a > Math.PI ? a - TAU : a; return clamp(behind(q)); } });
-  w.mist([[-3, 0.6, -7.5, 8], [2, 0.5, -8.5, 8], [-6, 0.9, -3, 7], [6, -1, -6, 9], [-6, 0.8, 5, 6]], '#8c7cc0', 0.2);
+  w.hills([[62, 24, '#453a72', 4, SEA - 1, 0.8], [40, 17, '#2f2c58', 9, SEA - 1, 0.9], [31, 12, '#25274a', 15, SEA + 1, 1]], { sun: MOON, light: '#c9c4ff', gap: (a) => { const q = a > Math.PI ? a - TAU : a; return clamp(behind(q)); } });
+  w.mist([[-3, 0.6, -7.5, 8], [2, 0.5, -8.5, 8], [-6, 0.9, -3, 7], [6, -1, -6, 9], [-6, 0.8, 5, 6]], '#7f86cc', 0.16);
   w.dust([[-4, 0.2, -6], [4, 2.4, 6]], { count: 120, color: '#ffe2a0', size: 0.022, drift: 0.4 });
 
-  w.sunlight({ from: [3.4, 5.2, -6.5], color: '#b9b4ff', strength: 2.6, reach: 8, at: [0, 0.5, 0] });
-  w.soft({ sky: '#8f86cf', earth: '#4b3a44', strength: 1.75, fill: '#ffd9cc', fillStrength: 1.5, from: [-3, 4, 8] });
+  w.sunlight({ from: [3.4, 5.2, -6.5], color: '#c2ccff', strength: 4.6, reach: 8, at: [0, 0.5, 0], leaves: 0.5, open: 0.55 });
+  w.soft({ sky: '#7a8bd2', earth: '#4b3a44', strength: 1.4, fill: '#ffcfc0', fillStrength: 1.15, from: [-3, 4, 8] });
+  // blossom comes down through the moonlight
+  w.petals([-4.5, 0.02, -6], [3, 4.4, 7], ['#ffe8f3', '#f6cde1', '#e8c8f4'], { count: 130, size: 0.06, fall: 0.22, light: '#f4ecff', shade: '#7b7ab8' });
 
   let want = 0, lit = 0, next = 3;
   return {
@@ -215,7 +217,7 @@ const QUESTIONS = [
 ];
 visit({
   id: 'moon', name: 'Moon Garden', short: 'the garden', painted: '../explore.html#moon', sit: 'Step up to the gate', hello: 'Dreams leave images, not instructions. Write one down before it fades.',
-  lines: ['Finding the gate by moonlight', 'Waiting for the flowers to open'], background: '#4b4384', fog: ['#4d4488', 0.026], exposure: 1.16, finish: { warmth: 0.02, saturation: 1.14 }, build,
+  lines: ['Finding the gate by moonlight', 'Waiting for the flowers to open'], background: '#363d7a', fog: ['#363e7c', 0.026], exposure: 1.16, finish: { warmth: 0.02, saturation: 1.14 }, build,
   lumina: { at: [-0.32, null, -4.15], toward: [0, 3], sun: [3.4, 5.2, -6.5], sunColor: '#b9b4ff', sky: '#7d74b8', lamp: [0.9, 1.6, -3], lampStrength: 2.6 },
   roam: { from: [0.45, 7.8], face: [0.3, 0], at: [0, 0.8], reach: 8.2, light: 1.7, block: (x, z) => x > 4.2 + Math.max(0, z) * 0.12 || Math.hypot((x + 1.9) / 1.6, (z + 8.2) / 1.05) < 1 },
   views: {

@@ -194,14 +194,17 @@ async function build(w) {
 
   // ---- light, sky, valley ------------------------------------------------------------------------------------------------------------------------------------------
   const SUN = V(-6.5, 0.35, -8.6);
-  w.sky({ top: '#0b0f38', mid: '#312d78', low: '#7d4f96', ground: '#3b3260', clouds: '#c76a86', cloudAmount: 0.27, stars: 1.35, milky: 1.2, sun: SUN, sunColor: '#a84a28' });
-  w.hills([[70, 15, '#6a4b86', 3, -9, 0.5], [52, 13, '#4b3c74', 7, -10, 0.7], [38, 11, '#352f5e', 11, -10.5, 0.9], [27, 8, '#2a2a4c', 17, -9.5, 1]]);
+  w.sky({ top: '#0b0f38', mid: '#312d78', low: '#5b4488', ground: '#2f2a58', clouds: '#8d5f96', cloudAmount: 0.24, stars: 1.5, milky: 1.3, sun: SUN, sunColor: '#8a3d24' });
+  w.hills([[70, 15, '#6a4b86', 3, -9, 0.5], [52, 13, '#4b3c74', 7, -10, 0.7], [38, 11, '#352f5e', 11, -10.5, 0.9], [27, 8, '#2a2a4c', 17, -9.5, 1]], { sun: SUN, light: '#c98aa0' });
   w.mist([[-9, -2, -8, 15], [7, -2.4, -11, 16], [-14, -1.5, 0, 14], [12, -1.6, 1, 13], [-6, -1.3, 8, 7], [6.5, -1.2, 8, 8], [0, -2.6, -14, 18]], '#a795cf', 0.3);
   const doors = [[-1.75, 4.78], [1.75, 4.78]].map(([x, z], i) => w.lantern([x, 1.5, z], { scale: 1.1, strength: i ? 1.8 : 1.8, reach: 4 }));
   for (const [x, z] of [[-2.05, 6.0], [2.05, 6.0], [-2.1, 8.0]]) { const y = Math.max(w.ground(x, z), stair(z)); add(cut(w.join([w.block(0.42, 0.85, 0.42, x * 9 + z, pale).translate(0, 0.3, 0), w.block(0.52, 0.1, 0.52, x * 9 + z + 1, pale).translate(0, 0.76, 0)])), stone, { at: [x, y, z] }); w.lantern([x, y + 0.81, z], { scale: 1.15, light: false }); }
   w.lantern([-2.45, w.ground(-2.45, 10.2) + 0.78, 10.2], { scale: 1.7, strength: 4, reach: 6 });
-  w.sunlight({ from: [-5, 4.4, -4.2], color: '#c79be0', strength: 2.1, reach: 9, at: [0, 0.5, 1] });
-  w.soft({ sky: '#7d83cf', earth: '#55403c', strength: 1.6, fill: '#ffcdb0', fillStrength: 1.4, from: [2, 4, 9] });
+  w.sunlight({ from: [-5, 4.4, -4.2], color: '#aab6ff', strength: 3, reach: 9, at: [0, 0.5, 1] });
+  w.soft({ sky: '#6474c8', earth: '#5a3c2c', strength: 1.15, fill: '#ffbd8a', fillStrength: 1.35, from: [2, 4, 9] });
+  // lamplight on the books, and a few petals off the wisteria
+  w.flame(V(2.7, 1.7, -0.6), { color: '#ffae62', strength: 2.6, reach: 4.6, halo: 0 });
+  w.petals([-4.5, 0.02, -4], [4.5, 3.4, 7], ['#cbb0f2', '#e8d8ff', '#a98be0'], { count: 44, size: 0.05, fall: 0.2, light: '#ffe6d2', shade: '#6f6cb0' });
   w.flame(V(-2.2, 2.2, -2.2), { strength: 1.5, reach: 5, halo: 0 });
   w.dust([[-4, 0.2, -4], [4, 3, 5]], { count: 110, color: '#ffe0a0', size: 0.018 });
 
@@ -247,7 +250,7 @@ let carried = null;
 
 visit({
   id: 'intuition', name: 'Star Observatory', short: 'the table', painted: '../observatory.html', sit: 'Climb to the dome', hello: 'Amanda’s portrait is by the table. Ask her a question or look through the telescope.',
-  lines: ['Climbing the hill', 'Waiting for the stars'], background: '#3a3470', fog: ['#4c437f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
+  lines: ['Climbing the hill', 'Waiting for the stars'], background: '#2b2b62', fog: ['#38366f', 0.017], exposure: 1.14, finish: { warmth: 0.06, saturation: 1.1 }, build,
   lumina: { at: [-1.35, 0.05, -1.75], toward: [0, 3], sun: [-5, 4.4, -4.2], sunColor: '#c79be0', sky: '#6f6aa8', lamp: [0.9, 1.4, 0.3], lampStrength: 3.2 },
   roam: { from: [0.1, 9.6], face: [0, 0], at: [0, 2], reach: 8.8, eye: 2.8, light: 1.6, block: (x, z) => z < -1.1 && Math.hypot(x, z) > R - 0.5 },
   views: {

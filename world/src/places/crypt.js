@@ -152,7 +152,9 @@ async function build(w) {
   w.grass({ count: 7000, reach: 13, from: 4.9, color: '#83924a', gap: 0.5, size: [0.08, 0.2] });
 
   // ---- light ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: [-5, 8, 9], color: '#ffcf9e', strength: 2.4, reach: 8.5, at: [0, 0.4, 2] }); w.soft({ sky: '#a790bc', earth: '#57424e', strength: 1.6, fill: '#e6cfe6', fillStrength: 1.1, from: [1, 4, 9] });
+  w.sunlight({ from: [-5, 8, 9], color: '#ffc488', strength: 4.2, reach: 8.5, at: [0, 0.4, 2], leaves: 0.6, open: 0.54 }); w.soft({ sky: '#9484bc', earth: '#5a4040', strength: 1.3, fill: '#f2cfc4', fillStrength: 1.0, from: [1, 4, 9] });
+  w.petals([-5, 0.02, 3], [5, 4.6, 13], ['#d9b2ee', '#f3cfe4', '#e2b25a'], { count: 64, size: 0.06, light: '#ffe4c0', shade: '#8a7598' });
+  w.butterflies([[-2.2, 0.9, 6.4], [1.9, 0.9, 6.2], [1.6, 0.8, 9.4]], ['#c9a0f0', '#f3c56c', '#f0dcff'], { size: 0.08, light: '#ffe8cc' });
   const room = w.flame(V(0.1, 2.2, -0.4), { color: '#ffcf9c', strength: 2.2, reach: 5.2, size: 0.1, halo: 0 }), far = w.flame(V(D.x, 1.7, D.z + 1.5), { color: '#ffce9c', strength: 1.9, reach: 4, size: 0.1, halo: 0 });
   w.dust([[-2.6, 0.2, -8], [2.6, 2.4, 3]], { count: 120, color: '#ffd9a0', size: 0.016, reach: 0.4 });
 

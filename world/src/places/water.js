@@ -98,8 +98,8 @@ async function build(w) {
     clumps: [[-4.8, 4.4, 3.6, 1.4, 170], [-3.0, 3.75, 2.6, 0.8, 70], [-1.5, 3.95, 1.9, 0.75, 60], [0.0, 3.85, 1.2, 0.75, 56], [1.6, 3.75, 1.2, 0.7, 50], [2.9, 3.4, 0.9, 0.55, 40], [3.5, 3.0, 0.8, 0.3, 16], [-0.4, 3.2, 1.9, 0.3, 14], [0.9, 3.15, 1.7, 0.28, 12], [-1.6, 3.0, 2.0, 0.34, 18], [2.3, 2.92, 1.3, 0.32, 16]] });
   w.oldTree(19, [[7.8, -0.6, 1.2], [7.6, 1.2, 1.1], [7.0, 2.8, 1.2], [5.8, 4.1, 1.5], [4.3, 4.7, 1.9]], [0.5, 0.38, 0.28, 0.14, 0.03], { leaves: maple, size: 0.3, roots: 6, moss: 0.8, clumps: [[7.4, 4.6, 1.2, 1.2, 130], [5.8, 4.8, 1.5, 0.9, 100], [4.5, 4.6, 1.9, 0.6, 60]] });
   w.woods({ seed: 91, count: 64, tries: 3000, from: 6.5, to: 24, apart: 1.9, avoid: (x, z) => creekAt(x, z) < 0.6 || (z > 2.5 && Math.abs(x) < 4.6) || (Math.abs(x) < 1.3 && z < 0 && z > -8), mix: [['oak', green, 4], ['young', soft, 3], ['oak', cool, 2]] });
-  w.farWoods({ sky: ['#8f9a56', '#b3b45e', '#98a052', '#4a5c30'], layers: [['#9aa650', '#c3bf62', '#979a58'], ['#748c3c', '#a0a648', '#7e7c46'], ['#54703a', '#8a9a3e', '#665f3c']], mist: '#8f9a56', sun: V(-2, 3, -9), sunColor: ['rgba(255,240,180,1)', 'rgba(246,208,120,.6)', 'rgba(150,130,60,0)'], sunSize: 460, seed: 12, thick: 0.42 });
-  w.mist([[-4, 0.7, -5, 7], [2, 0.6, -8, 9], [6, 0.4, -5, 7], [-5, 0.8, 6, 5], [5.5, 0.2, 5, 5]], '#dfe3a8', 0.13);
+  w.farWoods({ sky: ['#2f4120', '#5f7030', '#93863e', '#263618'], layers: [['#6f8238', '#c8bd54', '#56633a'], ['#48662c', '#a0a63c', '#414c2a'], ['#2e4c20', '#7a8f2e', '#34361f']], mist: '#4c5c2a', sun: V(-2, 3, -9), sunColor: ['rgba(255,240,180,1)', 'rgba(246,208,120,.6)', 'rgba(150,130,60,0)'], sunSize: 560, seed: 12, thick: 0.62, flowers: ['#c79be0', '#e6b3d6', '#f3ead0'] });
+  w.mist([[-4, 0.7, -5, 7], [2, 0.6, -8, 9], [6, 0.4, -5, 7]], '#dfd79a', 0.09);
   w.rays([[-1.8, 3.4, -4.2, 1.0, 0.5, 0.42, 9], [-0.6, 3.5, -4.6, 0.7, 0.46, 0.38, 9], [0.8, 3.6, -4.9, 1.1, 0.4, 0.34, 9], [-3.2, 3.3, -4.4, 1.2, 0.26, 0.48, 9], [3.0, 3.4, -6, 0.9, 0.22, 0.3, 8]], '#ffe49a');
   w.ferns([[-2.3, 4.9, 0.8], [-1.55, 3.3, 0.45], [-3.2, 2.4, 0.6], [2.0, 4.3, 0.55], [2.5, 5.6, 0.7], [-2.1, -2.6, 0.75], [2.1, -2.6, 0.7], [6.2, 2.3, 0.75], [5.9, -2.6, 0.75], [2.4, -4.4, 0.6], [-3.6, -3.4, 0.7], [1.7, 7.2, 0.7], [-1.9, 7.3, 0.7]], '#93b441');
   w.spires([[-1.95, -2.25, 1.15, 'lupin', 7], [-2.9, -2.4, 0.8, 'lupin', 5], [1.95, -2.3, 1.1, 'lupin', 7], [2.35, -1.85, 0.75, 'lupin', 5], [-1.75, 4.35, 0.34, 'white', 8], [-1.5, 4.75, 0.3, 'white', 6], [2.2, 4.75, 0.36, 'white', 6], [-3.6, 3.0, 0.6, 'lupin', 5], [6.1, -3.6, 0.7, 'lupin', 8], [5.0, -6.3, 0.7, 'lupin', 8], [1.6, -6.2, 0.7, 'lupin', 8], [-4.6, -3.2, 0.7, 'lupin', 7]], '#7f9c3f');
@@ -121,8 +121,10 @@ async function build(w) {
   w.fallen(91, 34, (r) => { const a = r() * TAU, d = 1.75 * Math.sqrt(r()); return d > 0.5 ? [Math.sin(a) * d, POOL + 0.008, Math.cos(a) * d] : null; }, petal, [0.03, 0.055]);
 
   // ---- light ----------------------------------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: [-3.4, 7.4, -5.4], color: '#ffdd95', strength: 4.8, reach: 8.5, at: [0.4, 0, 0.6] });
-  w.soft({ sky: '#c9d6a8', earth: '#6b4c30', strength: 1.25, fill: '#fff0d2', fillStrength: 1.45, from: [2, 5, 9] });
+  w.sunlight({ from: [-6.2, 7.6, 0.8], color: '#ffd27e', strength: 7.6, reach: 8.5, at: [0.4, 0, 0.6], leaves: 0.7, open: 0.53 });
+  w.soft({ sky: '#a9c79c', earth: '#6b4c30', strength: 1.0, fill: '#ffe2ac', fillStrength: 1.15, from: [2, 5, 9] });
+  w.petals([-5, 0.02, -4], [5.5, 4.4, 8], ['#f7c3da', '#ffe7ef', '#c9d65c', '#e6cf62'], { count: 60, size: 0.055, light: '#fff0c4', shade: '#7f9a6c' });
+  w.butterflies([[-1.8, 0.8, 4.4], [2.1, 0.9, 4.4], [-2.5, 1.1, -1.8], [2.3, 1.2, -1.7], [5.7, 0.5, 2.6]], ['#f2d15e', '#b89cf0', '#7fc6e8', '#ffb37a'], { size: 0.08 });
   w.dust([[-4, 0.1, -4], [5, 3, 5]], { count: 170, color: '#fff0b0', size: 0.019 });
   const restLight = glow(V(0.4, 0.8, 0.4), 0.6, '#ffe6a6', 0); root.add(restLight);
 
@@ -176,7 +178,7 @@ const OFFERS = [
 ];
 visit({
   id: 'water', name: 'Healing Waters', short: 'the spring', painted: '../map.html#room-water', sit: 'Come to the spring', hello: 'Rest by the spring, visit the shrine, or look for a glimmer in the creek.',
-  lines: ['Following the sound of water', 'Letting the spring fill'], background: '#8f9a56', fog: ['#939c58', 0.027], exposure: 1.02, finish: { warmth: 0.1, saturation: 1.12 }, build,
+  lines: ['Following the sound of water', 'Letting the spring fill'], background: '#8f9a56', fog: ['#4a5a2a', 0.026], exposure: 1.02, finish: { warmth: 0.1, saturation: 1.12 }, build,
   lumina: { stand: false, at: [-2.15, null, -1.65], toward: [0.4, 5], sun: [-3.4, 7.4, -5.4], sunColor: '#ffdd95', sky: '#a5b088', lamp: [-1.2, 1.2, -1], lampStrength: 2.4 },
   roam: { from: [0.4, 9], face: [0.2, 0], at: [-0.4, 1.4], reach: 8, block: (x, z) => Math.hypot(x, z) < R || creekAt(x, z) < 0.12 },
   views: {

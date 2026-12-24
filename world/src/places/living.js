@@ -59,7 +59,7 @@ const BLADE = /* glsl */ `
   float t = position.y, tall = uTall * how.z * k, turn = how.y + own.y; vec2 out1 = vec2(cos(how.w + own.y), sin(how.w + own.y)), across = vec2(cos(turn), sin(turn));
   vec3 q = at.xyz; q.xz += vec2(position.x * cos(own.y) - position.z * sin(own.y), position.x * sin(own.y) + position.z * cos(own.y)) * uSpread;
   q.y -= dot(q.xz - at.xz, own.zw);
-  float bend = t * t; vec2 lean = out1 * (0.34 * how.z) + breeze(at.xyz) * (0.7 + 0.5 * fract(own.y * 7.0));
+  float bend = t * t; vec2 lean = out1 * (0.34 * how.z) + breeze(at.xyz) * (0.7 + 0.5 * fract(own.y * 7.0)) * uStill;
   vec2 away = q.xz - uTread.xz; float l = length(away), down = smoothstep(0.62, 0.12, l) * step(abs(at.y - uTread.y), 0.9); lean = mix(lean, away / max(l, 0.05) * 1.2, down);
   q.xz += lean * bend * tall + across * (how.x * uWide * min(1.0, 0.4 + k)); q.y += (t - 0.22 * bend * min(1.0, dot(lean, lean))) * tall * (1.0 - down * 0.62) - 0.03;
   vec3 side = vec3(across.x, 0.0, across.y), objectNormal = normalize(cross(side, vec3(lean.x * t * 2.0, 1.0, lean.y * t * 2.0))); if (dot(objectNormal, cameraPosition - q) < 0.0) objectNormal = -objectNormal;
@@ -72,12 +72,13 @@ const through = (much) => /* glsl */ `
   #endif
   #include <opaque_fragment>`;
 const ONE_NORMAL = 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;';
-function bladePaint({ wide, tall, from, to, spread }) {
+/** `still`: how much of the wind a blade feels. */
+function bladePaint({ wide, tall, from, to, spread, still = 1 }) {
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: time, uTread: tread, uWide: { value: wide }, uTall: { value: tall }, uFrom: { value: from }, uTo: { value: to }, uSpread: { value: spread } });
+    Object.assign(s.uniforms, { uTime: time, uTread: tread, uWide: { value: wide }, uTall: { value: tall }, uFrom: { value: from }, uTo: { value: to }, uSpread: { value: spread }, uStill: { value: still } });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec4 how, at, own, tint; uniform float uTime, uWide, uTall, uFrom, uTo, uSpread; uniform vec4 uTread; varying vec3 vTint; varying float vUp;\n${BREEZE}`)
+      .replace('#include <common>', `#include <common>\nattribute vec4 how, at, own, tint; uniform float uTime, uWide, uTall, uFrom, uTo, uSpread, uStill; uniform vec4 uTread; varying vec3 vTint; varying float vUp;\n${BREEZE}`)
       .replace('#include <beginnormal_vertex>', BLADE).replace('#include <begin_vertex>', 'vec3 transformed = q;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vTint; varying float vUp;')
@@ -130,6 +131,21 @@ export function lawn({ ground, soil, path, beds, stones = [], phone = false, den
   // (three.js's own light wants normals to be there, though each blade works out its own)
   for (const f of fields) { const g = f.mesh.geometry; g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); root.add(f.mesh); }
   return { root, /** Before each picture. */ follow(eye) { fields[0].follow(eye.x, eye.z); fields[1].follow(eye.x * 0.5, eye.z * 0.5); } };
+}
+
+/**
+ * Short growth on things that are not the ground: moss on a stone's shoulders, grass out of a wall. `list`: [x, y, z, size, r, g, b,
+ * nx, nz], the last two how the surface leans (its normal's x and z over its y).
+ */
+export function tufts(list, { tall = 0.05, wide = 0.0075, spread = 0.036, blades = 6, to = 12 } = {}) {
+  const n = list.length, shape = tuft(blades, 2, 21), g = new THREE.InstancedBufferGeometry(), at = new Float32Array(n * 4), own = new Float32Array(n * 4), tint = new Uint8Array(n * 4);
+  list.forEach(([x, y, z, s, cr, cg, cb, nx = 0, nz = 0], i) => { at.set([x, y, z, 0], i * 4); own.set([s, hash(i, 7, 5) * TAU, nx, nz], i * 4); tint.set([cr, cg, cb].map((v) => Math.min(255, v * 255)), i * 4); });
+  g.setAttribute('position', new THREE.Float32BufferAttribute(shape.pos, 3)); g.setAttribute('how', new THREE.Float32BufferAttribute(shape.how, 4)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(shape.pos.length), 3)); g.setIndex(shape.idx);
+  g.setAttribute('at', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('own', new THREE.InstancedBufferAttribute(own, 4)); g.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 4, true));
+  g.instanceCount = n;
+  const m = new THREE.Mesh(g, bladePaint({ wide, tall, from: 0, to, spread, still: 0.25 }));
+  m.frustumCulled = false; m.receiveShadow = true;
+  return m;
 }
 
 // ---- flowers --------------------------------------------------------------------------------------------------------------------------

@@ -207,7 +207,7 @@ async function build(w) {
   const hyd = [], balls = [[-2.6, 5.9, 0.62, 0.22], [-2.25, 6.15, 0.46, 0.2], [-2.95, 6.2, 0.5, 0.22], [-2.55, 6.5, 0.74, 0.21], [-3.2, 5.6, 0.8, 0.2]]; for (const [x, z, y, s] of balls) for (let i = 0; i < 60; i++) { const a = r() * TAU, e = Math.acos(1 - r() * 1.7), d = V(Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)); hyd.push([x + d.x * s, STEP + y + d.y * s * 0.8, z + d.z * s, 0.085, d.toArray()]); } w.blooms(hyd, 'white');
   w.grass({ count: 8000, reach: 14, from: 3.6, color: '#72873c', gap: 0.5, size: [0.08, 0.2] });
   w.sky({ top: '#5c4a94', mid: '#a272bc', low: '#f2a9a4', ground: '#4c4460', clouds: '#f0a3b4', cloudAmount: 0.56, sun: SUN, sunColor: '#8a4a3c', stars: 0.25 });
-  w.hills([[70, 13, '#8b78ab', 3, -2, 0.2], [52, 10, '#6f6293', 7, -2, 0.4], [38, 7, '#544f70', 11, -2, 1]]);
+  w.hills([[70, 13, '#8b78ab', 3, -2, 0.2], [52, 10, '#6f6293', 7, -2, 0.4], [38, 7, '#544f70', 11, -2, 1]], { sun: SUN, light: '#ffb7a8' });
   for (const [k, x, z, s, n] of [['oak', -8.4, -14, 1, 1], ['oak', -6.2, -17, 1.1, 2], ['young', -3.4, -16.4, 1, 3], ['oak', -0.6, -19, 1, 4], ['young', 1.6, -16.8, 0.9, 5], ['oak', 9.2, -17, 1.1, 6], ['young', 8.4, -12.4, 1, 7], ['oak', 9.0, -8.4, 0.9, 8], ['young', 6.6, -5.2, 0.8, 9], ['oak', -8.0, -6.4, 1, 10]]) w.tree(k, x, z, { leaves: n % 3 ? bough : plum, scale: s, seed: n * 7 });
   for (const [x, z, s, n] of [[-2.2, -13.0, 1, 1], [-0.4, -13.4, 0.8, 2], [1.4, -13.2, 0.9, 3], [2.4, -14.6, 1, 4], [-5.0, -12.6, 1.1, 5], [7.8, -14.0, 1.1, 6], [5.6, -10.4, 0.8, 7], [5.4, -7.4, 0.7, 8], [-4.2, -13.8, 1, 9], [-6.6, -10.4, 1, 10]]) w.tree('bush', x, z, { leaves: n % 2 ? bough : dusk, scale: s, seed: n * 5 });
   w.beds([[-1.9, -12.2, 'white', { count: 22, spread: 0.6 }], [0.2, -12.4, 'lilac', { count: 22, spread: 0.6 }], [2.2, -12.3, 'white', { count: 22, spread: 0.6 }], [-4.2, -10.4, 'white', { count: 22, spread: 0.6 }], [-4.4, -8.0, 'lilac', { count: 18, spread: 0.5 }], [4.7, -10.6, 'white', { count: 20, spread: 0.5 }], [4.9, -8.6, 'lilac', { count: 20, spread: 0.5 }], [-2.6, -5.6, 'white', { count: 18, spread: 0.5 }], [3.2, -6.4, 'white', { count: 18, spread: 0.5 }]], '#8a9d52');
@@ -216,8 +216,10 @@ async function build(w) {
   w.mist([[-1, 0.2, -13, 10], [5, 0.2, -11, 8], [-6, 0.4, -11, 8], [-5, 0.2, 8, 6], [5, 0.2, 8, 6]], '#c3a9cc', 0.17);
 
   // ---- light ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: [-6, 7, 8], color: '#ffc3a4', strength: 2.2, reach: 8.5, at: [0, 0.3, 1.5] });
-  w.soft({ sky: '#a797cc', earth: '#5a4448', strength: 1.7, fill: '#ecd4ea', fillStrength: 1.5, from: [1, 4, 9] });
+  w.sunlight({ from: [-6, 7, 8], color: '#ffbe98', strength: 3.6, reach: 8.5, at: [0, 0.3, 1.5], leaves: 0.55, open: 0.54 });
+  w.soft({ sky: '#9a92d0', earth: '#5a4448', strength: 1.4, fill: '#f0d0e0', fillStrength: 1.2, from: [1, 4, 9] });
+  w.petals([-6, 0.02, -13], [6, 4, 10], ['#d7b6f0', '#f4d4e8', '#fff0f4'], { count: 90, size: 0.06, fall: 0.22, light: '#ffe4e0', shade: '#8a7ab4' });
+  w.butterflies([[-2.6, 0.9, 5.6], [1.9, 0.8, 6.4], [-3.4, 1, -6.4], [3.4, 1, -6]], ['#c7a4f4', '#ffd6a2', '#9ec2f2'], { size: 0.08, light: '#ffe6dc' });
   const reading = w.flame(V(0.1, 1.75, -0.55), { color: '#ffdcae', strength: 1.25, reach: 2.8, size: 0.1, halo: 0 });
   w.dust([[-3.4, 0.2, -6], [3.4, 2.6, 5]], { count: 90, color: '#ffdf9a', size: 0.02, reach: 0.4 });
   const ember = [[-0.55, -1.0], [BOOK.x + 0.78, -0.99]].map(([x, z]) => { const g = glow(V(x, DESK + 0.1, z), 0.5, '#ffd58c', 0); root.add(g); return g; }), lit = [0, 0];

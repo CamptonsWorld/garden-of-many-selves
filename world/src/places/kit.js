@@ -33,6 +33,30 @@ export const fbm = (x, y, z = 0) => noise(x, y, z) * 0.55 + noise(x * 2.1, y * 2
 export const time = { value: 0 };
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('calm');
 
+// ---- light through leaves -----------------------------------------------------------------------------------------
+/**
+ * The leaves overhead: the great light of a place reaches the ground through them, in soft pools that move as the boughs do.
+ * x: how deep their shade is (0: open sky), y: metres across the light's own picture, z: the clock, w: how much light gets by.
+ * It is worked out in every lit paint at once, so whatever stands in the wood is dappled together.
+ */
+export const overhead = { x: 0, y: 16, get z() { return time.value; }, w: 0.5 };
+for (const k of ['standard', 'physical', 'lambert', 'phong', 'toon']) if (THREE.ShaderLib[k]) THREE.ShaderLib[k].uniforms.gardenLeaves = { value: overhead };
+THREE.ShaderChunk.shadowmap_pars_fragment = /* glsl */ `
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+  uniform vec4 gardenLeaves;
+  float leafHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float leafNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(leafHash(i), leafHash(i + vec2(1.0, 0.0)), f.x), mix(leafHash(i + vec2(0.0, 1.0)), leafHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float throughLeaves(vec2 at) {
+    if (gardenLeaves.x <= 0.0) return 1.0;
+    vec2 p = (at - 0.5) * gardenLeaves.y; float t = gardenLeaves.z;
+    p += 0.07 * vec2(sin(t * 0.6 + p.y * 1.3), cos(t * 0.47 + p.x * 1.1));
+    float light = leafNoise(p * 0.62 + 17.0) * 0.5 + leafNoise(p * 2.7 + 40.0) * 0.36 + leafNoise(p * 6.3 + 71.0) * 0.14;
+    return mix(1.0, 0.1 + 1.4 * smoothstep(-0.1, 0.1, light - 1.0 + gardenLeaves.w), gardenLeaves.x);
+  }
+#endif
+` + THREE.ShaderChunk.shadowmap_pars_fragment;
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('vDirectionalShadowCoord[ i ] ) : 1.0;', 'vDirectionalShadowCoord[ i ] ) * throughLeaves( vDirectionalShadowCoord[ i ].xy ) : 1.0;');
+
 // ---- painted textures -------------------------------------------------------------------------------------------
 export function canvasTexture(w, h, draw, { repeat, srgb = true } = {}) {
   const c = document.createElement('canvas');
@@ -90,13 +114,24 @@ export const paints = {
       g.globalAlpha = 1;
     }, { repeat: [1, 1] });
   },
+  /** Bark in long uneven plates, each lit along one side with a dark cleft at the other, and lichen here and there. */
   bark(seed = 2) {
     return canvasTexture(256, 512, (g, w, h) => {
       const r = rng(seed);
-      g.fillStyle = '#4a3c2c';
+      g.fillStyle = '#5d4833';
       g.fillRect(0, 0, w, h);
-      strokes(g, w, h, r, 520, ['#2c2219', '#5e4d38', '#776247', '#3a2e21', '#4b4d2c'], { len: [40, 130], wide: [3, 11], angle: Math.PI / 2, spread: 0.16, alpha: [0.15, 0.5] });
-      strokes(g, w, h, r, 150, ['#17110b'], { len: [40, 120], wide: [1, 4], angle: Math.PI / 2, spread: 0.2, alpha: [0.3, 0.7] });
+      strokes(g, w, h, r, 420, ['#3a2b1e', '#7a6146', '#927657', '#4b3927', '#5f6238'], { len: [40, 130], wide: [3, 11], angle: Math.PI / 2, spread: 0.16, alpha: [0.15, 0.5] });
+      g.lineCap = 'round';
+      for (let i = 0; i < 86; i++) {
+        const x = r() * w, y = r() * h, l = r.in(44, 140), t = r.in(6, 15), bow = r.in(-8, 8), wood = r.pick(['#6e553c', '#7d6246', '#604a34', '#85694a']);
+        for (const ox of [-w, 0, w]) for (const oy of [-h, 0]) {
+          if (x + ox < -20 || x + ox > w + 20 || y + oy + l < 0) continue;
+          const plate = (dx, wide, colour, alpha) => { g.globalAlpha = alpha; g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); g.moveTo(x + ox + dx, y + oy); g.quadraticCurveTo(x + ox + dx + bow, y + oy + l / 2, x + ox + dx + bow * 0.2, y + oy + l); g.stroke(); };
+          plate(t * 0.62, t * 0.42, '#1c130b', 0.7); plate(0, t, wood, 0.55); plate(-t * 0.26, t * 0.36, '#a38560', 0.5); plate(-t * 0.42, 1.3, '#d2b688', 0.5);
+        }
+      }
+      for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h, s = r.in(4, 13); for (let k = 0; k < 12; k++) { const a = r() * TAU, d = s * Math.sqrt(r()); g.globalAlpha = r.in(0.1, 0.34); g.fillStyle = r.pick(['#b7bb98', '#9fa87c', '#cfcdb2']); g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * 1.4, r.in(1.2, 3.6), r.in(1, 3), a, 0, TAU); g.fill(); } }
+      g.globalAlpha = 1;
     }, { repeat: [1, 1] });
   },
   /** Old bark, as the map paints the great Tree: long ropes of warm wood side by side, dark in the clefts between. */
@@ -115,13 +150,24 @@ export const paints = {
       strokes(g, w, h, r, 260, [tones.deep, tones.high, tones.low, '#5d5a33'], { len: [14, 60], wide: [1, 4], angle: Math.PI / 2, spread: 0.16, alpha: [0.12, 0.4] });
     }, { repeat: [1, 1] });
   },
+  /** Old worked stone: stains, pits, hair cracks with one lit edge, and rosettes of lichen. */
   stone(seed = 3, base = '#b5aa9a', colours = ['#968b7c', '#c9bda9', '#ddd0b9', '#857b6e', '#a59b88', '#b4a9b8']) {
     return canvasTexture(512, 512, (g, w, h) => {
-      const r = rng(seed);
+      const r = rng(seed), round = (x, y, s, draw) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) if (x + ox > -s && x + ox < w + s && y + oy > -s && y + oy < h + s) { g.save(); g.translate(x + ox, y + oy); draw(); g.restore(); } };
       g.fillStyle = base;
       g.fillRect(0, 0, w, h);
       strokes(g, w, h, r, 900, colours, { len: [10, 70], wide: [4, 18], angle: 0.4, spread: 1.4, alpha: [0.08, 0.3] });
-      strokes(g, w, h, r, 90, ['#4b443d'], { len: [20, 90], wide: [0.6, 1.8], angle: 0.6, spread: 1.6, alpha: [0.2, 0.55] });
+      for (let i = 0; i < 34; i++) { const x = r() * w, y = r() * h, s = r.in(30, 95), dark = r() < 0.58, a = r.in(0.12, 0.34); round(x, y, s, () => { const f = g.createRadialGradient(0, 0, 0, 0, 0, s), c = dark ? '78,66,54' : '244,232,208'; f.addColorStop(0, `rgba(${c},${a})`); f.addColorStop(0.6, `rgba(${c},${a * 0.6})`); f.addColorStop(1, `rgba(${c},0)`); g.fillStyle = f; g.fillRect(-s, -s, s * 2, s * 2); }); }
+      for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = r.in(0.9, 3.2); round(x, y, 5, () => { g.globalAlpha = 0.5; g.fillStyle = '#5a4e42'; g.beginPath(); g.ellipse(0, 0, s, s * 0.8, 0, 0, TAU); g.fill(); g.globalAlpha = 0.45; g.fillStyle = '#fbf1dc'; g.beginPath(); g.ellipse(0.8, s * 0.8 + 0.6, s * 0.8, s * 0.35, 0, 0, TAU); g.fill(); }); }
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let i = 0; i < 11; i++) {
+        let x = r() * w, y = r() * h, a = r() * TAU; const pts = [[0, 0]], n = Math.floor(r.in(5, 13)); let u = 0, v = 0;
+        for (let k = 0; k < n; k++) { a += r.in(-0.75, 0.75); u += Math.cos(a) * r.in(9, 26); v += Math.sin(a) * r.in(9, 26); pts.push([u, v]); }
+        const line = (dx, dy, colour, wide, alpha) => round(x, y, 330, () => { g.globalAlpha = alpha; g.strokeStyle = colour; g.lineWidth = wide; g.beginPath(); pts.forEach(([p, q], k) => (k ? g.lineTo(p + dx, q + dy) : g.moveTo(p + dx, q + dy))); g.stroke(); });
+        line(1.3, 1.6, '#fff3da', 1.4, 0.4); line(0, 0, '#3d332a', r.in(1.1, 2.4), 0.66);
+      }
+      for (let i = 0; i < 24; i++) { const x = r() * w, y = r() * h, s = r.in(7, 24), tone = r.pick([['#d5d6b4', '#bcc39a'], ['#d8bd6c', '#c39f4a'], ['#c8cbb8', '#a8b08e']]); for (let k = 0; k < 20; k++) { const a = r() * TAU, d = s * (0.45 + 0.55 * r()), t = r.in(1.2, 4.2), al = r.in(0.18, 0.5); round(x + Math.cos(a) * d, y + Math.sin(a) * d, 6, () => { g.globalAlpha = al; g.fillStyle = tone[k % 2]; g.beginPath(); g.ellipse(0, 0, t, t * 0.75, a, 0, TAU); g.fill(); }); } }
+      g.globalAlpha = 1;
     }, { repeat: [1, 1] });
   },
   /** Living rock, as the map paints it: many-sided faces, each its own grey, dark cracks between them and one lit rim. */
@@ -153,12 +199,16 @@ export const paints = {
       g.globalAlpha = 1;
     }, { repeat: [1, 1] });
   },
+  /** Soil under trees: crumbs, small stones, old leaves lying about. The place gives it its colour. */
   ground(seed = 4) {
     return canvasTexture(512, 512, (g, w, h) => {
-      const r = rng(seed);
-      g.fillStyle = '#b4afa2';
+      const r = rng(seed), round = (x, y, s, draw) => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) if (x + ox > -s && x + ox < w + s && y + oy > -s && y + oy < h + s) { g.save(); g.translate(x + ox, y + oy); draw(); g.restore(); } };
+      g.fillStyle = '#b0ab9e';
       g.fillRect(0, 0, w, h);
-      strokes(g, w, h, r, 2400, ['#8b8778', '#cfc8b4', '#e0d9c4', '#7b766a', '#d2cab4', '#a39f8b'], { len: [6, 26], wide: [2, 8], spread: 3.2, alpha: [0.12, 0.4] });
+      strokes(g, w, h, r, 2200, ['#8b8778', '#cfc8b4', '#e0d9c4', '#7b766a', '#d2cab4', '#a39f8b'], { len: [6, 26], wide: [2, 8], spread: 3.2, alpha: [0.12, 0.4] });
+      for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, s = r.in(2.5, 7), a = r() * TAU, k = r.in(0.6, 0.9), tone = r.pick(['#c9c4b6', '#b5afa0', '#ded8c8']); round(x, y, 12, () => { g.globalAlpha = 0.45; g.fillStyle = '#5a554b'; g.beginPath(); g.ellipse(1.2, 1.8, s, s * k, a, 0, TAU); g.fill(); g.globalAlpha = 0.85; g.fillStyle = tone; g.beginPath(); g.ellipse(0, 0, s, s * k, a, 0, TAU); g.fill(); g.globalAlpha = 0.5; g.fillStyle = '#f7f1e2'; g.beginPath(); g.ellipse(-s * 0.25, -s * 0.3, s * 0.45, s * 0.28, a, 0, TAU); g.fill(); }); }
+      for (let i = 0; i < 230; i++) { const x = r() * w, y = r() * h, s = r.in(6, 14), a = r() * TAU, k = r.in(0.26, 0.42), tone = r.pick(['#d8ceb2', '#968f7e', '#efe6cb', '#7d7667', '#c2b898']), o = r.in(0.35, 0.8); round(x, y, 18, () => { g.rotate(a); g.globalAlpha = o * 0.5; g.fillStyle = '#4e4a41'; g.beginPath(); g.ellipse(1, 2, s, s * k, 0, 0, TAU); g.fill(); g.globalAlpha = o; g.fillStyle = tone; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * k * 2, s, 0); g.quadraticCurveTo(0, s * k * 2, -s, 0); g.fill(); g.globalAlpha = o * 0.6; g.strokeStyle = '#6b6456'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s * 1.15, 0); g.stroke(); }); }
+      g.globalAlpha = 1;
     }, { repeat: [1, 1] });
   },
   cloth(seed, base, colours, weave = 0.16) {
@@ -473,15 +523,16 @@ export function boulder(seed, moss = 0.7, detail = 12) {
   o.setAttribute('color', new THREE.BufferAttribute(colour, 3));
   return o;
 }
-/** A flagstone: an uneven rounded slab, a little proud of the soil. */
+/** A flagstone: split stone, uneven on top and chipped along its edge, a little proud of the soil, with moss creeping in from the joints. */
 export function flagstone(seed, rx, rz) {
-  const r = rng(seed), n = 6 + Math.floor(r() * 3), pts = [];
-  for (let i = 0; i < n; i++) { const a = ((i + (r() - 0.5) * 0.5) / n) * TAU, k = r.in(0.84, 1.08); pts.push(V(Math.cos(a) * rx * k, 0, Math.sin(a) * rz * k)); }
-  const ring = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.35).getPoints(26).slice(0, -1), m = ring.length;
+  const r = rng(seed), n = 5 + Math.floor(r() * 3), pts = [];
+  for (let i = 0; i < n; i++) { const a = ((i + (r() - 0.5) * 0.62) / n) * TAU, k = r.in(0.84, 1.12); pts.push(V(Math.cos(a) * rx * k, 0, Math.sin(a) * rz * k)); }
+  const ring = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.2).getPoints(34).slice(0, -1), m = ring.length, tip = [r.in(-0.05, 0.05), r.in(-0.05, 0.05)];
   const pos = [0, 0.03, 0], uv = [seed * 0.13, seed * 0.29], idx = [];
-  [[0.55, 0.032], [0.88, 0.026], [0.98, 0.006], [1.02, -0.07]].forEach(([k, y], j) => ring.forEach((q, i) => {
-    pos.push(q.x * k, y + (j < 2 ? (noise(q.x * k * 6 + seed, q.z * k * 6) - 0.5) * 0.016 : 0), q.z * k);
-    uv.push(q.x * k * 0.9 + seed * 0.13, q.z * k * 0.9 + seed * 0.29);
+  [[0.4, 0.034], [0.72, 0.033], [0.9, 0.029], [0.97, 0.014], [1.01, -0.07]].forEach(([k, y], j) => ring.forEach((q, i) => {
+    const e = noise(q.x * 14 + seed, q.z * 14, 3) - 0.5, x = q.x * (k + (j > 1 && j < 4 ? e * 0.07 : 0)), z = q.z * (k + (j > 1 && j < 4 ? e * 0.07 : 0));
+    pos.push(x, y + (j < 3 ? (noise(x * 7 + seed, z * 7) - 0.5) * 0.024 + x * tip[0] + z * tip[1] : j === 3 ? e * 0.02 : 0), z);
+    uv.push(x * 0.9 + seed * 0.13, z * 0.9 + seed * 0.29);
     const a = 1 + j * m + i, b = 1 + j * m + ((i + 1) % m);
     if (j === 0) idx.push(0, b, a);
     else idx.push(a - m, b - m, a, b - m, b, a);
@@ -491,10 +542,11 @@ export function flagstone(seed, rx, rz) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const tone = r.in(0.78, 1.12), warm = r();
+  const tone = r.in(0.72, 1.14), warm = r(), old = r.in(0.62, 0.95);
   return tinted(g, (a, nn, c) => {
-    c.setRGB(0.72 * tone * (1 + warm * 0.08), 0.66 * tone, 0.57 * tone * (1.06 - warm * 0.1));
-    c.lerp(MOSS, ease((Math.hypot(a.x / rx, a.z / rz) - 0.78 + (noise(a.x * 9, a.z * 9, seed) - 0.5) * 0.4) * 3) * 0.75);
+    const f = fbm(a.x * 5 + seed, a.z * 5, seed), l = Math.hypot(a.x / rx, a.z / rz);
+    c.setRGB(0.72 * tone * (1 + warm * 0.08), 0.66 * tone, 0.57 * tone * (1.06 - warm * 0.1)).multiplyScalar(0.74 + f * 0.52);
+    c.lerp(f > 0.55 ? MOSS2 : MOSS, ease((l - old + (noise(a.x * 11, a.z * 11, seed) - 0.5) * 0.62) * 3.4) * 0.85);
   });
 }
 

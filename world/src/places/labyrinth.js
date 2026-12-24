@@ -46,7 +46,7 @@ async function build(w) {
     shape: (x, z, y) => y + M.y * ease((-z - 4.8) / 3.6) - 0.34 * ease(1.25 - Math.abs(x - brook(z)) / 0.74) * ease((2.4 - z) / 1.2) * ease((z + 5.4) / 1.2) + 0.16 * Math.max(0, 1 - (Math.hypot(x - HUB.x, z - HUB.z) / 0.9) ** 2) });
 
   // ---- hedges: one way of growing them, for the garden and the maze --------------------------------------------------------
-  const green = leaf('spray', '#8fb35e', { glow: 1.3, sway: 0.006 });
+  const green = leaf('spray', '#a3c25c', { glow: 1.5, sway: 0.006 });
   const grown = (points, { high = 0.8, wide = 0.6, seed = 1, seg = 60, foot = (x, z) => w.ground(x, z) - 0.06, close = 0.8 }) => {
     const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => V(x, 0, z))), long = curve.getLength(), q = Math.min(0.5, (wide * close) / long) * 2, P = V(), T = V();
     const at = (u, v, o) => {
@@ -55,7 +55,7 @@ async function build(w) {
       const n = 1 + (fbm(P.x * 1.7 + c * 0.9 + seed, P.z * 1.7 + s * 1.4) - 0.5) * 0.3, a = Math.sign(c) * Math.abs(c) ** 0.55 * (wide / 2) * (0.12 + 0.88 * cap) * n, y = Math.abs(s) ** 0.5 * tall * (0.5 + 0.5 * cap) * (0.94 + n * 0.06);
       return o.set(P.x - T.z * a, foot(P.x, P.z) + y, P.z + T.x * a);
     };
-    return { at, long, high: typeof high === 'function' ? high(0.5) : high, wide, seed, body: () => tinted(sheet(seg, 16, (u, v, o) => at(u, v, o)), (p, n, c) => c.set('#2c4330').lerp(new THREE.Color('#55743f'), ease(n.y * 0.6 + 0.3))) };
+    return { at, long, high: typeof high === 'function' ? high(0.5) : high, wide, seed, body: () => tinted(sheet(seg, 16, (u, v, o) => at(u, v, o)), (p, n, c) => c.set('#31482c').lerp(new THREE.Color('#5f7f3e'), ease(n.y * 0.6 + 0.35))) };
   };
   const leafy = (h, cards, per, size = 0.13) => {
     const r = rng(h.seed * 13 + 5), n = Math.round(h.long * (h.high * 2 + h.wide) * per * (w.phone ? 0.6 : 1)), p = V(), a = V(), b = V(), t = new THREE.Color(), far = [0];
@@ -68,7 +68,7 @@ async function build(w) {
       const out = V().crossVectors(a, b).normalize(); if (out.lengthSq() < 0.5) continue;
       const up = a.normalize().multiplyScalar(r.in(-1, 1)).add(V(0, 0.7, 0)).addScaledVector(out, r.in(0.2, 0.75)).normalize(), s = size * r.in(0.75, 1.25);
       t.setScalar(r.in(0.62, 1.1) * (0.7 + 0.4 * Math.max(0, out.y)));
-      cards.add(p.clone().addScaledVector(out, -0.02), up.clone().multiplyScalar(s), V().crossVectors(up, out).normalize().multiplyScalar(s * 0.9), out, t);
+      cards.add(p.clone().addScaledVector(out, 0.008), up.clone().multiplyScalar(s), V().crossVectors(up, out).normalize().multiplyScalar(s * 0.9), out, t);
     }
   };
   const dark = std({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), bodies = [], dome = (a, b) => (u) => lerp(a, b, Math.sin(Math.PI * u) ** 0.7), cards = w.deck(green, { cast: false });
@@ -78,11 +78,11 @@ async function build(w) {
     [5, [[-0.95, -3.55], [-1.75, -2.75], [-2.75, -2.5], [-3.55, -3.0], [-3.5, -4.1], [-2.5, -4.7]], { high: 0.72, wide: 0.62 }], [6, [[1.75, -3.5], [2.2, -2.75], [3.05, -2.5], [3.75, -3.0], [3.75, -4.0], [2.9, -4.75]], { high: 0.72, wide: 0.62 }],
     [7, [[-6.1, -3.2], [-5.6, -4.9], [-4.2, -5.9], [-2.4, -5.9], [-1.1, -5.2]], { high: 0.82, wide: 0.66 }], [8, [[6.4, -3.2], [5.9, -4.8], [4.6, -5.9], [3.0, -6.2], [1.9, -5.9]], { high: 0.82, wide: 0.66 }],
     [9, [[-6.3, 3.6], [-6.8, 1.6], [-6.2, -0.2]], { high: 1.5, wide: 1 }], [10, [[6.5, 3.6], [7.0, 1.6], [6.6, -0.4]], { high: 1.5, wide: 1 }], [11, [[1.7, -7.4], [0.2, -8.1], [-1.0, -8.6]], { high: 0.6, wide: 0.55 }],
-  ]) { const h = grown(pts, { seed, ...o }); bodies.push(h.body()); leafy(h, cards, 95); }
+  ]) { const h = grown(pts, { seed, ...o }); bodies.push(h.body()); leafy(h, cards, 165); }
   add(w.join(bodies.map((g) => (g.index ? g.toNonIndexed() : g))), dark);
 
   // ---- the maze itself: sixty-three hedges that can be set down again anywhere ------------------------------------------------
-  const maze = w.group(M.toArray()), one = grown([[-C / 2 - 0.15, 0], [0, 0], [C / 2 + 0.15, 0]], { high: 0.66, wide: 0.36, seed: 21, seg: 22, foot: () => -0.04, close: 0.55 }), coat = new Cards(); leafy(one, coat, 120, 0.115);
+  const maze = w.group(M.toArray()), one = grown([[-C / 2 - 0.15, 0], [0, 0], [C / 2 + 0.15, 0]], { high: 0.66, wide: 0.36, seed: 21, seg: 22, foot: () => -0.04, close: 0.55 }), coat = new Cards(); leafy(one, coat, 170, 0.115);
   const walls = [new THREE.InstancedMesh(one.body(), dark, 64), new THREE.InstancedMesh(coat.geometry(), green, 64)];
   walls.forEach((m, i) => { m.frustumCulled = false; m.castShadow = !i; m.receiveShadow = true; maze.add(m); });
   add(new THREE.PlaneGeometry(C * SIZE + 0.3, C * SIZE + 0.3).rotateX(-Math.PI / 2), w.paving({ size: C * SIZE + 0.3, step: 0.55, seed: 33, moss: 0.6, tones: ['#7d6c78', '#8b7884', '#6f6070', '#947f86'], gap: '#3a3a36' }), { to: maze, at: [0, 0.0, 0], cast: false });
@@ -121,7 +121,7 @@ async function build(w) {
   w.wisteria([[1.0, 2.75, ARCH.z + 0.4, 0.42], [1.3, 2.55, ARCH.z + 0.42, 0.5], [1.55, 2.2, ARCH.z + 0.36, 0.44], [0.72, 2.86, ARCH.z + 0.4, 0.3], [-1.35, 2.5, ARCH.z + 0.4, 0.46], [-1.6, 2.05, ARCH.z + 0.36, 0.4], [1.72, 1.6, ARCH.z + 0.34, 0.36]]);
 
   // ---- the round, the bed and the great lantern ----------------------------------------------------------------------------------
-  add(new THREE.RingGeometry(0.82, 2.5, 64, 4).rotateX(-Math.PI / 2), w.paving({ size: 5, step: 0.5, seed: 12, moss: 0.6, tones: ['#9d8780', '#ab948b', '#8d7a78', '#b59d90'], gap: '#4a4436' }), { at: [HUB.x, w.ground(HUB.x + 1.6, HUB.z) + 0.012, HUB.z], cast: false });
+  add(new THREE.RingGeometry(0.82, 2.5, 64, 4).rotateX(-Math.PI / 2), w.paving({ size: 5, step: 0.5, seed: 12, moss: 0.6, tones: ['#a08a74', '#ae9680', '#8f7c6c', '#b8a187'], gap: '#4a4430' }), { at: [HUB.x, w.ground(HUB.x + 1.6, HUB.z) + 0.012, HUB.z], cast: false });
   { const l = []; for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU; l.push(w.block(0.23, 0.12, 0.13, 200 + i, { color: '#a08f86', moss: 0.7 }).rotateY(a).translate(HUB.x + Math.sin(a) * 0.84, 0.04, HUB.z + Math.cos(a) * 0.84)); } add(cut(w.join(l)), stone); }
   const P = w.group([HUB.x, 0.1, HUB.z]); add(cut(w.round([[0.29, -0.1], [0.3, 0.07], [0.24, 0.11], [0.215, 0.18], [0.215, 0.5], [0.25, 0.55], [0.3, 0.58], [0.3, 0.66], [0, 0.66]], { color: '#c9b39c', moss: 0.2, seed: 9, smooth: 3, sides: 40 })), stone, { to: P });
   { const l = []; for (let i = 0; i < 6; i++) { const g = []; w.carve(g, 0, 0.3, 0.222, 0.15, 5); l.push(w.join(g).rotateY((i / 6) * TAU)); } add(w.join(l), w.once('groove', () => 0), { to: P, cast: false }); }
@@ -130,7 +130,7 @@ async function build(w) {
   add(w.join(frame.map((g) => (g.index ? g.toNonIndexed() : g))), mats.brass, { to: big });
   add(new THREE.SphereGeometry(0.2, 28, 18).scale(1, 0.84, 1), w.once('paneMat', () => new THREE.MeshBasicMaterial({ color: '#ffb04d', transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide })), { to: big, at: [0, 0.21, 0], cast: false, get: false });
   add(turned([[0, 0.06], [0.03, 0.1], [0.045, 0.17], [0.02, 0.27], [0, 0.32]], 14), w.once('flameMat', () => 0), { to: big, cast: false, get: false });
-  const heart = w.flame(V(HUB.x, 1.02, HUB.z), { strength: 7, reach: 7.5, size: 1.5, halo: 0.55, shadow: !w.phone });
+  const heart = w.flame(V(HUB.x, 1.02, HUB.z), { strength: 9, reach: 9, size: 1.5, halo: 0.55, shadow: !w.phone });
 
   // ---- the stone with its four tokens -----------------------------------------------------------------------------------------------
   const slab = w.group([SLAB.at[0], w.ground(...SLAB.at), SLAB.at[1]], SLAB.yaw);
@@ -176,10 +176,11 @@ async function build(w) {
 
   // ---- the night -------------------------------------------------------------------------------------------------------------------------
   w.sky({ top: '#1f1c50', mid: '#51408c', low: '#8f62a0', ground: '#2d2a4e', clouds: '#7c5c9c', cloudAmount: 0.5, stars: 0.8, milky: 0.2, moon: V(2.9, 3.0, -9), moonSize: 0.034, moonColor: '#fff0cf' });
-  w.hills([[58, 13, '#5a4a88', 4, -1, 0.9], [38, 8, '#4a4078', 9, -1, 1], [27, 5.5, '#3d3a68', 15, -1, 1]]);
+  w.hills([[58, 13, '#5a4a88', 4, -1, 0.9], [38, 8, '#4a4078', 9, -1, 1], [27, 5.5, '#3d3a68', 15, -1, 1]], { sun: V(2.9, 3.0, -9), light: '#c4c0ff' });
   w.mist([[-4, 0.6, -7.5, 8], [4, 0.6, -8, 8], [0, 1.0, -18.5, 10], [-7, 0.6, 4, 7], [7, 0.6, 4, 7]], '#9483c4', 0.18);
   w.dust([[-4.5, 0.25, -9], [4.5, 2.0, 7]], { count: 130, color: '#ffe09a', size: 0.026, drift: 0.5 });
-  w.sunlight({ from: [4.2, 7.2, -5.5], color: '#bcb4ff', strength: 2.5, reach: 10, at: [0, 0.4, -2] }); w.soft({ sky: '#8c84cc', earth: '#4a3c46', strength: 1.7, fill: '#ffd8c8', fillStrength: 1.3, from: [-2, 5, 9] });
+  w.sunlight({ from: [4.2, 7.2, -5.5], color: '#becbff', strength: 3, reach: 10, at: [0, 0.4, -2], leaves: 0.42, open: 0.56 }); w.soft({ sky: '#7686cc', earth: '#4a3c36', strength: 1.3, fill: '#ffc9a4', fillStrength: 1.05, from: [-2, 5, 9] });
+  w.petals([-5, 0.02, -9], [5, 4.2, 9], ['#f3d3ea', '#d9baf2', '#ffe9f4'], { count: 100, size: 0.055, fall: 0.2, light: '#f0e6ff', shade: '#7775b4' });
 
   // ---- moving things ------------------------------------------------------------------------------------------------------------------------
   const rest = (n) => cellAt(n).add(V(n === GOAL ? 0.2 : 0, 0, n === GOAL ? 0.26 : 0)), here = cellAt(START), from = here.clone(), to = here.clone(), plane = new THREE.Plane(V(0, 1, 0), -M.y), hitAt = V(); let hop = 1, grow = 1, old = [], set = [], bright = 0, happy = 0, showing = null, pick = null;
