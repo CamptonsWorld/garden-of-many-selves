@@ -9,7 +9,7 @@ g=(r/'ui/garden-ui.js').read_text()
 checks={
 "threshold purpose":'<p class="lede">Walk through the Garden to connect with the wisdom of Many Selves as you remember and reclaim your Soul.</p>' in idx,
 "direct first visit":'story.known?"map.html?from=door":"#story"' not in idx,
-"short automatic existing-voice welcome":'WELCOME=[0,1,4]' in g and 'sessionStorage.getItem(WKEY)' in g,
+"short automatic existing-voice welcome":'WELCOME=[' in g and 'sessionStorage.getItem(WKEY)' in g and all(t in g for t in ["I'm Lumina, and I keep the lanterns lit.", "This is a place to rest, to reflect, and to play.", "Choose your path at the arch, and come in."]) and all((r/'ui/voice'/f'{k}.mp3').exists() for k in ['48dc7cbc','54cb358a','a7caf5fc']),
 "map is aerial and zoomable":'function flatWorld()' in j and 'await world.intro(3400)' in j and 'const auto3D=!$(' in j,
 "scroll frame and original popup":'id="garden-scroll-frame"' in m and 'id="garden-map-lift"' in m and 'showMapLift' in j,
 "legend and Atlas compass":'id="legend-title"' in m and 'Personal Atlas</a>' in m,
