@@ -14,13 +14,69 @@ html.g.qk:not(.g-embedded) main.realm-wrap>section.panel h2:first-of-type{font-s
 html.g.qk .realm-wrap .journal-grid{grid-template-columns:1fr!important;gap:1.4rem!important}
 html.g.qk .realm-wrap .journal-grid>div{grid-column:auto!important}
 html.g.qk .realm-wrap .panel p{max-width:60ch}
-html.g.qk .realm-wrap small{font-size:.92rem;color:#d9cfb9}
+html.g.qk .realm-wrap small{font-family:var(--g-text);font-size:1rem;color:#d9cfb9}
 
 /* ---------- painted medallion at the top of each room ---------- */
 html.qk .qk-medal{width:104px;height:104px;border-radius:50%;margin:0 auto 14px;background-size:cover;border:2px solid var(--qk-gold);
  box-shadow:0 0 0 5px rgba(8,18,14,.9),0 0 0 6px rgba(233,201,131,.45),0 14px 34px -10px #000,0 0 50px -6px rgba(244,184,96,.45)}
 html.g.qk .realm-wrap .panel.qk-has-medal>:is(.kicker,h2:first-of-type){text-align:center;margin-left:auto;margin-right:auto}
-html.g.qk .realm-wrap .panel.qk-has-medal>.kicker{justify-content:center}
+/* the small line sits in the middle over its heading, with its little flourish on both sides */
+html.g.qk .realm-wrap :is(.panel.qk-has-medal,.journal-head>div)>.kicker:has(+h2){display:flex;justify-content:center;max-width:none!important;margin-bottom:.7rem}
+html.g.qk .realm-wrap .panel>.kicker:has(+h2)::after,html.g.qk .realm-wrap .center>.kicker::after,html.g.qk #daily .journal-head .kicker::after{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat;transform:scaleX(-1)}
+
+/* ---------- spacing: heading, a line of words, then the thing to do ---------- */
+html.g main.realm-wrap>section.panel{scroll-margin-top:104px}/* on arriving, the frame's top edge rests just under the top bar */
+html.g.qk .realm-wrap .panel{font-family:var(--g-text)}
+html.g.qk .realm-wrap .panel>h2:first-of-type{margin:0 auto .42em!important}
+html.g.qk .realm-wrap .room-lead{text-align:center;margin:0 auto 1.1rem;text-wrap:balance}
+html.g.qk .realm-wrap .room-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:none;margin:1.3rem 0 0}
+html.g.qk .realm-wrap .room-acts.room-lead{justify-content:center;margin:1.4rem auto 1.1rem}
+html.g.qk .realm-wrap .room-acts>:is(.qk-softlinks,.pq-source-actions){order:9;flex:1 1 100%;margin:.2rem 0 0!important}
+html.g.qk .realm-wrap .room-acts>[hidden]{display:none!important}
+html.g.qk .realm-wrap .panel>*+:is(.well,.rooms,.modes,.free-paths,.resources){margin-top:1.6rem}
+html.g.qk .realm-wrap .panel>:is(.well,.resources,.rooms)+:is(p,h3){margin-top:1.6rem}
+html.g.qk .realm-wrap :is(.room-lead,.qk-softlinks,.room-acts)+label.qk-label{margin-top:1.6rem!important}
+html.g.qk .realm-wrap :is(.qk-chips,.qk-native,textarea,input)+label.qk-label{margin-top:1.4rem!important}
+html.g.qk .realm-wrap :is(h2,h3)+label.qk-label{margin-top:.9rem!important}
+html.g.qk .realm-wrap #poolHistory{margin:1.2rem 0}
+html.g.qk .realm-wrap .prompt{margin:1.1rem 0}
+html.g.qk .realm-wrap .well>:first-child{margin-top:0}
+html.g.qk .realm-wrap .well>:last-child{margin-bottom:0}
+html.g.qk .realm-wrap .center :is(h3,p){margin-left:auto;margin-right:auto}
+html.g.qk .realm-wrap #affirmation{margin-bottom:1.1rem;font-size:1.5rem}
+html.g.qk .realm-wrap .actions{display:flex;flex-wrap:wrap;gap:12px}
+html.g.qk .realm-wrap .nowrap{white-space:nowrap}
+html.g.qk .realm-wrap .panel>p:last-child{margin-bottom:0}
+/* the tiles inside a room: words at the top, the button always on the same line at the foot */
+html.g.qk .realm-wrap :is(.free-paths>.well,.room){display:flex;flex-direction:column;align-items:flex-start;padding:22px!important}
+html.g.qk .realm-wrap .free-paths .well>p{flex:1}
+html.g.qk .realm-wrap .free-paths .well>a:not(.btn){margin:.75rem 0 0;font:var(--btn-small)}
+html.g.qk .realm-wrap :is(.free-paths,.rooms){gap:16px}
+html.g.qk .realm-wrap .room .symbol{display:grid;place-items:center;width:46px;height:46px;margin-bottom:.5rem;border-radius:50%;color:var(--qk-gold-hi);background:rgba(8,18,14,.45)}
+html.g.qk .realm-wrap .room .symbol .qk-ico{width:27px;height:27px}
+html.g.qk .realm-wrap .herbarium-door{gap:1.2rem;padding:18px 22px!important;margin:1.6rem 0}
+html.g.qk .realm-wrap .herbarium-door strong{font:500 1.3rem/1.2 var(--g-text);color:var(--qk-ink)}
+html.g.qk .realm-wrap .herbarium-door .btn{flex:none;white-space:nowrap}
+/* a list of outside places: a soft row each, its small arrow at the far end */
+html.g.qk .realm-wrap .resources a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.15rem;border-radius:14px;background:rgba(255,240,200,.07);
+ font:500 1.1rem/1.3 var(--g-text);color:var(--qk-ink);text-decoration:none;transition:background .3s ease}
+html.g.qk .realm-wrap .resources a:is(:hover,:focus-visible){background:rgba(255,240,200,.14)}
+html.g.qk .realm-wrap .resources a i{color:var(--qk-gold)}
+html.g.qk .realm-wrap .panel summary{font:500 1.12rem/1.35 var(--g-text);color:var(--qk-gold-hi);cursor:pointer}
+/* the hidden-symbols round */
+html.g.qk .realm-wrap .intuition-seal .qk-ico{width:58px;height:58px}
+html.g.qk .realm-wrap .int-choices{margin:1.2rem auto 1rem;gap:12px}
+html.g.qk .realm-wrap .int-choices button{display:inline-flex;align-items:center;justify-content:center;gap:.55em}
+html.g.qk .realm-wrap .int-choices button i{display:inline-flex}
+@media (max-width:720px){
+ html.g.qk .realm-wrap .panel .kicker{text-wrap:balance;gap:8px}
+ html.g.qk .realm-wrap .panel>.kicker:is(::before,::after),html.g.qk #daily .journal-head .kicker:is(::before,::after){width:24px}
+ html.g.qk .realm-wrap label.qk-label{flex-wrap:nowrap}
+ html.g.qk main.realm-wrap>section.panel{scroll-margin-top:84px;padding-bottom:34px!important}
+ html.g.qk .realm-wrap>.panel{background-size:0 0,0 0,0 0,0 0,min(190px,52%),auto,auto,auto!important}/* no corner flourishes behind the words */
+ html.g.qk .realm-wrap .journal-head p{text-wrap:balance}
+ html.g.qk .realm-wrap :is(.free-paths>.well,.room){padding:18px!important}
+}
 html.qk #daily .qk-medal,html.qk #daily .seal{display:none}
 
 /* ---------- questions: sentence case, an icon, an "optional" tag ---------- */
@@ -39,6 +95,7 @@ html.qk select.qk-native{position:absolute!important;width:1px!important;height:
 /* ---------- picture chips ---------- */
 html.qk .qk-chips{display:flex;flex-wrap:wrap;gap:10px;margin:.2rem 0 .4rem}
 html.qk .qk-chips[hidden]{display:none}
+html.qk .qk-chips:not(:has(.qk-chip:nth-child(4)))>button.qk-chip{max-width:none}/* three answers or fewer share the whole width */
 html.qk button.qk-chip{all:unset;box-sizing:border-box;cursor:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:96px;flex:1 1 96px;max-width:170px;min-height:84px;padding:12px 10px 10px;border-radius:18px;text-align:center;
  font:500 1rem/1.15 var(--g-text,"EB Garamond",Georgia,serif);color:var(--qk-ink);background:linear-gradient(180deg,#28503f,#17342a);border:0;
  box-shadow:var(--btn-rest);transition:box-shadow .3s ease,background .3s ease,color .3s ease}
@@ -121,7 +178,7 @@ html.qk .qk-step-medal{position:relative;width:132px;height:132px;margin:0 auto 
 html.qk .qk-step-medal span{position:absolute;right:-4px;bottom:-2px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#2a1a04;background:linear-gradient(180deg,#fff0c4,#d8a954);border:2px solid #0b1913;box-shadow:0 6px 14px -6px #000}
 html.qk .qk-step-medal .qk-ico{width:24px;height:24px}
 html.qk .qk-step-n{margin:0!important;max-width:none!important;font:600 .74rem var(--g-display,serif);letter-spacing:.16em;text-transform:uppercase;color:#cdb98a}
-html.g.qk .realm-wrap h3.qk-step-title{margin:.15rem 0 0;font:400 clamp(1.6rem,3.6vw,2.15rem)/1.15 var(--g-text,"EB Garamond",Georgia,serif)!important;color:var(--qk-gold-hi)!important;outline:none}
+html.g.qk .realm-wrap h3.qk-step-title{max-width:none;margin:.15rem 0 0;font:400 clamp(1.6rem,3.6vw,2.15rem)/1.15 var(--g-text,"EB Garamond",Georgia,serif)!important;color:var(--qk-gold-hi)!important;outline:none}
 html.qk #daily.qk-one .qk-step-head ~ div>label.qk-label,html.qk #daily.qk-one .qk-step-head+div>label.qk-label{justify-content:center;text-align:center}
 html.qk #daily.qk-one [data-qk-step]:not(.qk-step-head){width:100%;max-width:520px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 html.qk #daily.qk-one .qk-chips,html.qk #daily.qk-one .qk-quick,html.qk #daily.qk-one .qk-spoons{justify-content:center}

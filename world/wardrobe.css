@@ -32,7 +32,7 @@
 .tab{flex:none;padding:8px 9px 9px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--ink);opacity:.8;font:600 1.06rem/1.1 var(--text)}
 .tab[aria-selected=true]{opacity:1;color:var(--gold-hi);border-bottom-color:var(--gold)}
 .panes{flex:1;min-height:0;overflow-y:auto;padding:6px 26px 18px;user-select:none;scrollbar-color:rgba(233,201,131,.4) transparent}
-.pane>p.soft{margin:.8em 0 .2em;font-size:.95rem;opacity:.8}
+.pane>p.soft{margin:.9em 0 .85em;font-size:1rem;line-height:1.4;opacity:.85}
 .group{margin:16px 0 0}
 .group>h3{margin:0 0 8px;font:600 1.12rem/1.2 var(--text);color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}

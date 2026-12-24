@@ -32,6 +32,12 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
 .gbtn:active{box-shadow:var(--btn-down)}
 .gbtn.quiet kbd{color:var(--btn-quiet-ink);border-color:rgba(248,236,206,.35);background:rgba(255,255,255,.08)}
 
+/* on a phone the windows leave out their four corner flourishes, which would lie behind the words */
+@media (max-width:760px){:root{--plaque:url(../ui/orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,.92),rgba(8,19,15,.95))}}
+
+/* focus the page itself gave on arrival: no ring until somebody uses the keyboard */
+.arrived:focus-visible{outline:0!important}
+
 /* loading veil */
 #loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;
  background:radial-gradient(60% 50% at 50% 45%,rgba(244,184,96,.16),transparent 70%),linear-gradient(180deg,rgba(8,18,15,.72),rgba(8,18,15,.92)),url(../art/self-path.webp) center/cover;transition:opacity .9s}

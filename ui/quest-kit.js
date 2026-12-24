@@ -142,6 +142,8 @@ function softenQuestActions(root){
 const MEDAL={daily:["self-room","50% 60%"],reading:["oracle-room","50% 55%"],meditation:["grove-room","50% 50%"],booking:["water-room","50% 50%"],
  self:["self-room","50% 60%"],library:["library-room","50% 45%"],moon:["moon-room","50% 40%"],sun:["sun-room","50% 45%"],crypt:["crypt-room","50% 50%"],
  pool:["pool-room","50% 50%"],atlas:["atlas-room","50% 45%"],intuition:["intuition-room","50% 50%"],flowers:["pool-path","50% 55%"],free:["grove-path","50% 50%"],support:["grove-aerial","50% 50%"]};
+// <span data-qk-ico="sun"></span> is filled with that drawing
+function drawn(root){root.querySelectorAll("[data-qk-ico]").forEach(n=>{if(!n.firstChild)n.innerHTML=I.svg(n.dataset.qkIco);});}
 function medallions(){
  for(const [id,[art,pos]] of Object.entries(MEDAL)){
   const s=$(id);if(!s||!s.classList.contains("panel")||s.querySelector(":scope>.qk-medal"))continue;
@@ -275,6 +277,7 @@ function seedCards(){
 function run(){
  const main=d.querySelector("main")||d.body;
  medallions();
+ drawn(main);
  dailyPath();
  dressLabels(main);
  main.querySelectorAll("select").forEach(s=>{if(s.options.length&&s.options.length<=14)chipify(s);});

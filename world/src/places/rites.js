@@ -128,7 +128,7 @@ export function tending(body, { kept, turned } = {}) {
     dirty = false;
   };
   const tabs = h('div.choices', { role: 'group', 'aria-label': 'Ritual time' });
-  for (const [k, l] of [['dawn', '☀ Dawn · Morning'], ['dusk', '☾ Dusk · Evening']]) {
+  for (const [k, l] of [['dawn', [h('i.i-sun', { 'aria-hidden': 'true' }), 'Dawn · Morning']], ['dusk', [h('i.i-moon', { 'aria-hidden': 'true' }), 'Dusk · Evening']]]) {
     const b = button(l, () => {
       if (k === phase) return;
       if (dirty) { status.textContent = 'Save this ritual first, or clear what you wrote, before you change.'; return; }

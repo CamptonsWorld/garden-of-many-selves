@@ -192,7 +192,7 @@ visit({
       open(body) {
         world.shelves(true);
         let kind = 'Meditation';
-        body.append(h('p', 'Choose a free practice from the original creators. External sites may offer optional paid services.'), h('div.links', ...PRACTICES.map(([n, u]) => link(`${n} ↗`, u))),
+        body.append(h('p', 'Choose a free practice from the original creators. External sites may offer optional paid services.'), h('div.links', ...PRACTICES.map(([n, u]) => link([n, h('i.i-out', { 'aria-hidden': 'true' })], u))),
           h('p.reader-note', 'For yoga or qigong, adapt movements to your comfort, use support if needed, and stop if you feel pain, dizziness or instability. ', h('a', { href: '../explore.html#support' }, 'Safety & support')),
           h('details', h('summary', 'Remember a practice (optional)'), h('div', { id: 'practice' })));
         const box = body.querySelector('#practice');

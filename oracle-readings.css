@@ -31,7 +31,7 @@
 #reading .oracle-modes [aria-pressed=true]{background:#f1d590;color:#232318;border-color:#f1d590}
 #reading .oracle-mode-note{text-align:center;color:#eee1ed;font-size:.95rem}
 #reading .oracle-card{text-align:center;max-width:32rem;margin:1.25rem auto}
-#reading .oracle-reveal{margin:.8rem auto 0;padding:1.25rem;font:1.15rem/1.5 Georgia,serif;border:1px solid #b29bc7;border-radius:1rem;background:radial-gradient(ellipse at 50% 20%,#593b74,#292137 70%);color:#fff0e4}
-#reading .oracle-reveal h3{color:#fff0e4;margin:.2rem}
-#reading .card-sigil{font-size:1.6rem;color:#f9dfa7}
+#reading .oracle-reveal{margin:1.3rem auto 0;padding:1.5rem 1.4rem 1.6rem;font:1.15rem/1.5 "EB Garamond",Georgia,serif;border-radius:1.2rem;background:radial-gradient(ellipse at 50% 20%,#5f417b,#2a2239 72%);color:#fff0e4;box-shadow:0 22px 40px -26px #000}
+#reading .oracle-reveal h3{color:#fff0e4;margin:.2rem auto}
+#reading .card-sigil{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:1.5rem;color:#f9dfa7}
 #reading [hidden]{display:none!important}

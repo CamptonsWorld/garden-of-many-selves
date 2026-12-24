@@ -103,7 +103,7 @@ html.g .realm-wrap>.panel :is(.well,.room,.herbarium-door){background:rgba(255,2
 html.g .realm-wrap :is(.btn,button:not(.pile):not(.g-icon-btn):not(.g-lumi-btn):not(.g-guide-x):not(.g-sound):not(.qk)){
  font:var(--btn-font)!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;border:0!important;border-radius:999px!important;padding:.5em 1.4em!important;min-height:46px;
  color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important;box-shadow:var(--btn-rest)!important;transition:box-shadow .3s ease}
-html.g .realm-wrap :is(.btn.secondary,button.secondary:not(.qk),.btn.services-shortcut~.btn){color:var(--btn-green-ink)!important;background:var(--btn-green)!important}
+html.g .realm-wrap :is(.btn.secondary,button.secondary:not(.pile):not(.g-icon-btn):not(.g-lumi-btn):not(.g-guide-x):not(.g-sound):not(.qk)){color:var(--btn-green-ink)!important;background:var(--btn-green)!important}
 html.g .realm-wrap :is(.btn,button:not(.qk)):hover{box-shadow:var(--btn-lit)!important}
 html.g .realm-wrap button[aria-pressed="true"]:not(.qk){color:var(--btn-gold-ink)!important;background:var(--btn-gold)!important}
 html.g .realm-wrap :is(input,select,textarea){background:rgba(5,12,9,.7)!important;border:1px solid rgba(233,201,131,.32)!important;border-radius:12px!important;color:#f3ecdc!important;font:1.05rem var(--g-text)!important}

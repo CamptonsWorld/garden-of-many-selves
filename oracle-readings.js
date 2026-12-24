@@ -26,5 +26,5 @@ const tarot=[
 ["The World","What have you finished that you haven’t stopped to acknowledge?"]
 ];
 const $=id=>document.getElementById(id);
-$("pull-card").onclick=()=>{let i=Math.floor(Math.random()*(tarot.length-(lastCard<0?0:1)));if(lastCard>=0&&i>=lastCard)i++;lastCard=i;$("one-card-title").textContent=tarot[i][0];$("one-card-prompt").textContent=tarot[i][1];$("card-sigil").textContent=String(i).padStart(2,"0")+" ✧";$("pull-card").textContent="Pull another card"};
+$("pull-card").onclick=()=>{let i=Math.floor(Math.random()*(tarot.length-(lastCard<0?0:1)));if(lastCard>=0&&i>=lastCard)i++;lastCard=i;$("one-card-title").textContent=tarot[i][0];$("one-card-prompt").textContent=tarot[i][1];$("card-sigil").innerHTML=String(i).padStart(2,"0")+(window.GardenIcons?window.GardenIcons.svg("sparkle"):"");$("pull-card").textContent="Pull another card"};
 })();

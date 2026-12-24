@@ -55,7 +55,7 @@
 .calm *{transition-duration:.01s!important;transition-delay:0s!important}
 
 /* ---- places built on visit.js: panels with things to choose, write and keep; the way to the other places ---------- */
-.reader{max-height:calc(100svh - 110px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.5) transparent}
+.reader{top:calc(50% + 14px);max-height:calc(100svh - 136px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.5) transparent}
 .reader:not(.on){pointer-events:none}
 .reader-body>p{margin:.5em 0}
 .reader-body a:not(.gbtn){color:var(--gold-hi)}
@@ -101,9 +101,10 @@
 .kept p{margin:.3em 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .pile-label.off{opacity:0!important;pointer-events:none!important}
 .paths{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(4,10,8,.72);overflow:auto}
+body:has(.paths:not([hidden])) .gg{opacity:0;visibility:hidden}/* the lantern steps back while the paths are open */
 .paths-in{width:min(880px,100%);box-sizing:border-box;padding:24px 28px}
 .paths h2{margin:.1em 0 .6em;font:400 1.5rem var(--display);letter-spacing:.05em;color:var(--gold-hi)}
-.paths ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.paths ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .paths li a{display:flex;align-items:end;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:0;background:center/cover;text-decoration:none;transition:box-shadow .3s}
 .paths li a:hover,.paths li a:focus-visible,.paths li a[aria-current]{box-shadow:0 0 26px -4px #f4b860}
 .paths li span{flex:1;padding:18px 12px 7px;font:600 1.12rem/1.2 var(--text);color:#fff7e0;background:linear-gradient(transparent,rgba(4,10,8,.9))}
