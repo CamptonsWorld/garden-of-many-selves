@@ -1,6 +1,6 @@
 // What grows on the island and what lies on it: trees, undergrowth, flowers, stones, lamps and steps, set out by rule from
 // the plan, the ground (land.js) and the painting's own colours. Pure sums; bake.mjs calls it once.
-import { at, onMap, PLACES, SKERRIES } from '../../world/src/island/plan.js';
+import { at, onMap, OWN, PLACES, SKERRIES } from '../../world/src/island/plan.js';
 import { along, fbm, GRID, noise, PATH, read, rng } from './land.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t;
@@ -14,6 +14,17 @@ const K = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 const LEAF = { gold: ['#a9b14a', '#b9b352', '#9caa45', '#c0ac4c'], green: ['#6f8f3c', '#7d9a40', '#638538', '#87a045'], deep: ['#4a6d3a', '#55783c', '#456440'], pink: ['#dc9fbe', '#cf8cb4', '#e3b0c6'], violet: ['#a184cc', '#8f74c0', '#b698d8'], turning: ['#c9913f', '#c57c3a', '#bfa044'], spring: ['#9db75a', '#8fb052', '#a8bd62'] };
 // and its low bushes in flower, thick along every path
 const FLOWER = { violet: ['#a98fdc', '#9478cf', '#bba3e6', '#8d6fc6'], pink: ['#e59ac0', '#d982ae', '#efb4cf'], white: ['#f7f0f0', '#efe6f2'] };
+
+const TREE = at(...PLACES.self.pin), FIRE = at(...PLACES.campfire.pin), OWNS = Object.values(OWN).map((o) => [...at(...o.pin), o.clear]);
+/** What the pieces made in the page need left bare, 0 to 1: the Tree's foot and the way to its door, the fire's circle, and
+ *  room round the arch, the den's door and the Fairy House. */
+export const bareAt = (x, z) => {
+  let k = 0; const on = (d, r) => { k = Math.max(k, ease((r + 0.5 - d) / 1)); };
+  const tx = x - TREE[0], tz = z - TREE[1]; on(Math.hypot(tx, tz), 4.6); if (tz > 2) on(Math.abs(tx), 2.2 + (tz - 2) * 0.12 - Math.max(0, tz - 14));
+  on(Math.hypot(x - FIRE[0], z - FIRE[1]), 4.1);
+  for (const [a, b, r] of OWNS) { on(Math.hypot(x - a, z - b), r * 0.72); if (z > b && z < b + 9) on(Math.abs(x - a), r * 0.5 + (z - b) * 0.12); }
+  return k;
+};
 
 /**
  * `land`: makeLand's; `near(x, z)`: { own: whose ground, 0-1; full: something stands here; lawn: grass may grow };
@@ -47,8 +58,8 @@ export function grow({ land, near, painted, kept }) {
   const inView = (x, z) => views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return dz > 0 && dz < v.rz + 9 && dx < 2.6 + dz * 0.32; });
   /** Where no tall tree may stand, so that every place can be seen from the air as it can on the painting. */
   const tree0 = at(...PLACES.self.pin);
-  const inOpen = (x, z) => views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return (dz > 0 && dz < v.rz + 14 && dx < v.rx * 0.62 + dz * 0.3) || (dx < v.rx + 2.6 && Math.abs(z - v.z) < v.rz + 1.5); });
-  const underTree = (x, z) => Math.hypot(x - tree0[0], (z - tree0[1]) * 1.06) < 22;
+  const inOpen = (x, z) => OWNS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 2.2 || (z > b && z < b + 13 && Math.abs(x - a) < r * 0.6 + (z - b) * 0.24)) || Math.hypot(x - FIRE[0], z - FIRE[1]) < 8 || views.some((v) => { const dz = (z - v.z) * v.s, dx = Math.abs(x - v.x); return (dz > 0 && dz < v.rz + 14 && dx < v.rx * 0.62 + dz * 0.3) || (dx < v.rx + 2.6 && Math.abs(z - v.z) < v.rz + 1.5); });
+  const underTree = (x, z) => Math.hypot(x - tree0[0], (z - tree0[1]) * 1.06) < 22, byTree = (x, z) => Math.hypot(x - tree0[0], z - tree0[1]) < 13.5;
 
   // ---- trees: the painting says which colour stands where -------------------------------------------------------------------------
   const trunks = [];
@@ -87,8 +98,10 @@ export function grow({ land, near, painted, kept }) {
   // ---- undergrowth: thick between the trees, thin on the lawns, and flowers where people walk -------------------------------------------
   const wood = (() => { const m = new Map(); for (const [x, z, d] of trunks) { const k = `${Math.floor(x / 6)},${Math.floor(z / 6)}`; if (!m.has(k)) m.set(k, []); m.get(k).push([x, z, d]); } return (x, z) => { let best = 99; const i = Math.floor(x / 6), j = Math.floor(z / 6); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const [tx, tz] of m.get(`${i + a},${j + b}`) ?? []) best = Math.min(best, Math.hypot(tx - x, tz - z)); return best; }; })();
   const land1 = (x, z, gap) => shore(x, z) > (steepness(x, z) < 0.4 ? 7 : 1.4) && free(x, z, gap) && slope(x, z) < 1.05;
-  const shrubs = spread(42000, (x, z) => 1.15 + 1.5 * noise(x * 0.09, z * 0.09 + 40), (x, z) => { const d = wood(x, z), p = path(x, z); return land1(x, z, 0.55) && d > 0.7 && (d < 4.6 || p < 4.6 || r() < 0.4) && !(inView(x, z) && p > PATH + 0.9) && r() < 0.88; }, (x, z) => {
+  const shrubs = spread(42000, (x, z) => 1.15 + 1.5 * noise(x * 0.09, z * 0.09 + 40), (x, z) => { const d = wood(x, z), p = path(x, z); return land1(x, z, 0.55) && d > 0.7 && (d < 4.6 || p < 4.6 || byTree(x, z) || r() < 0.4) && !(inView(x, z) && p > PATH + 0.9) && r() < 0.88; }, (x, z) => {
     const p = path(x, z), q = r(), c = colourOf(x, z), rosy = c.sat > 0.12 && (c.hue > 230 || c.hue < 14);
+    // (round the great Tree the painting is violet and rose, with ferns between)
+    if (byTree(x, z)) { if (q < 0.62) put('lilac', x, z, { scale: r.in(0.6, 1.05), tint: r.pick(noise(x * 0.16, z * 0.16 + 9) < 0.5 ? FLOWER.violet : FLOWER.pink) }); else if (q < 0.86) put('fern', x, z, { scale: r.in(0.9, 1.6), tint: r.pick(['#7fa33d', '#8fae48', '#6c9440']) }); else put('round', x, z, { scale: r.in(0.5, 0.85), tint: r.pick(LEAF.green) }); return; }
     if (r() < (rosy ? 0.62 : p < 5 ? 0.42 : 0.22) && shore(x, z) > 4) { const patch = noise(x * 0.07 + 11, z * 0.07 + 50); put('lilac', x, z, { scale: r.in(0.6, 1.1) * (p < 2.6 ? 0.72 : 1), tint: r.pick(rosy && c.hue > 290 ? FLOWER.pink : rosy ? FLOWER.violet : patch < 0.4 ? FLOWER.violet : patch < 0.62 ? FLOWER.pink : patch < 0.75 ? FLOWER.white : FLOWER.violet) }); return; }
     if (q < 0.5) put('round', x, z, { scale: r.in(0.55, 1.15) * (p < 2.4 ? 0.7 : 1), tint: r.pick([...LEAF.deep, ...LEAF.green, '#5f7f4a']) });
     else if (q < 0.62) put('round', x, z, { scale: r.in(0.5, 0.95), tint: r.pick(c.sat > 0.16 && (c.hue > 240 || c.hue < 10) ? [...LEAF.pink, ...LEAF.violet] : LEAF.gold) });

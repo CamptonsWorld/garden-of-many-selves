@@ -10,10 +10,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { at, PLACES } from '../../world/src/island/plan.js';
+import { at, LIGHTS, PLACES } from '../../world/src/island/plan.js';
 import { pack } from '../../world/src/island/crate.js';
 import { coreOf, GRID, makeLand } from './land.js';
-import { grow, packed } from './grow.js';
+import { bareAt, grow, packed } from './grow.js';
 import { paintGround } from './paint.js';
 import { HALF, SIDE } from './size.js';
 
@@ -107,8 +107,9 @@ const kept = (id, k, T) => { const b = readFileSync(join(KEPT, `${id}.${k}`)); r
 const all = (k, T) => Object.fromEntries(BUILT.map((id) => [id, kept(id, k, T)])), notes = Object.fromEntries(BUILT.map((id) => [id, JSON.parse(readFileSync(join(KEPT, `${id}.note.json`)))]));
 const soils = all('soil', Uint8Array), lawns = all('lawn', Uint8Array), fulls = all('full', Uint8Array), lits = all('lit', Float32Array), pads = Object.entries(PLACES).map(([id, p]) => [id, p, at(...p.pin)]);
 const near = (x, z) => {
-  let own = 0, full = 0;
+  let own = bareAt(x, z), full = 0;
   for (const [id, p, c] of pads) {
+    if (p.page === null) continue;
     if (Math.abs(x - c[0]) > HALF || Math.abs(z - c[1]) > HALF) continue;
     own = Math.max(own, coreOf(p, x, z));
     if (fulls[id]) full ||= fulls[id][Math.round(((z - c[1] + HALF) / (HALF * 2)) * (SIDE - 1)) * SIDE + Math.round(((x - c[0] + HALF) / (HALF * 2)) * (SIDE - 1))];
@@ -126,7 +127,7 @@ const map = bytes(await page.evaluate(async () => {
 const painted = (x, z) => { const i = Math.min(263, Math.max(0, Math.round(x + 132))), j = Math.min(207, Math.max(0, Math.round(z + 104))), k = (j * 264 + i) * 4; return [map[k] / 255, map[k + 1] / 255, map[k + 2] / 255]; };
 const G = grow({ land, near, painted, kept: BUILT.flatMap((id) => { const c = at(...PLACES[id].pin); return notes[id].trees.map((t) => ({ ...t, x: t.x + c[0], z: t.z + c[1], y: t.y === null ? null : t.y + PLACES[id].y })); }) });
 say('grown', JSON.stringify(G.said));
-const ground = paintGround({ land, insets, soils, lawns, fulls, lits, list: G.list, lampAt: G.lampAt, painted });
+const ground = paintGround({ land, insets, soils, lawns, fulls, lits, list: G.list, lampAt: G.lampAt, lights: LIGHTS, painted });
 say('painted');
 const plants = packed(G.list, land.height);
 const file = (name, lists, note) => { const b = gzipSync(pack(lists, note), { level: 9 }); writeFileSync(join(OUT, name), b); say(name, `${(b.length / 1024).toFixed(0)} KB`); };

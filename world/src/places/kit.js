@@ -99,6 +99,22 @@ export const paints = {
       strokes(g, w, h, r, 150, ['#17110b'], { len: [40, 120], wide: [1, 4], angle: Math.PI / 2, spread: 0.2, alpha: [0.3, 0.7] });
     }, { repeat: [1, 1] });
   },
+  /** Old bark, as the map paints the great Tree: long ropes of warm wood side by side, dark in the clefts between. */
+  gnarl(seed = 8, tones = { deep: '#24160d', low: '#4d3120', mid: '#7a5233', high: '#a8784a', rim: '#d0a068' }) {
+    return canvasTexture(256, 512, (g, w, h) => {
+      const r = rng(seed), wave = (y, k) => 6 * Math.sin((y / h) * TAU + k) + 1.3 * Math.sin((y / h) * TAU * 3 + k * 2.3), ropes = 9, step = w / ropes;
+      g.fillStyle = tones.low; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+      const line = (x, k, wide, colour, alpha) => { g.strokeStyle = colour; g.lineWidth = wide; g.globalAlpha = alpha; for (const o of [-w, 0, w]) { g.beginPath(); for (let y = -8; y <= h + 8; y += 8) g.lineTo(x + o + wave(y, k), y); g.stroke(); } };
+      for (let i = 0; i < ropes; i++) {
+        // each rope: shade at its sides, wood across it, one lit rim
+        const x = (i + 0.5) * step, k = Math.sin((i / ropes) * TAU) * 1.1;
+        line(x, k, step * 0.96, tones.mid, 0.55); line(x - step * 0.12, k, step * 0.5, tones.high, 0.42); line(x - step * 0.24, k, step * 0.13, tones.rim, 0.5); line(x + step * 0.5, k, step * 0.24, tones.deep, 0.85);
+        for (let q = 0; q < 5; q++) line(x + r.in(-0.4, 0.4) * step, k + r.in(-0.05, 0.05), r.in(0.7, 1.8), r() < 0.5 ? tones.deep : tones.rim, r.in(0.14, 0.4));
+      }
+      g.globalAlpha = 1;
+      strokes(g, w, h, r, 260, [tones.deep, tones.high, tones.low, '#5d5a33'], { len: [14, 60], wide: [1, 4], angle: Math.PI / 2, spread: 0.16, alpha: [0.12, 0.4] });
+    }, { repeat: [1, 1] });
+  },
   stone(seed = 3, base = '#b5aa9a', colours = ['#968b7c', '#c9bda9', '#ddd0b9', '#857b6e', '#a59b88', '#b4a9b8']) {
     return canvasTexture(512, 512, (g, w, h) => {
       const r = rng(seed);

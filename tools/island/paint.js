@@ -7,12 +7,12 @@ import { SIDE, HALF } from './size.js';
 const { nx, nz, cell, x0, z0 } = GRID;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
-const C = Object.fromEntries(Object.entries({ earth: '#6b5340', moss: '#587633', lawn: '#729148', deep: '#3d562e', warm: '#8d9147', litter: '#8b6a45', path: '#cbb595', worn: '#e2d0b2', edge: '#6f6044', sand: '#e4cda2', wet: '#b39b74', rock: '#a89c90', dark: '#7a7069', bed: '#7f7a5e', violet: '#8a7a9a' }).map(([k, v]) => [k, hex(v)]));
+const C = Object.fromEntries(Object.entries({ earth: '#6b5340', moss: '#587633', lawn: '#729148', deep: '#3d562e', warm: '#8d9147', litter: '#8b6a45', path: '#cbb595', worn: '#e2d0b2', edge: '#6f6044', sand: '#e4cda2', wet: '#b39b74', rock: '#a89c90', dark: '#7a7069', bed: '#7f7a5e', gold: '#cdbb45', ash: '#8a7258', violet: '#8a7a9a' }).map(([k, v]) => [k, hex(v)]));
 
 /** The half-metre grid the finer notes are kept on. */
 export const HALF_GRID = { nx: 561, nz: 465, cell: 0.5, x0, z0 };
 
-export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lampAt, painted }) {
+export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lampAt, lights, painted }) {
   // ---- the shade that trees, bushes and stones throw on what is under them -----------------------------------------------------------
   const H = HALF_GRID, n2 = H.nx * H.nz, shade = new Float32Array(n2).fill(1), fall = new Float32Array(n2);
   const press = (grid, x, z, rad, k, soft = 1) => { const i0 = Math.max(0, Math.floor((x - rad - x0) / H.cell)), i1 = Math.min(H.nx - 1, Math.ceil((x + rad - x0) / H.cell)), j0 = Math.max(0, Math.floor((z - rad - z0) / H.cell)), j1 = Math.min(H.nz - 1, Math.ceil((z + rad - z0) / H.cell)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(x0 + i * H.cell - x, z0 + j * H.cell - z) / rad; if (d < 1) grid(j * H.nx + i, k * (1 - d ** (2 * soft)) ** 1.5); } };
@@ -26,6 +26,8 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
     if (q.kind < 3) press(drop, q.x, q.z, k[0] * q.scale * 1.25, 1);
     if (q.kind === 1) press((i, w) => { if (w > petals[i * 3] + petals[i * 3 + 1]) { petals[i * 3] = w * q.tint[0]; petals[i * 3 + 1] = w * q.tint[1]; petals[i * 3 + 2] = w * q.tint[2]; } }, q.x, q.z, 3.1 * q.scale, 1);
   }
+  // the great Tree's shade, and its own leaves lying in it; the bare ring round the fire
+  const T = at(...PLACES.self.pin), F = at(...PLACES.campfire.pin); press(dim, T[0], T[1], 19, 0.42); press(drop, T[0], T[1], 16, 0.7);
   const half = (g, x, z, o = 0, w = 1) => { const a = clamp((x - x0) / H.cell, 0, H.nx - 1.001), b = clamp((z - z0) / H.cell, 0, H.nz - 1.001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * H.nx + i; return (g[k * w + o] * (1 - u) + g[(k + 1) * w + o] * u) * (1 - v) + (g[(k + H.nx) * w + o] * (1 - u) + g[(k + H.nx + 1) * w + o] * u) * v; };
 
   // ---- each place's own square, read in the world -------------------------------------------------------------------------------------------
@@ -49,6 +51,7 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
     mix([pt[0] / light * here, pt[1] / light * here, pt[2] / light * here], d > 6 ? 0.2 : 0);
     const pe = [half(petals, x, z, 0, 3), half(petals, x, z, 1, 3), half(petals, x, z, 2, 3)];
     if (pe[0] > 0.02) { const w = Math.max(...pe); mix([pe[0] / w * 0.95, pe[1] / w * 0.95, pe[2] / w * 0.95], w * ease((f3 - 0.52) * 6) * 0.62); }
+    { const l = ease((19 - Math.hypot(x - T[0], z - T[1])) / 7); if (l > 0) mix(C.gold, l * ease((f3 - 0.6) * 9) * 0.6 * ease((noise(x * 0.5, z * 0.5 + 77) - 0.3) * 4)); }
     // rock where it is steep, sand where the shore is flat, stones and silt under water
     const stone = ease((slope - 0.75 - f1 * 0.35) * 3.2), layer = noise(h * 1.9 + f1 * 1.4, x * 0.05 + z * 0.05);
     mix(C.rock, stone); mix(C.dark, stone * ease((layer - 0.5) * 4) * 0.7); mix(C.moss, stone * ease((f2 - 0.55) * 6) * 0.45);
@@ -58,6 +61,7 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
     // the paths
     const along = ease((PATH + 0.25 + (f1 - 0.5) * 0.7 - p) / 0.45);
     mix(C.edge, ease((PATH + 1 + (f1 - 0.5) - p) / 0.8) * 0.5 * (1 - sand)); mix(C.path, along * (1 - sand * 0.7)); mix(C.worn, along * ease((0.75 - p) / 0.6) * ease((f3 - 0.3) * 2) * 0.55 * (1 - sand * 0.7));
+    { const q = Math.hypot(x - F[0], z - F[1]) + (f1 - 0.5) * 1.5; mix(C.earth, ease((4 - q) / 1) * 0.85); mix(C.ash, ease((2.5 - q) / 1.4) * 0.7); }
     // the streams' banks
     const w = land.wet[k];
     if (w < 3) { mix(C.bed, ease((1.7 - w) / 0.7) * 0.9); mix(C.deep, ease((2.6 - w) / 0.8) * 0.35 * (1 - ease((1.7 - w) / 0.7))); }
@@ -73,8 +77,8 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
 
   // ---- where path, sand and grass lie, and how open the sky is ----------------------------------------------------------------------------------------------
   const matter = new Uint8Array(n2 * 4), lamp = new Uint8Array(n2 * 3), root = (v) => Math.round(clamp(Math.sqrt(Math.max(0, v) / 4)) * 255);
-  const iron = lampAt.map(([x, z]) => [x, read(land.height, x, z) + 1.75, z]);
-  const iron2 = new Map(); for (const l of iron) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const key = `${Math.floor(l[0] / 6) + i},${Math.floor(l[2] / 6) + j}`; if (!iron2.has(key)) iron2.set(key, []); iron2.get(key).push(l); }
+  const iron = [...lampAt.map(([x, z]) => [x, read(land.height, x, z) + 1.75, z, 1.9, 0.65, 0.115, 5.5]), ...lights.map((l) => [...l.at, ...l.color.map((c) => c * l.power), l.reach])];
+  const iron2 = new Map(); for (const l of iron) for (let m = Math.ceil(l[6] / 6), j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const key = `${Math.floor(l[0] / 6) + i},${Math.floor(l[2] / 6) + j}`; if (!iron2.has(key)) iron2.set(key, []); iron2.get(key).push(l); }
   for (let b = 0, k = 0; b < H.nz; b++) for (let a = 0; a < H.nx; a++, k++) {
     const x = x0 + a * H.cell, z = z0 + b * H.cell, h = read(land.height, x, z), d = read(land.coast, x, z), s = read(land.steep, x, z), p = read(land.path, x, z), slope = Math.hypot(read(land.height, x + 0.5, z) - read(land.height, x - 0.5, z), read(land.height, x, z + 0.5) - read(land.height, x, z - 0.5));
     let own = 0, open = shade[k], lawn = d > 1.4 && h > 0.5 ? ease((p - PATH - 0.05) / 0.35) * (1 - ease((slope - 0.7) * 3)) * (1 - sandAt(d, s, h)) * ease((land.wet[Math.min(nz - 1, b * 2) * nx + Math.min(nx - 1, a * 2)] - 1.3) / 0.5) : 0, path = clamp(0.5 + (PATH - p) / 3.2), l = [0, 0, 0];
@@ -89,7 +93,8 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
       if (e > 0) { own = Math.max(own, e); lawn = lawn * (1 - e) + (lawns[id][i] / 255) * e; path = path * (1 - e) + 0 * e; }
       if (fulls[id][i]) lawn = 0;
     }
-    for (const [lx, ly, lz] of iron2.get(`${Math.floor(x / 6)},${Math.floor(z / 6)}`) ?? []) { const dx = lx - x, dy = ly - h, dz = lz - z, r2 = dx * dx + dy * dy + dz * dz, r = Math.sqrt(r2), f = (1 - Math.min(1, r / 5.5) ** 4) ** 2 / r2 * (dy / r) * 1.9 / Math.PI; l[0] += f; l[1] += f * 0.34; l[2] += f * 0.06; }
+    for (const [lx, ly, lz, lr, lg, lb, reach] of iron2.get(`${Math.floor(x / 6)},${Math.floor(z / 6)}`) ?? []) { const dx = lx - x, dy = ly - h, dz = lz - z, r2 = dx * dx + dy * dy + dz * dz, r = Math.sqrt(r2), f = (1 - Math.min(1, r / reach) ** 4) ** 2 / r2 * Math.max(0, dy / r) / Math.PI; l[0] += f * lr; l[1] += f * lg; l[2] += f * lb; }
+    { const q = Math.hypot(x - F[0], z - F[1]); lawn *= ease((q - 2.6) / 1.2); }
     matter[k * 4] = path * 255; matter[k * 4 + 1] = sandAt(d, s, h) * 255; matter[k * 4 + 2] = clamp(lawn) * 255; matter[k * 4 + 3] = clamp(open) * 255;
     lamp[k * 3] = root(l[0]); lamp[k * 3 + 1] = root(l[1]); lamp[k * 3 + 2] = root(l[2]);
     void own;

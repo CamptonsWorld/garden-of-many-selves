@@ -2,10 +2,11 @@
 // steps and lamps. Each kind has a few shapes, and each shape is drawn all at once, wherever it stands: fine near by,
 // simpler further off, and only what the eye can see.
 import * as THREE from '../../vendor/three/three.module.js';
-import { boulder, boxUV, Cards, clamp, fbm, lerp, mergeGeometries, mergeVertices, noise, paints, rng, sheet, taperTube, TAU, tinted, turned, V } from '../places/kit.js';
+import { boulder, boxUV, Cards, clamp, fbm, lerp, mergeGeometries, mergeVertices, noise, rng, sheet, taperTube, TAU, tinted, V } from '../places/kit.js';
 import { fetchCrate } from './crate.js';
 import { outline, paint } from './light.js';
 import { CUT } from './places.js';
+import { lanternHead, mapOf } from './made.js';
 import { LEAF } from './stacks.js';
 
 // ---- shapes ---------------------------------------------------------------------------------------------------------------------------
@@ -100,7 +101,7 @@ function spires(seed, fine, leaf) {
   return { wood: null, leaves: c.geometry(), leaf };
 }
 /** Broken rock: a block cut by flat faces, worn back in layers, green on top. */
-function crag(seed, fine) {
+export function crag(seed, fine) {
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, [9, 4, 1][fine]).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position, r = rng(seed), cuts = Array.from({ length: 11 }, () => [V(r.in(-1, 1), r.in(-0.35, 0.9), r.in(-1, 1)).normalize(), r.in(0.58, 0.86)]), a = V(), deep = new Float32Array(p.count), tall = r.in(0.34, 0.5);
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i); for (const [n, d] of cuts) { const k = a.dot(n) - d; if (k > 0) a.addScaledVector(n, -k * 0.95); }
@@ -124,13 +125,8 @@ function step(seed) {
 }
 /** A lantern on a crook, as in the places. */
 function lamp(fine) {
-  const seg = fine ? 14 : 30, l = [taperTube([V(0, -0.15, 0), V(0, 1.2, 0), V(0.02, 1.95, 0), V(0.16, 2.13, 0), V(0.31, 2.04, 0), V(0.3, 1.94, 0)], () => 0.017, { seg, round: fine ? 5 : 7 })], P = (g) => g.translate(0.3, 1.5, 0);
-  l.push(P(turned([[0.1, 0], [0.108, 0.014], [0.08, 0.034]], 6, 0)), P(turned([[0.1, 0.27], [0.115, 0.29], [0.068, 0.345], [0.027, 0.372], [0.016, 0.405], [0, 0.41]], 6, 0)));
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; l.push(P(new THREE.CylinderGeometry(0.007, 0.007, 0.256, 4).translate(Math.sin(a) * 0.092, 0.152, Math.cos(a) * 0.092))); }
-  const iron = mergeGeometries(l.map((g) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
-  tinted(iron, (a, n, c) => c.set('#2f2925'));
-  const glass = P(new THREE.CylinderGeometry(0.082, 0.082, 0.236, 6, 1, true).translate(0, 0.152, 0).toNonIndexed()); tinted(glass, (a, n, c) => c.setRGB(9, 4.4, 1.35));   // (brighter than any paint: it is the light itself)
-  return { wood: mergeGeometries([iron, glass]), leaves: null };
+  const crook = taperTube([V(0, -0.15, 0), V(0, 1.2, 0), V(0.02, 1.95, 0), V(0.16, 2.13, 0), V(0.31, 2.04, 0), V(0.3, 1.94, 0)], () => 0.017, { seg: fine ? 14 : 30, round: fine ? 5 : 7 }).toNonIndexed();
+  return { wood: mergeGeometries([tinted(crook, (a, n, c) => c.set('#2f2925')), lanternHead().translate(0.3, 1.91, 0)]), leaves: null };
 }
 
 /** How each kind is drawn: its shapes, and how far each weight reaches, metres. */
@@ -163,7 +159,7 @@ const THIN = 'varying float vK; void thin() { float k = abs(vK); if (k < 0.999) 
 
 export async function createPlants(base, land, stacks, { density = 1, sharp = true } = {}) {
   const file = await fetchCrate(new URL('plants.bin', base)), root = new THREE.Group(), table = kinds(), n = file.where.length / 3, names = [];
-  const rock = paints.rock(6), MAPS = { bark: paints.bark(2), birch: null, stone: paints.stone(3), rock, plain: null };
+  const MAPS = Object.fromEntries(['bark', 'birch', 'stone', 'rock', 'plain'].map((k) => [k, mapOf(k)]));
   const uniforms = { ...land.uniforms, ...stacks };
   const PRE = `uniform sampler2D tLamp; uniform vec4 uGrid2; vec3 lampAt(vec2 p) { vec3 l = texture(tLamp, (p - uGrid2.xy + 0.25) / uGrid2.zw).rgb; return l * l * 4.0; }`;
   const woods = Object.fromEntries(Object.entries(MAPS).map(([k, map]) => [k, paint({ vertexColors: true, uniforms: { ...uniforms, map: { value: map } }, vertex: WOOD.replace('PAINTED', k === 'stone' || k === 'rock' ? 'iTint * iTint * 1.3' : 'vec3(1.0)'), defines: { [`IS_${k.toUpperCase()}`]: 1, ...(sharp ? { SHARP: 1 } : {}) }, fragment: `
