@@ -29,7 +29,7 @@ const PAINTS = {
   wood: () => std({ map: grain(1, '#d8d0c6', ['#a99f94', '#f1ebe2', '#bdb3a7', '#8f857b', '#fffaf2'], { len: [50, 190], wide: [1, 6], angle: Math.PI / 2, spread: 0.05, alpha: [0.1, 0.42] }, (g, w, h, r) => strokes(g, w, h, r, 60, ['#6f655c'], { len: [40, 140], wide: [0.6, 1.5], angle: Math.PI / 2, spread: 0.04, alpha: [0.3, 0.6] })), roughness: 0.78, side: THREE.DoubleSide }),
   stone: () => std({ map: grain(3, '#d6d1cb', ['#fbf7f1', '#aaa49e', '#c4beb7', '#948e89', '#e8e3dc'], { len: [8, 46], wide: [4, 18], angle: 0.4, spread: 3, alpha: [0.08, 0.3] }), roughness: 0.94 }),
   cloth: () => std({ map: grain(5, '#e2dcd5', ['#fffaf4', '#bdb6ae', '#d1cac2'], { n: 260, len: [20, 90], wide: [4, 15], spread: 3, alpha: [0.05, 0.16] }, (g, w, h) => { g.globalAlpha = 0.16; for (let i = 0; i < w; i += 4) { g.fillStyle = i % 8 ? '#fff' : '#8d857d'; g.fillRect(i, 0, 2, h); g.fillRect(0, i, w, 2); } g.globalAlpha = 1; }), roughness: 1, side: THREE.DoubleSide }),
-  plain: () => std({ map: grain(7, '#ebe6e0', ['#ffffff', '#cbc5be', '#ddd7cf'], { n: 240, len: [20, 90], wide: [6, 22], spread: 3, alpha: [0.06, 0.2] }), roughness: 0.82 }),
+  plain: () => std({ map: grain(7, '#ebe6e0', ['#ffffff', '#cbc5be', '#ddd7cf'], { n: 240, len: [20, 90], wide: [6, 22], spread: 3, alpha: [0.06, 0.2] }), roughness: 0.82, side: THREE.DoubleSide }),
   glaze: () => std({ roughness: 0.28, side: THREE.DoubleSide }),
   metal: () => std({ metalness: 0.6, roughness: 0.38, emissive: '#2a1a08', emissiveIntensity: 0.4, side: THREE.DoubleSide }),
   thatch: () => std({ map: grain(9, '#d9cfb8', ['#fff6dc', '#9c8f72', '#c4b792', '#786c52'], { n: 900, len: [30, 110], wide: [1, 4], angle: Math.PI / 2, spread: 0.16, alpha: [0.2, 0.6] }), roughness: 1, side: THREE.DoubleSide }),
@@ -134,7 +134,7 @@ export class Build {
   puff(at, rad, n, c, { size = 0.22, key = 'spray', squash = 1, hang = 0 } = {}) {
     const r = this.r, k = this.deck(key), base = col(c), t = new THREE.Color(), d = V(), m = V();
     // a shaded heart behind the leaves, so a bush is never see-through
-    if (key === 'spray' && n > 24 && squash > 0.4) this.add('plain', new THREE.IcosahedronGeometry(rad * 0.64, 2), dark(c, 0.5), at, null, [1, squash, 1], { vary: 0.4, foot: false });
+    if (key === 'spray' && n > 24 && squash > 0.4) this.add('plain', new THREE.IcosahedronGeometry(rad * (rad > 0.8 ? 0.5 : 0.64), 2), dark(c, 0.6), at, null, [1, squash, 1], { vary: 0.4, foot: false });
     for (let i = 0; i < n; i++) {
       d.set(r() - 0.5, r() - 0.45, r() - 0.5).normalize();
       const q = V(...at).add(V(d.x, d.y * squash, d.z).multiplyScalar(rad * (0.35 + 0.65 * Math.sqrt(r()))));

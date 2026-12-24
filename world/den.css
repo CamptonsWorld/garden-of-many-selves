@@ -1,0 +1,121 @@
+/* The den (den.html): what sits over the picture. Soft dark leaves of colour, no rings and no outlines, the words in EB
+   Garamond, one gold button at a time. The buttons are garden.css's .gbtn. */
+:root{--den-leaf:linear-gradient(172deg,rgba(33,56,44,.97),rgba(15,30,23,.98));--den-rise:0 24px 60px -24px rgba(0,0,0,.75);--den-soft:rgba(255,246,220,.075);--den-lit:rgba(255,246,220,.15);--den-title:500 1.5rem/1.15 var(--text)}
+body.den #loading{background:linear-gradient(180deg,rgba(10,18,14,.34),rgba(10,18,14,.8)),var(--veil) center/cover}
+body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:500;letter-spacing:0;text-transform:none}
+.den .hud-title span{font-size:1.3rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{outline:0;cursor:grab}#view:active{cursor:grabbing}
+.den :is(.den-dock,.den-panel,.den-sheet,.hud-actions) svg{flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gbtn:disabled{opacity:.5;cursor:default}
+.gbtn:focus-visible,.den button:focus-visible,.den a:focus-visible,.den summary:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.den-purse{padding-left:.6em;gap:.45em}
+.den-purse .gcoin{width:28px;height:28px}
+.den-purse b{font-weight:600;font-size:1.1rem}
+
+/* the row of things to do */
+.den-dock{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .6s ease;max-width:calc(100vw - 24px)}
+.ready .den-dock{opacity:1}
+.den-dock .gbtn{min-height:50px;padding-inline:1.2em 1.35em;white-space:nowrap}
+.decorating .den-dock,.filming :is(.den-dock,.hud-top,.den-note){display:none}
+.den-note{position:fixed;z-index:6;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);margin:0;box-sizing:border-box;width:max-content;max-width:min(480px,calc(100vw - 28px));padding:.65em 1.4em;border-radius:22px;background:var(--den-leaf);box-shadow:var(--den-rise);text-align:center;font-size:1.08rem;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+.den-note.on{opacity:1;transform:translate(-50%,0)}
+.decorating .den-note{bottom:calc(30px + env(safe-area-inset-bottom))}
+
+/* the basket */
+.den-panel{position:fixed;z-index:5;left:16px;top:84px;bottom:18px;width:min(384px,34vw);min-width:330px;box-sizing:border-box;display:flex;flex-direction:column;border-radius:24px;background:var(--den-leaf);box-shadow:var(--den-rise);overflow:hidden;animation:den-in .4s ease}
+@keyframes den-in{from{opacity:0;transform:translateX(-16px)}}
+.den-head{display:flex;align-items:center;gap:4px;padding:12px 12px 8px 20px}
+.den-head h2{flex:1;margin:0;font:var(--den-title);color:var(--gold-hi)}
+.den-icon{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;font-size:1.05rem;transition:background .25s ease}
+.den-icon:hover{background:var(--den-lit)}.den-icon[aria-pressed="true"]{background:var(--btn-gold);color:var(--btn-gold-ink)}.den-icon:disabled{opacity:.32;cursor:default;background:none}
+.den-finish{margin-left:6px;min-height:42px;padding-inline:.9em 1.1em}
+.den-basket{flex:1;min-height:0;display:flex}
+.has-piece .den-basket{display:none}
+.den-tabs{flex:none;width:94px;overflow:auto;padding:2px 4px 16px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;scrollbar-width:none}
+.den-tabs::-webkit-scrollbar{display:none}
+.den-tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;width:100%;padding:4px 2px 7px;border:0;border-radius:16px;background:transparent;color:var(--ink);font:500 .95rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}
+.den-tab .den-pic{width:46px;height:46px}
+.den-tab:hover{background:var(--den-soft)}.den-tab[aria-selected="true"]{background:var(--den-lit);color:var(--gold-hi);font-weight:600}
+.den-body{flex:1;min-width:0;overflow:auto;padding:2px 14px 22px 8px;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent;outline:0;overscroll-behavior:contain}
+.den-pic{display:block;flex:none;width:64px;height:64px;background:no-repeat}
+.den-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.den-grid.wide{grid-template-columns:repeat(2,1fr)}
+.den-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px 9px;border:0;border-radius:16px;background:radial-gradient(circle at 50% 42px,rgba(255,243,212,.26),rgba(255,243,212,0) 62px),var(--den-soft);color:var(--ink);font:500 .98rem/1.12 var(--text);text-align:center;cursor:pointer;transition:background .25s ease}
+.den-cell:hover{background:radial-gradient(circle at 50% 42px,rgba(255,243,212,.36),rgba(255,243,212,0) 66px),var(--den-lit)}.den-cell.on{background:linear-gradient(180deg,rgba(247,222,160,.34),rgba(223,180,104,.24));color:#fff7e2}
+.den-cell .den-pic{width:70px;height:70px;margin-bottom:2px}.wide .den-cell{padding-top:4px}.wide .den-pic{width:calc(100% - 2px);height:auto;aspect-ratio:4/3;border-radius:13px}
+.den-cell small{font-size:.92rem;line-height:1.2;opacity:.8;padding:2px 6px 0}
+.den-price{display:inline-flex;align-items:center;gap:.28em;font:600 1rem/1 var(--text);color:#fbe3a4}
+.den-price .gcoin{width:1.25em;height:1.25em}
+.den-cell .den-price{margin-top:auto;padding-top:4px}
+.den-body h3,.den-piece h3{margin:18px 0 7px;font:600 1.06rem/1.2 var(--text);color:var(--gold-hi)}
+.den-chips>div{display:flex;flex-wrap:wrap;gap:6px}
+.den-chip{display:inline-flex;align-items:center;gap:.5em;min-height:40px;padding:.35em 1em;border:0;border-radius:99px;background:var(--den-soft);color:var(--ink);font:500 1.03rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}
+.den-chip:hover{background:var(--den-lit)}.den-chip[aria-pressed="true"]{background:var(--btn-gold);color:var(--btn-gold-ink);font-weight:600}
+.den-chip[aria-pressed="true"] .den-price{color:inherit}
+.den-dyes>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:7px}
+.den-dye{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 3px 5px rgba(255,255,255,.22),inset 0 -4px 7px rgba(0,0,0,.2)}
+.den-dye.own{background:conic-gradient(from 20deg,#c9695b,#e3b45e,#8fae6a,#6b9fb0,#8d79b8,#c9695b)}
+.den-dye[aria-pressed="true"]::after{content:"";position:absolute;inset:28%;border-radius:50%;background:#fffaf0;box-shadow:0 1px 4px rgba(0,0,0,.55)}
+.den-lead{margin:4px 2px 12px;font-size:1.05rem;line-height:1.35}
+.den-made,.den-here,.den-ways,.den-log{list-style:none;margin:0;padding:0}
+.den-made li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;margin-bottom:6px;border-radius:16px;background:var(--den-soft)}
+.den-made li>div{flex:1 1 128px;min-width:0}.den-made b{display:block;font-weight:600;font-size:1.08rem;line-height:1.2}.den-made small{font-size:.98rem;line-height:1.25;display:block;opacity:.85}
+.den-made .gbtn{flex:none;font:var(--btn-small);min-height:40px;padding-inline:1em}
+.den-here button{display:flex;align-items:center;gap:8px;width:100%;padding:2px 10px 2px 4px;border:0;border-radius:14px;background:transparent;color:var(--ink);font:500 1.05rem/1.2 var(--text);text-align:left;cursor:pointer}
+.den-here button:hover{background:var(--den-soft)}.den-here .den-pic{width:44px;height:44px}
+.den-pic.own{background:radial-gradient(circle at 50% 55%,#fbe3a4 0 12%,rgba(251,227,164,.35) 24%,transparent 52%)}
+.den-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+
+/* one piece, chosen */
+.den-piece{flex:1;min-height:0;overflow:auto;padding:0 18px 20px;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent}
+.den-piece-top{display:flex;align-items:center;gap:10px}.den-piece-top h3{flex:1;margin:0;font:var(--den-title)}
+.den-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.den-tool{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:16px;background:var(--den-soft);color:var(--ink);font:500 .96rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}
+.den-tool:hover{background:var(--den-lit)}.den-panel .den-tool svg{width:22px;height:22px}
+.den-buy{margin:12px 0 4px;padding:14px 16px 16px;border-radius:18px;background:rgba(247,222,160,.13)}.den-buy p{margin:0 0 12px;line-height:1.35}.den-buy div,.den-try div{display:flex;flex-wrap:wrap;gap:8px}
+.den-help{margin:16px 0 0;font-size:1rem;line-height:1.4;opacity:.8}
+.den-try{padding:12px 18px 16px;background:rgba(10,22,16,.72)}.den-try p{margin:0 0 10px;line-height:1.35}
+
+/* a sheet over everything: the purse, a photo, the link, one of the visitor's own things */
+.den-sheet{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-height:min(86svh,820px);padding:26px 30px 28px;border:0;border-radius:28px;background:var(--den-leaf);box-shadow:var(--den-rise);color:var(--ink);font-size:1.1rem;line-height:1.45;overflow:auto;animation:den-up .35s ease;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent}
+.den-sheet.small{width:min(480px,calc(100vw - 28px))}
+.den-sheet::backdrop{background:rgba(8,16,12,.5)}
+@keyframes den-up{from{opacity:0;transform:translateY(14px)}}
+.den-sheet h2{margin:0 44px 8px 0;font:500 1.9rem/1.12 var(--text);color:var(--gold-hi);outline:0}.den-sheet h3{margin:20px 0 6px;font:600 1.2rem/1.2 var(--text);color:var(--gold-hi)}.den-sheet p{margin:.4em 0}
+.den-x{position:sticky;float:right;top:0;margin:-8px -12px 0 0}
+.den-sum{display:flex;align-items:center;gap:12px;margin:2px 0 6px;color:#fbe3a4}.den-sum b{font:500 3rem/1 var(--text)}.den-sum .gcoin{width:56px;height:56px}
+.den-ways li{display:flex;align-items:center;gap:12px;padding:10px 0}.den-ways li>:first-child{flex:1;text-decoration:none;color:inherit}.den-ways b{font-weight:600}.den-ways a b{color:var(--gold-hi)}.den-ways a:hover b{text-decoration:underline;text-underline-offset:3px}
+.den-ways small{display:block;font-size:1rem;line-height:1.3;opacity:.85}.den-ways em{font-style:normal;opacity:.9}
+.den-sheet summary{cursor:pointer;margin-top:12px;font-weight:600;color:var(--gold-hi)}.den-log li{display:flex;gap:12px;padding:4px 0}.den-log span{flex:1}.den-log b{font-weight:600;color:#fbe3a4}
+.den-steps{list-style:none;margin:14px 0 0;padding:0}.den-steps li{display:flex;align-items:center;gap:14px;margin-bottom:10px}.den-steps .den-pic{width:76px;height:76px}.den-steps b{display:block;font-weight:600;color:var(--gold-hi)}.den-steps span{display:block;line-height:1.35}
+.den-card{text-align:center}.den-art{height:min(34svh,260px);display:grid;place-items:center}.den .den-art svg{width:auto;height:min(34svh,260px);max-width:100%;fill:initial;stroke:initial;stroke-width:initial}.den-card h3{font-size:1.45rem;margin-top:6px}
+.den-words{font-style:italic;white-space:pre-wrap;user-select:text}.den-when{opacity:.8;font-size:1rem}.den-turn{justify-content:space-between}.den-card .den-row:not(.den-turn){justify-content:center}
+.den-photo{display:grid;place-items:center;margin:10px 0 14px;min-height:220px}.den-photo img{max-width:100%;max-height:48svh;border-radius:4px;box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
+.den-sheet .field{display:block;margin-top:14px}.den-sheet :is(input,textarea){box-sizing:border-box;width:100%;margin-top:6px;padding:.6em 1em;border:0;border-radius:16px;background:rgba(255,248,228,.93);color:#2c2212;font:500 1.12rem/1.3 var(--text)}
+.den-sheet textarea{word-break:break-all;margin-top:14px}
+
+/* phone and other narrow or upright screens: the basket is a sheet along the bottom */
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ .hud-top{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:6px}
+ .den .hud-title{padding:5px}.den .hud-title span{display:none}
+ .den-leave{padding-inline:.8em 1em}
+ .den-dock{left:0;right:0;transform:none;justify-content:center;flex-wrap:wrap;gap:8px;padding-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom))}
+ .den-dock .gbtn{min-height:48px;padding-inline:1em 1.15em}
+ .walking .den-dock{bottom:auto;top:calc(62px + env(safe-area-inset-top));justify-content:flex-end}.walking .den-dock .gbtn{min-height:44px}
+ .den-note{bottom:calc(134px + env(safe-area-inset-bottom))}
+ .den-photo img{max-height:42svh}
+ .den-panel{left:0;right:0;top:auto;bottom:0;width:auto;min-width:0;height:min(46svh,430px);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);animation-name:den-up}
+ .decorating .hud-top{display:none}
+ .decorating .den-note{bottom:calc(min(46svh,430px) + 14px)}
+ .den-head{padding:8px 10px 4px 16px}.den-head h2{font-size:1.3rem}
+ .den-basket{flex-direction:column}
+ .den-tabs{width:auto;flex-direction:row;overflow:auto hidden;padding:0 10px 6px;gap:2px}
+ .den-tab{width:auto;min-width:72px;padding:0 9px 7px;white-space:nowrap}.den-tab .den-pic{width:42px;height:42px}
+ .den-body{padding:4px 12px 18px}
+ .den-piece{padding:0 14px 16px}.den-piece-top .den-pic{width:46px;height:46px}.den-tools{margin-top:4px;gap:5px}.den-tool{padding:8px 1px 7px}
+ .den-sheet{padding:20px 20px 24px;border-radius:24px}
+}
+/* a phone on its side: the basket stays at the side, narrower */
+@media (max-height:480px) and (min-aspect-ratio:1/1){.walking .den-dock{bottom:auto;top:62px;left:auto;right:12px;transform:none}.den-panel{left:8px;top:8px;bottom:8px;width:330px;min-width:0;height:auto;border-radius:20px}.den-dock{bottom:10px}.decorating .hud-top{display:none}}
+@media (prefers-reduced-motion:reduce){.den-panel,.den-sheet{animation:none}}
