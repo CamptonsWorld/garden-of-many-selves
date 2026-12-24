@@ -122,7 +122,7 @@ async function build(w) {
   const bells = moonflowers(w, list, white), shine = list.slice(0, 18).map(([x, y, z, s]) => { const g = glow(V(x, y, z + 0.14), s * 2.2, '#cdbcff', 0.12); root.add(g); return g; });
 
   // ---- the basin ---------------------------------------------------------------------------------------------------------------------------------
-  add(w.round([[0.52, -0.05], [0.6, 0.1], [0.74, 0.36], [0.82, 0.56], [0.8, 0.6], [0.7, 0.6], [0.66, 0.54], [0.5, 0.4], [0, 0.36]], { color: '#ece0e2', moss: 0.26, seed: 7, smooth: 4, sides: 48 }), masonry, { at: BASIN });
+  add(w.round([[0.52, -0.05], [0.6, 0.1], [0.74, 0.36], [0.82, 0.56], [0.8, 0.6], [0.7, 0.6], [0.66, 0.54], [0.5, 0.4], [0, 0.36]], { color: '#cfc4c6', moss: 0.62, seed: 7, smooth: 4, sides: 48 }), masonry, { at: BASIN });
   const drops = Array.from({ length: 3 }, () => new THREE.Vector3(0, 0, -99));
   const pool = add(new THREE.CircleGeometry(0.69, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { uTime: time, uDrops: { value: drops }, uLit: { value: 0 } }, vertexShader: 'varying vec2 vP; varying vec3 vW; void main() { vP = position.xz; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */ `varying vec2 vP; varying vec3 vW; uniform float uTime, uLit; uniform vec3 uDrops[3];
@@ -171,7 +171,7 @@ async function build(w) {
   w.fallen(71, 190, (q) => { const z = q.in(-5.5, 9), x = q.in(-2, 2.2); return [x, w.ground(x, z) + 0.03, z]; }, bloom, [0.06, 0.12]);
 
   // ---- sky, sea, far land ------------------------------------------------------------------------------------------------------------------------------------
-  w.sky({ top: '#1b1a4f', mid: '#4f3f94', low: '#b06aa6', ground: '#2c2a58', clouds: '#8f5fa6', cloudAmount: 0.42, stars: 0.9, milky: 0.35, moon: MOON, moonSize: 0.036, moonColor: '#fff0cf' });
+  w.sky({ top: '#12133f', mid: '#2f3078', low: '#76509a', ground: '#22224c', clouds: '#5f4a94', cloudAmount: 0.42, stars: 0.9, milky: 0.35, moon: MOON, moonSize: 0.036, moonColor: '#fff0cf' });
   const md = MOON.clone().normalize();
   add(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { uTime: time, uMoon: { value: md } }, vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: /* glsl */ `varying vec3 vW; uniform float uTime; uniform vec3 uMoon; float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

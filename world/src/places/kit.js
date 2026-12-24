@@ -57,6 +57,18 @@ THREE.ShaderChunk.shadowmap_pars_fragment = /* glsl */ `
 ` + THREE.ShaderChunk.shadowmap_pars_fragment;
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace('vDirectionalShadowCoord[ i ] ) : 1.0;', 'vDirectionalShadowCoord[ i ] ) * throughLeaves( vDirectionalShadowCoord[ i ].xy ) : 1.0;');
 
+// ---- metal --------------------------------------------------------------------------------------------------------
+// (there is no room around for metal to mirror, so brass and bronze carry the bands of light and dark a painter gives them)
+THREE.ShaderChunk.opaque_fragment = /* glsl */ `
+#ifdef STANDARD
+  if (metalnessFactor > 0.3) {
+    vec3 gleam = reflect(-normalize(vViewPosition), normal);
+    float band = smoothstep(-0.25, 0.3, gleam.y) * (1.0 - 0.7 * smoothstep(0.42, 0.78, gleam.y)) + 0.35 * smoothstep(0.55, 0.9, abs(gleam.x));
+    outgoingLight *= mix(1.0, 0.42 + 1.35 * band, smoothstep(0.3, 0.45, metalnessFactor));
+  }
+#endif
+` + THREE.ShaderChunk.opaque_fragment;
+
 // ---- painted textures -------------------------------------------------------------------------------------------
 export function canvasTexture(w, h, draw, { repeat, srgb = true } = {}) {
   const c = document.createElement('canvas');

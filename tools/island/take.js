@@ -163,7 +163,7 @@ export async function take(page) {
   if (page === 'oracle') {
     // (the nook was made before the workshop and builds itself; its far woods, its ground and its lights are the island's here)
     const { buildOracle, ground, pathDistance, soil } = await import('/world/src/places/oracle-scene.js');
-    const nook = await buildOracle({ phone: false }), skip = new Set(), trees = [];
+    const nook = await buildOracle({ plain: true }), skip = new Set(), trees = [];
     nook.root.traverse((o) => {
       if (o.userData.tree) { skip.add(o); if (o.userData.tree !== true) trees.push({ sink: 0, ...o.userData.tree }); }
       if (o.isMesh && new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length() > 34) skip.add(o);

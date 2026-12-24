@@ -155,7 +155,7 @@ async function build(w) {
   for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; legs.push(taperTube([V(Math.sin(a) * 0.05, 0.92, Math.cos(a) * 0.05), V(Math.sin(a) * 0.24, 0.48, Math.cos(a) * 0.24), V(Math.sin(a) * 0.44, 0, Math.cos(a) * 0.44)], [0.03, 0.028, 0.02], { seg: 8, round: 8 })); }
   add(w.join(legs), mats.dark, { to: scope });
   add(w.join([turned([[0.1, 0.4], [0.11, 0.42], [0.1, 0.44]], 24, 0), turned([[0.07, 0.86], [0.085, 0.9], [0.075, 0.97], [0.04, 1.0], [0.035, 1.1]], 24), ...[-1, 1].map((s) => new THREE.BoxGeometry(0.02, 0.24, 0.06).translate(s * 0.115, 1.2, 0)), new THREE.BoxGeometry(0.25, 0.025, 0.06).translate(0, 1.09, 0)]), mats.brass, { to: scope });
-  const tube = w.group([0, 1.25, 0], 0, scope), gold = std({ color: '#e6b25c', metalness: 0.45, roughness: 0.28, emissive: '#6a4210', emissiveIntensity: 0.6 });
+  const tube = w.group([0, 1.25, 0], 0, scope), gold = std({ color: '#d6a04a', metalness: 0.5, roughness: 0.3, emissive: '#5a380c', emissiveIntensity: 0.5 });
   add(turned([[0, -0.86], [0.03, -0.86], [0.034, -0.82], [0.026, -0.79], [0.03, -0.66], [0.048, -0.65], [0.05, -0.42], [0.062, -0.41], [0.064, -0.36], [0.082, -0.35], [0.084, 0.5], [0.1, 0.51], [0.1, 0.56], [0.09, 0.57], [0.096, 0.78], [0.112, 0.79], [0.112, 0.84], [0.1, 0.84], [0.098, 0.8], [0, 0.8]], 40, 0), gold, { to: tube });
   add(turned([[0.02, -0.5], [0.02, -0.08], [0.026, -0.07], [0.026, 0.0], [0, 0]], 18, 0), gold, { to: tube, at: [0, 0, 0.125] });
   add(new THREE.CylinderGeometry(0.02, 0.02, 0.27, 14).rotateZ(Math.PI / 2), gold, { to: tube });

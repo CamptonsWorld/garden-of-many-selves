@@ -2,9 +2,10 @@
 // toward +z. This file makes the things; oracle.js runs the visit.
 import * as THREE from '../../vendor/three/three.module.js';
 import {
-  boulder, bloomTexture, rounded, fitUV, sheet, pillow, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
-  mergeGeometries, motes, noise, paints, rng, strokes, taperTube, TAU, time, tinted, turned, V,
+  boulder, bloomTexture, rounded, fitUV, sheet, pillow, canvasTexture, Cards, clamp, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture,
+  lerp, mergeGeometries, motes, noise, overhead, paints, rng, strokes, taperTube, TAU, time, tinted, turned, V,
 } from './kit.js';
+import { workshop } from './props.js';
 
 export const TOP = 0.76; // the table's top
 const R = 0.98;
@@ -36,37 +37,20 @@ export function soil(x, z, c) {
   return c.lerp(SOIL[2], ease((h - 0.45) * 3) * 0.6).lerp(SOIL[3], ease((f - 0.6) * 5) * 0.45);
 }
 
-export async function buildOracle({ phone = false } = {}) {
-  const root = new THREE.Group();
-  const add = (geo, mat, { at, turn, cast = true, get = true, scale, to = root } = {}) => {
-    const m = new THREE.Mesh(geo, mat);
-    if (at) m.position.copy(at);
-    if (turn) m.rotation.set(...turn);
-    if (scale) m.scale.set(...(Array.isArray(scale) ? scale : [scale, scale, scale]));
-    m.castShadow = cast;
-    m.receiveShadow = get;
-    to.add(m);
-    return m;
-  };
-  const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
+export async function buildOracle({ phone = false, plain = false, dense = 1 } = {}) {
+  // (the nook was made before the workshop; it stands on its own ground and takes its paint, its lawn and its woods from there)
+  const w = workshop({ phone, plain, dense }), { root, add, std, mats } = w;
+  w.stand({ ground, pathDistance, soil });
   const tex = new THREE.TextureLoader();
 
   // ---- paint ---------------------------------------------------------------------------------------------------------
-  const wood = std({ map: paints.wood(1), roughness: 0.8 });
-  const chairWood = std({ map: paints.wood(9, '#5a3219', ['#2e170a', '#3f2111', '#7a4524', '#94582e', '#21100a']), roughness: 0.42 });
-  const bark = std({ map: paints.bark(2) });
-  const stoneMap = paints.stone(3);
-  const stone = std({ map: stoneMap, vertexColors: true, roughness: 0.92 }), rock = std({ map: paints.rock(6), vertexColors: true, roughness: 0.94 });
-  const brass = std({ color: '#b98a3e', metalness: 0.75, roughness: 0.34, emissive: '#3a2206', emissiveIntensity: 0.5 });
+  const wood = mats.wood, chairWood = mats.dark, bark = mats.bark, stone = mats.stone, rock = mats.rock, brass = mats.brass;
   const iron = std({ color: '#2b2522', metalness: 0.5, roughness: 0.5 });
   const plum = std({ map: paints.cloth(11, '#8e2f5c', ['#6a1d43', '#a84573', '#bd5885', '#782650', '#9b3868'], 0.24), roughness: 0.95, side: THREE.DoubleSide });
   const leafGreen = { ivy: leafMaterial(leafTexture('ivy', 3), { color: '#6d8f35', sway: 0.006, all: true, glow: 1.1 }) };
   leafGreen.tree = leafMaterial(leafTexture('spray', 5), { color: '#7d9638', sway: 0.035, all: true, glow: 2.4 });
   leafGreen.dark = leafMaterial(leafTexture('spray', 6), { color: '#55773a', sway: 0.03, all: true, glow: 1.6 });
-  leafGreen.fern = leafMaterial(leafTexture('fern', 7), { color: '#7fa33d', sway: 0.03, glow: 1.2 });
-  leafGreen.grass = leafMaterial(leafTexture('grass', 8), { color: '#7d9440', sway: 0.04, glow: 1.2 });
   const violet = leafMaterial(bloomTexture(5, '#e9dcff', '#8a63cf', '#f5d66b', 0.62), { sway: 0.015, all: true, glow: 0.8 });
-  const white = leafMaterial(bloomTexture(6, '#fffdf2', '#efe8d0', '#e6c04e', 0.5), { sway: 0.012, all: true, glow: 0.8 });
 
   // ---- ground, path and woods ----------------------------------------------------------------------------------------
   {
@@ -128,65 +112,17 @@ export async function buildOracle({ phone = false } = {}) {
       add(k.leaves, n % 3 ? leafGreen.dark : leafGreen.tree, { ...o, cast: d < 6, get: false }).userData.tree = true;
     }
   }
-  // the far woods: painted once round the edge, light coming through
-  {
-    const map = canvasTexture(2048, 512, (g, w, h) => {
-      const r = rng(5), sky = g.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#48624a');
-      sky.addColorStop(0.45, '#8fa583');
-      sky.addColorStop(0.7, '#75895c');
-      sky.addColorStop(1, '#33452a');
-      g.fillStyle = sky;
-      g.fillRect(0, 0, w, h);
-      for (let layer = 0; layer < 3; layer++) {
-        const k = layer / 2, cols = [['#8ea07c', '#a6b088', '#6f866e'], ['#5f7753', '#7d8a55', '#4c654c'], ['#3b5230', '#546634', '#2d4227']][layer];
-        strokes(g, w, h, r, 420, cols, { len: [8, 36], wide: [8, 30 - layer * 4], spread: 3, alpha: [0.1, 0.35] });
-        g.globalAlpha = 0.5 + k * 0.3;
-        for (let i = 0; i < 46 - layer * 8; i++) {
-          const x = r() * w, wide = r.in(3, 9 + layer * 7), lean = r.in(-14, 14);
-          g.fillStyle = cols[2];
-          g.beginPath();
-          g.moveTo(x - wide, h);
-          g.quadraticCurveTo(x - wide * 0.4, h * 0.5, x + lean - wide * 0.4, 0);
-          g.lineTo(x + lean + wide * 0.4, 0);
-          g.quadraticCurveTo(x + wide * 0.4, h * 0.5, x + wide, h);
-          g.fill();
-        }
-      }
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'screen';
-      // (the sun's place on the wall: the cylinder's u runs round from +z)
-      const u = ((Math.atan2(SUN.x, SUN.z) / TAU + 1) % 1) * w;
-      for (const dx of [-w, 0, w]) {
-        const s = g.createRadialGradient(u + dx, h * 0.55, 0, u + dx, h * 0.55, 420);
-        s.addColorStop(0, 'rgba(255,232,165,1)');
-        s.addColorStop(0.35, 'rgba(240,186,98,.6)');
-        s.addColorStop(1, 'rgba(120,100,50,0)');
-        g.fillStyle = s;
-        g.fillRect(0, 0, w, h);
-      }
-    });
-    add(new THREE.CylinderGeometry(29, 29, 22, 48, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false }), { at: V(0, 8, 0), cast: false, get: false });
-  }
+  // the far woods, with the sun low among them
+  if (!plain) w.farWoods({ sky: ['#3c4a30', '#8c8440', '#c79a4a', '#33402a'], layers: [['#8a8a4e', '#d2b25a', '#6f6e44'], ['#5f6f38', '#b0993e', '#4f4e34'], ['#3c4f26', '#86862e', '#38331f']], mist: '#75703c', sun: SUN, sunColor: ['rgba(255,226,150,1)', 'rgba(248,190,92,.65)', 'rgba(150,110,50,0)'], sunSize: 560, birch: 0.2, thick: 0.6, flowers: ['#c79be0', '#e6c6f0', '#f3ead0'] });
   // ferns, grass, violets
   {
-    const r = rng(31), f = new Cards(), gr = new Cards(), vi = new Cards(), wh = new Cards(), c = new THREE.Color();
+    const r = rng(31);
     const set = [[-2.3, 2.6, 0.95], [-1.95, 3.65, 0.6], [2.5, 2.4, 0.9], [2.05, 3.75, 0.65], [-2.9, 3.0, 0.9], [3.0, 2.9, 0.9], [1.95, -1.1, 0.6], [2.35, -2.2, 0.7], [-2.5, 1.3, 0.8], [0.5, -2.5, 0.5], [0.1, -3.4, 0.6], [2.7, 0.2, 0.75], [-2.6, -0.4, 0.7], [1.7, 4.6, 0.5]];
     for (let i = 0; i < 46; i++) { const a = r() * TAU, d = r.in(3.4, 10); set.push([Math.sin(a) * d, Math.cos(a) * d, r.in(0.45, 0.9)]); }
-    set.forEach(([x, z, s], i) => { if (pathDistance(x, z) > 0.8) fern(f, 100 + i, V(x, ground(x, z) - 0.02, z), s); });
-    for (let i = 0; i < 2600; i++) {
-      const a = r() * TAU, d = 1.4 + 11 * r() ** 1.3, x = Math.sin(a) * d, z = Math.cos(a) * d, e = pathDistance(x, z);
-      if (e < 0.6 + r() * 0.3 || fbm(x * 0.8, z * 0.8, 9) < 0.42) continue;
-      const s = r.in(0.12, 0.3) * ease((e - 0.4) * 1.3), t = r() * Math.PI, k = r.in(0.55, 1.05);
-      c.setRGB(k, k, k * 0.9);
-      gr.add(V(x, ground(x, z) - 0.02, z), V(r.in(-0.05, 0.05), s, r.in(-0.05, 0.05)), V(Math.cos(t) * s, 0, Math.sin(t) * s), V(0, 1, 0), c);
-    }
-    const beds = [[-1.3, 2.75], [-2.0, 3.45], [1.45, 2.9], [1.75, 3.6], [-1.2, 3.6], [2.15, -0.7], [2.3, -1.6], [0.35, -2.6], [2.5, -3.1], [0.4, -4], [2.4, -5], [-2.3, 2.2], [0.2, -5.2]];
-    beds.forEach(([x, z], i) => { drift(vi, gr, 300 + i, V(x, 0, z), ground, { count: 16, spread: 0.42, size: 0.075 }); if (i % 2) drift(wh, gr, 340 + i, V(x + 0.3, 0, z - 0.2), ground, { count: 9, spread: 0.3, high: [0.2, 0.42], size: 0.055 }); });
-    add(f.geometry(), leafGreen.fern, { get: true, cast: false });
-    add(gr.geometry(), leafGreen.grass, { cast: false });
-    add(vi.geometry(), violet, { cast: false });
-    add(wh.geometry(), white, { cast: false });
+    w.ferns(set.filter(([x, z]) => pathDistance(x, z) > 0.8), '#8aa03c');
+    w.grass({ reach: 13, from: 1.4, color: '#6c8038', size: [0.09, 0.25], gap: 0.62, avoid: (x, z) => Math.abs(x) < 2.1 && z < 2.2 && z > -2.1 });
+    w.beds([[-1.3, 2.75], [-2.0, 3.45], [1.45, 2.9], [1.75, 3.6], [-1.2, 3.6], [2.15, -0.7], [2.3, -1.6], [0.35, -2.6], [2.5, -3.1], [0.4, -4], [2.4, -5], [-2.3, 2.2], [0.2, -5.2]].flatMap(([x, z], i) => [[x, z, 'violet', { count: 18, spread: 0.42, size: 0.075 }], ...(i % 2 ? [[x + 0.3, z - 0.2, 'white', { count: 10, spread: 0.3, high: [0.2, 0.42], size: 0.055 }]] : [])]), '#7d9440');
+    w.spires([[-2.6, 2.1, 0.9, 'lupin', 5], [2.75, 1.8, 0.95, 'lupin', 5], [-3.1, 4.0, 0.8, 'lupin', 4], [3.0, 4.3, 0.8, 'lupin', 4], [2.6, -3.6, 0.7, 'lupin', 4]], '#74883c');
   }
   // mossy stones in families, sunk into the ground
   {
@@ -730,7 +666,7 @@ export async function buildOracle({ phone = false } = {}) {
   }
 
   // ---- light and air --------------------------------------------------------------------------------------------------------
-  const sun = new THREE.DirectionalLight('#ffc678', 4.2);
+  const sun = new THREE.DirectionalLight('#ffba6c', 6.6);
   sun.position.copy(SUN).multiplyScalar(16);
   sun.target.position.set(0, 0.5, 0);
   sun.castShadow = true;
@@ -738,7 +674,9 @@ export async function buildOracle({ phone = false } = {}) {
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 34 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
-  const lampLight = new THREE.PointLight('#ffa550', 3.4, 9, 1.7);
+  // (the wood stands between the sun and the table, so its light comes in pools)
+  if (!plain) Object.assign(overhead, { x: 0.7, y: 16, w: 0.53 });
+  const lampLight = new THREE.PointLight('#ffa550', 3.8, 9, 1.7);
   lampLight.position.copy(LAMP).add(V(0, 0.02, 0));
   lampLight.castShadow = true;
   lampLight.shadow.mapSize.set(phone ? 512 : 1024, phone ? 512 : 1024);
@@ -746,40 +684,24 @@ export async function buildOracle({ phone = false } = {}) {
   lampLight.shadow.bias = -0.002;
   lampLight.shadow.normalBias = 0.02;
   lampLight.shadow.radius = 4;
-  const fill = new THREE.DirectionalLight('#d9c3c0', 0.95);
+  const fill = new THREE.DirectionalLight('#ffcf9c', 0.95);
   fill.position.set(-2, 5, 8);
-  root.add(sun, sun.target, lampLight, fill, new THREE.HemisphereLight('#a8b3a4', '#54402a', 1.15));
+  root.add(sun, sun.target, lampLight, fill, new THREE.HemisphereLight('#aaa67c', '#5c4028', 1.0));
   const lampGlow = glow(LAMP.clone(), 1.5, '#ff9a40', 0.42);
   root.add(lampGlow);
-  lights.push({ light: lampLight, halo: lampGlow, base: 3.4, seed: 1 });
+  lights.push({ light: lampLight, halo: lampGlow, base: 3.8, seed: 1 });
   const air = motes(7, phone ? 60 : 130, new THREE.Box3(V(-3, 0.3, -5), V(3.5, 2.6, 4)), { size: 0.022 });
   root.add(air);
-  // light coming down between the trees
-  const ray = canvasTexture(64, 256, (g, w, h) => {
-    const f = g.createLinearGradient(0, 0, 0, h);
-    f.addColorStop(0, 'rgba(255,255,255,.9)');
-    f.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = f;
-    g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = 'destination-in';
-    const e = g.createLinearGradient(0, 0, w, 0);
-    e.addColorStop(0, 'rgba(0,0,0,0)');
-    e.addColorStop(0.5, 'rgba(0,0,0,1)');
-    e.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = e;
-    g.fillRect(0, 0, w, h);
-  });
-  const rays = [[2.1, 2.2, -5, 1.1, 0.1], [2.9, 2.3, -6.5, 1.5, 0.12], [1.2, 2.4, -7, 0.9, 0.09], [3.9, 2.2, -7.4, 1.2, 0.1]].map(([x, y, z, w, o]) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 7), new THREE.MeshBasicMaterial({ map: ray, color: '#ffd38a', transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
-    m.position.set(x, y, z);
-    m.rotation.z = -0.5;
-    m.userData.base = o;
-    root.add(m);
-    return m;
-  });
+  // light coming down between the trees, leaves coming down through it, and a few butterflies about the flowers
+  if (!plain) {
+    w.rays([[2.1, 2.6, -4.6, 0.8, 0.5, 0.5, 8], [2.9, 2.8, -5.8, 1.1, 0.46, 0.46, 8], [1.1, 2.7, -6.2, 0.7, 0.42, 0.42, 8], [3.9, 2.6, -6.6, 1.2, 0.42, 0.55, 8], [-1.4, 2.8, -5.0, 0.6, 0.3, 0.38, 8]], '#ffcf7c');
+    w.petals([-4, 0.02, -5], [4, 4, 8], ['#e2b03e', '#c98a34', '#d9c052'], { count: 70, size: 0.055, light: '#ffe2a0', shade: '#7d7440' });
+    w.butterflies([[-1.9, 0.9, 3.2], [1.9, 0.9, 3.3], [2.4, 0.8, -1.4], [-2.4, 1, 2.2]], ['#f3b24e', '#c7a4f4', '#fbe6b4'], { size: 0.075 });
+  }
+  w.finish();
 
   return {
-    root, piles, fan, backMats, ball, ballU, ballGlow, ballLight, setVeil, lights, rays, air, sun,
+    w, root, piles, fan, backMats, ball, ballU, ballGlow, ballLight, setVeil, lights, air, sun,
     lampColor: new THREE.Color('#ffa550'),
     /** Takes the picture the ball bends, with the ball and its veil out of the way. */
     look(renderer, scene) {

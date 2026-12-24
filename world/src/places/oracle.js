@@ -3,6 +3,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
 import { walkingAs, walkWords } from './self.js';
+import { tread } from './living.js';
 import { gardenGuide } from '../lib/guide.js';
 import { BALL, buildOracle, CARD, ground, LAMP, PILES, SUN } from './oracle-scene.js';
 
@@ -32,8 +33,8 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#62754e');
-scene.fog = new THREE.FogExp2('#83905f', 0.036);
+scene.background = new THREE.Color('#5e5a30');
+scene.fog = new THREE.FogExp2('#69653a', 0.026);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.05, 80);
 
 await stage(0.15, 'Lighting the lamp');
@@ -303,6 +304,8 @@ async function sitDown() {
 }
 function walkTick(dt) {
   walk.step(dt, paths.isOpen());
+  const feet = walk.walker.feet;
+  tread.value.set(feet.x, walk.hidden ? -99 : feet.y, feet.z, 0);
   table.classList.toggle('near', !!walk.near);
   const tall = innerHeight > innerWidth;
   table.style.transform = `translate(-50%,0) translate(${tall ? innerWidth - table.offsetWidth / 2 - 16 : innerWidth / 2}px,${innerHeight - table.offsetHeight - (tall ? 120 : 92)}px)`;
@@ -375,6 +378,7 @@ const finish = createFinish(renderer);
 function fit() {
   renderer.setSize(innerWidth, innerHeight, false);
   nook.air.material.uniforms.uView.value = renderer.domElement.height;
+  nook.w.setView(renderer.domElement.height);
 }
 addEventListener('resize', fit);
 fit();
@@ -399,7 +403,7 @@ function tick(dt) {
     l.light.intensity = l.base * f;
     l.halo.material.opacity = l.halo.userData.base * f;
   }
-  nook.rays.forEach((r, i) => (r.material.opacity = r.userData.base * (0.75 + 0.25 * Math.sin(time.value * 0.3 + i))));
+  nook.w.update(dt);
   if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
   if (state === 'walk') walkTick(dt);
   placeCamera(dt);
@@ -407,6 +411,7 @@ function tick(dt) {
   if ((state === 'walk' && frames % (phone ? 4 : 2) === 0) || (!calm && frames % (phone ? 12 : 5) === 0)) renderer.shadowMap.needsUpdate = true;
   if (frames === 0) renderer.shadowMap.needsUpdate = true;
   if (frames === 1) nook.look(renderer, scene);
+  nook.w.before(renderer, scene, camera);
   finish.render(scene, camera);
   if (state === 'seat') nook.piles.forEach((p, i) => {
     spot.set(0, 0, CARD.h / 2 + 0.11).applyMatrix4(p.group.matrixWorld).project(camera);

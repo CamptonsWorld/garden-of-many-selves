@@ -31,7 +31,7 @@ async function build(w) {
   const dome = sheet(170, 46, shell(0.02, 0)); dome.computeVertexNormals(); const vault = open(dome.toNonIndexed(), (m) => HOLES.some((q) => { const x = Math.abs(turn(Math.atan2(m.x, m.z) - q.a)) * Math.hypot(m.x, m.z), k = q.half + 0.14; return x < k && m.y < q.spring + Math.sqrt(k * k - x * x); }));
   { const n = [], p = vault.attributes.position; for (let i = 0; i < p.count; i++) { const v = V(-p.getX(i) / (R * R), -(p.getY(i) - H) / (RISE * RISE), -p.getZ(i) / (R * R)).normalize(); n.push(v.x, v.y, v.z); } vault.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); }
   add(cut(painted(vault, '#85758e', '#5b6040')), std({ map: stone.map, vertexColors: true, roughness: 1, side: THREE.DoubleSide }), { cast: false });
-  add(new THREE.CircleGeometry(R + 0.8, 64).rotateX(-Math.PI / 2), w.paving({ size: (R + 0.8) * 2, step: 0.8, seed: 14, moss: 0.65, tones: ['#7b6a80', '#8a7688', '#6f6078', '#93808a'], gap: '#40363a' }), { cast: false });
+  add(new THREE.CircleGeometry(R + 0.8, 64).rotateX(-Math.PI / 2), w.paving({ size: (R + 0.8) * 2, step: 0.8, seed: 14, moss: 0.65, tones: ['#7f6c6c', '#8f7a74', '#705f68', '#9a8678'], gap: '#3e352c' }), { cast: false });
 
   // ---- the stair up to the light, on the left ------------------------------------------------------------------------------------------------------------------------------------------
   const stair = w.group(round(STAIR.a, R, 0), STAIR.a);
@@ -62,7 +62,7 @@ async function build(w) {
   const bronze = w.once('bronze', () => std({ color: '#8c6238', metalness: 0.55, roughness: 0.38, side: THREE.DoubleSide, map: canvasTexture(256, 256, (c) => { const r = rng(5); c.fillStyle = '#c9b08a'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 700; i++) { c.globalAlpha = 0.35; c.fillStyle = r.pick(['#efd6a8', '#8a7254', '#a98c62', '#6f8a78']); c.beginPath(); c.ellipse(r() * 256, r() * 256, 7, 6, 0, 0, TAU); c.fill(); } }, { repeat: [5, 2] }) }));
   const bowl = [[0.06, 0], [0.16, 0.0], [0.3, 0.07], [0.37, 0.18], [0.385, 0.26], [0.41, 0.275], [0.4, 0.29], [0.365, 0.27], [0.35, 0.18], [0.28, 0.08], [0, 0.05]], basin = add(turned(bowl, 48), bronze, { at: [1.84, 0.41, -1.8], scale: 0.95 });
   add(new THREE.CircleGeometry(0.345, 40).rotateX(-Math.PI / 2), w.once('still', () => std({ color: '#3a2c3e', metalness: 0.85, roughness: 0.12, emissive: '#7a4a22', emissiveIntensity: 0.25 })), { at: [1.84, 0.63, -1.8], cast: false });
-  const L1 = w.lantern([1.8, 1.22, -2.5], { scale: 1.45, strength: 2.4, reach: 4.6 }), L2 = w.lantern([-1.5, 0.62, -2.6], { scale: 1.15, strength: 1.6, reach: 3.2 });
+  const L1 = w.lantern([1.8, 1.22, -2.5], { scale: 1.45, strength: 3.4, reach: 5.2 }), L2 = w.lantern([-1.5, 0.62, -2.6], { scale: 1.15, strength: 2.4, reach: 3.8 });
 
   // ---- the hooded statue on the slab that moves ----------------------------------------------------------------------------------------------------------------------------------------------------
   const door = w.group([0, 0, BACK + 0.12]); door.userData.pass = true;
@@ -87,7 +87,7 @@ async function build(w) {
   add(cut(w.wall({ from: 0.02, to: TAU + 0.02, y0: -0.2, y1: 2.1, row: 0.42, long: 0.82, deep: 0.5, radius: D.r, seed: 45, color: '#85749a', moss: 0.25, skip: (a, y, hx) => off(a) - hx * 0.6 < SEAM.half + 0.1 && y < 2.2 })), stone, { at: [D.x, 0, D.z] });
   add(new THREE.CylinderGeometry(D.r + 0.06, D.r + 0.06, 2.5, 60, 1, true, 0.42, TAU - 0.84), mortar, { at: [D.x, 0.95, D.z], get: false });
   add(cut(painted(sheet(70, 18, (u, v, q) => { const a = u * TAU, t = v * 0.99 * (Math.PI / 2), b = (fbm(Math.sin(a) * 2 + 9, v * 4, Math.cos(a) * 2) - 0.5) * 0.4, r = (D.r + 0.05) * Math.cos(t) + b; q.set(D.x + Math.sin(a) * r, 2.0 + 1.0 * Math.sin(t) + b * 0.4, D.z + Math.cos(a) * r); }), '#79698c', '#5a5f3e')), std({ map: stone.map, vertexColors: true, roughness: 1, side: THREE.DoubleSide }), { cast: false });
-  add(new THREE.CircleGeometry(D.r + 0.4, 56).rotateX(-Math.PI / 2), w.paving({ size: (D.r + 0.4) * 2, step: 0.8, seed: 24, moss: 0.7, tones: ['#6f6080', '#7d6c8a', '#655876', '#867590'], gap: '#3a3040' }), { at: [D.x, 0.004, D.z], cast: false });
+  add(new THREE.CircleGeometry(D.r + 0.4, 56).rotateX(-Math.PI / 2), w.paving({ size: (D.r + 0.4) * 2, step: 0.8, seed: 24, moss: 0.7, tones: ['#756478', '#83707f', '#685a6e', '#8c7884'], gap: '#383030' }), { at: [D.x, 0.004, D.z], cast: false });
   const shelfA = [Math.PI, Math.PI - 0.86, Math.PI + 0.86]; // the alcoves at the back: one large, two small
   shelfA.forEach((a, i) => { const big = !i, g = w.group(round(a, D.r - 0.2, 0, D.x, D.z), a + Math.PI); add(cut(w.arch({ r: big ? 0.95 : 0.4, thick: 0.24, deep: 0.34, n: big ? 13 : 11, seed: 900 + i, color: '#a3919e', moss: 0.2, key: 0.03 })), stone, { to: g, at: [0, big ? 0.95 : 1.1, 0.1] }); add(cut(painted(new THREE.CircleGeometry(big ? 0.95 : 0.4, 30, 0, Math.PI), big ? '#5b4b66' : '#8a6c58', '#3c3448')), std({ map: stone.map, vertexColors: true, roughness: 1 }), { to: g, at: [0, big ? 0.95 : 1.1, 0.06], cast: false }); add(cut(w.join([w.block(big ? 2.0 : 0.95, big ? 0.62 : 0.7, 0.6, 920 + i, rock).translate(0, big ? 0.3 : 0.34, 0.24)])), stone, { to: g }); });
   const lamps = [w.lantern(round(shelfA[1], D.r - 0.5, 1.2, D.x, D.z), { scale: 1.3, strength: 2.0, reach: 3.6 }), w.lantern(round(shelfA[2], D.r - 0.5, 1.2, D.x, D.z), { scale: 1.3, strength: 2.0, reach: 3.6 }), w.lantern([D.x, 1.95, D.z - 1.1], { scale: 1.6, hang: 0.7, strength: 2.8, reach: 4.6 })];
@@ -193,7 +193,7 @@ const care = (h) => h('p.reader-note', 'You can pause or leave at any time. ', h
 const KEEP = { kind: 'Shadow reflection', label: 'Reflection (optional)', placeholder: 'Nothing is saved unless you choose to.', saveLabel: 'Keep this in my Reflection Pool', note: 'Keeping it is your choice. It stays in this browser, which isn’t encrypted, so don’t keep anything sensitive on a shared device.' };
 visit({
   id: 'crypt', name: 'Shadow Crypt', short: 'the bench', painted: '../explore.html#crypt', sit: 'Step down inside', hello: 'Shadows are only the parts we haven’t met yet. Go gently.',
-  lines: ['Following the roots down', 'Lighting the lanterns, one by one'], background: '#8d7690', fog: ['#957d98', 0.021], exposure: 1.08, finish: { warmth: 0.06, saturation: 1.12 }, build,
+  lines: ['Following the roots down', 'Lighting the lanterns, one by one'], background: '#6c5876', fog: ['#705c78', 0.02], exposure: 1.08, finish: { warmth: 0.06, saturation: 1.12 }, build,
   lumina: { at: [-1.02, 0, -1.9], toward: [0.5, 5], sun: [-5, 8, 9], sunColor: '#ffcf9e', sky: '#8f7aa4', lamp: [0.1, 1.9, 0.3], lampColor: '#ffd6a6', lampStrength: 1.8 },
   roam: { from: [-0.4, 9.2], face: [0, 0], at: [0, -0.4], reach: 10.4, eye: 2.6, light: 1.05 },
   views: {

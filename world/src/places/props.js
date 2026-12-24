@@ -72,7 +72,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
       g.fillStyle = '#6d6068';
       for (let i = 0; i < 120; i++) g.fillRect(q() * W, q() * H, q.in(1, 3), q.in(1, 3));
     }, { repeat: [1, 1] }) })); },
-    get brass() { return once('brass', () => std({ color: '#c08d3a', metalness: 0.42, roughness: 0.36, emissive: '#3a2206', emissiveIntensity: 0.35 })); },
+    get brass() { return once('brass', () => std({ color: '#c9963f', metalness: 0.46, roughness: 0.36, emissive: '#3a2206', emissiveIntensity: 0.4 })); },
     get iron() { return once('iron', () => std({ color: '#2b2522', metalness: 0.5, roughness: 0.5 })); },
     get birch() {
       return once('birch', () => std({ map: canvasTexture(256, 512, (g, W, H) => {
@@ -110,6 +110,8 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
    * The lie of the land. `paths`: lists of [x, z]; `clear`: rounds kept level [x, z, r]; `shape(x, z, y)` has the last word
    * on height; `tint(x, z, d, colour)` on colour.
    */
+  /** Takes ground that is already there: its height, how far off its path a point lies, and the colour of its soil. */
+  const stand = (o) => { ground = o.ground; pathDistance = o.pathDistance; soilAt = o.soil; };
   function land({ paths = [], width = 0.6, clear = [], size = 32, rise = 2.2, rough = 0.55, shape, tint, soil = '#5d452c', moss = '#5f7329', deep = '#3a4a20', litter = '#7a5a30', pathColor, seed = 7 }) {
     const samples = paths.flatMap((p) => new THREE.CatmullRomCurve3(p.map(([x, z]) => V(x, 0, z))).getPoints(Math.max(40, p.length * 14)));
     pathDistance = (x, z) => {
@@ -487,14 +489,14 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
     return add(new THREE.CylinderGeometry(radius, radius, high, 64, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false }), { at: V(0, high * 0.36, 0), cast: false, get: false });
   }
   /** An open sky: a gradient, painted cloud, and for the night its stars, a milky way and a moon. */
-  function sky({ top = '#27316b', mid = '#8d6fb4', low = '#f2a86c', ground: under = '#4a4a55', clouds, cloudAmount = 0.5, sun, sunColor = '#ffd08a', stars = 0, milky = 0, moon, moonSize = 0.03, moonColor = '#fff4d8' }) {
+  function sky({ top = '#27316b', mid = '#8d6fb4', low = '#f2a86c', ground: under = '#4a4a55', clouds, cloudAmount = 0.5, sun, sunColor = '#ffd08a', stars = 0, milky = 0, moon, moonSize = 0.03, moonColor = '#fff4d8', crescent = 0, haze = 1, band }) {
     const m = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { uTop: { value: hex(top) }, uMid: { value: hex(mid) }, uLow: { value: hex(low) }, uUnder: { value: hex(under) }, uCloud: { value: hex(clouds ?? low) }, uAmount: { value: clouds ? cloudAmount : 0 }, uSun: { value: (sun ?? V(0, -1, 0)).clone().normalize() }, uSunC: { value: hex(sunColor) }, uHasSun: { value: sun ? 1 : 0 },
-        uStars: { value: stars }, uMilky: { value: milky }, uMoon: { value: (moon ?? V(0, -1, 0)).clone().normalize() }, uMoonR: { value: moon ? moonSize : 0 }, uMoonC: { value: hex(moonColor) }, uTime: time },
+        uStars: { value: stars }, uMilky: { value: milky }, uMoon: { value: (moon ?? V(0, -1, 0)).clone().normalize() }, uMoonR: { value: moon ? moonSize : 0 }, uThin: { value: crescent }, uHaze: { value: haze }, uBand: { value: band ? hex(band) : new THREE.Color(0, 0, 0) }, uMoonC: { value: hex(moonColor) }, uTime: time },
       vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
       fragmentShader: /* glsl */ `
-        varying vec3 vD; uniform vec3 uTop, uMid, uLow, uUnder, uCloud, uSun, uSunC, uMoon, uMoonC; uniform float uAmount, uHasSun, uStars, uMilky, uMoonR, uTime;
+        varying vec3 vD; uniform vec3 uTop, uMid, uLow, uUnder, uCloud, uSun, uSunC, uMoon, uMoonC; uniform float uAmount, uHasSun, uStars, uMilky, uMoonR, uThin, uHaze, uTime; uniform vec3 uBand;
         float h(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float n(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(mix(h(i), h(i + vec3(1, 0, 0)), f.x), mix(h(i + vec3(0, 1, 0)), h(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h(i + vec3(0, 0, 1)), h(i + vec3(1, 0, 1)), f.x), mix(h(i + vec3(0, 1, 1)), h(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
@@ -503,7 +505,9 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
           vec3 c = y < 0.0 ? mix(uLow, uUnder, smoothstep(0.0, -0.12, y)) : mix(mix(uLow, uMid, smoothstep(0.0, 0.2, y)), uTop, smoothstep(0.14, 0.62, y));
           float clear = 1.0;
           if (uAmount > 0.0 && y > -0.02) { vec3 q = vec3(d.x, y * 3.4, d.z) * 3.0 + vec3(uTime * 0.004, 0.0, 0.0); float f = fbm(q + fbm(q * 0.7) * 0.8); float k = smoothstep(1.0 - uAmount, 1.25 - uAmount * 0.7, f + 0.22) * smoothstep(0.75, 0.1, y); c = mix(c, uCloud * (0.75 + f * 0.6), k * 0.85); clear = 1.0 - k; }
-          if (uHasSun > 0.5) { float s = max(dot(d, uSun), 0.0); c += uSunC * (pow(s, 900.0) * 6.0 + pow(s, 40.0) * 0.5 + pow(s, 6.0) * 0.28); }
+          if (uHasSun > 0.5) { float s = max(dot(d, uSun), 0.0); c += uSunC * (pow(s, 900.0) * 6.0 + pow(s, 40.0) * 0.5 * uHaze + pow(s, 6.0) * 0.28 * uHaze); }
+          // the last of the day along the horizon
+          c += uBand * exp(-max(y, 0.0) * 24.0) * pow(max(dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)), 0.0), 3.0) * step(-0.02, y);
           if (uStars > 0.0 && y > 0.0) {
             float up = smoothstep(0.02, 0.3, y) * clear; float band = 0.0;
             if (uMilky > 0.0) { vec3 ax = normalize(vec3(0.62, 0.42, -0.35)); float b = dot(d, ax); band = exp(-b * b * 26.0); float dust = fbm(d * 7.0); c += (vec3(0.36, 0.26, 0.6) * band * (0.35 + dust) + vec3(0.9, 0.75, 0.95) * pow(band, 3.0) * smoothstep(0.45, 0.8, dust) * 0.35) * uMilky * up; }
@@ -513,7 +517,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
           // now and then one falls
           if (uStars > 0.0 && y > 0.05) { float turn = floor(uTime / 8.0), k = fract(uTime / 8.0) * 8.0; vec3 from = normalize(vec3(h(vec3(turn, 1.0, 2.0)) * 2.0 - 1.0, 0.5 + 0.4 * h(vec3(turn, 3.0, 4.0)), h(vec3(turn, 5.0, 6.0)) * 2.0 - 1.0)), way = normalize(cross(from, vec3(h(vec3(turn, 7.0, 8.0)) - 0.5, 1.0, 0.3)) - vec3(0.0, 0.45, 0.0));
             float at = dot(d - from, way), off = length(d - from - way * at), head = k * 0.62; c += vec3(1.0, 0.95, 0.86) * 2.4 * uStars * clear * exp(-off * off * 260000.0) * smoothstep(head - 0.24, head, at) * step(at, head) * step(k, 1.5) * smoothstep(1.5, 0.7, k); }
-          if (uMoonR > 0.0) { float a = acos(clamp(dot(d, uMoon), -1.0, 1.0)); vec3 s = d - uMoon; float face = 0.86 + 0.14 * fbm(s * (2.2 / uMoonR) * 1.2 + 4.0) * 2.0 - 0.1; c = mix(c, uMoonC * 2.1 * face, smoothstep(uMoonR, uMoonR * 0.93, a)); c += uMoonC * (exp(-a * 9.0) * 0.22 + exp(-a / uMoonR * 0.8) * 0.3); }
+          if (uMoonR > 0.0) { float a = acos(clamp(dot(d, uMoon), -1.0, 1.0)); vec3 s = d - uMoon; float face = 0.86 + 0.14 * fbm(s * (2.2 / uMoonR) * 1.2 + 4.0) * 2.0 - 0.1; float dark = uThin > 0.0 ? smoothstep(uMoonR * 0.9, uMoonR * 0.98, acos(clamp(dot(d, normalize(uMoon + normalize(cross(uMoon, vec3(0.35, 1.0, 0.0))) * uMoonR * uThin)), -1.0, 1.0))) : 1.0; c = mix(c, uMoonC * 2.1 * face, smoothstep(uMoonR, uMoonR * 0.93, a) * dark); c += uMoonC * (exp(-a * 9.0) * 0.22 + exp(-a / uMoonR * 0.8) * 0.3); }
           gl_FragColor = vec4(c, 1.0); }`,
     });
     const s = add(new THREE.SphereGeometry(100, 48, 32), m, { cast: false, get: false, order: -10 });
@@ -528,22 +532,21 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   function hills(list, { gap, sun, light = '#ffe2b4' } = {}) {
     const woods2 = once('hillwoods', () => canvasTexture(1024, 256, (g, W, H) => {
       const r = rng(37), f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#dcdcdc'); f.addColorStop(1, '#8c8c8c'); g.fillStyle = f; g.fillRect(0, 0, W, H);
-      for (let i = 0; i < 1500; i++) {
-        const y = (i / 1500) * (H + 20) - 8, x = r() * W, t = r.in(7, 17) * (0.6 + (y / H) * 0.7), lo = 96 + r() * 50;
-        for (const o of [-W, 0, W]) if (x + o > -30 && x + o < W + 30) {
-          g.globalAlpha = 0.5; g.fillStyle = '#4c4c4c'; g.beginPath(); g.ellipse(x + o, y + t * 0.5, t * 1.05, t * 0.8, 0, 0, TAU); g.fill();
-          g.globalAlpha = 0.9; g.fillStyle = `rgb(${lo},${lo},${lo})`; g.beginPath(); g.ellipse(x + o, y, t, t * 0.78, 0, 0, TAU); g.fill();
-          // (leaves in it: dark low down, bright on top)
-          for (let k = 0; k < 13; k++) { const a = k * 2.4 + i, d = Math.sqrt((k + 0.5) / 13), px = Math.cos(a) * d, py = Math.sin(a) * d; g.globalAlpha = 0.34; g.fillStyle = py < -0.1 ? '#ffffff' : py > 0.45 ? '#3c3c3c' : '#a8a8a8'; g.beginPath(); g.ellipse(x + o + px * t * 0.95, y + py * t * 0.72, t * 0.2, t * 0.13, a, 0, TAU); g.fill(); }
-        }
+      // crown behind crown, from the back forward: each a loose heap of leaf clumps, dark at its foot and light on top
+      const dab = (x, y, rx, ry, grey, alpha) => { g.globalAlpha = alpha; g.fillStyle = `rgb(${grey},${grey},${grey})`; for (const o of [-W, 0, W]) if (x + o > -20 && x + o < W + 20) { g.beginPath(); g.ellipse(x + o, y, rx, ry, 0, 0, TAU); g.fill(); } };
+      for (let i = 0; i < 1300; i++) {
+        const y = (i / 1300) * (H + 24) - 8, x = r() * W, t = r.in(6, 17) * (0.6 + (y / H) * 0.7), own = r.in(-22, 26), tall = r.in(0.7, 1.15);
+        dab(x, y + t * 0.55, t * 1.0, t * 0.6, 66 + own * 0.5, 0.42);
+        for (let k = 0; k < 9; k++) { const up = k / 8, a = r() * TAU, px = x + Math.cos(a) * t * (0.75 - up * 0.45), py = y + (0.4 - up * 1.05) * t * tall + Math.sin(a) * t * 0.16; dab(px, py, t * r.in(0.26, 0.44), t * r.in(0.2, 0.32), 104 + own + up * 78 + r() * 22, 0.6); }
+        for (let k = 0; k < 10; k++) { const a = r() * TAU, d = Math.sqrt(r()), py = Math.sin(a) * d; dab(x + Math.cos(a) * d * t * 0.9, y - t * 0.2 + py * t * 0.75 * tall, r.in(0.8, 2), r.in(0.6, 1.4), py < 0.1 ? 226 : 70, 0.5); }
       }
       g.globalAlpha = 1;
     }, { repeat: [1, 1] }));
     const lit = hex(light), toward = sun ? Math.atan2(sun.x, sun.z) : 0, own2 = (n) => { const x = Math.sin(n * 127.1 + 11.3) * 43758.5453; return x - Math.floor(x); };
     for (const [rad, high, color, seed, base = -1, trees = 0.4] of list) {
       // (a hill's own line, and along it one round crown after another, each its own height)
-      const crowns = Math.round((rad * TAU) / 3.4), up = (a) => { const k = (a / TAU) * crowns, i = Math.floor(k), f = (k - i) * 2 - 1; return high * fbm(Math.cos(a) * 3 + seed, Math.sin(a) * 3, seed) + trees * (0.7 + 1.5 * own2((i % crowns) + seed * 31)) * Math.sqrt(Math.max(0, 1 - f * f)); };
-      const g = sheet(Math.min(1400, crowns * 6), 5, (u, v, q) => { const a = u * TAU; q.set(Math.sin(a) * rad, base + (1 - v) * up(a) * (gap ? gap(a) : 1), Math.cos(a) * rad); }, (u, v) => [u * Math.max(1, Math.round(rad * 0.05)), 1 - (v * up(u * TAU)) / 30 - seed * 0.13]), p = g.attributes.position, c = new Float32Array(p.count * 3), own = hex(color), t = new THREE.Color();
+      const crowns = Math.round((rad * TAU) / 1.7), up = (a) => { const k = (a / TAU) * crowns, i = Math.floor(k), f = (k - i) * 2 - 1; return high * fbm(Math.cos(a) * 3 + seed, Math.sin(a) * 3, seed) + trees * (0.25 + 1.0 * own2((i % crowns) + seed * 31) ** 2) * Math.sqrt(Math.max(0, 1 - f * f)); };
+      const g = sheet(Math.min(phone ? 700 : 1500, crowns * 5), 5, (u, v, q) => { const a = u * TAU; q.set(Math.sin(a) * rad, base + (1 - v) * up(a) * (gap ? gap(a) : 1), Math.cos(a) * rad); }, (u, v) => [u * Math.max(1, Math.round(rad * 0.085)), 1 - (v * up(u * TAU)) / 18 - seed * 0.13]), p = g.attributes.position, c = new Float32Array(p.count * 3), own = hex(color), t = new THREE.Color();
       for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), k = sun ? Math.max(0, Math.cos(a - toward)) ** 3 : 0; t.copy(own).multiplyScalar(1.5).lerp(lit, k * 0.22); t.toArray(c, i * 3); }
       g.setAttribute('color', new THREE.BufferAttribute(c, 3));
       add(g, new THREE.MeshBasicMaterial({ map: woods2, vertexColors: true, side: THREE.DoubleSide, fog: false }), { cast: false, get: false, order: -5 });
@@ -836,11 +839,11 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
    * Still or running water at height `y`, over the ground you've dug. `outline`: a THREE.Shape in x and -z. Where the ground
    * lies close below, it clears to the bed. `plain`: a colour to shine with instead of a mirror, for running water. Returns { ripple(x, z, strength), uniforms }.
    */
-  function water(outline, { y = 0, deep = '#16343a', shallow = '#4f7d6c', mirror = 0.85, flow = [0.02, 0.012], chop = 1, tint = '#ffffff', amber = 0, res = 0.5, murk = 0.45, bed = ground, plain } = {}) {
+  function water(outline, { y = 0, deep = '#16343a', shallow = '#4f7d6c', mirror = 0.85, flow = [0.02, 0.012], chop = 1, tint = '#ffffff', amber = 0, res = 0.5, murk = 0.45, bed = ground, plain, surf, fine = 96 } = {}) {
     const g = new THREE.ShapeGeometry(outline, 40).rotateX(-Math.PI / 2), target = plain ? null : new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, samples: 0 });
     // the depth under each point, from a picture of the ground
     g.computeBoundingBox();
-    const b = g.boundingBox, N = 96, data = new Float32Array(N * N * 4);
+    const b = g.boundingBox, N = phone ? Math.min(fine, 128) : fine, data = new Float32Array(N * N * 4);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 4; data[k] = y - bed(lerp(b.min.x, b.max.x, (i + 0.5) / N), lerp(b.min.z, b.max.z, (j + 0.5) / N)); data[k + 3] = 1; }
     const depth = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.FloatType);
     depth.needsUpdate = true;
@@ -850,11 +853,11 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
     depth.minFilter = depth.magFilter = THREE.LinearFilter;
     const rings = Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -100, 0));
     const u = { tMirror: { value: target?.texture ?? canvasTexture(64, 64, (c) => { const f = c.createLinearGradient(0, 0, 0, 64); f.addColorStop(0, plain); f.addColorStop(1, `#${hex(plain).multiplyScalar(0.35).getHexString()}`); c.fillStyle = f; c.fillRect(0, 0, 64, 64); for (let i = 0; i < 40; i++) { c.globalAlpha = 0.25; c.fillStyle = i % 2 ? '#ffffff' : '#20301c'; c.fillRect((i * 23) % 64, (i * 37) % 64, 7, 2); } }) }, tDepth: { value: depth }, uM: { value: new THREE.Matrix4() }, uBox: { value: new THREE.Vector4(b.min.x, b.min.z, b.max.x - b.min.x, b.max.z - b.min.z) }, uDeep: { value: hex(deep) }, uShallow: { value: hex(shallow) }, uTint: { value: hex(tint) }, uFlow: { value: new THREE.Vector2(...flow) },
-      uMirror: { value: mirror }, uChop: { value: chop }, uAmber: { value: amber }, uMurk: { value: murk }, uTime: time, uRings: { value: rings }, uGlow: { value: new THREE.Color(0, 0, 0) } };
+      uMirror: { value: mirror }, uChop: { value: chop }, uAmber: { value: amber }, uMurk: { value: murk }, uTime: time, uRings: { value: rings }, uGlow: { value: new THREE.Color(0, 0, 0) }, uSurf: { value: new THREE.Vector2(...(surf ?? [0, 0])) } };
     const mesh = add(g, new THREE.ShaderMaterial({ transparent: true, uniforms: u,
       vertexShader: 'varying vec3 vW; varying vec4 vM; uniform mat4 uM; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = uM * w; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: /* glsl */ `
-        uniform sampler2D tMirror, tDepth; uniform vec4 uBox, uRings[5]; uniform vec3 uDeep, uShallow, uTint, uGlow; uniform vec2 uFlow; uniform float uMirror, uChop, uAmber, uMurk, uTime; varying vec3 vW; varying vec4 vM;
+        uniform sampler2D tMirror, tDepth; uniform vec4 uBox, uRings[5]; uniform vec3 uDeep, uShallow, uTint, uGlow; uniform vec2 uFlow, uSurf; uniform float uMirror, uChop, uAmber, uMurk, uTime; varying vec3 vW; varying vec4 vM;
         float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         float w(vec2 p) { return n(p * 1.7 + uFlow * uTime * 14.0) * 0.6 + n(p * 4.6 - uFlow.yx * uTime * 26.0) * 0.28 + n(p * 11.0 + uFlow * uTime * 60.0) * 0.12; }
@@ -872,6 +875,9 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
           float thick = 1.0 - exp(-max(d, 0.0) / uMurk); vec3 body = mix(uShallow, uDeep, thick) * 0.6 + uGlow * (0.4 + ring);
           vec3 c = mix(body, mir, fres) + ring * 0.06; float a = smoothstep(-0.01, 0.05, d) * mix(0.35, 0.98, max(thick, fres * 0.8));
           c += vec3(1.0, 0.95, 0.85) * smoothstep(0.045, 0.0, abs(d - 0.015)) * 0.1;
+          // waves that roll in and break on the sand: a bright front with lace drawn out behind it
+          if (uSurf.x > 0.0 && d < 0.8) { float q = n(p * 0.28 + 4.0), lace = n(p * 5.5 + uTime * 0.1) * 0.55 + n(p * 14.0 - uTime * 0.16) * 0.45, s = fract(d * 1.35 + uTime * 0.09 + q * 1.1), white = smoothstep(0.0, 0.035, s) * smoothstep(0.5, 0.03, s) * smoothstep(0.24, 0.62, lace + 0.32 - s * 0.9) * smoothstep(0.75, 0.15, d) + smoothstep(0.07 + 0.05 * sin(uTime * 0.6 + q * 9.0), 0.0, d) * smoothstep(0.3, 0.6, lace) * 0.8;
+            white = clamp(white, 0.0, 1.0) * uSurf.x * smoothstep(uSurf.y + 1.5, uSurf.y - 1.0, p.y); c = mix(c, vec3(0.86, 0.9, 1.0) * 0.8 + mir * 0.35, white); a = max(a, white * smoothstep(-0.02, 0.02, d)); }
           gl_FragColor = vec4(c, a); }` }), { cast: false, get: false, at: V(0, y, 0), order: 1 });
     u.uBox.value.set(b.min.x, b.min.z, b.max.x - b.min.x, b.max.z - b.min.z);
     const cam = new THREE.PerspectiveCamera(), nrm = V(0, 1, 0), eye = V(), tar = V(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2(), level = y;
@@ -937,7 +943,7 @@ export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   const carve = (list, x, y, z, k, n = 5, flat = false) => { const line = (pts, r) => list.push(taperTube(pts.map(([a, b]) => (flat ? V(x + a * k, y, z - b * k) : V(x + a * k, y + b * k, z))), () => r * k, { seg: 14, round: 6 }).toNonIndexed()); for (let i = 0; i < n; i++) { const a = (i / (n - 1) - 0.5) * 2.5, l = 1 - Math.abs(a) * 0.28, c = Math.cos(a), s = Math.sin(a), p = (u, v) => [s * u + c * v, c * u - s * v]; line([p(0.1, 0), p(l * 0.45, 0.17), p(l * 0.85, 0.1), p(l, 0)], 0.022); line([p(0.1, 0), p(l * 0.45, -0.17), p(l * 0.85, -0.1), p(l, 0)], 0.022); line([p(0.1, 0), p(l * 0.5, 0.01), p(l * 0.82, 0)], 0.016); } line([[0, -0.34], [0.02, -0.1], [0, 0.1]], 0.026); };
   return {
     root, phone, add, group, std, mats, leaf, bloom, deck, once, join, planar, stoneTint, block, arch, wall, round, weave, knit, throwOver, chair, tableLamp, jug, openBook, tabletop, lieFlat, bookcase, bookRow, bookMat,
-    carve, land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
+    carve, land, stand, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z), soil: (x, z, c) => soilAt(x, z, c),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
     /** Petals coming down inside a box, and butterflies about their flowers (living.js). */

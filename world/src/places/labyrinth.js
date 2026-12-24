@@ -121,7 +121,7 @@ async function build(w) {
   w.wisteria([[1.0, 2.75, ARCH.z + 0.4, 0.42], [1.3, 2.55, ARCH.z + 0.42, 0.5], [1.55, 2.2, ARCH.z + 0.36, 0.44], [0.72, 2.86, ARCH.z + 0.4, 0.3], [-1.35, 2.5, ARCH.z + 0.4, 0.46], [-1.6, 2.05, ARCH.z + 0.36, 0.4], [1.72, 1.6, ARCH.z + 0.34, 0.36]]);
 
   // ---- the round, the bed and the great lantern ----------------------------------------------------------------------------------
-  add(new THREE.RingGeometry(0.82, 2.5, 64, 4).rotateX(-Math.PI / 2), w.paving({ size: 5, step: 0.5, seed: 12, moss: 0.6, tones: ['#a08a74', '#ae9680', '#8f7c6c', '#b8a187'], gap: '#4a4430' }), { at: [HUB.x, w.ground(HUB.x + 1.6, HUB.z) + 0.012, HUB.z], cast: false });
+  add(new THREE.RingGeometry(0.82, 2.5, 64, 4).rotateX(-Math.PI / 2), w.paving({ size: 5, step: 0.5, seed: 12, moss: 0.6, tones: ['#86705a', '#94806a', '#75634f', '#9c876f'], gap: '#3c3a26' }), { at: [HUB.x, w.ground(HUB.x + 1.6, HUB.z) + 0.012, HUB.z], cast: false });
   { const l = []; for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU; l.push(w.block(0.23, 0.12, 0.13, 200 + i, { color: '#a08f86', moss: 0.7 }).rotateY(a).translate(HUB.x + Math.sin(a) * 0.84, 0.04, HUB.z + Math.cos(a) * 0.84)); } add(cut(w.join(l)), stone); }
   const P = w.group([HUB.x, 0.1, HUB.z]); add(cut(w.round([[0.29, -0.1], [0.3, 0.07], [0.24, 0.11], [0.215, 0.18], [0.215, 0.5], [0.25, 0.55], [0.3, 0.58], [0.3, 0.66], [0, 0.66]], { color: '#c9b39c', moss: 0.2, seed: 9, smooth: 3, sides: 40 })), stone, { to: P });
   { const l = []; for (let i = 0; i < 6; i++) { const g = []; w.carve(g, 0, 0.3, 0.222, 0.15, 5); l.push(w.join(g).rotateY((i / 6) * TAU)); } add(w.join(l), w.once('groove', () => 0), { to: P, cast: false }); }
@@ -158,7 +158,7 @@ async function build(w) {
   const amber = w.crook(1.35, -5.15, 1.25, { side: -1, scale: 1.5, strength: 4, reach: 4.6, gold: true });
 
   // ---- paths, rocks and growing things -----------------------------------------------------------------------------------------------
-  w.flags([-9, 9, -10, 17], (x, z, j) => w.pathDistance(x, z) < 0.74 + j * 0.2 && Math.hypot(x - HUB.x, z - HUB.z) > 2.62 && !(Math.abs(x - M.x) < 4.1 && z < -9.1) && Math.abs(x - brook(z)) > 1.15, { step: 0.62, size: [0.3, 0.4], seed: 44, tone: '#d8c4c0' });
+  w.flags([-9, 9, -10, 17], (x, z, j) => w.pathDistance(x, z) < 0.74 + j * 0.2 && Math.hypot(x - HUB.x, z - HUB.z) > 2.62 && !(Math.abs(x - M.x) < 4.1 && z < -9.1) && Math.abs(x - brook(z)) > 1.15, { step: 0.62, size: [0.3, 0.4], seed: 44, tone: '#b7a08e' });
   w.rocks([[-2.1, 7.2, 0.7, 3], [2.3, 7.0, 0.65, 5], [-2.7, 9.8, 0.6, 7], [2.6, 9.4, 0.75, 9], [3.6, 10.8, 0.6, 11], [-3.9, 7.9, 0.5, 13], [5.6, -0.4, 0.3, 15], [3.95, -0.3, 0.3, 17], [5.7, -2.9, 0.34, 19], [3.9, -2.5, 0.3, 21]], { tone: '#c9bccb', moss: 0.95 });
   const fern = '#7d9a4c'; w.ferns([[-1.75, 6.3, 0.6], [1.75, 6.2, 0.55], [-2.5, 8.4, 0.75], [2.6, 8.2, 0.8], [-1.9, 10.6, 0.6], [2.0, 11.2, 0.6], [-2.05, 2.5, 0.6], [-2.2, 1.5, 0.5], [2.55, 1.2, 0.55], [0.75, 2.75, 0.42], [-1.35, -3.9, 0.4], [4.0, -0.4, 0.45], [5.6, -2.5, 0.45], [-3.7, -2.2, 0.45], [-3.6, -0.6, 0.4], [1.75, -4.9, 0.4]], fern);
   w.beds([[-1.8, 5.9, 'lilac'], [1.9, 5.75, 'pink'], [-1.4, 7.6, 'violet', { count: 26, spread: 0.5 }], [1.5, 7.4, 'white'], [-1.7, 9.2, 'white'], [1.7, 9.6, 'violet', { count: 24, spread: 0.5 }], [-1.6, 11.6, 'violet'], [1.3, 12.2, 'pink'], [-3.2, 6.1, 'pink', { count: 24, spread: 0.6 }], [3.4, 6.1, 'lilac', { count: 24, spread: 0.6 }], [-2.15, 1.9, 'violet', { count: 20, spread: 0.36, size: 0.09 }], [-2.1, 0.9, 'lilac'], [-2.3, 0.0, 'violet'], [2.45, 0.2, 'violet'], [2.3, 1.0, 'lilac'], [0.95, 2.7, 'violet', { count: 18, spread: 0.3, size: 0.09 }], [2.75, 2.2, 'violet'], [-1.2, -2.95, 'pink', { count: 16, spread: 0.34 }], [-2.4, -3.4, 'violet', { count: 26, spread: 0.5 }], [2.5, -3.4, 'lilac', { count: 26, spread: 0.5 }], [1.6, -2.95, 'violet', { count: 16, spread: 0.3 }], [-3.2, -5.2, 'pink'], [4.1, -5.1, 'violet'], [-0.6, -6.7, 'lilac'], [1.6, -6.6, 'pink'], [-4.4, -3.4, 'lilac'], [4.0, -3.6, 'pink'], [-5.5, -0.5, 'violet', { count: 22, spread: 0.4 }], [-6.4, -0.9, 'pink'], [-5.4, -2.5, 'lilac'], [-7.2, -2.4, 'violet'], [6.1, -0.9, 'violet'], [6.4, -2.6, 'pink'],
@@ -175,8 +175,9 @@ async function build(w) {
   w.fallen(72, 150, (q) => { const z = q.in(-3, 13), x = q.in(-1.2, 1.2); return [x, w.ground(x, z) + 0.03, z]; }, mag, [0.05, 0.1]);
 
   // ---- the night -------------------------------------------------------------------------------------------------------------------------
-  w.sky({ top: '#1f1c50', mid: '#51408c', low: '#8f62a0', ground: '#2d2a4e', clouds: '#7c5c9c', cloudAmount: 0.5, stars: 0.8, milky: 0.2, moon: V(2.9, 3.0, -9), moonSize: 0.034, moonColor: '#fff0cf' });
+  w.sky({ top: '#16163f', mid: '#332f70', low: '#6a5090', ground: '#26264a', clouds: '#7c5c9c', cloudAmount: 0.5, stars: 0.8, milky: 0.2, moon: V(2.9, 3.0, -9), moonSize: 0.034, moonColor: '#fff0cf' });
   w.hills([[58, 13, '#5a4a88', 4, -1, 0.9], [38, 8, '#4a4078', 9, -1, 1], [27, 5.5, '#3d3a68', 15, -1, 1]], { sun: V(2.9, 3.0, -9), light: '#c4c0ff' });
+  w.farWoods({ sky: ['#1c1d46', '#3c3a72', '#5c4a80', '#26284e'], layers: [['#4c4c86', '#6a5a92', '#3e3e74'], ['#35406a', '#50527e', '#2c3058'], ['#27384a', '#3a4c58', '#20264a']], mist: '#3f3f74', birch: 0.25, seed: 17, thick: 0.5, flowers: ['#b79ae6', '#d9c4f2'] });
   w.mist([[-4, 0.6, -7.5, 8], [4, 0.6, -8, 8], [0, 1.0, -18.5, 10], [-7, 0.6, 4, 7], [7, 0.6, 4, 7]], '#9483c4', 0.18);
   w.dust([[-4.5, 0.25, -9], [4.5, 2.0, 7]], { count: 130, color: '#ffe09a', size: 0.026, drift: 0.5 });
   w.sunlight({ from: [4.2, 7.2, -5.5], color: '#becbff', strength: 3, reach: 10, at: [0, 0.4, -2], leaves: 0.42, open: 0.56 }); w.soft({ sky: '#7686cc', earth: '#4a3c36', strength: 1.3, fill: '#ffc9a4', fillStrength: 1.05, from: [-2, 5, 9] });
@@ -246,7 +247,7 @@ const follow = (n) => { const p = cellAt(n); return { at: p.clone().add(V(0, 2.5
 
 visit({
   id: 'labyrinth', name: 'The Labyrinth', short: 'the lantern', painted: '../labyrinth.html', sit: 'Step through the arch', hello: 'In the maze, the first turn you want is the one worth noticing.',
-  lines: ['Finding the arch by moonlight', 'Setting the lantern down'], background: '#4a4179', fog: ['#4e447c', 0.024], exposure: 1.14, finish: { warmth: 0.03, saturation: 1.14 }, build,
+  lines: ['Finding the arch by moonlight', 'Setting the lantern down'], background: '#33305f', fog: ['#373363', 0.026], exposure: 1.14, finish: { warmth: 0.03, saturation: 1.14 }, build,
   lumina: { at: [-1.22, null, 0.75], toward: [0.2, 5], sun: [4.2, 7.2, -5.5], sunColor: '#bcb4ff', sky: '#7c74b4', lamp: [0.5, 1.5, 2.6], lampColor: '#ffc890', lampStrength: 3 },
   roam: { from: [0.1, 9], face: [0, 0], at: [0, -4.2], reach: 14, eye: 3, light: 1.7 },
   views: {

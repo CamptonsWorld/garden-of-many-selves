@@ -85,6 +85,10 @@ async function build(w) {
     w.climb(50 + s, line(9, 0.22, 0), () => V(0, 1, 0.1), { size: 0.18, every: 0.01, spread: 0.24, color: green });
     for (let i = 0; i < 13; i++) { const t = rw.in(0.02, 0.98); if (s === 0 && t > 0.3 && t < 0.7) continue; const p = f(t, 0.12, rw() < 0.5 ? 0.3 : -0.3); hang.push([p.x, p.y, p.z, rw.in(0.35, 0.75)]); }
   });
+  // a vine trained across the way in, its young shoots hanging down into the view
+  const swag = (t, down = 0) => { const a = over[0](0.03, -0.1, 0.18), b = over[0](0.97, -0.1, 0.18); return [lerp(a.x, b.x, t), lerp(a.y, b.y, t) + 0.5 - 0.34 * Math.sin(Math.PI * t) + 0.07 * Math.sin(t * 17) - down, lerp(a.z, b.z, t) + 0.12 * Math.sin(t * 9)]; };
+  w.climb(95, Array.from({ length: 13 }, (_, i) => swag(i / 12)), () => V(0, 0.35, 1), { size: 0.19, every: 0.0075, spread: 0.3, color: '#a3a83e' });
+  for (let i = 0; i < 11; i++) { const t = 0.05 + i * 0.09, long = rw.in(0.16, 0.44) * (Math.abs(t - 0.5) < 0.2 ? 0.6 : 1); w.climb(96 + i, [swag(t), swag(t + 0.012, long * 0.55), swag(t - 0.008, long)], () => V(0, 0.2, 1), { size: 0.15, every: 0.018, spread: 0.14, color: i % 3 ? '#a3a83e' : '#c2a640' }); if (i % 2) hang.push([...swag(t + 0.03), rw.in(0.3, 0.5)]); }
   w.wisteria(hang);
   [[0, 0.5], [1, -0.4], [2, 0.6], [3, -0.5], [4, 0.2]].forEach(([i, d]) => { const p = posts[i], at = (y, a) => [p.x + Math.sin(a) * 0.27, y, p.z + Math.cos(a) * 0.27]; w.climb(60 + i, [at(0.05, d + 1.2), at(0.8, d + 2.2), at(1.6, d + 3.2), at(2.5, d + 4.2)], (q) => V(q.x - p.x, 0.05, q.z - p.z).normalize(), { size: 0.12, every: 0.02, spread: 0.1, color: green }); });
   w.climb(71, [round(2.0, R - 0.25, 0.62), round(2.2, R - 0.25, 0.64), round(2.4, R - 0.25, 0.62)], () => V(0, 1, 0.3), { size: 0.13, every: 0.013, spread: 0.2, color: green });
@@ -178,7 +182,7 @@ async function build(w) {
 
   // ---- sky and light --------------------------------------------------------------------------------------------------------------------------------------------------------------
   w.sky({ top: '#6f80c6', mid: '#dc9a98', low: '#ffb76a', ground: '#a07f66', clouds: '#a9788f', cloudAmount: 0.6, sun: LOW, sunColor: '#ffc06a' });
-  w.hills([[78, 13, '#b98c96', 3, -5, 0.5], [64, 11, '#947684', 7, -6, 0.7], [51, 10, '#6f6a58', 11, -7.5, 0.9], [40, 8, '#4f5c34', 17, -8.5, 1]], { sun: LOW, light: '#ffcf86' });
+  w.hills([[78, 13, '#a98a92', 3, -5, 0.5], [64, 11, '#8a7a68', 7, -6, 0.7], [51, 10, '#66683c', 11, -7.5, 0.9], [40, 8, '#4a5a2a', 17, -8.5, 1]], { sun: LOW, light: '#ffd084' });
   w.sunlight({ from: SUN.toArray(), color: '#ffb968', strength: 7.4, reach: 8.6, at: [0, 0.4, 1.4], leaves: 0.85, open: 0.51 });
   w.soft({ sky: '#bfa0cc', earth: '#8a6040', strength: 0.95, fill: '#ffcb98', fillStrength: 1.05, from: [-3, 4, 9] });
   w.petals([-4.5, 0.05, -4], [4.5, 4.6, 9], ['#e8a63e', '#d98a34', '#c9ab48', '#d9bdf0'], { count: 64, size: 0.06, light: '#ffe2ac', shade: '#a77f78' });
