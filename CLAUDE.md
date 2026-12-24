@@ -18,7 +18,8 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
      Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`
    - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
-   - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`
+   - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`;
+     the pop-up book: `docs/POP-UP-BOOK.md`; website ideas: `docs/FEATURE-IDEAS.md`
    - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
      Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:

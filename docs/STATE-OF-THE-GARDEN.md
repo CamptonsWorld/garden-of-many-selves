@@ -1,5 +1,9 @@
 # State of the Garden
 
+**23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
+order in which products open with little money up front, coins that become small store discounts, and ten website ideas. See
+`POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
+
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
   them, on one soft shape without rings or outlines. Pointing at a button adds light and moves nothing. Gold is the one main
@@ -52,7 +56,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 42).
+what is still open. **Last reviewed 23 Dec 2026** (production through PR 43).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -148,6 +152,8 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
 - Tarot: guidebook author(s), traditional names or not; ebook title.
+- Monthly packet with a season box, or one larger box each month; whether the hardcover pop-up book's campaign replaces the
+  $500,000 year; who hand-finishes the paintings for print.
 - When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
   appears by itself).
 

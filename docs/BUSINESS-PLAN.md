@@ -1,6 +1,6 @@
 # Business plan
 
-Status: **living draft, 18 Dec 2026 (phases updated 19 Dec).** Numbers marked *(proposal)* are starting points for the team to confirm, not
+Status: **living draft, 18 Dec 2026 (phases updated 19 Dec, products 23 Dec).** Numbers marked *(proposal)* are starting points for the team to confirm, not
 decisions. Update this file when a decision is made, and add the date.
 
 Read `MISSION.md` first. Everything here serves it.
@@ -50,13 +50,15 @@ practitioner agrees to the care-not-cure wording and a short code of conduct.
 ## 3. Products
 
 Full design and image prompts for the deck and box are in `TAROT-AND-MYSTERY-BOX.md`; the ebook is in `EBOOK.md`.
-The shop page (parked in `drafts/shop-and-campaign/`), planned prices, the Garden Letter sign-up and the $500,000 2027 campaign
-are in `SHOP-AND-CAMPAIGN.md` *(proposal, 19 Dec 2026)*.
+The shop page (parked in `drafts/shop-and-campaign/`), planned prices, the Garden Letter sign-up, the $500,000 2027 campaign
+*(proposal, 19 Dec 2026)*, the order in which things open and how coins become store discounts *(proposal, 23 Dec 2026)* are
+in `SHOP-AND-CAMPAIGN.md`.
 
 | Product | What it is | First version |
 |---|---|---|
 | **Garden of Many Selves Tarot** | A full 78-card deck in the Garden's painted style. Major Arcana are the Garden's characters and places; the four suits are four elements of the garden. Guidebook written with Dani. | Print-on-demand proof deck, then a small run. A digital version inside the Oracle Nook. |
-| **The Mystery Box** | A seasonal box: something to read, something to hold, something to grow, something to do. | One equinox or solstice box as a pre-order, made in a small batch. |
+| **The Mystery Box** | A flat monthly packet (a pop-up scene, two tarot cards, a tale, a practice) and a bigger box each season *(proposal, 23 Dec)*. | 60 founding members for the packet; the first season box as a pre-order for summer solstice 2027. |
+| **The pop-up book** | The twelve places as a real pop-up book, built scene by scene from the monthly packets, then a hardcover (`POP-UP-BOOK.md`) *(proposal, 23 Dec)*. | One Tree of Self scene, folded and tested by hand. |
 | **The ebook** | *Lanterns of the Garden*, an illustrated storybook with the Garden's characters, one chapter per place, each with a reflection and a practice. | PDF / EPUB, sold directly; later a printed edition. |
 | **Recordings** | Dani's guided meditations and readings, with Lumina's introductions. | Already "in development" on the home page. |
 | **Garden prints and keepsakes** | Prints of the place paintings and character portraits, stickers, a pressed-flower Herbarium card set. | Print on demand. |
@@ -139,3 +141,6 @@ Agents: keep UCPS features optional, so the Garden always works with no device a
 6. Which payment and shop tools to use (must allow honest pre-orders and easy refunds).
 7. Which newsletter provider holds the Garden Letter list, and the 2027 campaign's platform and date (see
    `SHOP-AND-CAMPAIGN.md`).
+8. The monthly packet with a season box, or one larger box every month *(split recommended, 23 Dec)*.
+9. Whether the hardcover pop-up book's own campaign (Feb 2028) replaces the $500,000 year *(recommended, 23 Dec)*.
+10. Who enlarges and hand-finishes the paintings for print.
