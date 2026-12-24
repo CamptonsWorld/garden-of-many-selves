@@ -12,8 +12,9 @@
 <script>document.documentElement.classList.add("waking")</script>
 <script src="ui/layers.js"></script><script src="ui/book.js"></script><script defer src="ui/character-model.js"></script><script defer src="flower-catalog.js"></script><script defer src="botanical-notes.js"></script>
 <script defer src="garden-data.js"></script><script defer src="ui/garden-today.js"></script>
-<script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/compass.js"></script>
-<script defer src="ui/wisp.js"></script><script defer src="atlas-sheet.js?v=book1"></script>
+<script defer src="atlas-back.js"></script><script defer src="ui/garden-ui.js?v=continuity1"></script><script defer src="ui/compass.js"></script>
+<script defer src="ui/wisp.js"></script><script defer src="atlas-sheet.js?v=continuity1"></script>
+<link rel="stylesheet" href="ui/garden-continuity.css?v=1">
 </head>
 <body>
 <header class="bar g-topbar"><a class="brand" href="index.html">Garden of Many Selves</a><nav class="field-nav" aria-label="Garden navigation"><a class="button" id="atlas-back" href="index.html">Back</a><a class="button" href="map.html">Back to map</a></nav></header>
@@ -31,16 +32,11 @@
     <div class="bk-page at-today">
      <p class="at-when" id="at-when"></p>
      <h1 id="atlas-title" tabindex="-1">Personal Atlas</h1>
-     <p class="at-new">This is the journal you’ll carry through the Garden. What you choose to keep is written here.</p>
+     <p class="at-new">Your Atlas is the living manuscript of you. Explore the Garden freely and revisit what you choose to keep here.</p>
      <p class="at-old" id="at-old">The living manuscript of you, in one book that never leaves this browser unless you carry it.</p>
      <button type="button" class="at-last" id="at-last" hidden></button>
      <button type="button" class="wisp-ask" id="at-ask" hidden><span class="wisp-dot" aria-hidden="true"></span><span class="wisp-say">Shall I show you around?</span></button>
-     <form class="at-line" id="first-line">
-      <label for="first-words" id="first-ask">What brings you to the Garden today?</label>
-      <textarea id="first-words" rows="3" maxlength="4000"></textarea>
-      <div><button type="submit" class="bk-btn go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C12 4 6.5 9.5 6.5 17.5L4 20M6.5 17.5C13 17.5 18.5 12 20 4M9.5 14.5h5.5M12.5 11.5h4"/></svg><span>Keep this line</span></button>
-      <p id="first-status" role="status">A single word is a whole page.</p></div>
-     </form>
+     <nav id="atlas-shortcuts" class="garden-atlas-shortcuts" aria-label="Atlas shortcuts"><a class="bk-btn go" href="map.html">Garden map</a><a class="bk-btn" href="world/atlas.html">Walk into my Atlas in 3D</a><a class="bk-btn" href="tending.html">Daily Tending</a><a class="bk-btn" href="explore.html#library">Wisdom Library</a></nav>
     </div>
     <div class="bk-page">
      <h2 class="at-h">Everything you keep</h2>

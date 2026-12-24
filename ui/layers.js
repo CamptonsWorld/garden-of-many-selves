@@ -11,7 +11,7 @@
    GardenLayers.story remembers, in this browser only, that someone has read the opening and met their Atlas. */
 window.GardenLayers=(()=>{
 "use strict";
-const skip=matchMedia("(prefers-reduced-motion: reduce)").matches||!!navigator.connection?.saveData;
+const skip=true; // Keep the original, still room illustrations; experimental layers remain available as source only.
 const root=(document.currentScript?.src||"").replace(/ui\/layers\.js.*$/,"");
 const PLACES="self grove pool intuition sun moon labyrinth oracle-refined water crypt library campfire cove atlas".split(" ");
 const SCENES=new Set(["door","atlas-secret","crypt-goddess",..."wardrobe character mirror hearth together familiar tending".split(" ").map(p=>"yours-"+p),...PLACES.map(p=>p+"-path"),...PLACES.filter(p=>p!=="crypt").map(p=>p+"-room")]);

@@ -1,0 +1,26 @@
+/* Garden continuity: the landscape is a map, the Atlas is a book. */
+.garden-threshold-purpose,.door .lede{color:#faefc9!important}
+#garden-scroll-frame{position:absolute;inset:7px;pointer-events:none;z-index:4;border:1px solid #d7bb7c99;border-radius:8px 8px 13px 13px;box-shadow:inset 0 0 0 3px #14291cc7,inset 0 0 15px #15372788,0 0 0 2px #16312488}
+#garden-scroll-frame::before,#garden-scroll-frame::after{content:"";position:absolute;top:-5px;bottom:-5px;width:10px;border-radius:8px;background:linear-gradient(90deg,#233d2a,#8c7851 35%,#e4c88e 52%,#4c5037 80%,#14271a);box-shadow:0 2px 7px #06150bb0}
+#garden-scroll-frame::before{left:-6px}#garden-scroll-frame::after{right:-6px}
+#w-world.flying #garden-scroll-frame{opacity:0}
+.garden-map-lift{position:absolute;z-index:9;pointer-events:none;box-sizing:border-box;width:clamp(132px,24vw,200px);padding:6px 6px 9px;background:linear-gradient(155deg,#324d35,#132b21);border:1px solid #d0b576;border-radius:10px;color:#ffebc7;box-shadow:0 15px 22px #060f0bd0;transform-origin:bottom center;text-align:center;animation:map-lift-in .22s ease-out both}
+.garden-map-lift[hidden],#w-world.flying .garden-map-lift{display:none!important}
+.garden-map-lift img{width:100%;height:75px;display:block;object-fit:cover;border-radius:5px;border:1px solid #b8a46a80}
+.garden-map-lift strong{display:block;font:600 15px/1.22 var(--g-serif);margin-top:6px}
+.garden-map-lift span{display:block;font:400 12px/1.25 var(--g-sans);margin-top:3px}
+@keyframes map-lift-in{from{opacity:.4;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.garden-map-lift{animation:none}}
+@media(max-width:520px){#garden-scroll-frame{inset:4px}.garden-map-lift img{height:54px}}
+#atlas .bk{--ink:#18392a;--ink2:#35523b;--green:#214732}
+#atlas .bk-paper{filter:sepia(.28) hue-rotate(28deg) saturate(.88) brightness(.97)}
+#atlas .bk :is(h1,h2,h3){color:#1f4533!important}
+#atlas .at-tile{background:#e1e8cf99!important;border-color:#738a60!important;color:#153e2b!important}
+#atlas .at-tile:hover,#atlas .at-tile:focus-visible{background:#ceddb6!important}
+#atlas .at-tile b,#atlas .at-tile small{color:#25452f!important}
+#atlas .at-room img{animation:none!important;transform:none!important}
+.garden-atlas-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px}
+#atlas .garden-atlas-shortcuts .bk-btn{min-height:44px;justify-content:center;white-space:normal;text-align:center;line-height:1.2;padding:10px}
+#atlas .garden-atlas-shortcuts .bk-btn:not(.go){background:#e1e8cf;color:#214732;border:1px solid #789467}
+.door .lede{max-width:44ch;margin:0 auto 10px;text-align:center;font:italic 500 clamp(1rem,1.6vw,1.4rem)/1.35 var(--g-serif);text-shadow:0 2px 6px #07140c;background:#10291db3;padding:10px 15px;border-radius:8px}
+@media(max-width:760px){.garden-atlas-shortcuts{gap:7px}.door .lede{font-size:1rem;margin:6px auto;max-width:90%}}

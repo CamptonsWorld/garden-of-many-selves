@@ -5,7 +5,7 @@
 const root=document.documentElement;root.classList.add("g");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const page=(location.pathname.split("/").pop()||"index.html").replace(/\.html?$/,"")||"index";
-const guideReplays=page==="map"||page==="atlas";
+const guideReplays=page==="index"||page==="map"||page==="atlas";
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const base=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/ui\/garden-ui\.js.*$/,""):""})();
 const asset=p=>base+p;
@@ -220,7 +220,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
-   {href:"index.html#story",img:thumb("self","path"),name:"About the Garden",line:"An interactive journal, and how it works."}]],
+   {href:"index.html#story",img:thumb("self","path"),name:"About the Garden",line:"Explore the living map, and keep what matters in your Atlas."}]],
   ["Guides & help",[
    {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
@@ -292,7 +292,7 @@ const Menu=(()=>{let el,lastFocus;
 
 /* ================================================================ LUMINA */
 const SAY={
- index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","About the Garden","An interactive journal, and how it works."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
+ index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","About the Garden","Explore the living map, and keep what matters in your Atlas."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a written reflection first","Draw one card and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
@@ -309,11 +309,11 @@ const SAY={
 // her welcome, whenever someone asks to meet her (#meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
-const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
- "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
- "Nothing here is graded, and there's no wrong way to wander. What you keep stays on your own device, yours alone to tend.",
- "You can wander the Painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
- "I'll walk with you the whole way. Choose your path at the arch, and come in."];
+const WKEY="garden-welcome-v1",WELCOME=[
+  "I'm Lumina, and I keep the lanterns lit.",
+  "This is a place to rest, to reflect, and to play.",
+  "Choose your path at the arch, and come in."
+];
 const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
@@ -450,7 +450,9 @@ function addQuestions(){
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  if(page==="index"&&location.hash==="#meet-lumina"){welcome();seen=true}
+  let met=false;try{met=localStorage.getItem(WKEY)==="1"}catch{}
+  try{if(!met&&sessionStorage.getItem(WKEY)==="1"){met=true;localStorage.setItem(WKEY,"1")}}catch{}
+  if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
   if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
@@ -465,7 +467,7 @@ function addQuestions(){
  let typing=0,clip=null,utterance=null,mouths=null,loadingMouths=null,readVoice=null;
  let speechRequest=0;
  function guideClips(){
-  if(!loadingMouths)loadingMouths=fetch(asset("ui/voice/mouth.json?v=arch"))
+  if(!loadingMouths)loadingMouths=fetch(asset("ui/voice/mouth.json?v=welcome47"))
    .then(r=>r.ok?r.json():null).then(m=>mouths=m).catch(()=>null)
    .finally(()=>{if(!mouths)loadingMouths=null});
   return loadingMouths;
@@ -548,13 +550,13 @@ function addQuestions(){
  const WEL_LIGHTS=[[7,30],[15,64],[23,16],[29,80],[71,18],[79,66],[87,32],[93,74],[12,46],[86,50],[37,10],[63,86]];
  const WEL_GOLD=/^(Lumina|lanterns?|Garden|Many|Selves|rest|reflect|play|map|Atlas|quest|corner)\W*$/i;
  // for each line: the move she opens with, and the camera (nearer or further, and across)
- const WEL_BEATS=[["wave",1,0],["joy",1.12,-.05],["heart",.92,.05],["think",1.04,-.04],["beckon",1.3,0]];
+ const WEL_BEATS=[["wave",1,0],["joy",1.12,-.05],["beckon",1.3,0]];
  function welcome(){welcoming=true;wrap.classList.add("g-welcome-in-flight");
   const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
   el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-glow"></div>'+
    '<div class="g-wel-lights" aria-hidden="true">'+WEL_LIGHTS.map(([x,y],i)=>'<i style="left:'+x+'%;top:'+y+'%;transition-delay:'+i*150+'ms;animation-delay:'+(i%5)*-.7+'s"></i>').join("")+'</div>'+
    '<div class="g-wel-lumi" aria-hidden="true"><img class="g-wel-painting" src="'+asset("art/wardrobe/beckon.webp")+'" alt="" fetchpriority="high"></div><canvas class="g-wel-motes" aria-hidden="true"></canvas>'+
-   '<p class="g-wel-title">Garden of Many Selves<small>Lumina is waiting for you</small></p><button type="button" class="g-wel-skip">Skip</button>'+
+   '<p class="g-wel-title">Garden of Many Selves<small>Come as you are</small></p><button type="button" class="g-wel-skip">Skip</button>'+
    '<div class="g-wel-words"><p class="g-wel-say" aria-live="polite"></p><div class="g-wel-foot"><button type="button" class="g-wel-tap"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>Tap to hear Lumina</button><div class="g-wel-dots" aria-hidden="true">'+WELCOME.map(()=>"<i></i>").join("")+'</div><button type="button" class="g-wel-next" aria-label="Next line">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></div>';
   const sound=soundButton();
   sound.classList.remove("g-nudge");
@@ -600,14 +602,14 @@ function addQuestions(){
    const spans=[...sayEl.children];if(reduce.matches){spans.forEach(s=>s.classList.add("on"));return}const t0=performance.now();
    ticker=setInterval(()=>{const t=!voice.paused&&voice.currentTime>0?voice.currentTime:(performance.now()-t0)/1000,k=t/secs;let left=0;spans.forEach(s=>{if(+s.dataset.at<=k+.02)s.classList.add("on");else left++});if(!left)clearInterval(ticker)},50)}
   function line(i){if(done)return;n=i;clearTimeout(timer);clearTimeout(lead);
-   if(i>=WELCOME.length){walked=true;act("bow");timer=setTimeout(leave,1500);return}
+   if(i>=WELCOME.length){walked=true;act("bow");timer=setTimeout(leave,reduce.matches?0:650);return}
    const [move,zoom,pan]=WEL_BEATS[i];if(view){view.zoom=zoom;view.pan=pan}
    el.classList.remove("beat-0","beat-1","beat-2","beat-3","beat-4");el.classList.add("talking","beat-"+i);el.classList.toggle("lights",i>=1);dots.forEach((d,k)=>d.classList.toggle("on",k<=i));nextBtn.firstChild.textContent=i===WELCOME.length-1?"Enter":"Next";nextBtn.setAttribute("aria-label",i===WELCOME.length-1?"Enter the Garden":"Next line");
-   if(i)act(move);lead=setTimeout(()=>act("talk",60),i?1300:400);
+   if(i)act(move);lead=setTimeout(()=>act("talk",60),i?550:240);
    const text=WELCOME[i],guess=Math.max(3,text.length/12);let moved=false;const next=ms=>{if(!moved&&!done){moved=true;live&&live.hush();timer=setTimeout(()=>line(i+1),ms)}};
    words(text,guess);
-   voice.onloadedmetadata=()=>{if(n===i&&isFinite(voice.duration))words(text,voice.duration*.9)};
-   voice.onended=()=>next(500);voice.onerror=()=>next(guess*1000);
+   voice.onloadedmetadata=()=>{if(n===i&&isFinite(voice.duration))words(text,voice.duration*.82)};
+   voice.onended=()=>next(280);voice.onerror=()=>next(guess*1000);
    voiceId=voiceKey(text);voice.muted=!Sound.on;voice.src=asset("ui/voice/"+voiceId+".mp3");
    voice.play().catch(e=>{if(done||n!==i)return;
     // sound held back until a tap: she waits for one
@@ -619,7 +621,7 @@ function addQuestions(){
   nextBtn.onclick=onward;
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0);nextBtn.focus({preventScroll:true})}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
-   if(page==="index")try{sessionStorage.setItem(WKEY,"1")}catch{}
+   if(page==="index"){try{localStorage.setItem(WKEY,"1")}catch{}try{sessionStorage.setItem(WKEY,"1")}catch{}}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
    const f=(view&&live&&host.classList.contains("lumi3d-on")&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
@@ -636,7 +638,7 @@ function addQuestions(){
   el.addEventListener("click",e=>{if(e.target.closest(".g-wel-skip,.g-sound,.g-wel-next"))return;el.classList.contains("waiting")?begin():onward()});
   el.querySelector(".g-wel-skip").onclick=leave;el.addEventListener("keydown",e=>{if(e.key==="Escape")leave();else if((e.key==="ArrowRight"||e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();el.classList.contains("waiting")?begin():onward()}});
   // Keep the greeting on time even if the network or renderer stalls.
-  timer=setTimeout(()=>line(0),reduce.matches?300:2600);
+  timer=setTimeout(()=>line(0),reduce.matches?200:1150);
 }
  function toggle(force){const open=force??!panel.classList.contains("open");panel.classList.toggle("open",open);wrap.querySelector(".g-lumi-btn").setAttribute("aria-expanded",String(open));bubble.classList.remove("show");wrap.querySelector(".g-dot")?.remove();if(!open){hush();act("bow")}if(open){panel.querySelector(".lumi-ask [role=status]").replaceChildren();panel.querySelector(".g-guide-body").scrollTop=0;render();speak(content()[0]);Sound.ui("open");setTimeout(()=>{if(panel.classList.contains("open"))panel.querySelector(".g-guide-x").focus()},50)}}
  return{build,tease,toggle,act,
