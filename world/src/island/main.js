@@ -37,7 +37,7 @@ import { create as wake } from './life.js';
 import { createCoins } from './coins.js';
 import { loadSolids } from './solid.js';
 import { createPilot, skyline, tourLine, wayTo } from './pilot.js';
-import { createOver, ICON, sight } from './over.js';
+import { createOver, ICON, inWords, sight } from './over.js';
 import { LIGHTS, OWN, pinOf, PLACES, WAY_IN } from './plan.js';
 
 const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), base = new URL('../../island/', import.meta.url);
@@ -200,8 +200,28 @@ async function go(id) {
   if (calm) return behind(() => { const d = doorstep(id); walk.stand(...d.from, Math.atan2(d.face[0] - x, d.face[1] - z)); over.here(id); });
   if (!walk.flying && Math.hypot(f.x - x, f.z - z) < 5) return over.here(id);
   trip = { id };
-  over.note(`Flying to ${sight(id).name.replace(/^The /, 'the ').replace(/^Your /, 'your ')}`);
+  over.note(`Flying to ${inWords(sight(id).name)}`);
   pilot.start(wayTo(f, id, { land, top }));
+}
+// ---- friends: whoever walks here with you is on both maps, and you can fly to them ------------------------------------------------------------------
+const others = () => window.GardenTogether?.current?.people?.people ?? new Map(), called = (p) => p.card.name || p.card.id;
+const company = () => [...others().values()].map((p) => {
+  const photo = window.GardenTogether.current.line?.pics.get(p.pub) ?? '';
+  return { key: p.s, name: called(p), color: p.card.color, x: p.pos.x, z: p.pos.z, look: `${called(p)}|${p.card.color}|${photo.length}`, face: (size) => window.GardenProfile?.avatar?.({ card: p.card, pub: p.pub, photo, size }) };
+});
+function meet(key) {
+  const p = others().get(key);
+  if (!p || !walk) return;
+  const { x, z } = p.pos, f = walk.walker.feet, l = Math.hypot(f.x - x, f.z - z) || 1, end = [x + ((f.x - x) / l) * 1.8, z + ((f.z - z) / l) * 1.8];
+  if (land.heightAt(...end) < 0.4) return over.note(`${called(p)} is out over the sea just now`);
+  over.begin(false); over.tour(null);
+  pilot.stop();
+  setOut();
+  if (calm) return behind(() => walk.stand(...end, Math.atan2(x - end[0], z - end[1])));
+  if (!walk.flying && l < 6) return;
+  trip = { at: [x, z] };
+  over.note(`Flying to ${called(p)}`);
+  pilot.start(wayTo(f, { end, pin: [x, z] }, { land, top }));
 }
 let tourWay = null;
 async function tour({ from = 'self' } = {}) {
@@ -251,7 +271,8 @@ function sit() {
 }
 
 // ---- what lies over it ------------------------------------------------------------------------------------------------------------------------------------
-const over = createOver({ calm, phone, base, ask: {
+const over = createOver({ calm, base, ask: {
+  meet,
   go, enter, tour, leave,
   wander() { over.begin(false); setOut(); canvas.focus({ preventScroll: true }); },
   hold() { pilot.hold(); over.tour(trip?.id, pilot.held); },
@@ -377,7 +398,7 @@ function offering() {
   let best = null, d = 1e9;
   for (const id of Object.keys(heights)) { if (!WAY_IN[id]) continue; const [x, z] = pinOf(id), r = PLACES[id] ? Math.max(...PLACES[id].core.slice(0, 2)) + 9 : 7, e = Math.hypot(x - f.x, z - f.z); if (e < r && e / r < d) { d = e / r; best = id; } }
   if (!best) return null;
-  return (LANDS[best] ??= { id: best, label: `Land at ${sight(best).name.replace(/^The /, 'the ').replace(/^Your /, 'your ')}`, run: () => go(best) });
+  return (LANDS[best] ??= { id: best, label: `Land at ${inWords(sight(best).name)}`, run: () => go(best) });
 }
 const LANDS = {};
 const posed = still ? (params.get('shot') || '').split(',').map(Number) : [];
@@ -411,7 +432,7 @@ function tick(dt, draw = true) {
         look = life.leaping() ?? look;
         // (on to the next place: she hurries there rather than jumping)
         if (hurry) { if (pilot.at >= hurry) hurry = 0; pilot.pace(hurry ? 1.85 : 0.92); }
-      } else if (trip?.id) { const [x, z] = pinOf(trip.id); look = [x, Math.max(0, land.heightAt(x, z)) + 2, z]; }
+      } else if (trip?.id || trip?.at) { const [x, z] = trip.at ?? pinOf(trip.id); look = [x, Math.max(0, land.heightAt(x, z)) + 2, z]; }
       pilot.update(dt, look);
     }
     walk.step(dt, state !== 'walk' || !!over.open);
@@ -461,6 +482,7 @@ function about(dt, high) {
   }
   quietFor += dt;
   if (quietFor > 0.25) {
+    over.friends(company());
     const h = land.heightAt(p.x, p.z), wet = Math.max(clamp(1 - (h - 0.2) / 3.4) * clamp(1 - high / 26), 1 - clamp((water.near?.(p.x, p.y, p.z) ?? 99) / 16));
     sounds.update(quietFor, { wind: 4 + high * 0.12, gust: 0.5 + 0.5 * Math.sin(time.value * 0.23), tree: 1 - open, tarn: wet, dusk: clamp(U.uStars.value * 1.2 + 0.1) });
     quietFor = 0;
@@ -500,8 +522,8 @@ if (!shot && !film) {
     if (!walk) return;
     // walking together: friends are lit by the island's own lights, and meet you anywhere on it
     const { attach } = await import('../together/attach.js'), [cx, cz] = pinOf('self');
-    attach({ id: 'garden', name: 'The 3D Garden', scene, camera, lit, ground: (x, z) => Math.max(0, land.heightAt(x, z)), circle: { centre: [cx + 17, cz + 9], radius: 3.2, mats: 10 },
-      self() { const w = walk.walker, f = w.feet, v = w.speed ?? 0; return { p: [f.x, f.y, f.z], r: w.yaw, a: state === 'sit' ? 'sit' : v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v: Math.min(v, 19) }; },
+    attach({ id: 'garden', name: 'The 3D Garden', scene, camera, lit, sight: 90, flight: MEADOW, ground: (x, z) => Math.max(0, land.heightAt(x, z)), circle: { centre: [cx + 17, cz + 9], radius: 3.2, mats: 10 },
+      self() { const w = walk.walker, f = w.feet, v = w.speed ?? 0; return { p: [f.x, f.y, f.z], r: w.yaw, a: state === 'sit' ? 'sit' : walk.flying ? 'fly' : v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v: Math.min(v, 19) }; },
       figure: () => (state === 'walk' && !first && walk.body.visible ? walk.body : null), async walk() { setOut(); }, stand: (x, z, yaw) => walk.stand(x, z, yaw) });
   }).catch((e) => console.warn('[together]', e));
 }

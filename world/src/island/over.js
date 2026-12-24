@@ -19,13 +19,15 @@ export const ICON = {
 };
 
 const page = (id) => PAGES.find(([q]) => q === id)?.[2];
+/** A place's name inside a sentence: "the Tree of Self", "your den". */
+export const inWords = (name) => (/^Your /.test(name) ? name.replace('Your ', 'your ') : `the ${name.replace(/^The /, '')}`);
 /** Everything on the map: id, name, a line, its picture, where stepping in leads, and the pictures shown on the way. */
 export const SIGHTS = [...Object.keys(PLACES).map((id) => {
   const [, name = id, , hint = ''] = told.get(id) ?? [], room = `../art/${id}-room.webp`;
   return { id, name, line: trail?.invitation[id] ?? hint, icon: trail?.icon(id) ?? '', image: `../ui/thumbs/${id}-path.webp`,
     ...(id === 'self' ? { into: 'Step inside the Tree', href: './heart.html?walk&via=world', pictures: ['./places/vistas/heart.webp', room] }
       : id === 'campfire' ? { into: 'Open the Campfire', href: '../campfire.html?from=world-index', pictures: ['../art/campfire-room.webp'] }
-        : { into: `Step into ${/^The /.test(name) ? name.replace('The ', 'the ') : `the ${name}`}`, href: `${page(id)}?walk&via=world`, pictures: [`./places/vistas/${id}.webp`, room] }) };
+        : { into: `Step into ${inWords(name)}`, href: `${page(id)}?walk&via=world`, pictures: [`./places/vistas/${id}.webp`, room] }) };
 }),
 { id: 'den', name: 'Your den', line: 'A home of your own to decorate', icon: ICON.den, image: '../art/den/lantern-wood-small.webp', into: 'Go in to your den', href: './den.html?walk&via=world', pictures: ['../art/den/lantern-wood-small.webp'] },
 { id: 'fairy', name: 'Fairy House', line: 'The clockmaker, the fairy and a tiny tea table', icon: ICON.fairy, image: './places/vistas/fairy.webp', into: 'Step into the Fairy House', href: './fairy.html?via=world', pictures: ['./places/vistas/fairy.webp'] }];
@@ -34,7 +36,7 @@ export const sight = (id) => SIGHTS.find((s) => s.id === id);
 /**
  * @param ask  what the page does when something is chosen: { go(id), enter(id), tour(), wander(), hold(), next(), landHere(), endTour(), panel(on) }
  */
-export function createOver({ calm, phone, ask, base }) {
+export function createOver({ calm, ask, base }) {
   let open = null, node = null, typing = 0, back = null;
   const layer = h('div', { id: 'over' }), live = h('p.sr', { role: 'status' });
   document.body.append(layer, live);
@@ -47,7 +49,7 @@ export function createOver({ calm, phone, ask, base }) {
 
   // ---- a sign over every place, while you fly -------------------------------------------------------------------------------------------
   const signs = SIGHTS.map((s) => {
-    const el = h('button.sign', { type: 'button', tabindex: '-1', 'aria-label': `Fly to ${s.name}`, onclick: () => ask.go(s.id) }, h('i', { html: s.icon }), h('span', s.name)), [x, z] = pinOf(s.id);
+    const el = h('button.sign', { type: 'button', tabindex: '-1', 'aria-label': `Fly to ${inWords(s.name)}`, onclick: () => ask.go(s.id) }, h('i', { html: s.icon }), h('span', s.name)), [x, z] = pinOf(s.id);
     layer.append(el);
     return { ...s, el, at: V(x, 0, z), shown: 0, wide: 0 };
   });
@@ -59,11 +61,12 @@ export function createOver({ calm, phone, ask, base }) {
   let hereOff = 0;
 
   // ---- how to begin ------------------------------------------------------------------------------------------------------------------------------
-  const keys = phone ? [['Left thumb', 'walk'], ['Drag', 'look round'], ['Fly button', 'up you go']] : [['W A S D', 'walk'], ['G', 'fly'], ['Drag', 'look round'], ['M', 'map']];
+  const thumbs = matchMedia('(pointer: coarse)').matches;
+  const keys = thumbs ? [['Left thumb', 'walk'], ['Drag', 'look round'], ['Fly button', 'up you go']] : [['W A S D', 'walk'], ['G', 'fly'], ['Drag', 'look round'], ['M', 'map']];
   const choice = (icon, label, run, gold) => h(`button.gbtn${gold ? '' : '.quiet'}`, { type: 'button', onclick: run }, h('i.ico', { html: icon }), label);
   const begin = h('section.isle-card', { id: 'begin', hidden: true, 'aria-label': 'How to begin' },
     h('div.isle-row', choice(ICON.wing, 'Fly the tour', () => ask.tour(), true), choice(ICON.map, 'Choose a place', () => openMap()), choice(ICON.walk, 'Wander', () => ask.wander())),
-    h('p.isle-keys', ...keys.map(([k, what]) => h('span', phone ? h('b', k) : h('kbd', k), ` ${what}`))));
+    h('p.isle-keys', ...keys.map(([k, what]) => h('span', thumbs ? h('b', k) : h('kbd', k), ` ${what}`))));
   layer.append(begin);
 
   // ---- the tour -------------------------------------------------------------------------------------------------------------------------------------
@@ -94,11 +97,35 @@ export function createOver({ calm, phone, ask, base }) {
   }
   pins.append(you);
   function choose(id, focus = true) {
-    const s = sight(id); chosen = id;
+    const s = sight(id); chosen = id; friend = null;
     for (const q of SIGHTS) { q.pin.classList.toggle('on', q === s); q.pin.setAttribute('aria-pressed', String(q === s)); }
     const fly = h('button.gbtn', { type: 'button', onclick: () => { closeMap(); ask.go(id); } }, h('i.ico', { html: ICON.wing }), 'Fly there');
     pick.replaceChildren(h('img', { src: s.image, alt: '', width: 280, height: 175 }), h('div', h('h3', s.name), h('p', s.line), h('div.isle-row', fly, h('button.gbtn.quiet', { type: 'button', onclick: () => ask.enter(id) }, h('i.ico', { html: ICON.step }), 'Step inside'))));
     if (focus) quietFocus(fly);
+  }
+  // ---- friends: whoever walks here with you, on the corner map as a light of their colour and on the painted one as themselves -------------------------
+  const folk = new Map();
+  let friend = null;
+  /** Someone picked on the map: who they are, near what, and a way to them. */
+  function pickFriend(key) {
+    const q = folk.get(key); if (!q) return;
+    friend = key; for (const s of SIGHTS) { s.pin.classList.remove('on'); s.pin.setAttribute('aria-pressed', 'false'); }
+    const near = signs.map((s) => [s, Math.hypot(s.at.x - q.f.x, s.at.z - q.f.z)]).sort((a, b) => a[1] - b[1])[0][0];
+    const fly = h('button.gbtn', { type: 'button', onclick: () => { closeMap(); ask.meet(key); } }, h('i.ico', { html: ICON.wing }), `Fly to ${q.f.name}`);
+    pick.replaceChildren(h('div.map-face', q.f.face?.(96) ?? ''), h('div', h('h3', q.f.name), h('p', `Here with you, near ${inWords(near.name)}`), h('div.isle-row', fly)));
+    quietFocus(fly);
+  }
+  function friends(all) {
+    const here = new Set(all.map((f) => f.key));
+    for (const [key, q] of folk) if (!here.has(key)) { q.dot.remove(); q.pin.remove(); folk.delete(key); if (friend === key && open === 'map') choose(chosen, false); }
+    for (const f of all) {
+      let q = folk.get(f.key);
+      if (!q) { q = { dot: h('i.mini-friend'), pin: h('button.map-friend', { type: 'button', onclick: () => pickFriend(f.key) }) }; folk.set(f.key, q); paper.append(q.dot); pins.append(q.pin); }
+      const [px, py] = onMap(f.x, f.z);
+      for (const e of [q.dot, q.pin]) { e.style.left = `${px.toFixed(2)}%`; e.style.top = `${py.toFixed(2)}%`; }
+      if (q.f?.look !== f.look) { const c = /^#[0-9a-f]{6}$/i.test(f.color ?? '') ? f.color : '#ffe2a0'; q.dot.style.setProperty('--c', c); q.pin.style.setProperty('--c', c); q.pin.setAttribute('aria-label', f.name); q.pin.replaceChildren(f.face?.(34) ?? '', h('span.map-name', { 'aria-hidden': 'true' }, f.name)); }
+      q.f = f;
+    }
   }
   function openMap(id = null) {
     if (open === 'map') return;
@@ -143,7 +170,7 @@ export function createOver({ calm, phone, ask, base }) {
   let noteOff = 0;
   return {
     get open() { return open; },
-    openMap, closeMap, openTalk,
+    openMap, closeMap, openTalk, friends,
     close() { if (open === 'map') closeMap(); else if (open === 'talk') closeTalk(); },
     /** A key while a panel is open. True if it was the panel's. */
     key(e) {

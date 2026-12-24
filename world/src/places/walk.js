@@ -81,7 +81,12 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   // where the floor is under a point, from as high as `from`
   const down = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   const floor = (x, z, from) => { down.origin = { x, y: from, z }; const hit = physics.castRay(down, 12, true, undefined, undefined, undefined, walker?.body); return hit ? from - hit.timeOfImpact : w.ground(x, z); };
-  const [sx, sz] = roam.from, spawn = V(sx, floor(sx, sz, (roam.y ?? w.ground(sx, sz)) + 1.2), sz);
+  // where she is set down: on the highest thing under her feet, never in the joint between two stones, where she would stick
+  const footing = (x, z) => {
+    const from = (roam.y ?? w.ground(x, z)) + 1.2, y = floor(x, z, from);
+    return Math.max(y, ...[[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => floor(x + a, z + b, from)).filter((h) => h < y + 0.4));
+  };
+  const [sx, sz] = roam.from, spawn = V(sx, footing(sx, sz), sz);
   const face = roam.face ?? [0, 0], yaw0 = Math.atan2(face[0] - sx, face[1] - sz);
 
   const body = man.object;
@@ -285,7 +290,7 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     zoom(k) { eye.want = clamp(eye.want + k * 0.35, 1.6, Math.max(6, most - 1)); },
     hide(on) { hidden = on; body.visible = !on; },
     /** Back at the way in, or wherever she is put. */
-    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, floor(x, z, (roam.y ?? w.ground(x, z)) + 1.2)); walker.visualY = walker.feet.y; body.position.copy(walker.feet); walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
+    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, footing(x, z)); walker.visualY = walker.feet.y; body.position.copy(walker.feet); walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
     /** Puts her in the air at a point, heading `yaw`, already under way at `speed` metres a second. */
     aloft(x, y, z, yaw, speed = 0) {
       wing?.stop(false, true); put(x, z, y);

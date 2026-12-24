@@ -31,7 +31,7 @@ function thread(points) {
 }
 /** From where she is to a place's way in, over whatever stands between, and round the great Tree rather than through it. */
 export function wayTo(from, id, { land, top }) {
-  const [ex, ez] = WAY_IN[id], [px, pz] = pinOf(id), l = Math.hypot(ex - px, ez - pz) || 1, ox = (ex - px) / l, oz = (ez - pz) / l;
+  const [ex, ez] = id.end ?? WAY_IN[id], [px, pz] = id.pin ?? pinOf(id), l = Math.hypot(ex - px, ez - pz) || 1, ox = (ex - px) / l, oz = (ez - pz) / l;
   // (she comes in along the path, so she lands looking at the place)
   const end = V(ex, 0, ez), before = V(ex + ox * 9, 0, ez + oz * 9), start = V(from.x, 0, from.z), pts = [start], [tx, tz] = pinOf('self'), R = 25;
   const dx = before.x - start.x, dz = before.z - start.z, d = Math.hypot(dx, dz) || 1, t = clamp(((tx - start.x) * dx + (tz - start.z) * dz) / (d * d)), cx = start.x + dx * t - tx, cz = start.z + dz * t - tz, off = Math.hypot(cx, cz);
