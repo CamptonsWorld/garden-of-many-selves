@@ -1,5 +1,7 @@
 # State of the Garden
 
+**24 Dec 2026 · Oracle recording safeguards (proposed).** Both Oracle rooms keep their written reflection and link to DaniDownloads on YouTube for public recordings. Run the [recording check](../ORACLE-RECORDINGS.md) before committing. It covers both site trees and renamed copies.
+
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
   them, on one soft shape without rings or outlines. Pointing at a button adds light and moves nothing. Gold is the one main

@@ -2,6 +2,6 @@
 .familiar/
 
 # Keep original Oracle media out of future builds.
-**/media/pile-*.mp4
-**/media/poster-*.jpg
-**/ui/thumbs/poster-*.webp
+**/media/pile-*
+**/media/poster-*
+**/ui/thumbs/poster-*
