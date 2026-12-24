@@ -3,8 +3,9 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import {
   bloomTexture, boulder, canvasTexture, Cards, clamp, drift, ease, fbm, fern, flagstone, glow, growTree, hewn, ivy, leafMaterial, leafTexture, lerp,
-  mergeGeometries, motes, noise, paints, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
+  mergeGeometries, motes, noise, paints, petalTexture, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, tinted, turned, V,
 } from './kit.js';
+import { butterflies, flowerHead, flowerPaint, Heads, lawn, petals } from './living.js';
 
 const hex = (c) => new THREE.Color(c);
 /** Puts geometries of different makes into one mesh. */
@@ -29,7 +30,8 @@ export function bend(g, radius, from, flat = false) {
   return g;
 }
 
-export function workshop({ phone = false } = {}) {
+/** `plain`: for tools/island, which stands a place among its own grass: flat flowers, and no lawn. `dense`: how thick the grass is, 1 for a good graphics card. */
+export function workshop({ phone = false, plain = false, dense = 1 } = {}) {
   const root = new THREE.Group();
   const updates = [], befores = [], flames = [], sized = [];
   const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
@@ -91,10 +93,14 @@ export function workshop({ phone = false } = {}) {
     violet: [5, '#e9dcff', '#8a63cf', '#f5d66b', 0.62], white: [6, '#fffdf2', '#efe8d0', '#e6c04e', 0.5], pink: [5, '#ffe3ef', '#c9699c', '#f2d27a', 0.62], lilac: [4, '#f3e6ff', '#a884d8', '#e8d9a0', 0.75],
     aster: [13, '#f1e4ff', '#b28be0', '#eec04a', 0.26], clematis: [6, '#e8ccf5', '#9a5fc4', '#f3e3b0', 0.6], magnolia: [6, '#fff3f6', '#f0c6d6', '#d9a94f', 0.55], lavender: [4, '#d9c4ff', '#7d5fc4', '#b9a0ee', 0.8], gold: [6, '#fff0bd', '#e0a43c', '#8d5a1c', 0.5], lupin: [4, '#f5d7f5', '#b362b8', '#f3e3b0', 0.8],
   };
-  const bloom = (kind, o = {}) => once(`bloom|${kind}|${JSON.stringify(o)}`, () => leafMaterial(bloomTexture(...BLOOMS[kind]), { sway: 0.013, all: true, glow: 0.8, ...o }));
+  const petalOf = new Map(); // (a bloom's paint, and the paint of one petal of it)
+  const bloom = (kind, o = {}) => once(`bloom|${kind}|${JSON.stringify(o)}`, () => { const m = leafMaterial(bloomTexture(...BLOOMS[kind]), { sway: 0.013, all: true, glow: 0.8, ...o }); petalOf.set(m, () => once(`petal|${kind}`, () => leafMaterial(petalTexture(BLOOMS[kind][1], BLOOMS[kind][2], BLOOMS[kind][4]), { sway: 0.002, all: true, glow: 0.4 }))); return m; });
   // cards of one paint go into one mesh
   const decks = new Map();
   const deck = (mat, o = {}) => { if (!decks.has(mat)) decks.set(mat, { cards: new Cards(), o }); return decks.get(mat).cards; };
+  // flowers have heads of their own, one shape for each kind, stood many times
+  const posies = new Map();
+  const heads = (kind, o = {}) => { if (plain || !BLOOMS[kind]) return deck(bloom(kind, o), { cast: false }); const key = `${kind}|${JSON.stringify(o)}`; if (!posies.has(key)) posies.set(key, { kind, o, heads: new Heads() }); return posies.get(key).heads; };
 
   // ---- ground -------------------------------------------------------------------------------------------------------------
   let ground = () => 0, pathDistance = () => 99, soilAt = (x, z, c) => c.set('#5d452c');
@@ -188,6 +194,7 @@ export function workshop({ phone = false } = {}) {
   }
   /** Boulders, sunk: [x, z, size, seed] */
   const rocks = (list, { moss = 0.85, tone } = {}) => { for (const [x, z, s, seed, y] of list) {
+    stones.push([x, z, s]);
     const g = boulder(seed, moss, phone ? 8 : 10);
     if (tone) { const c = g.attributes.color, t = hex(tone); for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * t.r, c.getY(i) * t.g, c.getZ(i) * t.b); }
     add(g, mats.rock, { at: V(x, (y ?? ground(x, z)) + s * 0.3, z), turn: [0, seed, 0], scale: [s * 1.08, s * 0.82, s] });
@@ -217,6 +224,14 @@ export function workshop({ phone = false } = {}) {
       for (const q of mix) { if ((k -= q[2]) <= 0) { m = q; break; } }
       set.push([x, z]);
       tree(m[0], x, z, { leaves: m[1], scale: r.in(...size), seed: 1 + Math.floor(r() * 90) });
+    }
+    if (plain) return;
+    // under them, bushes of the same greens, to fill the ground between the lawn and the far woods
+    const low = [], q = rng(seed + 400), most = Math.round(Math.min(64, count) * (phone ? 0.5 : 1));
+    for (let i = 0; i < tries && low.length < most; i++) {
+      const a = q() * TAU, d = lerp(from, Math.min(to, 25), q() ** 0.8), x = Math.sin(a) * d, z = Math.cos(a) * d;
+      if (pathDistance(x, z) < 1.7 || avoid?.(x, z) || low.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 1.3)) continue;
+      low.push([x, z]); thickets.push([x, z, q.in(0.75, 1.7), q.pick(mix)[1], Math.floor(q() * 2), q() * TAU, q() < 0.42]);
     }
   }
   /**
@@ -258,17 +273,46 @@ export function workshop({ phone = false } = {}) {
   const plants = { ferns: 0 };
   /** Ferns at [x, z, size]. */
   const ferns = (list, color = '#7fa33d') => { const c = deck(leaf('fern', color), { cast: false }); for (const [x, z, s, y] of list) fern(c, 100 + plants.ferns++, V(x, (y ?? ground(x, z)) - 0.02, z), s); };
-  function grass({ seed = 31, count = 2200, reach = 12, from = 1.2, color = '#7d9440', size = [0.12, 0.3], avoid, gap = 0.5 } = {}) {
-    const r = rng(seed), c = deck(leaf('grass', color), { cast: false }), t = new THREE.Color();
-    for (let i = 0; i < count * (phone ? 0.6 : 1); i++) {
-      const a = r() * TAU, d = from + (reach - from) * r() ** 1.3, x = Math.sin(a) * d, z = Math.cos(a) * d, e = pathDistance(x, z);
-      if (e < gap + r() * 0.3 || avoid?.(x, z) || fbm(x * 0.8, z * 0.8, 9) < 0.42) continue;
-      const s = r.in(...size), q = r() * Math.PI, k = r.in(0.55, 1.05);
-      c.add(V(x, ground(x, z) - 0.02, z), V(r.in(-0.05, 0.05), s, r.in(-0.05, 0.05)), V(Math.cos(q) * s, 0, Math.sin(q) * s), V(0, 1, 0), t.setRGB(k, k, k * 0.9));
+  // where grass was asked for, and what it grows round; it is sown at the end, when everything stands (living.js)
+  const lawns = [], stones = [], thickets = [];
+  /** Grass from `from` metres out to `reach`, `gap` metres off the path, up to `size[1]` tall. */
+  function grass({ reach = 12, from = 1.2, color = '#7d9440', size = [0.12, 0.3], avoid, gap = 0.5 } = {}) { lawns.push({ reach, from, color, size, avoid, gap }); }
+  /** The kinds of flower a place's beds have. */
+  const kindsHere = () => [...posies.keys()].map((k) => k.split('|')[0]).filter((k, i, all) => !/magnolia|clematis/.test(k) && all.indexOf(k) === i);
+  /** The bushes under the trees, all of one paint and shape at once, some of them in flower. */
+  function bushes() {
+    const shapes = grown('bush'), kinds = kindsHere(), r = rng(811), M = new THREE.Matrix4(), Y = V(0, 1, 0), turn = new THREE.Quaternion(), sets = new Map(), n = V(), at = V();
+    for (const b of thickets) { const key = `${b[4]}|${b[3].uuid}`; if (!sets.has(key)) sets.set(key, []); sets.get(key).push(b); }
+    for (const list of sets.values()) {
+      const m = new THREE.InstancedMesh(shapes[list[0][4]].leaves, list[0][3], list.length);
+      list.forEach(([x, z, s, , , yaw], i) => m.setMatrixAt(i, M.compose(at.set(x, ground(x, z) - 0.1, z), turn.setFromAxisAngle(Y, yaw), V(s, s * 0.86, s))));
+      m.receiveShadow = true; m.frustumCulled = false; m.userData.pass = true; root.add(m);
+    }
+    if (!kinds.length) return;
+    const t = new THREE.Color();
+    for (const [x, z, s, , , yaw, blooms] of thickets) {
+      if (!blooms) continue;
+      const kind = kinds[Math.floor(yaw * 7) % kinds.length], c = heads(kind), y = ground(x, z);
+      for (let i = 0, many = phone ? 16 : 30; i < many; i++) {
+        const a = r() * TAU, e = r.in(0.1, 1), w = Math.cos(e * 1.3), size = r.in(0.1, 0.17); n.set(Math.cos(a) * w, 0.25 + Math.sin(e * 1.3), Math.sin(a) * w).normalize();
+        const side = V().crossVectors(Y, n).normalize().applyAxisAngle(n, r() * TAU), up = V().crossVectors(n, side);
+        c.add(at.set(x + n.x * s * 1.05, y + s * (0.42 + n.y * 0.82), z + n.z * s * 1.05).addScaledVector(up, -size / 2), up.multiplyScalar(size), side.multiplyScalar(size), n, t.setScalar(r.in(0.8, 1.15)));
+      }
+    }
+  }
+  /** The flowers of a place come up here and there all over its lawn, in the kinds its beds have. */
+  function wild() {
+    const r = rng(733), kinds = kindsHere();
+    if (!kinds.length) return;
+    const greens = deck(leaf('grass', lawns[0].color), { cast: false }), at = V();
+    for (let i = 0, n = phone ? 60 : 130; i < n; i++) {
+      const b = r.pick(lawns), a = r() * TAU, d = b.from + (b.reach - b.from) * Math.sqrt(r()), x = Math.sin(a) * d, z = Math.cos(a) * d, e = pathDistance(x, z), patch = fbm(x * 0.4 + 5, z * 0.4, 3);
+      if (e < b.gap + 0.12 || patch < 0.42 || b.avoid?.(x, z) || stones.some(([sx, sz, s]) => Math.hypot(x - sx, z - sz) < s)) continue;
+      drift(heads(kinds[Math.floor(patch * 23) % kinds.length]), greens, 900 + i, at.set(x, 0, z), ground, { count: 2 + Math.floor(r() * 6), spread: r.in(0.2, 0.55), high: [0.13, 0.27], size: 0.062 });
     }
   }
   /** Drifts of low flowers: [x, z, kind, o]. */
-  const beds = (list, green = '#7d9440') => list.forEach(([x, z, kind = 'violet', o = {}], i) => drift(deck(bloom(kind), { cast: false }), deck(leaf('grass', green), { cast: false }), 300 + i * 7 + Math.round(x * 10), V(x, 0, z), o.ground ?? ground, { count: 15, spread: 0.42, size: 0.075, ...o }));
+  const beds = (list, green = '#7d9440') => list.forEach(([x, z, kind = 'violet', o = {}], i) => drift(heads(kind), deck(leaf('grass', green), { cast: false }), 300 + i * 7 + Math.round(x * 10), V(x, 0, z), o.ground ?? ground, { count: 15, spread: 0.42, size: 0.075, ...o }));
   /** Tall spires (foxglove, lupin, lavender): [x, z, height, kind, count]. */
   function spires(list, green = '#6f8a3c') {
     const r = rng(411), t = new THREE.Color(), stems = deck(leaf('grass', green), { cast: false });
@@ -295,7 +339,7 @@ export function workshop({ phone = false } = {}) {
   }
   /** Single big blooms facing `out`: [x, y, z, size, [ox, oy, oz]]. */
   function blooms(list, kind, o = {}) {
-    const c = deck(bloom(kind, o), { cast: false }), r = rng(449), t = new THREE.Color(1, 1, 1);
+    const c = heads(kind, o), r = rng(449), t = new THREE.Color(1, 1, 1);
     for (const [x, y, z, s, out = [0, 0.3, 1]] of list) { const n = V(...out).normalize(), side = V().crossVectors(n, Math.abs(n.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0)).normalize().applyAxisAngle(n, r() * TAU), up = V().crossVectors(n, side); c.add(V(x, y, z).addScaledVector(n, 0.03).addScaledVector(up, -s / 2), up.clone().multiplyScalar(s), side.multiplyScalar(s), n, t); }
   }
   /** Ivy along points ([x, y, z]), facing `away` (a vector, or a function of the point). */
@@ -313,7 +357,7 @@ export function workshop({ phone = false } = {}) {
   }
   /** Fallen things lying on the ground: petals or leaves. */
   function fallen(seed, count, place, mat, size = [0.05, 0.1], tints = ['#ffffff']) {
-    const r = rng(seed), c = deck(mat, { cast: false }), list = tints.map(hex);
+    const r = rng(seed), c = deck(petalOf.get(mat)?.() ?? mat, { cast: false }), list = tints.map(hex);
     for (let i = 0; i < count; i++) {
       const p = place(r);
       if (!p) continue;
@@ -323,42 +367,63 @@ export function workshop({ phone = false } = {}) {
   }
 
   // ---- the far distance --------------------------------------------------------------------------------------------------------
-  /** The far woods, painted once round the edge with light coming through. */
-  function farWoods({ sky = ['#48624a', '#8fa583', '#75895c', '#33452a'], layers = [['#8ea07c', '#a6b088', '#6f866e'], ['#5f7753', '#7d8a55', '#4c654c'], ['#3b5230', '#546634', '#2d4227']], sun, sunColor = ['rgba(255,232,165,1)', 'rgba(240,186,98,.6)', 'rgba(120,100,50,0)'], sunSize = 420, birch = 0, thick = 1, mist: low, radius = 29, high = 22, seed = 5 } = {}) {
+  /**
+   * The far woods, painted once round the edge with light coming through: `layers` from the farthest to the nearest, each
+   * [leaf, lit leaf, trunk]. `flowers`: colours that come up in the undergrowth.
+   */
+  function farWoods({ sky = ['#48624a', '#8fa583', '#75895c', '#33452a'], layers = [['#8ea07c', '#a6b088', '#6f866e'], ['#5f7753', '#7d8a55', '#4c654c'], ['#3b5230', '#546634', '#2d4227']], sun, sunColor = ['rgba(255,232,165,1)', 'rgba(240,186,98,.6)', 'rgba(120,100,50,0)'], sunSize = 420, birch = 0, thick = 1, mist: low, radius = 29, high = 22, seed = 5, flowers = [] } = {}) {
     // (eye level is a fifth of the way up the sheet, so the trunks' feet are painted there and the mist lies over them)
     const map = canvasTexture(4096, 1024, (g, W, H) => {
-      const r = rng(seed), f = g.createLinearGradient(0, 0, 0, H), foot = H * 0.86;
+      const r = rng(seed), f = g.createLinearGradient(0, 0, 0, H), foot = H * 0.86, round = TAU * radius, px = W / round, py = H / high, sx = sun ? ((Math.atan2(sun.x, sun.z) / TAU + 1) % 1) * round : 0;
       sky.forEach((c, i) => f.addColorStop([0, 0.5, 0.78, 1][i], c));
       g.fillStyle = f;
       g.fillRect(0, 0, W, H);
       const shine = (k) => {
         if (!sun) return;
-        g.globalAlpha = k;
-        g.globalCompositeOperation = 'screen';
-        const u = ((Math.atan2(sun.x, sun.z) / TAU + 1) % 1) * W;
-        for (const dx of [-W, 0, W]) { const c = g.createRadialGradient(u + dx, H * 0.66, 0, u + dx, H * 0.66, sunSize * 2); c.addColorStop(0, sunColor[0]); c.addColorStop(0.35, sunColor[1]); c.addColorStop(1, sunColor[2]); g.fillStyle = c; g.fillRect(0, 0, W, H); }
-        g.globalAlpha = 1;
-        g.globalCompositeOperation = 'source-over';
+        g.save(); g.globalAlpha = k; g.globalCompositeOperation = 'screen';
+        for (const dx of [-W, 0, W]) { const u = sx * px + dx, c = g.createRadialGradient(u, H * 0.66, 0, u, H * 0.66, sunSize * 2); c.addColorStop(0, sunColor[0]); c.addColorStop(0.35, sunColor[1]); c.addColorStop(1, sunColor[2]); g.fillStyle = c; g.fillRect(0, 0, W, H); }
+        g.restore();
       };
+      // from here on a unit is a metre: round the edge, and up from the trunks' feet. What crosses the seam is drawn on both sides.
+      const both = (x, wide, draw) => { for (const o of [-round, 0, round]) if (x + o > -wide && x + o < round + wide) { g.save(); g.translate(x + o, 0); draw(); g.restore(); } };
+      const toSun = (x) => { if (!sun) return -0.4; const d = ((sx - x + round * 1.5) % round) - round / 2; return clamp(d / 14, -1, 1); };
+      /** Leaves heaped round a point, bright on the side the light comes from. */
+      const clump = (y, rad, flat, cols, side, n, a, bits) => { for (let i = 0; i < n; i++) { const q = r() * TAU, d = Math.sqrt(r()), cx = Math.cos(q) * d, cy = Math.sin(q) * d, l = cy * 0.75 + cx * side * 0.6 + r.in(-0.5, 0.5), t = r.in(0.1, 0.24) * bits; g.globalAlpha = a * r.in(0.45, 1); g.fillStyle = l > 0.42 ? cols[1] : l < -0.28 ? cols[2] : cols[0]; g.beginPath(); g.ellipse(cx * rad, y + cy * rad * flat, t * 1.5, t, q + 1.2, 0, TAU); g.fill(); } };
       layers.forEach((cols, layer) => {
-        const k = layer / Math.max(1, layers.length - 1), far = 1 - k, base = foot - far * H * 0.035;
-        for (let i = 0; i < 120 - layer * 30; i++) {
-          const x = r() * W, wide = r.in(3, 7 + layer * 9) * thick, lean = r.in(-34, 34), white = r() < birch, mid = r.in(-12, 12), at = (t) => x + lean * t * t + mid * Math.sin(t * Math.PI);
-          g.globalAlpha = 0.7 + k * 0.3;
-          g.fillStyle = white ? ['#b9b2b6', '#cfc8c0', '#e2dbcd'][Math.min(2, layer)] : cols[2];
-          g.beginPath();
-          for (let j = 0; j <= 12; j++) { const t = j / 12; g.lineTo(at(t) - wide * (1 - t * 0.55) * (1 + 1.1 * Math.exp(-t * 22)), base - t * base); }
-          for (let j = 12; j >= 0; j--) { const t = j / 12; g.lineTo(at(t) + wide * (1 - t * 0.55) * (1 + 1.1 * Math.exp(-t * 22)), base - t * base); }
-          g.fill();
-          if (white) { g.fillStyle = '#51474a'; for (let j = 0; j < 26; j++) { const t = r(), w = wide * (1 - t * 0.55); g.fillRect(at(t) - w + r() * w * 0.9, base - t * base, w * r.in(0.3, 1), r.in(1.5, 4)); } }
+        const k = layer / Math.max(1, layers.length - 1), rise = (1 - k) * 0.8, n = Math.round(58 - k * 16), sizeUp = 0.75 + k * 0.45;
+        g.save(); g.setTransform(px, 0, 0, -py, 0, foot);
+        for (let i = 0; i < n; i++) {
+          const x = ((i + r.in(-0.9, 0.9)) / n) * round, wide = r.in(0.1, 0.27) * sizeUp * thick, tall = r.in(12, 18.5), lean = r.in(-1.3, 1.3), mid = r.in(-0.5, 0.5), white = r() < birch, at = (t) => lean * t * t + mid * Math.sin(t * Math.PI), side = toSun(x), limbs = [];
+          both(x, 6, () => {
+            const bark = white ? ['#b9b2b6', '#cfc8c0', '#e2dbcd'][Math.min(2, layer)] : cols[2];
+            g.globalAlpha = 0.75 + k * 0.25; g.fillStyle = bark;
+            g.beginPath(); for (let j = 0; j <= 14; j++) { const t = j / 14; g.lineTo(at(t) - wide * (1 - t * 0.7) * (1 + 1.5 * Math.exp(-t * 26)), rise + t * tall); } for (let j = 14; j >= 0; j--) { const t = j / 14; g.lineTo(at(t) + wide * (1 - t * 0.7) * (1 + 1.5 * Math.exp(-t * 26)), rise + t * tall); } g.fill();
+            // the side the light is on, and the limbs
+            g.strokeStyle = white ? '#fff6ea' : cols[1]; g.lineCap = 'round'; g.globalAlpha = 0.2 + 0.32 * Math.abs(side); g.lineWidth = wide * 0.34; g.beginPath(); for (let j = 0; j <= 10; j++) { const t = j / 10; g.lineTo(at(t) + Math.sign(side || 1) * wide * (1 - t * 0.7) * 0.72, rise + t * tall); } g.stroke();
+            g.globalAlpha = 0.75 + k * 0.25; g.strokeStyle = bark;
+            if (!limbs.length) for (let j = 0, m = 3 + Math.floor(r() * 3); j < m; j++) limbs.push([r.in(0.3, 0.72), (j % 2 ? 1 : -1) * r.in(1.1, 3), r.in(1, 2.8)]);
+            for (const [t, dx, dy] of limbs) { g.lineWidth = wide * (1.1 - t) * 1.1; g.beginPath(); g.moveTo(at(t), rise + t * tall); g.quadraticCurveTo(at(t) + dx * 0.6, rise + t * tall + dy * 0.3, at(t) + dx, rise + t * tall + dy); g.stroke(); }
+            if (white) { g.fillStyle = '#51474a'; for (let j = 0; j < 30; j++) { const t = r(), w = wide * (1 - t * 0.7); g.globalAlpha = r.in(0.3, 0.8); g.fillRect(at(t) - w + r() * w * 0.9, rise + t * tall, w * r.in(0.3, 1), r.in(0.03, 0.09)); } }
+          });
+          // its crown, in heaps with sky between them
+          for (const [t, dx, dy] of [...limbs, [0.95, 0, 0.6], [0.8, r.in(-1.4, 1.4), 0.4]]) both(x + at(t) + dx, 6, () => clump(rise + t * tall + dy, r.in(0.9, 1.9) * (0.8 + sizeUp * 0.3), 0.66, cols, side, 34, 0.5 + k * 0.4, sizeUp));
         }
-        // leaves above, undergrowth at their feet
-        for (let i = 0; i < 3200; i++) { const x = r() * W, y = (r() ** 1.5) * H * 0.62, s = r.in(2, 7) * (0.7 + k * 0.4); g.globalAlpha = r.in(0.3, 0.75); g.fillStyle = r.pick(cols); g.beginPath(); g.ellipse(x, y, s, s * 0.55, r() * 3, 0, TAU); g.fill(); }
-        for (let i = 0; i < 700; i++) { const x = r() * W, y = base + r.in(-0.045, 0.02) * H, s = r.in(6, 26); g.globalAlpha = r.in(0.2, 0.6); g.fillStyle = r.pick(cols); g.beginPath(); g.ellipse(x, y, s, s * 0.5, r.in(-0.4, 0.4), 0, TAU); g.fill(); }
-        if (layer < layers.length - 1 || layers.length === 1) shine(0.36 - k * 0.2);
+        // what grows at their feet: bushes, lit along their tops, and flowers among them
+        for (let i = 0, m = 74; i < m; i++) { const x = r() * round, rad = r.in(0.5, 1.5) * sizeUp, side = toSun(x); both(x, 3, () => { clump(rise + rad * 0.3, rad, 0.62, cols, side, 26, 0.55 + k * 0.4, sizeUp * 0.8); if (flowers.length && r() < 0.5) for (let j = 0; j < 9; j++) { g.globalAlpha = 0.35 + k * 0.5; g.fillStyle = r.pick(flowers); g.beginPath(); g.ellipse(r.in(-rad, rad) * 0.8, rise + rad * r.in(0.3, 0.85), 0.07 * sizeUp, 0.07 * sizeUp, 0, 0, TAU); g.fill(); } }); }
+        g.fillStyle = cols[2]; g.globalAlpha = 0.85; g.beginPath(); g.moveTo(0, -4); for (let i = 0; i <= 90; i++) g.lineTo((i / 90) * round, rise + 0.12 * Math.sin((i / 90) * TAU * 7 + layer) + 0.1); g.lineTo(round, -4); g.fill();
+        g.restore(); g.globalAlpha = 1;
+        // air between one row and the next
+        if (low && layer < layers.length - 1) { const m = g.createLinearGradient(0, foot - 9 * py, 0, foot); m.addColorStop(0, `${low}00`); m.addColorStop(1, `${low}8c`); g.fillStyle = m; g.fillRect(0, foot - 9 * py, W, 9 * py + H); }
+        if (layer < layers.length - 1 || layers.length === 1) shine(0.4 - k * 0.2);
       });
+      if (sun) {
+        // the light comes down between the trunks
+        g.save(); g.globalCompositeOperation = 'screen'; g.setTransform(px, 0, 0, -py, 0, foot);
+        for (let i = 0; i < 11; i++) { const x = sx + r.in(-13, 13), wide = r.in(0.35, 1.3), lean = (sx - x) * -0.34 + r.in(-0.6, 0.6), c = g.createLinearGradient(0, 17, 0, 0); c.addColorStop(0, sunColor[1]); c.addColorStop(1, sunColor[2]); both(x, 9, () => { g.globalAlpha = r.in(0.1, 0.24); g.fillStyle = c; g.beginPath(); g.moveTo(-wide * 0.4, 17); g.lineTo(wide * 0.4, 17); g.lineTo(lean + wide, 0); g.lineTo(lean - wide, 0); g.fill(); }); }
+        g.restore();
+      }
       g.globalAlpha = 1;
-      if (low) { const m = g.createLinearGradient(0, H * 0.6, 0, H * 0.87); m.addColorStop(0, `${low}00`); m.addColorStop(0.6, `${low}99`); m.addColorStop(1, low); g.fillStyle = m; g.fillRect(0, H * 0.6, W, H * 0.4); }
+      if (low) { const m = g.createLinearGradient(0, H * 0.66, 0, H * 0.87); m.addColorStop(0, `${low}00`); m.addColorStop(0.6, `${low}66`); m.addColorStop(1, low); g.fillStyle = m; g.fillRect(0, H * 0.66, W, H * 0.34); }
     });
     return add(new THREE.CylinderGeometry(radius, radius, high, 64, 1, true), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false }), { at: V(0, high * 0.36, 0), cast: false, get: false });
   }
@@ -782,8 +847,22 @@ export function workshop({ phone = false } = {}) {
     carve, land, flags, paving, rocks, tree, woods, oldTree, ferns, grass, beds, spires, wisteria, blooms, climb, fallen, farWoods, sky, hills, mist, rays, dust, sunlight, soft, flame, lantern, crook, candle, water, fall, foam,
     ground: (x, z) => ground(x, z), pathDistance: (x, z) => pathDistance(x, z), soil: (x, z, c) => soilAt(x, z, c),
     each: (f) => updates.push(f), first: (f) => befores.push(f),
-    /** Makes the meshes for everything collected in cards. */
-    finish() { for (const [mat, { cards, o }] of decks) if (cards.p.length) add(cards.geometry(), mat, { get: true, ...o }); decks.clear(); },
+    /** Petals coming down inside a box, and butterflies about their flowers (living.js). */
+    petals: (low, high, colors, o = {}) => plain || root.add(petals(low, high, colors, { ...o, count: Math.round((o.count ?? 60) * (phone ? 0.5 : 1)) })),
+    butterflies: (spots, colors, o) => plain || root.add(butterflies(phone ? spots.filter((_, i) => i % 2 === 0) : spots, colors, o)),
+    /** Makes the meshes for everything collected on the way: cards, flowers, and the lawn they stand in. */
+    finish() {
+      if (!plain && lawns.length) wild();
+      if (thickets.length) bushes();
+      for (const [mat, { cards, o }] of decks) if (cards.p.length) add(cards.geometry(), mat, { get: true, ...o });
+      decks.clear();
+      for (const { kind, o, heads: h } of posies.values()) if (h.list.length) { const [n, inner, outer, heart, round] = BLOOMS[kind]; root.add(h.mesh(once(`head|${kind}`, () => flowerHead(n, round)), flowerPaint(inner, outer, heart, { own: o.own ?? 0.06 }))); }
+      posies.clear();
+      if (plain || !lawns.length) return;
+      const l = lawn({ ground, soil: soilAt, path: pathDistance, beds: lawns, stones, phone, dense });
+      root.add(l.root);
+      befores.push((r, s, camera) => l.follow(camera.position));
+    },
     setView(px) { for (const u of sized) u.value = px; },
     update(dt) {
       for (const f of flames) {

@@ -9,6 +9,7 @@ import { calm, clamp, createFinish, ease, glow, lerp, time, V } from './kit.js';
 import { button, carryOver, choices, h, link, phone, quietFocus, row, walkControls } from './page.js';
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
+import { tread } from './living.js';
 import { visited } from './keep.js';
 import { walkingAs, walkWords } from './self.js';
 import { roomSound } from '../../../ui/woodland.js';
@@ -83,7 +84,7 @@ export async function visit(def) {
 
   // ---- the place --------------------------------------------------------------------------------------------------------
   await stage(0.12, def.lines?.[0] ?? 'Finding the path');
-  const w = workshop({ phone });
+  const w = workshop({ phone, dense: clamp(graphics.profile.density * 1.25, 0.5, 1) });
   const world = (await def.build(w)) ?? {};
   w.finish();
   scene.add(w.root);
@@ -515,7 +516,7 @@ export async function visit(def) {
     w.update(dt);
     world.update?.(dt, ctx);
     if (her?.object.visible && (!calm || frames < 3)) her.update(dt);
-    if (walk && home === 'walk') walkTick(dt);
+    if (walk && home === 'walk') { walkTick(dt); const f = walk.walker.feet; tread.value.set(f.x, walk.hidden ? -99 : f.y, f.z, 0); }
     placeCamera(dt);
     if (frames === 0 || (home === 'walk' && frames % (graphics.light ? 6 : phone ? 4 : 2) === 0) || (!calm && frames % (graphics.light ? 18 : phone ? 14 : 6) === 0)) renderer.shadowMap.needsUpdate = true;
     world.before?.(renderer, scene, camera);

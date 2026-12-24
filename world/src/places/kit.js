@@ -141,7 +141,8 @@ export const paints = {
           const l = dx * dx + dy * dy;
           if (l < a) { b = a; a = l; id = s; ax = dx; ay = dy; } else if (l < b) b = l;
         }
-        const edge = Math.sqrt(b) - Math.sqrt(a), crack = 1 - ease(edge / 3.4), rim = ease((9 - edge) / 7) * (ay + ax * 0.4 < 0 ? 1 : -0.7), k = (1 + ((ax * id.u + ay * id.v) / step) * 0.4) * (1 + rim * 0.13) * (1 - crack * 0.6);
+        // (a crack opens here and closes there: only some of the edges between two faces are split)
+        const edge = Math.sqrt(b) - Math.sqrt(a), open = ease((0.5 + 0.3 * Math.sin((2 * x + y) * T + s3) + 0.3 * Math.sin((3 * y - 2 * x) * T + s1) + 0.24 * Math.sin((7 * x + 4 * y) * T + s2) - 0.42) * 3.2), crack = (1 - ease(edge / 2.6)) * open, rim = ease((10 - edge) / 9) * (ay + ax * 0.4 < 0 ? 1 : -0.7), k = (1 + ((ax * id.u + ay * id.v) / step) * 0.46) * (1 + rim * 0.12) * (1 - crack * 0.46);
         px[y * S + x] = 0xff000000 | (Math.min(255, id.c[2] * k * (1 + crack * 0.06)) << 16) | (Math.min(255, id.c[1] * k) << 8) | Math.min(255, id.c[0] * k);
       }
       small.width = small.height = S; small.getContext('2d').putImageData(d, 0, 0);
@@ -184,12 +185,11 @@ function leafShape(g, l, w, kind) {
   g.beginPath();
   g.moveTo(0, 0);
   if (kind === 'ivy') {
-    g.bezierCurveTo(-w * 0.5, -l * 0.02, -w * 1.1, l * 0.02, -w * 1.05, l * 0.3);
-    g.quadraticCurveTo(-w * 0.7, l * 0.36, -w * 0.5, l * 0.5);
-    g.quadraticCurveTo(-w * 0.35, l * 0.8, 0, l);
-    g.quadraticCurveTo(w * 0.35, l * 0.8, w * 0.5, l * 0.5);
-    g.quadraticCurveTo(w * 0.7, l * 0.36, w * 1.05, l * 0.3);
-    g.bezierCurveTo(w * 1.1, l * 0.02, w * 0.5, -l * 0.02, 0, 0);
+    // five lobes: two small ones at the stalk, two at the sides, and the long one at the tip
+    const half = [[-0.24, 0, -0.6, 0], [-0.98, 0.04, -1.02, 0.22], [-0.74, 0.25, -0.62, 0.34], [-0.9, 0.4, -0.98, 0.56], [-0.6, 0.53, -0.42, 0.63], [-0.24, 0.86, 0, 1]];
+    g.moveTo(0, l * 0.13);
+    for (const [a, b, c, d] of half) g.quadraticCurveTo(a * w, b * l, c * w, d * l);
+    for (let i = half.length - 1; i >= 0; i--) { const [a, b] = half[i], [c, d] = i ? half[i - 1].slice(2) : [0, 0.13]; g.quadraticCurveTo(-a * w, b * l, -c * w, d * l); }
   } else {
     g.bezierCurveTo(-w, l * 0.25, -w * 0.8, l * 0.75, 0, l);
     g.bezierCurveTo(w * 0.8, l * 0.75, w, l * 0.25, 0, 0);
@@ -216,10 +216,18 @@ export function leafTexture(kind, seed = 5) {
       g.globalAlpha = 0.5;
       g.strokeStyle = shade(k * 0.62);
       g.lineWidth = Math.max(1, l * 0.035);
+      if (kn === 'ivy') {
+        // dark between its veins, which are pale and run out into each lobe
+        const d = g.createRadialGradient(0, l * 0.34, l * 0.04, 0, l * 0.4, l * 0.62); d.addColorStop(0, shade(k * 0.7)); d.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = d; g.fillRect(-wide * 1.2, 0, wide * 2.4, l);
+        g.strokeStyle = shade(k * 1.45); g.lineWidth = l * 0.014; g.globalAlpha = 0.75;
+        for (const [x, y] of [[0, 0.97], [-0.92, 0.55], [0.92, 0.55], [-0.94, 0.2], [0.94, 0.2]]) { g.beginPath(); g.moveTo(0, l * 0.13); g.quadraticCurveTo(x * wide * 0.4, l * (0.13 + (y - 0.13) * 0.62), x * wide, l * y); g.stroke(); }
+        g.lineWidth = l * 0.007; for (const s of [-1, 1]) for (const q of [0.4, 0.55, 0.7]) { g.beginPath(); g.moveTo(0, l * q); g.lineTo(s * wide * 0.3, l * (q + 0.12)); g.stroke(); }
+        g.restore();
+        return;
+      }
       g.beginPath();
       g.moveTo(0, 0);
       g.lineTo(0, l);
-      if (kn === 'ivy') { g.moveTo(0, l * 0.12); g.lineTo(-wide * 0.8, l * 0.28); g.moveTo(0, l * 0.12); g.lineTo(wide * 0.8, l * 0.28); }
       g.stroke();
       g.restore();
     };
@@ -254,30 +262,29 @@ export function leafTexture(kind, seed = 5) {
     }
   });
 }
+/** One petal along the canvas's down, `l` long: full towards its tip, and a little notched there. */
+function petal(g, l, inner, outer, round) {
+  const shade = new THREE.Color(outer).multiplyScalar(0.62).getStyle(), f = g.createLinearGradient(0, 0, 0, l);
+  f.addColorStop(0, inner); f.addColorStop(1, outer);
+  g.save();
+  g.fillStyle = f; g.beginPath(); g.moveTo(0, l * 0.06); g.bezierCurveTo(-l * round, l * 0.32, -l * 0.8 * round, l * 0.98, -l * 0.1, l); g.quadraticCurveTo(0, l * 0.86, l * 0.1, l); g.bezierCurveTo(l * 0.8 * round, l * 0.98, l * round, l * 0.32, 0, l * 0.06); g.fill(); g.clip();
+  // shade along one side and at its foot, and the veins
+  g.fillStyle = shade; g.globalAlpha = 0.3; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-l * 0.1, l * 0.6, -l * 0.02, l * 1.1); g.lineTo(-l, l * 1.1); g.lineTo(-l, 0); g.fill();
+  const d = g.createLinearGradient(0, 0, 0, l * 0.5); d.addColorStop(0, shade); d.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = 0.5; g.fillStyle = d; g.fillRect(-l, 0, l * 2, l * 0.5);
+  g.globalAlpha = 0.24; g.strokeStyle = shade; g.lineWidth = Math.max(0.8, l * 0.016); for (const k of [-0.5, -0.2, 0.12, 0.42]) { g.beginPath(); g.moveTo(0, l * 0.1); g.quadraticCurveTo(k * l * round * 0.8, l * 0.5, k * l * round, l * 0.92); g.stroke(); }
+  g.restore();
+}
 /** A flower's face in its own colours, cut out. */
 export function bloomTexture(petals, inner, outer, heart, round = 0.5) {
   return canvasTexture(128, 128, (g) => {
     g.translate(64, 64);
-    for (let i = 0; i < petals; i++) {
-      g.save();
-      g.rotate((i / petals) * TAU);
-      const f = g.createLinearGradient(0, 0, 0, 60);
-      f.addColorStop(0, inner);
-      f.addColorStop(1, outer);
-      g.fillStyle = f;
-      g.beginPath();
-      g.moveTo(0, 4);
-      g.bezierCurveTo(-60 * round, 20, -44 * round, 60, 0, 60);
-      g.bezierCurveTo(44 * round, 60, 60 * round, 20, 0, 4);
-      g.fill();
-      g.restore();
-    }
-    g.fillStyle = heart;
-    g.beginPath();
-    g.arc(0, 0, 8, 0, TAU);
-    g.fill();
+    for (let i = 0; i < petals; i++) { g.save(); g.rotate((i / petals) * TAU); petal(g, 61, inner, outer, round * 0.98); g.restore(); }
+    const f = g.createRadialGradient(-2, -2, 0, 0, 0, 9); f.addColorStop(0, '#fff3c4'); f.addColorStop(0.5, heart); f.addColorStop(1, new THREE.Color(heart).multiplyScalar(0.55).getStyle());
+    g.fillStyle = f; g.beginPath(); g.arc(0, 0, 8.5, 0, TAU); g.fill();
   });
 }
+/** A single petal that has dropped, cut out. */
+export const petalTexture = (inner, outer, round = 0.55) => canvasTexture(64, 64, (g) => { g.translate(32, 1); petal(g, 61, inner, outer, Math.min(0.5, round * 0.8)); });
 
 /**
  * Paint for leaves: cards cut out of a texture, lit by the (puffed) normal they carry and not flipped on their
@@ -568,12 +575,13 @@ export function growTree(seed, { height = 9, girth = 0.32, crown = 3, limbs = 7,
 export function ivy(seed, points, away, { every = 0.045, size = 0.13, spread = 0.08, hang = 0.35, stem = 0.007, tint = [0.75, 1.1] } = {}) {
   const r = rng(seed), curve = new THREE.CatmullRomCurve3(points), len = curve.getLength(), cards = new Cards(), col = new THREE.Color();
   for (let i = 0, n = Math.round(len / every); i < n; i++) {
-    const p = curve.getPointAt(r()), out = away(p, r).normalize();
-    p.add(V(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(spread * 2)).addScaledVector(out, r.in(0.005, 0.05));
+    // (older leaves lie close and dark; the young ones stand out over them, pale)
+    const p = curve.getPointAt(r()), out = away(p, r).normalize(), old = r() < 0.5;
+    p.add(V(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(spread * 2)).addScaledVector(out, old ? r.in(0, 0.02) : r.in(0.025, 0.07));
     // a leaf hangs from its stalk, the tip down and out
-    const down = V((r() - 0.5) * 0.9, -1, (r() - 0.5) * 0.9).addScaledVector(out, hang).normalize();
-    const side = V().crossVectors(down, out).normalize(), s = size * r.in(0.6, 1.35), k = r.in(...tint);
-    col.setRGB(k * r.in(0.9, 1.15), k, k * 0.9);
+    const down = V((r() - 0.5) * 1.3, -1, (r() - 0.5) * 1.3).addScaledVector(out, hang * r.in(0.3, 1.8)).normalize();
+    const side = V().crossVectors(down, out).normalize().applyAxisAngle(down, r.in(-0.5, 0.5)), s = size * (old ? r.in(0.8, 1.3) : r.in(0.45, 1.1)), k = r.in(...tint) * (old ? 0.62 : 1.12);
+    col.setRGB(k * r.in(0.88, 1.16), k, k * r.in(0.75, 1));
     // (the card's foot is the leaf's stalk, and the texture's leaf points down the canvas)
     cards.add(p.clone().addScaledVector(down, s), down.clone().multiplyScalar(-s), side.multiplyScalar(s), out.clone().lerp(V(0, 1, 0), 0.25).normalize(), col);
   }

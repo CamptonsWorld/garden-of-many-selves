@@ -170,7 +170,7 @@ export async function take(page) {
     });
     return { def: {}, w: { ground, root: nook.root }, log: { trees, water: [], falls: [], foams: [], dust: [], hills: [], mist: [], rays: [], grass: [] }, soil, lawn: (x, z) => pathDistance(x, z) > 0.5, ...sort(nook.root, skip) };
   }
-  const def = await definition(page), w = workshop({ phone: false }), heard = listen(w);
+  const def = await definition(page), w = workshop({ plain: true }), heard = listen(w);
   await def.build(w);
   w.finish();
   const lawns = heard.log.grass, lawn = (x, z) => lawns.some((o) => Math.hypot(x, z) > o.from && w.pathDistance(x, z) > o.gap && !o.avoid?.(x, z));
