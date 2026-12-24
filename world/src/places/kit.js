@@ -108,6 +108,34 @@ export const paints = {
       strokes(g, w, h, r, 90, ['#4b443d'], { len: [20, 90], wide: [0.6, 1.8], angle: 0.6, spread: 1.6, alpha: [0.2, 0.55] });
     }, { repeat: [1, 1] });
   },
+  /** Living rock, as the map paints it: many-sided faces, each its own grey, dark cracks between them and one lit rim. */
+  rock(seed = 6, tones = ['#a69e94', '#b4aca0', '#958f89', '#bfb6a8', '#9c989a', '#a9a296', '#8b8683']) {
+    return canvasTexture(512, 512, (g, w, h) => {
+      const r = rng(seed), S = 256, n = 5, step = S / n, at = [], small = document.createElement('canvas'), d = new ImageData(S, S), px = new Uint32Array(d.data.buffer), T = TAU / S, [s1, s2, s3, s4] = [r() * 6, r() * 6, r() * 6, r() * 6];
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = new THREE.Color(r.pick(tones)).convertLinearToSRGB(); at.push({ x: (i + 0.5 + r.in(-0.36, 0.36)) * step, y: (j + 0.5 + r.in(-0.36, 0.36)) * step, c: [c.r, c.g, c.b].map((v) => v * 255), u: r.in(-0.5, 0.5), v: r.in(-0.5, 0.5) }); }
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        // (the cracks wander: the spot asked about is moved a little first, in waves that meet at the picture's edges)
+        const u = x + 5 * Math.sin((2 * y + x) * T + s1) + 2.4 * Math.sin((5 * y - 3 * x) * T + s2) + 1.2 * Math.sin((13 * y + 9 * x) * T + s3), v = y + 5 * Math.sin((2 * x - y) * T + s4) + 2.4 * Math.sin((5 * x + 3 * y) * T + s1) + 1.2 * Math.sin((12 * x - 10 * y) * T + s2), ci = Math.floor(u / step), cj = Math.floor(v / step);
+        let a = 1e9, b = 1e9, id = at[0], ax = 0, ay = 0;
+        for (let q = -1; q <= 1; q++) for (let k = -1; k <= 1; k++) {
+          const s = at[((cj + q + 2 * n) % n) * n + ((ci + k + 2 * n) % n)];
+          let dx = u - s.x, dy = v - s.y;
+          if (dx > S / 2) dx -= S; else if (dx < -S / 2) dx += S;
+          if (dy > S / 2) dy -= S; else if (dy < -S / 2) dy += S;
+          const l = dx * dx + dy * dy;
+          if (l < a) { b = a; a = l; id = s; ax = dx; ay = dy; } else if (l < b) b = l;
+        }
+        const edge = Math.sqrt(b) - Math.sqrt(a), crack = 1 - ease(edge / 3.4), rim = ease((9 - edge) / 7) * (ay + ax * 0.4 < 0 ? 1 : -0.7), k = (1 + ((ax * id.u + ay * id.v) / step) * 0.4) * (1 + rim * 0.13) * (1 - crack * 0.6);
+        px[y * S + x] = 0xff000000 | (Math.min(255, id.c[2] * k * (1 + crack * 0.06)) << 16) | (Math.min(255, id.c[1] * k) << 8) | Math.min(255, id.c[0] * k);
+      }
+      small.width = small.height = S; small.getContext('2d').putImageData(d, 0, 0);
+      g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, w, h);
+      strokes(g, w, h, r, 420, ['#8a7e72', '#cfc2ae', '#ded1bb', '#786d64', '#b1a49b'], { len: [10, 46], wide: [2, 9], angle: 0.3, spread: 1.2, alpha: [0.06, 0.24] });
+      // lichen, in pale and gold spots
+      for (let i = 0; i < 70; i++) { const x = r() * w, y = r() * h, s = r.in(2, 8); g.globalAlpha = r.in(0.12, 0.4); g.fillStyle = r.pick(['#d9d6b8', '#c9b56a', '#a7b07c', '#e6dfcc']); g.beginPath(); g.ellipse(x, y, s, s * r.in(0.6, 1), r() * TAU, 0, TAU); g.fill(); }
+      g.globalAlpha = 1;
+    }, { repeat: [1, 1] });
+  },
   ground(seed = 4) {
     return canvasTexture(512, 512, (g, w, h) => {
       const r = rng(seed);
@@ -369,30 +397,58 @@ export function tinted(g, fn) {
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
 }
-const STONE = new THREE.Color('#b3a999'), DARK = new THREE.Color('#6d655b'), MOSS = new THREE.Color('#6b8a30'), MOSS2 = new THREE.Color('#9aad52');
-/** A boulder: worn lumps and flats, moss where it faces the sky. Sink it when you place it. */
+const STONE = new THREE.Color('#e9e1d6'), DARK = new THREE.Color('#8d857f'), MOSS = new THREE.Color('#6f9440'), MOSS2 = new THREE.Color('#a3b860');
+/** Lays a flat paint on a shape from whichever of its six sides each face looks to; corners are split where sides meet. */
+export function boxUV(g, size = 1) {
+  const p = g.attributes.position, n = g.attributes.normal, src = g.index ? g.index.array : Uint32Array.from({ length: p.count }, (_, i) => i), seen = new Map(), idx = new Uint32Array(src.length), from = [], uv = [], a = V(), b = V(), c = V();
+  for (let i = 0; i < src.length; i += 3) {
+    a.fromBufferAttribute(p, src[i]); b.fromBufferAttribute(p, src[i + 1]).sub(a); c.fromBufferAttribute(p, src[i + 2]).sub(a); b.cross(c);
+    const x = Math.abs(b.x), y = Math.abs(b.y) * 1.15, z = Math.abs(b.z), side = y > x && y > z ? 1 : x > z ? 0 : 2;
+    for (let j = 0; j < 3; j++) {
+      const v = src[i + j], key = v * 3 + side;
+      let k = seen.get(key);
+      if (k === undefined) { k = from.length; seen.set(key, k); from.push(v); const X = p.getX(v), Y = p.getY(v), Z = p.getZ(v); uv.push(...(side === 1 ? [X, Z] : side === 0 ? [Z + 0.37, Y] : [X + 0.71, Y]).map((q) => q / size)); }
+      idx[i + j] = k;
+    }
+  }
+  const o = new THREE.BufferGeometry();
+  for (const [name, at] of [['position', p], ['normal', n]]) { const d = new Float32Array(from.length * 3); from.forEach((v, i) => { d[i * 3] = at.getX(v); d[i * 3 + 1] = at.getY(v); d[i * 3 + 2] = at.getZ(v); }); o.setAttribute(name, new THREE.BufferAttribute(d, 3)); }
+  o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  o.setIndex(new THREE.BufferAttribute(idx, 1));
+  return o;
+}
+/** A boulder: faces split flat, ledges and clefts between them, moss lying where it can. Sink it when you place it. */
 export function boulder(seed, moss = 0.7, detail = 12) {
   let g = new THREE.IcosahedronGeometry(1, detail);
   g.deleteAttribute('uv');
   g.deleteAttribute('normal');
   g = mergeVertices(g, 1e-4);
-  const p = g.attributes.position, q = V(), r = rng(seed);
-  const flats = Array.from({ length: 7 }, () => [V(r() - 0.5, (r() - 0.3) * 0.9, r() - 0.5).normalize(), r.in(0.66, 0.9)]);
+  const p = g.attributes.position, q = V(), r = rng(seed), deep = new Float32Array(p.count);
+  const flats = Array.from({ length: 10 }, () => [V(r() - 0.5, (r() - 0.35) * 0.85, r() - 0.5).normalize(), r.in(0.64, 0.92)]), lay = V(r.in(-0.4, 0.4), 1, r.in(-0.4, 0.4)).normalize(), tall = r.in(0.3, 0.46), cleft = V(r() - 0.5, r.in(-0.2, 0.2), r() - 0.5).normalize(), off = r.in(-0.25, 0.25);
   for (let i = 0; i < p.count; i++) {
     q.fromBufferAttribute(p, i);
-    let k = 0.8 + 0.42 * fbm(q.x * 1.3 + seed, q.y * 1.3, q.z * 1.3) + 0.07 * (fbm(q.x * 6, q.y * 6 + seed, q.z * 6) - 0.5);
-    for (const [n, d] of flats) { const a = q.dot(n) * k; if (a > d) k *= lerp(1, d / a, 0.8); }
+    let k = 0.84 + 0.36 * fbm(q.x * 1.3 + seed, q.y * 1.3, q.z * 1.3) + 0.05 * (fbm(q.x * 6, q.y * 6 + seed, q.z * 6) - 0.5);
+    for (const [n, d] of flats) { const a = q.dot(n) * k; if (a > d) k *= lerp(1, d / a, 0.9); }
+    // ledges, where one layer of the stone has worn back from the next; and one cleft down it
+    const h = (q.dot(lay) * k) / tall + 0.6 * noise(q.x * 1.7 + seed, q.z * 1.7), f = h - Math.floor(h), ledge = Math.exp(-((f - 0.5) ** 2) / 0.006), split = Math.exp(-((q.dot(cleft) * k - off + 0.12 * (noise(q.x * 3 + seed, q.y * 3, q.z * 3) - 0.5)) ** 2) / 0.0016) * clamp(1.2 - Math.abs(q.y));
+    deep[i] = Math.max(ledge * 0.7, split);
+    k *= 1 - 0.05 * ledge - 0.09 * split;
     p.setXYZ(i, q.x * k, q.y * k, q.z * k);
   }
   g.computeVertexNormals();
-  const uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * 0.5 + p.getY(i) * 0.3; uv[i * 2 + 1] = p.getZ(i) * 0.5 + p.getY(i) * 0.5; }
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return tinted(g, (a, n, c) => {
-    const f = fbm(a.x * 3 + seed, a.y * 3, a.z * 3);
-    c.copy(DARK).lerp(STONE, clamp(0.35 + n.y * 0.4 + f * 0.5));
-    c.lerp(f > 0.5 ? MOSS2 : MOSS, ease((n.y * 0.9 + (f - 0.5) * 1.5 + moss - 0.72) * 3.2));
-  });
+  const n = g.attributes.normal, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), up = n.getY(i), f = fbm(x * 3 + seed, y * 3, z * 3), e = noise(x * 9 + seed, y * 9, z * 9);
+    c.copy(DARK).lerp(STONE, clamp(0.42 + up * 0.32 + f * 0.5)).multiplyScalar(1 - deep[i] * 0.45);
+    c.lerp(f + e * 0.3 > 0.62 ? MOSS2 : MOSS, ease((up * 1.05 + (f - 0.5) * 1.5 + (e - 0.5) * 0.7 + deep[i] * 0.25 + moss - 1.02) * 4.2) * 0.94);
+    c.toArray(col, i * 3);
+  }
+  // (each corner's number travels with it when the paint is laid on)
+  const at = new Map(); for (let i = 0; i < p.count; i++) at.set(`${p.getX(i)},${p.getY(i)},${p.getZ(i)}`, i);
+  const o = boxUV(g, 2.1), P = o.attributes.position, colour = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) { const k = at.get(`${P.getX(i)},${P.getY(i)},${P.getZ(i)}`) * 3; colour[i * 3] = col[k]; colour[i * 3 + 1] = col[k + 1]; colour[i * 3 + 2] = col[k + 2]; }
+  o.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+  return o;
 }
 /** A flagstone: an uneven rounded slab, a little proud of the soil. */
 export function flagstone(seed, rx, rz) {

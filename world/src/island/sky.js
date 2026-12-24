@@ -1,7 +1,7 @@
 // The sky over the island: its colours come from the hour (light.js), with painted cloud, stars and a moon; and real
 // clouds that hang among the hills, soft enough to fly through.
 import * as THREE from '../../vendor/three/three.module.js';
-import { clamp, rng, TAU } from '../places/kit.js';
+import { rng, TAU } from '../places/kit.js';
 import { paint, SHADE, U } from './light.js';
 
 export function createSky() {
@@ -41,7 +41,7 @@ export function createClouds({ count = 26, puffs = 13, seed = 5 } = {}) {
   let k = 0;
   for (let i = 0; i < count; i++) {
     // a ring of them round the island and a few over it, low enough to look down on
-    const a = (i / count) * TAU + r.in(-0.2, 0.2), out = i % 4 === 3 ? r.in(20, 90) : r.in(120, 330), cx = Math.cos(a) * out * 1.15, cz = Math.sin(a) * out, y = i % 4 === 3 ? r.in(46, 66) : r.in(26, 72), wide = r.in(12, 26) * (out > 200 ? 1.6 : 1);
+    const a = (i / count) * TAU + r.in(-0.2, 0.2), over = i % 7 === 3, out = over ? r.in(60, 110) : r.in(170, 420), cx = Math.cos(a) * out * 1.15, cz = Math.sin(a) * out, y = over ? r.in(52, 64) : r.in(24, 78), wide = r.in(12, 26) * (over ? 0.7 : 1.7);
     for (let j = 0; j < puffs; j++, k++) { const q = r() * TAU, d = Math.sqrt(r()) * wide, e = 1 - d / wide; home.set([cx + Math.cos(q) * d * 1.5, y + e * r.in(0, 0.34) * wide, cz + Math.sin(q) * d * 0.7, r.in(0.5, 0.95) * wide * (0.45 + 0.5 * e)], k * 4); kind.set([r() * 40, i * 0.37], k * 2); }
   }
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -70,6 +70,5 @@ export function createClouds({ count = 26, puffs = 13, seed = 5 } = {}) {
       order.forEach((i, j) => { at.array[j * 4] = ((home[i * 4] + drift + 380) % 760) - 380; at.array[j * 4 + 1] = home[i * 4 + 1]; at.array[j * 4 + 2] = home[i * 4 + 2]; at.array[j * 4 + 3] = home[i * 4 + 3]; kd.array[j * 2] = kind[i * 2]; });
       at.needsUpdate = true;
     },
-    clamp,
   };
 }

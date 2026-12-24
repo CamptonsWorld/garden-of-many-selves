@@ -18,7 +18,7 @@ export const CUT = /* glsl */ `
 float edge(float a, vec2 uv) { vec2 d = fwidth(uv) * 256.0; float level = max(0.0, 0.5 * log2(max(dot(d, d), 1e-6))); a *= 1.0 + level * 0.22; return clamp((a - 0.42) / max(fwidth(a), 0.001) + 0.5, 0.0, 1.0); }`;
 
 export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
-  const root = new THREE.Group(), list = {}, solidShadow = outline({ vertex: SOLID }), leafShadow = outline({ uniforms: { tLeaf: stacks.tLeaf }, vertex: LEAVES, side: THREE.DoubleSide, fragment: 'uniform highp sampler2DArray tLeaf; varying vec2 vU; flat varying float vS; void main() { if (texture(tLeaf, vec3(vU.x, 1.0 - vU.y, vS)).a < 0.4) discard; }' });
+  const root = new THREE.Group(), list = {}, solidShadow = outline({ vertex: SOLID }), leafShadow = outline({ uniforms: { tLeaf: stacks.tLeaf }, vertex: LEAVES, side: THREE.DoubleSide, fragment: 'uniform highp sampler2DArray tLeaf; varying vec2 vU; flat varying float vS; void main() { if (texture(tLeaf, vec3(vU.x, 1.0 - vU.y, vS)).a < 0.4) discard; gl_FragColor = vec4(1.0); }' });
   const solid = (k, far) => paint({ uniforms: { ...stacks, uK: k, uFar: { value: far ? 1 : 0 } }, side: THREE.DoubleSide, vertex: SOLID, defines: sharp ? { SHARP: 1 } : {}, fragment: /* glsl */ `
     varying vec3 vP, vN, vC, vL; varying vec2 vU; varying float vO; flat varying vec4 vK; uniform highp sampler2DArray tPaint, tFloor; ${COMES}
     void main() { come(); vec3 c = vC, n = normalize(vN); vec2 u = vec2(vU.x, 1.0 - vU.y), dx = dFdx(u), dy = dFdy(u); bool floor1 = mod(vK.y, 2.0) >= 1.0; vec3 t = vec3(1.0);

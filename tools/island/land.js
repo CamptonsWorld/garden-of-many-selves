@@ -4,7 +4,7 @@ import { at, COAST, CREEK, HILLS, PATHS, PLACES, SPRING, STAIRS } from '../../wo
 
 /** The grid everything is kept on: quarter-metre squares, with a strip of sea all round. */
 export const GRID = { nx: 1121, nz: 929, cell: 0.25, x0: -140, z0: -116 };
-export const PATH = 1.15;   // half a path's width, metres
+export const PATH = 1.45;   // half a path's width, metres
 const { nx, nz, cell, x0, z0 } = GRID, N = nx * nz;
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

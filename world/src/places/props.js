@@ -56,6 +56,8 @@ export function workshop({ phone = false } = {}) {
     /** Bark with its own vertex tints (moss on the weather side). */
     get mossBark() { return once('mossBark', () => std({ map: paints.bark(2), vertexColors: true })); },
     get stone() { return once('stone', () => std({ map: paints.stone(3), vertexColors: true, roughness: 0.92 })); },
+    /** Living rock: boulders and outcrops. */
+    get rock() { return once('rock', () => std({ map: paints.rock(6), vertexColors: true, roughness: 0.94 })); },
     /** Dressed stone: speckled, with no grain to it. Give it geometry that has been through `planar`. */
     get masonry() { return once('masonry', () => std({ vertexColors: true, roughness: 0.95, map: canvasTexture(256, 256, (g, W, H) => {
       const q = rng(14);
@@ -188,7 +190,7 @@ export function workshop({ phone = false } = {}) {
   const rocks = (list, { moss = 0.85, tone } = {}) => { for (const [x, z, s, seed, y] of list) {
     const g = boulder(seed, moss, phone ? 8 : 10);
     if (tone) { const c = g.attributes.color, t = hex(tone); for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * t.r, c.getY(i) * t.g, c.getZ(i) * t.b); }
-    add(g, mats.stone, { at: V(x, (y ?? ground(x, z)) + s * 0.3, z), turn: [0, seed, 0], scale: [s * 1.08, s * 0.82, s] });
+    add(g, mats.rock, { at: V(x, (y ?? ground(x, z)) + s * 0.3, z), turn: [0, seed, 0], scale: [s * 1.08, s * 0.82, s] });
   } };
 
   // ---- woods ----------------------------------------------------------------------------------------------------------------

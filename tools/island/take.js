@@ -91,7 +91,8 @@ export function sort(root, skip = new Set()) {
   const p = new THREE.Vector3(), n = new THREE.Vector3(), q = new THREE.Vector3(), nm = new THREE.Matrix3(), M = new THREE.Matrix4(), c = new THREE.Color(), uv = new THREE.Vector2();
   const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
   root.traverse((o) => {
-    if (skip.has(o)) return;
+    // (a painted view stands in for the outdoors; here the outdoors is real)
+    if (skip.has(o) || o.userData.view) return;
     if (!shown(o)) { if (o.isMesh) note('hidden'); return; }
     if (o.isPointLight) { o.getWorldPosition(p); lights.push({ at: p.toArray(), color: o.color.toArray(), power: o.intensity, reach: o.distance }); return; }
     if (o.isLight) { note('light'); return; }

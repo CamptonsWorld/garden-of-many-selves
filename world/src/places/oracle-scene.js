@@ -56,7 +56,7 @@ export async function buildOracle({ phone = false } = {}) {
   const chairWood = std({ map: paints.wood(9, '#5a3219', ['#2e170a', '#3f2111', '#7a4524', '#94582e', '#21100a']), roughness: 0.42 });
   const bark = std({ map: paints.bark(2) });
   const stoneMap = paints.stone(3);
-  const stone = std({ map: stoneMap, vertexColors: true, roughness: 0.92 });
+  const stone = std({ map: stoneMap, vertexColors: true, roughness: 0.92 }), rock = std({ map: paints.rock(6), vertexColors: true, roughness: 0.94 });
   const brass = std({ color: '#b98a3e', metalness: 0.75, roughness: 0.34, emissive: '#3a2206', emissiveIntensity: 0.5 });
   const iron = std({ color: '#2b2522', metalness: 0.5, roughness: 0.5 });
   const plum = std({ map: paints.cloth(11, '#8e2f5c', ['#6a1d43', '#a84573', '#bd5885', '#782650', '#9b3868'], 0.24), roughness: 0.95, side: THREE.DoubleSide });
@@ -191,7 +191,7 @@ export async function buildOracle({ phone = false } = {}) {
   // mossy stones in families, sunk into the ground
   {
     const rocks = [[-1.66, 2.95, 0.5, 3], [-2.3, 3.3, 0.4, 4], [-1.22, 3.3, 0.15, 5], [1.95, 3.0, 0.62, 6], [2.6, 3.4, 0.45, 7], [1.3, 3.2, 0.16, 8], [2.15, -2.7, 0.72, 9], [2.6, -3.7, 0.5, 10], [1.95, -1.75, 0.3, 11], [0.45, -3.2, 0.34, 12], [0.1, -2.75, 0.18, 13], [2.9, -6, 0.8, 14], [0.2, -8, 0.6, 15]];
-    for (const [x, z, s, seed] of rocks) add(boulder(seed, 0.85, 10), stone, { at: V(x, ground(x, z) + s * 0.34, z), turn: [0, seed, 0], scale: [s * 1.08, s * 0.82, s] });
+    for (const [x, z, s, seed] of rocks) add(boulder(seed, 0.85, 10), rock, { at: V(x, ground(x, z) + s * 0.34, z), turn: [0, seed, 0], scale: [s * 1.08, s * 0.82, s] });
   }
 
   // ---- the shelter ------------------------------------------------------------------------------------------------------

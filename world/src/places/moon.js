@@ -43,7 +43,7 @@ async function build(w) {
 
   // ---- pebbles on the path, a row of kerb stones beside it ------------------------------------------------------------------------
   {
-    const r = rng(19), one = new THREE.IcosahedronGeometry(1, 1), n = w.phone ? 2600 : 5200, m = new THREE.InstancedMesh(one, std({ color: '#b3a0a8', roughness: 0.7 }), n), o = new THREE.Object3D(), c = new THREE.Color();
+    const r = rng(19), one = new THREE.IcosahedronGeometry(1, 0), n = w.phone ? 2600 : 5200, m = new THREE.InstancedMesh(one, std({ color: '#b3a0a8', roughness: 0.7 }), n), o = new THREE.Object3D(), c = new THREE.Color();
     let k = 0;
     for (let i = 0; k < n && i < n * 8; i++) {
       const z = lerp(9.2, -5.5, r() ** 0.8), x = (z > 0 ? 0.2 : 0.2) + r.in(-1.7, 1.9);

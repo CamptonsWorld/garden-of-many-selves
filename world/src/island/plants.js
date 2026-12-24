@@ -2,7 +2,7 @@
 // steps and lamps. Each kind has a few shapes, and each shape is drawn all at once, wherever it stands: fine near by,
 // simpler further off, and only what the eye can see.
 import * as THREE from '../../vendor/three/three.module.js';
-import { boulder, Cards, clamp, fbm, flagstone, lerp, mergeGeometries, mergeVertices, noise, paints, rng, sheet, taperTube, TAU, tinted, turned, V } from '../places/kit.js';
+import { boulder, boxUV, Cards, clamp, fbm, lerp, mergeGeometries, mergeVertices, noise, paints, rng, sheet, taperTube, TAU, tinted, turned, V } from '../places/kit.js';
 import { fetchCrate } from './crate.js';
 import { outline, paint } from './light.js';
 import { CUT } from './places.js';
@@ -61,6 +61,21 @@ function bush(seed, { r: rad = 0.85, tall = 0.8, cards = 150, size = 0.42, leaf 
   }
   return { wood: null, leaves: c.geometry(), leaf };
 }
+/** A bush in flower: dark leaves below, and heaped heads of blossom over them. (Colours above 2 are the leaves' own, not the
+ *  plant's tint; cards whose paint starts at 2 are cut from the second sheet.) */
+function lilac(seed, fine) {
+  const r = rng(seed), c = new Cards(), n = V(), tint = new THREE.Color(), grow = [1, 1.55, 2.5][fine], green = [70, 26, 9][fine], heads = [9, 7, 5][fine], each = [13, 5, 2][fine], rad = 0.92, tall = 0.95;
+  const put = (at, u, s, k, own) => { const from = c.u.length; c.add(at.addScaledVector(u, -k / 2), u.clone().multiplyScalar(k), s.clone().multiplyScalar(k), n, tint); if (!own) for (let i = from; i < c.u.length; i += 2) c.u[i] += 2; };
+  for (let i = 0; i < green; i++) {
+    const a = r() * TAU, h = r.in(-0.3, 0.8), w = Math.sqrt(1 - h * h); n.set(Math.cos(a) * w, h, Math.sin(a) * w); const at = V(n.x * rad * r.in(0.6, 0.98), Math.max(0.06, tall * (0.42 + 0.5 * h)), n.z * rad * r.in(0.6, 0.98)), [u, s] = basis(V(n.x + r.in(-0.6, 0.6), r.in(-0.3, 0.6), n.z + r.in(-0.6, 0.6)), r() * TAU), k = 0.44 * grow * r.in(0.8, 1.2), v = (0.5 + 0.5 * clamp(at.y / tall)) * r.in(0.85, 1.15);
+    tint.setRGB(2 + 0.13 * v, 2 + 0.24 * v, 2 + 0.075 * v); n.y = n.y * 0.7 + 0.4; n.normalize(); put(at, u, s, k, true);
+  }
+  for (let i = 0; i < heads; i++) {
+    const a = (i / heads) * TAU * 1.618 * 2 + r.in(-0.3, 0.3), q = Math.sqrt((i + 0.4) / heads), x = Math.cos(a) * q * rad * 0.86, z = Math.sin(a) * q * rad * 0.86, y = tall * (0.98 - 0.52 * q * q) + r.in(-0.06, 0.1), tone = r.in(0.86, 1.12);
+    for (let j = 0; j < each; j++) { const b = r() * TAU, h = r.in(-0.2, 1), w = Math.sqrt(1 - h * h); n.set(Math.cos(b) * w, h, Math.sin(b) * w); const at = V(x, y, z).addScaledVector(n, 0.2 * r.in(0.7, 1.1)), [u, s] = basis(V(n.x + r.in(-0.5, 0.5), r.in(-0.4, 0.6), n.z + r.in(-0.5, 0.5)), r() * TAU); tint.setScalar(tone * (0.78 + 0.3 * h)); n.y = n.y * 0.7 + 0.45; n.normalize(); put(at, u, s, 0.3 * grow * r.in(0.8, 1.2), false); }
+  }
+  return { wood: null, leaves: c.geometry(), leaf: LEAF.round, leaf2: LEAF.blossom };
+}
 /** A slim evergreen, like a candle flame. */
 function flame(seed, { tall = 3.4, wide = 0.62, cards = 210, size = 0.42, leaf }, fine) {
   const r = rng(seed), c = new Cards(), n = V(), tint = new THREE.Color(), m = Math.round(cards * [1, 0.34, 0.11][fine]), grow = [1, 1.6, 2.6][fine];
@@ -84,21 +99,23 @@ function spires(seed, fine, leaf) {
   for (let i = 0; i < 5; i++) { const x = r.in(-0.24, 0.24), z = r.in(-0.24, 0.24), tall = r.in(0.55, 0.95), m = [38, 13, 5][fine], grow = [1, 1.7, 2.6][fine]; for (let j = 0; j < m; j++) { const k = j / m, a = r() * TAU, s = 0.062 * (1 - k * 0.55) * grow, d = 0.036 * (1 - k * 0.7); t.setScalar(r.in(0.8, 1.1)); c.add(V(x + Math.cos(a) * d, tall * (0.36 + 0.64 * k), z + Math.sin(a) * d), V(Math.cos(a) * 0.35, 0.9, Math.sin(a) * 0.35).multiplyScalar(s), V(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(s), V(Math.cos(a), 0.15, Math.sin(a)).normalize(), t); } }
   return { wood: null, leaves: c.geometry(), leaf };
 }
-/** Broken rock: a boulder cut by flat faces, standing in layers. */
+/** Broken rock: a block cut by flat faces, worn back in layers, green on top. */
 function crag(seed, fine) {
-  const g = mergeVertices(new THREE.IcosahedronGeometry(1, [5, 3, 1][fine]).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position, r = rng(seed), cuts = Array.from({ length: 9 }, () => [V(r.in(-1, 1), r.in(-0.35, 0.9), r.in(-1, 1)).normalize(), r.in(0.62, 0.88)]), a = V();
-  for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); for (const [n, d] of cuts) { const k = a.dot(n) - d; if (k > 0) a.addScaledVector(n, -k * 0.94); } const l = Math.sin((a.y + 0.09 * noise(a.x * 3 + seed, a.z * 3)) * 13) * 0.035, q = 1 + l + (fbm(a.x * 2.2 + seed, a.y * 2.2, a.z * 2.2) - 0.5) * 0.16; p.setXYZ(i, a.x * q, a.y * 0.92, a.z * q); }
-  const f = g.toNonIndexed(); f.computeVertexNormals(); g.computeVertexNormals();
-  // (half faceted, half smooth: edges that catch the light without looking cut from paper)
-  const u = f.attributes.normal, w = f.attributes.position, uv = new Float32Array(w.count * 2), idx = g.index.array, s = g.attributes.normal, b = V(), c = V();
-  for (let i = 0; i < w.count; i++) { b.fromBufferAttribute(u, i); c.fromBufferAttribute(s, idx[i]); b.lerp(c, 0.45).normalize(); u.setXYZ(i, b.x, b.y, b.z); uv[i * 2] = (w.getX(i) + w.getZ(i)) * 0.5; uv[i * 2 + 1] = w.getY(i) * 0.6; }
-  f.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const moss = new THREE.Color('#7d8a4a'), dark = new THREE.Color('#8f8a88');
-  tinted(f, (q, n, o) => { o.setRGB(1, 1, 1).lerp(dark, clamp(0.55 - q.y * 0.6)); o.lerp(moss, clamp((n.y - 0.55) * 2.4 + (fbm(q.x * 2 + seed, q.z * 2) - 0.6) * 2) * 0.75); });
-  return { wood: f, leaves: null };
+  const g = mergeVertices(new THREE.IcosahedronGeometry(1, [9, 4, 1][fine]).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position, r = rng(seed), cuts = Array.from({ length: 11 }, () => [V(r.in(-1, 1), r.in(-0.35, 0.9), r.in(-1, 1)).normalize(), r.in(0.58, 0.86)]), a = V(), deep = new Float32Array(p.count), tall = r.in(0.34, 0.5);
+  for (let i = 0; i < p.count; i++) {
+    a.fromBufferAttribute(p, i); for (const [n, d] of cuts) { const k = a.dot(n) - d; if (k > 0) a.addScaledVector(n, -k * 0.95); }
+    const h = (a.y + 0.14 * a.x + 0.16 * noise(a.x * 2 + seed, a.z * 2)) / tall, f = h - Math.floor(h), ledge = Math.exp(-((f - 0.5) ** 2) / 0.008), q = 1 - 0.07 * ledge + (fbm(a.x * 2.2 + seed, a.y * 2.2, a.z * 2.2) - 0.5) * 0.14;
+    deep[i] = ledge; p.setXYZ(i, a.x * q, a.y * 0.94, a.z * q);
+  }
+  g.computeVertexNormals();
+  const moss = new THREE.Color('#7e9444'), dark = new THREE.Color('#8b8481'), pale = new THREE.Color('#ece5da'), n = g.attributes.normal, col = [], c = new THREE.Color(), at = new Map();
+  for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const up = n.getY(i), t = fbm(a.x * 2.4 + seed, a.y * 2.4, a.z * 2.4); at.set(`${a.x},${a.y},${a.z}`, i); c.copy(dark).lerp(pale, clamp(0.5 + a.y * 0.35 + (t - 0.5))).multiplyScalar(1 - deep[i] * 0.35); c.lerp(moss, clamp((up - 0.6) * 2.6 + (t - 0.55) * 2.2) * 0.85); col.push(c.r, c.g, c.b); }
+  const o = boxUV(g, 2.1), P = o.attributes.position, colour = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) { const k = at.get(`${P.getX(i)},${P.getY(i)},${P.getZ(i)}`) * 3; colour.set([col[k], col[k + 1], col[k + 2]], i * 3); }
+  o.setAttribute('color', new THREE.BufferAttribute(colour, 3));
+  return { wood: o, leaves: null };
 }
 const stone = (seed, fine) => ({ wood: boulder(seed, 0.8, [7, 4, 2][fine]), leaves: null });
-const slab = (seed, fine) => { const g = flagstone(seed, 0.3, 0.27); void fine; return { wood: g, leaves: null }; };
 /** One worn step, wide enough for two. */
 function step(seed) {
   const r = rng(seed), g = new THREE.BoxGeometry(2.3, 0.3, 0.62, 10, 2, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x + (noise(z * 3 + seed, y * 4) - 0.5) * 0.12, y - (y > 0 ? 0.035 * (1 - (x / 1.15) ** 2) + noise(x * 2 + seed, z * 3) * 0.02 : 0), z + (noise(x * 1.7 + seed, y * 3) - 0.5) * 0.09); }
@@ -123,13 +140,13 @@ const kinds = () => ({
   birch: { shapes: (f) => [tree(71, { height: 9.6, girth: 0.16, crown: 2.1, limbs: 9, cards: 340, size: 0.72, lean: 0.55, from: 0.4, flat: 0.7, leaf: LEAF.small }, f), tree(79, { height: 8.4, girth: 0.14, crown: 1.9, limbs: 8, cards: 300, size: 0.7, lean: 0.9, from: 0.42, flat: 0.7, leaf: LEAF.small }, f)], reach: [19, 52, 700], wood: 'birch', cast: true },
   young: { shapes: (f) => [tree(83, { height: 4.2, girth: 0.09, crown: 1.6, limbs: 7, cards: 240, size: 0.58, lean: 0.5, from: 0.32, roots: 3, leaf: LEAF.small }, f)], reach: [16, 44, 420], wood: 'bark', cast: true },
   round: { shapes: (f) => [bush(61, { leaf: LEAF.round }, f), bush(67, { r: 1.05, tall: 1.15, cards: 190, size: 0.46, leaf: LEAF.round }, f)], reach: [13, 36, 320], cast: true },
+  lilac: { shapes: (f) => [lilac(63, f), lilac(69, f)], reach: [13, 38, 900], cast: true },
   tall: { shapes: (f) => [flame(91, { leaf: LEAF.round }, f)], reach: [16, 44, 500], cast: true },
-  fern: { shapes: (f) => [fern(97, f, LEAF.fernSheet ?? 0), fern(101, f, LEAF.fernSheet ?? 0)], reach: [9, 26, 95] },
+  fern: { shapes: (f) => [fern(97, f, LEAF.fern), fern(101, f, LEAF.fern)], reach: [9, 26, 95] },
   flowers: { shapes: (f) => [flowers(103, f), flowers(107, f)], reach: [10, 30, 150] },
-  spires: { shapes: (f) => [spires(109, f, LEAF.bell ?? 0)], reach: [10, 28, 130] },
-  boulder: { shapes: (f) => [stone(3, f), stone(8, f), stone(15, f)], reach: [14, 46, 330], wood: 'stone', cast: true },
+  spires: { shapes: (f) => [spires(109, f, LEAF.bell)], reach: [10, 28, 130] },
+  boulder: { shapes: (f) => [stone(3, f), stone(8, f), stone(15, f), stone(22, f)], reach: [14, 46, 330], wood: 'rock', cast: true },
   crag: { shapes: (f) => [crag(5, f), crag(9, f), crag(14, f), crag(21, f)], reach: [26, 80, 1200], wood: 'rock', cast: true },
-  slab: { shapes: (f) => [slab(5, f), slab(9, f), slab(14, f), slab(20, f)], reach: [46, 46, 46], wood: 'stone' },
   step: { shapes: () => [step(3), step(8)], reach: [160, 160, 160], wood: 'stone', cast: true },
   lamp: { shapes: (f) => [lamp(f)], reach: [26, 200, 900], wood: 'plain', cast: true },
 });
@@ -141,15 +158,15 @@ const WOOD = `${PLACE} void main() { vec3 p = set(position) + iAt.xyz; vP = p; v
 const LEAFY = `${PLACE} void main() { vec3 q = set(position); vec3 p = q + iAt.xyz; p += wind(p, SWAY * mix(0.35, 1.0, uv.y) * min(1.0, 0.4 + q.y * 0.12));
   // (low things lean away from whoever walks through them)
   if (q.y < 1.6) { vec2 d = p.xz - uWalker.xz; float l = length(d); p.xz += d / max(l, 0.05) * smoothstep(0.75, 0.1, l) * 0.22 * min(1.0, q.y * 2.0) * step(abs(p.y - uWalker.y), 1.6); }
-  vP = p; vN = vec3(normal.x * iHow.x + normal.z * iHow.y, normal.y, normal.z * iHow.x - normal.x * iHow.y); vC = color * mix(iTint * iTint, vec3(1.0), 0.0); vU = uv; vK = iHow.z; vR = q.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+  vP = p; vN = vec3(normal.x * iHow.x + normal.z * iHow.y, normal.y, normal.z * iHow.x - normal.x * iHow.y); vC = color.r > 1.9 ? color - 2.0 : color * iTint * iTint; vU = uv; vK = iHow.z; vR = q.y; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 const THIN = 'varying float vK; void thin() { float k = abs(vK); if (k < 0.999) { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (vK > 0.0 ? n > k : n <= 1.0 - k) discard; } }\n';
 
 export async function createPlants(base, land, stacks, { density = 1, sharp = true } = {}) {
   const file = await fetchCrate(new URL('plants.bin', base)), root = new THREE.Group(), table = kinds(), n = file.where.length / 3, names = [];
-  const rock = paints.stone(12, '#a89c90', ['#8b8077', '#bdb1a3', '#9a8e84', '#766c65', '#b3a59a', '#a3989c']), MAPS = { bark: paints.bark(2), birch: null, stone: paints.stone(3), rock, plain: null };
+  const rock = paints.rock(6), MAPS = { bark: paints.bark(2), birch: null, stone: paints.stone(3), rock, plain: null };
   const uniforms = { ...land.uniforms, ...stacks };
   const PRE = `uniform sampler2D tLamp; uniform vec4 uGrid2; vec3 lampAt(vec2 p) { vec3 l = texture(tLamp, (p - uGrid2.xy + 0.25) / uGrid2.zw).rgb; return l * l * 4.0; }`;
-  const woods = Object.fromEntries(Object.entries(MAPS).map(([k, map]) => [k, paint({ vertexColors: true, uniforms: { ...uniforms, map: { value: map } }, vertex: WOOD.replace('PAINTED', k === 'stone' || k === 'rock' ? 'iTint * iTint * 1.12' : 'vec3(1.0)'), defines: { [`IS_${k.toUpperCase()}`]: 1, ...(sharp ? { SHARP: 1 } : {}) }, fragment: `
+  const woods = Object.fromEntries(Object.entries(MAPS).map(([k, map]) => [k, paint({ vertexColors: true, uniforms: { ...uniforms, map: { value: map } }, vertex: WOOD.replace('PAINTED', k === 'stone' || k === 'rock' ? 'iTint * iTint * 1.3' : 'vec3(1.0)'), defines: { [`IS_${k.toUpperCase()}`]: 1, ...(sharp ? { SHARP: 1 } : {}) }, fragment: `
     varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform sampler2D map; ${THIN} ${PRE}
     void main() { thin(); vec3 n = normalize(vN), c = vC; float far = distance(vP, cameraPosition), low = 1.0;
       #ifdef IS_BIRCH
@@ -162,12 +179,12 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
       #endif
       vec3 o; if (vC.r > 2.0) o = vC * 0.42 * (0.5 + 0.6 * uLamps); else o = lit(c, n, vP, 0.86, lampAt(vP.xz) * 0.8, 0.0, 0.0);
       gl_FragColor = vec4(air(o, vP), 1.0); }` })]));
-  const leafy = paint({ vertexColors: true, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...uniforms, uSheet: { value: 0 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: `
-    varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform highp sampler2DArray tLeaf; uniform float uSheet; ${THIN} ${PRE} ${CUT}
-    void main() { thin(); vec2 u = vec2(vU.x, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, uSheet)); float a = edge(t.a, u); if (a < 0.02) discard;
+  const leafy = paint({ vertexColors: true, side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...uniforms, uSheet: { value: 0 }, uSheet2: { value: 0 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: `
+    varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform highp sampler2DArray tLeaf; uniform float uSheet, uSheet2; ${THIN} ${PRE} ${CUT}
+    void main() { thin(); float two = step(1.5, vU.x); vec2 u = vec2(vU.x - two * 2.0, 1.0 - vU.y); vec4 t = texture(tLeaf, vec3(u, two > 0.5 ? uSheet2 : uSheet)); float a = edge(t.a, u); if (a < 0.02) discard;
       vec3 o = lit(vC * t.rgb * 1.45, normalize(vN), vP, 0.62 + 0.38 * smoothstep(0.0, 1.0, vR), lampAt(vP.xz) * 0.7, 0.3, 0.0); gl_FragColor = vec4(air(o, vP), a); }` });
   const woodShadow = outline({ vertex: WOOD.replace('PAINTED', '1.0').replace('vec3(1.0)', 'vec3(1.0)'), vertexColors: true, side: THREE.DoubleSide });
-  const leafShadow = (sheet1) => outline({ vertexColors: true, side: THREE.DoubleSide, uniforms: { tLeaf: stacks.tLeaf, uSheet: { value: sheet1 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: 'uniform highp sampler2DArray tLeaf; uniform float uSheet; varying vec2 vU; void main() { if (texture(tLeaf, vec3(vU.x, 1.0 - vU.y, uSheet)).a < 0.4) discard; }' });
+  const leafShadow = (sheet1, sheet2 = 0) => outline({ vertexColors: true, side: THREE.DoubleSide, uniforms: { tLeaf: stacks.tLeaf, uSheet: { value: sheet1 }, uSheet2: { value: sheet2 } }, defines: { SWAY: '0.05' }, vertex: LEAFY, fragment: 'uniform highp sampler2DArray tLeaf; uniform float uSheet, uSheet2; varying vec2 vU; void main() { float two = step(1.5, vU.x); if (texture(tLeaf, vec3(vU.x - two * 2.0, 1.0 - vU.y, two > 0.5 ? uSheet2 : uSheet)).a < 0.4) discard; gl_FragColor = vec4(1.0); }' });
 
   // ---- every plant sorted under its shape -------------------------------------------------------------------------------------------------------
   const order = file.note.count, groups = [];
@@ -178,7 +195,7 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
     if (k) {
       const fines = [0, 1, 2].map((f) => k.shapes(f)), many = fines[0].length;
       for (let s = 0; s < many; s++) {
-        const mine = []; for (let i = from; i < from + count; i++) if ((i * 7 + 3) % many === s && (density >= 1 || !['fern', 'flowers', 'spires', 'round', 'slab'].includes(name) || ((i * 37) % 100) / 100 < density)) mine.push(i);
+        const mine = []; for (let i = from; i < from + count; i++) if ((i * 7 + 3) % many === s && (density >= 1 || !['fern', 'flowers', 'spires', 'round', 'lilac'].includes(name) || ((i * 37) % 100) / 100 < density)) mine.push(i);
         const at4 = new Float32Array(mine.length * 4), how = new Float32Array(mine.length * 4), tint = new Float32Array(mine.length * 3);
         mine.forEach((i, j) => {
           const yaw = (file.how[i * 4 + 1] / 255) * TAU, y = file.where[i * 3 + 1] / 220;
@@ -194,13 +211,13 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
             if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
             g.setAttribute('iAt', A); g.setAttribute('iHow', H); g.setAttribute('iTint', T); g.instanceCount = 0;
             let m = part === 'wood' ? woods[k.wood ?? 'bark'] : leafy;
-            if (part === 'leaves') { m = leafy.clone(); m.uniforms = { ...leafy.uniforms, uSheet: { value: shape.leaf ?? 0 } }; }
-            const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = !!k.cast; if (k.cast) o.customDepthMaterial = part === 'wood' ? woodShadow : leafShadow(shape.leaf ?? 0);
+            if (part === 'leaves') { m = leafy.clone(); m.uniforms = { ...leafy.uniforms, uSheet: { value: shape.leaf ?? 0 }, uSheet2: { value: shape.leaf2 ?? 0 } }; }
+            const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; o.castShadow = !!k.cast; if (k.cast) o.customDepthMaterial = part === 'wood' ? woodShadow : leafShadow(shape.leaf ?? 0, shape.leaf2 ?? 0);
             o.visible = false; root.add(o); out.push(o);
           }
           return { out, A, H, T, n: 0, w };
         });
-        groups.push({ name, reach: k.reach, n: mine.length, at: at4, how, tint, draws, size: { maple: 7, blossom: 6, birch: 7, young: 4, tall: 4, crag: 2.4, boulder: 1.4, round: 1.4 }[name] ?? 1.2, cast: !!k.cast });
+        groups.push({ name, reach: k.reach, n: mine.length, at: at4, how, tint, draws, size: { maple: 7, blossom: 6, birch: 7, young: 4, tall: 4, crag: 2.4, boulder: 1.4, round: 1.4, lilac: 1.5 }[name] ?? 1.2, cast: !!k.cast });
       }
     }
     from += count;

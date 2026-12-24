@@ -7,7 +7,7 @@ import { SIDE, HALF } from './size.js';
 const { nx, nz, cell, x0, z0 } = GRID;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
-const C = Object.fromEntries(Object.entries({ earth: '#6b5340', moss: '#66792f', lawn: '#83954a', deep: '#465a2c', warm: '#98924a', litter: '#8b6a45', path: '#b9a07f', worn: '#cdb796', edge: '#7d6b4c', sand: '#e4cda2', wet: '#b39b74', rock: '#9a8d80', dark: '#6d635b', bed: '#7f7a5e', violet: '#8a7a9a' }).map(([k, v]) => [k, hex(v)]));
+const C = Object.fromEntries(Object.entries({ earth: '#6b5340', moss: '#587633', lawn: '#729148', deep: '#3d562e', warm: '#8d9147', litter: '#8b6a45', path: '#cbb595', worn: '#e2d0b2', edge: '#6f6044', sand: '#e4cda2', wet: '#b39b74', rock: '#a89c90', dark: '#7a7069', bed: '#7f7a5e', violet: '#8a7a9a' }).map(([k, v]) => [k, hex(v)]));
 
 /** The half-metre grid the finer notes are kept on. */
 export const HALF_GRID = { nx: 561, nz: 465, cell: 0.5, x0, z0 };
@@ -17,7 +17,7 @@ export function paintGround({ land, insets, soils, lawns, fulls, lits, list, lam
   const H = HALF_GRID, n2 = H.nx * H.nz, shade = new Float32Array(n2).fill(1), fall = new Float32Array(n2);
   const press = (grid, x, z, rad, k, soft = 1) => { const i0 = Math.max(0, Math.floor((x - rad - x0) / H.cell)), i1 = Math.min(H.nx - 1, Math.ceil((x + rad - x0) / H.cell)), j0 = Math.max(0, Math.floor((z - rad - z0) / H.cell)), j1 = Math.min(H.nz - 1, Math.ceil((z + rad - z0) / H.cell)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(x0 + i * H.cell - x, z0 + j * H.cell - z) / rad; if (d < 1) grid(j * H.nx + i, k * (1 - d ** (2 * soft)) ** 1.5); } };
   const dim = (i, k) => { shade[i] *= 1 - k; }, drop = (i, k) => { fall[i] = Math.max(fall[i], k); };
-  const KIND = { 0: [3.4, 0.5], 1: [2.9, 0.42], 2: [2.0, 0.34], 3: [1.7, 0.34], 4: [0.95, 0.42], 5: [0.8, 0.4], 6: [0.6, 0.3], 9: [1.05, 0.5], 10: [1.5, 0.5] };
+  const KIND = { 0: [3.4, 0.5], 1: [2.9, 0.42], 2: [2.0, 0.34], 3: [1.7, 0.34], 4: [0.95, 0.42], 5: [0.8, 0.4], 6: [0.6, 0.3], 9: [1.05, 0.5], 10: [1.5, 0.5], 13: [1.05, 0.42] };
   const petals = new Float32Array(n2 * 3);
   for (const q of list) {
     const k = KIND[q.kind];

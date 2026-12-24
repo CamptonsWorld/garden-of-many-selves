@@ -1,7 +1,8 @@
 // The island's ground: one height picture (made by tools/island), drawn as patches that are fine under your feet and
-// coarse far away, painted with the ground picture and four close textures (earth, laid stones, sand, rock).
+// coarse far away, painted with the ground picture and three close textures (earth, sand, rock); the paths' stones
+// are laid by the paint itself, so no two are alike.
 import * as THREE from '../../vendor/three/three.module.js';
-import { clamp, rng, strokes, TAU } from '../places/kit.js';
+import { clamp, fbm, rng, strokes, TAU } from '../places/kit.js';
 import { fetchCrate } from './crate.js';
 import { outline, paint } from './light.js';
 
@@ -42,7 +43,11 @@ export async function loadGround(base) {
   };
   const matterOf = (x, z, o) => { const a = clamp(Math.round((x - x0) / M.cell), 0, M.nx - 1), b = clamp(Math.round((z - z0) / M.cell), 0, M.nz - 1); return land.matter[(b * M.nx + a) * 4 + o] / 255; };
   const lampOf = (x, z) => { const a = clamp(Math.round((x - x0) / M.cell), 0, M.nx - 1), b = clamp(Math.round((z - z0) / M.cell), 0, M.nz - 1), k = (b * M.nx + a) * 3; return [0, 1, 2].map((o) => (land.lamp[k + o] / 255) ** 2 * 4); };
-  return { h, grid: land.note.grid, heightAt, matterOf, lampOf, uniforms, tFace, tSea, slopeAt: (x, z, d = 0.5) => Math.hypot(heightAt(x + d, z) - heightAt(x - d, z), heightAt(x, z + d) - heightAt(x, z - d)) / (2 * d) };
+  // the painted colour at a point, as light; and the slow drifts in which grass grows longer and paler
+  const c = document.createElement('canvas'); c.width = nx; c.height = nz; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(picture.image, 0, 0); const pixels = g.getImageData(0, 0, nx, nz).data, linear = Float32Array.from({ length: 256 }, (_, i) => THREE.MathUtils.clamp(new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r, 0, 1)), rgb = [0, 0, 0];
+  const paintOf = (x, z) => { const a = clamp(Math.round((x - x0) / cell), 0, nx - 1), b = clamp(Math.round((z - z0) / cell), 0, nz - 1), k = (b * nx + a) * 4; rgb[0] = linear[pixels[k]]; rgb[1] = linear[pixels[k + 1]]; rgb[2] = linear[pixels[k + 2]]; return rgb; };
+  const drift = (x, z) => clamp((fbm(x * 0.16 + 40, z * 0.16) - 0.3) * 2.2);
+  return { h, paintOf, drift, grid: land.note.grid, heightAt, matterOf, lampOf, uniforms, tFace, tSea, slopeAt: (x, z, d = 0.5) => Math.hypot(heightAt(x + d, z) - heightAt(x - d, z), heightAt(x, z + d) - heightAt(x, z - d)) / (2 * d) };
 }
 
 // ---- close textures: colour as a tint about the middle grey, and how high each speck stands -----------------------------------------------
@@ -53,18 +58,6 @@ function closeTextures() {
     (g, W, relief) => { const r = rng(4); g.fillStyle = relief ? '#6a6a6a' : '#7d7a72'; g.fillRect(0, 0, W, W);
       const dab = (n, cols, len, wide, a) => { for (let i = 0; i < n; i++) { const x = r() * W, y = r() * W, l = r.in(...len), t = r.in(...wide), q = r() * TAU, k = r(); g.globalAlpha = r.in(...a); g.fillStyle = relief ? `rgb(${[k, k, k].map((v) => Math.round(70 + v * 150)).join()})` : r.pick(cols); for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { if (x + ox < -40 || x + ox > W + 40 || y + oy < -40 || y + oy > W + 40) continue; g.beginPath(); g.ellipse(x + ox, y + oy, l, t, q, 0, TAU); g.fill(); } } };
       dab(900, ['#5c574c', '#8f8b7c', '#a39d8a', '#6d6a52'], [6, 22], [4, 14], [0.12, 0.35]); dab(2600, ['#4f4a40', '#b3ad96', '#c4bd9f', '#8b9063', '#73784f'], [2, 9], [0.8, 2.6], [0.3, 0.8]); dab(260, ['#d3cbb2', '#a98d62', '#8c6f4a'], [3, 8], [2, 5], [0.5, 0.95]); },
-    // laid stones: many-sided, close, worn pale in the middle
-    (g, W, relief) => {
-      const r = rng(9), n = 8, step = W / n, at = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) at.push([(i + (j % 2) * 0.5 + r.in(-0.24, 0.24)) * step, (j + r.in(-0.24, 0.24)) * step, r()]);
-      const d = g.createImageData(W, W), q = rng(3), speck = Float32Array.from({ length: 4096 }, () => q());
-      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-        let a = 1e9, b = 1e9, id = 0;
-        for (const [px, py, s] of at) { let dx = Math.abs(x - px), dy = Math.abs(y - py); if (dx > W / 2) dx = W - dx; if (dy > W / 2) dy = W - dy; const l = Math.hypot(dx, dy); if (l < a) { b = a; a = l; id = s; } else if (l < b) b = l; }
-        const e = clamp((b - a) / 9), s = speck[((y >> 1) * 64 + (x >> 1)) & 4095] * 0.12 + speck[((y >> 4) * 37 + (x >> 4) * 11) & 4095] * 0.16, top = e * e * (3 - 2 * e), k = (y * W + x) * 4;
-        if (relief) { const v = 60 + top * 150 + s * 90; d.data.set([v, v, v, 255], k); } else { const v = top * (0.86 + id * 0.3 + s) + (1 - top) * 0.52; d.data.set([128 * v * (1.02 + id * 0.05), 126 * v, 122 * v * (1.03 - id * 0.07), 255], k); }
-      }
-      g.putImageData(d, 0, 0);
-    },
     // sand: ripples and grains
     (g, W, relief) => { const d = g.createImageData(W, W), q = rng(8), s = Float32Array.from({ length: 65536 }, () => q()); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const u = x / W * TAU, v = y / W * TAU, w = Math.sin(v * 9 + Math.sin(u * 2) * 1.6 + Math.sin(u * 3 + v) * 0.9) * 0.5 + 0.5, n = s[((y & 255) << 8) | (x & 255)], k = (y * W + x) * 4, t = relief ? 90 + w * 90 + n * 34 : 118 + w * 12 + n * 18; d.data.set([t, t * (relief ? 1 : 0.985), t * (relief ? 1 : 0.95), 255], k); } g.putImageData(d, 0, 0); },
     // rock: broken faces and cracks
@@ -115,15 +108,27 @@ export function createGround(land, { reach = 11, fine = true } = {}) {
     varying vec3 vP; uniform sampler2D tFace; uniform highp sampler2DArray tClose; ${GROUND}
     /** One close texture: its tint, and a slope from how high its specks stand. */
     vec4 close(vec2 p, float i) { return texture(tClose, vec3(p, i)); }
+    /** Fitted stones: how far inside its stone a spot is (metres to the joint), the stone's own number, and its middle. */
+    vec4 stones(vec2 p, float size) {
+      vec2 q = p / size, c = floor(q), mid = q, id = c; float a = 9.0, b = 9.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = c + vec2(i, j), o = g + 0.5 + (vec2(hash2(g), hash2(g + 71.7)) - 0.5) * 0.76, d = o - q; float l = dot(d, d); if (l < a) { b = a; a = l; mid = o; id = g; } else if (l < b) b = l; }
+      return vec4((sqrt(b) - sqrt(a)) * size * 0.5, hash2(id + 13.1), mid * size);
+    }
     void main() {
       vec2 p = vP.xz; vec4 f = texture(tFace, (p - uGrid.xy + 0.125) / uGrid.zw), m = matterAt(p); vec3 n = normalize(vec3(f.x * 2.0 - 1.0, max(f.z, 0.02), f.y * 2.0 - 1.0));
       vec3 base = paintAt(p); float far = distance(vP, cameraPosition), near = 1.0 - smoothstep(14.0, 60.0, far);
-      float wob = noise2(p * 2.3) - 0.5, path = smoothstep(-0.05, 0.12, m.x - 0.5 + wob * 0.14), sand = m.y, steep = smoothstep(0.72, 0.5, n.y + wob * 0.12);
+      float wob = noise2(p * 2.3) - 0.5, path = 0.0, sand = m.y, steep = smoothstep(0.72, 0.5, n.y + wob * 0.12);
       vec4 a = close(p * 0.42, 0.0), b = close(p.yx * 0.171 + 0.37, 0.0); vec4 t = mix(a, b, 0.42);
-      if (path > 0.01) t = mix(t, close(p * 0.31, 1.0), path * (1.0 - sand));
-      if (sand > 0.01) t = mix(t, close(p * 0.36, 2.0), sand);
-      if (steep > 0.01) { vec3 w = abs(n); vec4 s = close(vP.zy * 0.13, 3.0) * w.x + close(vP.xy * 0.13, 3.0) * w.z + close(p * 0.13, 3.0) * w.y; s /= w.x + w.y + w.z; t = mix(t, s, steep); }
+      if (sand > 0.01) t = mix(t, close(p * 0.36, 1.0), sand);
+      if (steep > 0.01) { vec3 w = abs(n); vec4 s = close(vP.zy * 0.13, 2.0) * w.x + close(vP.xy * 0.13, 2.0) * w.z + close(p * 0.13, 2.0) * w.y; s /= w.x + w.y + w.z; t = mix(t, s, steep); }
       vec3 c = base * mix(vec3(1.0), t.rgb * 2.05, mix(0.55, 1.0, near));
+      // the path: whole stones as far as its edge, moss and earth in the joints
+      if (m.x > 0.3 && sand < 0.7) {
+        vec4 s = stones(p + (noise2(p * 5.0) - 0.5) * 0.06, 0.66); float on = step(0.47 + (s.y - 0.5) * 0.07, matterAt(s.zw).x) * (1.0 - smoothstep(0.35, 0.7, sand)), soft = max(fwidth(s.x), 0.002), in1 = smoothstep(0.02 - soft, 0.032 + soft, s.x) * on;
+        vec3 stone = paintAt(s.zw) * mix(0.8, 1.32, s.y) * mix(vec3(1.0, 0.985, 1.0), vec3(1.05, 0.98, 0.9), fract(s.y * 7.3)); float grain = close(p * 0.7 + s.y * 9.0, 0.0).a - 0.5, lie = dot(p - s.zw, vec2(fract(s.y * 31.7), fract(s.y * 57.3)) - 0.5);
+        stone *= 1.0 + grain * 0.34 + lie * 0.5; stone = mix(stone, vec3(dot(stone, vec3(0.34))), 0.18);
+        path = in1; c = mix(c * mix(1.0, 0.62, on), stone, in1 * mix(0.75, 1.0, near)); t.a = mix(t.a, 0.42 + 0.36 * smoothstep(0.0, 0.1, s.x) + grain * 0.22 + lie * 0.6, in1);
+      }
       #ifdef FINE
         // the specks catch the light: the slope of how high they stand, straight from the picture's own change across the screen
         if (near > 0.02) { vec3 dx = dFdx(vP), dy = dFdy(vP); float hx = dFdx(t.a), hy = dFdy(t.a); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); n = normalize(abs(det) * n - gr * 0.05 * near * (1.0 + path * 0.6 + steep)); }

@@ -13,8 +13,8 @@ vec3 ripple(vec2 p, float k, float t, float far) {
 }`;
 
 export function createSea(land) {
-  const g = new THREE.CircleGeometry(1, 96).rotateX(-Math.PI / 2), p = g.attributes.position;
-  g.scale(1600, 1, 1600); void p;
+  const g = new THREE.CircleGeometry(1, 96).rotateX(-Math.PI / 2);
+  g.scale(2200, 1, 2200);
   const m = paint({ transparent: true, uniforms: { ...land.uniforms, tSea: { value: land.tSea } }, vertex: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragment: /* glsl */ `varying vec3 vP; uniform sampler2D tSea; ${GROUND} ${WATER}
       void main() {
@@ -25,15 +25,16 @@ export function createSea(land) {
         // the wash: the water's edge breathes in and out
         float out1 = -shore, wash = 0.13 * sin(uTime * 0.55 + p.x * 0.07 + p.y * 0.05) + 0.05; depth += wash * smoothstep(3.0, 0.0, out1);
         float calm = smoothstep(1.0, 14.0, out1); vec3 n = ripple(p, mix(0.2, 0.5, calm) * mix(1.0, 0.35, smoothstep(80.0, 420.0, far)), uTime, far);
-        float face = max(dot(n, v), 0.0), fres = 0.035 + 0.965 * pow(1.0 - face, 5.0);
+        float face = max(dot(n, v), 0.0), fres = (0.035 + 0.965 * pow(1.0 - face, 5.0)) * mix(1.0, 0.62, smoothstep(60.0, 700.0, far));
         float murk = 1.0 - exp(-depth * 0.42); vec3 body = mix(uShallow, uDeep, smoothstep(0.1, 0.95, murk)) * (uUpC * 1.6 + uSunC * 0.34 * max(uSunDir.y, 0.0) + 0.03) * 1.1;
         // light coming up through the backs of the waves
         body += uShallow * uSunC * (0.16 * pow(max(dot(-v, uSunDir), 0.0), 3.0) * smoothstep(0.6, 0.0, face));
-        vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.01; vec3 sky = skyBase(normalize(r)); vec3 c = mix(body, sky, fres);
+        // (far off, only the waves' near faces are seen, and those lift their gaze to the higher, deeper sky)
+        vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.01 + 0.34 * smoothstep(40.0, 500.0, far); vec3 sky = skyBase(normalize(r)); vec3 c = mix(body, sky, fres);
         // the sun's road: a thousand small mirrors
         vec3 h = normalize(uSunDir + v); vec3 n2 = ripple(p * 2.3 + 40.0, 0.62, uTime * 1.3, far); float sp = pow(max(dot(normalize(n + n2 * 0.6), h), 0.0), 340.0) * 5.0 + pow(max(dot(n, h), 0.0), 60.0) * 0.18; c += uSunC * sp * sunAt(vP, vec3(0.0, 1.0, 0.0));
         // foam: a lace at the edge, and lines coming in
-        float w1 = noise2(p * 0.9 + uTime * 0.05), w2 = noise2(p * 3.1 - uTime * 0.09), lace = smoothstep(0.32, 0.02, depth) * smoothstep(0.32, 0.62, w2 + (0.3 - depth) * 0.9);
+        float w1 = noise2(p * 0.9 + uTime * 0.05), w2 = noise2(p * 3.1 - uTime * 0.09), lace = smoothstep(0.32, 0.02, depth) * smoothstep(3.4, 0.5, out1) * smoothstep(0.4, 0.66, w2 + (0.3 - depth) * 0.7);
         float roll = sin(out1 * 1.05 + uTime * 0.62 + w1 * 3.4), line = smoothstep(0.86, 0.99, roll) * smoothstep(8.5, 1.2, out1) * smoothstep(0.35, 0.7, w2 * 0.6 + w1 * 0.5) * step(0.0, out1);
         float foam = clamp(lace * 0.95 + line * 0.55, 0.0, 1.0); c = mix(c, (uUpC * 1.7 + uSunC * 0.55 + uFillC * 0.4), foam);
         float a = clamp(smoothstep(0.0, 0.16, depth) * mix(0.42, 1.0, murk) + fres * 0.7 * smoothstep(0.0, 0.1, depth) + foam, 0.0, 1.0);
