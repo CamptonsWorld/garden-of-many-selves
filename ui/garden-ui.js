@@ -5,7 +5,7 @@
 const root=document.documentElement;root.classList.add("g");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const page=(location.pathname.split("/").pop()||"index.html").replace(/\.html?$/,"")||"index";
-const guideReplays=page==="map"||page==="atlas";
+const guideReplays=page==="index"||page==="map"||page==="atlas";
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const base=(()=>{const s=document.currentScript&&document.currentScript.src;return s?s.replace(/ui\/garden-ui\.js.*$/,""):""})();
 const asset=p=>base+p;
@@ -451,7 +451,8 @@ function addQuestions(){
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  let met=false;try{met=sessionStorage.getItem(WKEY)}catch{}
+  let met=false;try{met=localStorage.getItem(WKEY)==="1"}catch{}
+  try{if(!met&&sessionStorage.getItem(WKEY)==="1"){met=true;localStorage.setItem(WKEY,"1")}}catch{}
   if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
   if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
@@ -621,7 +622,7 @@ function addQuestions(){
   nextBtn.onclick=onward;
   function begin(){if(done||!el.classList.contains("waiting"))return;tapped=true;el.classList.remove("waiting");Sound.resumeIfOn();line(0);nextBtn.focus({preventScroll:true})}
   function leave(){if(done)return;done=true;clearTimeout(timer);clearTimeout(lead);clearInterval(ticker);voice.onended=voice.onerror=voice.onloadedmetadata=null;voice.pause();window.removeEventListener("garden:sound",soundChanged);follow(null);
-   if(page==="index")try{sessionStorage.setItem(WKEY,"1")}catch{}
+   if(page==="index"){try{localStorage.setItem(WKEY,"1")}catch{}try{sessionStorage.setItem(WKEY,"1")}catch{}}
    const btn=wrap.querySelector(".g-lumi-btn"),b=btn.getBoundingClientRect();
    // her face lands on the button, in a circle closing round it
    const f=(view&&live&&host.classList.contains("lumi3d-on")&&live.screen(view,"Head"))||{x:innerWidth/2,y:innerHeight*.4,r:Math.min(innerWidth,innerHeight)*.16};
