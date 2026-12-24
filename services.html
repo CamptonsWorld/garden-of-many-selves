@@ -51,6 +51,7 @@ body{margin:0}
 .offer .more svg{width:18px;height:18px;transition:transform .4s var(--g-ease)}
 .offer:hover .more svg{transform:translateX(5px)}
 .offer.soon{min-height:340px}
+.s-credit{margin:14px 4px 0;font:1rem/1.4 var(--g-text);color:var(--g-mist)}
 @media (max-width:760px){.offers{grid-template-columns:1fr}.offer{min-height:440px}}
 .offer.soon .pic{filter:saturate(.6) brightness(.8)}
 .offers.dim .offer:not(.pick){opacity:.45;filter:saturate(.5)}
@@ -118,6 +119,7 @@ body{margin:0}
   <button type="button" data-want="free" aria-pressed="false"><i>❧</i>I’d like to try something free</button>
  </div>
  <div class="offers" id="offers"></div>
+ <p class="s-credit">Photos by Anastasia Shuraeva and Anete Lusina, from Pexels.</p>
 </section>
 
 <section class="s-band" aria-labelledby="free-title" id="free">
@@ -150,11 +152,11 @@ body{margin:0}
 document.addEventListener("DOMContentLoaded",()=>{
 const BOOK="https://planoly.store/danidownloads";
 const OFFERS=[
- {id:"reading",kicker:"Personal reading",title:"General Question Reading",img:"art/oracle-room.webp",thumb:"art/oracle-room-small.webp",short:"Bring one question or situation you’d like to explore.",
+ {id:"reading",kicker:"Personal reading",title:"General Question Reading",img:"art/photos/reading.webp",thumb:"art/photos/reading-small.webp",at:"64% 40%",alt:"Two hands beside an arc of cards on a round wooden table, one card drawn, in candlelight",short:"Bring one question or situation you’d like to explore.",
   say:"Bring one question or situation you’d like to explore. The reading offers space for reflection and perspective.",
   steps:[["Bring a question","Choose one question or situation that’s on your mind."],["The reading","Dani offers a reading around what you brought."],["Take it with you","Keep what resonates. Note it in your Atlas if you like."]],
   cta:"Check reading availability",fine:""},
- {id:"reiki",kicker:"Complementary wellness",title:"Reiki Sessions",img:"art/water-room.webp",thumb:"art/water-room-small.webp",short:"A quiet space to pause and receive.",
+ {id:"reiki",kicker:"Complementary wellness",title:"Reiki Sessions",img:"art/photos/reiki.webp",thumb:"art/photos/reiki-small.webp",at:"44% 40%",alt:"One hand held just above someone lying under a soft blanket, the other resting lightly on it",short:"A quiet space to pause and receive.",
   say:"A quiet space to pause and receive. See Dani Downloads for current session details or availability.",
   steps:[["Arrive","Settle in. There’s nothing you need to prepare."],["Receive","A quiet session of Reiki with Dani."],["Return gently","Take a moment before stepping back into your day."]],
   cta:"Check Reiki availability",fine:""},
@@ -164,7 +166,7 @@ const OFFERS=[
   say:"Space for new sessions and experiences as the Garden grows.",steps:[],cta:"",fine:"No dates or prices announced."}
 ];
 const $=id=>document.getElementById(id);
-$("offers").innerHTML=OFFERS.map(o=>'<button type="button" class="offer'+(o.soon?" soon":"")+'" data-id="'+o.id+'" aria-haspopup="dialog"><span class="pic" style="background-image:url(\''+o.thumb+'\')"></span><span class="body"><span class="tagline">'+o.kicker+'</span><h3>'+o.title+'</h3><p>'+o.short+'</p><span class="more">'+(o.soon?"See what’s growing":"See how it flows")+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>').join("");
+$("offers").innerHTML=OFFERS.map(o=>'<button type="button" class="offer'+(o.soon?" soon":"")+'" data-id="'+o.id+'" aria-haspopup="dialog"><span class="pic" style="background-image:url(\''+o.thumb+'\')'+(o.at?";background-position:"+o.at:"")+'"></span><span class="body"><span class="tagline">'+o.kicker+'</span><h3>'+o.title+'</h3><p>'+o.short+'</p><span class="more">'+(o.soon?"See what’s growing":"See how it flows")+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>').join("");
 // load full-size art after first paint
 if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(swap);
 else setTimeout(swap,600);
@@ -180,7 +182,7 @@ document.querySelectorAll(".offer").forEach(c=>{
 // detail sheet
 let last=null;
 function open(id,from){const o=OFFERS.find(x=>x.id===id);last=from;
- $("sheet-img").src=o.img;$("sheet-img").alt=o.title;$("sheet-kicker").textContent=o.kicker;$("sheet-title").textContent=o.title;$("sheet-say").textContent=o.say;
+ $("sheet-img").src=o.img;$("sheet-img").alt=o.alt||o.title;$("sheet-img").style.objectPosition=o.at||"";$("sheet-kicker").textContent=o.kicker;$("sheet-title").textContent=o.title;$("sheet-say").textContent=o.say;
  $("sheet-steps").innerHTML=o.steps.map(([b,t])=>"<li><b>"+b+"</b>"+t+"</li>").join("");$("sheet-steps").hidden=!o.steps.length;
  $("sheet-acts").innerHTML=(o.cta?'<a class="button primary" href="'+BOOK+'" target="_blank" rel="noopener">'+o.cta+' ↗</a>':"")+'<a class="button" href="explore.html?from=water#reading">Try a written reflection</a>';
  $("sheet-fine").hidden=!o.fine;$("sheet-fine").textContent=o.fine;

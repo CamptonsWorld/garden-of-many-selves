@@ -16,6 +16,7 @@ Code MIT. Art in this repo CC0 1.0. Checked 2026-11-11.
 | `public/audio/footstepOnGrass*.ogg` | Kenney's Impact Sounds, through Patch's asset library (`kenney:impact-sounds/footstep_grass_000` to `_004`) | CC0 1.0 | Yes |
 | `audio/golden-hour-grove.ogg` (music) | Made for the Garden: synthesized in code by `tools/music/golden-hour-grove.py`, with no samples or recordings. Written in the mood of a song's quiet opening, without using any of that song's audio, melody or lyrics | The Garden's own | Yes |
 | `public/audio/summer.ogg`, `leaves.ogg`, `grass.ogg`, `lake.ogg`, `crickets.ogg` | Cut from the Sonniss GDC Game Audio Bundles (2017, 2018, 2019). The exact recordings are in `MISSING_ASSETS.md` | Sonniss GDC bundle licence: use in a game, not to be passed on as files | **No.** In the released demo only |
+| `art/photos/` in the main site (the two photographs beside the sessions) | Pexels: Anastasia Shuraeva (6014324) and Anete Lusina (5240738), checked 2026-12-23 | Pexels licence: free to use and change, no credit needed (given anyway). Not to be sold unaltered, or used to suggest that the people in them endorse anything | Yes |
 | `lib/patch-block.js` | Patch's block helper, from staging.patch.gg/patch-block.js | Patch's, shipped with every block | Yes |
 | `shots/` | Stills of this demo | CC0 1.0, Patch | Yes, in Git LFS |
 | three.js 0.186.1 | npm | MIT | Installed by npm; its notice ships as `THIRD-PARTY-NOTICES.md` |

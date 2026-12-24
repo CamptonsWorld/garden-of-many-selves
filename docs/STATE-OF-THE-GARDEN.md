@@ -1,7 +1,7 @@
 # State of the Garden
 
-**23 Dec 2026 · Soft layers, open books and a first visit (on a dev branch, waiting for a person's yes; not live).** Asked
-for by the team. The original look and the full-screen paintings stay, in four gentle layers with no outlines. New in it:
+**23 Dec 2026 · Soft layers, open books and a first visit (live, PR 41).** Asked for by the team. The original look
+and the full-screen paintings stay, in four gentle layers with no outlines. New in it:
 - **The way in.** The fox waits in the arch with a light "Follow me". A first visit opens a real book over the lower half of
   the painting: how a visit goes, your many selves, what guides the Garden. Then the Atlas, then the map.
 - **The Atlas** is one open book: a dashboard of picture tiles, a bookmark for each chapter, and a wisp that can show people
@@ -9,18 +9,19 @@ for by the team. The original look and the full-screen paintings stay, in four g
   paper, and choosing one flies you in.
 - **The home page** shows its thirteen places, and then everything under "Make it yours", one at a time in a hollow cut into
   the page. The line about walking through the Garden to connect has gone from the arch.
+- **The question reading and the Reiki sessions** show real stock photographs, on the home page and in `services.html`
+  (`art/photos/`, credits in `world/CREDITS.md`). They show hands and no faces, so nobody is taken for Dani.
 
-Someone who already keeps things here goes straight to the map, and nothing a visitor has kept changes. If the branch is
-merged it changes these earlier choices: Lumina's five-line welcome plays when someone taps "Meet Lumina" instead of by
-itself, and her corner line no longer comes up by itself on the Atlas; the map opens as the paper book, with 3D one tap
-away; the Menu shows four main ways and folds the rest. How it works: `docs/TECHNICAL.md`, "Soft layers and the first
-visit" and "The open books".
+Someone who already keeps things here goes straight to the map, and nothing a visitor has kept changes. It changed these
+earlier choices: Lumina's five-line welcome plays when someone taps "Meet Lumina" instead of by itself, and her corner line no
+longer comes up by itself on the Atlas; the map opens as the paper book, with 3D one tap away; the Menu shows four main ways
+and folds the rest. How it works: `docs/TECHNICAL.md`, "Soft layers and the first visit" and "The open books".
 
 **23 Dec 2026 · Tree entrance correction.** The main 3D oak doorway leads to the Heart of the Tree hall and its matching arrival view. The separate Fairy House links distinguish painted and 3D experiences; the rest of the Garden stays intact.
 
 **23 Dec 2026 · Public test retirement.** All 44 old HTML paths, including the fallback page, now point to live destinations. Links retain query strings and fragments. The phone map has lighter mist and clearer labels. The painting, visit history and route are unchanged.
 
-**23 Dec 2026 · Welcome and former gallery links.** Lumina greets visitors once per tab session, as in the advanced Garden. Her original five lines and 3D figure remain. Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.
+**23 Dec 2026 · Welcome and former gallery links.** Lumina's original five lines and 3D figure remain (they play from "Meet Lumina" since PR 41). Old Looks bookmarks lead back to the selected room or map. The player’s own 3D Wardrobe remains available.
 
 **23 Dec 2026 · Painted Garden release.** The Grove keeps its quiet animated bench and offers a Moon Aster on departure.
 The Herbarium paintings lead to two stories and flower games. Saved blooms reopen their memories in the same browser.
@@ -40,7 +41,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 23 Dec 2026** (production through PR 37).
+what is still open. **Last reviewed 23 Dec 2026** (production through PR 41).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
