@@ -7,7 +7,7 @@ body>header.frame .brand{margin-inline-end:auto}
 
 .hunch-options{display:flex;gap:.55rem;flex-wrap:wrap;margin:.8rem 0}
 .hunch-options .button{min-height:48px}
-.hunch-options b{color:#dfbcf1}
+.hunch-options svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:#f3dcaa;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.hunch-options [aria-pressed=true] svg{stroke:currentColor}
 .hunch-options button[aria-pressed=true]{background:#443659;border-color:#dfbbea}
 #hunch-response{margin-top:.8rem;max-width:45rem}
 #hunch-response button{min-height:44px}

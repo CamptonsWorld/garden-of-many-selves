@@ -131,14 +131,14 @@ details.g-menu-group{margin:0 0 8px}
 @media (prefers-reduced-motion:no-preference){.g-menu-group[open]>.g-menu-grid{animation:g-unfold .55s var(--g-ease) both}}
 @keyframes g-unfold{from{opacity:0;transform:translateY(-10px)}}
 @media (max-width:900px){.g-menu-first .g-menu-grid{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.g-menu-first .g-menu-grid{gap:10px}.g-menu-first .g-card{aspect-ratio:1}details.g-menu-group .g-card{aspect-ratio:16/7}.g-menu-group>summary{padding:0 14px}}
+@media (max-width:560px){.g-menu-first .g-card::after{background:linear-gradient(180deg,transparent 14%,rgba(4,10,8,.6) 50%,rgba(4,10,8,.95))}.g-menu-first .g-menu-grid{gap:10px}.g-menu-first .g-card{aspect-ratio:1}details.g-menu-group .g-card{aspect-ratio:16/7}.g-menu-group>summary{padding:0 14px}}
 .g-card{--d:0ms;position:relative;display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--g-cream);box-shadow:0 16px 40px -20px #000;transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s var(--g-ease) var(--d),opacity .6s var(--g-ease) var(--d),box-shadow .3s}
 #g-menu.open .g-card{transform:none;opacity:1}
 .g-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--g-ease),filter .6s}
 .g-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(4,10,8,.92))}
 .g-card span{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}
 .g-card b{display:block;font:500 1.2rem/1.1 var(--g-serif)}
-.g-card small{display:block;margin-top:3px;font:500 1rem/1.2 var(--btn-face);color:var(--g-mist)}
+html.g .g-card small{display:block;margin-top:3px;font:500 1rem/1.2 var(--btn-face);color:var(--g-mist)}
 .g-card:hover,.g-card:focus-visible{box-shadow:0 20px 50px -18px #000,0 0 44px -8px #f4b86099}
 .g-card:hover img,.g-card:focus-visible img{transform:scale(1.08);filter:brightness(1.12)}
 .g-menu-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px;border-top:1px solid var(--g-line-soft);font-size:.85rem;color:var(--g-mist)}

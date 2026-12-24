@@ -62,7 +62,7 @@
    strip is a sheet of its own (will-change), or the shade over it lets a pale line through at the same places. */
 .bk-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;will-change:transform}
 .bk-face{position:absolute;inset:0;overflow:hidden;will-change:transform}
-.bk-face.back{transform:scaleX(-1);visibility:hidden}
+.bk-face.back{visibility:hidden}.bk-face.back>.bk-in{transform:scaleX(-1)}
 .bk-in{position:absolute;top:0;bottom:0}
 /* plain paper colour lies under the painted paper: a browser may draw the picture a moment after the words, and without it the
    words of two pages would show through each other */
@@ -73,7 +73,8 @@
 .bk-in>.bk-page *{animation:none!important;transition:none!important}
 .bk-face.back .bk-in>.bk-page{right:0}
 /* the shade lies on its own sheet, so as it deepens the words under it are not drawn again */
-.bk-dim{position:absolute;inset:0;background:linear-gradient(90deg,#2b1504,rgba(43,21,4,0));opacity:0;will-change:opacity}.bk-dim.far{background:linear-gradient(90deg,rgba(43,21,4,0),#2b1504)}
+/* the last 6px lie under the next strip (UNDER in book.js) and keep the tone of the edge they meet */
+.bk-dim{position:absolute;inset:0;background:linear-gradient(90deg,#2b1504,rgba(43,21,4,0) calc(100% - 6px));opacity:0;will-change:opacity}.bk-dim.far{background:linear-gradient(90deg,rgba(43,21,4,0),#2b1504 calc(100% - 6px))}
 .bk-printed{position:absolute;top:calc(var(--pt)*-1);bottom:calc(var(--pb)*-1);left:calc(var(--pl)*-1);width:100cqw}
 .bk-face.back .bk-printed{left:auto;right:calc(var(--pl)*-1)}
 .bk.closed>*{visibility:hidden}

@@ -20,7 +20,7 @@
 .book-reading details p{max-width:58ch;margin:.3rem 0 .85rem}
 .book-reading details a,.chamber-support li a{text-decoration:underline;text-underline-offset:.22em;color:#f4d2ff}
 #book-research{margin:1rem 0;padding-bottom:.65rem}
-.reader-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.reader-actions{display:flex;gap:.65rem;flex-wrap:wrap}
 .chamber-support{background:#28253a}
 .chamber-support li{margin:.55rem 0}
 .chamber-note{color:#e0d5d1}

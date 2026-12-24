@@ -118,7 +118,7 @@ body[data-lane="moon"] #g-stage .g-art{background-position:50% 48%}
 }
 .hold-window{width:min(88%,355px);margin:10px auto;overflow:hidden;padding:7px;border:1px solid #d9b66e;border-radius:999px 999px 36px 36px;background:#151e23a6;box-shadow:0 15px 55px #02080bb0}
 .hold-window img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center;display:block;border-radius:999px 999px 29px 29px!important}
-body[data-lane=deck] .verse{background:linear-gradient(#091825e8,#0b1724cf);border:1px solid #eaca8545;padding:clamp(18px,3vw,36px);border-radius:26px}
+body[data-lane=deck] .verse{background:linear-gradient(#091825e8,#0b1724cf);padding:clamp(18px,3vw,36px);border-radius:26px}
 .moonlight section{min-width:0}
 #lanes{justify-content:center;flex-wrap:wrap;row-gap:6px}
 #lanes a{font-size:clamp(14.5px,4vw,17px)}

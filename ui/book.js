@@ -8,11 +8,13 @@
      book.wake(up)                           for a painting with an open book in it: ours comes up over that one, at a blank page,
                                              and a leaf turns to the spread that is showing. up() is where the page lets it be seen
    A leaf is cut into strips that follow a soft curl. Each strip carries a slice of the page it lifts and of the page behind
-   it, copied for the length of the turn and hidden from screen readers. The cuts fall on whole pixels and each strip reaches
-   a little under the next, so no line shows through a word. Anyone who asks for less motion just sees the page. */
+   it, copied for the length of the turn and hidden from screen readers. The cuts fall on whole pixels, each strip reaches a
+   little under the next, and the edge that lies on top is always the start of its own sheet: anywhere else the browser
+   softens it, and a pale line runs down the page. That is also why the back is mirrored inside its sheet. Anyone who asks for
+   less motion just sees the page. */
 window.GardenBook=(()=>{
 "use strict";
-const ROOT=document.currentScript.src,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STRIPS=14,UNDER=2,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const ROOT=document.currentScript.src,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,STRIPS=14,UNDER=6,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const el=(cls,...kids)=>{const n=document.createElement("div");n.className=cls;n.append(...kids);return n};
 function copy(node){
  const c=node.cloneNode(true),from=node.querySelectorAll("input,textarea,select"),to=c.querySelectorAll("input,textarea,select");
@@ -38,7 +40,7 @@ function make(book){
   const turn=el("bk-turn");turn.setAttribute("aria-hidden","true");turn.inert=true;book.append(turn);
   const css=getComputedStyle(turn),W=parseFloat(css.width),deep=parseFloat(css.perspective),cut=i=>i<STRIPS?Math.round(i*W/STRIPS):W;
   const side=(what,i,isBack)=>{
-   const inner=el("bk-in"),label=isBack?bn:fn;inner.style.width=W+"px";inner.style.left=(isBack?cut(i+1)+UNDER-W:-cut(i))+"px";
+   const inner=el("bk-in"),label=isBack?bn:fn;inner.style.width=W+"px";inner.style.left=-cut(i)+"px";
    if(what==="cover"){inner.classList.add("cover");const p=el("bk-plate"),e=new Image();e.src=new URL("emblem.svg",ROOT);e.alt="";p.append(e,"Garden of",document.createElement("br"),"Many Selves");inner.append(p)}
    else if(what){inner.append(what.cloneNode(true));if(label)inner.append(label.cloneNode(true))}
    return el("bk-face"+(isBack?" back":""),inner);

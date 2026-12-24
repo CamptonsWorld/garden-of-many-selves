@@ -43,6 +43,7 @@ h1 { font-size:clamp(2.1rem,5vw,4.4rem); margin:.3rem 0 0; }
   border-radius:50%; color:#ffdf99; background:#20322ae6; border:0;
   box-shadow:inset 0 1px 0 rgba(255,240,205,.25),0 0 1.1rem #fcd99b9d; text-decoration:none; font-size:1.63rem
 }
+.hotspot svg { width:46%; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
 .hotspot:hover { background:#17261f; color:#fff6d4; }
 .scene-content { padding:clamp(1rem,3vw,2.35rem); }
 .scene-content h2 { font-size:clamp(1.8rem,3vw,3.2rem); margin:.18rem 0 .45rem; }

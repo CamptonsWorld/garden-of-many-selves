@@ -46,6 +46,29 @@ kept in `atlas-reflection-pool-v1` like any other. Old addresses (`#grove`, `#we
 plays at `index.html#meet-lumina`. These three pages carry `class="g"` on `<html>`, so the shared look is on from the
 first frame; other pages wait for `ui/garden-ui.js` to add it.
 
+## Buttons (23 Dec 2026)
+
+`ui/buttons.css` sets every button in one place. Root pages link it and `world/garden.css` imports it for the 3D pages.
+
+- **The words**: EB Garamond 600 in sentence case, with no letter-spacing and no shadow on the letters. Nothing scales or
+  shifts a label on hover, because moving text is redrawn blurred and then snaps.
+- **The shape**: one soft pill lit from above. No rings, no borders. Hover, press and rest differ only in light
+  (`--btn-lit`, `--btn-down`, `--btn-rest`).
+- **Three kinds**: gold for the one main thing in a view, green beside it, quiet over a painting. The shared classes are
+  `.button`, `.button.gold` (or `.primary`), `.quest-button` and `.g-btn`. A page's own controls take the `--btn-*` values
+  instead of writing their own.
+- **Signs are drawn, not typed**: `<i class="i-back" aria-hidden="true"></i>` and `i-next`, `i-up`, `i-down`, `i-out`,
+  `i-close`, `i-sun`, `i-moon`, `i-book`. Anything that folds open gets a drawn arrow by itself. Larger icons come from
+  `ui/quest-icons.js`: `<span data-qk-ico="moon">` on pages with `ui/quest-kit.js`, and a name in a place's `objects` list
+  in `ui/journey.js` for the spots on the map's paintings.
+- **Explore's rooms** share a frame: `room-lead` for the first line and `room-acts` for the row of buttons, with one gold.
+- **3D pages**: `quietFocus` (`world/src/places/visit.js`) moves the keyboard to a button without drawing a ring round it.
+- **`herbarium.html`** allows no outside style sheet, so it carries its own copy of the button values and a small cut of the
+  font. Change both together.
+
+`ui/garden-ui.js` gives opaque boxes the framed panel with corner flourishes; put `g-noglass` on a box that should stay plain.
+Check buttons at 100%, 125% and 150% zoom: thin lines and small capitals break up at the sizes in between.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
@@ -54,7 +77,9 @@ else is cut from the Garden's own paintings. Run one again only when the paintin
 - **`GardenBook(el)`** (`ui/book.js`, `ui/book.css`): an open book with bookmarks, for the opening (`index.html#story`) and
   the Atlas. `turn(spread)` turns a real curling page, `open()` swings the cover open, and `wake()` lets a book already lying
   open in a painting come to life. Asked for while a page still turns, it hurries that one and then turns to the last thing
-  asked for. Animations wait for a slow picture instead of skipping. `bind.py` draws the pages and cover, `ink.py` the small
+  asked for. Animations wait for a slow picture instead of skipping. The turning leaf is cut into strips on whole pixels, each
+  lying a little over the last with the start of its own sheet on top, and carries plain paper under its painted paper, so
+  no line runs down it and no words show through. Its copies have no ids: place labels by where they stand, not by id. `bind.py` draws the pages and cover, `ink.py` the small
   ink drawings, `tiles.py` the Atlas's tiles.
 - **The Atlas** (`atlas-sheet.js`, `ui/atlas.css`): the first spread is the dashboard, each chapter is a spread with its own
   address (`#pool`, `#keep` ...). It only reads what is kept, apart from the line written on its first page.

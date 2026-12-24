@@ -329,7 +329,7 @@ dialog::backdrop{background:#08131cbe;backdrop-filter:blur(6px)}
 #next .icon{width:23px;height:23px;stroke-width:2.4}
 #next{padding-inline:19px}
 #pauseGuide #again{display:block}
-#break .plain{padding:10px}
+#break .plain{padding:10px;margin-inline:14px}
 @media(max-aspect-ratio:6/5) and (orientation:landscape){
  [data-place=door] #acorn{width:64vw;object-position:48% top}
 }
