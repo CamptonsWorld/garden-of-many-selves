@@ -107,6 +107,6 @@ body.first-read .at-old,body:not(.first-read) .at-new{display:none}
  .at-none .ink{height:34cqw}.at-none{margin-block:4cqw}
  .at-acts{margin-top:2.4cqw}#atlas .bk-nav i{display:none}.bk .at-foot{height:26cqw;margin-top:3cqw}
  .at-wax{width:48cqw;padding:7cqw;font-size:.92rem}.at-wax svg{width:11cqw;height:11cqw}.at-sealed .at-soft{margin-top:5cqw!important}
- #atlas .bk-nav{left:10cqw;right:10.5cqw;gap:0}#atlas .bk-nav .bk-btn{padding-inline:.95em}
+ #atlas .bk-nav{left:8cqw;right:8.5cqw;gap:0}#atlas .bk-nav .bk-btn{padding-inline:.7em;gap:.45em;font-size:1rem}#atlas .bk-nav .bk-btn.go{padding-inline:.95em}
 }
 @media (max-height:680px) and (min-width:761px){.atlas-page{padding-top:104px}.at-lights{gap:2px}.at-lights i{width:5px;height:5px}.at-pic{width:min(100%,calc(2*4.7cqw))}#atlas .bk-page{padding-block:3.9cqw 10.4cqw}.bk .at-line textarea{height:calc(var(--row)*2 + .3rem)}}

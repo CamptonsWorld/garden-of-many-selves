@@ -121,7 +121,7 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 }
 @media (max-width:520px){
  #hh-main{width:calc(100% - 16px)}
- .hh .g-plaque{padding:14px}
+ .hh .g-plaque{padding:18px 18px 20px}
  .hh-face{width:52px;height:52px}
  .hh-who b{font-size:20px}
  .hh-msg{max-width:92%}

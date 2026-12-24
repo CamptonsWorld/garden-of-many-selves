@@ -83,7 +83,7 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  html.g body .door .calling{margin:5px auto!important}
 }
 
-body[data-stop]:not([data-stop=campfire]) #waylinks.way-extra{position:sticky;inset:0 auto auto;transform:none;margin:0 auto;width:fit-content;max-width:100%;background:#101e1b;z-index:19}
+body[data-stop]:not([data-stop=campfire]) #waylinks.way-extra{position:sticky;inset:8px auto auto;transform:none;margin:8px auto 0;width:fit-content;max-width:100%;background:#101e1b;z-index:19}
 body[data-stop=room-practice] main{margin-top:14px}
 body[data-stop=campfire] #waylinks{position:static;left:auto;top:auto;background:#0c1629d9}
 body[data-stop=campfire] #fireplace header{flex-wrap:nowrap}

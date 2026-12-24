@@ -38,6 +38,10 @@ html.g :is(.g-glass,.g-plaque).g-art-moons{background:url(orn/corner-tl.svg) top
 html.g :is(.g-glass,.g-plaque).g-art-sprig{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/sprig.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.93),rgba(8,19,15,0.96))!important}
 html.g .g-glass .g-glass{background:radial-gradient(120% 80% at 50% 0%,rgba(84,124,92,.18),transparent 60%),rgba(255,246,227,.035)!important;border-color:rgba(233,201,131,.26)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.35)!important}
 html.g .g-glass>*,html.g .g-plaque>*{position:relative}
+@media (max-width:720px){
+ /* on a phone the words need the corners, so the flourishes stay on the opening panels only */
+ html.g :is(.g-glass,.g-plaque):not(.g-slim):not(.g-glass .g-glass){background-size:0 0,0 0,0 0,0 0,min(190px,52%),auto,auto,auto!important}
+}
 
 /* ---------- hero plaques: copy never sits bare on a painting ---------- */
 html.g :is(.field-hero,.quest-hero,.chapter-card)>div,html.g .plot-hero>.plot-intro,html.g body>main>.hero>.frame,html.g main.observatory>.observatory-hero,html.g .chamber .details{
@@ -106,7 +110,7 @@ html.g .realm-wrap :is(input,select,textarea){background:rgba(5,12,9,.7)!importa
 html.g .realm-wrap :is(input,select,textarea):focus{outline:2px solid #e9c98399;outline-offset:2px}
 html.g .realm-wrap label{font:600 .72rem var(--g-display);letter-spacing:.12em;text-transform:uppercase;color:#e9d29a}
 html.g .realm-wrap .prompt{font:italic 500 1.3rem/1.45 var(--g-serif)!important;color:#fbf1da!important;border-left:2px solid #e9c983;padding-left:16px}
-html.g .review-note{display:inline-block;margin:28px 0 0!important;padding:6px 14px!important;border-radius:999px;background:rgba(6,14,11,.82)!important;color:#e9dfc9!important;font-size:1rem!important;font-family:var(--g-text)}
+html.g .review-note{display:inline-block;margin:28px 0 0!important;padding:0!important;background:none!important;color:#d8cdb5!important;font-size:1rem!important;font-family:var(--g-text);text-align:center}
 
 /* ---------- services: bands sit on a dark veil so copy never floats on bright foliage ---------- */
 html.g .s-band{position:relative;isolation:isolate}

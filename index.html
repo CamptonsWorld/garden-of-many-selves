@@ -73,8 +73,8 @@ body{overflow-x:hidden}
 .calling:hover{color:#fff8e2}
 .calling:hover svg{stroke:#fff3cc}
 .ways{display:flex;flex-wrap:wrap;width:100%;justify-content:center;gap:clamp(10px,1.6vw,22px);margin:0 0 clamp(12px,2vh,22px)}
-.ways button{--ring:rgba(233,201,131,.62);--veil:rgba(255,255,255,0);position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;text-align:left;min-width:clamp(300px,28vw,420px);padding:11px 24px 11px 11px;cursor:pointer;color:var(--g-cream);border:0;border-radius:20px;background:linear-gradient(180deg,rgba(31,66,50,.94),rgba(12,31,24,.96));box-shadow:inset 0 0 0 99px var(--veil),inset 0 0 0 1px var(--ring),0 18px 36px -14px #000,0 0 36px -10px rgba(244,184,96,.8);transition:box-shadow .35s ease}
-.ways button:is(:hover,:focus-visible){--ring:#fbe7b4;--veil:rgba(255,255,255,.07)}
+.ways button{--veil:rgba(255,255,255,0);position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;text-align:left;min-width:clamp(300px,28vw,420px);padding:11px 24px 11px 11px;cursor:pointer;color:var(--g-cream);border:0;border-radius:20px;background:linear-gradient(180deg,rgba(41,86,65,.95),rgba(20,46,35,.96) 60%,rgba(15,37,28,.96));box-shadow:inset 0 0 0 99px var(--veil),inset 0 1px 0 rgba(255,255,255,.22),0 18px 36px -14px #000,0 0 36px -10px rgba(244,184,96,.8);transition:box-shadow .35s ease}
+.ways button:is(:hover,:focus-visible){--veil:rgba(255,255,255,.1)}
 .ways .pic{position:relative;display:block;width:clamp(112px,10vw,146px);aspect-ratio:8/5;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px -6px #000;background:#0b1712 center/cover no-repeat}
 .ways #way-2d .pic{background-image:url(ui/thumbs/way-2d.webp)}
 .ways #way-3d .pic{background-image:url(ui/thumbs/way-3d.webp);background-size:118%;animation:waysPan 14s ease-in-out infinite alternate}
@@ -86,14 +86,14 @@ body{overflow-x:hidden}
 .ways b{font:600 clamp(1.3rem,1.7vw,1.6rem)/1.12 var(--btn-face);color:#fff6dc}
 .ways .txt span{font:500 1.0625rem/1.25 var(--btn-face);color:#ece2cb;text-wrap:balance}
 .ways.lit button{animation:waysLit 1.6s ease 2}
-@keyframes waysLit{50%{box-shadow:inset 0 0 0 99px rgba(255,255,255,.08),inset 0 0 0 1px #fff3cf,0 18px 36px -14px #000,0 0 64px 4px #f4b860}}
+@keyframes waysLit{50%{box-shadow:inset 0 0 0 99px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.3),0 18px 36px -14px #000,0 0 64px 4px #f4b860}}
 @keyframes waysPan{from{background-position:20% 60%}to{background-position:80% 40%}}
 @media (max-width:640px){.ways button{min-width:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.ways.lit button,.ways #way-3d .pic{animation:none}}
 .paths{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.6vw,22px)}
-.paths a{--d:0s;--ring:rgba(233,201,131,.36);--veil:rgba(255,255,255,0);display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:clamp(180px,15vw,230px);min-height:60px;box-sizing:border-box;padding:0 22px;color:#fff3d6;text-decoration:none;font:var(--btn-large);
- background:linear-gradient(180deg,rgba(31,66,50,.92),rgba(12,31,24,.95));border-radius:18px;box-shadow:inset 0 0 0 99px var(--veil),inset 0 0 0 1px var(--ring),0 12px 28px -12px #000;transition:box-shadow .35s ease;animation:t-up 1s var(--g-ease) calc(1.3s + var(--d)) both}
-.paths a:is(:hover,:focus-visible){--ring:#fbe7b4;--veil:rgba(255,255,255,.07)}
+.paths a{--d:0s;--veil:rgba(255,255,255,0);display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:clamp(180px,15vw,230px);min-height:60px;box-sizing:border-box;padding:0 22px;color:#fff3d6;text-decoration:none;font:var(--btn-large);
+ background:linear-gradient(180deg,rgba(46,96,73,.95),rgba(27,62,47,.95) 60%,rgba(20,48,36,.95));border-radius:18px;box-shadow:inset 0 0 0 99px var(--veil),inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px -12px #000;transition:box-shadow .35s ease;animation:t-up 1s var(--g-ease) calc(1.3s + var(--d)) both}
+.paths a:is(:hover,:focus-visible){--veil:rgba(255,255,255,.1)}
 .paths svg{flex:none;width:25px;height:25px;fill:none;stroke:#f1d79e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @keyframes t-orb2{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.15)}}
 .frame.crossing .scene{animation:t-cross 1.5s cubic-bezier(.55,0,.25,1) forwards}

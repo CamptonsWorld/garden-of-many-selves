@@ -240,6 +240,7 @@ html.g .day.today small{color:#fbe7b4}
 @media (max-width:560px){
  .stars-card,.satchel-card,.spoon-jar,.stillness{grid-template-columns:1fr;justify-items:center}
  .moods{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .moods .mood:last-child:nth-child(3n+1){grid-column:1/-1}
  .practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fam-card{flex-direction:column;text-align:center}
  .prompt-card{grid-template-columns:1fr;justify-items:center;text-align:center}

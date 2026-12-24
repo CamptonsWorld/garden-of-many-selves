@@ -4,7 +4,7 @@
 .observatory-hero{border:0}
 .observatory-hero>p,.observatory-hero>h1{max-width:40rem}
 
-.chart-workbench{margin:1.35rem 0;padding:clamp(.85rem,2.7vw,1.6rem);border-radius:.88rem;background:#23372f;scroll-margin-top:1rem}
+.chart-workbench{margin:1.35rem 0;padding:clamp(1.2rem,2.7vw,1.7rem);border-radius:.88rem;background:#23372f;scroll-margin-top:1rem}
 .chart-workbench h2{font:400 clamp(1.55rem,4vw,2.2rem)/1.2 Georgia,serif;margin:.05rem 0 .55rem}
 .chart-workbench p{max-width:68ch}
 .birth-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:.7rem}

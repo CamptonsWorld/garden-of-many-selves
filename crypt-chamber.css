@@ -4,7 +4,7 @@
 .chamber-scene{position:relative;isolation:isolate;width:min(100%,1080px);margin:0 auto;border-radius:1rem 1rem 0 0;overflow:hidden}
 .chamber-scene img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:none;min-height:0;object-fit:contain}
 .shelf-door{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);white-space:nowrap}
-.library-shelf,.book-reading,.chamber-support{scroll-margin-top:5rem;margin:0 0 1rem;padding:clamp(.9rem,3.5vw,2rem);border:1px solid #bba3c47a;background:#242126;border-radius:.9rem}
+.library-shelf,.book-reading,.chamber-support{scroll-margin-top:5rem;margin:0 0 1rem;padding:clamp(1.2rem,3.5vw,2rem);border:1px solid #bba3c47a;background:#242126;border-radius:.9rem}
 .library-shelf{border-radius:0 0 1rem 1rem;background:radial-gradient(ellipse at 50% 3%,#51355a,transparent 55%),#282028}
 .shelf-intro{max-width:55ch}
 .chamber h2{font:400 clamp(1.5rem,4vw,2.5rem)/1.1 Georgia,serif;color:#f8e9df;margin:.3rem 0 .65rem}
