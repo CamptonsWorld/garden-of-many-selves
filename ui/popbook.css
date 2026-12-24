@@ -53,6 +53,14 @@
 .w-body{--rail:clamp(330px,30vw,440px);--tools:64px;--ink:#3c2716;--ink2:#6b4a2d;--green:#1f4a38;--sheet:url(../art/book/sheet.webp) 70 fill/30px/0 stretch}
 .w-desk{position:fixed;inset:0;background:#120b07 url(../art/book/desk.webp) 50% 30%/cover}
 .w-desk::after{content:"";position:absolute;inset:0;background:radial-gradient(56% 60% at 34% 62%,rgba(9,4,1,.6),transparent 74%),linear-gradient(180deg,rgba(7,12,9,.4),transparent 24%)}
+/* a visit that starts inside a place: a small copy of its painting and the empty sheet are there from the first moment, and
+   the painting itself comes into focus over it (show() in ui/journey.js then takes the class away) */
+.w-inside .w-desk::after{display:none}.w-inside :is(.w-world,.w-hud){visibility:hidden}
+.w-inside .w-scene{background:#06100d}
+.w-inside .w-scene::before{content:"";position:absolute;inset:0;background:var(--first) var(--first-at,50% 50%)/cover no-repeat;transform:scale(1.075);transform-origin:50% 55%}
+html.w-inside #location[hidden]{display:block!important}
+.w-inside #location :is(.w-crumbs,#field-book>*,#walk-next){transition:opacity .4s}
+.w-inside #location[hidden] :is(.w-crumbs,#field-book>*,#walk-next){opacity:0}
 html.g #w-world:not(.gl){background:none;overflow:visible}
 #w-world:not(.gl)::after,#w-world:not(.gl) :is(.valley-mist,.w-fore,#lantern-line){display:none}
 #w-world:not(.gl)>#w-gl{pointer-events:none}

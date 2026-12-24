@@ -7,12 +7,18 @@
   if(new URLSearchParams(location.search).get("mode")==="3d")location.replace("world/index.html");
   else history.replaceState(history.state,"","#map");
  }
- // the pop-up book's own pictures come first, unless the visit starts inside a place
- if(!/^#(arrive|room)-/.test(location.hash))for(const picture of ["map","popup","cover-tall"]){
-  const link=document.createElement("link");
-  link.rel="preload";link.as="image";link.href="art/book/"+picture+".webp";
-  document.head.append(link);
- }
+ // The pictures needed first: the pop-up book's own, or, when a visit starts inside a place, that place's painting. A small
+ // copy of it stands in for the writing desk until then (ui/popbook.css), so the way in is never an empty table.
+ (()=>{
+  const m=/[?&]from=door/.test(location.search)?null:location.hash.match(/^#(arrive|room)-([a-z]+)$/);
+  const place=m&&"art/"+(m[2]==="oracle"?"oracle-refined":m[2])+(m[1]==="arrive"?"-path":m[2]==="crypt"?"-goddess":"-room");
+  if(m){document.documentElement.classList.add("w-inside");document.documentElement.style.setProperty("--first","url("+new URL(place+"-small.webp",location.href).href+")")}
+  for(const picture of m?[place+"-small",place]:["art/book/map","art/book/popup","art/book/cover-tall"]){
+   const link=document.createElement("link");
+   link.rel="preload";link.as="image";link.href=picture+".webp";
+   document.head.append(link);
+  }
+ })();
 </script>
 <link rel="stylesheet" href="ui/garden-ui.css?v=entry40"><link rel="stylesheet" href="ui/map.css?v=welcome-map-help">
 <script src="ui/layers.js"></script><script defer src="garden-data.js?v=mist13"></script><script defer src="art-widths.js"></script><script defer src="ui/garden-ui.js?v=layers1"></script><script defer src="ui/paths.js"></script><script defer src="ui/pool-blooms.js"></script><script defer src="ui/popup-pieces.js"></script><script defer src="ui/popbook.js"></script><script defer src="ui/wisp.js"></script><script defer src="ui/journey.js?v=popbook1"></script>

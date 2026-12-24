@@ -64,6 +64,8 @@ window.GardenTrail = (() => {
     }
     return d+" L"+xy(pts.at(-1));
   }
+  // where the way in is, on each place's painting seen from the path (% across and down)
+  const spot = {campfire:[50,56],cove:[49,54],pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
   // one small drawing for each place, used wherever the place is named
   const marks = {
     self:'<path d="M12 21v-8M12 17l3-2.500M12 13.500c-4.600 0-7.500-1.800-7.500-4.700 0-2 1.300-3.200 3-3.500C8.200 3.900 9.900 3 12 3s3.800.9 4.500 2.300c1.700.3 3 1.500 3 3.500 0 2.900-2.900 4.700-7.500 4.700zM8.500 21h7"/>',
@@ -82,5 +84,5 @@ window.GardenTrail = (() => {
     atlas:'<path d="M6 3.500h11.500a1 1 0 0 1 1 1V20H7a2 2 0 0 1-2-2V5.500a2 2 0 0 1 1-2zM5 18a2 2 0 0 1 2-2h11.500M12 6.500c.3 2 1.200 2.900 3.200 3.200-2 .3-2.900 1.200-3.200 3.200-.3-2-1.200-2.900-3.200-3.200 2-.3 2.900-1.200 3.200-3.200z"/>'
   };
   const icon = id => '<svg viewBox="0 0 24 24" aria-hidden="true">'+(marks[id]||marks.atlas)+'</svg>';
-  return {loop,names,short,invitation,looks,look,adjacent,path,icon};
+  return {loop,names,short,invitation,looks,look,adjacent,path,spot,icon};
 })();

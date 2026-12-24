@@ -27,7 +27,7 @@ const objects={
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
 const worlds={cove:"cove",self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
-const approachSpot={campfire:[50,56],cove:[49,54],pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
+const approachSpot=GardenTrail.spot;
 // the painted entrance in each path picture: centre and size, as % of the picture
 const portals={campfire:{t:"glow",x:50,y:53,w:16,h:14},cove:{t:"glow",x:49,y:56,w:24,h:25},self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
  moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
@@ -340,7 +340,8 @@ function prefetch(id){if(!places[id])return;load("art/"+pathArt(id)+".webp");loa
  if(id!=="atlas"&&world===globe)load("art/"+id+"-aerial.webp");if(window.GardenLayers?.on)for(const s of[pathArt(id),roomArt(id)])GardenLayers.files(s).forEach(load)}
 function clearDepth(layer){layer._deep?.scene.remove();layer._deep?.box.remove();layer._deep=null;layer.classList.remove("deep")}
 async function show(src,cls,focus,opts={}){
- const current=turn;
+ const current=turn,root=document.documentElement;
+ if(root.classList.contains("w-inside")){cls="kb";opts={...opts,now:false}} // its small copy is here already: it only comes into focus
  let i=await Promise.race([load(src),wait(opts.patience??220).then(()=>null)]),used=src;
  if(!i||!i.naturalWidth){i=await load(smallOf(src));used=smallOf(src)}
  if(current!==turn)return null;
@@ -360,7 +361,7 @@ async function show(src,cls,focus,opts={}){
  placePortal(next,opts.portal,box,used);
  if(used!==src)load(src).then(f=>{if(f.naturalWidth&&img.getAttribute("src")===used){img.src=src;next.querySelector(".p-leaf")?.style.setProperty("background-image","url('"+src+"')")}});
  if(opts.now)next.style.transition="none";
- next.offsetWidth;next.classList.add("on",cls||"kb");if(opts.now)setTimeout(()=>next.style.transition="",60);cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();clearDepth(cur)}},1100);front^=1;return box}
+ next.offsetWidth;next.classList.add("on",cls||"kb");if(opts.now)setTimeout(()=>next.style.transition="",60);cur.classList.remove("on");setTimeout(()=>{root.classList.remove("w-inside");if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();clearDepth(cur)}},1100);front^=1;return box}
 
 /* painted portals: the entrance in the picture is the way in */
 function placePortal(layer,id,box,src){
@@ -550,6 +551,8 @@ function route(){
  const target=Object.hasOwn(places,id)&&!treeFlight;
  setCohesionScene(target?m[1]+"-"+id:null);
  $("map").hidden=target;
+ if(target)document.documentElement.style.setProperty("--first-at",focusFor(id,m[1]==="room").map(v=>v.toFixed(1)+"%").join(" "));
+ else document.documentElement.classList.remove("w-inside");
  worldBox.inert=!!(target);
  worldBox.setAttribute("aria-hidden",String(worldBox.inert));
  world?.pause(target);

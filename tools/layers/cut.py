@@ -2,6 +2,7 @@
 
 Each scene in scenes.json names an existing painting and rough outlines (in % of the picture) for what stands in
 the middle, near, and at the very front, and where needed a hole through the middle or a far part to leave whole.
+("hair": how far, in px of a 1440-wide picture, loose strands blow about round someone's head.)
 GrabCut moves every outline on to the painted edge. A layer then melts into the one behind it over a few dozen
 pixels: no rim, no line. At rest the layers add up to the painting itself, with only a little shade where one painted
 thing stands in front of another. No new imagery is made: what a nearer layer hides is only filled with the colours
@@ -38,9 +39,10 @@ def refine(small, rough):
             if st[i, 4] < g.size*.004: g[lab == i] = 1 - v
     return g
 
-def fill(img, hidden):
+def fill(img, hidden, hair=0):
     """Colours from beside the edge, carried under the nearer layer."""
     h, w = hidden.shape; s = (w//4, h//4)
+    if hair: hidden = cv2.dilate(hidden, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*hair + 1, 2*hair + 1)))
     small = cv2.inpaint(cv2.resize(img, s, interpolation=cv2.INTER_AREA), cv2.dilate(cv2.resize(hidden, s, interpolation=cv2.INTER_NEAREST), np.ones((5, 5), 'u1')), 6, cv2.INPAINT_TELEA)
     big = cv2.resize(small, (w, h), interpolation=cv2.INTER_CUBIC)
     a = cv2.GaussianBlur(cv2.dilate(hidden, np.ones((3, 3), 'u1')).astype('f4'), (0, 0), 1.5)[..., None]
@@ -76,8 +78,10 @@ def cut(name, spec):
         g &= 1 - poly(sh, spec.get('far', []))
         nearer = g | nearer; masks.insert(0, nearer)
     up = [(cv2.GaussianBlur(cv2.resize(m.astype('f4'), (w, h), interpolation=cv2.INTER_CUBIC), (0, 0), 1.8) > .5).astype('u1') for m in masks]
+    if hair := round(spec.get('hair', 0)*w/1440):     # loose strands of hair: taken along with the head, and off the layers behind it
+        up = [cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (hair + 1, hair + 1))) for m in up]
     for i in range(4):
-        rgb = fill(im, up[i]).astype('f4') if i < 3 else im.astype('f4')
+        rgb = fill(im, up[i], hair).astype('f4') if i < 3 else im.astype('f4')
         if i == 0: Image.fromarray(rgb.clip(0, 255).astype('u1')).save(OUT/f'{name}-0.webp', quality=80, method=6)
         else: layer(rgb, up[i-1]).save(OUT/f'{name}-{i}.webp', quality=80, alpha_quality=82, method=6)
     return name
