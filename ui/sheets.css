@@ -1,4 +1,4 @@
-/* Garden of Many Selves · the Atlas sheets (character, Daily Tending, Atlas).
+/* Garden of Many Selves · the painted sheets (My Character and Daily Tending).
    Parchment folios on the dark garden: sepia ink, gilt rules, painted medallions. Loaded after brand.css. */
 :root{--sh-paper:#efe0bf;--sh-paper2:#e4cfa3;--sh-ink:#3d2a1c;--sh-sepia:#6b4f38;--sh-gilt:#b58c3c;--sh-gilt-hi:#e9c983;--sh-plum:#5c2c4e;--sh-moss:#4f6a35;--sh-night:#0b1712}
 html.g .sheet-page{position:relative;z-index:2;width:min(1260px,94vw);margin:0 auto;padding:clamp(96px,12vh,128px) 0 64px;color:#f3ecdc}
@@ -146,43 +146,11 @@ html.g .sheet-page{position:relative;z-index:2;width:min(1260px,94vw);margin:0 a
 .sheet-status{min-height:1.4em;margin:.6rem 0 0;font:italic 1rem var(--g-text);color:#f3dca0}
 .folio .sheet-status{color:var(--sh-plum)}
 
-/* ================================================================= ATLAS */
-.atlas-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:calc(clamp(96px,12vh,128px)*-1);margin-bottom:clamp(30px,4vw,52px);min-height:min(84vh,760px);display:grid;align-items:end;padding:120px 0 clamp(28px,5vh,56px);overflow:hidden;isolation:isolate}
+/* ================================================================= SHARED BY BOTH SHEETS */
 .hero-in{width:min(1260px,94vw);margin:0 auto;position:relative}
 body:has(.sheet-page){overflow-x:clip}
-.atlas-hero>picture,.atlas-hero>img{position:absolute;inset:0;z-index:-2}
-.atlas-hero img.paint{width:100%;height:100%;object-fit:cover;object-position:50% 40%;animation:sh-drift 40s ease-in-out infinite alternate}
-.atlas-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,18,15,.55) 0,rgba(8,18,15,0) 22%,rgba(8,18,15,0) 45%,rgba(8,18,15,.92) 88%,#08120f),linear-gradient(90deg,rgba(8,18,15,.75),rgba(8,18,15,0) 55%)}
 @keyframes sh-drift{to{transform:scale(1.06) translate(-1%,-1%)}}
-.atlas-hero .sh-row{margin-top:1.2rem}
-.book{position:relative;display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -30px #000,0 0 0 1px rgba(233,201,131,.5),0 0 0 8px #2a1a10,0 0 0 9px rgba(233,201,131,.4)}
-.book::before{content:"";position:absolute;top:0;bottom:0;left:min(330px,40%);width:34px;transform:translateX(-17px);z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,20,0),rgba(60,40,20,.35) 45%,rgba(30,20,10,.55) 50%,rgba(60,40,20,.35) 55%,rgba(60,40,20,0))}
-.book .toc{border-radius:0;padding:clamp(18px,2vw,26px)}
-.book .page{border-radius:0;min-height:520px}
-.book .folio::before,.book .folio::after{display:none}
-.toc ol{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:4px;counter-reset:ch}
-.toc button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:46px 1fr;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;counter-increment:ch;color:var(--sh-ink);transition:background .2s}
-.toc button:hover{background:rgba(255,250,235,.45)}
-.toc button[aria-selected="true"]{background:linear-gradient(90deg,rgba(181,140,60,.28),rgba(181,140,60,.05));box-shadow:inset 3px 0 0 #8a6a2a}
-.toc button:focus-visible{outline:2px solid var(--sh-plum);outline-offset:-2px}
-.toc .medal{--s:44px;box-shadow:0 0 0 2px #b58c3c,0 3px 8px -2px rgba(0,0,0,.5)}
-.toc b{display:block;font:600 1.06rem/1.1 var(--g-text);color:var(--sh-ink)}
-.toc small{display:block;font:italic .85rem/1.2 var(--g-text);color:var(--sh-sepia)}
-.page-art{position:relative;margin:calc(clamp(18px,2.2vw,28px)*-1) calc(clamp(18px,2.2vw,28px)*-1) 18px;aspect-ratio:16/6.2;overflow:hidden;border-bottom:3px double rgba(107,79,56,.5)}
-.page-art img{width:100%;height:100%;object-fit:cover;filter:sepia(.12) saturate(.95)}
-.page-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(239,224,191,.9))}
-.page h3.chapter{font:400 clamp(1.8rem,3vw,2.5rem)/1.05 var(--g-display)!important;letter-spacing:.03em;margin:0 0 .3rem!important}
-.kept{list-style:none;margin:1rem 0;padding:0;display:grid;gap:10px}
-.kept li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;background:rgba(255,252,242,.5);border:1px solid rgba(107,79,56,.22)}
-.kept .when{font:600 .66rem/1.3 var(--g-display);letter-spacing:.12em;text-transform:uppercase;color:var(--sh-sepia);white-space:nowrap;padding-top:3px}
-.kept b{display:block;font:600 1.06rem/1.25 var(--g-text);color:var(--sh-ink)}
-.kept p{margin:.15rem 0 0;font-size:.98rem!important;line-height:1.4;color:#4f3a28!important;overflow-wrap:anywhere}
-.kept .art{width:54px;height:54px}
-.kept .art svg{width:100%;height:100%}
 .page-empty{margin:1.2rem 0;padding:16px 18px;border-radius:12px;border:1px dashed rgba(107,79,56,.45);font:italic 1.05rem var(--g-text);color:var(--sh-sepia)}
-.keep-panel{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;margin-top:clamp(28px,4vw,48px)}
-.keep-panel .seal-big{width:min(100%,280px);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;text-align:center;padding:30px;background:radial-gradient(circle at 35% 30%,#9a3a5e,#5c2c4e 55%,#3a1a30);box-shadow:inset 0 0 0 6px rgba(255,220,230,.14),inset 0 -14px 30px rgba(0,0,0,.4),0 20px 40px -14px #000;font:600 .9rem/1.35 var(--g-display);letter-spacing:.14em;text-transform:uppercase;color:#fbe7b4}
-.keep-panel .seal-big svg{width:64px;height:64px;margin:0 auto 6px;display:block}
 .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:clamp(24px,3vw,36px)}
 .glance a{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 14px 10px 10px;border-radius:14px;text-decoration:none;background:rgba(10,22,18,.78);border:1px solid rgba(233,201,131,.4);color:#f3ecdc;transition:transform .2s,border-color .2s}
 .glance a:hover{transform:translateY(-2px);border-color:#fbe7b4}
@@ -260,16 +228,13 @@ body:has(.sheet-page){overflow-x:clip}
  .sh-rise{animation:sh-rise .8s var(--g-ease) both;animation-delay:var(--d,0ms)}
  @keyframes sh-rise{from{opacity:0;transform:translateY(18px)}}
 }
-@media (prefers-reduced-motion:reduce){.cameo-wrap .medal,.atlas-hero img.paint,.tend-hero .sky img{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cameo-wrap .medal,.tend-hero .sky img{animation:none!important}}
 
 /* ---------------------------------------------------------------- small screens */
 @media (max-width:900px){
- .char-hero,.dress,.keep-panel{grid-template-columns:1fr}
+ .char-hero,.dress{grid-template-columns:1fr}
  .dress-preview{position:relative;top:0}
  .span-4,.span-5,.span-6,.span-7,.span-8{grid-column:1/-1}
- .book{grid-template-columns:1fr}
- .book::before{display:none}
- .book .page{min-height:0}
  .stars-card{grid-template-columns:150px 1fr}
 }
 @media (max-width:560px){
@@ -280,74 +245,35 @@ body:has(.sheet-page){overflow-x:clip}
  .prompt-card{grid-template-columns:1fr;justify-items:center;text-align:center}
 }
 
-/* Preserve faces in the illustrated Atlas chapters and mobile covers. */
-#atlas #page:is([aria-labelledby="tab-character"],[aria-labelledby="tab-quests"],[aria-labelledby="tab-plot"],[aria-labelledby="tab-pool"],[aria-labelledby="tab-grove"]) .page-art {
-  aspect-ratio: 16 / 9;
-}
-#atlas #page:is([aria-labelledby="tab-character"],[aria-labelledby="tab-quests"],[aria-labelledby="tab-plot"],[aria-labelledby="tab-pool"],[aria-labelledby="tab-grove"]) .page-art::after {
-  background:linear-gradient(transparent 85%,rgba(239,224,191,.45));
-}
-/* Start the painted covers below the Garden navigation. Keep each face above the text. */
-#atlas .atlas-hero, #tending .tend-hero {
+/* Start the painted cover below the Garden navigation. Keep each face above the text. */
+#tending .tend-hero {
   margin-top: calc(74px - clamp(96px,12vh,128px));
   padding-top: 28vw;
   background-color:#08120f;
 }
-#atlas .atlas-hero img.paint, #tending .tend-hero .sky img {
+#tending .tend-hero .sky img {
   object-position: 50% 0;
 }
-#atlas .atlas-hero::after, #tending .tend-hero::after {
+#tending .tend-hero::after {
   background:linear-gradient(to bottom,transparent 18vw,rgba(8,18,15,.68) 29vw,rgba(8,18,15,.92) 46vw,#08120f);
 }
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
-  #atlas .atlas-hero, #tending .tend-hero {
+  #tending .tend-hero {
     margin-top: calc(78px - clamp(96px,12vh,128px));
     padding-top: calc(56.25vw + 14px);
     min-height: 0;
     padding-bottom: 16px;
   }
-  #atlas .atlas-hero img.paint, #tending .tend-hero .sky {
+  #tending .tend-hero .sky {
     height:56.25vw;
   }
-  #atlas .atlas-hero::after, #tending .tend-hero::after {
+  #tending .tend-hero::after {
     background:linear-gradient(transparent 49vw, #08120f 57vw);
   }
 }
-@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
-  #atlas .atlas-hero { padding-top: 34vw; }
-  #atlas .atlas-hero::after { background:linear-gradient(to bottom,transparent 23vw,rgba(8,18,15,.70) 34vw,rgba(8,18,15,.9) 49vw,#08120f); }
-}
 @media (orientation:landscape) and (max-height:500px) {
-  #atlas .atlas-hero, #tending .tend-hero {padding-top:calc(65svh + 10px)}
-  #atlas .atlas-hero img.paint, #tending .tend-hero .sky, #tending .tend-hero .sky img {height:65svh;object-fit:contain;animation:none}
-  #atlas .atlas-hero::after, #tending .tend-hero::after {background:none}
-  #atlas #page .page-art {max-height:65svh;width:auto;background:#17271f;aspect-ratio:auto!important}
-  #atlas #page .page-art img {display:block;height:65svh;object-fit:contain}
-  body:has(#atlas,#tending) .g-bubble{display:none}
+  #tending .tend-hero {padding-top:calc(65svh + 10px)}
+  #tending .tend-hero .sky, #tending .tend-hero .sky img {height:65svh;object-fit:contain;animation:none}
+  #tending .tend-hero::after {background:none}
+  body:has(#tending) .g-bubble{display:none}
 }
-
-/* the hero in soft layers (ui/layers.js), over the same crop of the same painting */
-#atlas .atlas-hero{margin-top:calc(60px - clamp(96px,12vh,128px))} /* the painting runs right up to the top bar */
-#atlas .hero-art{position:absolute;inset:0;z-index:-2;pointer-events:none}
-@media (max-width:900px),(max-aspect-ratio:1/1){#atlas .hero-art{bottom:auto;height:56.25vw}}
-@media (orientation:landscape) and (max-height:500px){#atlas .hero-art{inset:0 auto auto 50%;width:calc(65svh*16/9);height:65svh;transform:translateX(-50%)}}
-
-/* a first visit: the same cover, with what the Atlas is and a page to begin on */
-body:not(.first-read) .at-new,body.first-read :is(.at-back,#my-journey,.g-bubble){display:none!important}
-.at-new{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(22px,4vw,64px);align-items:start}
-.at-new .sheet-lead{margin-top:0}
-.at-how{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
-.at-how li{font:400 1.12rem/1.42 var(--g-text);color:#efe6d2;text-wrap:pretty}
-.at-how b{display:block;font:600 1.22rem/1.25 var(--g-text);color:#fbe7b4}
-#atlas .at-first{padding:20px 24px 14px}
-#atlas .at-first h3{margin:0 0 .5rem}
-#atlas .at-first textarea{display:block;box-sizing:border-box;min-height:84px;margin-bottom:12px;resize:vertical}
-#atlas .at-first .sheet-status{margin:.5rem 0 0}
-.at-on{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 0;font:italic 1.12rem/1.35 var(--g-text);color:#efe6d2}
-@media (min-width:901px) and (min-aspect-ratio:1/1){
- .at-new{padding-right:72px}
- .first-read #atlas .atlas-hero{padding-top:30vw}
- .first-read #atlas :is(.hero-art,.atlas-hero img.paint){height:56.25vw}
- .first-read #atlas .atlas-hero::after{background:linear-gradient(transparent 19vw,rgba(8,18,15,.7) 30vw,rgba(8,18,15,.92) 43vw,#08120f 56vw)}
-}
-@media (max-width:760px){.at-new{grid-template-columns:1fr}}
