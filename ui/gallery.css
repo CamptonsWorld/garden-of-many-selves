@@ -1,0 +1,98 @@
+/* One thing at a time, in a hollow set into the page (ui/gallery.js). The cut paper round it, art/book/niche.webp, is drawn by
+   tools/book/niche.py; the sheets are the same loose paper as everywhere else (art/book/sheet.webp). */
+.gal{--ink:#3c2716;--in:12px;position:relative}
+.gal *,.gal ::before,.gal ::after{box-sizing:border-box}
+.gal-well{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,34%,424px);min-height:clamp(372px,62vh,560px);user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* the floor of the hollow, with a little of the painting's light on it */
+.gal-well::before{content:"";position:absolute;z-index:-2;inset:var(--in);border-radius:18px;background:radial-gradient(70% 90% at 58% 46%,rgba(255,214,140,.13),transparent 70%),linear-gradient(180deg,#0b1a14,#10271d)}
+.gal-stage{position:absolute;z-index:-1;inset:var(--in) auto var(--in) var(--in);width:72%;border-radius:18px 0 0 18px;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 84%,transparent);mask:linear-gradient(90deg,#000 84%,transparent)}
+.gal-view{position:absolute;inset:0;overflow:hidden}
+.gal-view>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0!important}
+.gal-view.off{-webkit-mask:linear-gradient(var(--to,90deg),#000 40%,transparent 53%) var(--at,0%) 0/250% 100% no-repeat;mask:linear-gradient(var(--to,90deg),#000 40%,transparent 53%) var(--at,0%) 0/250% 100% no-repeat}
+.gal .gal-view:not(.first) .gl-scene{transition:none}
+.gal-into{position:absolute;z-index:1;inset:0 34% 0 0}
+.gal-cut{position:absolute;z-index:2;inset:0;pointer-events:none;border:0 solid transparent;border-image:url(../art/book/niche.webp) 260 300/130px 150px stretch}
+
+/* ---------- the sheets beside it ---------- */
+.gal-pile{position:relative;z-index:3;grid-column:2;display:grid;margin:clamp(38px,3.6vw,50px) clamp(36px,3.4vw,48px) clamp(40px,3.8vw,52px) 0;perspective:1500px;perspective-origin:0 40%}
+.gal-paper,.gal-pile::before,.gal-pile::after{content:"";position:absolute;inset:-8px;border:0 solid transparent;border-image:url(../art/book/sheet.webp) 70 fill/30px/0 stretch}
+.gal-pile::before{rotate:1.1deg;translate:5px 5px;filter:brightness(.80) drop-shadow(0 16px 20px rgba(0,0,0,.62))}
+.gal-pile::after{rotate:-.7deg;translate:-2px 3px;filter:brightness(.90)}
+.gal-sheet{grid-area:1/1;position:relative;z-index:1;display:grid;visibility:hidden;transform-origin:0 50%;backface-visibility:hidden}
+.gal-sheet.on{visibility:visible;z-index:2}
+.gal-sheet.under{visibility:visible;z-index:1}
+.gal-sheet.turning{visibility:visible;z-index:3;will-change:transform}
+.gal-paper{z-index:-1;filter:drop-shadow(0 2px 3px rgba(20,10,2,.4))}
+.gal-dim{position:absolute;inset:-7px;opacity:0;pointer-events:none;background:linear-gradient(90deg,#1d0e03,rgba(29,14,3,.35))}
+.gal-words{align-self:center;display:grid;justify-items:start;gap:clamp(8px,1.3vh,13px);padding:clamp(18px,2vw,28px) clamp(20px,2.2vw,32px)}
+.gal .gal-words :is(p,h3){margin:0!important;color:var(--ink)!important;text-shadow:none!important;text-wrap:pretty}
+.gal .gal-over{display:flex;align-items:center;gap:12px;font:600 .82rem/1.2 var(--g-display)!important;letter-spacing:.08em;color:#83551a!important}
+.gal-over .bk-seal{font-size:1.45rem}
+.gal .gal-words h3{padding:0!important;background:none!important;font:500 clamp(1.7rem,2.5vw,2.35rem)/1.08 var(--g-display)!important;letter-spacing:.005em;color:#4a2a14!important;text-wrap:balance}
+.gal .gal-line{font:500 clamp(1.16rem,1.45vw,1.3rem)/1.36 var(--g-text)!important}
+.gal .gal-note{font:italic 500 clamp(1.06rem,1.25vw,1.14rem)/1.38 var(--g-text)!important;color:#66472c!important}
+.gal-go{display:inline-flex;align-items:center;gap:.6em;min-height:48px;margin-top:4px;padding:.55em 1.35em;border-radius:999px;font:600 1.12rem/1.1 var(--g-serif);color:#fff3d2;text-decoration:none;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 9px 16px -8px rgba(40,22,8,.8),inset 0 1px 0 rgba(255,255,255,.2);transition:background .25s,translate .25s var(--g-ease),box-shadow .25s}
+.gal-go svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s var(--g-ease)}
+.gal-go:hover,.gal-into:hover~.gal-pile .on .gal-go{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232);translate:0 -2px;color:#fff8e2}
+.gal-go:hover svg,.gal-into:hover~.gal-pile .on .gal-go svg{translate:3px 0}
+.gal-go:focus-visible{outline:2px solid #1f4a38;outline-offset:3px}
+
+/* ---------- back and next ---------- */
+html.g .gal-arrow{all:unset;position:absolute;z-index:4;top:50%;translate:0 -50%;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;cursor:pointer;color:#4a2a14;background:radial-gradient(circle at 36% 28%,#fffaf0,#f1e0b9 66%,#dec491);box-shadow:0 12px 22px -8px rgba(0,0,0,.85),0 2px 5px rgba(0,0,0,.45),inset 0 -2px 5px rgba(140,95,40,.28);transition:translate .3s var(--g-ease),filter .25s}
+.gal-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gal .gal-arrow.back{left:38px}.gal-arrow.back svg{scale:-1 1}
+.gal .gal-arrow.next{right:calc(clamp(330px,34%,424px) + 24px)}
+html.g .gal-arrow:hover{filter:brightness(1.06);translate:3px -50%}html.g .gal-arrow.back:hover{translate:-3px -50%}
+html.g .gal-arrow:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
+
+/* ---------- small wells pressed into the page, one for each: the lit one shows how long is left ---------- */
+.gal-foot{display:flex;align-items:flex-start;gap:clamp(8px,1.4vw,20px);margin-top:clamp(12px,2vh,20px)}
+.gal .gal-steps{flex:1;min-width:0;display:flex;justify-content:space-between;gap:4px;list-style:none;margin:0;padding:6px 4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal-steps::-webkit-scrollbar{display:none}
+.gal-steps li{flex:1 1 0;min-width:62px;margin:0;padding:0;display:grid;justify-items:center}
+html.g .gal-step{all:unset;cursor:pointer;display:grid;justify-items:center;gap:7px;width:100%;-webkit-tap-highlight-color:transparent}
+.gal-dot,html.g .gal-pause{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#d3c391;background:radial-gradient(circle at 50% 22%,#030806,#0c1a14 78%);box-shadow:inset 0 4px 8px rgba(0,0,0,.9),inset 0 -1px 1px rgba(255,240,205,.13),0 1px 0 rgba(255,240,205,.05);transition:color .3s,background .4s,box-shadow .4s,scale .4s var(--g-ease)}
+.gal-dot>svg:first-child,.gal-pause svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.gal-name{font:500 1rem/1.05 var(--g-text);color:#c9bfa8;text-align:center;transition:color .3s}
+.gal-step:hover .gal-dot{color:#fff0c8}.gal-step:hover .gal-name{color:#fff6dc}
+.gal-step[aria-current] .gal-dot{color:#3c2716;background:radial-gradient(circle at 34% 28%,#fff6da,#eed08a 52%,#bd8f42);box-shadow:0 8px 16px -6px #000,0 0 26px -4px rgba(244,196,110,.6),inset 0 -2px 4px rgba(110,70,20,.4);scale:1.06}
+.gal-step[aria-current] .gal-name{color:#fbe7b4}
+html.g .gal-step:focus-visible .gal-dot,html.g .gal-pause:focus-visible{outline:2px solid #fbe7b4;outline-offset:4px}
+.gal-ring{position:absolute;inset:-5px;width:auto!important;height:auto!important;rotate:-90deg;fill:none;stroke:#ffe9b0;stroke-width:1.8;stroke-linecap:round;opacity:0}
+.gal-ring circle{stroke-dasharray:1;stroke-dashoffset:1}
+.gal.play [aria-current] .gal-ring{opacity:.95}
+.gal.play [aria-current] .gal-ring circle{animation:gal-time var(--gal-s,9s) linear both}
+.gal.hold .gal-ring circle{animation-play-state:paused!important}
+@keyframes gal-time{to{stroke-dashoffset:0}}
+html.g .gal-pause{all:unset;box-sizing:border-box;flex:none;cursor:pointer;margin-top:6px;position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#d3c391;background:radial-gradient(circle at 50% 22%,#030806,#0c1a14 78%);box-shadow:inset 0 4px 8px rgba(0,0,0,.9),inset 0 -1px 1px rgba(255,240,205,.13)}
+html.g .gal-pause[hidden]{display:none}
+html.g .gal-pause:hover{color:#fff0c8}
+.gal-pause .g{fill:currentColor}.gal.play .gal-pause .g,.gal:not(.play) .gal-pause .p{display:none}
+
+/* stepping into the painting */
+.gal-pile,.gal-arrow,.gal-foot{transition:opacity .4s}
+.gal.going :is(.gal-pile,.gal-arrow){opacity:0}
+
+/* the sheets on the left instead: the page's ferns stay with the painting */
+.gal.left .gal-well{grid-template-columns:clamp(330px,34%,424px) minmax(0,1fr)}
+.gal.left .gal-stage{inset:var(--in) var(--in) var(--in) auto;border-radius:0 18px 18px 0;-webkit-mask-image:linear-gradient(270deg,#000 84%,transparent);mask-image:linear-gradient(270deg,#000 84%,transparent)}
+.gal.left .gal-cut{scale:-1 1}
+.gal.left .gal-into{inset:0 0 0 34%}
+.gal.left .gal-pile{grid-column:1;margin-inline:clamp(36px,3.4vw,48px) 0}
+.gal.left .gal-arrow.back{left:calc(clamp(330px,34%,424px) + 22px)}.gal.left .gal-arrow.next{right:38px}
+
+/* ---------- a narrow screen: the painting above, the sheet under it ---------- */
+@media (max-width:860px){
+ .gal{--in:8px;--pic:min(64vw,46vh,420px)}
+ .gal .gal-well,.gal.left .gal-well{display:block;min-height:0;padding-top:calc(var(--pic) - 26px)}
+ .gal .gal-stage,.gal.left .gal-stage{inset:var(--in) var(--in) auto;width:auto;height:var(--pic);border-radius:16px 16px 0 0;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+ .gal .gal-into,.gal.left .gal-into{inset:0 0 auto;height:var(--pic)}
+ .gal-cut{border-image-width:78px 90px}
+ .gal .gal-pile,.gal.left .gal-pile{margin:0 28px;padding-bottom:0;perspective:1200px}
+ .gal .gal-well{padding-bottom:36px}
+ .gal-words{padding:18px 18px 22px}
+ html.g .gal-arrow{top:calc(var(--pic)*.5 - 6px);width:48px;height:48px}
+ .gal .gal-arrow.back,.gal.left .gal-arrow.back{left:22px}.gal .gal-arrow.next,.gal.left .gal-arrow.next{right:22px}
+ .gal .gal-steps{justify-content:flex-start;scroll-snap-type:x proximity}.gal-steps li{flex:0 0 68px}
+}
+@media (prefers-reduced-motion:reduce){.gal *{transition:none!important}}

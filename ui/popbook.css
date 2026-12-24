@@ -1,0 +1,226 @@
+/* The island as a pop-up book (ui/popbook.js): the painting is printed across an open book lying on the table, and the places
+   and some of the trees stand up out of it. --u is how many px on the screen one px of the book's picture takes. */
+.pb{position:absolute;inset:0;perspective-origin:var(--ox,50%) var(--oy,50%);opacity:0;transition:opacity .5s}
+.pb.ready{opacity:1}
+.pb-book,.pb-half,.pb-pop{transform-style:preserve-3d}
+.pb-book{position:absolute;left:0;top:0;width:calc(var(--u)*var(--bw)*1px);height:calc(var(--u)*var(--bh)*1px);transform-origin:0 0;will-change:transform}
+.pb-book::before{content:"";position:absolute;inset:3% 1.5% 1%;transform:translateZ(-1px);box-shadow:0 calc(var(--u)*46px) calc(var(--u)*110px) calc(var(--u)*26px) rgba(8,3,0,.85)}
+.pb-print,.pb-whole{position:absolute;inset:0;background:url(../art/book/map.webp) 0 0/200% 100% no-repeat;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.pb-whole{background-size:100% 100%;visibility:hidden}
+.pb.open .pb-whole{visibility:visible}.pb.open .pb-print{visibility:hidden}
+.pb-half{position:absolute;top:0;width:50%;height:100%}
+.pb-half.l{left:0;transform-origin:100% 50%}.pb-half.r{left:50%}.pb-half.r .pb-print{background-position:100% 0}
+.pb-cover{position:absolute;left:2%;right:0;top:2.7%;bottom:2%;transform:rotateY(180deg);background:url(../art/book/cover-tall.webp) center/100% 100% no-repeat;-webkit-backface-visibility:hidden;backface-visibility:hidden;visibility:hidden;
+ display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*30px);text-align:center;color:#f0d79c;font:500 calc(var(--u)*92px)/1.16 var(--g-display);letter-spacing:.05em;text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,240,200,.18)}
+.pb-cover img{width:calc(var(--u)*250px);height:auto;filter:drop-shadow(0 1px 0 rgba(255,240,200,.2)) drop-shadow(0 -1px 1px rgba(0,0,0,.7))}
+/* the closed book, and the cover swinging over */
+.pb:not(.open) .pb-cover{visibility:visible}
+.pb.swing .pb-half.l{transition:transform 1.15s cubic-bezier(.5,.05,.25,1)}
+.pb.shut .pb-half.l{transform:translateZ(calc(var(--u)*7px)) rotateY(179.4deg)}
+
+/* a cut-out: it folds along its foot */
+.pb-pop{position:absolute;transform-origin:50% 100%;pointer-events:none;transform:translateZ(.6px) rotateX(calc(var(--st)*-1deg));transition:transform .85s cubic-bezier(.3,1.42,.45,1) var(--dl,0s)}
+.pb.flat .pb-pop{transform:translateZ(.6px) rotateX(-.01deg)}
+.pb.up .pb-pop{transition:transform .55s var(--g-ease)}
+.pb-pop.on{transform:translateZ(.6px) rotateX(calc((var(--st) + 9)*-1deg)) scale(1.09)!important}
+/* what would stand in the way of a flight folds down */
+.pb.up .pb-pop.aside{transform:translateZ(.6px) rotateX(-2deg);transition:transform .5s cubic-bezier(.5,0,.3,1)}
+.pb-pop.aside::after{opacity:0!important}
+.pb-cut{position:absolute;inset:0;transform-origin:50% 100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:url(../art/book/popup.webp) calc(var(--u)*var(--sx)*-1px) calc(var(--u)*var(--sy)*-1px)/calc(var(--u)*var(--g)*var(--sw)*1px) calc(var(--u)*var(--g)*var(--sh)*1px) no-repeat;transition:filter .4s}
+.pb-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer}
+.pb-pop.next .pb-cut{filter:drop-shadow(0 0 calc(var(--u)*26px) rgba(255,206,98,.95))}
+.pb-pop.on .pb-cut{filter:brightness(1.12) drop-shadow(0 0 calc(var(--u)*22px) rgba(255,222,140,.95))}
+/* mist rests at the foot of a place nobody has walked to yet */
+.pb-pop.mist::after{content:"";position:absolute;left:-14%;right:-14%;bottom:0;height:44%;pointer-events:none;transform:translateZ(1.2px);background:radial-gradient(closest-side,rgba(250,252,252,.62),rgba(246,250,251,.36) 46%,transparent) 0 100%/60% 72% no-repeat,radial-gradient(closest-side,rgba(240,246,250,.6),rgba(240,246,250,.32) 48%,transparent) 100% 100%/62% 60% no-repeat,radial-gradient(closest-side,rgba(252,253,253,.42),transparent) 50% 100%/90% 100% no-repeat;opacity:1;transition:opacity .8s}
+.pb.flat .pb-pop.mist::after{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .pb.up .pb-cut{animation:pb-sway 7.4s ease-in-out var(--sd,0s) infinite}
+ .pb.up .pb-pop:not(.place) .pb-cut{animation-name:pb-tree;animation-duration:5.8s}
+}
+@keyframes pb-sway{35%{transform:rotateX(-1.5deg)}70%{transform:rotateX(1.1deg)}}
+@keyframes pb-tree{30%{transform:rotateX(-2deg) rotateZ(.55deg)}68%{transform:rotateX(1.4deg) rotateZ(-.5deg)}}
+
+/* the way to the next place, drawn on the page, with a small light running along it */
+.pb-way{position:absolute;transform:translateZ(.3px);overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity 1s .2s;pointer-events:none}
+.pb.up .pb-way{opacity:1}
+.pb-way path{stroke:#6d3f06;stroke-opacity:.6;stroke-width:17}.pb-way path+path{stroke:#ffc21f;stroke-opacity:1;stroke-width:11}.pb-way path+path+path{stroke:#ffeb9c;stroke-width:3.4}
+.pb-light{position:absolute;left:0;top:0;width:calc(var(--u)*30px);height:calc(var(--u)*30px);margin:calc(var(--u)*-15px);border-radius:50%;offset-rotate:0deg;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0 22%,#fff0b0 38%,#ffc64d 60%,transparent 72%);box-shadow:0 0 calc(var(--u)*30px) calc(var(--u)*12px) rgba(255,196,74,.85)}
+@media (prefers-reduced-motion:no-preference){.pb.up .pb-light{animation:pb-run 5.2s cubic-bezier(.4,.1,.5,1) 1s infinite}}
+@keyframes pb-run{0%{offset-distance:0%;opacity:0}9%{opacity:1}84%{opacity:1}96%,100%{offset-distance:100%;opacity:0}}
+.pb-flies{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+
+/* ---------- the map page: the writing desk, the book on it, and a loose sheet that says where to next ---------- */
+.w-body{--rail:clamp(330px,30vw,440px);--tools:64px;--ink:#3c2716;--ink2:#6b4a2d;--green:#1f4a38;--sheet:url(../art/book/sheet.webp) 70 fill/30px/0 stretch}
+.w-desk{position:fixed;inset:0;background:#120b07 url(../art/book/desk.webp) 50% 30%/cover}
+.w-desk::after{content:"";position:absolute;inset:0;background:radial-gradient(56% 60% at 34% 62%,rgba(9,4,1,.6),transparent 74%),linear-gradient(180deg,rgba(7,12,9,.4),transparent 24%)}
+/* a visit that starts inside a place: a small copy of its painting and the empty sheet are there from the first moment, and
+   the painting itself comes into focus over it (show() in ui/journey.js then takes the class away) */
+.w-inside .w-desk::after{display:none}.w-inside :is(.w-world,.w-hud){visibility:hidden}
+.w-inside .w-scene{background:#06100d}
+.w-inside .w-scene::before{content:"";position:absolute;inset:0;background:var(--first) var(--first-at,50% 50%)/cover no-repeat;transform:scale(1.075);transform-origin:50% 55%}
+html.w-inside #location[hidden]{display:block!important}
+.w-inside #location :is(.w-crumbs,#field-book>*,#walk-next){transition:opacity .4s}
+.w-inside #location[hidden] :is(.w-crumbs,#field-book>*,#walk-next){opacity:0}
+html.g #w-world:not(.gl){background:none;overflow:visible}
+#w-world:not(.gl)::after,#w-world:not(.gl) :is(.valley-mist,.w-fore,#lantern-line){display:none}
+#w-world:not(.gl)>#w-gl{pointer-events:none}
+#w-world.gl .pb,#w-world.gl .pb-flies{display:none}
+
+/* a paper tag at the foot of every place: its seal, then its name in ink */
+.w-seal{display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;border-radius:50%;font-style:normal;color:#fbe7b4;background:radial-gradient(circle at 34% 28%,#4b8568,#1f4a38 52%,#12291f);box-shadow:0 2px 4px -1px rgba(40,20,5,.6),inset 0 1px 1px rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.35)}
+.w-seal svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.visited>.w-seal,.visited b>.w-seal{color:#4a2a08;background:radial-gradient(circle at 34% 28%,#fff0bd,#eab94f 54%,#b57a1e);box-shadow:0 2px 4px -1px rgba(40,20,5,.6),0 0 .8em rgba(255,206,98,.55),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 3px rgba(110,60,0,.35)}
+.gl .w-pin .w-seal{display:none}
+html.g #w-world:not(.gl) .w-pin{width:auto;height:auto;min-width:0;min-height:0;display:block;pointer-events:none}
+#w-world:not(.gl) .w-pin .landmark{display:none}
+html.g #w-world:not(.gl) .w-pin b{position:relative;left:auto;top:auto;display:flex;align-items:center;gap:.42em;margin:0;padding:.2em .72em .22em .24em;border-radius:1.2em .5em .5em 1.2em;white-space:nowrap;pointer-events:auto;font:600 clamp(12.5px,1.02vw,16px)/1.1 var(--g-serif);letter-spacing:0;color:#3c2716;text-shadow:none;opacity:0;
+ background:linear-gradient(178deg,#fdf3dc,#f0dcb4 78%,#dfc594);box-shadow:0 1px 0 #fffaf0 inset,0 5px 9px -3px rgba(28,12,2,.8);transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s,background .3s}
+html.g #w-world:not(.gl) .pb.named~.w-pins .w-pin b{opacity:1}
+html.g #w-world:not(.gl) .w-pin b::before{content:"";inset:-7px -4px;z-index:auto;background:none}
+html.g #w-world:not(.gl) .w-pin b>span{position:relative}
+html.g #w-world:not(.gl) .w-pin:is(:hover,:focus-visible,.on) b{color:#2c1808;background:linear-gradient(178deg,#fffdf2,#fbe7b4 80%,#efcf8a);transform:translateY(-3px) scale(1.07)}
+html.g #w-world:not(.gl) .w-pin:focus-visible b{outline:2px solid #fff6d8;outline-offset:3px}
+html.g #w-world:not(.gl) .w-pin.quest-next b{color:#2c1808;background:linear-gradient(178deg,#fffbe6,#ffe08a 75%,#f2bd4c);box-shadow:0 1px 0 #fffdf4 inset,0 0 18px 3px rgba(255,205,92,.75),0 5px 9px -3px rgba(28,12,2,.8)}
+html.g #w-world:not(.gl) .pb:not(.named)~.w-pins .w-pin b,html.g #w-world:not(.gl).flying .w-pin b{opacity:0;transform:translateY(9px) scale(.5)}
+/* seen whole on a phone, the book is too small for names: each place keeps its seal */
+html.g #w-world.small:not(.gl) .w-pin b{padding:0;font-size:13px;border-radius:50%;background:none;box-shadow:none}
+#w-world.small:not(.gl) .w-pin b>span,#w-world.small .w-here span{display:none!important}
+
+/* where you are now: the wisp hovers over it */
+.w-here{position:absolute;left:0;top:0;z-index:7;pointer-events:none;display:grid;justify-items:center;gap:5px}
+.w-here .wisp-dot{grid-row:2;font-size:17px}
+.w-here span{padding:.18em .7em .24em;border-radius:1em;font:600 13px/1.1 var(--g-serif);white-space:nowrap;color:#fff3d2;background:rgba(20,42,31,.92);box-shadow:0 4px 9px -3px rgba(28,12,2,.8)}
+html.g #w-world:not(.gl) .pb:not(.named)~.w-here,#w-world.gl .w-here,#w-world.flying .w-here{visibility:hidden}
+
+/* buttons on this page are ink on paper; the main one is green leather with gilt letters */
+html.g .w-tool{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:42px;padding:.35em 1.05em;border-radius:999px;white-space:nowrap;font:600 1.06rem/1.1 var(--g-serif);color:#4a2a14;transition:background .25s,color .25s,translate .25s var(--g-ease)}
+html.g .w-tool[hidden]{display:none!important}
+.w-tool svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.g .w-tool:hover{background:rgba(120,78,36,.14)}
+html.g .w-tool:focus-visible{outline:2px solid #1f4a38;outline-offset:2px}
+html.g .w-tool:is(.go,[aria-pressed="true"]){color:#fff3d2;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 7px 13px -8px rgba(40,22,8,.8),inset 0 1px 0 rgba(255,255,255,.2)!important}
+html.g .w-tool.go:hover,html.g a:hover>span>.w-tool.go{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232);translate:0 -1px}
+
+/* the strip under the book */
+#map .w-intro{position:fixed;inset:auto var(--rail) 0 0;z-index:4;height:var(--tools);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px max(8px,env(safe-area-inset-bottom));pointer-events:none;transition:opacity .4s}
+#map .w-intro>*{pointer-events:auto}
+#map :is(.w-map-help,.w-ctrl){position:relative;display:flex;gap:2px;padding:4px;border-radius:999px;background:linear-gradient(178deg,#f9ecd0,#ecd5a9);box-shadow:0 1px 0 #fffaf0 inset,0 10px 20px -8px rgba(12,4,0,.9)}
+.w-help-copy{position:absolute;z-index:8;left:-14px;bottom:calc(100% - 2px);width:min(370px,calc(100vw - 24px));padding-bottom:14px}
+html.g .w-help-copy ul{margin:0;padding:26px 30px 28px 26px;list-style:none;display:grid;gap:11px;border:0 solid transparent;border-image:var(--sheet);filter:drop-shadow(0 16px 26px rgba(10,4,0,.75))}
+html.g .w-help-copy li{display:flex;align-items:center;gap:12px;margin:0;font:500 1.06rem/1.28 var(--g-text)!important;color:var(--ink)!important}
+.w-help-copy li i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#fbe7b4;background:var(--green)}
+.w-help-copy li svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w-help-copy .k-way{background:linear-gradient(100deg,transparent 8%,#e9ae2f 8% 92%,transparent 92%) center/100% 5px no-repeat;border-radius:3px;box-shadow:none}
+.w-help-copy .k-mist{background:radial-gradient(60% 40% at 42% 52%,#fff,transparent),radial-gradient(60% 40% at 62% 62%,#eef4f8,transparent),#7f9c96}
+.w-help-copy .k-seal{color:#4a2a08;background:radial-gradient(circle at 34% 28%,#fff0bd,#eab94f 54%,#b57a1e)}
+
+/* the loose sheet */
+#w-dock{position:fixed;inset:calc(var(--mast) + 10px) 8px 8px auto;width:calc(var(--rail) - 16px);box-sizing:border-box;padding:0;border:22px solid transparent;border-right-width:16px;border-image:var(--sheet);filter:drop-shadow(0 18px 30px rgba(8,3,0,.8));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48a55 transparent;color:var(--ink);transition:opacity .5s,transform .7s var(--g-ease);container-type:inline-size}
+@container (max-width:320px){#where-now>a{gap:9px;padding:10px 4px 12px 4px}#where-now .w-cut{zoom:.7}#where-now .w-tool{padding-inline:.85em}html.g #legend-title{font-size:1.32rem!important}}
+.way-start{padding:2px 4px 6px}
+.way-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html.g #legend-title{margin:0;padding:0;background:none;font:500 1.6rem/1.1 var(--g-display)!important;letter-spacing:.01em;text-transform:none;color:#4a2a14!important;text-shadow:none;outline:0}
+html.g .atlas-compass{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:0 .3em;font:600 1.08rem/1 var(--g-serif);color:var(--green);text-decoration:none;white-space:nowrap}
+.atlas-compass svg{width:1.45em;height:1.45em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.atlas-compass:hover{text-decoration:underline;text-underline-offset:4px}
+html.g #w-dock .way-you{display:flex;align-items:center;gap:.7em;margin:4px 0 0 4px;font:500 1.06rem/1.2 var(--g-text)!important;color:var(--ink2)!important}
+.w-cut{flex:none;display:grid;place-items:end center}.w-cut>i{display:block;background-image:url(../art/book/popup.webp);background-repeat:no-repeat;filter:drop-shadow(0 4px 3px rgba(60,32,8,.45))}
+#where-now>a{display:flex;align-items:center;gap:14px;margin:10px 0 0;padding:12px 12px 14px 8px;border-radius:14px;color:var(--ink);text-decoration:none;background:radial-gradient(90% 100% at 20% 60%,rgba(255,216,116,.62),rgba(255,236,186,.4) 60%,rgba(255,244,214,.3))}
+#where-now>a .w-cut{transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#where-now>a:hover .w-cut{transform:scale(1.07) rotate(-1.5deg)}
+#where-now>a>span{display:grid;justify-items:start;gap:2px;min-width:0}
+#where-now small{font:500 .98rem/1.15 var(--g-text);color:#83551a}
+#where-now b{font:600 1.42rem/1.05 var(--g-serif);color:#4a2a14}
+#where-now em{font:500 1.03rem/1.2 var(--g-text);font-style:normal;color:var(--ink)}
+#where-now .w-tool{margin-top:8px;text-decoration:none;min-height:40px}
+html.g #w-dock .way-all{margin:14px 4px 4px;padding:0;background:none;font:600 1.12rem/1.2 var(--g-serif);letter-spacing:0;text-transform:none;color:#83551a;text-shadow:none}
+#destinations{display:grid;gap:0;margin:0;padding:0;list-style:none}
+#destinations li{margin:0;padding:0;list-style:none}
+html.g .w-chip{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:13px;width:100%;min-height:70px;padding:5px 10px 5px 4px;border-radius:12px;color:var(--ink);transition:background .3s}
+html.g .w-chip::before{content:none}
+.w-chip>span{flex:1;min-width:0}
+.w-chip b{display:block;font:600 1.2rem/1.1 var(--g-serif);color:#4a2a14}
+.w-chip em{display:block;margin-top:2px;font:500 1rem/1.18 var(--g-text);font-style:normal;color:var(--ink2);text-wrap:pretty}
+.w-chip .w-cut{transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+html.g .w-chip:is(:hover,.on,:focus-visible){background:rgba(255,224,146,.5)}
+.w-chip:is(:hover,.on) .w-cut{transform:scale(1.12) rotate(-2deg)}
+html.g .w-chip:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.w-chip[aria-current]{background:rgba(255,216,116,.36)}
+.way-more{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:0 0 10px}
+html.g .way-more a{display:flex;align-items:center;gap:.55em;min-height:46px;padding:0 6px;border-radius:10px;font:600 1.06rem/1.1 var(--g-serif);color:var(--green);text-decoration:none}
+html.g .way-more a:hover{background:rgba(255,224,146,.5)}
+.way-more svg{width:1.6em;height:1.6em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- a place: its painting, and beside it the same loose sheet with what you can do there ---------- */
+html.g #location{background:#120b07 url(../art/book/desk.webp) 50% 30%/cover}
+#field-book{position:absolute;inset:10px 8px 8px auto;z-index:6;width:calc(var(--rail) - 16px);box-sizing:border-box;padding:0 6px calc(var(--foot) + 4px);border:22px solid transparent;border-right-width:16px;border-image:var(--sheet);filter:drop-shadow(0 18px 30px rgba(8,3,0,.8));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48a55 transparent;color:var(--ink)}
+#field-book :is(p,li,small,b,span,figcaption,summary,h1,h2){text-shadow:none!important}
+#stage-cut{display:block;margin:0 0 4px}#stage-cut .w-cut{place-items:end start}
+html.g #location #location-stage{margin:0;font:600 1.06rem/1.2 var(--g-serif)!important;letter-spacing:0!important;text-transform:none!important;color:#83551a!important}
+html.g #location #location-stage::before{content:none}
+html.g #location #location-title{margin:4px 0 8px;padding:0;background:none;font:500 clamp(1.7rem,2.5vw,2.5rem)/1.08 var(--g-display)!important;letter-spacing:.01em!important;text-transform:none!important;text-wrap:balance;color:#4a2a14!important;outline:0}
+html.g #location :is(#location-copy,#location-note){margin:0 0 8px;font:500 1.17rem/1.4 var(--g-text)!important;font-style:normal;color:var(--ink)!important}
+html.g #location #room-key-title{margin:0 0 4px;padding:0;background:none;font:600 1.12rem/1.2 var(--g-serif)!important;letter-spacing:0;text-transform:none;color:#83551a!important}
+html.g #location .w-enter{margin-top:14px;display:grid;justify-items:start;gap:6px}
+html.g #location #scene-main{min-height:52px!important;padding:.5em 1.5em!important;border:0!important;border-radius:999px!important;font:600 1.18rem/1.1 var(--g-serif)!important;letter-spacing:0!important;text-transform:none!important;color:#fff3d2!important;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a)!important;box-shadow:0 12px 20px -10px rgba(40,22,8,.85),inset 0 1px 0 rgba(255,255,255,.2)!important;transition:translate .25s var(--g-ease)}
+html.g #location #scene-main:hover{translate:0 -2px;background:linear-gradient(180deg,#428468,#255844 60%,#1b4232)!important}
+html.g #location #midnight-gate,html.g body[data-place-id="intuition"] #location.room #amanda-at-gate{display:inline-flex;align-items:center;gap:.6em;min-height:44px;padding:.3em .6em!important;border:0!important;border-radius:999px;background:none!important;box-shadow:none!important;font:600 1.08rem/1.1 var(--g-serif)!important;letter-spacing:0!important;text-transform:none!important;color:var(--green)!important;text-decoration:none}
+html.g #location .button{text-shadow:none!important}
+#location .cohesion-scene{margin:4px 0 2px}
+#location .cohesion-scene summary{padding:.5rem .7rem .5rem .2rem;border:0;border-radius:999px;background:none;font:600 1.1rem/1.1 var(--g-serif);color:var(--green)}
+#location .cohesion-scene summary:hover{text-decoration:underline;text-underline-offset:4px}
+#location .cohesion-scene summary:focus-visible{outline-color:var(--green)}
+#location .cohesion-scene figcaption{font:500 1.06rem/1.3 var(--g-text);color:var(--ink2)}
+#w-objects .w-key{gap:2px}
+html.g #room-key .w-obj{min-height:58px;padding:7px 8px 7px 4px;gap:13px;border:0!important;border-radius:12px;background:none;box-shadow:none;color:var(--ink);transform:none}
+html.g #room-key .w-obj:is(:hover,:focus-visible,.room-object-active){background:rgba(255,224,146,.55)}
+html.g #room-key .w-obj:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+html.g #room-key .w-obj i{width:40px;height:40px;font-size:1.16rem;color:#fbe7b4;background:radial-gradient(circle at 34% 28%,#4b8568,#1f4a38 52%,#12291f);box-shadow:0 3px 6px -2px rgba(40,20,5,.6),inset 0 1px 1px rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.35)}
+html.g #room-key .w-obj b{font:600 1.18rem/1.12 var(--g-serif);color:#4a2a14}
+html.g #room-key .w-obj small{display:block;margin-top:2px;font:500 1.02rem/1.2 var(--g-text);color:var(--ink2)}
+html.g #room-key .all-blooms{min-height:44px;padding-left:57px;font:600 1.08rem/1.2 var(--g-text);color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#walk-next{position:absolute;right:24px;bottom:26px;z-index:7;width:calc(var(--rail) - 54px);height:var(--foot);box-sizing:border-box;display:flex;align-items:end;gap:8px;padding-top:18px;background:linear-gradient(rgba(242,228,199,0),#f2e4c7 26%)}
+#walk-next a{flex:1;min-width:0;display:grid;align-content:center;gap:1px;min-height:54px;padding:4px 14px;border-radius:14px;text-decoration:none;font:600 1.12rem/1.1 var(--g-serif);color:#4a2a14;transition:background .25s}
+#walk-next a:hover{background:rgba(255,224,146,.55)}
+#walk-next a small{font:500 .96rem/1.1 var(--g-text);color:#83551a}
+#walk-next a:last-child{text-align:right;color:#fff3d2;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 8px 14px -8px rgba(40,22,8,.8),inset 0 1px 0 rgba(255,255,255,.2)}
+#walk-next a:last-child:hover{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232)}#walk-next a:last-child small{color:#f3d99a}
+#walk-next a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+html.g #location .w-crumbs .button{min-height:42px!important;padding:.35em 1.05em!important;border:0!important;border-radius:999px!important;font:600 1.04rem/1.1 var(--g-serif)!important;letter-spacing:0!important;text-transform:none!important;color:#4a2a14!important;background:linear-gradient(178deg,#fbefd5,#ecd5a9)!important;box-shadow:0 8px 16px -6px rgba(12,4,0,.8)!important}
+html.g #location .w-crumbs .button:hover{background:linear-gradient(178deg,#fffaf0,#f7e2b4)!important}
+
+/* arriving somewhere: the painting comes up over the page; leaving, it fades back into the book */
+.w-loc{transition:opacity .45s ease}
+.w-loc.leaving{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){@starting-style{.w-loc:not([hidden]){opacity:0}}}
+
+/* the first time on the map: the wisp suggests the Atlas, at the top of the sheet */
+.map-note{position:relative;margin:0 0 12px;padding:6px 10px 14px 52px;border-radius:16px;background:radial-gradient(120% 100% at 8% 20%,rgba(255,214,112,.62),rgba(255,238,194,.45) 56%,rgba(255,246,220,.3))}
+.map-note>.wisp-dot{position:absolute;left:12px;top:14px;font-size:22px}
+html.g .map-note h2{margin:4px 0 4px;padding:0;background:none;font:500 1.3rem/1.12 var(--g-display)!important;color:#4a2a14!important;text-shadow:none}
+html.g .map-note p{margin:0 0 10px;font:500 1.1rem/1.32 var(--g-text)!important;color:var(--ink)!important}
+.map-note div{display:flex;flex-wrap:wrap;gap:2px}
+
+/* a phone: the book above, slid from side to side, and the sheet below it */
+@media (max-width:940px) and (orientation:portrait),(max-width:700px){
+ .w-body{--rail:100%;--map-h:min(112vw,50dvh);--tools:52px}
+ .w-desk{background-position:28% 0;background-size:auto calc(var(--mast) + var(--map-h) + var(--tools) + 60px);background-repeat:no-repeat}
+ #map .w-intro{inset:calc(var(--mast) + var(--map-h)) 0 auto;gap:6px;padding:0 6px}
+ html.g .w-intro .w-tool{min-height:38px;padding:.3em .8em;font-size:1rem}
+ #map-help-toggle span,#find-me{display:none!important}
+ #w-dock{inset:calc(var(--mast) + var(--map-h) + var(--tools)) 0 0;width:auto;border-width:16px 14px 10px}
+ #field-book{inset:var(--room-h) 0 0;width:auto;border-width:16px 14px 10px;padding:0 4px calc(var(--foot) + 4px)}
+ html.g #location #location-title{font-size:1.6rem!important;margin:2px 0 4px}
+ html.g #location :is(#location-copy,#location-note){font-size:1.08rem!important;line-height:1.3!important;margin:0 0 5px}
+ html.g #room-key .w-obj{min-height:52px;padding-block:4px}
+ #walk-next{right:14px;left:14px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
+ #walk-next a{min-height:50px}
+ #stage-cut{display:none}
+ .w-help-copy{bottom:auto;top:calc(100% - 2px);left:0;padding:10px 0 0}
+ #w-world:not(.gl) .w-pin b{font-size:12.500px}
+}
+/* the book uses each place's own short name; a small screen uses a single word */
+#w-world.gl .w-tag,#w-world:not(.gl) :is(.w-full,.w-short){display:none!important}
+@media (max-width:1040px){#w-world:not(.gl) .w-tag{display:none!important}#w-world:not(.gl) .w-short{display:inline!important}}
+@media (max-height:540px) and (orientation:landscape){.w-body{--rail:310px;--tools:50px}#map-help-toggle span{display:none}html.g .w-intro .w-tool{min-height:36px;font-size:.96rem;padding:.3em .8em}}
+@media (prefers-reduced-motion:reduce){.pb,.pb-pop,.pb-cut,.pb.swing .pb-half.l,.w-tool,.w-cut,.w-pin b{transition:none!important}}

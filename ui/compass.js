@@ -64,7 +64,7 @@
       }
     }
     here();addEventListener("hashchange",here);
-    if(!nested&&["character","atlas"].includes(page)){
+    if(!nested&&page==="character"){
       const spot=document.getElementById(page+"-title");
       if(!spot)return;
       const strip=document.createElement("div");

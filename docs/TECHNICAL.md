@@ -10,6 +10,65 @@ Both work, including the 3D map and the star sky. When opened from disk the map 
 painting from ui/world-tex.js (the same image as a data URL), because browsers block image files from
 WebGL on file://. Add ?flat to map.html to force the painted 2D map.
 
+## Soft layers and the first visit (23 Dec 2026)
+
+**The paintings.** A scene is one of the Garden's own paintings parted into four layers, `art/layers/<scene>-0..3.webp`,
+back to front. Each layer melts into the one behind it, with no outline, and at rest the four add up to the painting.
+`GardenLayers.mount(host, scene, options)` in `ui/layers.js` lays them over the flat painting, which stays underneath, so
+a missing file costs only depth. They lean with the pointer, drift a little by themselves, and come forward when someone
+walks in. Anyone who asks for less motion or less data gets the flat painting. They are used for the arch and the Quiet
+Grove (`index.html`), the opening, the desk behind the Atlas, the home page's galleries, and the entrance and room of all
+13 places (`ui/journey.js`, where the layers, the painted doorway and the hotspots share one box, so everything lines up at
+any size). `walk` steps forward into the picture and `pass` slides the scenery across, nearest quickest.
+`GardenTrail.spot` in `ui/paths.js` says where the way in is on each place's painting.
+
+**Parting one.** Rough outlines live in `tools/layers/scenes.json`, in % of the picture. Then:
+
+    pip install opencv-contrib-python-headless numpy pillow
+    python tools/layers/cut.py <scene>
+
+The script moves each outline on to the painted edge, by up to 2% across and 4% down, so keep an outline at least that
+far from small things such as a lantern, or they are cut in two. It invents nothing: what a nearer layer hides is filled
+with the colours beside it. A scene with people in it takes a `"hair"` value: the outlines grow by that much and what lies
+behind each head is cleaned, so no hair is seen twice when the layers part. When a painting in `art/` changes, part its scene
+again.
+
+`tools/layers/yours.py` puts together the pictures under "Make it yours" that no painting covers (the Wardrobe, walking
+together, an AI familiar): the site's own figures and familiars, photographed on a clear ground from `tools/shots/`, in the
+site's own 3D vistas. `art/yours/mirror.webp` is a photograph of `world/character.html`. The fox at the arch is
+the Garden's own (`art/fox/guide.webp`), parted by `tools/layers/fox.py` so its tail, head and paw can move.
+
+**The first visit.** The arch leads someone new to `index.html#story`, `#story-2` and `#story-3`, then `atlas.html`, then
+`map.html`. Each page has its own address, so Back works. `garden-storybook-v1` (`{ read, atlas }`) remembers the visit:
+after it the arch goes straight to the map, the Atlas shows "This is your Atlas" only once, and the map suggests the Atlas
+to anyone who hasn't met it. Someone who already keeps things here skips all of it. The first line written in the Atlas is
+kept in `atlas-reflection-pool-v1` like any other. Old addresses (`#grove`, `#welcome`) still work, and Lumina's welcome
+plays at `index.html#meet-lumina`. These three pages carry `class="g"` on `<html>`, so the shared look is on from the
+first frame; other pages wait for `ui/garden-ui.js` to add it.
+
+## The open books (23 Dec 2026)
+
+Everything here is drawn from the Garden's own paintings by the scripts in `tools/book/`; nothing is a photograph of paper.
+Run one again only when the painting it reads changes.
+
+- **`GardenBook(el)`** (`ui/book.js`, `ui/book.css`): an open book with bookmarks, for the opening (`index.html#story`) and
+  the Atlas. `turn(spread)` turns a real curling page, `open()` swings the cover open, and `wake()` lets a book already lying
+  open in a painting come to life. Asked for while a page still turns, it hurries that one and then turns to the last thing
+  asked for. Animations wait for a slow picture instead of skipping. `bind.py` draws the pages and cover, `ink.py` the small
+  ink drawings, `tiles.py` the Atlas's tiles.
+- **The Atlas** (`atlas-sheet.js`, `ui/atlas.css`): the first spread is the dashboard, each chapter is a spread with its own
+  address (`#pool`, `#keep` ...). It only reads what is kept, apart from the line written on its first page.
+- **`GardenWisp`** (`ui/wisp.js`): a guided tour of any page. It flies to each stop, scrolls there, dims everything else and
+  says one line. Its words are the wisp's, not Lumina's, so they have no voice clips.
+- **`GardenPopbook`** (`ui/popbook.js`, pieces in `ui/popup-pieces.js`): the map as a pop-up book in plain CSS 3D, no WebGL.
+  `popup.py` cuts the places out of the map painting, `desk.py` draws the writing desk. The cover opens once in a visit
+  (sessionStorage `garden-map-opened`). `map.html?3d` still opens the 3D map. A visit that starts inside a place
+  (`map.html#arrive-pool`) shows that place's painting from the first moment (`w-inside`).
+- **`GardenGallery(host, items)`** (`ui/gallery.js`): one thing at a time in a hollow cut into the page (`niche.py`), used
+  twice on the home page. It moves on by itself every nine seconds, waits for the mouse, the keyboard, the pause button or
+  when out of sight, stops once someone uses it by touch, and never starts for anyone who asks for less motion. Without
+  scripts the "Make it yours" list is plain links.
+
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns
   (one on phones): your **card** (exactly what others see, with your familiar on the corner of your picture and
@@ -257,6 +316,10 @@ Three.js bundled in, so they run without a server. After editing world3d.js or s
 
     npx esbuild@0.24.0 ui/src/world-entry.js --bundle --format=iife --minify --outfile=ui/world3d.bundle.js
     npx esbuild@0.24.0 ui/sky3d.js --bundle --format=iife --minify --outfile=ui/sky3d.bundle.js
+
+ui/garden-profile.js is built from ui/src/garden-profile.js. Keep `--global-name`, or joining stops working on every page:
+
+    npx esbuild@0.24.0 ui/src/garden-profile.js --bundle --format=iife --minify --global-name=GardenProfile --outfile=ui/garden-profile.js
 
 ui/world-tex.js is art/world.webp as base64; regenerate it if that painting changes.
 

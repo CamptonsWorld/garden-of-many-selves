@@ -1,5 +1,5 @@
 /* The Living Map (v2) · journey controller
-   Map (3D world, with a flat fallback) → place entrance → room → activity.
+   Map (a pop-up book, with an optional 3D relief view) → place entrance → room → activity.
    Keeps the original hash routes: #map, #arrive-<place>, #room-<place>. */
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
@@ -27,7 +27,7 @@ const objects={
  atlas:[["Scribbled field notes","Open Daily Tending journal prompts","daily","✎",29,74],["Pressed flower","Open the Herbarium","flowers:saved","❀",64,55],["Emerald ribbon","Open the Personal Atlas","atlas","▤",53,39]]
 };
 const worlds={cove:"cove",self:"index",oracle:"oracle",grove:"grove",pool:"pool",moon:"moon",intuition:"observatory",water:"water",sun:"sun",library:"library",atlas:"atlas",crypt:"crypt",labyrinth:"labyrinth"}; // places that can be visited in 3D: world/<page>.html
-const approachSpot={campfire:[50,56],cove:[49,54],pool:[51,55],intuition:[58,48],sun:[51,51],grove:[57,56],self:[52,62],moon:[57,52],library:[56,51],water:[47,48],oracle:[54,55],crypt:[65,49],labyrinth:[50,54],atlas:[52,58]};
+const approachSpot=GardenTrail.spot;
 // the painted entrance in each path picture: centre and size, as % of the picture
 const portals={campfire:{t:"glow",x:50,y:53,w:16,h:14},cove:{t:"glow",x:49,y:56,w:24,h:25},self:{t:"door",x:50.94,y:57.45,w:3.4,h:8.1},intuition:{t:"arch",x:59,y:33,w:9,h:20},sun:{t:"arch",x:52,y:34,w:16,h:22},grove:{t:"glow",x:55,y:46,w:14,h:10},
  moon:{t:"ring",x:60,y:39,w:20,h:46},library:{t:"arch",x:58,y:41,w:11,h:26},water:{t:"water",x:44,y:24,w:12,h:16},oracle:{t:"glow",x:57,y:45,w:16,h:12},
@@ -88,59 +88,18 @@ function remember(id){
 refreshProgress();
 const isMist=id=>id!=="self"&&!visited.has(id);
 
-/* ---------------------------------------------------------- flat fallback */
-function flatWorld(){
- const box=$("w-world"),img=$("w-flat-img");let s=1,ox=0,oy=0,base=1,busy=false,zoomed=false,move=0;
- const nat={w:2400,h:1600};
- // The mist shares the painting's coordinates and transform, including on zoom and drag.
- const haze=document.createElement("div");
- haze.className="w-haze";
- haze.style.width=nat.w+"px";haze.style.height=nat.h+"px";
- img.after(haze);
- function fit(){const w=box.clientWidth,h=box.clientHeight;base=Math.min(w/nat.w,h/nat.h);if(!busy){zoomed=false;s=base;ox=(w-nat.w*s)/2;oy=(h-nat.h*s)/2}apply()}
- function apply(){img.style.height=nat.h+"px";img.style.width=nat.w+"px";haze.style.transform=img.style.transform="translate3d("+ox+"px,"+oy+"px,0) scale("+s+")"}
- function anim(ts,tx,ty,ms){const token=++move;
- if(ms<=1){busy=false;s=ts;ox=tx;oy=ty;apply();api.onframe?.();return Promise.resolve()}
- busy=true;const f={s,ox,oy},t0=performance.now();return new Promise(r=>{(function st(n){if(token!==move){r();return}const k=Math.max(0,Math.min(1,(n-t0)/ms)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;s=f.s+(ts-f.s)*e;ox=f.ox+(tx-f.ox)*e;oy=f.oy+(ty-f.oy)*e;apply();api.onframe?.();if(k<1)requestAnimationFrame(st);else{busy=false;r()}})(performance.now())})}
- function to(px,py,k){const w=box.clientWidth,h=box.clientHeight,ss=base*k;return[ss,w/2-px/100*nat.w*ss,h/2-py/100*nat.h*ss]}
- let drag=null;
- box.addEventListener("pointerdown",e=>{if(world!==api||!zoomed||busy||!e.isPrimary)return;drag={x:e.clientX,y:e.clientY,ox,oy,moved:false}});
- addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return;
- drag.moved=true;
- const pan=(value,space)=>space>=0?space/2:Math.min(0,Math.max(space,value));
- ox=pan(drag.ox+dx,box.clientWidth-nat.w*s);oy=pan(drag.oy+dy,box.clientHeight-nat.h*s);apply();api.onframe?.()});
- addEventListener("pointerup",()=>drag=null);addEventListener("pointercancel",()=>drag=null);const refit=()=>{fit();api.onframe?.();api.onzoom?.(zoomed)};
- if(window.ResizeObserver)new ResizeObserver(refit).observe(box);
- addEventListener("resize",refit);
- window.visualViewport?.addEventListener("resize",refit);
- const api={
-  project(id){const p=places[id];return{x:ox+p[8]/100*nat.w*s,y:oy+p[9]/100*nat.h*s,on:true}},
-  projectPct(x,y){return{x:ox+x/100*nat.w*s,y:oy+y/100*nat.h*s}},
-  hover(){},
-  setMist(list){
-   haze.replaceChildren();
-   for(const {id,amount} of list){
-    if(!amount)continue;
-    const p=places[id],cloud=document.createElement("span");
-    cloud.className="w-mist";cloud.dataset.mist=id;
-    cloud.style.left=p[8]+"%";cloud.style.top=p[9]+"%";
-    haze.append(cloud);
-   }
-  },
-  land(){++move;busy=zoomed=false;fit()},
-  overview(ms=380){zoomed=false;const w=box.clientWidth,h=box.clientHeight;return anim(base,(w-nat.w*base)/2,(h-nat.h*base)/2,ms)},
-  closer(ms=450,id){zoomed=true;const p=places[id||"self"];return anim(...to(p[8],p[9],1.9),ms)},
-  flyTo(id,ms=1200){const p=places[id];return anim(...to(p[8],p[9],4.2),ms)},
-  fromPlace(id,ms=1200){const p=places[id];[s,ox,oy]=to(p[8],p[9],4.2);apply();return this.overview(ms)},
-  intro(ms=1600){[s,ox,oy]=to(50,50,.38);apply();return this.overview(ms)},
-  pause(){},wasDrag(){return !!(drag&&drag.moved)},get zoomed(){return zoomed},onframe:null
- };
- fit();return api;
-}
+/* ---------------------------------------------------------- the pop-up book */
+// where each name tag rests, px of the painting: at the foot of its cut-out and clear of its neighbours
+const tags={self:[629,574],intuition:[775,280],pool:[372,308],grove:[249,540],library:[302,788],crypt:[612,806],water:[930,822],labyrinth:[966,572],sun:[1215,284],moon:[1216,524],campfire:[1424,574],oracle:[1294,752],cove:[1262,934]};
+// the golden path, in the painting's own px, so that it can lie on the page
+const wayOnPage=()=>trail.path(here,id=>({x:places[id][8]*15.36,y:places[id][9]*10.24}),(x,y)=>({x:x*15.36,y:y*10.24}));
 
 /* -------------------------------------------------------------- the world */
 let world=null;const worldBox=$("w-world");
-const pinEls={};
+const pinEls={},chipEls={};
+// a place lights up wherever it is shown: its cut-out, its name and its line in the list
+function light(id,on){pinEls[id].classList.toggle("on",on);chipEls[id].classList.toggle("on",on);world?.hover(on?id:null)}
+let lit=null;const lightOne=id=>{if(lit&&lit!==id)light(lit,false);lit=id;if(id)light(id,true)};
 // A drag or pinch can start on the artwork. Only a tap follows a path.
 let pressed=null,gesture=false;
 worldBox.addEventListener("pointerdown",e=>{
@@ -241,35 +200,36 @@ function placeNames(pins,w,h){
   label.style.pointerEvents=placed?"auto":"none";
  }
 }
-function labelPin(button,name,short,description){
+function labelPin(button,id,name,short,description){
  // "Fire" must also be a standalone word for speech commands on narrow maps.
  const spoken = short && !name.split(/\s+/).includes(short) ? short+" · "+name : name;
  button.setAttribute("aria-label",spoken);
- button.innerHTML='<svg class="landmark" width="1" height="1" aria-hidden="true"><path/></svg> <b><span class="w-full">'+name+'</span><span class="w-short">'+short+'</span></b>';
+ button.innerHTML='<svg class="landmark" width="1" height="1" aria-hidden="true"><path/></svg> <b><i class="w-seal">'+trail.icon(id)+'</i><span class="w-full">'+name+'</span><span class="w-tag">'+places[id][2]+'</span><span class="w-short">'+short+'</span></b>';
  button.setAttribute("aria-description","Walk to "+name+". "+description);
 }
+// a place's own cut-out from the pop-up book, small enough for a list
+function cutOut(id,w,h){
+ const D=window.GardenPopup,p=D.pieces.find(p=>p.id===id),a=p.at[2]*D.k,b=p.at[3]*D.k,s=Math.min(w/a,h/b),px=v=>(v*s).toFixed(1)+"px";
+ return '<i class="w-cut" style="width:'+w+'px;height:'+h+'px"><i style="width:'+px(a)+';height:'+px(b)+';background-size:'+px(D.sheet[0])+' '+px(D.sheet[1])+';background-position:-'+px(p.cut[0])+' -'+px(p.cut[1])+'"></i></i>';
+}
 function buildPins(){
- trail.loop.forEach((id,i)=>{
-  const p=places[id],name=p[1],n=i+1;
+ trail.loop.forEach(id=>{
+  const p=places[id],name=p[1];
   const b=document.createElement("button"),c=document.createElement("button"),li=document.createElement("li");
   b.type=c.type="button";b.className="w-pin";c.className="w-chip";b.dataset.place=c.dataset.place=id;
-  labelPin(b,name,({intuition:"Star",labyrinth:"Labyrinth"})[id]||trail.short[id],trail.invitation[id]);
-
+  labelPin(b,id,name,({intuition:"Star",labyrinth:"Labyrinth"})[id]||trail.short[id],trail.invitation[id]);
   c.setAttribute("aria-description","Enter "+name+".");
-  c.style.backgroundImage="url('"+G.thumb(id,"path")+"')";
-  c.innerHTML="<small>"+n+"</small> <span>"+name+" <em>"+trail.invitation[id]+"</em></span>";
+  c.innerHTML=cutOut(id,76,58)+'<span><b>'+name+'</b> <em>'+trail.invitation[id]+'</em></span><i class="w-seal">'+trail.icon(id)+'</i>';
   for(const el of [b,c]){
-   function light(on){b.classList.toggle("on",on);c.classList.toggle("on",on);world?.hover(on?id:null)}
-   el.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")light(true)});
-   el.addEventListener("pointerleave",()=>light(false));
-   el.addEventListener("focus",()=>light(true));
-   el.addEventListener("blur",()=>light(false));
+   el.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")lightOne(id)});
+   el.addEventListener("pointerleave",()=>lightOne(null));
+   el.addEventListener("focus",()=>lightOne(id));
+   el.addEventListener("blur",()=>lightOne(null));
   }
   if(id==="campfire")b.classList.add("fire-pin");
   b.onclick=()=>travel(id);c.onclick=()=>location.hash="room-"+id;
-  $("w-pins").append(b);pinEls[id]=b;li.append(c);$("destinations").append(li);
+  $("w-pins").append(b);pinEls[id]=b;chipEls[id]=c;li.append(c);$("destinations").append(li);
  });
- document.querySelectorAll(".w-dock-arrow").forEach(a=>a.onclick=()=>$("destinations").scrollBy({left:+a.dataset.dir*360,behavior:"smooth"}));
  syncMist();
 }
 function syncMist(){
@@ -281,18 +241,33 @@ function syncMist(){
   for(const anim of light.getAnimations())anim.currentTime=0;
  }
  for(const [id,el] of Object.entries(pinEls))el.classList.toggle("quest-next",id===next);
- $("where-now").innerHTML=(current?"You’re at <strong>"+places[current][1]+"</strong><br>":"")+'<a href="#arrive-'+next+'">Follow the light · '+(trail.loop.indexOf(next)+1)+' / 13 · '+places[next][1]+' →</a>';
+ $("where-now").innerHTML=(current?'<p class="way-you"><i class="wisp-dot" aria-hidden="true"></i>You’re at '+places[current][1]+'</p>':"")+
+  '<a href="#arrive-'+next+'">'+cutOut(next,132,104)+'<span><small>Next on the golden path</small> <b>'+places[next][1]+'</b> <em>'+trail.invitation[next]+'</em> <u class="w-tool go">Walk there <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6.500L18 12l-5.500 5.500"/></svg></u></span></a>';
  document.querySelectorAll("[data-place]").forEach(el=>{
   if(el.dataset.place===current)el.setAttribute("aria-current","location");
   else el.removeAttribute("aria-current");
  });
  for(const id in pinEls){pinEls[id].classList.toggle("mist",isMist(id));pinEls[id].classList.toggle("visited",visited.has(id))}
- document.querySelectorAll(".w-chip[data-place]").forEach(c=>c.classList.toggle("mist",isMist(c.dataset.place)));
+ for(const id in chipEls){chipEls[id].classList.toggle("mist",isMist(id));chipEls[id].classList.toggle("visited",visited.has(id))}
  // Twelve shader slots, one per discoverable stop. The Tree never needs a slot.
  world?.setMist(trail.loop.filter(id=>id!=="self").map(id=>({id,amount:isMist(id)?1:0})));
+ flat?.way(wayOnPage(),next,current);
 }
 function positionPins(){
  if(!world)return;const w=worldBox.clientWidth,h=worldBox.clientHeight;
+ $("find-me").hidden=!world.zoomed;
+ // on the book, every name is a paper tag at the foot of its cut-out
+ if(world===flat){
+  worldBox.classList.toggle("small",world.small);
+  for(const id in pinEls){
+   const s=world.project(id),el=pinEls[id],seen=s.x>4&&s.x<w-4&&s.y>4&&s.y<h-4;
+   el.hidden=false;el.style.transform="translate3d("+s.x.toFixed(1)+"px,"+s.y.toFixed(1)+"px,0) translate(-50%,-50%)";
+   if(el.tabIndex!==(seen?0:-1))el.tabIndex=seen?0:-1;
+  }
+  const top=world.crown(here),mark=$("w-here");
+  mark.hidden=false;mark.style.transform="translate3d("+top.x.toFixed(1)+"px,"+(top.y+7).toFixed(1)+"px,0) translate(-50%,-100%)";
+  return;
+ }
  const pins=[];
  for(const id in pinEls){
   const s=world.project(id),el=pinEls[id];
@@ -317,20 +292,20 @@ function positionPins(){
  for(const key of ["lantern-shadow","lantern-next","lantern-glow"]){
   const path=$(key);if(path.getAttribute("d")!==line)path.setAttribute("d",line);
  }
- $("find-me").hidden=!world.zoomed;
 }
-function setZoomUI(z){$("overview").setAttribute("aria-pressed",String(!z));$("zoom").setAttribute("aria-pressed",String(z))}
-$("overview").onclick=()=>{world?.overview(reduce.matches?1:480);setZoomUI(false)};
-$("zoom").onclick=()=>{world?.closer(reduce.matches?1:480,here!=="door"?here:"self");setZoomUI(true)};
+function setZoomUI(z){$("overview").setAttribute("aria-pressed",String(world?.whole??!z));$("zoom").setAttribute("aria-pressed",String(z))}
+$("overview").onclick=async()=>{const seen=world?.overview(reduce.matches?1:760,true);$("overview").setAttribute("aria-pressed","true");$("zoom").setAttribute("aria-pressed","false");await seen;setZoomUI(world.zoomed)};
+$("zoom").onclick=()=>{world?.closer(reduce.matches?1:760,here!=="door"?here:"self");setZoomUI(true)};
 $("find-me").onclick=$("zoom").onclick;
 
 /* ---------------------------------------------------------- full-screen scene */
 const loc=$("location"),layers=[$("w-layer-a"),$("w-layer-b")];let front=0,active=null,stage="map",activeObject=null,walking=false;
-function cover(img,nw,nh,focus){
+function cover(img,nw,nh,focus,over=1){
  const W=$("scene").clientWidth,H=$("scene").clientHeight,s=Math.max(W/nw,H/nh),w=nw*s,h=nh*s;
  const fx=focus?focus[0]/100:.5,fy=focus?focus[1]/100:.5;
  const left=Math.min(0,Math.max(W-w,W/2-w*fx)),top=Math.min(0,Math.max(H-h,H/2-h*fy));
- const box={left,top,w,h};if(img){img.style.cssText+=";width:"+w+"px;height:"+h+"px;left:"+left+"px;top:"+top+"px"}return box}
+ const box={left:left-w*(over-1)*.5,top:top-h*(over-1)*.55,w:w*over,h:h*over};if(img)place(img,box);return box}
+const place=(el,b)=>{el.style.left=b.left+"px";el.style.top=b.top+"px";el.style.width=b.w+"px";el.style.height=b.h+"px"};
 const cache=new Map();
 function load(src){if(cache.has(src))return cache.get(src);const pr=new Promise(r=>{const i=new Image();i.decoding="async";i.onload=()=>{(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>r(i))};i.onerror=()=>r(i);i.src=src});cache.set(src,pr);return pr}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -361,24 +336,41 @@ function setCohesionScene(key){
  panel.ontoggle=scene?()=>{if(panel.open&&!img.hasAttribute("src"))img.src="art/cohesion/"+scene[0]+".webp";}:null;
 }
 function roomArt(id){return id==="crypt"?"crypt-goddess":id==="oracle"?"oracle-refined-room":id+"-room"}
-function prefetch(id){if(!places[id])return;load("art/"+pathArt(id)+".webp");if(id!=="atlas")load("art/"+id+"-aerial.webp");load("art/"+roomArt(id)+".webp")}
+function prefetch(id){if(!places[id])return;load("art/"+pathArt(id)+".webp");load("art/"+roomArt(id)+".webp");
+ if(id!=="atlas"&&world===globe)load("art/"+id+"-aerial.webp");if(window.GardenLayers?.on)for(const s of[pathArt(id),roomArt(id)])GardenLayers.files(s).forEach(load)}
+function clearDepth(layer){layer._deep?.scene.remove();layer._deep?.box.remove();layer._deep=null;layer.classList.remove("deep")}
 async function show(src,cls,focus,opts={}){
- const current=turn;
+ const current=turn,root=document.documentElement;
+ if(root.classList.contains("w-inside")){cls="kb";opts={...opts,now:false}} // its small copy is here already: it only comes into focus
  let i=await Promise.race([load(src),wait(opts.patience??220).then(()=>null)]),used=src;
  if(!i||!i.naturalWidth){i=await load(smallOf(src));used=smallOf(src)}
  if(current!==turn)return null;
  const next=layers[front^1],cur=layers[front];const img=next.querySelector("img");
  img.src=used;img.alt=opts.alt||"";next.className="w-layer";["--ox","--oy","--near"].forEach(k=>next.style.removeProperty(k));
- const box=cover(img,i.naturalWidth||1440,i.naturalHeight||810,focus);
- next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus];placePortal(next,opts.portal,box,used);
+ // a painting that has been parted into layers drifts gently: the layers lie over the painting, and both are drawn a
+ // little larger than the window so their edges stay out of sight
+ const scene=src.replace(/^art\/|\.webp$/g,""),deep=!!window.GardenLayers?.on&&GardenLayers.has(scene);
+ next._nat=[i.naturalWidth||1440,i.naturalHeight||810,focus,deep?1.075:1];
+ const box=cover(img,...next._nat);
+ clearDepth(next);
+ if(deep){
+  const db=document.createElement("div");db.className="w-depth";place(db,box);next.append(db);next.classList.add("deep");
+  const mine=next._deep={box:db,scene:GardenLayers.mount(db,scene,{over:1,at:focus?focus[0]+"% "+focus[1]+"%":"50% 50%"})};
+  mine.scene.ready.then(ok=>{if(!ok&&next._deep===mine)clearDepth(next)});
+ }
+ placePortal(next,opts.portal,box,used);
  if(used!==src)load(src).then(f=>{if(f.naturalWidth&&img.getAttribute("src")===used){img.src=src;next.querySelector(".p-leaf")?.style.setProperty("background-image","url('"+src+"')")}});
- next.offsetWidth;next.classList.add("on",cls||"kb");cur.classList.remove("on");setTimeout(()=>{if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove()}},1100);front^=1;return box}
+ if(opts.now)next.style.transition="none";
+ next.offsetWidth;next.classList.add("on",cls||"kb");if(opts.now)setTimeout(()=>next.style.transition="",60);cur.classList.remove("on");setTimeout(()=>{root.classList.remove("w-inside");if(!cur.classList.contains("on")){cur.className="w-layer";cur.querySelector(".w-pbox")?.remove();clearDepth(cur)}},1100);front^=1;return box}
 
 /* painted portals: the entrance in the picture is the way in */
 function placePortal(layer,id,box,src){
  layer.querySelector(".w-pbox")?.remove();const P=id&&portals[id];if(!P)return;
- const pb=document.createElement("div");pb.className="w-pbox";pb.style.cssText="left:"+box.left+"px;top:"+box.top+"px;width:"+box.w+"px;height:"+box.h+"px";
- const b=document.createElement("button");b.type="button";b.className="w-portal "+P.t;b.style.cssText="--x:"+P.x+";--y:"+P.y+";--w:"+P.w+";--h:"+P.h;b.setAttribute("aria-label",places[id][5]);
+ const pb=document.createElement("div");pb.className="w-pbox";place(pb,box);
+ const b=document.createElement("button");b.type="button";b.className="w-portal "+P.t;
+ // a painted door only lines up with the layers at rest, so they settle while someone is at the door
+ if(P.t==="door")for(const[on,off]of[["pointerenter","pointerleave"],["focus","blur"]]){b.addEventListener(on,()=>layer._deep?.scene.level());b.addEventListener(off,()=>{if(!portalBusy)layer._deep?.scene.level(false)})}
+ b.style.cssText="--x:"+P.x+";--y:"+P.y+";--w:"+P.w+";--h:"+P.h;b.setAttribute("aria-label",places[id][5]);
  let inner='<span class="p-light"></span>';
  if(P.t==="door"){const x0=P.x-P.w/2,y0=P.y-P.h/2;inner='<span class="p-glow"></span><span class="p-leaf" style="background-image:url(\''+src+'\');background-size:'+(10000/P.w).toFixed(2)+'% '+(10000/P.h).toFixed(2)+'%;background-position:'+(x0/(100-P.w)*100).toFixed(3)+'% '+(y0/(100-P.h)*100).toFixed(3)+'%"></span>'}
  if(P.t==="water")inner+='<span class="p-rip"></span><span class="p-rip"></span><span class="p-rip"></span>';
@@ -394,7 +386,7 @@ async function openPortal(id){
  const current=turn,proceed=()=>{if(current===turn)location.hash="room-"+id};
  prefetch(id);
  if(reduce.matches||!P||!btn){proceed();return}
- portalBusy=true;loc.classList.add("portal");
+ portalBusy=true;loc.classList.add("portal");L._deep?.scene.level(); // bring the layers to rest so the painted doorway lines up
  const near=Math.min(4.6,Math.max(1.5,38/Math.max(P.h,P.w*.6)));
  L.style.setProperty("--ox",P.x+"%");L.style.setProperty("--oy",P.y+"%");L.style.setProperty("--near",near);
  L.classList.remove("kb","rise");btn.classList.add("opening");L.offsetWidth;L.classList.add("near");
@@ -417,13 +409,13 @@ function layoutSpots(box){
  s.style.setProperty("--crop-left",-box.left+"px");
  s.style.setProperty("--crop-right",($("scene").clientWidth-box.left)+"px");
 }
-function layoutScene(){const L=layers[front];if(!loc.hidden&&L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);const pb=L.querySelector(".w-pbox");if(pb)pb.style.cssText="left:"+b.left+"px;top:"+b.top+"px;width:"+b.w+"px;height:"+b.h+"px"}}
+function layoutScene(){const L=layers[front];if(!loc.hidden&&L._nat){const b=cover(L.querySelector("img"),...L._nat);if(stage==="room")layoutSpots(b);for(const el of[L.querySelector(".w-pbox"),L._deep?.box])if(el)place(el,b)}}
 if(window.ResizeObserver)new ResizeObserver(layoutScene).observe($("scene"));else addEventListener("resize",layoutScene);
 function focusFor(id,inside){const o=objects[id];if(!inside||!o)return approachSpot[id];const xs=o.map(x=>x[4]),ys=o.map(x=>x[5]);return[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2]}
 
 /* scene drag (when the painting is wider than the screen) */
 (()=>{let d=null;const sc=$("scene");sc.addEventListener("pointerdown",e=>{if(e.target.closest("button,a")||portalBusy)return;const L=layers[front];const img=L.querySelector("img");d={x:e.clientX,l:parseFloat(img.style.left)||0,w:parseFloat(img.style.width)||innerWidth}});
- addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(sc.clientWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";const pb=L.querySelector(".w-pbox");if(pb)pb.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
+ addEventListener("pointermove",e=>{if(!d)return;const L=layers[front],img=L.querySelector("img");const nl=Math.min(0,Math.max(sc.clientWidth-d.w,d.l+e.clientX-d.x));img.style.left=nl+"px";for(const el of[L.querySelector(".w-pbox"),L._deep?.box])if(el)el.style.left=nl+"px";if(stage==="room")$("room-hotspots").style.left=nl+"px"});addEventListener("pointerup",()=>d=null)})();
 
 function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
@@ -489,6 +481,7 @@ function setRoomLinks(id){
   host.querySelector("span").textContent=spring?"Dani · Sessions":"Dani · Cards";
  }
  const n=trail.loop.indexOf(id);
+ $("stage-cut").innerHTML=n<0?"":cutOut(id,150,104);
  $("location-stage").textContent=(n<0?"Your field book":"Stop "+(n+1)+" of "+trail.loop.length)+(stage==="arrive"?" · Entrance":"");
  const back=$("walk-back"),on=$("walk-on");
  const a=n>=0?trail.adjacent(id,-1):"library",b=n>=0?trail.adjacent(id,1):"self";
@@ -499,7 +492,7 @@ function setRoomLinks(id){
  const in3d=$("location-3d");in3d.hidden=!worlds[id];if(worlds[id]){in3d.href="world/"+worlds[id]+".html";in3d.textContent=id==="self"?"Walk in 3D ✦":"Enter 3D ✦"}
 }
 async function enterPlace(id,{walk=false}={}){
- const current=turn,p=places[id];active=p;stage="arrive";
+ const current=turn,p=places[id],now=loc.hidden;active=p;stage="arrive"; // now: straight from the map, so only the page itself fades in
  loc.hidden=false;loc.className="w-loc arrive";$("map").hidden=true;prefetch(id);
  $("location-stage").textContent="Entrance";$("location-title").textContent=p[1];$("location-copy").textContent=p[3];$("location-note").textContent=p[4];$("location-note").hidden=false;
  $("midnight-gate")?.remove();
@@ -516,14 +509,14 @@ async function enterPlace(id,{walk=false}={}){
  dismissActivity();G.sound.scene(scenes[id],id);G.lumina.set([lumina[id][0],lumina[id][1],["map.html","grove:aerial","Back to the whole map","See every place at once."]]);
  if(walk&&!reduce.matches&&id!=="atlas"){await show("art/"+id+"-aerial.webp","aerial",null,{patience:120});await wait(390)}
  if(active!==p||current!==turn)return;
- await show("art/"+pathArt(id)+".webp","rise",approachSpot[id],{alt:p[1]+" viewed from the approaching path",portal:id});
+ await show("art/"+pathArt(id)+".webp","rise",approachSpot[id],{alt:p[1]+" viewed from the approaching path",portal:id,now});
  if(current!==turn)return;
  world?.pause(true);
  $("location-title").focus({preventScroll:true});
 }
 async function enterRoom(id,{animate=true}={}){
  const current=turn,p=places[id];active=p;dismissActivity();$("room-hotspots").hidden=true;
- if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];img.style.setProperty("--ox",ax+"%");img.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");
+ if(animate&&stage==="arrive"&&!reduce.matches&&!skipZoom){const L=layers[front],img=L.querySelector("img"),[ax,ay]=approachSpot[id];L.style.setProperty("--ox",ax+"%");L.style.setProperty("--oy",ay+"%");L.classList.remove("kb","rise");L.classList.add("zoom");L._deep?.scene.walk(1050);
   const f=$("w-flash"),b=img.getBoundingClientRect();f.style.setProperty("--fx",(b.left+b.width*ax/100)+"px");f.style.setProperty("--fy",(b.top+b.height*ay/100)+"px");f.classList.remove("go");f.offsetWidth;f.classList.add("go");G.sound.ui("whoosh");
   await new Promise(r=>setTimeout(r,720))}
  if(current!==turn)return;
@@ -557,27 +550,32 @@ function route(){
  const treeFlight=params.get("from")==="door"&&m?.[1]==="room"&&id==="self"&&firstFlight&&!reduce.matches;
  const target=Object.hasOwn(places,id)&&!treeFlight;
  setCohesionScene(target?m[1]+"-"+id:null);
- if(!$("w-flat-img").hasAttribute("src"))$("w-flat-img").src=window.gardenMap.image;
  $("map").hidden=target;
+ if(target)document.documentElement.style.setProperty("--first-at",focusFor(id,m[1]==="room").map(v=>v.toFixed(1)+"%").join(" "));
+ else document.documentElement.classList.remove("w-inside");
  worldBox.inert=!!(target);
  worldBox.setAttribute("aria-hidden",String(worldBox.inert));
  world?.pause(target);
+ // the first look at the map in a visit opens the book from its cover; after that it already lies open
+ if(firstFlight&&!treeFlight){let first=!target;try{first&&=!sessionStorage.getItem("garden-map-opened");if(!target)sessionStorage.setItem("garden-map-opened","1")}catch{}flat.open(first)}
+ const left=stage!=="map"&&active?active[0]:null;
  if(target){
   const via=walkFrom===id;walkFrom=null;
-  return m[1]==="arrive"?enterPlace(id,{walk:via}):enterRoom(id,{animate:stage==="arrive"&&active?.[0]===id});
+  return m[1]==="arrive"?enterPlace(id,{walk:via&&world!==flat}):enterRoom(id,{animate:stage==="arrive"&&active?.[0]===id});
  }
- active=null;stage="map";loc.hidden=true;dismissActivity();
+ active=null;stage="map";dismissActivity();
+ if(left&&!reduce.matches){loc.classList.add("leaving");setTimeout(()=>{if(stage==="map")loc.hidden=true},450)}else loc.hidden=true;
  document.body.dataset.placeId="";
  window.dispatchEvent(new Event("garden:look"));
  G.sound.scene("map");
  G.lumina.set(mapSay);
  refreshProgress();syncMist();setZoomUI(false);positionPins();
- const arrival=firstFlight&&!reduce.matches&&(treeFlight||!location.hash||location.hash==="#map");
  firstFlight=false;
- const auto3D=!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
- if(arrival)descend(turn,auto3D,treeFlight);
+ // the map opens on the book; 3D is one tap away (or ?3d in the address)
+ const auto3D=params.has("3d")&&!$("terrain").hidden&&!params.has("flat")&&!reduce.matches&&!navigator.connection?.saveData;
+ if(treeFlight)descend(turn,auto3D,true);
  else{
-  world.overview(1);
+  if(left&&world===flat&&pinEls[left]&&!reduce.matches)world.fromPlace(left);else if(!world.opening)world.overview(1);
   if(auto3D&&!globe)terrain(true);
  }
  if(!flight)$("map-heading").focus({preventScroll:true});
@@ -589,7 +587,9 @@ async function travel(id){
  if(world&&!reduce.matches){
   worldBox.classList.toggle("following",$("lantern-glow").dataset.to===id);
   worldBox.classList.add("flying");
-  await Promise.race([world.flyTo(id,490),wait(560)]);
+  // over the book, the painting we are flying to is ready before it takes the place of its cut-out
+  if(world===flat)await Promise.all([world.flyTo(id,860),Promise.race([load("art/"+pathArt(id)+".webp"),wait(1500)])]);
+  else await Promise.race([world.flyTo(id,490),wait(560)]);
  }
  if(current!==turn)return;
  walkFrom=id;location.hash="arrive-"+id;walking=false;
@@ -627,7 +627,7 @@ document.addEventListener("keydown",e=>{
  if(stage!=="map")location.hash="map";
 });
 
-/* Draw the complete map immediately. The optional relief view can load independently. */
+/* The pop-up book is there at once. The optional relief view can load independently. */
 let flat,globe,loading=false;
 function attach(view){
  const keepClose=world?.zoomed;
@@ -636,15 +636,15 @@ function attach(view){
  worldBox.classList.toggle("gl",view===globe);
  $("terrain").setAttribute("aria-pressed",String(view===globe));
  $("terrain").textContent=view===globe?"2D":"3D";
+ for(const id in pinEls)pinEls[id].querySelector("b").removeAttribute("style");
  world.onframe=positionPins;world.onzoom=setZoomUI;
  world.pause(stage!=="map");
  if(!flight){
   if(keepClose)world.closer(1,here!=="door"?here:"self");
-  else world.overview(1);
+  else if(!world.opening)world.overview(1);
  }
  syncMist();positionPins();setZoomUI(world.zoomed);
 }
-// The first map view opens through the clouds. Deep links go straight to the room.
 const skipFlight=$("skip-flight");
 skipFlight.onclick=()=>flight?.skip();
 reduce.addEventListener("change",()=>{if(reduce.matches)flight?.skip()});
@@ -655,7 +655,7 @@ async function descend(entry,auto3D,tree=false){
  function finish(complete){
   if(!current())return;
   flight=null;
-  body.classList.remove("w-intro-play","cloud-flight");
+  body.classList.remove("w-intro-play");
   worldBox.classList.remove("flying","following");
   map.inert=worldBox.inert=false;
   skipFlight.hidden=true;
@@ -677,10 +677,9 @@ async function descend(entry,auto3D,tree=false){
  try{
   let preparing=true;
   const ready=auto3D&&!globe?terrain(true,()=>preparing&&current()):Promise.resolve();
-  await Promise.race([Promise.all([ready,$("w-flat-img").decode().catch(()=>{})]),wait(1200)]);
+  await Promise.race([ready,wait(1200)]);
   preparing=false;
   if(!current())return;
-  body.classList.add("cloud-flight");
   await world.intro(3400);
   if(current()&&tree){
    await wait(280);
@@ -706,7 +705,7 @@ async function terrain(automatic=false,canAttach=()=>true){
  }finally{loading=false;button.disabled=false}
 }
 function boot(){
- buildPins();flat=flatWorld();attach(flat);
+ buildPins();flat=GardenPopbook(worldBox,{tags,pick:travel,over:lightOne});attach(flat);
  $("terrain").onclick=()=>terrain();
  if(location.protocol==="file:")$("terrain").hidden=true;
  addEventListener("hashchange",route);
@@ -719,7 +718,8 @@ function restoreMap(){
 }
 addEventListener("storage",e=>{if(e.key===visitedKey||e.key===null)restoreMap()});
 addEventListener("pageshow",e=>{
- if(e.persisted)restoreMap();
+ if(!e.persisted)return;
+ restoreMap();
  if(stage==="map"&&!document.body.classList.contains("w-intro-play")){world?.overview(1);setZoomUI(false)}
 });
 boot();

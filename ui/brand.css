@@ -20,11 +20,11 @@
 
 /* ---------- type ---------- */
 html.g h2,html.g h3{font-family:var(--g-serif);font-weight:500;letter-spacing:0}
-html.g :is(main,.g-glass,.w-panel,.w-card,.w-intro,#g-guide,.g-plaque,.home) :is(p,li,dd):not(.eyebrow):not(.kicker):not(.quest-kicker):not(.field-kicker):not(.g-hero-cue){font-family:var(--g-text);font-size:max(1.08rem,1em);line-height:1.55;color:var(--g-ink)}
+html.g :is(main,.g-glass,.w-panel,.w-card,#g-guide,.g-plaque,.home) :is(p,li,dd):not(.eyebrow):not(.kicker):not(.quest-kicker):not(.field-kicker):not(.g-hero-cue){font-family:var(--g-text);font-size:max(1.08rem,1em);line-height:1.55;color:var(--g-ink)}
 html.g :is(small,.save-note,.s-note,.fine,.flower-status,.state,.review-note){font-family:var(--g-sans)}
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker){display:inline-flex;align-items:center;gap:10px;color:#ecd08f;text-shadow:0 1px 8px #000}
 html.g :is(.eyebrow,.kicker,.quest-kicker,.field-kicker)::before{content:"";flex:none;width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat}
-html.g :is(.g-glass,.g-plaque,.w-panel,.w-intro,.w-objects) h2:not(.g-no-orn){padding-bottom:16px;background:url(orn/divider.svg) left bottom/150px 13px no-repeat}
+html.g :is(.g-glass,.g-plaque,.w-panel,.w-objects) h2:not(.g-no-orn){padding-bottom:16px;background:url(orn/divider.svg) left bottom/150px 13px no-repeat}
 html.g [style*="text-align:center"] h2,html.g .center h2{background-position:center bottom}
 
 /* ---------- buttons: Cinzel lettering, enamel pills, gilded primary ---------- */
@@ -71,7 +71,7 @@ html.g .chapter-card>svg{opacity:.85}
 #g-stage::after{background:radial-gradient(120% 90% at 70% 30%,transparent 0 30%,#06100dcc 100%),linear-gradient(90deg,#06100dcc 0%,#06100d66 38%,transparent 70%),linear-gradient(180deg,#06100d99 0%,transparent 22%,#06100d55 60%,#06100df0 100%)!important}
 
 /* ---------- map and place screens ---------- */
-html.g .w-intro,html.g .w-panel,html.g .w-objects,html.g .w-card,html.g #g-guide{
+html.g .w-panel,html.g .w-objects,html.g .w-card,html.g #g-guide{
  background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/fern.svg) right -26px bottom -26px/min(250px,62%) no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.9),rgba(8,19,15,0.95))!important;border:1px solid rgba(233,201,131,.48)!important;
  box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),inset 0 0 0 6px rgba(233,201,131,.15),0 30px 80px -26px #000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.g .w-panel{padding:clamp(22px,2.6vw,36px) clamp(22px,2.8vw,40px);border-radius:22px}
@@ -81,7 +81,6 @@ html.g .w-objects{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px n
 html.g .w-card{background:url(orn/corner-tl.svg) top 6px left 6px/52px 52px no-repeat,url(orn/corner-tr.svg) top 6px right 6px/52px 52px no-repeat,url(orn/corner-bl.svg) bottom 6px left 6px/52px 52px no-repeat,url(orn/corner-br.svg) bottom 6px right 6px/52px 52px no-repeat,url(orn/grain.svg),radial-gradient(120% 70% at 50% 0%,rgba(84,124,92,.26),transparent 62%),linear-gradient(180deg,rgba(17,35,28,0.94),rgba(8,19,15,0.97))!important;border-radius:22px}
 html.g .w-card-img{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
 html.g .w-card-img::after{background:linear-gradient(180deg,transparent 60%,rgba(8,19,15,.65))}
-html.g .w-intro{padding:26px 28px;border-radius:22px}
 html.g #g-guide .g-guide-hero{margin:10px 10px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(233,201,131,.35)}
 html.g .g-bubble{background:linear-gradient(180deg,rgba(17,35,28,.95),rgba(8,19,15,.97))!important;border:1px solid rgba(233,201,131,.5)!important;box-shadow:inset 0 0 0 3px rgba(6,14,11,.5),inset 0 0 0 4px rgba(233,201,131,.14),0 18px 40px -16px #000!important;font:italic 500 1.08rem/1.4 var(--g-text)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.g .w-obj{background:rgba(255,246,227,.04);border-color:rgba(233,201,131,.26)}

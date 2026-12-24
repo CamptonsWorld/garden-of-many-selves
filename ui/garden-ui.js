@@ -216,12 +216,15 @@ function topbar(){
 const Menu=(()=>{let el,lastFocus;
  const joined=()=>{try{return typeof JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub==="string"}catch{return false}};
  const groups=()=>[
-  ["Find your way",[
+  ["Start here",[
+   {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
+   {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
+   {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
+   {href:"index.html#story",img:thumb("self","path"),name:"About the Garden",line:"An interactive journal, and how it works."}]],
+  ["Guides & help",[
    {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
-   {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"The Painted Garden from above. Pick a place or resume the trail."},
    {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
-   {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Open your dawn or dusk journal."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
    {href:"cove-tea.html",img:asset("art/cove-tea-path.webp"),name:"Tea at the Cove",line:"Follow the wisteria path to a quiet circle."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
@@ -233,7 +236,6 @@ const Menu=(()=>{let el,lastFocus;
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
    {href:"world/wardrobe.html",img:asset("art/wardrobe-small.webp"),name:"The Wardrobe",line:"Dress your own figure for the 3D Garden."},
    {href:"world/character.html",img:thumb("moon","path"),name:"The Mirror Bower",line:"Meet your character and familiar in 3D."},
-   {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Reflections, flowers and everything you kept."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
    {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
   ["Together",[
@@ -267,7 +269,8 @@ const Menu=(()=>{let el,lastFocus;
   el=document.createElement("div");el.id="g-menu";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Garden menu");
   let d=0;
   el.innerHTML='<div class="g-menu-head"><a class="g-brand" href="'+asset("index.html")+'">Garden of Many Selves</a><div class="g-tools"></div></div><div class="g-menu-body">'+
-   groups().map(([t,items])=>'<section class="g-menu-group"><p>'+t+'</p><div class="g-menu-grid">'+items.map(i=>card(i,d+=35)).join("")+"</div></section>").join("")+
+   groups().map(([t,items],n)=>{const grid='<div class="g-menu-grid">'+items.map(i=>card(i,n?0:d+=35)).join("")+"</div>";
+    return n?'<details class="g-menu-group"><summary>'+t+"</summary>"+grid+"</details>":'<section class="g-menu-group g-menu-first">'+grid+"</section>"}).join("")+
    '</div><div class="g-menu-foot"><a href="'+asset("map.html")+'">Open the full map</a><span>·</span><a href="'+asset("explore.html#free")+'">Free practices</a><span>·</span><a href="'+asset("explore.html#support")+'">Safety &amp; support</a></div>';
   if(page==="index")el.querySelector('a[href$="#meet-lumina"]').onclick=e=>{
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -289,7 +292,7 @@ const Menu=(()=>{let el,lastFocus;
 
 /* ================================================================ LUMINA */
 const SAY={
- index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["map.html","grove","Open the Garden map","Fly over every place at once."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
+ index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","About the Garden","An interactive journal, and how it works."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a written reflection first","Draw one card and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
@@ -303,7 +306,7 @@ const SAY={
  labyrinth:["The Labyrinth rewards your first hunch. Don't explain it yet. Just notice what tugs at you.",["labyrinth.html#first-hunch","labyrinth:room","Try a first hunch","The crossroads waits."],["labyrinth.html#symbol-table","labyrinth:path","Hidden Symbols","Guess what lies beneath."]],
  explore:["Every room here has something to try. Take what helps and leave the rest.",["map.html","grove","Back to the map","See the whole Garden."],["atlas.html","atlas:room","Your Atlas","Keep what you found."]]
 };
-// her welcome, once per tab session (or any time with #meet-lumina; #welcome is the
+// her welcome, whenever someone asks to meet her (#meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
 const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
@@ -447,9 +450,9 @@ function addQuestions(){
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  let met=false;try{met=sessionStorage.getItem(WKEY)}catch{}
-  if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
-  if(!seen&&page!=="index"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
+  if(page==="index"&&location.hash==="#meet-lumina"){welcome();seen=true}
+  // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
+  if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
  let tt;function tease(text){if(!bubble)return;bubble.innerHTML="<b>Lumina</b>";bubble.append(document.createTextNode(text));bubble.classList.add("show");act("talk");clearTimeout(tt);tt=setTimeout(()=>bubble.classList.remove("show"),7000)}
   // her words written out as she says them; aloud too, softly, when the garden's sound is on: in her own voice

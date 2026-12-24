@@ -1,5 +1,21 @@
 # State of the Garden
 
+**23 Dec 2026 · Soft layers, open books and a first visit (on a dev branch, waiting for a person's yes; not live).** Asked
+for by the team. The original look and the full-screen paintings stay, in four gentle layers with no outlines. New in it:
+- **The way in.** The fox waits in the arch with a light "Follow me". A first visit opens a real book over the lower half of
+  the painting: how a visit goes, your many selves, what guides the Garden. Then the Atlas, then the map.
+- **The Atlas** is one open book: a dashboard of picture tiles, a bookmark for each chapter, and a wisp that can show people
+  round, lighting one part at a time. **The map** is the same kind of book: it opens, the places stand up from the page like
+  paper, and choosing one flies you in.
+- **The home page** shows its thirteen places, and then everything under "Make it yours", one at a time in a hollow cut into
+  the page. The line about walking through the Garden to connect has gone from the arch.
+
+Someone who already keeps things here goes straight to the map, and nothing a visitor has kept changes. If the branch is
+merged it changes these earlier choices: Lumina's five-line welcome plays when someone taps "Meet Lumina" instead of by
+itself, and her corner line no longer comes up by itself on the Atlas; the map opens as the paper book, with 3D one tap
+away; the Menu shows four main ways and folds the rest. How it works: `docs/TECHNICAL.md`, "Soft layers and the first
+visit" and "The open books".
+
 **23 Dec 2026 · Tree entrance correction.** The main 3D oak doorway leads to the Heart of the Tree hall and its matching arrival view. The separate Fairy House links distinguish painted and 3D experiences; the rest of the Garden stays intact.
 
 **23 Dec 2026 · Public test retirement.** All 44 old HTML paths, including the fallback page, now point to live destinations. Links retain query strings and fragments. The phone map has lighter mist and clearer labels. The painting, visit history and route are unchanged.
@@ -74,11 +90,13 @@ campaign are built but **parked** in `drafts/`.
 | Area | What it is | Main files | Read |
 |---|---|---|---|
 | **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
+| **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
 | **The 3D Garden** | Meadow, the Tree of Self, the Heart of the Tree hall, the 12 places, fairy clearing, flight, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/valley/`, `world/src/garden/`, `world/src/places/*` | `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
-| **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/sheets.css`, `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
+| **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
@@ -107,7 +125,8 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
 `garden-chat-v1` · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1`. **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
+`garden-cottage-water-feature-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
 ## Open
@@ -127,6 +146,10 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- Lumina's map line still says "choose an outlined place"; on the paper map the places stand up from the page instead. A new
+  line needs a new clip (`ui/voice/README.md`).
+- The open books and the galleries have been checked in Chromium at desktop, laptop and phone sizes, not yet in Safari or on
+  a real phone.
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet.
 - The 3D thread's `world/src/garden/ui.js` and `world/src/places/visit.js` still link Daily Tending to `explore.html#daily`.
 - The Wardrobe has no "back to first steps" link.

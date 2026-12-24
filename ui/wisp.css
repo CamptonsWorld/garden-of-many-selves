@@ -1,0 +1,50 @@
+/* The wisp (ui/wisp.js): a small light that shows people round. It lights one thing at a time and the rest goes dim. */
+.wisp{position:fixed;inset:0;z-index:2147483000;overflow:hidden;touch-action:none}
+.wisp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wisp-dark{opacity:0;transition:opacity .6s}.wisp.on .wisp-dark{opacity:1}
+.wisp-sky{mix-blend-mode:screen}
+/* its words, in the same cream as the fox's */
+.wisp-card{position:absolute;left:0;top:0;box-sizing:border-box;width:min(330px,calc(100vw - 28px));padding:1.05rem 1.15rem .8rem;border-radius:22px;color:#3b2615;background:linear-gradient(180deg,#fffaeb,#f4e4bf);box-shadow:0 22px 44px -18px rgba(0,0,0,.85),0 0 44px -8px rgba(255,214,140,.6);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.wisp-card.in{opacity:1;visibility:visible;transition:opacity .35s}
+.wisp-card::before{content:"";position:absolute;width:22px;height:17px;background:#fdf4dc;clip-path:path("M0 0C6 3 10 9 9 17L22 14V4C15 2 7 1 0 0Z")}
+.wisp-card[data-side="right"]::before{left:-12px;top:22px}
+.wisp-card[data-side="left"]::before{right:-12px;top:22px;scale:-1 1}
+.wisp-card[data-side="below"]::before{left:34px;top:-11px;rotate:62deg}
+.wisp-card[data-side="above"]::before{left:34px;bottom:-10px;rotate:-68deg;background:#f5e6c3}
+.wisp-card p{margin:0!important;padding:0!important;color:#3b2615!important;font:500 1.16rem/1.38 var(--g-text)!important;text-shadow:none!important;text-wrap:pretty}
+.wisp-row{display:flex;align-items:center;gap:.2rem;margin-top:.75rem}
+.wisp-lights{display:flex;gap:5px;margin-right:auto}
+.wisp-lights i{width:8px;height:8px;border-radius:50%;background:rgba(110,70,30,.24);transition:background .3s,box-shadow .3s}
+.wisp-lights i.on{background:radial-gradient(circle at 40% 35%,#fff3c4,#e8a932 65%,#c27f14);box-shadow:0 0 8px #f0b23f}
+.wisp-card button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.4em 1em;border-radius:999px;white-space:nowrap;font:600 1.06rem/1.1 var(--g-serif);color:#4a2a14;transition:background .25s}
+.wisp-card button:hover{background:rgba(120,78,36,.14)}
+.wisp-card button.go{color:#fff3d2;background:linear-gradient(180deg,#38705a,#1f4a38 60%,#17382a);box-shadow:0 8px 16px -8px rgba(40,22,8,.75),inset 0 1px 0 rgba(255,255,255,.2)}
+.wisp-card button.go:hover{background:linear-gradient(180deg,#428468,#255844 60%,#1b4232)}
+.wisp-card button:focus-visible{outline:2px solid #1f4a38;outline-offset:3px}
+.wisp-card button[hidden]{display:none}
+.wisp-card .wisp-x{position:absolute;right:.35rem;top:.35rem;width:38px;min-height:38px;padding:0;color:#7a5733}
+.wisp-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wisp-card p{padding-right:1.5rem!important}
+.wisp-card.nudge{animation:wisp-nudge .45s var(--g-ease)}
+@keyframes wisp-nudge{40%{scale:1.035}}
+
+/* the wisp at rest, on a button or beside its question */
+.wisp-dot{position:relative;flex:none;display:inline-block;width:1.15em;height:1.15em;border-radius:50%;background:radial-gradient(circle at 48% 46%,#fffdf0 0 18%,#ffe9a3 34%,#f5b84a 58%,rgba(236,150,36,.5) 76%,transparent);box-shadow:0 0 .7em .12em rgba(244,170,50,.75),0 0 1.7em .3em rgba(255,206,110,.55)}
+.wisp-dot::before,.wisp-dot::after{content:"";position:absolute;left:50%;top:0;width:.22em;height:.22em;border-radius:50%;background:#ffdf8c;box-shadow:0 0 .4em #f0a732;opacity:0}
+.wisp-dot.away{visibility:hidden}.wisp-dot.away+.wisp-say{opacity:0;animation:none;transition:opacity .3s}
+/* its question */
+.bk .wisp-ask{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:1.15rem;width:max-content;max-width:100%;padding:.2rem 0 .2rem .7rem;border-radius:20px}
+.wisp-ask .wisp-dot{font-size:1.75rem}
+.wisp-say{position:relative;padding:.52em .95em .56em 1.1em;border-radius:1.15em;font:italic 600 clamp(1.1rem,1.6cqw,1.26rem)/1.15 var(--g-serif);color:#3b2615;background:linear-gradient(180deg,#fffdf4,#fdf1d3);box-shadow:0 12px 20px -12px rgba(76,44,14,.7),0 0 24px -6px rgba(255,200,110,.75);transition:translate .4s var(--g-ease)}
+.wisp-say::before{content:"";position:absolute;left:-8px;bottom:6px;width:20px;height:15px;background:#fdf2d8;clip-path:path("M0 15C7 13 9 8 8 0L20 3V13C14 16 6 16 0 15Z")}
+.wisp-ask:hover .wisp-say{translate:2px -3px}
+.bk .wisp-ask:focus-visible{outline:2px solid #1f4a38;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+ .wisp-dot{animation:wisp-bob 4.6s ease-in-out infinite,wisp-glow 3.1s ease-in-out infinite}
+ .wisp-dot::before{animation:wisp-spark 2.6s ease-out infinite}.wisp-dot::after{animation:wisp-spark 3.4s ease-out 1.2s infinite;--sx:.7em}
+ .wisp-say{animation:wisp-pop .7s cubic-bezier(.3,1.5,.5,1) both var(--at,0s);transform-origin:-6% 100%}
+}
+@keyframes wisp-bob{25%{translate:.05em -.16em}50%{translate:-.05em .04em}75%{translate:-.09em -.12em}}
+@keyframes wisp-glow{50%{filter:brightness(1.16)}}
+@keyframes wisp-spark{0%{opacity:0;translate:0 0}18%{opacity:1}100%{opacity:0;translate:var(--sx,-.6em) -1.7em}}
+@keyframes wisp-pop{0%{opacity:0;scale:.4}}
