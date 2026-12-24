@@ -126,12 +126,18 @@ body:has(.paths:not([hidden])) .gg{opacity:0;visibility:hidden}/* the lantern st
  .place:has(.hud-top #waylinks) .line{top:calc(120px + env(safe-area-inset-top))}
 }
 @media (max-width:820px){
- .place:has(.hud-top #waylinks) .line{top:calc(108px + env(safe-area-inset-top))}
+ .place:has(.hud-top #waylinks) .line{top:calc(124px + env(safe-area-inset-top))}
+ .hud-top:has(a[href*="from=oracle#reading"]) .garden-sound.waiting:after{content:none}/* its spot is taken here */
  .place .hud-actions a[href*="from=oracle#reading"]{
-   position:absolute;top:calc(58px + env(safe-area-inset-top));right:10px;
+   position:absolute;top:calc(68px + env(safe-area-inset-top));right:20px;
    max-width:calc(100vw - 180px);min-height:38px;box-sizing:border-box;white-space:normal;text-align:center
  }
 }
+@media (max-width:600px){
+ .place:has(.hud-top #waylinks) .line{top:calc(104px + env(safe-area-inset-top))}
+ .place .hud-actions a[href*="from=oracle#reading"]{top:calc(56px + env(safe-area-inset-top));right:10px}
+}
+@media (max-width:385px){.place .hud-actions a[href*="from=oracle#reading"]{top:calc(98px + env(safe-area-inset-top))}}
 .seated .pile-label.walk-only{display:none}
 @media(max-width:385px){
  .place .hud-top:has(.garden-sound) .hud-title span{display:none}

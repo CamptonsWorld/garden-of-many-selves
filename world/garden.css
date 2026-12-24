@@ -66,6 +66,15 @@ kbd{display:inline-block;min-width:1.4em;padding:0 .35em;border:1px solid rgba(2
 .hud-title span{font:400 1.05rem var(--display);letter-spacing:.08em;line-height:1.1}
 .hud-title small{display:block;font:500 1rem/1.1 var(--text);color:var(--gold);opacity:.85}
 .hud-actions{display:flex;gap:10px}
+/* the bar never squeezes a button: first the key hints go, then the place's long name (the emblem stays), then the word beside the leaf */
+.hud-top{gap:10px}
+.hud-actions{align-items:center}
+.hud-actions>*{flex:none;white-space:nowrap}
+.hud-title{white-space:nowrap}
+@media (max-width:1320px){.hud-actions kbd{display:none}}
+@media (max-width:1200px){.hud-top:has(.hud-actions>:nth-child(6)) .hud-title{flex:none;padding:6px}.hud-top:has(.hud-actions>:nth-child(6)) .hud-title span{display:none}}
+@media (max-width:1080px){.hud-top:has(.hud-actions>:nth-child(5)) .hud-title{flex:none;padding:6px}.hud-top:has(.hud-actions>:nth-child(5)) .hud-title span{display:none}}
+@media (max-width:940px){.hud-actions .gg-open span{display:none}}
 .prompt{position:fixed;left:50%;bottom:13vh;transform:translateX(-50%);padding:10px 22px;border-radius:999px;font:600 1.15rem var(--text);color:var(--ink);
  background:var(--btn-quiet);border:0;box-shadow:0 0 40px -10px #f4b86088;animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 50px -6px #f4b860bb}}
@@ -160,7 +169,7 @@ html.gc-touch .start-plaque .keys{line-height:1.4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Keep the 3D sound switch reachable without crowding the place name. */
-.hud-actions .garden-sound{padding:0;min-width:40px;min-height:40px;justify-content:center}
+.hud-top .hud-actions .garden-sound{box-sizing:border-box;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;justify-content:center}
 .garden-sound[aria-pressed="true"] .sound-cross,.garden-sound[aria-pressed="false"] .sound-waves{display:none}
 @media(max-width:600px){
  .hud-actions:has(.garden-sound){gap:5px;flex:1 0 235px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
@@ -206,3 +215,12 @@ html.calm #step{transition:none}
 .restore-3d{color:var(--ink);text-align:center;width:min(26rem,80vw);padding:1.5rem}
 .restore-3d::backdrop{background:#02100fd6}
 .restore-3d .gbtn,.painted-way .gbtn{min-height:44px;margin:.3rem}
+
+/* narrow screens: the place's name is its emblem alone, and Map and Atlas sit under it, clear of the buttons */
+@media (max-width:820px){.hud-top.hud-top #waylinks.way-extra{top:calc(72px + env(safe-area-inset-top))}}
+@media (max-width:600px){
+ .hud-top.hud-top .hud-title.hud-title.hud-title{flex:none!important;box-sizing:border-box;width:40px;height:40px;min-height:0;padding:6px!important;justify-content:center}
+ .hud-top.hud-top .hud-title.hud-title span{display:none!important}
+ .hud-top.hud-top .hud-title.hud-title img{display:block!important;width:28px;height:28px}
+ .hud-top.hud-top #waylinks.way-extra{top:calc(56px + env(safe-area-inset-top))}
+}
