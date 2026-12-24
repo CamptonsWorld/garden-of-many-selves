@@ -178,6 +178,7 @@ html.g #room-key .w-obj:focus-visible{outline:2px solid var(--green);outline-off
 html.g #room-key .w-obj i{width:40px;height:40px;font-size:1.16rem;color:#fbe7b4;background:radial-gradient(circle at 34% 28%,#4b8568,#1f4a38 52%,#12291f);box-shadow:0 3px 6px -2px rgba(40,20,5,.6),inset 0 1px 1px rgba(255,255,255,.28),inset 0 -2px 3px rgba(0,0,0,.35)}
 html.g #room-key .w-obj b{font:600 1.18rem/1.12 var(--g-serif);color:#4a2a14}
 html.g #room-key .w-obj small{display:block;margin-top:2px;font:500 1.02rem/1.2 var(--g-text);color:var(--ink2)}
+html.g #room-key .all-blooms{min-height:44px;padding-left:57px;font:600 1.08rem/1.2 var(--g-text);color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #walk-next{position:absolute;right:24px;bottom:26px;z-index:7;width:calc(var(--rail) - 54px);height:var(--foot);box-sizing:border-box;display:flex;align-items:end;gap:8px;padding-top:18px;background:linear-gradient(rgba(242,228,199,0),#f2e4c7 26%)}
 #walk-next a{flex:1;min-width:0;display:grid;align-content:center;gap:1px;min-height:54px;padding:4px 14px;border-radius:14px;text-decoration:none;font:600 1.12rem/1.1 var(--g-serif);color:#4a2a14;transition:background .25s}
 #walk-next a:hover{background:rgba(255,224,146,.55)}
