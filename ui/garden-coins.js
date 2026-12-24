@@ -37,11 +37,13 @@
     if (!v || typeof v !== "object") return out;
     out.started = !!v.started;
     for (const [id, g] of Object.entries(v.given && typeof v.given === "object" ? v.given : {})) if (ID.test(id) && Array.isArray(g)) out.given[id] = [whole(+g[0]), String(g[1] ?? "").slice(0, 10)];
-    if (Array.isArray(v.spent)) for (const s of v.spent) if (Array.isArray(s) && ID.test(s[0] ?? "")) out.spent.push([s[0], whole(+s[1]), String(s[2] ?? "").slice(0, 10), String(s[3] ?? "").slice(0, 60)]);
+    // (two Gardens joined can both have bought the same thing: it is paid for once)
+    const had = new Set();
+    if (Array.isArray(v.spent)) for (const s of v.spent) if (Array.isArray(s) && ID.test(s[0] ?? "") && (/^wish/.test(s[0]) || !had.has(s[0])) && had.add(s[0])) out.spent.push([s[0], whole(+s[1]), String(s[2] ?? "").slice(0, 10), String(s[3] ?? "").slice(0, 60)]);
     return out;
   }
   function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } }
-  const sum = (v) => Object.values(v.given).reduce((a, [n]) => a + n, 0) - v.spent.reduce((a, [, n]) => a + n, 0);
+  const sum = (v) => Math.max(0, Object.values(v.given).reduce((a, [n]) => a + n, 0) - v.spent.reduce((a, [, n]) => a + n, 0));
   const fns = new Set();
   const tell = () => { for (const f of fns) try { f(); } catch (e) { console.error(e); } try { dispatchEvent(new CustomEvent("garden-coins")); } catch { /* fine */ } };
 
@@ -156,7 +158,7 @@
       { id: "visit", name: "Find a new place", line: "The first time you step into each one", coins: 10, href: `${base}map.html`, done: has(/^visit-/) },
       { id: "star", name: "Write to the stars", line: "A note at the Observatory", coins: 5, href: `${base}observatory.html`, done: has(/^star-/) },
       { id: "quest", name: "Finish a quest of your own", line: "Any size, in your own words", coins: 10, href: `${base}quests.html`, done: has(/^quest-/) },
-      { id: "find", name: "Look for lost coins", line: "One in your den each day, and others in the 3D Garden", coins: 3, href: `${base}world/den.html`, done: has(/^(world|den)-/) },
+      { id: "find", name: "Look for the lost coin", line: "One hides in your den each day", coins: 5, href: `${base}world/den.html`, done: has(/^(world|den)-/) },
     ];
   }
   const NAMES = [[/^welcome/, "A welcome to your den"], [/^tend-.*dawn$/, "A dawn page"], [/^tend-/, "A dusk page"], [/^flower-/, "A pressed flower"], [/^moment-/, "A moment in the pool"], [/^star-/, "A note to the stars"], [/^quest-/, "A quest finished"], [/^visit-/, "A new place"], [/^character/, "Meeting yourself in the mirror"], [/^familiar/, "Naming your familiar"], [/^first-friend/, "A garden friend"], [/^seed-/, "An intention planted"], [/^round-/, "An intention, full circle"], [/^den-/, "A coin in your den"], [/^world-/, "A coin in the 3D Garden"]];

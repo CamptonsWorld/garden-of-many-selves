@@ -124,7 +124,7 @@ export function createPanel(den) {
       h('div.den-sum', { html: `${coins.COIN}<b>${n}</b>` }),
       h('p', 'Coins are the Garden’s thank-you for the things you do here. They bring home decorations, houses and skies. They are never sold, never taken away, and they wait for you as long as you like.'),
       h('h3', 'Ways to earn them'),
-      h('ul.den-ways', coins.ways({ base: '../' }).map((w) => h('li', w.id === 'find' ? h('div', h('b', w.name), h('small', w.line)) : h('a', { href: w.href }, h('b', w.name), h('small', w.line)), h('span.den-price', { html: w.done ? `<em>Today</em>${coins.COIN}` : `${coins.COIN}<b>${w.coins}</b>` })))),
+      h('ul.den-ways', coins.ways({ base: '../' }).map((w) => h('li', w.id === 'find' ? h('div', h('b', w.name), h('small', w.line)) : h('a', { href: w.href }, h('b', w.name), h('small', w.line)), h('span.den-price', { html: w.done ? '<em>Done today</em>' : `${coins.COIN}<b>${w.coins}</b>` })))),
       log.length ? h('details', h('summary', 'Where they came from and went'), h('ul.den-log', log.map((x) => h('li', h('span', x.name), h('b', `${x.n > 0 ? '+' : '−'}${Math.abs(x.n)}`))))) : null,
     ]);
   }
@@ -160,7 +160,13 @@ export function createPanel(den) {
     sheetUp('A photo of your den', [h('div.den-photo', img), pick, h('div.den-row', save, send, !walking ? h('button.gbtn.quiet', { type: 'button', onclick: () => { document.querySelector('dialog.den-sheet')?.close(); film(true); } }, 'Film it, turning slowly') : null), h('p.den-help', 'Turn the den first to choose the view. For a film, record your screen while it turns.')], { onclose: () => { if (url) setTimeout(() => URL.revokeObjectURL(url), 4000); den_.fresh(); } });
     take();
   }
-  function film(on) { den.film.on = on; if (!on) { den.view.yaw += den.film.turn; den.aim.yaw = Math.atan2(Math.sin(den.view.yaw), Math.cos(den.view.yaw)); den.view.yaw = den.aim.yaw; den.film.turn = 0; } document.body.classList.toggle('filming', on); if (on) { live.textContent = 'The den is turning slowly. Tap or press Escape to stop.'; } }
+  function film(on) {
+    const f = den.film;
+    f.on = on; f.t = 0;
+    if (!on) { den.view.yaw += f.turn; den.aim.yaw = den.view.yaw; f.turn = 0; }
+    document.body.classList.toggle('filming', on);
+    if (on) live.textContent = 'The den is turning slowly. Tap it or press Escape to stop.';
+  }
 
   function share() {
     const name = h('input', { type: 'text', maxlength: '40', value: den.den.name, placeholder: 'The Fern Room, say', autocomplete: 'off' }), said = h('p.den-help', { role: 'status' });

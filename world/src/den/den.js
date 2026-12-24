@@ -185,7 +185,7 @@ function lookHome(now) { const b = best(); Object.assign(aim, { yaw: b.yaw, pitc
 const inset = { x: 0, y: 0, tx: 0, ty: 0 }; // the part of the picture a panel covers, so the den sits in what is left
 function placeEye(dt) {
   const k = calm ? 1 : 1 - Math.exp(-dt * 7);
-  aim.pitch = clamp(aim.pitch, 0.03, 1.42); aim.dist = clamp(aim.dist, 2.6, 24); aim.yaw = clamp(aim.yaw, -2.5, 2.5);
+  aim.pitch = clamp(aim.pitch, 0.03, 1.42); aim.dist = clamp(aim.dist, 2.6, tall() ? 22 : 18.4); aim.yaw = clamp(aim.yaw, -2.05, 2.05);
   const far = Math.hypot(aim.at.x, aim.at.z); if (far > PLOT) { aim.at.x *= PLOT / far; aim.at.z *= PLOT / far; } aim.at.y = clamp(aim.at.y, 0.1, 4.5);
   view.yaw += (aim.yaw - view.yaw) * k; view.pitch += (aim.pitch - view.pitch) * k; view.dist += (aim.dist - view.dist) * k; view.at.lerp(aim.at, k);
   inset.x += (inset.tx - inset.x) * k; inset.y += (inset.ty - inset.y) * k;
@@ -197,7 +197,7 @@ function placeEye(dt) {
   if (inset.x > 1 || inset.y > 1) camera.setViewOffset(innerWidth, innerHeight, -inset.x / 2, inset.y / 2, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
-const film = { on: false, turn: 0 };
+const film = { on: false, turn: 0, t: 0 };
 
 // ---- ways to be here --------------------------------------------------------------------------------------------------------------------------
 let mode = 'veil', chosen = null, panel = null, walk = null, friend = null, walkKey = '';
@@ -460,7 +460,7 @@ function develop(w, h, from) {
 /** The small picture of the den for the painted page (den.html) and the menu. */
 function picture() {
   if (guest || mode === 'decorate' || shot) return;
-  try { const c = develop(720, 450, { yaw: 0.32, pitch: 0.17, dist: 12.5, at: V(0, 1.75, -1.2) }); let url = c.toDataURL('image/webp', 0.74); if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.72); if (url.length < 200000) localStorage.setItem(PICTURE, url); } catch { /* no room for a picture: the page draws its own */ }
+  try { const c = develop(1120, 700, { yaw: 0.32, pitch: 0.17, dist: 12.5, at: V(0, 1.75, -1.2) }); let url = c.toDataURL('image/webp', 0.7); if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.72); if (url.length < 260000) localStorage.setItem(PICTURE, url); } catch { /* no room for a picture: the page draws its own */ }
 }
 
 // ---- each frame --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -470,7 +470,8 @@ function live(dt) {
   if (!calm) time.value += dt;
   still += dt;
   const t = time.value;
-  if (film.on) film.turn += dt * 0.11;
+  // (filming: a slow swing from one side of the den to the other, and back)
+  if (film.on) { film.t += dt; film.turn = clamp(1.15 * Math.sin(film.t * 0.11), -2.05 - view.yaw, 2.05 - view.yaw); }
   if (mode === 'walk') walkTick(dt); else placeEye(dt);
   for (const x of things) { if (!calm) x.obj.userData.tick?.(t + x.q.x); if (x.fam) wander(x, dt, 1.1); }
   if (mine) { mine.obj.visible = mode !== 'walk'; if (mine.obj.visible) wander(mine, dt, 2.6); }
@@ -520,7 +521,8 @@ const api = {
   $('loading').classList.add('gone'); document.body.classList.add('ready');
   addEventListener('resize', () => { fit(); if (mode === 'look') lookHome(); });
   if (shot) { time.value = 20; const at = shot.split(',').map(Number); if (at.length > 2) { Object.assign(view, { yaw: at[0], pitch: at[1], dist: at[2] }); Object.assign(aim, view, { at: view.at }); if (at.length > 5) { view.at.set(at[3], at[4], at[5]); } aim.at = view.at.clone(); } mode = 'look'; live(0.016); for (let i = 0; i < 40; i++) lend(0.2); renderer.shadowMap.needsUpdate = true; finish.render(scene, camera); window.__den = api; window.__shotReady = true; return; }
-  if (new URLSearchParams(location.search).has('step')) { window.__den = Object.assign(api, { step(dt = 0.05, n = 1) { for (let i = 0; i < n; i++) live(dt); finish.render(scene, camera); }, takeCoin, coin: () => coin, walker: () => walk, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
+  if (new URLSearchParams(location.search).has('step')) { window.__den = Object.assign(api, { step(dt = 0.05, n = 1) { for (let i = 0; i < n; i++) live(dt); finish.render(scene, camera); }, takeCoin, coin: () => coin, walker: () => walk, floorAt, inside: (x, z) => homeAt.inside(x - HOUSE.x, z - HOUSE.z),
+    load(d) { unpour(); den = clean(d); if (den.items.length !== d.items.length) console.error('some pieces were left out'); den.items.forEach((q, k) => { q.on = d.items[k].on; q.up = d.items[k].up; }); raiseLand(); raiseHome(); for (const t of [...things]) remove(t); for (const q of den.items) { const t = raise(q); q.y = (q.on ? surface(q.x, q.z, t) : floorAt(q.x, q.z)) + (t.p.hang ?? 0) + (q.up ?? 0); stand(t); } was = copy(); mine && (scene.remove(mine.obj), mine = null); fresh(); return den; }, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
   mode = 'look'; document.body.classList.add('looking');
   graphics.begin(renderer, fit);
   panel.begin();
