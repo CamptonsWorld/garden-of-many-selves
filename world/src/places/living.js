@@ -2,8 +2,8 @@
 // butterflies. All of it is instanced: one shape, drawn many times, so a whole lawn is two draws.
 //
 // The grass keeps its place in the world, and only the rows round the eye are there: as you move, those that fall behind are
-// planted again ahead of you. It bends in the wind and lies down where someone treads (`tread`). The island uses the same rows
-// (world/src/island/grass.js) with its own paint.
+// planted again ahead of you. It bends in the wind and lies down where someone treads (`tread`). The island grows its own grass
+// the same way (world/src/island/grass.js), because its light, its ground and its distances are other ones.
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, ease, fbm, rng, TAU, time, V } from './kit.js';
 
@@ -206,7 +206,8 @@ const AIR = /* glsl */ `uniform float uTime; uniform vec3 uLight, uShade; varyin
 const airPaint = (vertex, fragment, uniforms) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: time, ...uniforms }, vertexShader: `${AIR}\n#include <fog_pars_vertex>\n${vertex}`, fragmentShader: `${AIR}\n#include <fog_pars_fragment>\n${fragment}` });
 /**
  * Petals (or small leaves) coming down inside a box ([x, y, z] low, [x, y, z] high), turning as they fall. `colors`: what they are;
- * `light` and `shade`: the hour's light on them.
+ * `light` and `shade`: the hour's light on them. One that comes down right before the eye folds away, or it would be a flat
+ * shape as big as a hand.
  */
 export function petals(low, high, colors, { count = 60, size = 0.05, fall = 0.28, light = '#fff2dc', shade = '#8a7f9a', seed = 5, long = 1.25 } = {}) {
   const r = rng(seed), seeds = [], tones = [];
@@ -216,7 +217,7 @@ export function petals(low, high, colors, { count = 60, size = 0.05, fall = 0.28
     void main() { float k = 0.7 + 0.6 * h1(seed.w), t = uTime * uFall * k / uBox.y + seed.y, down = fract(t), turn = floor(t); vec3 p = uLow + uBox * vec3(fract(seed.x + turn * 0.37), 1.0 - down, fract(seed.z + turn * 0.61));
       float a = uTime * (0.9 + k) + seed.w; p.x += sin(a * 0.8) * 0.28 + uTime * 0.0; p.z += cos(a * 0.62) * 0.24;
       vec3 q = position * tone.w; q.y *= uLong; float c = cos(a * 1.7), s = sin(a * 1.7), e = cos(a), f = sin(a); q = vec3(q.x * c - q.z * s, q.y, q.x * s + q.z * c); q = vec3(q.x, q.y * e - q.z * f, q.y * f + q.z * e);
-      vC = tone.rgb; vF = smoothstep(0.0, 0.08, down) * smoothstep(1.0, 0.93, down); vL = 0.5 + 0.5 * e; vec4 mvPosition = viewMatrix * vec4(p + q * vF, 1.0); gl_Position = projectionMatrix * mvPosition;
+      vC = tone.rgb; vF = smoothstep(0.0, 0.08, down) * smoothstep(1.0, 0.93, down); vL = 0.5 + 0.5 * e; vF *= smoothstep(0.7, 1.7, length(p - cameraPosition)); vec4 mvPosition = viewMatrix * vec4(p + q * vF, 1.0); gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
     }`, /* glsl */ `void main() { gl_FragColor = vec4(vC * mix(uShade, uLight, vL), 1.0);
       #include <fog_fragment>
@@ -233,7 +234,7 @@ export function butterflies(spots, colors, { each = 1, size = 0.085, light = '#f
   const m = airPaint(/* glsl */ `attribute vec4 home, tone; uniform float uRoam;
     vec3 way(float t, float w) { return vec3(sin(t * 0.31 + w) + 0.5 * sin(t * 0.83 + w * 2.0), 0.5 * sin(t * 0.47 + w * 1.7) + 0.22 * sin(t * 1.9 + w), cos(t * 0.27 + w * 1.3) + 0.5 * cos(t * 0.71 + w)); }
     void main() { float w = home.w, t = uTime * 0.8 + w * 3.0; vec3 p = home.xyz + way(t, w) * vec3(uRoam, 0.42, uRoam), go = way(t + 0.12, w) - way(t, w); float yaw = atan(go.x, go.z), rest = smoothstep(0.5, 0.9, sin(uTime * 0.23 + w)), beat = mix(0.25 + 1.05 * (0.5 + 0.5 * sin(uTime * (17.0 + 5.0 * h1(w)) + w)), 1.2 + 0.12 * sin(uTime * 2.0), rest);
-      vec3 q = position; float s = sign(q.z), x = abs(q.x); vQ = vec2(x, q.y); vF = abs(q.z); q = vec3(s * x * cos(beat), x * sin(beat), q.y); if (vF < 0.5) q = vec3(position.x, 0.02, position.y); q *= tone.w;
+      vec3 q = position; float s = sign(q.z), x = abs(q.x); vQ = vec2(x, q.y); vF = abs(q.z); q = vec3(s * x * cos(beat), x * sin(beat), q.y); if (vF < 0.5) q = vec3(position.x, 0.02, position.y); q *= tone.w * smoothstep(0.5, 1.1, length(p - cameraPosition));
       vL = 0.35 + 0.65 * abs(cos(beat)); vC = tone.rgb; q = vec3(q.x * cos(yaw) + q.z * sin(yaw), q.y, q.z * cos(yaw) - q.x * sin(yaw)); vec4 mvPosition = viewMatrix * vec4(p + q, 1.0); gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
     }`, /* glsl */ `void main() { float rim = smoothstep(0.62, 0.95, length(vQ - vec2(0.18, 0.1))), spot = smoothstep(0.11, 0.07, length(vQ - vec2(0.7, 0.42))); vec3 c = mix(vC, vC * 0.22, rim); c = mix(c, vec3(1.0, 0.92, 0.72), spot * 0.8); if (vF < 0.5) c = vec3(0.05, 0.035, 0.03); gl_FragColor = vec4(c * mix(uShade, uLight, vL), 1.0);

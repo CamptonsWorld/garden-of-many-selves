@@ -1,6 +1,7 @@
 // The Oracle table keeps its card animation while recordings are unavailable.
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, clamp, createFinish, ease, lerp, time, V } from './kit.js';
+import { stepOut, wayOut } from './out.js';
 import { carryOver, gardenPaths, walkControls } from './visit.js';
 import { walkingAs, walkWords } from './self.js';
 import { tread } from './living.js';
@@ -246,9 +247,11 @@ table.innerHTML = '<b>Three piles</b><small>Sit down to choose one</small>';
 const controls = walkControls({ canvas, phone, walk: () => walk, on: () => state === 'walk' });
 modes.append(change, controls.how);
 $('begin').append(walkIn);
-$('piles').append(table);
+const gate = el('button', 'pile-label', ''); gate.type = 'button'; gate.innerHTML = '<b>The path out</b><small>Back to the island</small>'; gate.onclick = () => stepOut('oracle'); table.classList.add('on-foot'); gate.classList.add('on-foot');
+$('piles').append(table, gate);
 document.body.append(modes, controls.ring);
 const tableSpot = { id: 'table', hitMesh: { position: V(0, 0.8, 0) }, size: [1.9, 1, 1.9], near: 0.75 };
+const outSpot = { ...wayOut('oracle', { from: [0.2, 7.2] }), hitMesh: { position: V(0.2, 0, 7.2) } };
 walkIn.onclick = () => setOut('path');
 change.onclick = () => (state === 'walk' ? sitDown() : setOut('seat'));
 table.onclick = () => sitDown();
@@ -262,7 +265,7 @@ async function setOut(from) {
     asking.textContent = words.ready;
     try {
       const { createWalk } = await import('./walk.js');
-      walk = await createWalk({ w: { root: nook.root, ground }, scene, camera, lit: light, spots: [tableSpot], roam: { from: [0.2, 7.2], face: [0, 0], at: [0, 0.6], reach: 8, eye: 2.8, light: 1.3 }, as: me });
+      walk = await createWalk({ w: { root: nook.root, ground }, scene, camera, lit: light, spots: [tableSpot, outSpot], roam: { from: [0.2, 7.2], face: [0, 0], at: [0, 0.6], reach: 8, eye: 2.8, light: 1.3 }, as: me });
       if (!walk.own && me) { me = null; words = walkWords(false); walkIn.textContent = words.walkIn; }
     } catch (e) {
       console.warn('Walking could not start', e);
@@ -306,10 +309,13 @@ function walkTick(dt) {
   walk.step(dt, paths.isOpen());
   const feet = walk.walker.feet;
   tread.value.set(feet.x, walk.hidden ? -99 : feet.y, feet.z, 0);
-  table.classList.toggle('near', !!walk.near);
   const tall = innerHeight > innerWidth;
-  table.style.transform = `translate(-50%,0) translate(${tall ? innerWidth - table.offsetWidth / 2 - 16 : innerWidth / 2}px,${innerHeight - table.offsetHeight - (tall ? 120 : 92)}px)`;
-  if (walk.reached()) sitDown();
+  for (const [label, spot] of [[table, tableSpot], [gate, outSpot]]) {
+    label.classList.toggle('near', walk.near === spot);
+    label.style.transform = `translate(-50%,0) translate(${tall ? innerWidth - label.offsetWidth / 2 - 16 : innerWidth / 2}px,${innerHeight - label.offsetHeight - (tall ? 120 : 92)}px)`;
+  }
+  const there = walk.reached();
+  if (there) { if (there === outSpot) stepOut('oracle'); else sitDown(); }
 }
 canvas.tabIndex = -1;
 
@@ -364,7 +370,7 @@ addEventListener('keydown', (e) => {
   if (state === 'walk' && !paths.isOpen() && !e.ctrlKey && !e.metaKey && !e.altKey) {
     const pressing = e.target.closest?.('button,a') && (e.code === 'Space' || e.code === 'Enter');
     if (!pressing && walk.key(e.code, true)) return e.preventDefault();
-    if (!pressing && (e.code === 'KeyE' || e.code === 'Enter') && walk.near) { e.preventDefault(); sitDown(); }
+    if (!pressing && (e.code === 'KeyE' || e.code === 'Enter') && walk.near) { e.preventDefault(); if (walk.near === outSpot) stepOut('oracle'); else sitDown(); }
     return;
   }
   if (e.target.closest?.('button,a,video,input')) { if (e.key !== 'Escape') return; }
@@ -454,7 +460,7 @@ if (shot !== null) {
   her?.act('welcome', 4);
 }
 // (for checking the place by eye: go to a view, step it by hand)
-window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot], tick, get state() { return state; }, frames: () => frames };
+window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot, outSpot], tick, get state() { return state; }, frames: () => frames };
 requestAnimationFrame(loop);
 if (!arriving) $('sit').focus({ preventScroll: true });
 if (params.has('seat')) sit();

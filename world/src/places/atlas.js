@@ -213,7 +213,13 @@ async function build(w) {
   w.spires([[-2.7, 3.1, 1.1, 'lupin', 7], [-5.4, 3.0, 1.1, 'lupin', 6], [3.9, 3.4, 1.1, 'lupin', 8], [3.2, 5.0, 0.9, 'lupin', 6], [-3.4, 6.6, 0.8, 'lupin', 5], [-2.6, -6.0, 0.8, 'lupin', 6], [4.3, -7.4, 0.8, 'lupin', 7], [4.9, -9.6, 0.8, 'lupin', 6]], '#76884a');
   w.beds([[-1.6, 5.2, 'white'], [1.6, 5.6, 'white'], [-1.5, 6.6, 'violet'], [1.5, 7.2, 'lilac'], [-1.6, 8.4, 'white'], [1.6, 9.2, 'white'], [-1.5, 10.4, 'lilac'], [1.7, 11.4, 'violet'], [-2.6, 4.2, 'violet'], [2.7, 4.4, 'lilac'], [-1.9, -4.6, 'white'], [-2.4, -6.6, 'white'], [-3.4, -7.2, 'lilac'], [2.6, -5.4, 'white'], [3.4, -6.2, 'lilac'], [1.4, -5.0, 'white'], [-0.2, -5.0, 'lilac']], '#7f9446');
   // hydrangeas
-  const hyd = [], balls = [[-2.6, 5.9, 0.62, 0.22], [-2.25, 6.15, 0.46, 0.2], [-2.95, 6.2, 0.5, 0.22], [-2.55, 6.5, 0.74, 0.21], [-3.2, 5.6, 0.8, 0.2]]; for (const [x, z, y, s] of balls) for (let i = 0; i < 60; i++) { const a = r() * TAU, e = Math.acos(1 - r() * 1.7), d = V(Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)); hyd.push([x + d.x * s, STEP + y + d.y * s * 0.8, z + d.z * s, 0.085, d.toArray()]); } w.blooms(hyd, 'white');
+  const full = { white: [], lilac: [] }, balls = [[-2.6, 5.9, 0.62, 0.22], [-2.25, 6.15, 0.46, 0.2, 1], [-2.95, 6.2, 0.5, 0.22], [-2.55, 6.5, 0.74, 0.21, 1], [-3.2, 5.6, 0.8, 0.2]];
+  for (const [x, z, y, s, blue] of balls) {
+    // (each head is full: its own soft shade fills it from within, behind the petals)
+    add(new THREE.SphereGeometry(s * 0.95, 18, 12).scale(1, 0.8, 1), std({ color: blue ? '#9c84c4' : '#c3b2cf' }), { at: [x, STEP + y, z] });
+    for (let i = 0; i < 110; i++) { const a = r() * TAU, e = Math.acos(1 - r() * 1.7), d = V(Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)); full[blue ? 'lilac' : 'white'].push([x + d.x * s, STEP + y + d.y * s * 0.8, z + d.z * s, r.in(0.055, 0.08), d.toArray()]); }
+  }
+  w.blooms(full.white, 'white'); w.blooms(full.lilac, 'lilac');
   w.grass({ count: 8000, reach: 14, from: 3.6, color: '#72873c', gap: 0.5, size: [0.08, 0.2] });
   w.sky({ top: '#3f3480', mid: '#8a5cb0', low: '#e59ab0', ground: '#3e3656', clouds: '#f0a3b4', cloudAmount: 0.56, sun: SUN, sunColor: '#8a4a3c', stars: 0.25 });
   w.hills([[70, 13, '#7f68a4', 3, -2, 0.2], [52, 10, '#5d4f86', 7, -2, 0.4], [38, 7, '#403c62', 11, -2, 1]], { sun: SUN, light: '#ffb7a8' });

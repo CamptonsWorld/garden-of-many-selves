@@ -3,7 +3,7 @@
 // wood, one for its leaves.
 import * as THREE from '../../vendor/three/three.module.js';
 import { fetchCrate } from './crate.js';
-import { outline, paint } from './light.js';
+import { outline, paint, RAISED } from './light.js';
 import { at, PLACES } from './plan.js';
 
 const SOLID = /* glsl */ `attribute vec3 pos, nor, lit3; attribute vec2 uv2; attribute vec4 col, kind; varying vec3 vP, vN, vC, vL; varying vec2 vU; varying float vO; flat varying vec4 vK;
@@ -20,14 +20,15 @@ float edge(float a, vec2 uv) { vec2 d = fwidth(uv) * 256.0; float level = max(0.
 export function createPlaces(stacks, { near: nearAt = 30, sharp = true } = {}) {
   const root = new THREE.Group(), list = {}, solidShadow = outline({ vertex: SOLID }), leafShadow = outline({ uniforms: { tLeaf: stacks.tLeaf }, vertex: LEAVES, side: THREE.DoubleSide, fragment: 'uniform highp sampler2DArray tLeaf; varying vec2 vU; flat varying float vS; void main() { if (texture(tLeaf, vec3(vU.x, 1.0 - vU.y, vS)).a < 0.4) discard; gl_FragColor = vec4(1.0); }' });
   const solid = (k, far) => paint({ uniforms: { ...stacks, uK: k, uFar: { value: far ? 1 : 0 } }, side: THREE.DoubleSide, vertex: SOLID, defines: sharp ? { SHARP: 1 } : {}, fragment: /* glsl */ `
-    varying vec3 vP, vN, vC, vL; varying vec2 vU; varying float vO; flat varying vec4 vK; uniform highp sampler2DArray tPaint, tFloor; ${COMES}
+    varying vec3 vP, vN, vC, vL; varying vec2 vU; varying float vO; flat varying vec4 vK; uniform highp sampler2DArray tPaint, tFloor; ${COMES} ${RAISED}
     void main() { come(); vec3 c = vC, n = normalize(vN); vec2 u = vec2(vU.x, 1.0 - vU.y), dx = dFdx(u), dy = dFdy(u); bool floor1 = mod(vK.y, 2.0) >= 1.0; vec3 t = vec3(1.0);
       if (vK.x < 254.5) { t = floor1 ? textureGrad(tFloor, vec3(u, vK.x), dx, dy).rgb : textureGrad(tPaint, vec3(u, vK.x), dx, dy).rgb; c *= t; }
       if (!gl_FrontFacing) n = -n;
       float glow = vK.w > 127.5 ? (vK.w - 128.0) / 127.0 : 0.0, metal = vK.w > 127.5 ? 0.0 : vK.w / 100.0;
       #ifdef SHARP
         // the paint's own light and dark raised a little, so grain and joints catch the sun
-        { float far = distance(vP, cameraPosition); if (far < 16.0 && vK.x < 254.5 && glow < 0.02) { float h = dot(t, vec3(0.4)); vec3 px = dFdx(vP), py = dFdy(vP), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1), k = 0.016 * (1.0 - far / 16.0); n = normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * k); } }
+        { float far = distance(vP, cameraPosition), a, b, size = floor1 ? 1024.0 : 256.0; vec2 sx = stride(dx, size, a), sy = stride(dy, size, b);
+          if (far < 16.0 && vK.x < 254.5 && glow < 0.02) { float h = dot(t, vec3(0.4)); vec3 tx = floor1 ? textureGrad(tFloor, vec3(u + sx, vK.x), dx, dy).rgb : textureGrad(tPaint, vec3(u + sx, vK.x), dx, dy).rgb, ty = floor1 ? textureGrad(tFloor, vec3(u + sy, vK.x), dx, dy).rgb : textureGrad(tPaint, vec3(u + sy, vK.x), dx, dy).rgb; n = raised(n, vP, vec2((dot(tx, vec3(0.4)) - h) / a, (dot(ty, vec3(0.4)) - h) / b), 0.016 * (1.0 - far / 16.0)); } }
       #endif
       vec3 o = lit(c * (1.0 - metal * 0.55), n, vP, vO, vL, 0.0, clamp(1.0 - vK.z / 255.0, 0.0, 1.0) * 0.7);
       if (metal > 0.01) o += c * skyBase(reflect(normalize(vP - cameraPosition), n)) * (metal * 0.8 * vO) + c * vL * uLamps * metal * 0.4;

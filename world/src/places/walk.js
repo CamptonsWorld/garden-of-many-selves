@@ -167,7 +167,8 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   const dist = (s) => Math.hypot(Math.max(0, Math.abs(s.stand.x - walker.feet.x) - s.reachX), Math.max(0, Math.abs(s.stand.z - walker.feet.z) - s.reachZ));
   // (from high in the air nothing is within reach: she comes down to it)
   const aloft = () => !!wing?.flying && walker.feet.y - floor(walker.feet.x, walker.feet.z, walker.feet.y + 0.6) > 1.7;
-  const close = (s) => dist(s) < (s.near ?? 1.25) && !aloft();
+  // (`later`: what is behind her as she comes in is not told until she has first been this far from it)
+  const close = (s) => !s.later && dist(s) < (s.near ?? 1.25) && !aloft();
 
   const air = (x, y, z, out) => out.set(0.3 + 0.25 * Math.sin(clock * 0.6), 0, 0.12 * Math.sin(clock * 0.43)), local = V(), gaze = V(), was = V();
   let breeze = air;
@@ -230,7 +231,7 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     own?.update(dt);   // what their own figure carries: a lantern hangs straight, wings flutter
     nearest = null;
     let best = 99;
-    for (const s of spots) { const d = dist(s); if (d < best && close(s)) { best = d; nearest = s; } }
+    for (const s of spots) { const d = dist(s); if (s.later && d > s.later) s.later = 0; if (d < best && close(s)) { best = d; nearest = s; } }
   }
 
   return {

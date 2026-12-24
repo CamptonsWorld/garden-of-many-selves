@@ -10,6 +10,7 @@ import { button, carryOver, choices, h, link, phone, quietFocus, row, walkContro
 import { BUILT, PLACES } from './list.js';
 import { workshop } from './props.js';
 import { tread } from './living.js';
+import { outside, stepOut, wayOut } from './out.js';
 import { visited } from './keep.js';
 import { walkingAs, walkWords } from './self.js';
 import { roomSound } from '../../../ui/woodland.js';
@@ -37,8 +38,9 @@ export function gardenPaths(mine) {
   byId.set('campfire',['campfire','The Campfire','../campfire.html?from=world-'+from]);
   const destinations = trail ? trail.loop.map(id => byId.get(id)) : PLACES;
   const next = trail && trail.loop.includes(mine) && byId.get(trail.adjacent(mine,1));
+  const isle = link('Out to the island', outside(mine)); isle.onclick = (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); stepOut(mine); };
   paths.append(h('div.plaque.paths-in', h('p.eyebrow', 'Garden of Many Selves'), h('h2', 'Where next?'),
-    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), mine !== 'heart' && link('Heart of the Tree','./heart.html'), mine !== 'fairy' && link('Fairy House','./fairy.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../tending.html')),
+    h('div.reader-row', next && link('Walk on to '+next[1],next[2],'primary'), isle, mine !== 'heart' && link('Heart of the Tree','./heart.html'), mine !== 'fairy' && link('Fairy House','./fairy.html'), link('My garden plot','../intentions.html#plots'),link('Daily Tending','../tending.html')),
     h('ul', ...destinations.filter(([id]) => id==="campfire" || BUILT.has(id)).map(([id, name, href]) => h('li', h('a', { href, 'aria-current': id === mine ? 'page' : null, style: `background-image:url(../ui/thumbs/${id}-path.webp)` }, h('span', name))))),
     h('div.reader-row', link('The painted map', '../map.html'),
       mine !== 'atlas' && link('Personal Atlas in 3D', byId.get('atlas')[2]),
@@ -204,7 +206,7 @@ export async function visit(def) {
   if (def.roam) { who = whoWalks(); addEventListener('garden-character', whoWalks); addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-character-v1') whoWalks(); }); }
   let hover = null, closing = null, opened = null;
   const ctx = { world, w, scene, renderer, camera, THREE, say, goTo, her, h, button, link, row, choices, close, open: openSpot, get state() { return state; }, get walking() { return home === 'walk'; }, get feet() { return walk?.walker.feet; }, get facing() { return walk?.walker.yaw ?? 0; }, get going() { return !!walk?.asked; }, walkTo: (x, z) => walk?.go(V(x, 0, z)), step: (x, z, yaw) => { walk.still(); walk.stand(x, z, yaw); walking(); }, refresh: () => (renderer.shadowMap.needsUpdate = true) };
-  const spots = def.spots(ctx).map((s) => {
+  const spots = [...def.spots(ctx), ...(def.roam && def.id !== 'heart' ? [wayOut(def.id, def.roam, w.ground(...def.roam.from))] : [])].map((s) => {
     const at = V(...s.at), el = h('button.pile-label', { type: 'button', 'aria-label': `${s.label}. ${s.hint}` }, h('b', s.label), h('small', s.hint));
     const hit = new THREE.Mesh(new THREE.BoxGeometry(...(s.size ?? [0.6, 0.6, 0.6])), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.copy(s.hit ? V(...s.hit) : at);
@@ -455,7 +457,7 @@ export async function visit(def) {
     }
     if (e.target.closest?.('button,a,video,audio,input,textarea,select')) return;
     if (state === 'path' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sit(); }
-    else if (state === 'here' && spots[Number(e.key) - 1]) openSpot(spots[Number(e.key) - 1].id);
+    else if (state === 'here' && spots[Number(e.key) - 1] && spots[Number(e.key) - 1].id !== 'out') openSpot(spots[Number(e.key) - 1].id);
   });
 
   // ---- the loop ------------------------------------------------------------------------------------------------------------

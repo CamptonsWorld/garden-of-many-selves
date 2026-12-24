@@ -5,7 +5,7 @@ import { mergeGeometries } from '../../vendor/three/addons/utils/BufferGeometryU
 import { rng, TAU, tinted, V } from '../places/kit.js';
 import { tone } from '../den/tones.js';
 import { paint } from './light.js';
-import { ADD, FACE, QUAD, swarm } from './life.js';
+import { ADD, FACE, QUAD, swarm } from './swarm.js';
 import { at } from './plan.js';
 
 const A_DAY = 7;

@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three/three.module.js';
 import { boulder, boxUV, Cards, clamp, fbm, lerp, mergeGeometries, mergeVertices, noise, rng, sheet, taperTube, TAU, tinted, V } from '../places/kit.js';
 import { fetchCrate } from './crate.js';
-import { outline, paint } from './light.js';
+import { outline, paint, RAISED } from './light.js';
 import { CUT } from './places.js';
 import { lanternHead, mapOf } from './made.js';
 import { LEAF } from './stacks.js';
@@ -163,14 +163,14 @@ export async function createPlants(base, land, stacks, { density = 1, sharp = tr
   const uniforms = { ...land.uniforms, ...stacks };
   const PRE = `uniform sampler2D tLamp; uniform vec4 uGrid2; vec3 lampAt(vec2 p) { vec3 l = texture(tLamp, (p - uGrid2.xy + 0.25) / uGrid2.zw).rgb; return l * l * 4.0; }`;
   const woods = Object.fromEntries(Object.entries(MAPS).map(([k, map]) => [k, paint({ vertexColors: true, uniforms: { ...uniforms, map: { value: map } }, vertex: WOOD.replace('PAINTED', k === 'stone' || k === 'rock' ? 'iTint * iTint * 1.3' : 'vec3(1.0)'), defines: { [`IS_${k.toUpperCase()}`]: 1, ...(sharp ? { SHARP: 1 } : {}) }, fragment: `
-    varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform sampler2D map; ${THIN} ${PRE}
+    varying vec3 vP, vN, vC; varying vec2 vU; varying float vR; uniform sampler2D map; ${THIN} ${PRE} ${RAISED}
     void main() { thin(); vec3 n = normalize(vN), c = vC; float far = distance(vP, cameraPosition), low = 1.0;
       #ifdef IS_BIRCH
         { vec2 q = vec2(vU.x * 7.0, vP.y * 5.2); float m = noise2(q * vec2(1.0, 2.6)), l = smoothstep(0.74, 0.8, noise2(vec2(vU.x * 5.0, vP.y * 9.0))); c = mix(vec3(0.72, 0.68, 0.62), vec3(0.5, 0.45, 0.41), m * 0.6) * mix(1.0, 0.13, l); }
       #elif !defined(IS_PLAIN)
         vec3 t = texture2D(map, vU).rgb; c *= t;
         #ifdef SHARP
-          if (far < 22.0) { float h = dot(t, vec3(0.5)); vec3 px = dFdx(vP), py = dFdy(vP), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); n = normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * 0.05 * (1.0 - far / 22.0)); }
+          { float a, b; vec2 dx = dFdx(vU), dy = dFdy(vU), sx = stride(dx, 512.0, a), sy = stride(dy, 512.0, b); if (far < 22.0) { float h = dot(t, vec3(0.5)); n = raised(n, vP, vec2((dot(textureGrad(map, vU + sx, dx, dy).rgb, vec3(0.5)) - h) / a, (dot(textureGrad(map, vU + sy, dx, dy).rgb, vec3(0.5)) - h) / b), 0.05 * (1.0 - far / 22.0)); } }
         #endif
       #endif
       vec3 o; if (vC.r > 2.0) o = vC * 0.42 * (0.5 + 0.6 * uLamps); else o = lit(c, n, vP, 0.86, lampAt(vP.xz) * 0.8, 0.0, 0.0);

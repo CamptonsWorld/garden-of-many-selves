@@ -66,7 +66,7 @@ scene.add(places.root);
 const plants = await createPlants(base, land, stacks, { density: detail.density < 0.6 ? 0.55 : 1, sharp: !gentle });
 scene.add(plants.root);
 await stage(0.6, 'Growing the great Tree');
-const made = { scene, land, stacks, light, base, places, renderer, plants, ground, sharp: !gentle, phone: gentle };
+const made = { scene, land, stacks, light, base, places, renderer, plants, ground, sharp: !gentle, phone: gentle, dense: detail.density * 1.35 };
 const water = await pourWater(made), tree = (made.tree = growTree(made)), bits = setBits(made), life = wake(made);
 const moving = [await growGrass(made), water, tree, bits, life].filter((m) => m?.update);
 const finish = createFinish(renderer, { warmth: 0.07, saturation: 1.12 }), lines = createSpeedLines(scene, { color: '#fff3dc' });
@@ -152,13 +152,15 @@ const coming = shot ? Promise.resolve() : comeIn().catch((e) => { console.warn('
 const RAILS = [
   [-30, 5.5, 168, -8, 9, 60], [-13, 3.4, 124, -6, 7, 70], [-5.6, 5.3, 92, -6, 9, 40], [-3, 11, 62, -14, 12, 0], [8, 20, 34, -24, 17, -24], [2, 19, 12, -26, 17, -24], [-14, 11, 6.5, -25, 11.5, -23],
 ].map((r) => [V(...r.slice(0, 3)), V(...r.slice(3))]);
-const path = new THREE.CatmullRomCurve3(RAILS.map((r) => r[0]), false, 'centripetal'), gazes = new THREE.CatmullRomCurve3(RAILS.map((r) => r[1]), false, 'centripetal'), gaze = V(), RAIL = 12.5;
+const path = new THREE.CatmullRomCurve3(RAILS.map((r) => r[0]), false, 'centripetal'), gazes = new THREE.CatmullRomCurve3(RAILS.map((r) => r[1]), false, 'centripetal'), gaze = V(), RAIL = 15;
+// (a slow drift over the water first, while the whale leaps; then away, and slowing as the Tree fills the picture)
+const speedAt = (t) => (0.13 + 0.87 * ease((t - 2.4) / 2.4)) * (1 - 0.93 * ease((t - RAIL + 5) / 5)), going = [0];
+for (let i = 1; i <= 150; i++) going.push(going[i - 1] + speedAt((i / 150) * RAIL));
 let rail = 0;
 function rails(dt) {
   rail = Math.min(RAIL, rail + dt);
-  // (away gently, and slowing as the Tree fills the picture)
-  const k = rail / RAIL, u = clamp(k < 0.12 ? (k * k) / 0.24 : 0.06 + ((k - 0.12) / 0.88) * 0.94 - Math.sin(((k - 0.12) / 0.88) * Math.PI) * 0.0 + (1 - (1 - k) ** 2 - k) * 0.12), sway = Math.sin(time.value * 0.5) * 0.25;
-  path.getPoint(clamp(u), camera.position); gazes.getPoint(clamp(u), gaze);
+  const k = Math.min(149.999, (rail / RAIL) * 150), i = Math.floor(k), u = lerp(going[i], going[i + 1], k - i) / going[150], sway = Math.sin(time.value * 0.5) * 0.25;
+  path.getPoint(u, camera.position); gazes.getPoint(u, gaze);
   camera.position.y = Math.max(camera.position.y, Math.max(0, land.heightAt(camera.position.x, camera.position.z)) + 1.2) + sway * 0.4;
   camera.fov = innerHeight > innerWidth ? 66 : 54;
   camera.up.set(0, 1, 0); camera.lookAt(gaze); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -401,6 +403,8 @@ function tick(dt, draw = true) {
         if (now && trip.id !== now.id) { trip.id = now.id; over.tour(now.id, pilot.held); }
         const next = tourWay.marks.find((m) => m.i > pilot.at - 9);
         if (next) { const [x, z] = pinOf(next.id); if (Math.hypot(x - walk.walker.feet.x, z - walk.walker.feet.z) < 52) look = [x, Math.max(0, land.heightAt(x, z)) + (next.id === 'self' ? 9 : 1.6), z]; }
+        if (!trip.leapt && pilot.at > tourWay.sea) { trip.leapt = true; if (pilot.at < tourWay.sea + 20) life.leap(136, 82, -0.5, 1.2, -1); }
+        look = life.leaping() ?? look;
         // (on to the next place: she hurries there rather than jumping)
         if (hurry) { if (pilot.at >= hurry) hurry = 0; pilot.pace(hurry ? 1.85 : 0.92); }
       } else if (trip?.id) { const [x, z] = pinOf(trip.id); look = [x, Math.max(0, land.heightAt(x, z)) + 2, z]; }
@@ -470,7 +474,8 @@ if (straight && !shot) {
   await coming;
   if (walk) { setOut({ quick: true }); if (params.has('tour')) tour({ from: 'sea' }); }
 }
-if (state === 'rails') rails(0); else walk.follow(0.016);
+// (coming in over the water: the whale leaps beside her way, nearer the middle where the picture is narrow)
+if (state === 'rails') { rails(0); if (!shot) life.leap(...(innerHeight > innerWidth ? [-17, 121] : [-4, 124]), -2.2, 1.1); } else walk.follow(0.016);
 camera.updateMatrixWorld();
 await stage(0.92, 'Mixing the paint');
 await finish.ready(scene, camera);

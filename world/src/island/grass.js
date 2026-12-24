@@ -73,13 +73,13 @@ function field(land, { n, step, blades, segs, wide, tall, from, to, spread, seed
   };
 }
 
-/** `dense`: 1 for a good graphics card; less for a phone. */
+/** `dense`: 1 for a good graphics card; less for a phone, with broader blades set wider apart. */
 export function createGrass(land, { dense = 1 } = {}) {
   const root = new THREE.Group(), k = Math.sqrt(dense), fields = [
-    field(land, { n: Math.round(100 * k), step: 0.17 / k, blades: 7, segs: 3, wide: 0.0082, tall: 0.19, from: 0, to: 8.2, spread: 0.11, seed: 4 }),
-    field(land, { n: Math.round(136 * k), step: 0.42 / k, blades: 7, segs: 2, wide: 0.0165, tall: 0.24, from: 6, to: 28, spread: 0.25, seed: 9 }),
+    field(land, { n: Math.round(100 * k), step: 0.17 / k, blades: 7, segs: 3, wide: 0.0082 / k, tall: 0.19, from: 0, to: 8.2, spread: 0.11 / k, seed: 4 }),
+    field(land, { n: Math.round(136 * k), step: 0.42 / k, blades: 7, segs: 2, wide: 0.0165 / k, tall: 0.24, from: 6, to: 28, spread: 0.25 / k, seed: 9 }),
   ];
   for (const f of fields) root.add(f.mesh);
   return { root, fields, update(eye, high) { for (const f of fields) f.update(eye, high); } };
 }
-export async function create({ scene, land }) { const g = createGrass(land); scene.add(g.root); return { ...g, update: (camera) => { const e = camera.position; g.update(e, e.y - Math.max(0, land.heightAt(e.x, e.z))); } }; }
+export async function create({ scene, land, dense }) { const g = createGrass(land, { dense }); scene.add(g.root); return { ...g, update: (camera) => { const e = camera.position; g.update(e, e.y - Math.max(0, land.heightAt(e.x, e.z))); } }; }

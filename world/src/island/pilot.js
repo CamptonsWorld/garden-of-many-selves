@@ -58,6 +58,8 @@ export function tourLine({ land, top }) {
   // where each place is passed closest, and so where its name is said
   let from = 0;
   TOUR.forEach((q, k) => { const id = typeof q[3] === 'string' && q[3] !== 'low' ? q[3] : null; if (!id) return; const c = points[k]; let best = from, d = 1e9; for (let i = from; i < n; i++) { const e = Math.hypot(c.x - p[i * 3], c.z - p[i * 3 + 2]); if (e < d) { d = e; best = i; } } line.marks.push({ i: best, id }); from = best; });
+  // (out over the water, on the way round to the Cove: the whale leaps there)
+  { const [x, z] = at(92.4, 69); let d = 1e9; for (let i = from >> 1; i < n; i++) { const e = Math.hypot(x - p[i * 3], z - p[i * 3 + 2]); if (e < d) { d = e; line.sea = i - 12; } } }
   return line;
 }
 

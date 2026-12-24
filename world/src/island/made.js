@@ -2,7 +2,7 @@
 // shapes on by what they are made of. Built, each stuff is one draw, and the lamps beside it have lit every corner.
 import * as THREE from '../../vendor/three/three.module.js';
 import { clamp, lerp, mergeGeometries, noise, paints, rng, TAU, tinted, turned } from '../places/kit.js';
-import { outline, paint } from './light.js';
+import { outline, paint, RAISED } from './light.js';
 import { CUT } from './places.js';
 
 // ---- paints, each made once and shared with the plants ------------------------------------------------------------------------------
@@ -22,12 +22,13 @@ export function stuffs(stacks, { sharp = true, own = {} } = {}) {
   const solid = (kind) => {
     const [gain, grain, gloss, full] = STUFF[kind], map = mapOf(kind);
     return paint({ side: THREE.DoubleSide, vertex: VERTEX, uniforms: { ...own, map: { value: map } }, defines: { GAIN: gain.toFixed(3), GRAIN: grain.toFixed(3), GLOSS: gloss.toFixed(3), FULL: full.toFixed(3), ...(map ? { MAPPED: 1 } : {}), ...(sharp && map ? { SHARP: 1 } : {}) }, fragment: /* glsl */ `
-      varying vec3 vP, vN, vC; varying vec2 vU; varying vec4 vL; uniform sampler2D map;
+      varying vec3 vP, vN, vC; varying vec2 vU; varying vec4 vL; uniform sampler2D map; ${RAISED}
+      vec3 stuff(vec3 t) { return mix(vec3(dot(t, vec3(0.3, 0.5, 0.2))), t, FULL); }
       void main() { vec3 n = normalize(vN), c = vC; if (!gl_FrontFacing) n = -n;
         #ifdef MAPPED
-          vec3 t = texture2D(map, vU).rgb; t = mix(vec3(dot(t, vec3(0.3, 0.5, 0.2))), t, FULL); c *= t * GAIN;
+          vec3 t = stuff(texture2D(map, vU).rgb); c *= t * GAIN;
           #ifdef SHARP
-            { float far = distance(vP, cameraPosition); if (far < 26.0) { float h = dot(t, vec3(0.5)); vec3 px = dFdx(vP), py = dFdy(vP), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); n = normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * GRAIN * (1.0 - far / 26.0)); } }
+            { float far = distance(vP, cameraPosition), a, b; vec2 dx = dFdx(vU), dy = dFdy(vU), sx = stride(dx, 512.0, a), sy = stride(dy, 512.0, b); if (far < 26.0) { float h = dot(t, vec3(0.5)); n = raised(n, vP, vec2((dot(stuff(textureGrad(map, vU + sx, dx, dy).rgb), vec3(0.5)) - h) / a, (dot(stuff(textureGrad(map, vU + sy, dx, dy).rgb), vec3(0.5)) - h) / b), GRAIN * (1.0 - far / 26.0)); } }
           #endif
         #endif
         vec3 o = vC.r > 2.0 ? vC * 0.42 * (0.5 + 0.6 * uLamps) : lit(c, n, vP, vL.a, vL.rgb, 0.0, GLOSS);

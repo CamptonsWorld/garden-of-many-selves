@@ -84,6 +84,14 @@ vec3 wind(vec3 p, float k) {
 export function paint({ uniforms = {}, vertex, fragment, ...o }) {
   return new THREE.ShaderMaterial({ lights: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, ...uniforms }, vertexShader: FIELD + vertex, fragmentShader: SHADE + fragment, ...o });
 }
+/**
+ * For a paint whose own light and dark is raised a little, so that its grain and joints catch the sun. `slope`: how much the
+ * height changes over one pixel, across and down. `stride`: a pixel's step on a picture of `size` texels, but never less than
+ * about one texel (`k` says how many times longer it is), or a close look would show the picture's squares.
+ */
+export const RAISED = /* glsl */ `
+vec3 raised(vec3 n, vec3 p, vec2 slope, float k) { vec3 px = dFdx(p), py = dFdy(p), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1); return normalize(abs(det) * n - sign(det) * (slope.x * r1 + slope.y * r2) * k); }
+vec2 stride(vec2 d, float size, out float k) { k = max(1.0, 1.3 / max(length(d) * size, 1e-4)); return d * k; }`;
 /** The same shape for the shadow's picture: only its outline matters. */
 export const outline = ({ uniforms = {}, vertex, fragment = 'void main() { gl_FragColor = vec4(1.0); }', ...o }) => new THREE.ShaderMaterial({ uniforms: { ...U, ...uniforms }, vertexShader: FIELD + vertex, fragmentShader: fragment, ...o });
 
@@ -146,7 +154,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
     follow(at, spread = 11) {
       const dir = U.uSunDir.value, half = clamp(spread, 11, 34);
       if (Math.abs(half - near.userData.half) > near.userData.half * 0.12) { near.userData.half = half; Object.assign(near.shadow.camera, { left: -half, right: half, top: half, bottom: -half }); near.shadow.camera.updateProjectionMatrix(); }
-      if (!phone || turn++ % 2 === 0) aim(near, at, dir);
+      if (!phone || turn++ % 3 === 0) aim(near, at, dir);
       if (!wideAt || wideAt.distanceToSquared(at) > 64 || wideSun.dot(dir) < 0.9996) { wideAt = (wideAt ?? new THREE.Vector3()).copy(at); wideSun.copy(dir); aim(wide, at, dir); }
     },
   };
