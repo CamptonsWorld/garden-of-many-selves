@@ -57,7 +57,7 @@ in `SHOP-AND-CAMPAIGN.md`.
 | Product | What it is | First version |
 |---|---|---|
 | **Garden of Many Selves Tarot** | A full 78-card deck in the Garden's painted style. Major Arcana are the Garden's characters and places; the four suits are four elements of the garden. Guidebook written with Dani. | Print-on-demand proof deck, then a small run. A digital version inside the Oracle Nook. |
-| **The Mystery Box** | A flat monthly packet (a pop-up scene, two tarot cards, a tale, a practice) and a bigger box each season *(proposal, 23 Dec)*. | 60 founding members for the packet; the first season box as a pre-order for summer solstice 2027. |
+| **The Mystery Box** | A flat monthly packet (a pop-up scene, two tarot cards, a tale, a practice) and a bigger box each season *(decided 23 Dec)*. | 60 founding members for the packet; the first season box as a pre-order for summer solstice 2027. |
 | **The pop-up book** | The twelve places as a real pop-up book, built scene by scene from the monthly packets, then a hardcover (`POP-UP-BOOK.md`) *(proposal, 23 Dec)*. | One Tree of Self scene, folded and tested by hand. |
 | **The ebook** | *Lanterns of the Garden*, an illustrated storybook with the Garden's characters, one chapter per place, each with a reflection and a practice. | PDF / EPUB, sold directly; later a printed edition. |
 | **Recordings** | Dani's guided meditations and readings, with Lumina's introductions. | Already "in development" on the home page. |
@@ -141,6 +141,5 @@ Agents: keep UCPS features optional, so the Garden always works with no device a
 6. Which payment and shop tools to use (must allow honest pre-orders and easy refunds).
 7. Which newsletter provider holds the Garden Letter list, and the 2027 campaign's platform and date (see
    `SHOP-AND-CAMPAIGN.md`).
-8. The monthly packet with a season box, or one larger box every month *(split recommended, 23 Dec)*.
-9. Whether the hardcover pop-up book's own campaign (Feb 2028) replaces the $500,000 year *(recommended, 23 Dec)*.
-10. Who enlarges and hand-finishes the paintings for print.
+8. Whether the hardcover pop-up book's own campaign (Feb 2028) replaces the $500,000 year *(recommended, 23 Dec)*.
+9. Who enlarges and hand-finishes the paintings for print.

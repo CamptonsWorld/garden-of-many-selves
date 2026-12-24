@@ -1,7 +1,8 @@
 # State of the Garden
 
 **23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
-order in which products open with little money up front, coins that become small store discounts, and ten website ideas. See
+order in which products open with little money up front, coins that become small store discounts, and ten website ideas. Decided so far: a flat packet each month and a
+bigger box each season. See
 `POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
 
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
@@ -152,8 +153,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
 - Tarot: guidebook author(s), traditional names or not; ebook title.
-- Monthly packet with a season box, or one larger box each month; whether the hardcover pop-up book's campaign replaces the
-  $500,000 year; who hand-finishes the paintings for print.
+- Whether the hardcover pop-up book's campaign replaces the $500,000 year; who hand-finishes the paintings for print.
 - When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
   appears by itself).
 

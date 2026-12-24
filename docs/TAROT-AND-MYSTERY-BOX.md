@@ -84,8 +84,8 @@ The *Cast* column is a suggestion. Each real person approves their card before i
 
 ## The Mystery Box
 
-The Garden in your hands. A surprise, but an honest one. It comes in two sizes *(proposal, 23 Dec 2026; the team asked for a
-monthly box)*: a flat **monthly packet**, and a **season box** four times a year for what can't go flat. A packet that posts
+The Garden in your hands. A surprise, but an honest one. It comes in two sizes *(decided 23 Dec 2026; prices and dates are
+still proposals)*: a flat **monthly packet**, and a **season box** four times a year for what can't go flat. A packet that posts
 as a large envelope costs far less to send than the smallest parcel, which is what makes a monthly rhythm affordable.
 
 ### The monthly packet ($12, US postage included)
