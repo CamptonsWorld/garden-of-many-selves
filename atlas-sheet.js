@@ -133,7 +133,6 @@ function tiles(){
   if(now?.lights){const l=el("span","at-lights");l.setAttribute("aria-hidden","true");l.append(...now.lights.map(on=>el("i",on?"on":"")));b.append(l)}
   return b}));
 }
-const ASK={dawn:"What do you need to feel supported today?",dusk:"What can you set down before rest?"};
 // the newest thing kept, in their own words
 function latest(){
  const all=["pool","daily","flowers"].flatMap(id=>{const c=CHAPTERS.find(x=>x.id===id),x=kept(c)[0];return x?[{c,x}]:[]}).sort((a,b)=>String(b.x.date).slice(0,10).localeCompare(String(a.x.date).slice(0,10)))[0],b=$("at-last");
@@ -145,7 +144,7 @@ function latest(){
 function today(){
  const d=new Date(),phase=window.GardenToday?.phaseNow(d)||(d.getHours()<12?"dawn":"dusk");
  $("at-when").innerHTML=icon(phase==="dawn"?"sun":"moon");$("at-when").append(d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}));
- if(!document.body.classList.contains("first-read"))$("first-ask").textContent=ASK[phase];
+
  if(!fresh){const who=G?.exists()&&G.read().name;$("atlas-title").textContent=who?who+"’s Atlas":"Personal Atlas"}
  if(!fresh)latest();
 }
@@ -154,7 +153,7 @@ function fill(){if(book.busy)return;today();tiles();CHAPTERS.forEach(chapter)}
 /* the wisp's way round (ui/wisp.js) */
 const TOUR=[
  {at:"#atlas-features",pad:4,say:"This is your Atlas. Whatever you choose to keep in the Garden is written in this book."},
- {at:"#first-line",say:"Write here whenever you like. One line is enough, and it’s kept in your Reflection Pool."},
+ {at:"#atlas-shortcuts",say:"Choose where to go. Each place has a purpose; the Atlas keeps the record, while the places hold the practices."},
  {at:"#at-tiles",say:"Everything you keep has its own page. Each picture shows how it stands now, and opens it."},
  {at:"#toc",pad:8,say:"The bookmarks turn to the same pages, from anywhere in the book."},
  {before:()=>open("flowers",true),during:"#atlas-features",at:"#page",pad:-6,say:"Every chapter says what it’s for, takes you there, and shows what you’ve kept."},
@@ -169,17 +168,7 @@ function tour(from){
 $("at-ask").onclick=()=>tour("#at-ask .wisp-dot");$("at-tour").onclick=()=>tour("#at-tour .wisp-dot");
 $("at-home").onclick=()=>open("today");
 $("at-next").onclick=()=>{const n=TABS[TABS.findIndex(t=>t.id===current)+1];if(n)open(n.id)};
-// a line written on today's page: the same shape the Reflection Pool keeps, so it can be read and deleted there
-$("first-line").onsubmit=e=>{
- e.preventDefault();const box=$("first-words"),note=box.value.trim(),status=$("first-status"),form=e.target;
- if(!note){status.textContent="Nothing written, and that’s fine. The page will wait.";return}
- const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"),list=read("atlas-reflection-pool-v1",[]),first=document.body.classList.contains("first-read");
- try{localStorage.setItem("atlas-reflection-pool-v1",JSON.stringify([...(Array.isArray(list)?list:[]),{type:"moment",id:String(Date.now())+Math.random(),date,title:first?"My first page":$("first-ask").textContent,note}]))}
- catch{status.textContent="This browser couldn’t keep it. Your words are still here to copy.";return}
- box.value="";form.classList.add("kept");setTimeout(()=>form.classList.remove("kept"),2600);
- status.textContent="Kept, in your Reflection Pool chapter.";fill();
- const tile=document.querySelector('.at-tile[data-go="pool"]');tile.classList.add("glow");setTimeout(()=>tile.classList.remove("glow"),2600);
-};
+// Recording stays in the dedicated places; existing Reflection Pool entries are preserved.
 
 /* ------------------------------------------------------------------ keep my Atlas */
 const say=t=>{$("keep-status").textContent=t;window.Garden?.toast?.(t)};
@@ -220,7 +209,7 @@ addEventListener("storage",fill);
 addEventListener("pageshow",e=>{if(e.persisted)fill()});
 
 /* the room the book lies in, and a first visit: a page to begin on, then the map */
-window.GardenLayers?.mount($("hero-art"),"atlas-room",{pos:"50% 40%",at:"50% 45%",flat:$("hero-art").querySelector("img"),calm:.8});
+// Use the intact original Atlas painting; no parallax crop.
 window.Garden?.fireflies?.($("at-flies"));
 if(fresh){document.body.classList.add("first-read");$("atlas-title").textContent="This is your Atlas";$("at-ask").hidden=false;$("to-map").lastElementChild.textContent="Choose my first place"}else story?.set("atlas");
 $("to-map").addEventListener("click",()=>story?.set("atlas"));

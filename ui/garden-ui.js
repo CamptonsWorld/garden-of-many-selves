@@ -220,7 +220,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
-   {href:"index.html#story",img:thumb("self","path"),name:"About the Garden",line:"An interactive journal, and how it works."}]],
+   {href:"index.html#story",img:thumb("self","path"),name:"About the Garden",line:"Explore the living map, and keep what matters in your Atlas."}]],
   ["Guides & help",[
    {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
@@ -292,7 +292,7 @@ const Menu=(()=>{let el,lastFocus;
 
 /* ================================================================ LUMINA */
 const SAY={
- index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","About the Garden","An interactive journal, and how it works."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
+ index:["Welcome, traveller. I'm Lumina, and I keep the lanterns lit. Step through the arch whenever you're ready. There's no wrong way to wander.",["index.html#story","self:path","About the Garden","Explore the living map, and keep what matters in your Atlas."],["index.html#grove","grove:room","Rest in the Quiet Grove","Nothing to finish here."],["services.html","water:room","Sessions with Dani","Readings and Reiki."]],
  map:["This is the whole Garden from above. Drag to look around, then choose a light. Places still under mist are waiting for your first visit.",["map.html#arrive-grove","grove","Begin in the Quiet Grove","A bench beneath the trees."],["map.html#arrive-pool","pool","Sit at the Reflection Pool","Write or revisit a reflection."],["quests.html","grove:aerial","Take today's quest","Small, kind, optional."]],
  services:["Dani's work lives here, by the Healing Waters. Open a card to see what a session holds. Booking and current details live at Dani Downloads.",["explore.html#reading","oracle:room","Try a written reflection first","Draw one card and see what it stirs."],["map.html#room-water","water:room","Return to the shrine","Sit by the water a while."]],
  atlas:["Your Atlas remembers what you choose to keep, and only in this browser. Nothing is graded and nothing expires.",["character.html","atlas:path","My Character","Familiar, herb, favorite card."],["tending.html","self:room","Daily Tending","A prompt for the start or end of the day."],["explore.html#flowers","atlas:room","The Herbarium","Press a flower for a moment."]],
@@ -309,11 +309,12 @@ const SAY={
 // her welcome, whenever someone asks to meet her (#meet-lumina; #welcome is the
 // home page's Welcome Clearing): each line has a clip
 // in her own voice in ui/voice, like her guide lines
-const WKEY="garden-welcome-v1",WELCOME=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
+const WKEY="garden-welcome-v1",WELCOME_LINES=["Welcome to the Garden of Many Selves. I'm Lumina, and I keep the lanterns lit.",
  "This is a place to rest, to reflect, and to play. Each light on the map is a room with something gentle to try.",
  "Nothing here is graded, and there's no wrong way to wander. What you keep stays on your own device, yours alone to tend.",
  "You can wander the Painted Garden, or step inside and walk it in 3D. Choose either one, whenever you like.",
  "I'll walk with you the whole way. Choose your path at the arch, and come in."];
+const WELCOME=[0,1,4].map(i=>WELCOME_LINES[i]);
 const Lumina=(()=>{let wrap,bubble,panel,say=null,custom=null,live=null,pending=null,fig=null,welcoming=false;
  // her 3D figure, alive in the guide button (and the home page portrait): loaded once the page has settled (or
  // at once for her welcome); the pictures stay if it can't be (ui/lumina3d.js)
@@ -450,7 +451,8 @@ function addQuestions(){
   range.oninput=()=>{value.textContent=range.value+"%";Sound.volume(Number(range.value)/100)};
   panel.querySelector(".g-guide-sound").after(level);
   const key="garden-lumina-"+page;let seen=false;try{seen=sessionStorage.getItem(key)}catch{}
-  if(page==="index"&&location.hash==="#meet-lumina"){welcome();seen=true}
+  let met=false;try{met=sessionStorage.getItem(WKEY)}catch{}
+  if(page==="index"&&location.hash!=="#grove"&&(!met||location.hash==="#meet-lumina")){welcome();seen=true}
   // on the Atlas the wisp shows people round instead (ui/wisp.js), and her line would lie over the dashboard
   if(!seen&&page!=="index"&&page!=="atlas"){setTimeout(()=>{tease(content()[0].split(/(?<=[.!?])\s/)[0]);try{sessionStorage.setItem(key,"1")}catch{}},1600)}
  }
@@ -548,7 +550,7 @@ function addQuestions(){
  const WEL_LIGHTS=[[7,30],[15,64],[23,16],[29,80],[71,18],[79,66],[87,32],[93,74],[12,46],[86,50],[37,10],[63,86]];
  const WEL_GOLD=/^(Lumina|lanterns?|Garden|Many|Selves|rest|reflect|play|map|Atlas|quest|corner)\W*$/i;
  // for each line: the move she opens with, and the camera (nearer or further, and across)
- const WEL_BEATS=[["wave",1,0],["joy",1.12,-.05],["heart",.92,.05],["think",1.04,-.04],["beckon",1.3,0]];
+ const WEL_BEATS=[["wave",1,0],["joy",1.12,-.05],["beckon",1.3,0]];
  function welcome(){welcoming=true;wrap.classList.add("g-welcome-in-flight");
   const el=document.createElement("div");el.id="g-welcome";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Lumina welcomes you to the Garden");
   el.innerHTML='<div class="g-wel-bg" style="background-image:url('+asset("art/grove-path.webp")+')"></div><div class="g-wel-glow"></div>'+
