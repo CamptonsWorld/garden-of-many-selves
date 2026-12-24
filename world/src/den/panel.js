@@ -91,18 +91,22 @@ export function createPanel(den) {
   }
 
   // ---- one piece, chosen --------------------------------------------------------------------------------------------------------------------
-  let shown = null;
+  let shown = null, came = '';
   function showPiece(t) {
+    // (the keyboard's place is kept: onto the piece when it is chosen, back to where it came from in the basket after)
+    const on = document.activeElement, inside = panel.contains(on), label = inside ? on.getAttribute('aria-label') : '';
+    if (inside && t && !shown) came = label;
+    const had = shown, settle = () => { if (!inside || (!t && !had)) return; const find = (box, l) => l && [...box.querySelectorAll('[aria-label]')].find((x) => x.getAttribute('aria-label') === l && !x.disabled); (t ? find(pieceBox, label) || pieceBox.querySelector('h3') : find(body, came) || tabs.querySelector('[aria-selected=true]'))?.focus({ preventScroll: true }); };
     shown = t; panel.classList.toggle('has-piece', !!t); pieceBox.hidden = !t;
-    if (!t) { pieceBox.replaceChildren(); if (tab === 'here' || tab === 'made') draw(); cover(); return; }
+    if (!t) { pieceBox.replaceChildren(); if (tab === 'here' || tab === 'made') draw(); cover(); settle(); return; }
     const p = t.p, tool = (label, icon, run) => h('button.den-tool', { type: 'button', 'aria-label': label, html: `${ICON[icon]}<span>${label}</span>`, onclick: run }), out = [];
-    out.push(h('div.den-piece-top', p.made ? null : picture(p.id), h('h3', p.name), h('button.den-icon', { type: 'button', 'aria-label': 'Back to the basket', title: 'Back to the basket', onclick: () => den.choose(null) }, h('i.i-close', { 'aria-hidden': 'true' }))));
+    out.push(h('div.den-piece-top', p.made ? null : picture(p.id), h('h3', { tabindex: '-1' }, p.name), h('button.den-icon', { type: 'button', 'aria-label': 'Back to the basket', title: 'Back to the basket', onclick: () => den.choose(null) }, h('i.i-close', { 'aria-hidden': 'true' }))));
     if (t.trying) { const have = coins.balance(), can = have >= p.price; out.push(h('div.den-buy', h('p', can ? `Try it where you like. It is ${p.price} coins, and then you can place as many as you want.` : `Try it where you like. It is ${p.price} coins, and you have ${have}.`), h('div', can ? h('button.gbtn', { type: 'button', onclick: () => den.takeHome() }, 'Bring it home') : h('button.gbtn', { type: 'button', onclick: () => purse() }, 'Ways to earn coins'), h('button.gbtn.quiet', { type: 'button', onclick: () => den.choose(null) }, 'Put it back')))); }
     const T = Math.PI / 12;
     out.push(h('div.den-tools', tool('Turn left', 'left', () => act.turn(-T)), tool('Turn right', 'right', () => act.turn(T)), tool('Smaller', 'smaller', () => act.size(1 / 1.12)), tool('Bigger', 'bigger', () => act.size(1.12)), tool('Lower', 'down', () => act.lift(-0.08)), tool('Raise', 'up', () => act.lift(0.08)), t.trying || p.made ? null : tool('Copy', 'copy', () => act.copy()), t.trying ? null : tool('Put away', 'away', () => act.away())));
     if (!p.made && !p.guest) { out.push(dyes(p.two ? 'First colour' : 'Colour', t.q.a, (c) => act.dye('a', c))); if (p.two) out.push(dyes('Second colour', t.q.b, (c) => act.dye('b', c))); }
     out.push(h('p.den-help', phone ? 'Drag it to move it. Drag anywhere else to look round.' : 'Drag it to move it. Arrow keys nudge it, R turns it, plus and minus change its size, Delete puts it away.'));
-    const was = pieceBox.scrollTop; pieceBox.replaceChildren(...out.filter(Boolean)); pieceBox.scrollTop = was; cover();
+    const was = pieceBox.scrollTop; pieceBox.replaceChildren(...out.filter(Boolean)); pieceBox.scrollTop = was; cover(); settle();
   }
 
   // ---- a sheet over everything --------------------------------------------------------------------------------------------------------------------

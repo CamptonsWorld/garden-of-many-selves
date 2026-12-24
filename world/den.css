@@ -69,7 +69,7 @@ body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:50
 
 /* one piece, chosen */
 .den-piece{flex:1;min-height:0;overflow:auto;padding:0 18px 20px;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.4) transparent}
-.den-piece-top{display:flex;align-items:center;gap:10px}.den-piece-top h3{flex:1;margin:0;font:var(--den-title)}
+.den-piece-top{display:flex;align-items:center;gap:10px}.den-piece-top h3{outline:0;flex:1;margin:0;font:var(--den-title)}
 .den-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .den-tool{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:16px;background:var(--den-soft);color:var(--ink);font:500 .96rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}
 .den-tool:hover{background:var(--den-lit)}.den-panel .den-tool svg{width:22px;height:22px}
