@@ -346,6 +346,14 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
   design.md, its scene file and its page (with the walking-together line), then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
 
+## The wild creatures and the fairies
+- `tools/creatures/figures.mjs` holds their shapes and paint, `sculpt.mjs` the way they are built, and `bake.mjs` writes `world/creatures/*.bin`
+  (1.2 MB in all). After changing a figure: `cd tools/creatures && npm install && node bake.mjs`, look at `tools/shots/wild.html`, commit both.
+- `world/src/garden/wild.js`: `loadWild(names)` gives a maker of creatures with bones, `stir()` sets how one stands or moves at a moment, and
+  `loadFairies(list)` draws all the fairies at once. Each creature has a full figure for up close and a light one for further off; phones leave
+  out the tufts of the coat. If a file doesn't arrive, the place opens without them.
+- `world/src/garden/critters.js` is the older, flat-faced set. The familiars and the Wardrobe still use its tools, and `world/meadow.html` its animals.
+
 ## Walking together: who you see
 - A 3D page joins with one line after its own script, `<script type="module" src="./src/together/auto.js"></script>`, and a
   `window.__place` with `scene`, `camera` and `def` (`visit.js` sets it; the Oracle Nook and the Heart Crystal Cave set their own).

@@ -4,6 +4,9 @@
 the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
 - Round the island's Tree: fairies on trails of light, deer, rabbits, squirrels and an owl, flags strung between lantern poles down
   the walk to the door, two banners with the Garden's arch, and rings of toadstools. All in `world/src/island/folk.js`.
+- The creatures and fairies were sculpted anew (asked for the same day: "greatly improve the models"): a stag, a doe, a fawn, hares,
+  squirrels, mice and owls with painted coats, and small fairies with hair, petal skirts and beating wings. They graze, hop, sit up and
+  look at you. The Heart of the Tree has them too. Made by `tools/creatures`, kept in `world/creatures/`, brought to life in `world/src/garden/wild.js`.
 - **Walk together** is now in all the 3D places: Quiet Grove, the Reflection Pool, Moon Garden, Observatory, Oracle Nook, Library, Healing
   Waters, the Personal Atlas, the Crypt, the Labyrinth, the Cove, the Fairy House and the Heart Crystal Cave join the island, the Heart of the
   Tree and the Sun Terrace. The den and the Mirror Bower stay your own.

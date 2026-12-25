@@ -1,9 +1,9 @@
 // Who lives round the Tree of Self, and how they have dressed it: fairies on trails of light, deer, hares, squirrels and
-// an owl, flags strung from pole to pole, two banners by the door, and toadstools in rings. The animals are the hall's own
-// (garden/critters.js) in the island's light. Nothing here stands on a path (`free`), and nothing keeps notes: with
+// an owl, flags strung from pole to pole, two banners by the door, and toadstools in rings. The creatures are the Garden's own
+// (garden/wild.js) in the island's light. Nothing here stands on a path (`free`), and nothing keeps notes: with
 // reduced motion the clock stands still, and so do they.
 import * as THREE from '../../vendor/three/three.module.js';
-import { makeCritters } from '../garden/critters.js';
+import { COAT_FRAGMENT, COAT_VERTEX, FLIGHT, hopAt, loadFairies, loadWild, stir } from '../garden/wild.js';
 import { clamp, ease, lerp, mergeGeometries, rng, TAU, time, turned, V } from '../places/kit.js';
 import { lanternHead, Pile, stuffs } from './made.js';
 import { paint } from './light.js';
@@ -13,26 +13,29 @@ import { ADD, FACE, QUAD, swarm } from './swarm.js';
 const [X, Z] = at(...PLACES.self.pin), Y = PLACES.self.y;
 const CLOTH = ['#8c3358', '#efc868', '#6f9a4c', '#a98fdc', '#e08aa6', '#fbf3e2'], HUES = ['#ffe08a', '#ffb0d6', '#b7a0ff', '#9cf0c4', '#ffeec0'];
 
-// ---- fairies: a small pair of beating wings in a light, and where it has just been ------------------------------------------------
-function fairies(land, many, long) {
-  const r = rng(261), list = [], c = new THREE.Color();
+// ---- fairies: herself up close, a light far off, and where she has just been ------------------------------------------------------
+async function fairies(land, many, long, light) {
+  const r = rng(261), list = [], who = [], c = new THREE.Color();
   for (let i = 0; i < many; i++) {
     // (two in five keep to the walk up to the door; the others go round the Tree, never through it)
     const walk = i % 5 < 2, home = walk ? [X + r.in(-1, 1), Z + r.in(11, 21)] : [X, Z], r1 = walk ? r.in(0.6, 1.6) : r.in(0.8, 3), r0 = walk ? r.in(2.2, 3.6) : r.in(5.4, 12) + r1, w = r() < 0.5 ? -1 : 1;
     let floor = -9; for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU; for (const q of [r0 - r1, r0 + r1]) floor = Math.max(floor, land.heightAt(home[0] + Math.sin(a) * q, home[1] + Math.cos(a) * q)); }
     const h1 = r.in(0.3, 0.9), way = [r() * TAU, w * (walk ? r.in(0.35, 0.7) : r.in(0.14, 0.32)), r0, r1], rise = [r.in(0.5, 1.2), h1, r.in(0.6, 1.4), r() * TAU], from = [home[0], floor + h1 + (walk ? r.in(1, 2.6) : r.in(1, 7)), home[1]];
     c.set(HUES[i % HUES.length]);
+    who.push({ from, way, rise, colour: c.clone() });
     for (let k = 0; k <= long; k++) list.push([[...from, k / long], way, rise, [c.r, c.g, c.b, i * 1.7]]);
   }
-  return swarm(['from', 'way', 'rise', 'tone'], list, QUAD, paint({ ...ADD, vertex: `attribute vec4 from, way, rise, tone; varying vec2 vQ; varying vec3 vP, vC; varying vec2 vW; varying float vK;
-    vec3 path(float t) { float a = way.x + way.y * t, r = way.z + way.w * sin(rise.x * t + rise.w); return from.xyz + vec3(sin(a) * r, rise.y * sin(rise.z * t + rise.w * 2.0), cos(a) * r); }
-    void main() { ${FACE} float k = from.w; vec3 p = path(uTime - k * 1.3); float far = distance(p, uEye), size = k == 0.0 ? 0.34 : 0.1 * (1.0 - k * 0.75); size *= 1.0 + smoothstep(8.0, 60.0, far) * 1.8;
-      vQ = position.xy * 2.0; vC = tone.rgb; vW = vec2(k == 0.0 ? 1.0 : 0.0, sin(uTime * 31.0 + tone.w)); vK = (k == 0.0 ? 1.0 : pow(1.0 - k, 1.4) * 0.95) * (1.0 - smoothstep(60.0, 85.0, far)) * smoothstep(0.4, 1.2, far);
+  const lights = swarm(['from', 'way', 'rise', 'tone'], list, QUAD, paint({ ...ADD, vertex: `attribute vec4 from, way, rise, tone; varying vec2 vQ; varying vec3 vP, vC; varying vec2 vW; varying float vK;
+    ${FLIGHT}
+    void main() { ${FACE} float k = from.w; vec3 p = flight(from, way, rise, uTime - k * 1.3); float far = distance(p, uEye), size = k == 0.0 ? mix(0.62, 0.34, smoothstep(14.0, 32.0, far)) : 0.1 * (1.0 - k * 0.75); size *= 1.0 + smoothstep(8.0, 60.0, far) * 1.8;
+      vQ = position.xy * 2.0; vC = tone.rgb; vW = vec2(k == 0.0 ? smoothstep(14.0, 32.0, far) : 0.0, sin(uTime * 31.0 + tone.w)); vK = (k == 0.0 ? mix(0.07, 1.0, smoothstep(14.0, 32.0, far)) : pow(1.0 - k, 1.4) * 0.95) * (1.0 - smoothstep(60.0, 85.0, far)) * smoothstep(0.4, 1.2, far);
       vP = p + (right * position.x + up * position.y) * size * step(0.001, vK) * 2.0; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`, fragment: `varying vec2 vQ; varying vec3 vP, vC; varying vec2 vW; varying float vK;
     void main() { float r = length(vQ); if (r > 1.0) discard; float k = pow(1.0 - r, 2.6) * 0.75 + exp(-r * r * 60.0) * 2.2; vec3 c = vC * k;
-      if (vW.x > 0.5) { vec2 q = vec2(abs(vQ.x) / (0.72 + 0.28 * vW.y), vQ.y); vec2 a = (q - vec2(0.2, 0.17)) * mat2(0.78, 0.62, -0.62, 0.78), b = (q - vec2(0.15, -0.13)) * mat2(0.8, -0.6, 0.6, 0.8);
-        float wing = max(smoothstep(1.0, 0.6, length(a / vec2(0.26, 0.11))), smoothstep(1.0, 0.6, length(b / vec2(0.18, 0.085)))); c += mix(vC, vec3(1.0), 0.45) * wing * 0.8; }
+      if (vW.x > 0.01) { vec2 q = vec2(abs(vQ.x) / (0.72 + 0.28 * vW.y), vQ.y); vec2 a = (q - vec2(0.2, 0.17)) * mat2(0.78, 0.62, -0.62, 0.78), b = (q - vec2(0.15, -0.13)) * mat2(0.8, -0.6, 0.6, 0.8);
+        float wing = max(smoothstep(1.0, 0.6, length(a / vec2(0.26, 0.11))), smoothstep(1.0, 0.6, length(b / vec2(0.18, 0.085)))); c += mix(vC, vec3(1.0), 0.45) * wing * 0.8 * vW.x; }
       gl_FragColor = vec4(c * vK * (0.55 + 0.45 * uLamps), 1.0); }` }));
+  const g = new THREE.Group(); g.add(lights); await loadFairies(who, { size: 1.7, sight: 34, light }).then((f) => g.add(f), (e) => console.warn('The fairies stay lights for now.', e));
+  return g;
 }
 
 // ---- cloth: strung flags and banners. `sway`: how freely each corner moves ---------------------------------------------------------
@@ -49,8 +52,21 @@ class Cloth {
   }
 }
 
+/** The creatures' coat in the island's light, its down catching the sun at the edges. */
+const coat = ({ tint, fine }) => paint({ side: THREE.DoubleSide, uniforms: { uTint: { value: tint }, uFine: { value: fine } }, vertex: `${COAT_VERTEX}
+    #include <skinning_pars_vertex>
+    varying vec3 vP, vN;
+    void main() { coatOf(); vec3 objectNormal = normal, transformed = position;
+      #include <skinbase_vertex>
+      #include <skinnormal_vertex>
+      #include <skinning_vertex>
+      vec4 w = modelMatrix * vec4(transformed, 1.0); vP = w.xyz; vN = mat3(modelMatrix) * objectNormal; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragment: `uniform vec3 uTint; uniform float uFine; ${COAT_FRAGMENT} varying vec3 vP, vN;
+    void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 c = paintOf(uTint, uFine) * 1.2; float open = 0.45 + 0.55 * vKind.z, down = pow(1.0 - abs(dot(n, normalize(cameraPosition - vP))), 3.0) * vKind.w;
+      gl_FragColor = vec4(air(lit(c, n, vP, open, vec3(0.0), 0.12 * vKind.w + 0.55 * down, vTone.a * 0.8) + c * uUpC * down * 0.4, vP), 1.0); }` });
+
 /** `phone`: fewer of everything that moves. */
-export function create({ scene, land, stacks, plants, sharp = true, phone = false }) {
+export async function create({ scene, land, stacks, plants, sharp = true, phone = false }) {
   const root = new THREE.Group(), r = rng(907), floor = (x, z) => land.heightAt(X + x, Z + z) - Y, pile = new Pile({ floor }), cloth = new Cloth();
   root.position.set(X, Y, Z);
 
@@ -124,21 +140,22 @@ export function create({ scene, land, stacks, plants, sharp = true, phone = fals
   dressing.add(built, cloth.mesh()); root.add(dressing);
 
   // ---- the animals -------------------------------------------------------------------------------------------------------------------------
-  const make = makeCritters((map) => paint({ side: THREE.DoubleSide, uniforms: { map: { value: map } }, vertex: 'varying vec3 vP, vN; varying vec2 vU; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragment: 'varying vec3 vP, vN; varying vec2 vU; uniform sampler2D map; void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(air(lit(texture2D(map, vU).rgb * 1.15, n, vP, 1.0, vec3(0.0), 0.0, 0.0), vP), 1.0); }' })), herd = [];
-  const keep = (kind, c, o) => { c.g.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); root.add(c.g); herd.push({ kind, ...c, p: r() * TAU, ...o }); };
-  for (const [x, z, fur, small] of [[-7, 14, 0xb89a7a], [6.5, 15, 0xe9e0d2], [-9, 20, 0x8f7558, 1], [14, 3, 0xb89a7a, 1], [-14, 5, 0xe9e0d2, 1]]) { if (small && phone) continue; const q = r.in(0.9, 1.5), o = spot(x, z, q + 0.2, 5); if (o) { const c = make.rabbit(fur); c.g.scale.setScalar(1.15); keep('rabbit', c, { home: o, r: q, speed: r.in(0.25, 0.45) }); } }
-  { const o = spot(10.5, 14, 1.2, 11); if (o) { keep('deer', make.deer(false), { home: o, yaw: -2.4 }); const f = spot(o[0] - 1.6, o[1] + 1.8, 0.6, 5); if (f) keep('deer', make.deer(true), { home: f, yaw: -1.7 }); } }
-  if (!phone) { const o = spot(-13, 15, 1.2, 11); if (o) keep('deer', make.deer(false), { home: o, yaw: 2 }); }
+  const make = await loadWild(['stag', 'doe', 'fawn', 'rabbit', 'squirrel', 'owl'], { coat, phone }).catch((e) => { console.warn('The creatures are hiding for now.', e); return null; }), herd = [];
+  const keep = (kind, c, o) => { root.add(c.g); herd.push(Object.assign(c, { kind, p: r() * TAU, ...o })); };
+  if (make) {
+  for (const [x, z, fur, small] of [[-7, 14, 0xb89a7a], [6.5, 15, 0xe9e0d2], [-9, 20, 0x8f7558, 1], [14, 3, 0xb89a7a, 1], [-14, 5, 0xe9e0d2, 1]]) { if (small && phone) continue; const q = r.in(0.9, 1.5), o = spot(x, z, q + 0.2, 5); if (o) { const c = make('rabbit', { fur }); c.g.scale.setScalar(1.1); keep('rabbit', c, { home: o, r: q, speed: r.in(0.25, 0.45) }); } }
+  { const o = spot(10.5, 14, 1.2, 11); if (o) { keep('deer', make('stag'), { home: o, yaw: -2.4 }); const f = spot(o[0] - 1.6, o[1] + 1.8, 0.6, 5); if (f) { const c = make('fawn'); c.g.scale.setScalar(0.64); keep('deer', c, { home: f, yaw: -1.7 }); } } }
+  if (!phone) { const o = spot(-13, 15, 1.2, 11); if (o) keep('deer', make('doe'), { home: o, yaw: 2 }); }
   for (const [a, fur] of [[0.62, 0xb5582e], [-0.75, 0xb5582e], [2.4, 0x8a5a3c]].slice(0, phone ? 2 : 3)) {
     // (each keeps to a few metres just beyond the roots with nothing in its way)
     let best = null;
     for (let k = 0; k < 90 && !best; k++) { const q = 12.8 + (k % 6) * 0.7, m = a + Math.floor(k / 6) * 0.09 * Math.sign(a), wide = 3.4 / q; if ([-3, -2, -1, 0, 1, 2, 3].every((i) => free(Math.sin(m + (i / 6) * wide) * q, Math.cos(m + (i / 6) * wide) * q, 0.15))) best = { a: m, q, wide }; }
-    if (best) { const c = make.squirrel(fur); c.g.scale.setScalar(1.3); keep('squirrel', c, best); things.push([Math.sin(best.a) * best.q, Math.cos(best.a) * best.q, 1.6]); }
+    if (best) { const c = make('squirrel', { fur }); c.g.scale.setScalar(1.15); keep('squirrel', c, best); things.push([Math.sin(best.a) * best.q, Math.cos(best.a) * best.q, 1.6]); }
   }
-  if (perch) { const c = make.owl(); c.g.scale.setScalar(0.8); c.g.position.copy(perch).y += 0.17; keep('owl', c, { yaw: 0.35 }); c.g.rotation.y = 0.35; }
+  if (perch) { const c = make('owl'); c.g.scale.setScalar(0.8); c.g.position.copy(perch).y += 0.19; keep('owl', c, { yaw: 0.35 }); c.g.rotation.y = 0.35; }
+  }
 
-  const lights = fairies(land, phone ? 12 : 22, phone ? 9 : 16);
+  const lights = await fairies(land, phone ? 12 : 22, phone ? 9 : 16, phone);
   scene.add(root, lights);
   const eye = V();
   return {
@@ -151,19 +168,20 @@ export function create({ scene, land, stacks, plants, sharp = true, phone = fals
       for (const c of herd) {
         const [hx, hz] = c.home ?? [c.g.position.x, c.g.position.z], d = Math.hypot(eye.x - hx, eye.y, eye.z - hz);
         if (!(c.g.visible = d < (c.kind === 'deer' ? 60 : 38) * (phone ? 0.75 : 1))) continue;
+        c.from(d);
         if (c.kind === 'rabbit') {
-          const cycle = (t * c.speed + c.p) % 4, moving = cycle < 2.4, a = c.p + (Math.floor((t * c.speed + c.p) / 4) * 2.4 + Math.min(cycle, 2.4)) * 1.1, x = hx + Math.cos(a) * c.r, z = hz + Math.sin(a) * c.r;
-          c.g.position.set(x, floor(x, z) + (moving ? Math.abs(Math.sin(cycle * 6.5)) * 0.2 : 0), z); c.g.rotation.y = -a + (moving ? Math.PI : Math.PI + 0.6 * Math.sin(t * 0.7 + c.p));
-          for (const e of c.ears) e.rotation.x = -0.2 + (moving ? -0.5 : 0.12 * Math.sin(t * 3 + c.p));
+          // (a few hops round its patch, each from where the last one landed, then a sit)
+          const HOPS = 5, long = 0.46, whole = HOPS * long + 4.5 + c.r * 2, n = t / whole + c.p, into = (n - Math.floor(n)) * whole, i = Math.floor(into / long), hop = i < HOPS ? into / long - i : null, step = 0.6 / c.r, a = c.p + (Math.floor(n) * HOPS + (hop === null ? HOPS : i + hopAt(hop))) * step, x = hx + Math.cos(a) * c.r, z = hz + Math.sin(a) * c.r;
+          c.g.position.set(x, floor(x, z), z); c.g.rotation.y = -a; stir(c, t, { hop });
         } else if (c.kind === 'deer') {
-          // (it grazes; when someone comes near it lifts its head to look about)
-          const graze = 0.5 + 0.5 * Math.sin(t * 0.23 + c.p), wary = ease((9 - d) / 4);
+          // (it grazes; when someone comes near it lifts its head to look at them)
           c.g.position.set(hx, floor(hx, hz), hz); c.g.rotation.y = c.yaw;
-          c.neck.rotation.x = Math.max(0, graze - 0.5) * 2.5 * (1 - wary); c.neck.rotation.y = (graze < 0.4 ? 0.5 : 0.35 * wary) * Math.sin(t * 0.5 + c.p);
+          const look = Math.atan2(eye.x - hx, eye.z - hz) - c.yaw; stir(c, t, { watch: ease((8 - d) / 4), look: Math.atan2(Math.sin(look), Math.cos(look)) });
         } else if (c.kind === 'squirrel') {
-          const n = t * 0.3 + c.p, go = Math.min(1, (n % 1) * 1.7), k = Math.floor(n), end = (i) => (((i * 0.618) % 1) - 0.5) * c.wide, from = end(k), to = end(k + 1), a = c.a + lerp(from, to, ease(go)), moving = go < 1, x = Math.sin(a) * c.q, z = Math.cos(a) * c.q;
-          c.g.position.set(x, floor(x, z) + (moving ? Math.abs(Math.sin(go * 12)) * 0.08 : 0), z); c.g.rotation.y = a + (to > from ? Math.PI / 2 : -Math.PI / 2) + (moving ? 0 : 0.8 * Math.sin(t * 1.3 + c.p)); c.tail.rotation.x = -0.35 + (moving ? -0.5 : 0.25 * Math.sin(t * 5 + c.p));
-        } else c.head.rotation.y = 1.1 * Math.sin(t * 0.3 + c.p) * (Math.sin(t * 0.11 + c.p) > 0 ? 1 : 0.2);
+          // (a dash in quick bounds, then up on its haunches to look about)
+          const n = t * 0.22 + c.p, k = Math.floor(n), end = (i) => (((i * 0.618) % 1) - 0.5) * c.wide, from = end(k), to = end(k + 1), many = Math.max(2, Math.round((Math.abs(to - from) * c.q) / 0.5)), go = ((n - k) / 0.22) / (many * 0.24), moving = go < 1, at = moving ? go * many : many, i = Math.floor(at), hop = moving ? at - i : null, a = c.a + lerp(from, to, moving ? (i + hopAt(hop)) / many : 1), x = Math.sin(a) * c.q, z = Math.cos(a) * c.q;
+          c.g.position.set(x, floor(x, z), z); c.g.rotation.y = a + (to > from ? Math.PI / 2 : -Math.PI / 2); stir(c, t, { hop });
+        } else stir(c, t);
       }
     },
   };

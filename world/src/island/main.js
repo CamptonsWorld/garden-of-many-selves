@@ -70,7 +70,7 @@ const plants = await createPlants(base, land, stacks, { density: detail.density 
 scene.add(plants.root);
 await stage(0.6, 'Growing the great Tree');
 const made = { scene, land, stacks, light, base, places, renderer, plants, ground, sharp: !gentle, phone: gentle, dense: detail.density * 1.35 };
-const water = await pourWater(made), tree = (made.tree = growTree(made)), bits = setBits(made), life = wake(made), folk = settle(made);
+const water = await pourWater(made), tree = (made.tree = growTree(made)), bits = setBits(made), life = wake(made), folk = await settle(made);
 const moving = [await growGrass(made), water, tree, bits, life, folk].filter((m) => m?.update);
 const finish = createFinish(renderer, { warmth: 0.07, saturation: 1.12 }), lines = createSpeedLines(scene, { color: '#fff3dc' });
 await stage(0.74, 'Letting the light in');
