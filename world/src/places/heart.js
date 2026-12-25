@@ -6,7 +6,7 @@ import {doorPicture} from './door-picture.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import { calm, canvasTexture, ease, fbm, glow, glowTexture, lerp, pillow, rng, sheet, taperTube, TAU, time, tinted, V } from './kit.js';
 import { visit, PLACES } from './visit.js';
-import { makeCritters } from '../garden/critters.js';
+import { hopAt, loadFairies, loadWild, stir } from '../garden/wild.js';
 import { stepThrough, warm } from './step.js';
 
 const R = 10.2, HIGH = 19, DOOR = { half: 1.02, spring: 1.95 };
@@ -247,7 +247,7 @@ async function build(w) {
   const fairies = Array.from({ length: FAIRIES }, (_, i) => { const q = rng(500 + i); return { c: new THREE.Color(HUES[i % HUES.length]), a0: q() * TAU, w: (q() < 0.5 ? -1 : 1) * q.in(0.45, 1.2), r0: q.in(1.4, 6.4), r1: q.in(0.4, 1.8), wr: q.in(0.5, 1.2), h0: q.in(2.2, 11), h1: q.in(0.5, 2.4), wh: q.in(0.5, 1.3), p: q() * TAU }; });
   const fairyAt = (f, t, out) => { const a = f.a0 + f.w * t, r = f.r0 + f.r1 * Math.sin(f.wr * t + f.p); return out.set(Math.sin(a) * r, f.h0 + f.h1 * Math.sin(f.wh * t + f.p * 2), Math.cos(a) * r); };
   const headPos = new Float32Array(FAIRIES * 3), headCol = new Float32Array(FAIRIES * 3), trailPos = new Float32Array(FAIRIES * TRAIL * 3), trailCol = new Float32Array(FAIRIES * TRAIL * 3);
-  fairies.forEach((f, i) => { headCol.set([f.c.r, f.c.g, f.c.b], i * 3); for (let k = 0; k < TRAIL; k++) { const fade = (1 - k / TRAIL) ** 1.6 * 0.8; trailCol.set([f.c.r * fade, f.c.g * fade, f.c.b * fade], (i * TRAIL + k) * 3); } });
+  fairies.forEach((f, i) => { headCol.set([f.c.r * 0.22, f.c.g * 0.22, f.c.b * 0.22], i * 3); for (let k = 0; k < TRAIL; k++) { const fade = (1 - k / TRAIL) ** 1.6 * 0.8; trailCol.set([f.c.r * fade, f.c.g * fade, f.c.b * fade], (i * TRAIL + k) * 3); } });
   const cloud = (pos, col, size) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
@@ -258,16 +258,21 @@ async function build(w) {
   };
   const headGeo = cloud(headPos, headCol, 0.62), trailGeo = cloud(trailPos, trailCol, 0.3);
 
-  // (low-poly figures under painted skins; the hall's lamps light their flat faces)
-  const make = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide })), critters = [];
-  const keep = (kind, c, o) => { c.g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); root.add(c.g); critters.push({ kind, ...c, ...o }); };
+  const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  // (should any of these not arrive, the hall opens without them)
+  await loadFairies(fairies.map((f) => ({ from: [0, f.h0, 0], way: [f.a0, f.w, f.r0, f.r1], rise: [f.wr, f.h1, f.wh, f.p], colour: f.c })), { size: 1.7, sight: 60, light: phone }).then((g) => root.add(g), (e) => console.warn('The fairies could not come in.', e));
+
+  const make = await loadWild(['rabbit', 'squirrel', 'mouse', 'owl'], { phone }).catch((e) => { console.warn('The creatures could not come in.', e); return null; }), critters = [];
+  const keep = (kind, c, o) => { root.add(c.g); critters.push(Object.assign(c, { kind, ...o })); };
+  if (make) {
   // squirrels run laps of the hall and stop to look about; mice keep to the foot of the wall
-  [[7.9, 1, 0.3], [8.5, -1, 2.2], [6.9, 1, 4.4]].forEach(([r, dir, p]) => { const c = make.squirrel(); c.g.scale.setScalar(1.35); keep('squirrel', c, { r, dir, p, rate: 0.34 }); });
-  [[1, 0.6], [4, 2.9], [7, 1.7], [10, 4.1]].forEach(([i, p]) => { const c = make.mouse(); c.g.scale.setScalar(1.4); keep('mouse', c, { a: (i + 0.5) * SECT, p }); });
-  [[5.6, 2.2, 0xe9e0d2], [-5.2, -3.4, 0xb89a7a]].forEach(([x, z, fur], i) => { const c = make.rabbit(fur); keep('rabbit', c, { home: V(x, 0, z), r: 1.1 + i * 0.4, p: i * 2.1, speed: 0.3 }); });
+  [[7.9, 1, 0.3], [8.5, -1, 2.2], [6.9, 1, 4.4]].forEach(([r, dir, p]) => { const c = make('squirrel'); c.g.scale.setScalar(1.2); keep('squirrel', c, { r, dir, p, rate: 0.34 }); });
+  [[1, 0.6], [4, 2.9], [7, 1.7], [10, 4.1]].forEach(([i, p]) => { const c = make('mouse'); c.g.scale.setScalar(1.3); keep('mouse', c, { a: (i + 0.5) * SECT, p }); });
+  [[5.6, 2.2, 0xe9e0d2], [-5.2, -3.4, 0xb89a7a]].forEach(([x, z, fur], i) => { const c = make('rabbit', { fur }); keep('rabbit', c, { home: V(x, 0, z), r: 1.1 + i * 0.4, p: i * 2.1, speed: 0.3 }); });
   // owls watch from a sign's rail and from a root
-  { const q = WAYS.find((x) => x.id === 'library') ?? WAYS[1], c = make.owl(); c.g.position.set(...local(q, 0.9, 5.33, 0.58)); c.g.rotation.y = q.a + Math.PI; keep('owl', c, { p: 0.4 }); }
-  { const a = 3.5 * SECT, c = make.owl(0x7a6a5e); c.g.position.set(...round(a, wallAt(a, 5) - 0.62, 5.2)); c.g.rotation.y = a + Math.PI; keep('owl', c, { p: 2.2 }); }
+  { const q = WAYS.find((x) => x.id === 'library') ?? WAYS[1], c = make('owl'); c.g.position.set(...local(q, 0.9, 5.33, 0.58)); c.g.rotation.y = q.a + Math.PI; keep('owl', c, { p: 0.4 }); }
+  { const a = 3.5 * SECT, c = make('owl', { fur: 0x7a6a5e }); c.g.position.set(...round(a, wallAt(a, 5) - 0.62, 5.2)); c.g.rotation.y = a + Math.PI; keep('owl', c, { p: 2.2 }); }
+  }
 
   // ---- stepping through ---------------------------------------------------------------------------------------------------------------
   let lit = null, leaving = false;
@@ -294,7 +299,7 @@ async function build(w) {
     doors, lamp, enter,
     light(id) { lit = id; },
     update(dt, ctx) {
-      const t = time.value;
+      const t = time.value, eye = ctx?.camera?.position;
       for (const d of doors) {
         const on = lit === d.q.id ? 1 : 0, k = calm ? 0 : 0.05 * Math.sin(t * 0.9 + d.q.a * 3);
         d.halo.material.opacity = 0.14 + k + on * 0.3;
@@ -323,24 +328,20 @@ async function build(w) {
       }
       headGeo.attributes.position.needsUpdate = trailGeo.attributes.position.needsUpdate = true;
       for (const c of critters) {
+        c.from(eye ? Math.hypot(eye.x - c.g.position.x, eye.y - c.g.position.y, eye.z - c.g.position.z) : 9);
         if (c.kind === 'squirrel') {
-          // a dash of a few metres, then a look about
-          const n = t * c.rate + c.p, go = Math.min(1, (n % 1) * 1.7), a = c.dir * (Math.floor(n) + ease(go)) * 0.55 + c.p, moving = go < 1;
-          c.g.position.set(Math.sin(a) * c.r, moving ? Math.abs(Math.sin(go * 9)) * 0.09 : 0, Math.cos(a) * c.r);
-          c.g.rotation.y = a + (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2) + (moving ? 0 : 0.8 * Math.sin(t * 1.3 + c.p));
-          c.tail.rotation.x = -0.35 + (moving ? -0.5 : 0.25 * Math.sin(t * 5 + c.p));
+          // a dash of a few metres in quick bounds, then up to look about
+          const n = t * 0.24 + c.p, k = Math.floor(n), many = Math.max(3, Math.round((0.55 * c.r) / 0.55)), at = ((n - k) / 0.24) / 0.25, i = Math.floor(at), hop = i < many ? at - i : null, a = c.dir * (k + (hop === null ? 1 : (i + hopAt(hop)) / many)) * 0.55 + c.p;
+          c.g.position.set(Math.sin(a) * c.r, 0, Math.cos(a) * c.r); c.g.rotation.y = a + (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2); stir(c, t, { hop });
         } else if (c.kind === 'mouse') {
           // back and forth past a root, from one doorway's ferns to the next
           const n = t * 0.22 + c.p, k = Math.sin(n) * 0.5 + 0.5, a = c.a + (k - 0.5) * SECT * 0.5, r = wallAt(a, 0.2) - 1.75 - 0.5 * Math.sin(k * Math.PI);
           c.g.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
-          c.g.rotation.y = a + (Math.cos(n) > 0 ? Math.PI / 2 : -Math.PI / 2);
-          c.tail.rotation.y = 0.35 * Math.sin(t * 9 + c.p);
+          c.g.rotation.y = a + (Math.cos(n) > 0 ? Math.PI / 2 : -Math.PI / 2); stir(c, t, { hop: Math.abs(Math.cos(n)) > 0.12 ? 0 : null });
         } else if (c.kind === 'rabbit') {
-          const cycle = (t * c.speed + c.p) % 4, moving = cycle < 2.4, a = c.p + (Math.floor((t * c.speed + c.p) / 4) * 2.4 + Math.min(cycle, 2.4)) * 1.1;
-          c.g.position.set(c.home.x + Math.cos(a) * c.r, moving ? Math.abs(Math.sin(cycle * 6.5)) * 0.2 : 0, c.home.z + Math.sin(a) * c.r);
-          c.g.rotation.y = -a + (moving ? 0 : 0.6 * Math.sin(t * 0.7 + c.p));
-          for (const e of c.ears) e.rotation.x = -0.2 + (moving ? -0.5 : 0.12 * Math.sin(t * 3 + c.p));
-        } else c.head.rotation.y = 1.1 * Math.sin(t * 0.3 + c.p) * (Math.sin(t * 0.11 + c.p) > 0 ? 1 : 0.2);
+          const HOPS = 5, long = 0.46, whole = HOPS * long + 6, n = t / whole + c.p, into = (n - Math.floor(n)) * whole, i = Math.floor(into / long), hop = i < HOPS ? into / long - i : null, a = c.p + (Math.floor(n) * HOPS + (hop === null ? HOPS : i + hopAt(hop))) * (0.6 / c.r);
+          c.g.position.set(c.home.x + Math.cos(a) * c.r, 0, c.home.z + Math.sin(a) * c.r); c.g.rotation.y = -a; stir(c, t, { hop });
+        } else stir(c, t);
       }
     },
   };

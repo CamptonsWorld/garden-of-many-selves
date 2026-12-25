@@ -1,6 +1,7 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2026-12-25-fairies-at-the-tree", "date": "2026-12-25", "title": "The fairies are back at the great Tree", "line": "Flags are up along the path, and deer, rabbits and an owl have come to look. You can walk with friends in every place in the 3D Garden now.", "href": "world/index.html?at=self" },
     { "id": "2026-12-24-island", "date": "2026-12-24", "title": "Fly over the whole Garden", "line": "Every place in the Garden now stands on one island. Walk it, fly over it, or tap the map and be carried there.", "href": "world/index.html" },
     { "id": "2026-12-23-your-den", "date": "2026-12-23", "title": "A den of your own", "line": "There is a home and a garden waiting for you to decorate. What you make in the Garden comes to live there, and gold coins bring home rarer things.", "href": "den.html" },
     { "id": "2026-12-23-open-book", "date": "2026-12-23", "title": "The Garden is an open book", "line": "Your Atlas and the map now open like a storybook, and a small wisp can show you around.", "href": "atlas.html" },

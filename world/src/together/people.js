@@ -227,6 +227,9 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
         if (g.t >= g.dur) p.gesture = null;
       }
       if (drop) { p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
+      // (two people arriving at a place's door stand in one spot: nobody's view opens inside someone else's head)
+      const up = camera.position.y - p.pos.y;
+      p.body.visible = up < -0.3 || up > 2.3 || Math.hypot(camera.position.x - p.pos.x, camera.position.z - p.pos.z) > 0.8;
       if (near.includes(p)) p.springs?.update(dt, p.air?.on ? p.air.breeze : null, () => p.pos.y);
     }
     // the names
