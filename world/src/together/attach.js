@@ -44,8 +44,10 @@ export async function attach(o) {
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
   const settings = readSettings();
-  let circle = new URLSearchParams(location.search).get('circle') || settings.circle?.[o.id] || '';
+  let circle = new URLSearchParams(location.search).get('circle') || (settings.now ?? settings.circle?.[o.id]) || '';
   if (!/^[a-z0-9-]{3,40}$/.test(circle)) circle = '';
+  // (a private circle walks on with you: stepping into the next place never puts you in the open room by surprise)
+  if (circle && settings.now !== circle) writeSettings({ now: circle });
 
   // ---- the button and the panel ----------------------------------------------------------------------------------------
   const layer = h('div.tg-layer', { 'aria-hidden': 'true' });
@@ -106,12 +108,13 @@ export async function attach(o) {
     fill(circleBox, 
       h('p', h('b', { text: circle ? `Private circle: ${circle}` : 'Open to everyone in this place' })),
       h('div.tg-row', code, h('button.gbtn.quiet', { type: 'button', text: 'Join', onclick: () => setCircle(code.value.trim().toLowerCase()) }), h('button.gbtn.quiet', { type: 'button', text: 'New circle', onclick: () => setCircle(newCircle()) }), circle ? h('button.gbtn.quiet', { type: 'button', text: 'Leave circle', onclick: () => setCircle('') }) : null),
+      circle ? h('p.tg-fine', { text: 'Your circle goes with you from place to place.' }) : null,
       invite ? h('p.tg-fine', 'Share this link with friends: ', h('button.tg-link', { type: 'button', text: 'Copy invite link', onclick: async (e) => { try { await navigator.clipboard.writeText(invite); e.target.textContent = 'Copied'; } catch { e.target.textContent = invite; } } })) : null);
   }
   function setCircle(c) {
     if (c && !/^[a-z0-9-]{3,40}$/.test(c)) { paintStatus('A circle code is three or more letters, numbers or dashes.'); return; }
     circle = c;
-    writeSettings({ circle: { ...(readSettings().circle || {}), [o.id]: c } });
+    writeSettings({ now: c, circle: { ...(readSettings().circle || {}), [o.id]: c } });
     if (line) { stop(true); start(); }
     paint();
   }
@@ -292,6 +295,7 @@ export function attachPlace(place, def) {
   return attach({
     id: def.id, name: def.name, scene: place.scene, camera: place.camera, lit: place.lit, ground,
     self() {
+      if (place.self) return place.self();
       const walk = place.walk, cam = place.camera;
       if (walk && place.state === 'walk') { const f = walk.walker.feet, v = walk.walker.speed; return { p: [f.x, f.y, f.z], r: walk.walker.yaw, a: walk.flying ? 'fly' : v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v: Math.min(v, 19) }; }
       // seated: where the eye is, sitting

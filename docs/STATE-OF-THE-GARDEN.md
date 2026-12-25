@@ -1,5 +1,14 @@
 # State of the Garden
 
+**25 Dec 2026 · Fairies at the great Tree, and walking together in every place (into `dev`, for review).** Asked for by the team:
+the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
+- Round the island's Tree: fairies on trails of light, deer, rabbits, squirrels and an owl, flags strung between lantern poles down
+  the walk to the door, two banners with the Garden's arch, and rings of toadstools. All in `world/src/island/folk.js`.
+- **Walk together** is now in all the 3D places: Quiet Grove, the Reflection Pool, Moon Garden, Observatory, Oracle Nook, Library, Healing
+  Waters, the Personal Atlas, the Crypt, the Labyrinth, the Cove, the Fairy House and the Heart Crystal Cave join the island, the Heart of the
+  Tree and the Sun Terrace. The den and the Mirror Bower stay your own.
+- **A private circle goes with you** from place to place. Before, it was kept for one place at a time.
+
 **24 Dec 2026 · The whole Garden as one island you can fly over (PR 48, on `dev`, for review).** Asked for by the team: refine every 3D
 place, and join them into one experience where people fly around and see every part of the Garden.
 - `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the

@@ -20,6 +20,11 @@ arch at the southern steps, the campfire with armchairs, the Fairy House, and th
 whoever comes in over the water and again on the tour, and shows itself somewhere round the shore every three quarters of a
 minute. Seven gold coins lie in new spots each day (`coins.js`, `docs/DEN-AND-COINS.md`).
 
+**Round the great Tree** (`folk.js`, asked for 18 and 25 Dec 2026). It is dressed as a fairy clearing: flags between lantern poles down
+both sides of the walk and round the back, two banners by the door, toadstools in rings. Fairies fly trails of light round the trunk
+and over the walk; deer graze and look up when someone comes near, rabbits hop, squirrels dash, and an owl sits on a banner pole.
+Everything finds its own clear ground, off the paths and out of the bushes, so planting may change without moving it by hand.
+
 **Ways to be there.**
 - Walk (stick, WASD, or a tap on the ground), jump, sit by the fire, look through your own eyes (V).
 - Fly (G, or the Fly button): climb with Space, sink with C, hurry with Shift.
