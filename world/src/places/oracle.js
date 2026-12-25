@@ -460,7 +460,7 @@ if (shot !== null) {
   her?.act('welcome', 4);
 }
 // (for checking the place by eye: go to a view, step it by hand)
-window.__place = { VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot, outSpot], tick, get state() { return state; }, frames: () => frames };
+window.__place = { def: { id: 'oracle', name: 'The Oracle Nook' }, lit: light, w: { ground }, VIEWS, eye, nook, renderer, scene, camera, finish, choose, putBack, sit, setOut, sitDown, get walk() { return walk; }, spots: [tableSpot, outSpot], tick, get state() { return state; }, frames: () => frames };
 requestAnimationFrame(loop);
 if (!arriving) $('sit').focus({ preventScroll: true });
 if (params.has('seat')) sit();

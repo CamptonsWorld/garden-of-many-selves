@@ -8,7 +8,7 @@ import { fetchCrate } from './crate.js';
  * @param base  where world/island/ is
  * @returns {{ first(physics, RAPIER, x, z): void, more(ms): boolean }} `more` puts in shapes for so many milliseconds; true once all are in
  */
-export async function loadSolids(base, { land, places, plants, tree, bits }) {
+export async function loadSolids(base, { land, places, plants, tree, bits, folk }) {
   const shapes = await fetchCrate(new URL('walk.bin', base)), jobs = [];
   let R = null, world = null;
   const put = (desc) => world.createCollider(desc.setFriction(0));
@@ -29,6 +29,7 @@ export async function loadSolids(base, { land, places, plants, tree, bits }) {
     mesh(points, Uint32Array.from(shapes[`${p.id}.idx`]), [p.x, p.y, p.z]);
   } });
   if (tree) jobs.push({ x: tree.at[0], z: tree.at[2], r: 14, run() { made(tree.solid(), tree.at); } });
+  if (folk) jobs.push({ x: folk.at[0], z: folk.at[2], r: 30, run() { made(folk.solid(), folk.at); } });
   for (const [id, shape] of Object.entries(bits?.solids ?? {})) { const o = bits.made[id].position; jobs.push({ x: o.x, z: o.z, r: 6, run() { made(shape(), o.toArray()); } }); }
 
   // ---- what is planted and laid ------------------------------------------------------------------------------------------------

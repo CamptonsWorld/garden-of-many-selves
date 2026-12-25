@@ -264,7 +264,7 @@ it is and the rules it keeps: `world/places/island/design.md`. How it works:
   over within 30 m through a thinning screen (`places.js`). Pictures that hang in a place are listed as `frames` and hung again.
 - **The page** (`main.js`) puts it together: `light.js` (sun, shadow, lamps, air, and the raised grain on bark and stone), `moods.js`
   (each place's hour, blended by distance), `ground.js`, `sky.js`, `sea.js`, `water.js`, `grass.js`, `plants.js`, `tree.js`, `bits.js`
-  (campfire, arches, bridge, Fairy House, den door), `life.js` and `creatures.js`, `coins.js`, `solid.js` (what she can stand on),
+  (campfire, arches, bridge, Fairy House, den door), `life.js` and `creatures.js`, `folk.js` (the fairies, animals and flags round the Tree), `coins.js`, `solid.js` (what she can stand on),
   `pilot.js` (being flown somewhere, and the tour), `over.js` (map, signs, names, cards).
 - **In and out.** A place's page opens from beside it (`places/step.js` with a picture of what waits there). `places/out.js` is the way
   back: `world/index.html?at=<place>&out`. The pictures are `world/places/vistas/` and `vistas/isle/`; retake them with
@@ -344,9 +344,20 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - Later places are one file each (`grove.js`, `pool.js` ...) on three shared ones: `visit.js` (loading, the seat, things
   to touch, panels, keys, the loop), `props.js` (the workshop: ground, woods, sky, stone, lanterns, flowers, water) and
   `rites.js` with `keep.js` (breathing, writing, flowers, and the site's saved lists). To add a place: write its
-  design.md, its scene file and its page, then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
+  design.md, its scene file and its page (with the walking-together line), then add it to `BUILT` in `visit.js` and `worlds` in `ui/journey.js`.
+
+## The wild creatures and the fairies
+- `tools/creatures/figures.mjs` holds their shapes and paint, `sculpt.mjs` the way they are built, and `bake.mjs` writes `world/creatures/*.bin`
+  (1.2 MB in all). After changing a figure: `cd tools/creatures && npm install && node bake.mjs`, look at `tools/shots/wild.html`, commit both.
+- `world/src/garden/wild.js`: `loadWild(names)` gives a maker of creatures with bones, `stir()` sets how one stands or moves at a moment, and
+  `loadFairies(list)` draws all the fairies at once. Each creature has a full figure for up close and a light one for further off; phones leave
+  out the tufts of the coat. If a file doesn't arrive, the place opens without them.
+- `world/src/garden/critters.js` is the older, flat-faced set. The familiars and the Wardrobe still use its tools, and `world/meadow.html` its animals.
 
 ## Walking together: who you see
+- A 3D page joins with one line after its own script, `<script type="module" src="./src/together/auto.js"></script>`, and a
+  `window.__place` with `scene`, `camera` and `def` (`visit.js` sets it; the Oracle Nook and the Heart Crystal Cave set their own).
+  Each place is a room of its own. A private circle is kept as `now` in `garden-together-v1` and holds in every place.
 - Each walker comes with their public card (`GardenProfile.publicCard()`). Someone who dressed a figure in the
   Wardrobe and walks as it (and shows their look) sends it as `fig`, one short string; `GardenProfile.figureOf(card)`
   reads it back. `world/src/together/people.js` dresses a copy of the starter man in it with avatar.js's `makeBody`

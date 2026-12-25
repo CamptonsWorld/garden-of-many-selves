@@ -34,6 +34,7 @@ import { create as pourWater } from './water.js';
 import { create as growTree, DOOR } from './tree.js';
 import { create as setBits, SEATS } from './bits.js';
 import { create as wake } from './life.js';
+import { create as settle } from './folk.js';
 import { createCoins } from './coins.js';
 import { loadSolids } from './solid.js';
 import { createPilot, skyline, tourLine, wayTo } from './pilot.js';
@@ -69,13 +70,13 @@ const plants = await createPlants(base, land, stacks, { density: detail.density 
 scene.add(plants.root);
 await stage(0.6, 'Growing the great Tree');
 const made = { scene, land, stacks, light, base, places, renderer, plants, ground, sharp: !gentle, phone: gentle, dense: detail.density * 1.35 };
-const water = await pourWater(made), tree = (made.tree = growTree(made)), bits = setBits(made), life = wake(made);
-const moving = [await growGrass(made), water, tree, bits, life].filter((m) => m?.update);
+const water = await pourWater(made), tree = (made.tree = growTree(made)), bits = setBits(made), life = wake(made), folk = await settle(made);
+const moving = [await growGrass(made), water, tree, bits, life, folk].filter((m) => m?.update);
 const finish = createFinish(renderer, { warmth: 0.07, saturation: 1.12 }), lines = createSpeedLines(scene, { color: '#fff3dc' });
 await stage(0.74, 'Letting the light in');
 const top = skyline({ land, places, plants, far, tree });
 const coins = createCoins({ scene, land, top, purse: shot || film ? null : window.GardenCoins });
-const solids = still ? null : loadSolids(base, { land, places, plants, tree, bits });
+const solids = still ? null : loadSolids(base, { land, places, plants, tree, bits, folk });
 solids?.catch(() => {});   // (said again where it is waited for)
 
 function fit() {
@@ -509,7 +510,7 @@ if (state !== 'rails') await places.ready(camera.position, base);
 await finish.ready(scene, camera);
 tick(0.016); tick(0.016);
 await stage(1);
-window.__isle = { THREE, tick, coins, over, camera, renderer, scene, finish, light, land, places, plants, water, tree, bits, life, U, top, get walk() { return walk; }, get pilot() { return pilot; }, get state() { return state; }, get trip() { return trip; }, get tourWay() { return (tourWay ??= tourLine({ land, top })); }, get whole() { return whole; }, coming, go, tour, sit, setOut, skip, enter, wayTo: (id) => wayTo(walk.walker.feet, id, { land, top }), offering, words };
+window.__isle = { THREE, tick, coins, over, camera, renderer, scene, finish, light, land, places, plants, water, tree, bits, life, folk, U, top, get walk() { return walk; }, get pilot() { return pilot; }, get state() { return state; }, get trip() { return trip; }, get tourWay() { return (tourWay ??= tourLine({ land, top })); }, get whole() { return whole; }, coming, go, tour, sit, setOut, skip, enter, wayTo: (id) => wayTo(walk.walker.feet, id, { land, top }), offering, words };
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1100);
 document.body.classList.add('ready');
