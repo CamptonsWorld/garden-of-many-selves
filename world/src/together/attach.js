@@ -35,7 +35,13 @@ const h = (tag, props, ...kids) => {
 /** Puts kids in el in place of what was there (leaving out the empty ones). */
 const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((x) => x != null && x !== false));
 const readSettings = () => { try { return JSON.parse(localStorage.getItem(SETTINGS)) || {}; } catch { return {}; } };
-const writeSettings = (s) => { try { localStorage.setItem(SETTINGS, JSON.stringify({ ...readSettings(), ...s })); } catch {} };
+/** Saves, and says whether it held. If it didn't (no room left), the old wishes are let go: the next place then waits to be asked, and never follows a circle that was left. */
+const writeSettings = (s) => {
+  const text = JSON.stringify({ ...readSettings(), ...s });
+  try { localStorage.setItem(SETTINGS, text); if (localStorage.getItem(SETTINGS) === text) return true; } catch {}
+  try { localStorage.removeItem(SETTINGS); } catch {}
+  return false;
+};
 const circleWords = ['moss', 'fern', 'heron', 'lantern', 'willow', 'ember', 'lotus', 'thistle', 'otter', 'sparrow', 'aster', 'brook', 'clover', 'maple', 'pebble', 'wren'];
 const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); return `${circleWords[r[0] % 16]}-${circleWords[r[1] % 16]}-${100 + (r[2] % 900)}`; };
 
@@ -47,7 +53,7 @@ export async function attach(o) {
   let circle = new URLSearchParams(location.search).get('circle') || (settings.now ?? settings.circle?.[o.id]) || '';
   if (!/^[a-z0-9-]{3,40}$/.test(circle)) circle = '';
   // (a private circle walks on with you: stepping into the next place never puts you in the open room by surprise)
-  if (circle && settings.now !== circle) writeSettings({ now: circle });
+  let kept = !circle || settings.now === circle || writeSettings({ now: circle });
 
   // ---- the button and the panel ----------------------------------------------------------------------------------------
   const layer = h('div.tg-layer', { 'aria-hidden': 'true' });
@@ -108,13 +114,13 @@ export async function attach(o) {
     fill(circleBox, 
       h('p', h('b', { text: circle ? `Private circle: ${circle}` : 'Open to everyone in this place' })),
       h('div.tg-row', code, h('button.gbtn.quiet', { type: 'button', text: 'Join', onclick: () => setCircle(code.value.trim().toLowerCase()) }), h('button.gbtn.quiet', { type: 'button', text: 'New circle', onclick: () => setCircle(newCircle()) }), circle ? h('button.gbtn.quiet', { type: 'button', text: 'Leave circle', onclick: () => setCircle('') }) : null),
-      circle ? h('p.tg-fine', { text: 'Your circle goes with you from place to place.' }) : null,
+      !kept ? h('p.tg-fine', { text: 'This browser couldn’t save your choice. In the next place you’ll be on your own until you join again.' }) : circle ? h('p.tg-fine', { text: 'Your circle goes with you from place to place.' }) : null,
       invite ? h('p.tg-fine', 'Share this link with friends: ', h('button.tg-link', { type: 'button', text: 'Copy invite link', onclick: async (e) => { try { await navigator.clipboard.writeText(invite); e.target.textContent = 'Copied'; } catch { e.target.textContent = invite; } } })) : null);
   }
   function setCircle(c) {
     if (c && !/^[a-z0-9-]{3,40}$/.test(c)) { paintStatus('A circle code is three or more letters, numbers or dashes.'); return; }
     circle = c;
-    writeSettings({ now: c, circle: { ...(readSettings().circle || {}), [o.id]: c } });
+    kept = writeSettings({ now: c, circle: { ...(readSettings().circle || {}), [o.id]: c } });
     if (line) { stop(true); start(); }
     paint();
   }
@@ -237,7 +243,7 @@ export async function attach(o) {
         case 'gone': names.clear(); people?.clear(); return;
       }
     } });
-    writeSettings({ on: true });
+    kept = writeSettings({ on: true, now: circle });   // (both at once: joining on is never saved without its circle)
     button.classList.add('on');
     paint();
   }
