@@ -1,6 +1,6 @@
 # State of the Garden
 
-**25 Dec 2026 · Fairies at the great Tree, and walking together in every place (into `dev`, for review).** Asked for by the team:
+**25 Dec 2026 · Fairies at the great Tree, and walking together in every place (live, PRs 51 and 52).** Asked for by the team:
 the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
 - Round the island's Tree: fairies on trails of light, deer, rabbits, squirrels and an owl, flags strung between lantern poles down
   the walk to the door, two banners with the Garden's arch, and rings of toadstools. All in `world/src/island/folk.js`.
