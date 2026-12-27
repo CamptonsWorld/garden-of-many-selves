@@ -135,8 +135,8 @@ async function build(w) {
   const green = leaf('spray', '#8fa945', { glow: 2 }), soft = leaf('spray', '#a7b858', { glow: 2.1 }), dim = leaf('spray', '#8a8fa0', { glow: 1.2 }), maple = leaf('ivy', '#a2b648', { glow: 2, sway: 0.02 });
   w.oldTree(17, [[-5.2, -0.7, 8.2], [-5.0, 1.2, 7.9], [-4.4, 2.9, 7.4], [-3.0, 4.3, 7.0], [-1.0, 5.0, 6.8], [1.2, 5.0, 6.6]], [0.8, 0.6, 0.45, 0.28, 0.14, 0.03], { leaves: maple, size: 0.32, roots: 9, moss: 0.95, limbs: [[0.4, [-1.4, 2.2, 0.3], 0.22]], clumps: [[-5.4, 5.6, 7.6, 1.7, 190], [-3.0, 5.4, 7.0, 1.1, 110], [-1.0, 5.6, 6.8, 0.9, 70], [0.8, 5.3, 6.6, 0.8, 56]] });
   w.woods({ seed: 91, count: 60, tries: 3000, from: 7, to: 21, apart: 1.9, avoid: (x, z) => (z > 4 && Math.abs(x) < 5) || Math.hypot(x, z) < 7.4, mix: [['oak', green, 3], ['young', soft, 3], ['oak', dim, 2]] });
-  w.farWoods({ sky: ['#8f93a6', '#d5cfa2', '#b7b98c', '#5d6a44'], layers: [['#aab08c', '#c8c594', '#a39e86'], ['#859059', '#a5a862', '#857c60'], ['#667a44', '#8c9850', '#6b6146']], mist: '#a9ad86', sun: V(2, 3, -7), sunColor: ['rgba(255,238,180,1)', 'rgba(240,206,130,.55)', 'rgba(140,130,90,0)'], sunSize: 420, seed: 22, thick: 0.45 });
-  w.mist([[-5, 0.2, 9, 7], [5, 0.2, 9, 7], [-7, 0.6, 2, 8], [7, 0.6, 2, 8], [-3.5, 0.5, -9, 7]], '#dcdcd0', 0.2);
+  w.farWoods({ sky: ['#5c6a5a', '#a3a56c', '#b0a868', '#42522e'], layers: [['#8a9a62', '#c9c274', '#77784e'], ['#61783c', '#a3a84a', '#5a5c3a'], ['#3f5a28', '#7f9638', '#43432c']], mist: '#7f8a58', sun: V(2, 3, -7), sunColor: ['rgba(255,238,180,1)', 'rgba(240,206,130,.55)', 'rgba(140,130,90,0)'], sunSize: 520, seed: 22, thick: 0.6, flowers: ['#d9c2f0', '#f6f0dc', '#c79be0'] });
+  w.mist([[-5, 0.2, 9, 7], [5, 0.2, 9, 7], [-7, 0.6, 2, 8], [7, 0.6, 2, 8], [-3.5, 0.5, -9, 7]], '#d6d2ae', 0.12);
   w.rays([[3.6, 4.4, 1.6, 1.0, 0.3, -0.5, 9], [4.6, 4.5, 0.6, 1.2, 0.26, -0.5, 9], [-3.4, 3.0, -7.5, 0.9, 0.4, 0.4, 7]], '#ffe6ac');
   w.flags([-2, 2.4, 5.8, 16], (x, z, j) => w.pathDistance(x, z) < 0.86 + j * 0.3, { step: 0.6, size: [0.28, 0.37], seed: 61, tone: '#dccdbb' });
   w.flags([-5, -1.2, -13, -4.8], (x, z, j) => w.pathDistance(x, z) < 0.8 + j * 0.2, { step: 0.6, size: [0.28, 0.37], seed: 63, tone: '#e2d2b4' });
@@ -147,8 +147,10 @@ async function build(w) {
   w.grass({ count: 7000, reach: 13, from: 4.8, color: '#86a13c', gap: 0.5, size: [0.08, 0.2] });
 
   // ---- light --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: SUN.toArray(), color: '#ffdca0', strength: 4.2, reach: 8.4, at: [0, 0.4, 1.5] });
-  w.soft({ sky: '#d9cdb4', earth: '#7a5a3e', strength: 1.75, fill: '#ffe8c6', fillStrength: 1.2, from: [1, 4, 9] });
+  w.sunlight({ from: SUN.toArray(), color: '#ffd08a', strength: 6.6, reach: 8.4, at: [0, 0.4, 1.5], leaves: 0.62, open: 0.54 });
+  w.soft({ sky: '#c2c0a0', earth: '#7a5636', strength: 1.35, fill: '#ffdcb0', fillStrength: 1.1, from: [1, 4, 9] });
+  w.petals([-4.5, 0.02, 4.8], [4.5, 4.8, 14], ['#d9c052', '#c8903c', '#d9bff0'], { count: 56, size: 0.06, light: '#ffecc0', shade: '#8f8f70' });
+  w.butterflies([[-1.8, 0.9, 6.8], [1.9, 0.9, 7.4], [-1.6, 1, 10.6], [2.1, 0.8, 5.7]], ['#f3c65c', '#c5a0f0', '#fbe9b4'], { size: 0.08 });
   const dayIn = w.flame(V(...round(WIN.a, R - 0.9, 1.7)), { color: '#fff0c0', strength: 1.6, reach: 4.6, size: 0.1, halo: 0 });
   const arch = w.flame(V(...round(BACK.a, R - 0.6, 1.3)), { color: '#fdf2bc', strength: 1.5, reach: 4, size: 0.1, halo: 0 });
   const over = w.flame(V(0, 2.5, 0.6), { color: '#ffd9a0', strength: 1.5, reach: 6, size: 0.1, halo: 0 });
@@ -179,7 +181,7 @@ async function build(w) {
 const PRACTICES = [['UCLA Mindful · free guided meditations', 'https://www.uclahealth.org/uclamindful/guided-meditations', 'Meditation'], ['Yoga With Adriene · beginner yoga', 'https://yogawithadriene.com/free-yoga-videos/yoga-for-beginners/', 'Yoga / qigong'], ['Qigong for Vitality · free practice videos', 'https://www.qigongforvitality.com/blog/', 'Yoga / qigong']];
 visit({
   id: 'library', name: 'Wisdom Library', short: 'the library', painted: '../map.html#room-library', sit: 'Step inside', hello: 'Everything on these shelves is free. Take a practice, leave the rest.',
-  lines: ['Pushing the door open', 'Letting the morning find the shelves'], background: '#a9ad86', fog: ['#b0b290', 0.02], exposure: 1.04, finish: { warmth: 0.09, saturation: 1.1 }, build,
+  lines: ['Pushing the door open', 'Letting the morning find the shelves'], background: '#7c8656', fog: ['#838c5e', 0.02], exposure: 1.04, finish: { warmth: 0.09, saturation: 1.1 }, build,
   lumina: { at: [-1.0, 0.02, -2.25], toward: [0.3, 5], sun: SUN.toArray(), sunColor: '#ffdca0', sky: '#b7a98c', lamp: [0.4, 2, 1.2], lampColor: '#ffe2b4', lampStrength: 3 },
   roam: { from: [0.25, 9], face: [0, 0], at: [0, 1.2], reach: 8.8, eye: 2.7, light: 1.15 },
   views: {

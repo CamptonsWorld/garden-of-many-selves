@@ -2,7 +2,8 @@
 
 Each scene in scenes.json names an existing painting and rough outlines (in % of the picture) for what stands in
 the middle, near, and at the very front, and where needed a hole through the middle or a far part to leave whole.
-("hair": how far, in px of a 1440-wide picture, loose strands blow about round someone's head.)
+("hair": how far, in px of a 1440-wide picture, loose strands blow about round someone's head, or leaves round a tree.
+"shade": how dark the shade behind a layer is, 0 where things stand far apart, as an island does against the sky.)
 GrabCut moves every outline on to the painted edge. A layer then melts into the one behind it over a few dozen
 pixels: no rim, no line. At rest the layers add up to the painting itself, with only a little shade where one painted
 thing stands in front of another. No new imagery is made: what a nearer layer hides is only filled with the colours
@@ -57,13 +58,13 @@ def real(rgb, mask, pad):
     g = cv2.GaussianBlur(np.clip((gap - 7)/14, 0, 1)*near, (0, 0), w*.004)/(cv2.GaussianBlur(near, (0, 0), w*.004) + 1e-3)
     return cv2.copyMakeBorder(cv2.resize(np.clip(g, 0, 1), (w, h)), pad, pad, pad, pad, cv2.BORDER_REPLICATE)
 
-def layer(rgb, mask):
+def layer(rgb, mask, shade=SHADE):
     """What stands here, whole; round it, the picture easing away to nothing under a soft shade."""
     h, w = mask.shape; pad = 80; edge = cv2.copyMakeBorder(mask, pad, pad, pad, pad, cv2.BORDER_REPLICATE)
     dist = cv2.distanceTransform(1 - edge, cv2.DIST_L2, 5)
     t = np.clip(1 - (dist - 2)/(w*MELT), 0, 1); t = t*t*(3 - 2*t); e = edge.astype('f4')
     fall = cv2.warpAffine(cv2.GaussianBlur(e, (0, 0), w*.017), np.float32([[1, 0, -w*.003], [0, 1, w*.007]]), e.shape[::-1], borderMode=cv2.BORDER_REPLICATE)
-    s = SHADE*fall*np.clip(1 - cv2.GaussianBlur(e, (0, 0), w*.005), 0, 1)*(1 - e)*real(rgb, mask, pad)
+    s = shade*fall*np.clip(1 - cv2.GaussianBlur(e, (0, 0), w*.005), 0, 1)*(1 - e)*real(rgb, mask, pad)
     t, s = (x[pad:-pad, pad:-pad, None] for x in (t, s)); a = t + s*(1 - t)
     c = (t*rgb*(1 - s) + s*np.array([5, 8, 12], 'f4'))/np.maximum(a, 1e-3); a[a < .012] = 0
     return Image.fromarray(np.dstack([c, a*255]).clip(0, 255).astype('u1'), 'RGBA')
@@ -83,7 +84,7 @@ def cut(name, spec):
     for i in range(4):
         rgb = fill(im, up[i], hair).astype('f4') if i < 3 else im.astype('f4')
         if i == 0: Image.fromarray(rgb.clip(0, 255).astype('u1')).save(OUT/f'{name}-0.webp', quality=80, method=6)
-        else: layer(rgb, up[i-1]).save(OUT/f'{name}-{i}.webp', quality=80, alpha_quality=82, method=6)
+        else: layer(rgb, up[i-1], spec.get('shade', SHADE)).save(OUT/f'{name}-{i}.webp', quality=80, alpha_quality=82, method=6)
     return name
 
 if __name__ == '__main__':

@@ -6,9 +6,11 @@ art/yours/<name>.webp, and the same in four layers for ui/layers.js, art/layers/
 
 Nothing is painted here; everything comes from the Garden itself:
   wardrobe   six of the Wardrobe's ready-made figures in the 3D Quiet Grove (world/places/vistas/grove.webp)
-  together   three figures and a fox out for a walk in the 3D meadow (world/places/vistas/meadow.webp)
+  together   three figures and a fox out for a walk on the island, on the path to the Tree of Self
+             (world/places/vistas/path.webp, taken by tools/shots, set "home")
   familiar   the Moon Garden's room with a familiar made of light, as an AI familiar shows in the 3D Garden
-  mirror     a photograph of the 3D Mirror Bower (art/yours/mirror.webp), parted into layers by cut.py (scenes.json)
+  mirror     a photograph of the 3D Mirror Bower (art/yours/mirror.webp, tools/shots, set "home"), parted into layers by
+             cut.py (scenes.json); the island from the air (art/yours/island.webp) is made the same way
 The figures in tools/layers/figures/ were photographed on a clear ground: the people from tools/shots/avatars.html, the fox
 from tools/shots/familiars.html, and the fox of light from familiarTexture() in world/src/together/familiars.js.
 """
@@ -18,9 +20,8 @@ from PIL import Image
 HERE = pathlib.Path(__file__).parent; ROOT = HERE.parent.parent; ART = ROOT / 'art'; W, H = 1440, 810
 
 
-def picture(p, blur=0, flip=False):
+def picture(p, blur=0):
     im = np.asarray(Image.open(ROOT / p).convert('RGB').resize((W, H), Image.LANCZOS), 'f4')
-    if flip: im = im[:, ::-1]
     return cv2.GaussianBlur(im, (0, 0), blur) if blur else im.copy()
 
 
@@ -78,7 +79,7 @@ def wardrobe():
 
 
 def together():
-    ground = picture('world/places/vistas/meadow.webp', 1.2, flip=True)
+    ground = picture('world/places/vistas/path.webp', 1)
     mid = lay(figure('library-reader-walking', 306, .575, .865, HEAD, FOOT, .04, (150, 170, 150)), figure('gardener-walking', 330, .80, .885, HEAD, FOOT, .03, (150, 170, 150)))
     near = lay(figure('sun-dancer-walking', 368, .685, .925, HEAD, FOOT, 0), figure('fox', 122, .475, .945, 330, (440, 800), 0))
     save('together', [ground, mid, near, motes(12, 9, .2, .8)])

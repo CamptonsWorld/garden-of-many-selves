@@ -1,7 +1,8 @@
 {
   "size": [1280, 720],
-  "places": ["oracle", "grove", "pool", "moon", "intuition", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
-  "doors": ["self", "oracle", "grove", "pool", "moon", "intuition", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
+  "places": ["oracle", "grove", "pool", "moon", "intuition", "cove", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
+  "isle": ["self", "oracle", "grove", "pool", "moon", "intuition", "cove", "water", "sun", "library", "atlas", "crypt", "labyrinth", "den", "fairy"],
+  "doors": ["self", "oracle", "grove", "pool", "moon", "intuition", "cove", "water", "sun", "library", "atlas", "crypt", "labyrinth"],
   "pages": { "intuition": "observatory" },
   "sets": {
     "hall": [
@@ -12,9 +13,20 @@
       { "name": "way-{id}", "each": "doors", "url": "world/heart.html?shot=way-{id}&calm&dpr=1" }
     ],
     "vistas": [
-      { "name": "{id}", "each": "places", "url": "world/{page}.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/{id}.webp", "quality": 80 },
-      { "name": "meadow", "url": "world/index.html?out&shot&dpr=1", "out": "world/places/vistas/meadow.webp", "quality": 80 },
-      { "name": "heart", "url": "world/heart.html?shot=walk&calm&dpr=1", "out": "world/places/vistas/heart.webp", "quality": 80 }
+      { "name": "{id}", "each": "places", "url": "world/{page}.html?shot=walk&calm&dpr=1&quality=high", "out": "world/places/vistas/{id}.webp", "small": "world/places/vistas/small/{id}.webp", "quality": 80 },
+      { "name": "fairy", "url": "world/fairy.html?shot=walk&calm&dpr=1&quality=high", "out": "world/places/vistas/fairy.webp", "quality": 80 },
+      { "name": "heart", "url": "world/heart.html?shot=walk&calm&dpr=1&quality=high", "out": "world/places/vistas/heart.webp", "small": "world/places/vistas/small/heart.webp", "quality": 80 },
+      { "name": "garden", "url": "world/index.html?out&shot&calm&dpr=1&quality=high", "out": "world/places/vistas/garden.webp", "small": "world/places/vistas/small/garden.webp", "quality": 80 },
+      { "name": "meadow", "url": "world/meadow.html?out&shot&dpr=1&quality=high", "out": "world/places/vistas/meadow.webp", "quality": 80 }
+    ],
+    "home": [
+      { "name": "island", "size": [1440, 810], "url": "world/index.html?shot=136,43,158,24,1,-8,47&calm&dpr=1&quality=high", "out": "art/yours/island.webp", "quality": 84 },
+      { "name": "way-3d", "size": [1056, 660], "url": "world/index.html?shot=140,45,164,6,-3,-4,40&calm&dpr=1&quality=high", "out": "ui/thumbs/way-3d.webp", "quality": 84 },
+      { "name": "path", "size": [1440, 810], "url": "world/index.html?shot=-14.5,-1.6,18.5,-34,-4.5,-12,50&calm&dpr=1&quality=high", "out": "world/places/vistas/path.webp", "quality": 84 },
+      { "name": "mirror", "size": [1440, 810], "url": "world/character.html?shot=seat&calm&dpr=1&quality=high", "out": "art/yours/mirror.webp", "quality": 84 }
+    ],
+    "isle": [
+      { "name": "isle-{id}", "each": "isle", "url": "world/index.html?at={id}&out&shot&calm&dpr=1&quality=high", "out": "world/places/vistas/isle/{id}.webp", "quality": 78 }
     ],
     "creatures": [
       { "name": "creatures-lamp", "url": "tools/shots/creatures.html?shot&dpr=1" },

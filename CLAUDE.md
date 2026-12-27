@@ -18,7 +18,9 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
      Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`
    - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
-   - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`
+   - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`;
+     the pop-up book: `docs/POP-UP-BOOK.md`; website ideas: `docs/FEATURE-IDEAS.md`
+   - your den and gold coins (what earns them, how to add a decoration): `docs/DEN-AND-COINS.md`
    - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
      Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:
@@ -64,12 +66,13 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 
 ## 4. How to make changes
 
-- Work on a fresh branch and open a pull request. `main` is the live site: merge only with a person's clear yes for
-  that PR. Assign PRs to `CamptonsWorld`.
+- Work on a fresh branch cut from `dev` and open a pull request into `dev`, where the next group of changes gathers
+  (since 23 Dec 2026). `main` is the live site: `dev` goes to `main` in one pull request, merged only with a person's
+  clear yes for that PR. After any change made straight to `main`, merge `main` into `dev`. Assign PRs to `CamptonsWorld`.
 - Stay in your area (`docs/STATE-OF-THE-GARDEN.md`, "What lives where"); ask before editing another area's files.
 - **Never edit `test/`**: it is the published copy of the 3D work (from the `lumina-intro-threshold` branch).
 - Use the shared pieces instead of rebuilding them: `GardenProfile` (join, picture, Garden file), `GardenCharacter`,
-  `GardenToday`, `GardenControls`, `GardenBell`, `makeBody` and `makeFamiliar`, and `world/src/together/auto.js`
+  `GardenToday`, `GardenControls`, `GardenBell`, `GardenCoins`, `makeBody` and `makeFamiliar`, and `world/src/together/auto.js`
   to let a 3D page walk together.
 - Follow the names in `docs/STATE-OF-THE-GARDEN.md` (The Painted Garden, The Wardrobe, AI familiar, The Campfire
   Circle ...). Never show visitors keys or codes.

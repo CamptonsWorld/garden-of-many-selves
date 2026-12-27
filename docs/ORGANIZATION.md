@@ -19,7 +19,7 @@ Status: living draft, updated 19 Dec 2026. Roles are as the team has described t
 ```
 idea, vision or feedback  ─►  written down (meeting notes, a message, a doc)
         ─►  added to the plan (docs/*.md)  ─►  an agent or person builds it on a branch
-        ─►  pull request  ─►  a person on the team looks at it  ─►  merged to main  ─►  live
+        ─►  pull request into dev  ─►  a person on the team looks at the group  ─►  dev merged to main  ─►  live
 ```
 
 - **Write it down, and the Garden can grow it.** As long as an idea is written or said somewhere the agents can read,
@@ -56,7 +56,7 @@ idea, vision or feedback  ─►  written down (meeting notes, a message, a doc)
 ## Rules for anyone changing the Garden
 
 1. Read `CLAUDE.md` (agents) or this folder (people) first, then `docs/STATE-OF-THE-GARDEN.md`.
-2. Work on a branch and open a pull request; never push straight to `main` without the team's OK.
+2. Work on a branch cut from `dev` and open a pull request into `dev`; never push straight to `main` without the team's OK.
    Stay in your area; ask before changing files another area looks after.
 3. Keep what visitors have saved: never rename a `localStorage` key without migrating it.
 4. When you make a decision, write it into the right doc with the date, and keep `docs/STATE-OF-THE-GARDEN.md` current.

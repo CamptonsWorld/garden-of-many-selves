@@ -35,7 +35,7 @@ const PAGE={
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
  character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
- cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
+ den:{scene:"forest"},cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
 };
 const EXPLORE={pool:"pool",intuition:"labyrinth",sun:"sun",meditation:"grove",self:"self",daily:"self",moon:"moon",library:"library",booking:"water",reading:"oracle",crypt:"crypt",atlas:"atlas",flowers:"atlas",free:"library",support:"library"};
 
@@ -224,7 +224,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Guides & help",[
    {href:"index.html?welcome=1#meet-lumina",img:asset("ui/lumina-face.webp"),name:"Meet Lumina",line:"Replay her welcome in the grove."},
    {href:"little-lanterns.html",img:asset("art/sheets/fam-duckling.webp"),name:"Little Lanterns",line:"Open the Acorn Door with Fairy Lumina."},
-   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The 3D Garden: step inside under the Tree of Self, alone or with friends."},
+   {href:"world/index.html",img:asset("ui/thumbs/way-3d.webp"),name:"3D Garden",line:"The whole Garden as one island. Walk it or fly over it, alone or with friends."},
    {href:"intentions.html#plots",img:asset("art/intention-walk/empty.webp"),name:"My garden plot",line:"Plant a seed or tend an intention."},
    {href:"cove-tea.html",img:asset("art/cove-tea-path.webp"),name:"Tea at the Cove",line:"Follow the wisteria path to a quiet circle."},
    {href:"explore.html#support",img:thumb("grove","path"),name:"Safety & support",line:"About the practices and where to find help."}]],
@@ -233,6 +233,7 @@ const Menu=(()=>{let el,lastFocus;
    joined()?{href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, your friend link, what others see, save it all."}
     :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"A picture, a name and a colour. No email, no password."},
    {href:"first-steps.html",img:thumb("self","room"),name:"Your first steps",line:"Your figure, familiar, the Bell and friends, one step at a time."},
+   {href:"den.html",img:asset("art/den/lantern-wood-small.webp"),name:"Your den",line:"A home of your own to decorate, and your gold coins."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
    {href:"world/wardrobe.html",img:asset("art/wardrobe-small.webp"),name:"The Wardrobe",line:"Dress your own figure for the 3D Garden."},
    {href:"world/character.html",img:thumb("moon","path"),name:"The Mirror Bower",line:"Meet your character and familiar in 3D."},
@@ -692,6 +693,8 @@ addEventListener("dragover",e=>{if(window.__gardenDrops||e.defaultPrevented||!ma
 addEventListener("drop",e=>{if(window.__gardenDrops||e.defaultPrevented)return;const f=[...(e.dataTransfer?.files||[])].find(x=>/\.(garden|json)$/i.test(x.name));if(!f)return;e.preventDefault();
  const open=()=>window.GardenProfile?.openKeep("open",{file:f});if(window.GardenProfile)return open();
  const s=document.createElement("script");s.src=asset("ui/garden-profile.js");s.onload=open;document.head.append(s)});
+/* gold coins (ui/garden-coins.js): the Garden's thank-you for what someone does here, on every page */
+try{if(!window.GardenCoins&&!document.querySelector('script[src*="garden-coins.js"]')&&window.parent===window){const s=document.createElement("script");s.src=asset("ui/garden-coins.js");s.defer=true;document.head.append(s)}}catch{}
 /* the Garden Bell (ui/garden-bell.js): once someone has turned it on, any page tells it when today's tending is kept */
 try{if(!window.GardenBell&&JSON.parse(localStorage.getItem("garden-bell-v1"))?.on){const s=document.createElement("script");s.src=asset("ui/garden-bell.js");s.defer=true;document.head.append(s)}}catch{}
 window.Garden={sound:Sound,setArt,lumina:Lumina,menu:Menu,toast,go,fireflies,places:PLACES,thumb,asset,tools,soundButton};

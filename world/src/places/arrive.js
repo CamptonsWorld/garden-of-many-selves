@@ -5,5 +5,7 @@
   if (!here || !new URLSearchParams(location.search).get('via')) return;
   const root = document.documentElement;
   root.classList.add('arriving');
-  root.style.setProperty('--vista', `url("./places/vistas/${here}.webp")`);
+  // (onto the island one comes out of a place: the picture is what waits before its door)
+  const at = here === 'garden' && new URLSearchParams(location.search).get('at');
+  root.style.setProperty('--vista', `${/^[a-z]+$/.test(at || '') ? `url("./places/vistas/isle/${at}.webp"), ` : ''}url("./places/vistas/${here}.webp")`);
 })();

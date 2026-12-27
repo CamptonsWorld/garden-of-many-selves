@@ -127,7 +127,7 @@ function release(){held=null;joyX=joyZ=0;knob.style.transform='';}
 function clearInput(){keys.clear();release();pointer=null;}
 addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',clearInput);
-const modal=()=>!!document.querySelector('dialog[open]');
+const modal=()=>!!document.querySelector('dialog[open]')||!!document.activeElement?.closest?.('.tg-panel,input,textarea');
 addEventListener('keydown',e=>{
   if(e.altKey||e.metaKey||e.ctrlKey||modal())return;
   if(e.key==='Escape'){clearInput();walk.reset();canvas.focus();return;}
@@ -215,4 +215,13 @@ if(!lost){
   graphics.begin(renderer,fit);canvas.classList.add('arrived');canvas.focus({preventScroll:true});
   addEventListener('keydown',()=>canvas.classList.remove('arrived'),{once:true});
   requestAnimationFrame(loop);
+  // Walking together (together/auto.js): in here you are your own eyes, so the others are told where your feet are.
+  let was=walk.feet,then=performance.now(),pace=0;
+  const ahead=new T.Vector3();
+  window.__place={scene,camera,state:'walk',w:{ground:()=>0},def:{id:'cave',name:'Heart Crystal Cave'},self(){
+    const [x,z]=walk.feet,now=performance.now(),s=(now-then)/1000;
+    if(s>.03){pace+=(Math.min(4,Math.hypot(x-was[0],z-was[1])/s)-pace)*Math.min(1,s*7);was=[x,z];then=now;}
+    camera.getWorldDirection(ahead);
+    return {p:[x,0,z],r:Math.atan2(ahead.x,ahead.z),a:pace>.25?'walk':walk.stop>=0&&!walk.walking?'sit':'idle',v:pace};
+  }};
 }

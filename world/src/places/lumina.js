@@ -38,7 +38,7 @@ void main() { vec3 N = normalize(vN), Vw = normalize(cameraPosition - vW); bool 
   if (back) { lamp *= 0.35; sun *= 0.2; }
   lamp = min(lamp, uLampMost);
   vec3 col = base * (uSky * (0.75 + 0.25 * N.y) + uLampColor * lamp + uSunColor * sun * 0.5);
-  float rim = pow(1.0 - max(dot(N, Vw), 0.0), 3.0) * smoothstep(-0.4, 0.6, dot(-Vw, uSun)); col += uSunColor * base * rim * 1.1;
+  float rim = pow(clamp(1.0 - dot(N, Vw), 0.0, 1.0), 3.0) * smoothstep(-0.4, 0.6, dot(-Vw, uSun)); col += uSunColor * base * rim * 1.1;
   if (gold) col = max(col, base * vec3(1.6, 1.3, 0.8));
   ${shadeMouth}
   gl_FragColor = vec4(col, 1.0); }`;

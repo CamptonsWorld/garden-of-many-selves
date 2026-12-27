@@ -51,23 +51,23 @@ async function build(w) {
   w.climb(9, [[-2.6, 0.2, -1.5], [-2.3, 1.2, -1.45], [-1.6, 2.1, -1.4], [-0.4, 2.85, -1.5]], () => V(0.3, -0.1, 1), { size: 0.13, every: 0.025, spread: 0.16 });
   // the bough with the lantern comes in from the right
   w.oldTree(37, [[4.4, -0.2, 0.3], [4.35, 1.2, 0.25], [3.9, 2.3, 0.3], [2.9, 2.85, 0.35], [1.9, 2.75, 0.35], [1.0, 2.95, 0.3]], [0.3, 0.24, 0.18, 0.12, 0.07, 0.02], { leaves: young, size: 0.36, roots: 6, moss: 0.8, limbs: [[0.45, [0.7, 1.2, -0.3], 0.1], [0.74, [-0.5, 0.6, 0.4], 0.04]], clumps: [[4.3, 3.6, 0.2, 0.9, 110], [2.6, 3.4, 0.5, 0.65, 80], [1.4, 3.2, 0.4, 0.5, 50], [3.4, 3.2, 0.6, 0.5, 44]] });
-  const lamp = w.lantern(LANTERN, { scale: 1.45, hang: 0.72, strength: 2.6, reach: 6, gold: true });
+  const lamp = w.lantern(LANTERN, { scale: 2, hang: 0.6, strength: 3.4, reach: 6, gold: true });
   const far = w.lantern([-2.35, 1.62, 5.45], { scale: 1.35, hang: 0.5, strength: 1.6, reach: 4 });
 
   // ---- the woods round them ------------------------------------------------------------------------------------------------------
   const keep = (x, z) => (z > 2.5 && Math.abs(x) < 4.6) || (z < 2 && z > -5 && Math.abs(x) < 4.6) || (x > -6.5 && x < -0.5 && z < -4 && Math.abs(x / z - 0.55) < 0.16);
   for (const [x, z, s, n] of [[-1.5, -5.2, 1, 1], [-0.85, -5.9, 1.05, 2], [-0.1, -5.1, 0.9, 3], [1.6, -6.6, 1, 4], [4.9, -2.5, 1, 5], [5.5, -1.2, 1.05, 7], [5.2, 7.2, 1, 8], [5.9, 6.2, 1.1, 9], [-5.6, 1.2, 1, 10]]) w.tree('birch', x, z, { leaves: young, scale: s, seed: n });
   w.woods({ seed: 31, count: 56, from: 6.5, to: 23, apart: 1.9, avoid: keep, mix: [['birch', young, 5], ['oak', cool, 2], ['young', green, 2]] });
-  w.farWoods({ sky: ['#5d5484', '#a58cae', '#a78bb4', '#6c6088'], layers: [['#a692ac', '#b8a493', '#8a78a0'], ['#78708c', '#8d8a64', '#655a82'], ['#57586a', '#6f7a48', '#463f60']], mist: '#8f7dab', sun, sunColor: ['rgba(255,196,96,1)', 'rgba(214,132,70,.55)', 'rgba(120,80,90,0)'], birch: 0.4 });
-  w.mist([[-4, 0.9, -5, 7], [1, 0.8, -7, 9], [5, 1, -5, 7], [-6, 1, 0, 6], [6, 0.9, 3, 5], [-5, 0.8, 9, 5], [0, 1.4, -11, 13]], '#b69fd2', 0.3);
-  w.rays([[-2.2, 2.6, -3.0, 0.9, 0.36, 0.5, 8], [-1.2, 2.7, -3.4, 0.5, 0.3, 0.46, 8], [-3.3, 2.7, -3.2, 1.2, 0.26, 0.55, 8], [0, 2.8, -3.8, 0.8, 0.22, 0.42, 8]], '#ffcf8a');
+  w.farWoods({ sky: ['#2b2650', '#5f4a7c', '#8a6480', '#3a335e'], layers: [['#6b5a8a', '#b98a78', '#54477a'], ['#4a4468', '#94844a', '#38325a'], ['#333b3c', '#6d7a34', '#28253f']], mist: '#574b7e', sun, sunColor: ['rgba(255,200,104,1)', 'rgba(236,146,66,.62)', 'rgba(120,80,90,0)'], sunSize: 520, birch: 0.4, flowers: ['#d9b4f0', '#b98fe0', '#f0c8e0'] });
+  w.mist([[-4, 0.9, -5, 7], [1, 0.8, -7, 9], [5, 1, -5, 7], [-6, 1, 0, 6], [0, 1.4, -11, 13]], '#c8a0b8', 0.17);
+  w.rays([[-2.2, 2.6, -3.0, 0.9, 0.5, 0.5, 8], [-1.2, 2.7, -3.4, 0.5, 0.5, 0.46, 8], [-3.3, 2.7, -3.2, 1.2, 0.4, 0.55, 8], [0, 2.8, -3.8, 0.8, 0.36, 0.42, 8], [0.9, 2.5, -0.4, 0.7, 0.3, 0.48, 7], [2.2, 2.6, 1.6, 0.9, 0.24, 0.46, 7], [-0.6, 2.7, 3.2, 0.8, 0.22, 0.5, 7]], '#ffc476');
 
   // ---- what grows ----------------------------------------------------------------------------------------------------------------------
   w.ferns([[-0.95, 2.55, 0.62], [2.35, 2.75, 0.5], [-2.0, 1.7, 0.75], [-2.7, 0.9, 0.8], [-2.45, 2.5, 0.6], [3.0, 2.3, 0.6], [-1.7, 5.4, 0.7], [3.1, 6.9, 0.85], [2.6, 8.6, 0.7], [-2.2, 8.1, 0.7], [1.4, -2.4, 0.5], [-0.2, -1.9, 0.5], [4.1, 2.4, 0.7], [-3.8, 3.2, 0.8]], '#93a544');
   w.spires([[-1.75, 2.55, 0.62, 'lupin', 6], [-2.2, 6.9, 0.8, 'lupin', 7], [2.45, 7.6, 0.6, 'lupin', 6], [3.6, -0.6, 0.7, 'lupin', 8], [1.1, -3.1, 0.7, 'lupin', 8], [4.4, 0.9, 0.6, 'lupin', 5], [-3.2, 8.6, 0.8, 'lupin', 6], [2.2, -3.9, 0.7, 'lupin', 9], [3.2, 3.5, 0.5, 'white', 5], [-2.7, 5.5, 0.55, 'white', 5]], '#7d8a44');
   w.beds([[2.3, 1.75, 'violet'], [2.5, 3.2, 'lilac'], [-0.55, 2.35, 'violet'], [-1.35, 3.6, 'lilac'], [0.3, 4.9, 'violet'], [3.2, 0.3, 'lilac'], [2.2, -2.3, 'lilac'], [0.5, -2.4, 'violet'], [2.4, 6.2, 'violet'], [-1.3, 7.2, 'violet'], [1.75, 2.9, 'violet', { count: 9, spread: 0.25 }]], '#8a9448');
   w.grass({ count: 8500, reach: 11, color: '#7f9440', gap: 0.5, size: [0.08, 0.2], avoid: (x, z) => Math.hypot(x + 1.15, z + 0.35) < 1.1 });
-  w.wisteria([[-2.6, 3.5, -1.0, 0.75], [-2.1, 3.3, -0.8, 0.55], [-1.5, 3.4, -0.9, 0.7], [-0.6, 3.45, -0.9, 0.5], [0.4, 3.6, -1.2, 0.6], [1.6, 3.5, -1.5, 0.62], [2.4, 3.15, -1.7, 0.5], [-0.9, 4.2, 5.2, 0.8], [0.3, 4.4, 5, 0.6], [1.3, 4.4, 5, 0.7], [1.2, 3.05, 0.3, 0.3], [-3.3, 3.5, -0.9, 0.7]]);
+  w.wisteria([[-2.6, 3.5, -1.0, 0.75], [-2.1, 3.3, -0.8, 0.55], [-1.5, 3.4, -0.9, 0.7], [-0.6, 3.45, -0.9, 0.5], [0.4, 3.6, -1.2, 0.6], [1.6, 3.5, -1.5, 0.62], [2.4, 3.15, -1.7, 0.5], [-0.9, 4.2, 5.2, 0.8], [0.3, 4.4, 5, 0.6], [1.3, 4.4, 5, 0.7], [1.2, 3.05, 0.3, 0.3], [-3.3, 3.5, -0.9, 0.7], [-1.6, 4.05, 5.4, 0.9], [-0.3, 4.25, 5.1, 0.7], [0.7, 4.3, 5.1, 0.85], [2, 4.2, 5, 0.75], [2.7, 4.1, 4.9, 0.6], [2.9, 3.05, 0.5, 0.55], [2.4, 3.0, 0.3, 0.45], [3.6, 2.9, 0.4, 0.6], [-2.4, 3.9, 5.8, 0.7]]);
   const petal = w.bloom('lilac');
   w.fallen(61, 90, (r) => { const a = r() * TAU, d = 2.8 * Math.sqrt(r()); return [0.4 + Math.cos(a) * d, undefined, 1.4 + Math.sin(a) * d]; }, petal, [0.02, 0.045]);
   w.fallen(62, 120, (r) => { const z = r.in(3, 12); return [r.in(-1.6, 3), undefined, z]; }, leaf('spray', '#c09a58', { glow: 0.2 }), [0.08, 0.15]);
@@ -92,8 +92,13 @@ async function build(w) {
   const aster = { open: 0.55, want: 0.55, lit: 0, kept: false };
 
   // ---- light --------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: sun.toArray(), color: '#ffbf78', strength: 5.2, reach: 8.5, at: [0, 0, 1.5] });
-  w.soft({ sky: '#c6b3dc', earth: '#5c4636', strength: 1.25, fill: '#ffe0c4', fillStrength: 1.8, from: [4, 4, 7] });
+  w.sunlight({ from: [-8, 6.4, -4.2], color: '#ffb868', strength: 7.5, reach: 8.5, at: [0, 0, 1.5], leaves: 0.8, open: 0.52 });
+  w.soft({ sky: '#b9a2d8', earth: '#6a4a30', strength: 1, fill: '#ffc68e', fillStrength: 1.7, from: [3, 3, 8] });
+  // (the light off the warm stones, on the front of the bench)
+  w.flame(V(-0.4, 0.75, 1.5), { color: '#ffb05a', strength: 1.7, reach: 4.2, halo: 0 });
+  // the first gold leaves let go, and the wisteria sheds a little
+  w.petals([-5, 0.02, -4], [5, 4.6, 10], ['#e9a53c', '#d9812f', '#c9a94a', '#dcb6ee', '#c59ae2'], { count: 90, size: 0.06, light: '#ffe3ae', shade: '#8a7796' });
+  w.butterflies([[2.4, 0.75, 2.9], [-1.2, 0.8, 3.4], [2.6, 1, -1.6], [0.3, 0.9, 5.4]], ['#e7b04a', '#c99bea', '#f2d9a0'], { size: 0.08 });
   // where the sun comes through onto the stones
   for (const [x, z, s, k] of [[1.5, 0.6, 2.4, 0.3], [-0.9, -0.1, 1.6, 0.2], [0.6, 4.8, 2, 0.2]]) { const g = glow(V(x, w.ground(x, z) + 0.06, z), s, '#ffb765', k); const m = add(new THREE.PlaneGeometry(s, s).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: g.material.map, color: '#ffb765', transparent: true, opacity: k, blending: THREE.AdditiveBlending, depthWrite: false }), { at: [x, w.ground(x, z) + 0.07, z], cast: false, get: false }); w.each(() => (m.material.opacity = k * (0.8 + 0.2 * Math.sin(time.value * 0.4 + x)))); }
   w.dust([[-4, 0.2, -4], [4, 3, 6]], { count: 190, color: '#ffdc9a', size: 0.02 });
@@ -128,7 +133,7 @@ async function build(w) {
 
 visit({
   id: 'grove', name: 'Quiet Grove', short: 'the grove', painted: '../index.html#grove', sit: 'Come and sit', hello: 'No task here. The bench is the whole destination.',
-  lines: ['Following the stones in', 'Letting the morning through'], background: '#8f7dab', fog: ['#8f7dab', 0.034], exposure: 1.08, finish: { warmth: 0.09, saturation: 1.1 }, build,
+  lines: ['Following the stones in', 'Letting the morning through'], background: '#5d4f82', fog: ['#5d4f82', 0.034], exposure: 1.08, finish: { warmth: 0.09, saturation: 1.1 }, build,
   lumina: { at: [0.85, null, -1.7], toward: [0.8, 4.4], sun: [-5, 6.2, -9], sunColor: '#ffb870', sky: '#8f86a8', lamp: [1.6, 1.7, -0.2], lampStrength: 2.6 },
   roam: { from: [0.35, 8.6], face: [0.1, 0], at: [0.4, 2.6], reach: 8.4 },
   views: {

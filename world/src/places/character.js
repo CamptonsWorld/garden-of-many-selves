@@ -242,9 +242,9 @@ async function build(w) {
     limbs: [[0.45, [1.2, 1.3, 0.5], 0.1]], clumps: [[4.1, 3.8, -1.8, 1.0, 110], [2.6, 4.1, -1.4, 0.95, 100], [1.3, 4.3, -2.0, 0.8, 80]] });
   for (const [x, z, s, n] of [[-4.6, 1.8, 1, 1], [-5.2, -0.6, 1.1, 2], [4.8, 1.4, 1, 3], [5.4, -1.5, 1.05, 4], [-2.4, -5.2, 1, 5], [2.2, -5.6, 1, 6], [-5.8, 5.2, 1, 7], [5.6, 5.8, 1.1, 8]]) w.tree('birch', x, z, { leaves: young, scale: s, seed: n });
   w.woods({ seed: 19, count: 60, from: 6.5, to: 24, apart: 1.9, avoid: (x, z) => z > 2 && Math.abs(x) < 2.4, mix: [['birch', young, 5], ['oak', cool, 2], ['young', green, 2]] });
-  w.farWoods({ sky: ['#7d6a9a', '#e6b9a4', '#f0c79a', '#8a789e'], layers: [['#b6a0b4', '#c8ae96', '#9a88aa'], ['#86788e', '#988c66', '#6e6488'], ['#5e5a6c', '#717a4a', '#4a4462']], mist: '#c6a8c0', sun: SUN, sunColor: ['rgba(255,214,140,1)', 'rgba(240,160,110,.55)', 'rgba(140,90,110,0)'], birch: 0.4 });
-  w.mist([[-4, 0.8, -5, 7], [2, 0.8, -6.5, 9], [5, 0.9, -3, 6], [-6, 0.9, 1, 6], [6, 0.9, 4, 5], [0, 1.3, -11, 13]], '#d8b4c8', 0.26);
-  w.rays([[-2.6, 2.9, -3.0, 1.0, 0.32, 0.5, 8], [-1.5, 2.9, -3.3, 0.6, 0.28, 0.45, 8], [-3.6, 3.0, -2.9, 1.2, 0.24, 0.5, 8]], '#ffd09a');
+  w.farWoods({ sky: ['#4a3f74', '#a8708c', '#e39a68', '#584a78'], layers: [['#7a6590', '#c08f70', '#5e5282'], ['#4e4a68', '#8a8040', '#403b62'], ['#38403c', '#6a7834', '#2c2946']], mist: '#6b5584', flowers: ['#d9b4f0', '#f0c8e0', '#f6ead0'], sun: SUN, sunColor: ['rgba(255,214,140,1)', 'rgba(240,160,110,.55)', 'rgba(140,90,110,0)'], birch: 0.4 });
+  w.mist([[-4, 0.8, -5, 7], [2, 0.8, -6.5, 9], [5, 0.9, -3, 6], [-6, 0.9, 1, 6], [6, 0.9, 4, 5], [0, 1.3, -11, 13]], '#c79ab4', 0.12);
+  w.rays([[-2.6, 2.9, -3.0, 1.0, 0.32, 0.5, 8], [-1.5, 2.9, -3.3, 0.6, 0.28, 0.45, 8], [-3.6, 3.0, -2.9, 1.2, 0.24, 0.5, 8], [0.4, 3.0, -3.4, 0.8, 0.4, 0.42, 8], [1.8, 2.8, -2.4, 0.9, 0.3, 0.5, 8]], '#ffc67c');
   w.beds([[-2.2, 0.6, 'violet'], [-2.0, -1.6, 'lilac'], [2.3, 0.7, 'violet'], [2.2, -1.7, 'lilac'], [-1.6, 1.8, 'lilac'], [1.7, 1.9, 'violet'], [-0.9, -2.5, 'violet'], [0.9, -2.6, 'violet'], [-3.0, 2.6, 'lilac'], [3.1, 2.8, 'lilac'], [-1.05, 2.4, 'violet', { count: 9, spread: 0.25 }], [1.0, 2.5, 'violet', { count: 9, spread: 0.25 }]], '#7d9440');
   w.spires([[-2.7, -0.6, 0.7, 'lupin', 7], [2.75, -0.4, 0.65, 'lupin', 7], [-2.5, 1.6, 0.55, 'white', 5], [2.6, 1.5, 0.55, 'white', 5], [-1.9, -2.4, 0.7, 'lupin', 8], [1.9, -2.5, 0.7, 'lupin', 8], [-3.4, 4.0, 0.75, 'lupin', 6], [3.3, 4.2, 0.75, 'lupin', 6]], '#7d8a44');
   w.ferns([[-2.9, 0.1, 0.7], [2.9, 0.2, 0.7], [-3.2, -1.4, 0.8], [3.3, -1.3, 0.8], [-1.9, 3.4, 0.6], [2.0, 3.6, 0.6], [-0.4, -3.1, 0.6], [0.6, -3.2, 0.6]], '#93a544');
@@ -253,8 +253,10 @@ async function build(w) {
   const lampL = w.crook(-2.15, 0.2, 1.3, { side: 1, strength: 1.6, reach: 4 }), lampR = w.crook(2.45, 0.45, 1.25, { side: -1, strength: 1.4, reach: 4 });
 
   // ---- light ---------------------------------------------------------------------------------------------------------------------------------------
-  w.sunlight({ from: SUN.toArray(), color: '#ffc584', strength: 4.8, reach: 7.5, at: [0, 0, -0.5] });
-  w.soft({ sky: '#d9bcd6', earth: '#5c4636', strength: 1.2, fill: '#ffdcc4', fillStrength: 1.6, from: [3, 4, 7] });
+  w.sunlight({ from: SUN.toArray(), color: '#ffb868', strength: 7, reach: 7.5, at: [0, 0, -0.5], leaves: 0.72, open: 0.53 });
+  w.soft({ sky: '#b49ad0', earth: '#5c4636', strength: 1.0, fill: '#ffcfa4', fillStrength: 1.45, from: [3, 4, 7] });
+  w.petals([-4, 0.02, -4], [4, 4, 7], ['#e8b84e', '#e9c8f4', '#f6dcec'], { count: 84, size: 0.055, light: '#ffe2ac', shade: '#8a7598' });
+  w.butterflies([[-2.3, 0.9, 0.7], [2.3, 1, 0.5], [-1.9, 1, -2.2], [1.9, 0.8, 1.9], [0.7, 0.9, 3.6]], ['#f3b24e', '#c7a4f4', '#fbe6b4'], { size: 0.08 });
   w.dust([[-3, 0.2, -3], [3, 3, 3]], { count: 170, color: '#ffe0a8', size: 0.02 });
 
   // ---- what changes with the person ------------------------------------------------------------------------------------------------------------
@@ -338,7 +340,7 @@ function swatches(h, label, list, current, pick) {
 
 visit({
   id: 'character', name: 'The Mirror Bower', short: 'the bower', painted: '../character.html', sit: 'Step into the bower', hello: 'Your mirror, your familiar, your stars. Nothing here needs finishing.',
-  lines: ['Polishing the old mirror', 'Waking your familiar'], background: '#b48ca8', fog: ['#c3a0b4', 0.026], exposure: 1.06, finish: { warmth: 0.08, saturation: 1.1 }, build,
+  lines: ['Polishing the old mirror', 'Waking your familiar'], background: '#6a5584', fog: ['#74608c', 0.022], exposure: 1.06, finish: { warmth: 0.08, saturation: 1.1 }, build,
   lumina: { at: [-1.02, null, -1.78], toward: [0.4, 3], sun: [-6, 4.4, -9], sunColor: '#ffc584', sky: '#c9a9c9', lamp: [-1.0, 1.0, -0.4], lampStrength: 2.2 },
   roam: { from: [0.4, 8.4], face: [0, 0], at: [0, 1.6], reach: 7.2 },
   views: {

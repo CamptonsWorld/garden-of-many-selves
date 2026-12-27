@@ -6,6 +6,10 @@
 //   { from: [x, z], face: [x, z], at: [x, z], reach, block(x, z), level, solids: [[x, z, r, height]], eye,
 //     ceiling (how high she may fly, metres above the ground; 4.5 unless said), fly: false (no flying here) }
 // `level`: she goes no deeper than this (the water's edge). A thing to touch can say where her feet go for it: `foot: [x, z]`.
+//
+// Open country (the island) says a little more: `solid(physics, RAPIER)` puts in shapes of its own, where the root has
+// none that can be read; `surface(x, z)` is the lowest she may fly there (the water); `most` how far back the eye may go,
+// `rise` how far it lifts over her as she lies into the air (a share of how far back it is), `chase` how fast it comes round behind her there, `sight` how far off a tap on the ground is heard.
 import * as THREE from '../../vendor/three/three.module.js';
 import RAPIER from '../figure/rapier/rapier.mjs';
 import { Animator } from '../figure/animator.js';
@@ -64,34 +68,42 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   const me = as === undefined ? await walkingAs() : as;
   // (their own figure, or Lumina if it cannot be made: `own` is its body, and she has a light at her throat and springs)
   const coming = me ? ownFigure(me, { onProgress }).catch((e) => { console.warn('Your own figure could not come, so Lumina walks', e); return lumina(); }) : lumina();
-  const [{ man, heart = null, springs = null, body: own = null }] = await Promise.all([coming, RAPIER.init()]);
+  const [{ man, heart = null, springs = null, body: own = null, lips: tones = null }] = await Promise.all([coming, RAPIER.init()]);
   const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   const centre = roam.at ?? [0, 0], reach = roam.reach ?? 10;
   const ceiling = roam.fly === false ? 0 : roam.ceiling ?? 4.5;
   const triangles = solids(physics, w.root, centre, reach, Math.max(7, ceiling + 4));
   for (const [x, z, r, high = 3] of roam.solids ?? []) physics.createCollider(RAPIER.ColliderDesc.cylinder(high / 2, r).setTranslation(x, w.ground(x, z) + high / 2, z).setFriction(0));
+  roam.solid?.(physics, RAPIER);
   physics.step();
 
   let walker = null;
   // where the floor is under a point, from as high as `from`
   const down = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: -1, z: 0 });
   const floor = (x, z, from) => { down.origin = { x, y: from, z }; const hit = physics.castRay(down, 12, true, undefined, undefined, undefined, walker?.body); return hit ? from - hit.timeOfImpact : w.ground(x, z); };
-  const [sx, sz] = roam.from, spawn = V(sx, floor(sx, sz, (roam.y ?? w.ground(sx, sz)) + 1.2), sz);
+  // where she is set down: on the highest thing under her feet, never in the joint between two stones, where she would stick
+  const footing = (x, z) => {
+    const from = (roam.y ?? w.ground(x, z)) + 1.2, y = floor(x, z, from);
+    return Math.max(y, ...[[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].map(([a, b]) => floor(x + a, z + b, from)).filter((h) => h < y + 0.4));
+  };
+  const [sx, sz] = roam.from, spawn = V(sx, footing(sx, sz), sz);
   const face = roam.face ?? [0, 0], yaw0 = Math.atan2(face[0] - sx, face[1] - sz);
 
   const body = man.object;
   scene.add(body);
   const animator = new Animator(man);
   walker = new Player({ RAPIER, world: physics, man, animator, spawn, yaw: yaw0, tuning: { ...TUNING, radius: 0.24, height: 1.7, stepHeight: 0.32, jumpHeight: 0.5 } });
+  body.position.copy(walker.feet);   // (the eye looks for her there, also before her first step)
   physics.step();
 
   // ---- the eye behind her --------------------------------------------------------------------------------------------------
   const eye = { yaw: yaw0, pitch: 0.16, want: roam.eye ?? 3.3, far: roam.eye ?? 3.3, pivot: V(), still: 0 };
-  const back = V(), right = V(), from = V(), goal = V();
+  const back = V(), right = V(), from = V(), goal = V(), most = roam.most ?? 7;
+  let first = false;   // (through her own eyes)
   function cast(a, d, max) { const t = walker.castRay(a, d, max); return t ?? max; }
   function follow(dt) {
     const at = wing?.flying ? walker.feet : body.position, air = wing?.view(dt);
-    if (air) eye.want = clamp(eye.want + air.pull, 1.6, 7);
+    if (air) eye.want = clamp(eye.want + air.pull, 1.6, most);
     goal.set(at.x, at.y + (wing?.flying ? 1.5 : 1.32), at.z);
     if (eye.pivot.lengthSq() === 0) eye.pivot.copy(goal);
     eye.pivot.x = damp(eye.pivot.x, goal.x, 12, dt);
@@ -100,28 +112,42 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     // left alone, the eye comes round behind her as she goes
     eye.still += dt;
     const off = wrap(walker.yaw - eye.yaw);
-    if (eye.still > 1 && walker.speed > 0.4 && Math.abs(off) < 2.3) eye.yaw += off * Math.min(1, dt * 0.9);
-    const c = Math.cos(eye.pitch), tall = innerHeight > innerWidth;
-    back.set(-Math.sin(eye.yaw) * c, Math.sin(eye.pitch), -Math.cos(eye.yaw) * c);
+    if (eye.still > 1 && walker.speed > 0.4 && Math.abs(off) < 2.3) eye.yaw += off * Math.min(1, dt * (wing?.flying ? roam.chase ?? 0.9 : 0.9));
+    const tip = eye.pitch + (first || !wing?.flying ? 0 : (roam.rise ? 0.06 * wing.s.prone : 0)), c = Math.cos(tip), tall = innerHeight > innerWidth;
+    back.set(-Math.sin(eye.yaw) * c, Math.sin(tip), -Math.cos(eye.yaw) * c);
     right.set(-Math.cos(eye.yaw), 0, Math.sin(eye.yaw));
+    if (first) {
+      // (her head goes with her as she lies into the air)
+      const lying = wing?.flying ? wing.s.prone : 0;
+      camera.position.copy(eye.pivot).addScaledVector(back, -0.14 - lying * 0.3); camera.position.y += (wing?.flying ? 0.1 : 0.29) - lying * 0.35;
+      camera.up.copy(UP);
+      camera.lookAt(camera.position.x - back.x * 6, camera.position.y - back.y * 6, camera.position.z - back.z * 6);
+      eye.far = 0.6;
+      return finishView(air, tall, false);
+    }
     const want = eye.want * (tall ? 1.15 : 1), side = tall ? 0 : 0.42 * Math.min(1, want / 3);
     from.copy(eye.pivot).addScaledVector(right, side ? Math.max(0, Math.min(side, cast(eye.pivot, right, side + 0.25) - 0.25)) : 0);
     const free = Math.max(0.55, cast(from, back, want + 0.3) - 0.3);
     eye.far = free < eye.far ? damp(eye.far, free, 18, dt) : damp(eye.far, free, 3, dt);
     camera.position.copy(from).addScaledVector(back, eye.far);
+    // (over open country it looks down on her as she lies into the air, and she keeps to the lower half of the picture)
+    if (roam.rise && wing?.flying) { const up = eye.far * roam.rise * wing.s.prone; camera.position.y += up; from.y += up; }
     camera.up.copy(UP);
     camera.lookAt(from.x - back.x * 6, from.y - back.y * 6 + 0.12, from.z - back.z * 6);
+    finishView(air, tall, camera.position.distanceTo(eye.pivot) > 0.6);
+  }
+  function finishView(air, tall, seen) {
     camera.fov = (tall ? 66 : 54) + (air?.fov ?? 0);
     camera.aspect = innerWidth / innerHeight;
     camera.clearViewOffset();
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    body.visible = !hidden && camera.position.distanceTo(eye.pivot) > 0.6;
+    body.visible = !hidden && seen;
   }
 
   // ---- what she is asked to do --------------------------------------------------------------------------------------------
   const keys = new Set(), stick = { x: 0, y: 0 };
-  let jump = false, aim = null, hidden = false, clock = 0, stuck = 0, nearest = null, arrived = null, rise = false, sink = false, tapped = -1e9;
+  let pilot = null, jump = false, aim = null, hidden = false, clock = 0, stuck = 0, nearest = null, arrived = null, rise = false, sink = false, tapped = -1e9;
   const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
   function asked(dt) {
     let x = stick.x, y = stick.y, heading = eye.yaw, quick = false, device = 'pad';
@@ -147,7 +173,8 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   const dist = (s) => Math.hypot(Math.max(0, Math.abs(s.stand.x - walker.feet.x) - s.reachX), Math.max(0, Math.abs(s.stand.z - walker.feet.z) - s.reachZ));
   // (from high in the air nothing is within reach: she comes down to it)
   const aloft = () => !!wing?.flying && walker.feet.y - floor(walker.feet.x, walker.feet.z, walker.feet.y + 0.6) > 1.7;
-  const close = (s) => dist(s) < (s.near ?? 1.25) && !aloft();
+  // (`later`: what is behind her as she comes in is not told until she has first been this far from it)
+  const close = (s) => !s.later && dist(s) < (s.near ?? 1.25) && !aloft();
 
   const air = (x, y, z, out) => out.set(0.3 + 0.25 * Math.sin(clock * 0.6), 0, 0.12 * Math.sin(clock * 0.43)), local = V(), gaze = V(), was = V();
   let breeze = air;
@@ -157,7 +184,7 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
   const flew = V();
   const wing = ceiling > 0 ? createAirborne({
     walker, animator, man, physics,
-    floorAt: (x, z) => Math.max(floor(x, z, walker.feet.y + 0.6), roam.level ?? -Infinity),
+    floorAt: (x, z) => Math.max(floor(x, z, walker.feet.y + 0.6), roam.surface?.(x, z) ?? roam.level ?? -Infinity),
     tuning: { ...ROOM, ceiling, ...(roam.flight ?? {}) },
     bounds: (x, z) => !!roam.block?.(x, z, walker.feet.y),
     canLand: (x, z) => !out(x, z),
@@ -178,8 +205,8 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
       if (frozen) wing.stop(false);
       else {
         // (the thumb's Jump button held rises, its Down button sinks: ui/garden-controls.js)
-        const t = window.GardenControls?.read?.(dt), m = ask.steer, cy = ask.heading;
-        wing.move(dt, { dirX: Math.sin(cy) * m.y - Math.cos(cy) * m.x, dirZ: Math.cos(cy) * m.y + Math.sin(cy) * m.x, up: rise || !!t?.up, down: sink || !!t?.down, sprint: ask.quick });
+        const t = window.GardenControls?.read?.(dt), m = ask.steer, cy = ask.heading, led = pilot?.(dt);
+        wing.move(dt, led ?? { dirX: Math.sin(cy) * m.y - Math.cos(cy) * m.x, dirZ: Math.cos(cy) * m.y + Math.sin(cy) * m.x, up: rise || !!t?.up, down: sink || !!t?.down, sprint: ask.quick });
       }
     } else walker.update(dt, ask, ask.heading);
     // the water's edge and the end of the place: she slides along them
@@ -210,11 +237,11 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     own?.update(dt);   // what their own figure carries: a lantern hangs straight, wings flutter
     nearest = null;
     let best = 99;
-    for (const s of spots) { const d = dist(s); if (d < best && close(s)) { best = d; nearest = s; } }
+    for (const s of spots) { const d = dist(s); if (s.later && d > s.later) s.later = 0; if (d < best && close(s)) { best = d; nearest = s; } }
   }
 
   return {
-    body, walker, eye, stick, keys, triangles, wing,
+    body, walker, eye, stick, keys, triangles, wing, physics, RAPIER, animator, tones,
     /** Is it the person's own figure who walks (not Lumina)? */
     own: !!own,
     /** The height of the floor under a point, looked for from as high as `from`. */
@@ -223,12 +250,18 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     /** Is she in the air? And: take off, or stop flying (false if she may not, here). */
     get flying() { return !!wing?.flying; },
     fly() { return wing ? wing.toggle() : false; },
+    /** Somebody else at the reins: fn(dt) gives what wing.move takes ({ dirX, dirZ, up, down, sprint, lift, free }), or null. */
+    get pilot() { return pilot; }, set pilot(fn) { pilot = fn; },
+    /** The light has changed (`lit` was written to): her paint follows it. */
+    relight() { if (tones) { tones.uSky.value.copy(lit.sky).multiplyScalar(roam.light ?? 1.45); tones.uLampColor.value.copy(lit.lampColor).multiplyScalar(0.6); } },
     /** A hop, from a button (a key says so with key()). */
     hop() { if (!wing?.flying) jump = true; },
     land() { wing?.stop(false, true); },
     /** Is someone asking her to go somewhere, rather than letting her stand? */
     get asked() { return !!(aim || stick.x || stick.y || [...keys].some((k) => KEYS[k])); },
     get near() { return nearest; },
+    /** Is a rise or sink key held? */
+    get lifting() { return rise || sink; },
     /** The thing she was sent to and has reached, told once. */
     reached() { const s = arrived; arrived = null; return s; },
     /** A key went down or up. True if it is one of hers. */
@@ -250,12 +283,22 @@ export async function createWalk({ w, scene, camera, lit, roam, spots, onProgres
     /** Sends her to a point on the ground, or to one of the things to touch. */
     go(at, spot = null) { aim = { at: (spot?.stand ?? at).clone(), spot, best: Infinity }; stuck = 0; },
     /** Where a line from the eye meets the place: for a tap on the ground. */
-    hit(ray) { const { origin: o, direction: d } = ray, t = walker.castRay(o, d, 30); return t === null ? null : V().copy(d).multiplyScalar(t).add(o); },
-    look(dx, dy) { eye.yaw -= dx; eye.pitch = clamp(eye.pitch + dy, -0.5, 1.1); eye.still = 0; },
-    zoom(k) { eye.want = clamp(eye.want + k * 0.35, 1.6, 6); },
+    hit(ray) { const { origin: o, direction: d } = ray, t = walker.castRay(o, d, roam.sight ?? 30); return t === null ? null : V().copy(d).multiplyScalar(t).add(o); },
+    look(dx, dy) { eye.yaw -= dx; eye.pitch = clamp(eye.pitch + dy, first ? -1.2 : -0.5, 1.1); eye.still = 0; },
+    /** Through her own eyes, or from behind her. */
+    get first() { return first; }, set first(on) { if (first === on) return; first = on; eye.pitch = on ? 0.02 : 0.16; eye.far = on ? 0.6 : 1; },
+    zoom(k) { eye.want = clamp(eye.want + k * 0.35, 1.6, Math.max(6, most - 1)); },
     hide(on) { hidden = on; body.visible = !on; },
     /** Back at the way in, or wherever she is put. */
-    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, floor(x, z, (roam.y ?? w.ground(x, z)) + 1.2)); walker.visualY = walker.feet.y; walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
+    stand(x = spawn.x, z = spawn.z, yaw = yaw0) { wing?.stop(false, true); put(x, z, footing(x, z)); walker.visualY = walker.feet.y; body.position.copy(walker.feet); walker.speed = 0; walker.mode = 'move'; walker.vel.set(0, 0, 0); walker.yaw = walker.lastYaw = eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want; animator.lock = animator.lockOff = null; animator.enter(animator.locoState({ strafe: false }), 0.05); springs?.reset(); },
+    /** Puts her in the air at a point, heading `yaw`, already under way at `speed` metres a second. */
+    aloft(x, y, z, yaw, speed = 0) {
+      wing?.stop(false, true); put(x, z, y);
+      Object.assign(walker, { visualY: y, grounded: false, airTime: 1, mode: 'air', yaw, lastYaw: yaw });
+      walker.vel.set(Math.sin(yaw) * speed, 0, Math.cos(yaw) * speed);
+      eye.yaw = yaw; eye.pivot.set(0, 0, 0); eye.far = eye.want;
+      wing?.start(); springs?.reset();
+    },
     step, follow,
   };
 }

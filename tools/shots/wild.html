@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Wild creatures · Garden shots</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#8fa08a}canvas{display:block}</style></head><body>
+<!-- The wild creatures (world/src/garden/wild.js) up close. ?only=stag,fawn · ?turn=radians · ?t=seconds · ?hop=0..1 · ?far · ?fairy · ?shot (waits for window.__shotReady) -->
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { time } from '../../world/src/places/kit.js';
+import { loadFairies, loadWild, stir } from '../../world/src/garden/wild.js';
+const q = new URLSearchParams(location.search), ALL = ['stag', 'doe', 'fawn', 'rabbit', 'squirrel', 'mouse', 'owl'], names = q.get('only')?.split(',') ?? ALL, WIDE = { stag: 1.9, doe: 1.9, fawn: 1.3, rabbit: 0.65, squirrel: 0.5, mouse: 0.32, owl: 0.55 };
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(2); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, innerWidth / innerHeight, 0.05, 60); s.background = new THREE.Color('#93a58c');
+s.add(new THREE.HemisphereLight('#dfe8ff', '#6b7a4a', 1.7)); const sun = new THREE.DirectionalLight('#ffe9c0', 3.2); sun.position.set(3, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 3, bottom: -2 }); sun.shadow.normalBias = 0.01; s.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 40), new THREE.MeshStandardMaterial({ color: '#7d9455', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
+const make = await loadWild(names), herd = []; let x = 0;
+for (const n of names) { const c = make(n); c.p = names.indexOf(n) * 1.3; c.from(q.has('far') ? 20 : 1); x += WIDE[n] / 2; c.g.position.x = x; x += WIDE[n] / 2; c.g.rotation.y = 0.9 + Number(q.get('turn') ?? 0); s.add(c.g); herd.push(c); }
+for (const c of herd) c.g.position.x -= x / 2;
+const tall = Math.max(...names.map((n) => ({ stag: 2.15, doe: 1.75, fawn: 1.6, rabbit: 0.65, squirrel: 0.42, mouse: 0.12, owl: 0.74 })[n])), k = Math.tan((11 * Math.PI) / 180), d = Math.max((tall * 0.62) / k, (x * 0.52) / k / cam.aspect) + 0.4; cam.position.set(0, tall * 0.72, d); cam.lookAt(0, tall * 0.46, 0);
+if (q.has('fairy')) { for (const c of herd) c.g.visible = false; const n = ['#ffe08a', '#ffb0d6', '#b7a0ff', '#9cf0c4', '#ffeec0']; floor.visible = false; s.background = new THREE.Color('#4d4868'); s.add(await loadFairies(n.map((h, i) => ({ from: [(i - 2) * 0.5, 0.6, 0], way: [i * 1.4, 1.2, 0.12, 0.02], rise: [1, 0.04, 1.3, i], colour: new THREE.Color(h) })), { size: 1.8 })); cam.position.set(0, 0.62, 3.4); cam.lookAt(0, 0.58, 0); }
+const hop = q.has('hop') ? { hop: Number(q.get('hop')) } : {}, pose = (t) => { time.value = t; for (const c of herd) stir(c, t, hop); r.render(s, cam); };
+if (q.has('shot')) { pose(Number(q.get('t') ?? 0)); window.__shotReady = true; } else r.setAnimationLoop((ms) => pose(ms / 1000));
+</script></body></html>

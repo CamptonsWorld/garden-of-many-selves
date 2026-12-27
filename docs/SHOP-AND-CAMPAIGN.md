@@ -46,6 +46,36 @@ Rules for the shop copy:
 - Checkout must allow honest pre-orders and easy refunds. Dani's existing store is `planoly.store/danidownloads`;
   the team chooses whether the shop uses it, another store, or a checkout on this site *(decision 6 in the business plan)*.
 
+## What opens when *(proposal, 23 Dec 2026)*
+
+Low overhead: only samples are paid for up front. Each launch waits for proof from the one before, and if it misses its
+number everyone is refunded and nothing is made.
+
+| When | What | Opens once |
+|---|---|---|
+| Jan to Feb 2027 | Samples: one tarot deck, the first pop-up scene, packets posted to friends | now |
+| Feb to Mar 2027 | Founding list for the monthly packet, 60 places | samples arrive flat and unbent |
+| Mar 2027 to Feb 2028 | Monthly packet, twelve scenes | the founding places are paid |
+| May to Jun 2027 | First season box | enough pre-orders |
+| Sep to Nov 2027 | Tarot deck, first run of 200 | pre-orders cover the whole run |
+| Nov to Dec 2027 | Handmade pop-up book, 25 copies | eight scenes are finished |
+| Feb to Oct 2028 | Hardcover pop-up book, with its own campaign | twelve scenes are finished and enough people are waiting |
+
+**New for the shelves:** your own den printed as a pop-up; the first scene as a free print-at-home file for joining the
+Garden Letter; a paper den kit; familiar paper dolls; a 2028 wall calendar; a December lantern countdown.
+
+## Coins and store discounts *(proposal, 23 Dec 2026)*
+
+Coins earned in the Garden can open a 5% and then a 10% store code, one per person each season.
+- Coins live in the visitor's browser and profiles are free, so anyone could give themselves coins. The discount is kept
+  small and every price is set as though everyone uses it.
+- Step 1: the den shows the season's shared code. Step 2: the room server asks the shop for a code that works once. Step 3:
+  a code printed in each packet gives coins and a den object.
+- Coins are never sold, never shown with a dollar value, never taken away, and never expire.
+- Codes don't work on practitioners' sessions, Mission Fund gifts or a crowdfunding campaign, and can't be combined. They are for
+  adults; the page asks a child to show a grown-up.
+- Until the shop opens, the site says only that coins may open small gifts later.
+
 ## Where proceeds go *(shares to be set)*
 
 Shown on `shop.html#roots`: the Mission Fund (our footprint first, including AI use; eco-conscious AI; ecological
@@ -54,6 +84,9 @@ The page promises that exact shares are published before the shop opens. Startin
 10% of product revenue to the Mission Fund (as in `BUSINESS-PLAN.md`), with 5% to the Kickstart Creator fund.
 
 ## Grow the Garden: the 2027 campaign *(proposal)*
+
+**Suggested change (23 Dec 2026, for the team to decide):** replace the $500,000 year with the hardcover pop-up book's own
+smaller goal in February 2028, once twelve scenes and real members stand behind it.
 
 **Goal:** $500,000 across the year, from several streams, not one crowdfunding page:
 - a crowdfunding campaign for the deck and box (Kickstarter or Indiegogo: both all-or-nothing, about 5% platform fee
@@ -85,4 +118,5 @@ summer (make the deck, guidebook, first box; first creators) · autumn (ship, Ph
 2. Set the Mission Fund and creator fund shares; update `shop.html#roots`.
 3. Choose the payment/shop tool; get printing and shipping quotes; confirm prices.
 4. Choose a nonprofit partner or fiscal sponsor if gifts should be tax-deductible.
-5. Choose the crowdfunding platform and date; the team approves every reward and every line on `campaign.html`.
+5. Choose the crowdfunding platform and date; the team approves every reward and every line on `campaign.html`. Kickstarter
+   requires a project to say which parts are AI-made.

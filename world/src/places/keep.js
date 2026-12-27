@@ -73,10 +73,11 @@ export const plots = () => {
 export const quests = () => { const l = read('garden-personal-quests-v1', []); return Array.isArray(l) ? l.filter((q) => q && typeof q.title === 'string' && q.title.trim()).sort((a, b) => String(b.updated || b.created).localeCompare(String(a.updated || a.created))) : []; };
 /** The character page, as My Character saved it (only read here). */
 export const character = () => { const c = read('garden-character-v1', {}); return c && typeof c === 'object' && !Array.isArray(c) ? c : {}; };
-/** Marks a place as visited, the way the Living Map does. */
+/** Marks a place as visited, the way the Living Map does, and lets the painted map know this is where you are. */
 export function visited(id) {
   try {
     const l = JSON.parse(localStorage.getItem('garden-visited-places-v1') || '[]');
     if (id !== 'atlas' && id !== 'character' && Array.isArray(l) && !l.includes(id)) localStorage.setItem('garden-visited-places-v1', JSON.stringify([...l, id]));
+    if (window.GardenTrail?.loop.includes(id)) sessionStorage.setItem('garden-map-here', id);
   } catch { /* a private window: nothing to remember */ }
 }

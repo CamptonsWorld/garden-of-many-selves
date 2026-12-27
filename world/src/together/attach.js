@@ -35,7 +35,13 @@ const h = (tag, props, ...kids) => {
 /** Puts kids in el in place of what was there (leaving out the empty ones). */
 const fill = (el, ...kids) => el.replaceChildren(...kids.flat().filter((x) => x != null && x !== false));
 const readSettings = () => { try { return JSON.parse(localStorage.getItem(SETTINGS)) || {}; } catch { return {}; } };
-const writeSettings = (s) => { try { localStorage.setItem(SETTINGS, JSON.stringify({ ...readSettings(), ...s })); } catch {} };
+/** Saves, and says whether it held. If it didn't (no room left), the old wishes are let go: the next place then waits to be asked, and never follows a circle that was left. */
+const writeSettings = (s) => {
+  const text = JSON.stringify({ ...readSettings(), ...s });
+  try { localStorage.setItem(SETTINGS, text); if (localStorage.getItem(SETTINGS) === text) return true; } catch {}
+  try { localStorage.removeItem(SETTINGS); } catch {}
+  return false;
+};
 const circleWords = ['moss', 'fern', 'heron', 'lantern', 'willow', 'ember', 'lotus', 'thistle', 'otter', 'sparrow', 'aster', 'brook', 'clover', 'maple', 'pebble', 'wren'];
 const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); return `${circleWords[r[0] % 16]}-${circleWords[r[1] % 16]}-${100 + (r[2] % 900)}`; };
 
@@ -44,8 +50,10 @@ export async function attach(o) {
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
   const settings = readSettings();
-  let circle = new URLSearchParams(location.search).get('circle') || settings.circle?.[o.id] || '';
+  let circle = new URLSearchParams(location.search).get('circle') || (settings.now ?? settings.circle?.[o.id]) || '';
   if (!/^[a-z0-9-]{3,40}$/.test(circle)) circle = '';
+  // (a private circle walks on with you: stepping into the next place never puts you in the open room by surprise)
+  let kept = !circle || settings.now === circle || writeSettings({ now: circle });
 
   // ---- the button and the panel ----------------------------------------------------------------------------------------
   const layer = h('div.tg-layer', { 'aria-hidden': 'true' });
@@ -106,12 +114,13 @@ export async function attach(o) {
     fill(circleBox, 
       h('p', h('b', { text: circle ? `Private circle: ${circle}` : 'Open to everyone in this place' })),
       h('div.tg-row', code, h('button.gbtn.quiet', { type: 'button', text: 'Join', onclick: () => setCircle(code.value.trim().toLowerCase()) }), h('button.gbtn.quiet', { type: 'button', text: 'New circle', onclick: () => setCircle(newCircle()) }), circle ? h('button.gbtn.quiet', { type: 'button', text: 'Leave circle', onclick: () => setCircle('') }) : null),
+      !kept ? h('p.tg-fine', { text: 'This browser couldn’t save your choice. In the next place you’ll be on your own until you join again.' }) : circle ? h('p.tg-fine', { text: 'Your circle goes with you from place to place.' }) : null,
       invite ? h('p.tg-fine', 'Share this link with friends: ', h('button.tg-link', { type: 'button', text: 'Copy invite link', onclick: async (e) => { try { await navigator.clipboard.writeText(invite); e.target.textContent = 'Copied'; } catch { e.target.textContent = invite; } } })) : null);
   }
   function setCircle(c) {
     if (c && !/^[a-z0-9-]{3,40}$/.test(c)) { paintStatus('A circle code is three or more letters, numbers or dashes.'); return; }
     circle = c;
-    writeSettings({ circle: { ...(readSettings().circle || {}), [o.id]: c } });
+    kept = writeSettings({ now: c, circle: { ...(readSettings().circle || {}), [o.id]: c } });
     if (line) { stop(true); start(); }
     paint();
   }
@@ -201,7 +210,7 @@ export async function attach(o) {
   function gone(s) { names.delete(s); people?.remove(s); }
   function start() {
     if (line) return;
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       switch (type) {
@@ -234,7 +243,7 @@ export async function attach(o) {
         case 'gone': names.clear(); people?.clear(); return;
       }
     } });
-    writeSettings({ on: true });
+    kept = writeSettings({ on: true, now: circle });   // (both at once: joining on is never saved without its circle)
     button.classList.add('on');
     paint();
   }
@@ -267,7 +276,7 @@ export async function attach(o) {
       const nextText = n.at.waiting ? `Starting in ${Math.ceil(n.at.waiting)}` : n.at.done ? 'Finished' : `${FLOWS[flow.flow].name} · round ${n.at.round + 1} of ${n.at.rounds}`;
       if (cue.dataset.text !== n.at.cue + nextText) { cue.dataset.text = n.at.cue + nextText; fill(cue, h('small', { text: nextText }), h('p', { text: n.at.cue })); if (n.at.done) paintFlow(); }
       const me = o.self();
-      if (me.a === 'walk' || me.a === 'run') leaveCircle(); // walking away steps out
+      if (me.a === 'walk' || me.a === 'run' || me.a === 'fly') leaveCircle(); // walking away steps out
     }
     if (selfPoser) {
       const drop = selfPoses.apply(myPose, dt, clock);
@@ -292,8 +301,9 @@ export function attachPlace(place, def) {
   return attach({
     id: def.id, name: def.name, scene: place.scene, camera: place.camera, lit: place.lit, ground,
     self() {
+      if (place.self) return place.self();
       const walk = place.walk, cam = place.camera;
-      if (walk && place.state === 'walk') { const f = walk.walker.feet, v = walk.walker.speed; return { p: [f.x, f.y, f.z], r: walk.walker.yaw, a: v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v }; }
+      if (walk && place.state === 'walk') { const f = walk.walker.feet, v = walk.walker.speed; return { p: [f.x, f.y, f.z], r: walk.walker.yaw, a: walk.flying ? 'fly' : v > 2.4 ? 'run' : v > 0.25 ? 'walk' : 'idle', v: Math.min(v, 19) }; }
       // seated: where the eye is, sitting
       const yaw = Math.atan2(-cam.matrixWorld.elements[8], -cam.matrixWorld.elements[10]);
       return { p: [cam.position.x, ground(cam.position.x, cam.position.z), cam.position.z], r: yaw, a: place.state === 'path' || place.state === 'going' ? 'idle' : 'sit' };

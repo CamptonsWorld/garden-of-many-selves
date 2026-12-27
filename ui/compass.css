@@ -47,7 +47,7 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  #waylinks a{padding:0 11px}
  :is(.g-topbar,.t-top)>#waylinks a{padding:0 12px}
  #waylinks a svg,html.g .has-ways.g-topbar .g-lbl{display:none}
- .hud-top #waylinks.way-extra{position:absolute;top:calc(71px + env(safe-area-inset-top))}
+ .hud-top #waylinks.way-extra{position:absolute;top:calc(80px + env(safe-area-inset-top))}
  .t-top .t-brand span{display:none}
 }
 @media(max-width:820px){

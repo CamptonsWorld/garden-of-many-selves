@@ -56,17 +56,17 @@ export function createAirborne({ walker, animator, man, physics, floorAt, tuning
     return true;
   }
 
-  /** One frame of flight. dirX, dirZ: where she is steered, in the world (length 0..1). */
+  /** One frame of flight. dirX, dirZ: where she is steered, in the world (length 0..1). `lift`: -1 to 1, in place of up and down. */
   function move(dt, ask) {
     const n = Math.max(1, Math.min(6, Math.round(dt * 60))), h = dt / n;
     const half = walker.halfHeight() + walker.t.radius + 0.02;
     for (let i = 0; i < n && flying; i++) {
       const f = walker.feet;
-      const v = fly.step(h, { dirX: ask.dirX, dirZ: ask.dirZ, jump: ask.up, descend: ask.down, sprint: ask.sprint }, { y: f.y, groundY: floorAt(f.x, f.z) });
-      // a shape cast: no passing through the land, stones, trunks or walls
-      walker.kcc.computeColliderMovement(walker.collider, { x: v.x * h, y: v.y * h, z: v.z * h });
-      const mv = walker.kcc.computedMovement();
-      let grounded = walker.kcc.computedGrounded() && v.y <= 0;
+      const v = fly.step(h, { dirX: ask.dirX, dirZ: ask.dirZ, jump: ask.up, descend: ask.down, sprint: ask.sprint, lift: ask.lift }, { y: f.y, groundY: floorAt(f.x, f.z) });
+      // a shape cast: no passing through the land, stones, trunks or walls (`free`: a guided flight, along a way known to be clear)
+      if (!ask.free) walker.kcc.computeColliderMovement(walker.collider, { x: v.x * h, y: v.y * h, z: v.z * h });
+      const mv = ask.free ? { x: v.x * h, y: v.y * h, z: v.z * h } : walker.kcc.computedMovement();
+      let grounded = !ask.free && walker.kcc.computedGrounded() && v.y <= 0;
       const nx = f.x + mv.x, nz = f.z + mv.z;
       if (bounds && bounds(nx, nz, f)) {
         // the edge of the place: stop dead rather than pass

@@ -14,7 +14,7 @@ window.GardenLayers=(()=>{
 const skip=matchMedia("(prefers-reduced-motion: reduce)").matches||!!navigator.connection?.saveData;
 const root=(document.currentScript?.src||"").replace(/ui\/layers\.js.*$/,"");
 const PLACES="self grove pool intuition sun moon labyrinth oracle-refined water crypt library campfire cove atlas".split(" ");
-const SCENES=new Set(["door","atlas-secret","crypt-goddess",..."wardrobe character mirror hearth together familiar tending".split(" ").map(p=>"yours-"+p),...PLACES.map(p=>p+"-path"),...PLACES.filter(p=>p!=="crypt").map(p=>p+"-room")]);
+const SCENES=new Set(["door","atlas-secret","crypt-goddess",..."island wardrobe character mirror hearth together familiar tending".split(" ").map(p=>"yours-"+p),...PLACES.map(p=>p+"-path"),...PLACES.filter(p=>p!=="crypt").map(p=>p+"-room")]);
 const src=(scene,i)=>root+"art/layers/"+scene+"-"+i+".webp",files=scene=>SCENES.has(scene)?[0,1,2,3].map(i=>src(scene,i)):[];
 // back to front, in pixels on a 1280-wide picture: how far each layer leans with the pointer, how far it drifts by
 // itself, how far off it starts when you arrive at a walk, how fast it comes towards you when you step forward or go

@@ -481,6 +481,9 @@ function joinValues(here, there) {
   }
   return here;
 }
+// A den is one picture, so two of them are never mixed together: the one with more in it stays, and the other makes way.
+const DEN = 'garden-den-v1', DEN_PICTURE = 'garden-den-picture-v1';
+const placed = (raw) => { try { return JSON.parse(raw).items.length; } catch { return -1; } };
 /**
  * Puts a saved Garden into this browser. mode 'add' (default) or 'replace'. who: whose profile to be afterwards, 'file'
  * (default: opening your file is how you come back) or 'here'. Returns { keys, added, joined, kept, id, name }.
@@ -494,6 +497,10 @@ export async function importData({ data, id }, { mode = 'add', who = 'file' } = 
       for (const [k, v] of Object.entries(data)) { put(k, v); report.added.push(k); }
     } else {
       for (const [k, v] of Object.entries(data)) {
+        if (k === DEN || k === DEN_PICTURE) { // (the picture goes with its den)
+          if (placed(data[DEN]) > placed(here[DEN])) { put(k, v); report.added.push(k); } else report.kept.push(k);
+          continue;
+        }
         if (!(k in here)) { put(k, v); report.added.push(k); continue; }
         if (k === KEY) { // the file's profile, unless asked to stay who you are here
           if (who === 'file' && v !== here[k]) { put(k, v); report.added.push(k); } else report.kept.push(k);
@@ -529,7 +536,7 @@ const LABELS = {
   'garden-intention-plots-v1': 'Intentions', 'garden-personal-quests-v1': 'Personal quests', 'garden-star-observations-v1': 'Star notes',
   'garden-character-v1': 'My character', 'garden-invitations-v1': 'Invitations',
 };
-const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1']);
+const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1', DEN, DEN_PICTURE, 'garden-den-met-v1', 'garden-coins-v1']);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nice = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v);

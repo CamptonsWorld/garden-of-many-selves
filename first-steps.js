@@ -219,7 +219,7 @@ function friends(body) {
     h('div.pf-tiles',
       tile('chat.html', 'art/campfire-small.webp', 'The Campfire Circle', 'Garden Chat’s open room, where everyone is welcome.'),
       tile('chat.html', 'ui/thumbs/self-room.webp', 'A private circle', 'Start one in Garden Chat and share its code.'),
-      tile('world/index.html', 'ui/thumbs/self-path.webp', 'Walk together in 3D', 'Meet under the Tree of Self as your own figures.')));
+      tile('world/index.html', 'ui/thumbs/self-path.webp', 'Walk together in 3D', 'Meet on the island, each as your own figure.')));
 }
 const tile = (href, img, name, line) => h('a.pf-tile', { href }, h('img', { src: img, alt: '', loading: 'lazy' }), h('span', h('b', { text: name }), h('small', { text: line })));
 
@@ -251,7 +251,7 @@ function keep(body) {
     h('div.pf-tiles',
       back ? tile(back, 'ui/thumbs/self-room.webp', 'Back to where you were', 'Carry on from there.') : null,
       tile('map.html', 'ui/thumbs/self-aerial.webp', 'The Painted Garden', 'Storybook rooms, the map and your journal.'),
-      tile('world/index.html', 'ui/thumbs/self-path.webp', 'Walk the Garden', 'Step inside in 3D, under the Tree of Self.'),
+      tile('world/index.html', 'ui/thumbs/self-path.webp', 'Fly over the Garden', 'The whole Garden as one island, in 3D.'),
       tile('tending.html', 'ui/thumbs/sun-path.webp', 'Daily Tending', 'A page for this dawn or dusk.'),
       tile('chat.html', 'art/campfire-small.webp', 'Garden Chat', 'The Campfire Circle and your friends.'),
       tile('profile.html', 'ui/thumbs/library-room.webp', 'Your place in the Garden', 'Everything that’s yours, in one place.')));
