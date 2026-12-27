@@ -1,0 +1,15 @@
+name: Recording safeguards
+on:
+  pull_request:
+  push:
+    branches: [main, lumina-intro-threshold]
+permissions:
+  contents: read
+jobs:
+  check-recordings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/check-recordings.py

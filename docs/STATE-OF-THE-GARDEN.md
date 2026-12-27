@@ -12,6 +12,8 @@ the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of t
   Tree and the Sun Terrace. The den and the Mirror Bower stay your own.
 - **A private circle goes with you** from place to place. Before, it was kept for one place at a time.
 
+**24 Dec 2026 · Oracle recording safeguards (proposed).** Both Oracle rooms keep their written reflection and link to DaniDownloads on YouTube for public recordings. Run the [recording check](../ORACLE-RECORDINGS.md) before committing. It covers both site trees and renamed copies.
+
 **24 Dec 2026 · The whole Garden as one island you can fly over (PR 48, on `dev`, for review).** Asked for by the team: refine every 3D
 place, and join them into one experience where people fly around and see every part of the Garden.
 - `world/index.html` is now the painted map itself: one island with every 3D place standing at its pin. Walk it, fly it, tap the
