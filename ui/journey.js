@@ -325,7 +325,7 @@ const cohesionArt={
  "room-water":["water","Meet Dani","Dani and a tiny winged Lumina sit beside the moonlit springs.","Dani tends this corner of the Garden. Stay by the spring or explore her sessions."],
  "room-moon":["moon","Meet Sparky","A tiny golden dragon meets Dani and Lumina among the moonflowers.","Sparky has other plans for his first lesson."],
  "room-library":["library","Sparky’s bookmark heist","Lumina rides a golden dragon through the bookshelves.","One missing bookmark. One rather suspicious dragon."],
- "room-intuition":["intuition","The owl at the other end","Dani grins as Campton finds an owl at the end of a telescope.","Campton was looking for a constellation. The owl was looking for a perch."]
+ "room-intuition":["intuition","The owl at the other end","A small owl peers down from the end of a telescope under a full moon.","The telescope was looking for a constellation. The owl was looking for a perch."]
 };
 function setCohesionScene(key){
  const scene=cohesionArt[key], panel=$("cohesion-scene"),img=panel.querySelector("img");

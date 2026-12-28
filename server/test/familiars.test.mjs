@@ -58,7 +58,7 @@ const old = await visitor('Old', { k: stolen, bond: await bondFor(other, 'Other'
 check(old.closed === 4003, 'a bond that has run out is refused');
 const far = await visitor('Far', { k: stolen, bond: await bondFor(other, 'Other', stolen.pub, Date.now() + 400 * 864e5) });
 check(far.closed === 4003, 'a bond for longer than the room allows is refused');
-const renamed = await visitor('Renamed', { k: stolen, bond: { ...(await bondFor(other, 'Other', stolen.pub)), name: 'Campton' } });
+const renamed = await visitor('Renamed', { k: stolen, bond: { ...(await bondFor(other, 'Other', stolen.pub)), name: 'Someone' } });
 check(renamed.closed === 4003, 'a bond whose person’s name was changed is refused');
 
 moss.send({ t: 'card', card: { id: 'Moss-ID', name: 'Moss the Owl', pic: 'fam-owl' } });

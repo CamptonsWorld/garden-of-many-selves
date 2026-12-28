@@ -588,7 +588,7 @@ function addQuestions(){
   const big=!(navigator.connection&&/(^|-)[23]g$/.test(navigator.connection.effectiveType||""));
   const painting=host.querySelector(".g-wel-painting");
   painting.addEventListener("error",()=>{painting.src=asset("ui/lumina.webp")},{once:true});
-  // Keep Campton's 3D welcome even when her model finishes loading after
+  // Keep the 3D welcome even when her model finishes loading after
   // the first line starts. Leave the painting in place until a frame is drawn.
   if(!thrifty&&!reduce.matches)figure(big).then(L=>{
    if(done||n>=WELCOME.length)return;

@@ -1,4 +1,4 @@
-// The same garden workshop and character rigs that power Campton's rooms.
+// The same garden workshop and character rigs that power the 3D rooms.
 import * as T from '../../world/vendor/three/three.module.js';
 import { workshop } from '../../world/src/places/props.js';
 import { V, rng, time, glowTexture, hewn } from '../../world/src/places/kit.js';

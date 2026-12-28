@@ -1,5 +1,11 @@
 # State of the Garden
 
+**28 Dec 2026 · The map-maker leaves the pictures (straight to `main`).** Asked for by the map-maker (the co-creator and builder): the site no longer
+shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
+design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so
+the "My Character" picture on the home page is flat. Don't bring back older versions of these files, and leave the map-maker out of new
+pictures and page text. PR 54 adds a portrait and bio of them, so it needs changing before it merges.
+
 **28 Dec 2026 · Dani's new picture and words on the home page (straight to `main`).** Asked for by the team. "A little about Dani" shows the
 portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
 buttons, layout and the two session photographs are unchanged. The painted Healing Waters and Oracle
