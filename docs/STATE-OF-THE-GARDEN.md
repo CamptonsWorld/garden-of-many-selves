@@ -2,7 +2,8 @@
 
 **28 Dec 2026 · Dani's new picture and words on the home page (straight to `main`).** Asked for by the team. "A little about Dani" shows the
 portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
-buttons, layout and the two session photographs are unchanged. The map and the 3D places still use the earlier portrait, `art/dani.webp`.
+buttons, layout and the two session photographs are unchanged. The painted Healing Waters and Oracle
+Nook (`map.html`) and the two 3D doors ("Sessions with Dani", `art/dani-steward-face.webp`) show the same portrait.
 PR 54 rewrites the same section, so it needs `main` merged in first. The team's Telegram group
 (`https://t.me/gardenofmanyselves`) is linked as "Garden Telegram" in the home page footer and in the Menu under Together.
 
