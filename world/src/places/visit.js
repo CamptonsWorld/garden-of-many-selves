@@ -26,7 +26,7 @@ export function gardenPaths(mine) {
   if (host) {
     const url = mine==='water' ? '../services.html?from=water' : '../explore.html?from=oracle#reading';
     const label = mine==='water' ? 'Sessions with Dani' : 'Readings with Dani';
-    const invite = h('a.dani-visit',{href:url},h('img',{src:'../art/dani.webp',alt:''}),h('span',label));
+    const invite = h('a.dani-visit',{href:url},h('img',{src:'../art/dani-steward-face.webp',alt:''}),h('span',label));
     document.getElementById('begin')?.append(invite);
   }
   const paths = h('div.paths', { hidden: true, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Garden paths' });
