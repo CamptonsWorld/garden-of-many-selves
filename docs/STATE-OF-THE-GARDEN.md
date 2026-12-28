@@ -1,5 +1,11 @@
 # State of the Garden
 
+**28 Dec 2026 · Dani's new picture and words on the home page (straight to `main`).** Asked for by the team. "A little about Dani" shows the
+portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
+buttons, layout and the two session photographs are unchanged. The map and the 3D places still use the earlier portrait, `art/dani.webp`.
+PR 54 rewrites the same section, so it needs `main` merged in first. The team's Telegram group
+(`https://t.me/gardenofmanyselves`) is linked as "Garden Telegram" in the home page footer and in the Menu under Together.
+
 **25 Dec 2026 · Fairies at the great Tree, and walking together in every place (into `dev`, for review).** Asked for by the team:
 the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
 - Round the island's Tree: fairies on trails of light, deer, rabbits, squirrels and an owl, flags strung between lantern poles down

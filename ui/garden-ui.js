@@ -242,6 +242,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Together",[
    {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"The Campfire Circle, private circles and your friends."},
    {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
+   {href:"https://t.me/gardenofmanyselves",out:true,img:thumb("campfire","room"),name:"Garden Telegram",line:"Join the Garden\u2019s community on Telegram. Opens outside the Garden."},
    {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
    {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A constellation, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
@@ -257,7 +258,7 @@ const Menu=(()=>{let el,lastFocus;
  const SOON=["Take part",[
   {href:"shop.html",img:thumb("library","room"),name:"The Garden Shop",line:"The deck, the mystery box and keepsakes, coming soon."},
   {href:"campaign.html",img:thumb("self","aerial"),name:"Grow the Garden, 2027",line:"Our $500,000 plan for the year."}]];
- const card=(i,d)=>'<a class="g-card" style="--d:'+d+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>";
+ const card=(i,d)=>'<a class="g-card" style="--d:'+d+'ms" '+(i.out?'target="_blank" rel="noopener" href="'+i.href:'href="'+asset(i.href))+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>";
  function soon(menu){
   const there=i=>{const k="garden-page-"+i.href;let v=null;try{v=sessionStorage.getItem(k)}catch{}
    if(v!==null)return Promise.resolve(v==="1");
