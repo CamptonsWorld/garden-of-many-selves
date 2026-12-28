@@ -76,8 +76,8 @@ body{overflow-x:hidden}
 .ways button{--veil:rgba(255,255,255,0);position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;text-align:left;min-width:clamp(300px,28vw,420px);padding:11px 24px 11px 11px;cursor:pointer;color:var(--g-cream);border:0;border-radius:20px;background:linear-gradient(180deg,rgba(41,86,65,.95),rgba(20,46,35,.96) 60%,rgba(15,37,28,.96));box-shadow:inset 0 0 0 99px var(--veil),inset 0 1px 0 rgba(255,255,255,.22),0 18px 36px -14px #000,0 0 36px -10px rgba(244,184,96,.8);transition:box-shadow .35s ease}
 .ways button:is(:hover,:focus-visible){--veil:rgba(255,255,255,.1)}
 .ways .pic{position:relative;display:block;width:clamp(112px,10vw,146px);aspect-ratio:8/5;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px -6px #000;background:#0b1712 center/cover no-repeat}
-.ways #way-2d .pic{background-image:url(ui/thumbs/way-2d.webp)}
-.ways #way-3d .pic{background-image:url(ui/thumbs/way-3d.webp);background-size:118%;animation:waysPan 14s ease-in-out infinite alternate}
+.ways #way-2d .pic{background-image:url(ui/thumbs/way-2d-coast.webp)}
+.ways #way-3d .pic{background-image:url(ui/thumbs/way-3d-illustrated.webp);background-size:118%;animation:waysPan 14s ease-in-out infinite alternate}
 .ways .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,240,200,.28),transparent 38%,transparent 70%,rgba(6,14,11,.45))}
 .ways .ico{position:absolute;z-index:1;right:6px;bottom:6px;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#4b8568,#1f4a38 52%,#12291f);box-shadow:0 3px 7px -2px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.28)}
 .ways .ico svg{width:17px;height:17px;fill:none;stroke:#fbe7b4;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
@@ -256,6 +256,7 @@ body{overflow-x:hidden}
 <link rel="stylesheet" href="ui/layers.css"><link rel="stylesheet" href="ui/book.css"><link rel="stylesheet" href="ui/opening.css"><link rel="stylesheet" href="ui/gallery.css">
 <link rel="stylesheet" href="ui/grove-air.css?v=aster">
 <script defer src="ui/grove-air.js?v=aster"></script>
+<link rel="stylesheet" href="ui/stewards-review.css">
 </head>
 <body>
 <main class="frame" id="world" data-stage="door">
@@ -473,19 +474,43 @@ body{overflow-x:hidden}
   </div>
  </section>
 
- <section class="hm-sec hm-about" aria-labelledby="hm-dani">
-  <div class="hm-portrait g-reveal" id="hm-portrait">
-   <div class="hm-arch"><img src="art/water-room-small.webp" alt="" loading="lazy" id="hm-arch-img"></div>
-   <img class="hm-dani" src="art/dani-small.webp" srcset="art/dani-small.webp 254w, art/dani.webp 467w" sizes="(max-width:900px) 40vw, 22vw" alt="Dani, illustrated in a capelet of leaves, gold glasses and violets in her hair, standing at the Healing Waters" loading="lazy">
-   <span class="hm-paws" aria-hidden="true"><i style="--x:30%;--y:14%;--r:-18deg;--d:0s"></i><i style="--x:41%;--y:30%;--r:-8deg;--d:0.5s"></i><i style="--x:52%;--y:10%;--r:6deg;--d:1s"></i><i style="--x:63%;--y:28%;--r:14deg;--d:1.5s"></i><i style="--x:74%;--y:8%;--r:22deg;--d:2s"></i><i style="--x:84%;--y:24%;--r:28deg;--d:2.5s"></i></span><span class="hm-sprite" style="--x:26%;--y:40%;--d:0s"></span><span class="hm-sprite" style="--x:72%;--y:30%;--d:1.4s"></span><span class="hm-sprite" style="--x:38%;--y:22%;--d:2.6s"></span><span class="hm-sprite" style="--x:66%;--y:58%;--d:3.4s"></span><span class="hm-sprite" style="--x:50%;--y:14%;--d:4.2s"></span>
+ <section class="hm-sec hm-stewards" aria-labelledby="hm-stewards-title" id="hm-stewards">
+  <header class="hm-head"><div><p class="eyebrow">Shared stewardship</p><h2 id="hm-stewards-title">Meet the stewards of the Garden</h2></div><p>Two creative paths, one shared place to grow. The Garden is made with care, curiosity and collaboration.</p></header>
+  <div class="steward-stories">
+   <article class="steward-story" aria-labelledby="hm-dani">
+    <div class="hm-portrait steward-scene" id="hm-portrait"><div class="hm-arch"><img src="art/water-room-small.webp" alt="" loading="lazy" id="hm-arch-img"></div><img class="hm-dani" src="art/dani-steward-full.webp" alt="Dani beside the Healing Waters in embroidered woodland clothing and violets" loading="lazy"><span class="hm-paws" aria-hidden="true"><i style="--x:30%;--y:14%;--r:-18deg;--d:0.0s"></i><i style="--x:40%;--y:26%;--r:-9deg;--d:0.5s"></i><i style="--x:50%;--y:14%;--r:0deg;--d:1.0s"></i><i style="--x:60%;--y:26%;--r:9deg;--d:1.5s"></i><i style="--x:70%;--y:14%;--r:18deg;--d:2.0s"></i><i style="--x:80%;--y:26%;--r:27deg;--d:2.5s"></i></span></div>
+    <div class="hm-about-copy steward-copy"><div class="steward-heading"><div><p class="eyebrow">Co-creator · Creative vision &amp; spiritual practice</p><h2 id="hm-dani">Meet Dani</h2></div></div>
+     <p>Dani is a storyteller and a lifelong seeker, honored to serve within the Healing Waters. Her path has taught her that healing isn't a straight line; sometimes the bravest thing we can do is slow down, listen, and make room for all the selves we carry.</p>
+     <p>Drawing on her studies in psychology and human development, her Reiki and meditation practice, and years of Tarot and Oracle exploration, she plants seeds of curiosity, compassion and play throughout the Garden. Her beloved animal companions leave little pawprints along the way. She invites visitors to discover their own wisdom, rather than be told who they should become.</p>
+     <a class="button primary" href="https://planoly.store/danidownloads">Dani Downloads · Book a session</a>
+    </div>
+   </article>
+   <article class="steward-story" aria-labelledby="hm-campton">
+    <div class="hm-portrait steward-scene campton-scene"><div class="hm-arch"><img src="art/grove-room-small.webp" alt="" loading="lazy"></div><img class="hm-dani" src="art/campton-steward-full.webp" alt="Campton, an illustrated woodland wayfinder with his compass standing beneath the trees" loading="lazy"><span class="steward-lantern" aria-hidden="true"></span></div>
+    <div class="hm-about-copy steward-copy"><div class="steward-heading"><div><p class="eyebrow">Co-creator · Creative technology &amp; worldbuilding</p><h2 id="hm-campton">Meet Campton</h2></div></div>
+     <p>Campton is a builder of unexpected possibilities, the kind of creator who sees a winding path where others see a blank page. He helped transform the Garden from a painted invitation into a living world you can walk through, fly over, and explore alongside others.</p>
+     <p>His curiosity brings together imaginative technology, interactive storytelling and the joy of creating with people. From the gentle welcome of the fox to the freedom of the walkable island and his work on TribeCode, his contributions invite us to imagine what thoughtful collaboration can become. There is always another path to discover.</p>
+     <a id="campton-projects" class="button primary" href="https://github.com/CamptonsWorld" target="_blank" rel="noopener noreferrer">Explore Campton’s projects</a>
+    </div>
+   </article>
   </div>
-  <div class="hm-about-copy g-reveal"><p class="eyebrow">A little about Dani</p><h2 id="hm-dani">The keeper of the Healing Waters</h2>
-   <p>Dani has been an intuitive for as long as she can remember: the child who could feel the mood of a room before anyone spoke, grown into a woman who still trusts those quiet nudges.</p>
-   <p>Her own path hasn’t always been gentle. Living with physical challenges taught her to slow down, listen to her body and heal from the ground up, and that long healing grew her earth energy: the steady, rooted calm she brings to every reading and Reiki session.</p>
-   <p>She never walks the Garden alone. Her spirit dogs keep watch at her side, and if you look closely you’ll see their paw prints glowing along the path.</p>
-   <p>Dani is also the voice of the recorded card readings in the Oracle Nook. Everything here is free to wander, and when you’d like company on the path, her sessions are one way to go a little deeper.</p>
-   <ul class="hm-facts"><li>Lifelong intuitive</li><li>Rooted earth energy</li><li>Spirit dogs at her side</li><li>Personal readings</li><li>Reiki sessions</li><li>Recorded card readings</li></ul>
-   <div class="hm-acts"><a class="button primary" href="services.html">Sessions with Dani</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">Dani Downloads<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg></a></div>
+ </section>
+
+ <section class="hm-sec hm-community" id="garden-community" aria-labelledby="hm-community-title">
+  <div class="community-invite">
+   <p class="eyebrow">A shared place to grow</p><h2 id="hm-community-title">Grow the Garden together</h2>
+   <p>To the creatives, developers, thinkers, storytellers, and everyone who loves this little world: there is a place for your voice. Bring feedback, a spark of an idea, or something you would love to help create.</p>
+   <p class="community-open">Where might your gifts fit? These are invitations, never fixed roles. Choose one, many, or simply come as you are.</p>
+   <div class="community-paths">
+    <div><b>Developers &amp; worldbuilders</b><span>Make websites, games, maps and thoughtful interactive tools.</span></div>
+    <div><b>Educators &amp; learning designers</b><span>Shape playful activities, meaningful prompts and accessible learning.</span></div>
+    <div><b>Vision &amp; initiatives</b><span>Explore new ideas, research possibilities and help keep the Garden true to its purpose.</span></div>
+    <div><b>Artists &amp; storytellers</b><span>Bring illustration, music, writing, characters and little moments of wonder.</span></div>
+    <div><b>Testers &amp; community voices</b><span>Play, notice what works, offer feedback and help make everyone feel welcome.</span></div>
+    <div><b>Curious explorers</b><span>Ask a question, share a perspective, or discover where you might like to help. No experience needed.</span></div>
+   </div>
+   <p class="community-next">A dedicated Garden community is taking shape. Telegram will be our gathering place once the invitation is approved; TribeCode provides a place for collaborative projects and feedback. The team will shape how ideas and proposals are received together.</p>
+   <span class="community-pending" aria-label="Garden Telegram invitation pending">Garden Telegram · Invitation pending</span>
   </div>
  </section>
 
@@ -514,7 +539,7 @@ body{overflow-x:hidden}
   <a class="way" href="explore.html#free"><img src="art/library-room-small.webp" alt=""><p class="eyebrow">Free to explore</p><h2>Wander &amp; restore</h2><p>Rest in Quiet Grove, try a reflection prompt, or explore the Wisdom Library.</p><b>Find a free practice <i class="i-next" aria-hidden="true"></i></b></a>
   <a class="way" href="services.html"><img src="art/water-room-small.webp" alt=""><p class="eyebrow">Sessions with Dani</p><h2>Sessions &amp; offerings</h2><p>Personal readings and Reiki. Current booking details are at Dani Downloads.</p><b>Explore the offerings <i class="i-next" aria-hidden="true"></i></b></a>
   <a class="way" href="atlas.html"><img src="art/atlas-room-small.webp" alt=""><p class="eyebrow">Your living manuscript</p><h2>Your Personal Atlas</h2><p>Try Daily Tending, revisit reflections, and keep flowers for moments you want to remember.</p><b>Open the Personal Atlas <i class="i-next" aria-hidden="true"></i></b></a>
-  <a class="way" href="explore.html#reading"><img src="art/oracle-room-small.webp" alt=""><p class="eyebrow">One-card reflection</p><h2>Inner Garden Sanctuary</h2><p>Draw one card and see what it stirs.</p><b>Draw a card <i class="i-next" aria-hidden="true"></i></b></a>
+  <a class="way" href="explore.html#reading"><img src="art/oracle-room-small.webp" alt=""><p class="eyebrow">One-card reflection</p><h2>Oracle Nook</h2><p>Draw one card and see what it stirs.</p><b>Draw a card <i class="i-next" aria-hidden="true"></i></b></a>
  </div>
  <p><a class="button" href="map.html">Open the Garden map</a> <a class="button" href="#">Return to the doorway</a> <a class="button" href="explore.html#support">Safety &amp; support</a></p>
 </main>
@@ -613,7 +638,7 @@ route();
 if(!story.known)addEventListener("load",()=>setTimeout(()=>{for(const f of["art/self-path.webp",...layers.files("self-path")])new Image().src=f;GardenBook.pictures()},1200));
 
 // ---------- the optional scroll-down ----------
-const whole={name:"The whole island",over:"All thirteen, from the air",line:"Lift off, look around, and land at any place you like.",note:"In 3D, by yourself or with friends.",href:"world/index.html",go:"Fly over it",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5c4.5.3 7-1.7 8.5-5.5C13 4.8 16.5 3.5 21 4c-.7 2-2 3.1-3.8 3.5 1.3.3 2 .8 2.3 1.5-1.3 1.5-2.9 2.1-4.7 2 .9.6 1.3 1.3 1.2 2.2-1.9 1.1-3.7 1.2-5.3.5C9 16.5 6.5 17.8 3 17.5"/></svg>',step:"Island",scene:"yours-island",at:"44% 46%",art:"art/yours/island.webp"};
+const whole={name:"The whole island",over:"All thirteen, from the air",line:"Lift off, look around, and land at any place you like.",note:"In 3D, by yourself or with friends.",href:"world/index.html",go:"Fly over it",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5c4.5.3 7-1.7 8.5-5.5C13 4.8 16.5 3.5 21 4c-.7 2-2 3.1-3.8 3.5 1.3.3 2 .8 2.3 1.5-1.3 1.5-2.9 2.1-4.7 2 .9.6 1.3 1.3 1.2 2.2-1.9 1.1-3.7 1.2-5.3.5C9 16.5 6.5 17.8 3 17.5"/></svg>',step:"Island",scene:"yours-island",at:"44% 46%",art:"art/flight-illustrated.webp"};
 if($("hm-places")&&window.gardenPlaces)GardenGallery($("hm-places"),[whole,...GardenTrail.loop.map((id,i)=>{
  const p=gardenPlaces.find(p=>p[0]===id),art=(id==="oracle"?"oracle-refined":id)+"-path",[x,y]=GardenTrail.spot[id];
  return{name:p[1],over:"Place "+(i+1)+" of 13",line:p[3],note:p[4],href:"map.html#arrive-"+id,go:"Travel here",icon:GardenTrail.icon(id),step:GardenTrail.short[id],scene:art,at:x+"% "+y+"%",pos:Math.round(Math.min(1,Math.max(0,(x-38)/24))*100)+"% 50%",art:"art/"+art+".webp",soft:"art/"+art+"-small.webp"}})],{label:"Thirteen places to wander"});
