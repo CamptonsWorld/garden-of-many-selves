@@ -1,5 +1,18 @@
 # State of the Garden
 
+**28 Dec 2026 · The map-maker leaves the pictures (straight to `main`).** Asked for by the map-maker (the co-creator and builder): the site no longer
+shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
+design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so
+the "My Character" picture on the home page is flat. Don't bring back older versions of these files, and leave the map-maker out of new
+pictures and page text. PR 54 adds a portrait and bio of them, so it needs changing before it merges.
+
+**28 Dec 2026 · Dani's new picture and words on the home page (straight to `main`).** Asked for by the team. "A little about Dani" shows the
+portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
+buttons, layout and the two session photographs are unchanged. The painted Healing Waters and Oracle
+Nook (`map.html`) and the two 3D doors ("Sessions with Dani", `art/dani-steward-face.webp`) show the same portrait.
+PR 54 rewrites the same section, so it needs `main` merged in first. The team's Telegram group
+(`https://t.me/gardenofmanyselves`) is linked as "Garden Telegram" in the home page footer and in the Menu under Together.
+
 **25 Dec 2026 · Fairies at the great Tree, and walking together in every place (into `dev`, for review).** Asked for by the team:
 the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
 - Round the island's Tree: fairies on trails of light, deer, rabbits, squirrels and an owl, flags strung between lantern poles down

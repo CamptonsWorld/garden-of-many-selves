@@ -10,12 +10,12 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ART = os.path.join(HERE, "..", "..", "art"); W, H = 340, 170
 # painting, then the middle of the picture and its width, as parts of the painting's own width
 CLOSE = [
-    ("sheets/character-family.webp", .245, .444, .245),      # the kitten in a friend's arms
+    ("sheets/fam-cat.webp", .480, .300, .960),               # the kitten in a friend's arms
     None,                                                    # dawn and dusk, side by side
-    ("sheets/ch-pool.webp", .195, .418, .34),                # the golden fox by the water
-    ("sheets/ch-quests.webp", .330, .408, .48),              # a quill, and a garden rising out of the map
+    ("sheets/ch-pool.webp", .400, .280, .80),                # the golden fox by the water
+    ("sheets/ch-quests.webp", .500, .330, 1.0),              # a compass, and a garden rising out of the map
     ("sheets/ch-herbarium.webp", .450, .398, .48),           # a pressed violet and a fern
-    ("sheets/ch-plot.webp", .390, .400, .46),                # seedlings under a watering can
+    ("sheets/ch-plot.webp", .500, .270, .90),                # seedlings in a round bed
     ("world-coastal-map.webp", .660, .270, .52),             # paths, the labyrinth and the falls
     ("grove-room.webp", .330, .290, .60),                    # the mossy bench in the morning light
     ("fox/borrowed-key.webp", .600, .235, .44),              # the fox and the sun key
@@ -33,7 +33,7 @@ for i, c in enumerate(CLOSE):
     if c:
         im = close(*c)
     else:  # the sun stands a quarter of the way across, the moon three quarters
-        dawn, dusk = close("sheets/tending-dawn.webp", .420, .078, .21), close("sheets/tending-dusk.webp", .312, .100, .21)
+        dawn, dusk = close("sheets/tending-dawn.webp", .420, .078, .21), close("sheets/tending-dusk.webp", .562, .053, .21)
         fade = Image.new("L", (W, H)); fade.putdata([max(0, min(255, round((x + (y - H / 2) * .3 - W / 2) * 6 + 128))) for y in range(H) for x in range(W)])
         im = Image.composite(dusk, dawn, fade)
     sheet.paste(im, (i % 3 * W, i // 3 * H))

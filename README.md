@@ -65,6 +65,6 @@ and how to rebuild the bundles are in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 
 ## Credits
 
-Vision and world by Dani (Dani Downloads). Built by Campton with the Garden family. Lumina's voice: Kokoro (Apache 2.0)
+Vision and world by Dani (Dani Downloads). Built with the Garden family. Lumina's voice: Kokoro (Apache 2.0)
 via Voicebox. 3D from Flint Engine and three.js; see [world/CREDITS.md](world/CREDITS.md) and
 [world/LICENCE-NOTES.md](world/LICENCE-NOTES.md). Fonts under the SIL Open Font Licence in `vendor/fonts/`.
