@@ -7,7 +7,7 @@ Status: living draft, updated 19 Dec 2026. Roles are as the team has described t
 | Person | Role in the Garden |
 |---|---|
 | **Dani** (Dani Downloads) | Founder and visionary. The map and its places grew from her visions. First practitioner (readings, Reiki, energy work). Owns the original site and art direction for the world. |
-| **Campton** | Co-creator and builder. Turns the vision into the site, the 3D worlds, Lumina's figure and voice, and the AI pipeline. Leads UCPS / Cosmic Compass. |
+| **The build team** | Turns the vision into the site, the 3D worlds, Lumina's figure and voice, and the AI pipeline. |
 | **Jen** (JenXHealing) | Requirements and testing. Tests the Garden as a first-time visitor (with her sister) and writes clear requirements and inconsistencies for the team to agree and implement. |
 | **Marigold** | Tarot reader and early collaborator; recommending a tarot deck for reference. |
 | **Amanda, Sky** | Members of the Garden family who appear in the paintings; roles to be added by them. |

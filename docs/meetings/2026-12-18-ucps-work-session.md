@@ -1,6 +1,6 @@
 # UCPS work session, 18 Dec 2026
 
-Present: Dani, Campton, Jen, Marigold (guest). Work notes only; personal matters left out.
+Present: Dani, Jen, Marigold (guest). Work notes only; personal matters left out.
 
 ## Vision
 - UCPS (Universal Cosmic Positioning System) / Cosmic Compass: a web experience that leads into a meditation headband,
@@ -35,4 +35,4 @@ Present: Dani, Campton, Jen, Marigold (guest). Work notes only; personal matters
 - [ ] Jen and her sister test the Garden as first-time visitors and write requirements and inconsistencies
       (`docs/FEEDBACK.md`).
 - [ ] Marigold sends Dani the recommended tarot deck link.
-- [ ] Campton: Lumina's intro welcomes visitors through the threshold and gate, the same character throughout.
+- [ ] Build team: Lumina's intro welcomes visitors through the threshold and gate, the same character throughout.

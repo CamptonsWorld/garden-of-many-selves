@@ -106,7 +106,7 @@ else is cut from the Garden's own paintings. Run one again only when the paintin
 page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions (home page and `services.html`).
 
 ## What's new
-- **Your place in the Garden, as a living page (19 Dec 2026, asked by Campton)**: profile.html is now two columns
+- **Your place in the Garden, as a living page (19 Dec 2026, asked by the team)**: profile.html is now two columns
   (one on phones): your **card** (exactly what others see, with your familiar on the corner of your picture and
   "What others see" folded under it as tap-on, tap-off chips; only things you have chosen get a chip) beside
   **Today in your Garden** (`GardenToday.invitations`, up to three, a leaf on what is kept), **What you carry**
@@ -118,7 +118,7 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   The same pass elsewhere: hearth.html and familiar.html carry their own links under the heading (`.g-also` in
   ui/garden-ui.css) instead of in the top bar, where phones never showed them; My Character drops its second
   Daily Tending button; Daily Tending no longer scrolls sideways (a hidden field kept a text box's width).
-- **One top bar on every page (19 Dec 2026, asked by Campton)**: wordmark · quick links (Map, Atlas, Daily Tending) ·
+- **One top bar on every page (19 Dec 2026, asked by the team)**: wordmark · quick links (Map, Atlas, Daily Tending) ·
   sound · Menu · you (your picture, or the gold Join). Everything in the bar is 40px tall with 8px between. Sound is
   a round icon button (its words are in its tooltip; a small cross when off) and steps out of the bar under 360px,
   where it stays in the Menu and beside Lumina. Character left the quick links (your picture and the Menu lead
@@ -298,7 +298,7 @@ it is and the rules it keeps: `world/places/island/design.md`. How it works:
   WebGL, or Save-Data is on). She waves hello, talks while her words are up, lays a hand on her heart when her
   guide opens, looks toward the pointer, thinks and nods, cheers, looks around, and grows sleepy if left alone.
   Pages can ask for a move with `Garden.lumina.act('wave' | 'talk' | 'heart' | 'joy' | 'think' | 'nod' | 'bow')`.
-- **The Ley Lands** (world/ley-lands.html): Campton's night flight over floating isles from Flint Engine, one
+- **The Ley Lands** (world/ley-lands.html): a night flight over floating isles from Flint Engine, one
   self-contained WebGL2 page with its own sound, copied in from Flint Engine\the-ley-lands with only a way back
   to the Garden added. Linked from the home page's free places and the 3D map. Needs WebGL2; works with touch.
 - The meadow's own layer: world/src/garden/tree-of-self.js (door, lanterns, roots, violets, fireflies),

@@ -1,10 +1,10 @@
 # The shop, the Garden Letter and the 2027 campaign
 
-Status: **draft, parked for later development (Campton, 19 Dec 2026)**. The pages live in
+Status: **draft, parked for later development (the team, 19 Dec 2026)**. The pages live in
 `drafts/shop-and-campaign/` (marked noindex) so they stay off the live site's menu; to launch, move them back to the
 repository root and drop the `../../` prefixes. The Menu's Take part group then lists them by itself.
 
-Original draft: **19 Dec 2026** (Campton asked for a newsletter sign-up, a shop page and a $500,000 campaign for 2027).
+Original draft: **19 Dec 2026** (the team asked for a newsletter sign-up, a shop page and a $500,000 campaign for 2027).
 Everything here is a *(proposal)* until the team confirms it. Read `MISSION.md` and `BUSINESS-PLAN.md` first.
 Cost and margin working is kept with the team, not in this public repository.
 

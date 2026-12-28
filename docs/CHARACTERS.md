@@ -12,7 +12,7 @@ Each **CHARACTER block** is written to be pasted straight into a prompt. Always 
 
 **Who she is.** The Garden's guide and lantern-keeper. She greets every visitor, lives in the circle in the bottom-right
 corner, and walks the 3D Garden. She can be human-sized (walking, the welcome) or fairy-sized (inside the Tree of Self,
-riding a moonflower). She grew from Dani's image set; her 3D figure was made from it by Campton.
+riding a moonflower). She grew from Dani's image set; her 3D figure was made from it by the team.
 
 **Personality.** Warm, unhurried, playful underneath, deeply kind. She never judges, never grades, never pushes.
 She invites ("if it calls to you"), notices small things, and loves the plants and creatures by name. A little
@@ -59,13 +59,6 @@ Her **spirit dogs** walk beside her, shown as glowing golden paw prints.
 > wearing a moss-green leaf-edged capelet with gold vine embroidery over a plum wrap scarf, fastened with an amber-orange
 > diamond gem clasp; glowing golden paw prints of her spirit dogs at her feet.
 
-### Campton
-Co-creator and builder; the map-maker.
-> Campton, a young man with short curly dark-brown hair, black rectangular glasses, green eyes, a small beauty mark on
-> his left cheek and a calm smile, wearing a moss-green hooded cloak with gold leaf embroidery over a plum scarf, fastened
-> with a round bronze tree-of-life clasp, a leather satchel strap across his chest holding rolled scrolls and a sprig of
-> lavender.
-
 ### Jen
 Requirements and testing; healer (JenXHealing). Her familiars are the **teacup ducklings**.
 > Jen, a joyful woman with long wavy brown hair with teal streaks, a pink headband with pink blossoms and a little gold
@@ -100,7 +93,7 @@ Her familiar is a **black kitten with a teal bow** (*The Kitten's Key*).
 
 ## The "Garden family" group prompt
 > A wide 16:9 storybook painting of the Garden family gathered on mossy stone steps beneath wisteria at the foot of the
-> Tree of Self, its glowing fairy door behind them: [paste Dani, Campton, Jen, Sky and Amanda blocks], with tiny Lumina
+> Tree of Self, its glowing fairy door behind them: [paste Dani, Jen, Sky and Amanda blocks], with tiny Lumina
 > hovering among them and Sparky curled on an open illustrated book of the Garden. [STYLE block]
 
 ## Rules

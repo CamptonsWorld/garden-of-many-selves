@@ -37,7 +37,7 @@ The scene sets already painted in the *Garden Master Design* pack (`04-Scenes/`)
 |---|---|---|---|---|
 | – | Prologue: *Through the Threshold* | the arch and gate | Lumina welcomes the reader and lights the first lantern | Arriving: three slow breaths |
 | 1 | *The Key Fits* | Tree of Self | **The Moonflower Key:** a key found in the Atlas opens the fairy door; inside, the acorn-furnished fairy house | Naming your many selves |
-| 2 | *So Much for the Quiet Grove* | Quiet Grove | **Garden Mischief:** Dani, Campton and Jen try to be quiet, and fail gloriously; then a fawn arrives | Resting without a reason |
+| 2 | *So Much for the Quiet Grove* | Quiet Grove | **Garden Mischief:** Dani and Jen try to be quiet, and fail gloriously; then a fawn arrives | Resting without a reason |
 | 3 | *The First Splash* | Reflection Pool | **Dani and Jen** and the first splash; flowers rising on the water for each kept moment | Keeping a moment |
 | 4 | *A Moonflower in the Stars* | Moon Garden | **The Moonflower Key** continued: the moonflower launch | Writing down a dream |
 | 5 | *The Stolen Star* | Star Observatory | **The Stolen Star:** a star goes missing; a flight over the Labyrinth; the Star Key | Looking up |
@@ -45,8 +45,8 @@ The scene sets already painted in the *Garden Master Design* pack (`04-Scenes/`)
 | 7 | *The Popcorn Sneeze* | Sun Terrace | **Dani, Lumina and Sparky:** Sparky sneezes and the popcorn flies | Moving with the sun |
 | 8 | *High Tea at the Oracle Nook* | Oracle Nook | **Garden Mischief** high tea; **The Wildest Card** | Choosing a pile (with Dani's reading) |
 | 9 | *The Midnight Library* | Wisdom Library | **The Bookmark Bandit**; the Herbarium with **Jen and Lumina** | Pressing a flower |
-| 10 | *The Map That Grew* | Personal Atlas | **Campton's** map that grows as you walk it | Today's field note |
-| 11 | *What the Statue Knew* | Shadow Crypt | **Campton and Lumina** in the Crypt: shadows are parts of us, not monsters | Meeting a shadow kindly |
+| 10 | *The Map That Grew* | Personal Atlas | a map that grows as you walk it (needs new art) | Today's field note |
+| 11 | *What the Statue Knew* | Shadow Crypt | **Lumina** in the Crypt (needs new art): shadows are parts of us, not monsters | Meeting a shadow kindly |
 | 12 | *The Great Goose Chase* | The Labyrinth | **Garden Mischief:** a goose leads everyone through the maze to the centre | The first-hunch crossroads |
 | – | Epilogue: *Around the Campfire* | Campfire clearing | Everyone gathers; the guitar; Sparky's marshmallow; the lanterns are passed to the reader | Releasing an intention that did not bloom |
 
@@ -91,7 +91,7 @@ reference portraits. Where a painting already exists in the design pack, use it 
 - Ch. 1: *Inside the fairy house* > "A wide painting of a tiny cozy room inside a tree: acorn-cap lamps, a bed of moss
   under a quilt of leaves, a round window, and fairy-sized Lumina pouring tea for a squirrel. [Lumina block] [STYLE]"
 - Epilogue: *Around the Campfire* > "A wide painting of the Garden family on log seats around a campfire at night under
-  the lantern tree, Campton playing an acoustic guitar, Sparky toasting a marshmallow with a tiny flame, Lumina handing a
+  the lantern tree, an acoustic guitar resting against a log, Sparky toasting a marshmallow with a tiny flame, Lumina handing a
   lantern toward the viewer. [blocks] [STYLE]"
 - Journal page border > "A tall page border of thin painted vines, violets and a tiny lantern in one corner, the centre
   completely plain cream for writing. [STYLE]"

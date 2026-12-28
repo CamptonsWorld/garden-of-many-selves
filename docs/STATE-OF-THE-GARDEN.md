@@ -4,7 +4,8 @@
 shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
 design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so
 the "My Character" picture on the home page is flat. Don't bring back older versions of these files, and leave the map-maker out of new
-pictures and page text. PR 54 adds a portrait and bio of them, so it needs changing before it merges.
+pictures and page text. PR 54 adds a portrait and bio of them, so it needs changing before it merges. The same day the team documents stopped naming or describing them; write
+"the team" instead.
 
 **28 Dec 2026 · Dani's new picture and words on the home page (straight to `main`).** Asked for by the team. "A little about Dani" shows the
 portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
@@ -97,11 +98,11 @@ The new sunrise prism painting accompanies a dedicated response field, a spoon j
 
 This candidate adds the thirteen-stop Trail and Atlas compass, Campfire at 12, Cove at 13, Fairy House,
 Heart Crystal Cave, Little Lanterns, Mira’s quest and Pool flowers, Amanda’s portrait and guide, and the
-updated Campton paintings. It carries the welcome replay and voice fixes and on-demand Grove and Reiki
+updated paintings. It carries the welcome replay and voice fixes and on-demand Grove and Reiki
 links. Existing account services, saves and settings keep their live behavior. Physical Safari and
-audio checks are still open. Campton’s five-line 3D Lumina welcome and entrance wording stay. Both choices enter directly,
+audio checks are still open. The five-line 3D Lumina welcome and entrance wording stay. Both choices enter directly,
 with no orb or intermediate page. The painted entrance opens the whole map with the Tree of Self lit.
-The 3D entrance opens Campton’s walkable Garden. The following notes describe the earlier live Garden.
+The 3D entrance opens the walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
 what is still open. **Last reviewed 24 Dec 2026** (production through PR 43; the den and the island are on `dev`).
@@ -145,9 +146,9 @@ campaign are built but **parked** in `drafts/`.
 | Next group of changes | Branch `dev`, cut from `main` on 23 Dec 2026 at the team's ask. Pull requests go there first; nothing on it is live. It has no web address of its own. |
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
-| 3D work branch | Keep Campton’s lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
+| 3D work branch | Keep the lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
 | Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
-| PRs | Opened under Campton's account (`CamptonsWorld`), so assign them to him; a review can't be requested from a PR's own author. |
+| PRs | Opened under the `CamptonsWorld` account, so assign them to it; a review can't be requested from a PR's own author. |
 
 ## What lives where, and who looks after it
 

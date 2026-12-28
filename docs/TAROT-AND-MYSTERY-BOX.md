@@ -40,7 +40,7 @@ The *Cast* column is a suggestion. Each real person approves their card before i
 | IV | The Great Tree | The Emperor | the Tree of Self as a living throne of roots, its fairy door shut and strong, an owl crowned on a branch | the Tree |
 | V | The Librarian | The Hierophant | a keeper in the Wisdom Library holding an open folio of pressed plants, two listeners at their feet | open |
 | VI | The Kindred | The Lovers | two friends at the Reflection Pool, their reflections joined into one flower | open |
-| VII | The Leaf Express | The Chariot | a tiny traveller racing down a stream on a great leaf pulled by two snails, one gold and one silver | Campton |
+| VII | The Leaf Express | The Chariot | a tiny traveller racing down a stream on a great leaf pulled by two snails, one gold and one silver | open |
 | VIII | Gentle Hands | Strength | a woman calmly resting her hand on Sparky's snout as he settles, roses blooming | Jen |
 | IX | The Lantern in the Grove | The Hermit | a cloaked figure alone in the Quiet Grove holding up a single lantern on a path of moss | open |
 | X | The Turning Sky | Wheel of Fortune | the Star Observatory's great zodiac wheel turning, the fox in the stars running its rim | the fox |
