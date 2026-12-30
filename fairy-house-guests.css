@@ -1,0 +1,17 @@
+.tea-friend-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.5rem 0 .7rem}
+.tea-friend-card{display:flex;flex-direction:column;align-items:stretch;gap:.25rem;padding:.25rem;border:1px solid #bb9b70aa;background:#302633;color:#fff4d8;border-radius:.7rem;font:inherit;cursor:pointer;min-width:0;min-height:44px;overflow:hidden}
+.tea-friend-card img{display:block;width:100%;height:68px;object-fit:cover;border-radius:.45rem}
+.tea-friend-card span{display:grid;place-items:center;min-height:44px;font:.89rem/1.15 Georgia,serif;text-align:center;overflow-wrap:anywhere;padding:.2rem}
+.tea-friend-card[aria-pressed=true]{background:#efd495;color:#2c1a23;border-color:#ffe1a0;box-shadow:0 0 0 1px #ffe1a0}
+.tea-friend-card:focus-visible{outline:3px solid #fff0bd;outline-offset:2px}
+.tea-friend-solo{grid-column:1/-1;min-height:44px;padding:0;justify-content:center}
+.tea-friend-solo span{min-height:44px}
+.tea-friend-picture{margin:.65rem 0;overflow:hidden;border:1px solid #bd9876;border-radius:.7rem}
+.tea-friend-picture img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#221923}
+.tea-friend-picture[hidden]{display:none!important}
+.reader .tea-friend-card{background:#173128;color:#f5e7bd}
+.reader .tea-friend-card[aria-pressed=true]{background:#efd495;color:#2c1a23}
+.reader .tea-friend-card img{height:58px}
+.reader .tea-friend-picture img{max-height:190px;object-fit:contain}
+@media(max-width:530px){.tea-friend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tea-friend-card img{height:80px}.reader .tea-friend-card img{height:55px}.reader .tea-friend-picture img{max-height:145px}}
+.tea-friend-card svg{height:68px;width:100%;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.2}

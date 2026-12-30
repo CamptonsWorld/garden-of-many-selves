@@ -166,3 +166,28 @@ h2{font-size:clamp(2rem,3.7vw,2.7rem);text-wrap:balance}
 
 @media(min-width:751px) and (max-width:1100px){.actions nav{max-width:70vw;margin:auto}.actions nav button{padding:.6rem .76rem;line-height:1.15;text-wrap:balance}}
 @media(min-width:1101px) and (max-width:1260px){.actions nav button{padding-inline:1.15rem}}
+
+/* Star Roots: accessible real-object labels and a compact separate gathering activity. */
+.stars strong{font:600 clamp(1.03rem,1.6vw,1.27rem)/1.2 Georgia,serif;color:#fff0c5;text-shadow:0 2px 6px #000;background:#071933ac;padding:.22rem .5rem .12rem;border-radius:.5rem;text-align:center;overflow-wrap:anywhere}
+.stars span{line-height:1.17}
+.stars .sky-arc{fill:none;stroke:#e8d29a;stroke-width:1.5;stroke-dasharray:4 3}
+.actions nav{flex-wrap:wrap}
+.actions nav #circle{font-size:.95rem;padding:.64rem 1rem;border-radius:1rem;min-height:46px;background:linear-gradient(160deg,#172b40e8,#131b2cf5)}
+@media(max-width:750px) and (orientation:portrait){
+  .stars{top:max(12.25rem,27%);width:98%}
+  .stars button:nth-child(2){margin-top:1.3rem}
+  .stars button svg{width:min(82%,6rem)}
+  .stars strong{font-size:clamp(.92rem,4vw,1.12rem);padding:.14rem .18rem}
+  .stars span{font-size:clamp(.76rem,3.5vw,.92rem)}
+  .actions nav #circle{grid-column:1/-1;min-height:46px;border-radius:1rem;padding:.5rem}
+  #fireplace{height:max(100svh,47rem)}
+  #message{bottom:13rem}
+}
+@media(max-width:750px) and (orientation:landscape){
+  .stars strong{font-size:.9rem;padding:.05rem .15rem}
+  .stars span{font-size:.72rem}
+  .actions nav #circle{font-size:.85rem;min-height:46px;padding:.3rem .5rem}
+}
+
+.actions nav #circle{background:var(--btn-green);color:var(--btn-green-ink)}
+.stars button span{background:#091b32cf;color:#fff4d6;padding:.12rem .38rem;border-radius:.5rem}

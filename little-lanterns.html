@@ -14,7 +14,7 @@
 }
 </style>
 <link rel="icon" href="ui/emblem.svg">
-<link rel="stylesheet" href="little-lanterns.css">
+<link rel="stylesheet" href="little-lanterns.css?v=roomplay1">
 </head>
 <body data-place="door">
 <svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -146,6 +146,7 @@
   <svg class="sleeping" aria-hidden="true"><use href="#lantern"/></svg>
   <h1 tabindex="-1">The garden is resting.</h1>
   <button class="pill" id="wake">New visit after a break</button>
+  <button class="pill" id="rest-grown">Grown-ups</button>
  </section>
 </main>
 <dialog id="break" aria-labelledby="pauseTitle" class="panel">
@@ -218,6 +219,7 @@
  <button id="print" class="plain">Print the four original cards</button>
  <button id="printFlower" class="plain">Print the marigold drawing page</button>
  <p class="small">No names, birthdays, chat or tracking. Nothing is saved. Reloading starts a new visit.</p>
+ <p class="grown-return"><a class="pill" id="grown-return" href="index.html">Return to the Garden with a grown-up</a></p>
  <p class="credit">Garden of Many Selves · AI-assisted art and voice · Fairy Lumina</p>
 </dialog>
 <section id="paper" aria-label="Printable activities"></section>
@@ -252,6 +254,6 @@
 </section>
 <noscript>Little Lanterns needs JavaScript to play. Try finding something golden nearby and tracing its shape in the air.</noscript>
 <script src="little-lanterns-voice.js"></script>
-<script src="little-lanterns.js"></script>
+<script src="little-lanterns.js?v=roomplay1"></script>
 </body>
 </html>

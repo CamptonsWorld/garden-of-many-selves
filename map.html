@@ -45,11 +45,12 @@
  <section class="w-intro g-norev g-noglass" aria-labelledby="map-heading">
   <h1 id="map-heading" class="g-sr" tabindex="-1">Explore the Garden</h1>
   <div class="w-map-help" id="map-help">
-   <button type="button" class="w-tool w-help-toggle" id="map-help-toggle" aria-expanded="false" aria-controls="map-help-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3.100c-1.100.6-1.700 1.300-1.700 2.600M12 18.200v.1"/></svg><span>How the map works</span></button>
+   <button type="button" class="w-tool w-help-toggle" id="map-help-toggle" aria-label="How the map works" aria-expanded="false" aria-controls="map-help-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3.100c-1.100.6-1.700 1.300-1.700 2.600M12 18.200v.1"/></svg><span>How the map works</span></button>
    <div class="w-help-copy" id="map-help-copy" hidden><ul>
     <li><i class="k-tap"><svg viewBox="0 0 24 24"><path d="M9 11.500V5a1.600 1.600 0 0 1 3.200 0v5l5.300 1.200a2 2 0 0 1 1.500 2.300l-.8 4.200a3.500 3.500 0 0 1-3.400 2.800h-2.600a3.500 3.500 0 0 1-2.700-1.300L5.200 14.500a1.500 1.500 0 0 1 2.200-2.100L9 13.800"/></svg></i>Tap a place to walk there.</li>
     <li><i class="k-way"></i>The golden path leads to the next stop, and you can choose any other.</li>
-    <li><i class="k-mist"></i>Mist rests on the places you haven’t seen yet. It lifts when you enter.</li>
+    <li><i class="k-mist"></i>Mist lifts when you visit.</li>
+    <li><button id="mist-clear" class="w-tool" type="button" aria-pressed="false">Clear view <span aria-hidden="true"></span></button></li>
     <li><i class="k-seal"><svg viewBox="0 0 24 24"><path d="M6.500 12.500l3.700 3.700 7.300-8"/></svg></i>A gold seal marks a place you’ve been.</li>
     <li><i class="k-near"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5M10.500 8v5M8 10.500h5"/></svg></i>Come closer, then drag to look around.</li>
    </ul></div>

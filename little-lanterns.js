@@ -1159,7 +1159,12 @@
     }
   };
   $('wake').onclick = () => show('door');
-  $('grown').onclick = () => { stopVoice(); $('guide').showModal(); };
+  const openGrownGuide = () => { stopVoice(); $('guide').showModal(); };
+  $('grown').onclick = $('rest-grown').onclick = openGrownGuide;
+  if (new URLSearchParams(location.search).get('from') === 'fairy-house') {
+    $('grown-return').href = 'fairy-house.html';
+    $('grown-return').textContent = 'Return to the Fairy House with a grown-up';
+  }
   $('close').onclick = () => $('guide').close();
   $('breakPaper').querySelectorAll('article').forEach((card,index)=>{
     card.prepend($('breakFriends').querySelectorAll('img')[index].cloneNode());

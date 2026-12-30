@@ -256,7 +256,12 @@ body{overflow-x:hidden}
 <link rel="stylesheet" href="ui/layers.css"><link rel="stylesheet" href="ui/book.css"><link rel="stylesheet" href="ui/opening.css"><link rel="stylesheet" href="ui/gallery.css">
 <link rel="stylesheet" href="ui/grove-air.css?v=aster">
 <script defer src="ui/grove-air.js?v=aster"></script>
-</head>
+<style>
+.practitioner-portal summary{cursor:pointer;min-height:44px;padding:1rem;color:#fff2cf;font:600 1.3rem var(--g-serif)}
+.practitioner-portal summary span{display:block;font:1rem/1.6 var(--g-sans);color:#e5ecdc}
+.practitioner-portal summary:focus-visible{outline:3px solid #ffda86}
+.practitioner-portal .hm-about{margin:0 auto;padding-block:1.5rem}
+</style></head>
 <body>
 <main class="frame" id="world" data-stage="door">
  <img class="scene" id="scene" src="door.webp" alt="" fetchpriority="high">
@@ -267,10 +272,10 @@ body{overflow-x:hidden}
  <div class="flash" aria-hidden="true"></div>
 
  <header class="t-top">
-  <button class="t-brand" id="garden-masthead" type="button" aria-expanded="false" aria-controls="garden-explanation"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></button>
+  <button class="t-brand" id="garden-masthead" aria-label="Garden of Many Selves · About the Garden" type="button" aria-expanded="false" aria-controls="garden-explanation"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></button>
   <nav class="t-nav" aria-label="Threshold">
    <button type="button" class="t-link" id="t-enter" aria-label="Walk with Lumina" hidden><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Enter</span></button>
-   <button type="button" class="g-icon-btn g-menu-btn" id="t-menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="g-lbl">Menu</span></button>
+   <button type="button" class="g-icon-btn g-menu-btn" id="t-menu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="g-lbl">Menu</span></button>
   </nav>
   <section class="about" id="garden-explanation" aria-label="About the Garden of Many Selves" hidden>
    <button type="button" class="button x" id="garden-about-close">Close</button>
@@ -282,7 +287,7 @@ body{overflow-x:hidden}
  <section class="door" aria-labelledby="door-title">
  <div class="door-words">
    <h1 id="door-title" tabindex="-1"><span class="w" style="--i:0">Welcome</span> <span class="w" style="--i:1">to</span> <span class="w" style="--i:2">the</span> <span class="w" style="--i:3">Garden</span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span></h1>
-   <a class="journal-tab g-noglass" href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.3 4.3 3 5v13.4c3.3-.7 6.5-.4 9 1.5 2.5-1.9 5.7-2.2 9-1.5V5c-3.3-.7-6.5-.4-9 1.5zM12 6.5v13.4"/></svg><span>An interactive journaling experience</span> <b>See how it works</b></a>
+   <a class="journal-tab g-noglass" href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.3 4.3 3 5v13.4c3.3-.7 6.5-.4 9 1.5 2.5-1.9 5.7-2.2 9-1.5V5c-3.3-.7-6.5-.4-9 1.5zM12 6.5v13.4"/></svg><span>An interactive journaling experience</span> <b>Read the introductory book</b></a>
   </div>
   <div class="low">
    <button type="button" class="fox g-noglass" id="fox" aria-label="Follow me, through the arch">
@@ -298,7 +303,7 @@ body{overflow-x:hidden}
    <nav class="paths" id="threshold-links" aria-label="Choose your path">
     <a href="map.html?from=door" style="--d:0s" data-enter><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Garden Map</a>
     <a href="atlas.html" style="--d:.12s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 6.5L8 16l2.5-6.5z"/></svg>Personal Atlas</a>
-    <a href="services.html" style="--d:.24s"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Book a Session</a>
+    <a href="little-lanterns.html" style="--d:.24s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a4 4 0 0 1 8 0M5 6h14L17 10v9H7v-9zM5 21h14M12 12v4"/></svg>Little Lanterns</a>
     <a href="tending.html" style="--d:.3s"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 15a7 7 0 1 1 14 0M12 2v3M3 6l2 2M21 6l-2 2M2 15h20"/></svg>Daily Tending</a>
    </nav>
   </div>
@@ -339,7 +344,7 @@ body{overflow-x:hidden}
  <div class="st-art" id="st-art" aria-hidden="true"></div>
  <div class="st-veil" aria-hidden="true"></div>
  <canvas class="st-flies" id="st-flies" aria-hidden="true"></canvas>
- <header class="st-top"><a class="t-brand" href="#"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></a><a class="button" href="atlas.html">Skip to my Atlas</a></header>
+ <header class="st-top"><a class="t-brand" href="#" aria-label="Garden of Many Selves home"><img src="ui/emblem.svg" alt=""><span>Garden of<br>Many Selves</span></a><a class="button" href="atlas.html">Skip to my Atlas</a></header>
  <section class="bk steady st-book" id="st-book" aria-label="The opening pages">
   <nav aria-label="Pages of the opening"><ol class="bk-marks" id="st-marks">
    <li><a class="bk-mark" href="#story"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="17" r="2.2"/><circle cx="12" cy="7.5" r="2.2"/><circle cx="19" cy="15.5" r="2.2"/><path d="M6.3 15.1l4.4-5.7M13.6 9.2l3.9 4.5"/></svg><span>How it works</span></a></li>
@@ -384,16 +389,16 @@ body{overflow-x:hidden}
     <div class="bk-page">
      <h2 id="st3" tabindex="-1">The Garden’s spiritual principles</h2>
      <dl class="st-rules">
-     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="3"/><circle cx="17.2" cy="10.4" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.8" cy="10.4" r="3"/></svg></span><dt>Every part of you belongs here</dt><dd>Shadows are only the parts we haven’t met yet.</dd></div>
-     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5c4 0 4.5-10 9-10s5 10 9 10"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/></svg></span><dt>Nothing is graded</dt><dd>There’s no wrong way to wander, and nothing expires.</dd></div>
+     <div><dt><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="3"/><circle cx="17.2" cy="10.4" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.8" cy="10.4" r="3"/></svg></span>Every part of you belongs here</dt><dd>Shadows are only the parts we haven’t met yet.</dd></div>
+     <div><dt><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5c4 0 4.5-10 9-10s5 10 9 10"/><circle cx="12" cy="7.5" r="1.4" fill="currentColor"/></svg></span>Nothing is graded</dt><dd>There’s no wrong way to wander, and nothing expires.</dd></div>
      </dl>
      <p class="st-fine">The Garden is for reflection and support. It isn’t medical or other professional advice. <a href="explore.html#support">Safety and support</a></p>
     </div>
     <div class="bk-page">
      <dl class="st-rules">
-     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/><path d="M16 4.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/></svg></span><dt>Rest counts</dt><dd>A day spent resting deserves a flower just as much as a day spent accomplishing things.</dd></div>
-     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8.8" rx="5.6" ry="6.6"/><path d="M12 15.4v6.1M9.4 21.5h5.2M9.3 7.6c.4-1.5 1.3-2.4 2.5-2.7"/></svg></span><dt>A mirror, not a forecast</dt><dd>Use the cards, stars and dreams to ask better questions about yourself, not to predict what happens next.</dd></div>
-     <div><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.5"/><path d="M11.3 12.2L20 21M16.5 17.5l2.5-2.5M14.5 15.5l2-2"/></svg></span><dt>Your words stay yours</dt><dd>What you keep stays on your own device, yours alone to tend.</dd></div>
+     <div><dt><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/><path d="M16 4.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/></svg></span>Rest counts</dt><dd>A day spent resting deserves a flower just as much as a day spent accomplishing things.</dd></div>
+     <div><dt><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8.8" rx="5.6" ry="6.6"/><path d="M12 15.4v6.1M9.4 21.5h5.2M9.3 7.6c.4-1.5 1.3-2.4 2.5-2.7"/></svg></span>A mirror, not a forecast</dt><dd>Use the cards, stars and dreams to ask better questions about yourself, not to predict what happens next.</dd></div>
+     <div><dt><span class="bk-seal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="4.5"/><path d="M11.3 12.2L20 21M16.5 17.5l2.5-2.5M14.5 15.5l2-2"/></svg></span>Your words stay yours</dt><dd>What you keep stays on your own device, yours alone to tend.</dd></div>
      </dl>
     </div>
    </article>
@@ -410,32 +415,6 @@ body{overflow-x:hidden}
   <header class="hm-head g-reveal"><div><p class="eyebrow">Beyond the arch</p><h2 id="hm-grounds">Thirteen places to wander</h2></div><p>Every light on the map is a room with something to try. Look at them one at a time, and travel straight to the one you like.</p></header>
   <div id="hm-places"></div>
   <div class="hm-acts hm-after g-reveal"><a class="button primary" href="map.html?from=door" data-enter-more>Open the living map</a><a class="button" href="world/index.html">Fly over the Garden in 3D</a><a class="button" href="trail.html">Explore the thirteen spaces</a><a class="button" href="little-lanterns.html">Little Lanterns</a><a class="button" href="campfire.html">Sit by the Campfire</a></div>
- </section>
-
- <section class="hm-sec" aria-labelledby="hm-sessions">
-  <header class="hm-head g-reveal"><div><p class="eyebrow">Healing Waters · Work with Dani</p><h2 id="hm-sessions">Sessions with Dani</h2></div><p>Personal readings and Reiki. Here is how each one flows. Current prices, availability and booking live at Dani Downloads.</p></header>
-  <div class="hm-offers">
-   <article class="hm-offer g-reveal">
-    <div class="hm-offer-art"><img src="art/photos/reading-small.webp" srcset="art/photos/reading-small.webp 720w, art/photos/reading.webp 1440w" sizes="(max-width:1040px) 94vw, 600px" style="object-position:50% 4%" alt="Two hands beside an arc of cards on a round wooden table, one card drawn, in candlelight" loading="lazy"></div>
-    <div class="hm-offer-body"><p class="eyebrow">Personal reading</p><h3>General Question Reading</h3><p>Bring one question or situation you’d like to explore.</p>
-     <ol class="hm-steps"><li><b>Bring a question</b>Choose one question or situation that’s on your mind.</li><li><b>The reading</b>Dani offers a reading around what you brought.</li><li><b>Take it with you</b>Keep what resonates. Note it in your Atlas if you like.</li></ol>
-     <div class="hm-acts"><a class="button primary" href="services.html#reading">See how it flows</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">Check availability<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg></a></div>
-     </div>
-   </article>
-   <article class="hm-offer g-reveal">
-    <div class="hm-offer-art"><img src="art/photos/reiki-small.webp" srcset="art/photos/reiki-small.webp 720w, art/photos/reiki.webp 1440w" sizes="(max-width:1040px) 94vw, 600px" style="object-position:50% 22%" alt="One hand held just above someone lying under a soft blanket, the other resting lightly on it" loading="lazy"></div>
-    <div class="hm-offer-body"><p class="eyebrow">Complementary wellness</p><h3>Reiki Sessions</h3><p>A quiet space to pause and receive.</p>
-     <ol class="hm-steps"><li><b>Arrive</b>Settle in. There’s nothing you need to prepare.</li><li><b>Receive</b>A quiet session of Reiki with Dani.</li><li><b>Return gently</b>Take a moment before stepping back into your day.</li></ol>
-     <div class="hm-acts"><a class="button primary" href="services.html#reiki">See how it flows</a><a class="button" href="https://planoly.store/danidownloads" target="_blank" rel="noopener">Check availability<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg></a></div>
-     </div>
-   </article>
-  </div>
-  <p class="hm-credit">Photos by Anastasia Shuraeva and Anete Lusina, from Pexels.</p>
-  <div class="hm-pieces">
-   <a class="hm-piece g-reveal" href="https://planoly.store/danidownloads" target="_blank" rel="noopener"><img src="art/library-room-small.webp" alt="" loading="lazy"><span><small>The shop</small><b>Dani Downloads<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16.4 16.4 8M9.4 7.4h7.6V15"/></svg></b><span>Booking, current details and Dani’s pieces to take home.</span></span></a>
-   <a class="hm-piece g-reveal" href="services.html#recordings"><img src="art/moon-room-small.webp" alt="" loading="lazy"><span><small>In development</small><b>Guided Recordings</b><span>Dani’s original audio and self-paced practices, as they’re ready.</span></span></a>
-   <a class="hm-piece g-reveal" href="services.html#future"><img src="art/sun-room-small.webp" alt="" loading="lazy"><span><small>Future offerings</small><b>More ways to work together</b><span>New sessions and experiences as the Garden grows.</span></span></a>
-  </div>
  </section>
 
  <section class="hm-sec" aria-labelledby="hm-yours">
@@ -473,6 +452,16 @@ body{overflow-x:hidden}
   </div>
  </section>
 
+ <section class="hm-sec hm-lumina" aria-labelledby="hm-lumi">
+  <button type="button" class="hm-lumi-portrait g-reveal" id="hm-lumi-open" aria-label="Ask Lumina where to begin"><img src="ui/lumina.webp" alt="" loading="lazy"></button>
+  <div class="g-reveal"><p class="eyebrow">Your guide</p><h2 id="hm-lumi">Meet Lumina</h2>
+   <blockquote>There’s no wrong way to wander. I keep the lanterns lit, so follow whichever one catches your eye.</blockquote>
+   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door" data-enter-more>Step through the arch</a></div>
+  </div>
+ </section>
+
+ <details id="practitioners" class="hm-sec practitioner-portal">
+  <summary>Meet a practitioner <span>Optional sessions at Healing Waters</span></summary>
  <section class="hm-sec hm-about" aria-labelledby="hm-dani">
   <div class="hm-portrait g-reveal" id="hm-portrait">
    <div class="hm-arch"><img src="art/water-room-small.webp" alt="" loading="lazy" id="hm-arch-img"></div>
@@ -489,17 +478,11 @@ body{overflow-x:hidden}
   </div>
  </section>
 
- <section class="hm-sec hm-lumina" aria-labelledby="hm-lumi">
-  <button type="button" class="hm-lumi-portrait g-reveal" id="hm-lumi-open" aria-label="Ask Lumina where to begin"><img src="ui/lumina.webp" alt="" loading="lazy"></button>
-  <div class="g-reveal"><p class="eyebrow">Your guide</p><h2 id="hm-lumi">Meet Lumina</h2>
-   <blockquote>There’s no wrong way to wander. I keep the lanterns lit, so follow whichever one catches your eye.</blockquote>
-   <div class="hm-acts"><button type="button" class="button primary" id="hm-lumi-ask">Ask Lumina where to begin</button><a class="button" href="map.html?from=door" data-enter-more>Step through the arch</a></div>
-  </div>
- </section>
-
+  <nav class="hm-acts" aria-label="Practitioner offerings"><a class="button" href="services.html#reading">Readings</a><a class="button" href="services.html#reiki">Reiki</a><a class="button" href="services.html#recordings">Recordings</a><a class="button" href="services.html#future">Future offerings</a></nav>
+ </details>
  <footer class="hm-foot">
   <img src="ui/emblem.svg" alt="">
-  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="https://t.me/gardenofmanyselves" target="_blank" rel="noopener">Garden Telegram</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="resources.html">Resources</a><a href="explore.html#support">Safety &amp; support</a></nav>
+  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="https://t.me/gardenofmanyselves" target="_blank" rel="noopener">Garden Telegram</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Practitioner services</a><a href="resources.html">Resources</a><a href="explore.html#support">Safety &amp; support</a></nav>
   <a class="button" href="#world" id="hm-top">Back to the threshold<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.6M6.4 11.2 12 5.6l5.6 5.6"/></svg></a>
   <p class="fine">Anything you choose to save stays in this browser.</p>
  </footer>
@@ -512,7 +495,7 @@ body{overflow-x:hidden}
  <p>A woodland for slowing down, exploring your inner world, and finding what feels useful today. How would you like to spend your time?</p>
  <div class="ways">
   <a class="way" href="explore.html#free"><img src="art/library-room-small.webp" alt=""><p class="eyebrow">Free to explore</p><h2>Wander &amp; restore</h2><p>Rest in Quiet Grove, try a reflection prompt, or explore the Wisdom Library.</p><b>Find a free practice <i class="i-next" aria-hidden="true"></i></b></a>
-  <a class="way" href="services.html"><img src="art/water-room-small.webp" alt=""><p class="eyebrow">Sessions with Dani</p><h2>Sessions &amp; offerings</h2><p>Personal readings and Reiki. Current booking details are at Dani Downloads.</p><b>Explore the offerings <i class="i-next" aria-hidden="true"></i></b></a>
+  <a class="way" href="little-lanterns.html"><img src="art/lanterns-door.webp" alt=""><p class="eyebrow">For younger visitors</p><h2>Little Lanterns</h2><p>Join Fairy Lumina for a short game and a moment to breathe.</p><b>Open the acorn door</b></a>
   <a class="way" href="atlas.html"><img src="art/atlas-room-small.webp" alt=""><p class="eyebrow">Your living manuscript</p><h2>Your Personal Atlas</h2><p>Try Daily Tending, revisit reflections, and keep flowers for moments you want to remember.</p><b>Open the Personal Atlas <i class="i-next" aria-hidden="true"></i></b></a>
   <a class="way" href="explore.html#reading"><img src="art/oracle-room-small.webp" alt=""><p class="eyebrow">One-card reflection</p><h2>Inner Garden Sanctuary</h2><p>Draw one card and see what it stirs.</p><b>Draw a card <i class="i-next" aria-hidden="true"></i></b></a>
  </div>
@@ -571,8 +554,8 @@ function cross(href){
  scrollTo(0,0); // in a short window the arch may be half out of sight
  w.classList.add("crossing");door?.walk(1500,true);setTimeout(()=>location.assign(href),1350);
 }
-// the first time through the arch, the path goes by what the Garden is and your Atlas; after that, straight to the map
-const enter=()=>cross(story.known?"map.html?from=door":"#story");
+// The illustrated book opens only from the book link.
+const enter=()=>cross("map.html?from=door");
 $("main-door").addEventListener("click",enter);
 $("way-2d").addEventListener("click",enter);
 $("way-3d").addEventListener("click",()=>cross("world/index.html"));
@@ -610,7 +593,7 @@ function route(){const page=location.hash.slice(1);if(page==="map"){location.rep
 addEventListener("hashchange",route);addEventListener("pageshow",e=>{if(e.persisted){$("arch-transition").media="not all";$("world").classList.remove("crossing");$("story").classList.remove("leaving");door?.rest();view?.rest()}});
 route();
 // a first visit goes to the opening next, so have its first picture ready
-if(!story.known)addEventListener("load",()=>setTimeout(()=>{for(const f of["art/self-path.webp",...layers.files("self-path")])new Image().src=f;GardenBook.pictures()},1200));
+document.querySelector(".journal-tab").addEventListener("focus",()=>setTimeout(()=>{for(const f of["art/self-path.webp",...layers.files("self-path")])new Image().src=f;GardenBook.pictures()},1200));
 
 // ---------- the optional scroll-down ----------
 const whole={name:"The whole island",over:"All thirteen, from the air",line:"Lift off, look around, and land at any place you like.",note:"In 3D, by yourself or with friends.",href:"world/index.html",go:"Fly over it",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5c4.5.3 7-1.7 8.5-5.5C13 4.8 16.5 3.5 21 4c-.7 2-2 3.1-3.8 3.5 1.3.3 2 .8 2.3 1.5-1.3 1.5-2.9 2.1-4.7 2 .9.6 1.3 1.3 1.2 2.2-1.9 1.1-3.7 1.2-5.3.5C9 16.5 6.5 17.8 3 17.5"/></svg>',step:"Island",scene:"yours-island",at:"44% 46%",art:"art/yours/island.webp"};
@@ -635,6 +618,12 @@ if(makes){
 }
 const askLumina=()=>{if(window.Garden&&Garden.lumina)Garden.lumina.toggle(true)};
 $("hm-lumi-open")?.addEventListener("click",askLumina);$("hm-lumi-ask")?.addEventListener("click",askLumina);
+function revealPractitioner(){
+ if(["#hm-dani","#hm-sessions","#practitioners"].includes(location.hash)){
+  const portal=$("practitioners");portal.open=true;portal.scrollIntoView();
+ }
+}
+addEventListener("hashchange",revealPractitioner);revealPractitioner();
 const portrait=$("hm-portrait");
 if(portrait&&!reduce){portrait.addEventListener("pointermove",e=>{const r=portrait.getBoundingClientRect();portrait.style.setProperty("--mx",((e.clientX-r.left)/r.width*2-1).toFixed(3));portrait.style.setProperty("--my",((e.clientY-r.top)/r.height*2-1).toFixed(3))});portrait.addEventListener("pointerleave",()=>{portrait.style.setProperty("--mx",0);portrait.style.setProperty("--my",0)})}
 const arch=$("hm-arch-img");

@@ -8,10 +8,10 @@
 <meta name="description" content="Pull up a blanket under the stars. Toast a marshmallow or take a question around the fire.">
 <link rel="icon" href="favicon.ico">
 <link rel="preload" as="image" href="art/campfire.webp?v=lantern">
-<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="campfire.css?v=lantern">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="campfire.css?v=stars2">
 <script defer src="garden-data.js"></script>
 <script defer src="ui/paths.js"></script>
-<script defer src="campfire.js"></script>
+<script defer src="campfire.js?v=stars2"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
 <link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
 <body>
@@ -40,12 +40,12 @@
  <section class="invitation" aria-label="The night sky">
   <p><a class="cohesion-trail" href="#camp-stroll">Illustrated lantern trail</a></p>
   <h1>The Campfire</h1>
-  <p>Choose a constellation to meet the <em>Ancestors beyond the Ages</em></p>
+  <p><em>Star Roots</em> · choose a real sky object to meet the Ancestors beyond the Ages</p>
  </section>
- <div class="stars" aria-label="Ancestors beyond the Ages" role="group">
-  <button data-sky="0" aria-label="Meet the Weaver"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><span>The Weaver</span></button>
-  <button data-sky="1" aria-label="Meet the Hearthkeeper"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><span>The Hearthkeeper</span></button>
-  <button data-sky="2" aria-label="Meet the Wayfinder"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><span>The Wayfinder</span></button>
+ <div class="stars" aria-label="Star Roots — three illustrated sky stories" role="group">
+  <button data-sky="0"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><strong>Pleiades</strong> <span>The Weaver</span></button>
+  <button data-sky="1"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><strong>Orion</strong> <span>The Hearthkeeper</span></button>
+  <button data-sky="2"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><strong>Arcturus</strong> <span>The Wayfinder</span></button>
  </div>
  <button id="spark" aria-label="Find the secret in the flames" title="There’s a little light hidden here"></button>
  <div id="stick" hidden aria-hidden="true">
@@ -74,9 +74,10 @@
    <button class="close" id="put-away" aria-label="Stop roasting"><svg aria-hidden="true"><use href="#cross"/></svg></button>
   </div>
   <nav aria-label="Around the fire">
-   <button id="dani"><svg aria-hidden="true"><use href="#cards"/></svg>Divine with Dani</button>
+   <button id="dani"><svg aria-hidden="true"><use href="#cards"/></svg>Hearth symbols</button>
    <button id="roast"><svg aria-hidden="true"><use href="#marsh"/></svg>Roast a marshmallow</button>
    <button id="lumina"><svg aria-hidden="true"><use href="#star"/></svg>Illuminate with Lumina</button>
+   <button id="circle"><svg aria-hidden="true"><use href="#note"/></svg>Fireside stories</button>
   </nav>
  </div>
  <p id="message" role="status"></p>

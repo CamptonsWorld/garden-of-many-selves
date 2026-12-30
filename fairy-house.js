@@ -1,75 +1,78 @@
-(() => {
-  "use strict";
-  // The back route is restricted to known Garden destinations. Nothing is stored.
-  if (new URLSearchParams(location.search).get("from") === "world") {
-    const back = document.getElementById("house-back");
-    back.href = "world/index.html";
-    back.textContent = "Back to the 3D tree";
-  }
-  const openObject = id => {
-    if (id === 'fairy-3d') {
-      openObject('tea-table');
-      document.querySelector('[data-guest="fairy"]').click();
-      document.getElementById('tea-table').scrollIntoView({block:'start'});
-      return;
-    }
-    const object = document.getElementById(id);
-    if (!object || object.tagName !== "DETAILS") return;
-    object.open = true;
-    object.querySelector("summary").focus({preventScroll:true});
-  };
-  document.querySelectorAll(".house-spot").forEach(link => {
-    link.addEventListener("click", () => openObject(link.hash.slice(1)));
-  });
-  addEventListener("hashchange", () => openObject(location.hash.slice(1)));
-  const words = {
-    fairy: "Fairy Lumina brings a sugar star. She’ll keep it shining until you make a wish.",
-    moth: "The velvet moth arrives wearing a napkin as a cape. It requests a thimble of warm moonlight.",
-    frog: "The puddle frog splashes into its seat and asks for a cloud with extra sprinkles.",
-    mouse: "The pocket mouse brings a biscuit the size of its own ear. It asks if you’d like half."
-  };
-  const tea = document.querySelector(".house-tea");
-  const guest = document.getElementById("house-guest");
-  const fairy = document.getElementById("fairy-3d");
-  function closeViewer() {
-    fairy.querySelector('[data-model-toggle][aria-expanded="true"]')?.click();
-  }
-  const table = document.getElementById("tea-table");
-  table.addEventListener("toggle", () => { if (!table.open) closeViewer(); });
-  window.addEventListener("pagehide", closeViewer);
-  tea.hidden = false;
-  guest.hidden = false;
-  tea.addEventListener("click", event => {
-    const choice = event.target.closest("button[data-guest]");
-    if (!choice || !tea.contains(choice)) return;
-    tea.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button === choice)));
-    guest.textContent = words[choice.dataset.guest];
-    fairy.hidden = choice.dataset.guest !== "fairy";
-    if (fairy.hidden) closeViewer();
-  });
-  if (location.hash) openObject(location.hash.slice(1));
-})();
-
-// Preserve the tiny playroom. Each saved painting has its own points of interest.
-(() => {
- const views={
-  door:['art/cohesion/self.webp','From inside the oak, a squirrel peers through the little door.',[[13,39],[27,74],[91,59]]],
-  clock:['art/fairy-clock.webp','A winged visitor watches the clockmaker mend a little brass clock.',[[82,19],[63,67],[28,69]]],
-  table:['art/fairy-house.webp','The acorn lantern, tiny tea table and rose stone are waiting for you.',[[28,55],[50,69],[73,53]]]
- };
- const box=document.querySelector('.house-art'), image=box.querySelector('img');
- const buttons=[...document.querySelectorAll('[data-picture]')];
- function choose(key){
-  const [src,text,points]=views[key];
-  image.src=src;image.alt=text;
-  box.classList.toggle('table', key==='table');
-  document.querySelector('#painting-caption').textContent=text;
-  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.picture===key)));
-  box.querySelectorAll('.house-spot').forEach((a,i)=>{
-   a.style.setProperty('--x',points[i][0]+'%');
-   a.style.setProperty('--y',points[i][1]+'%');
-  });
+import {roomDefaults,roomOptions,sceneObjects,roomLink,stories,teaFriend,friendLink} from './fairy-house-room.mjs';
+import {createTeaFriends} from './fairy-house-guests.mjs';
+const $=id=>document.getElementById(id);
+const setup=$('room-setup'),visit=$('room-visit'),panel=$('play-panel');
+const state={...roomDefaults};let scene='door',lastTrigger=null,companion='solo';
+const views={
+ door:{src:'art/cohesion/self.webp',text:'A squirrel stops by the open door. Try the little lantern.',points:{lantern:[13,39]}},
+ clock:{src:'art/fairy-clock.webp',text:'The clockmaker is mending a tiny brass clock. What could he try next?',points:{clock:[60,62]}},
+ table:{src:'art/fairy-house.webp',text:'An acorn lantern lights the tea table. Set out a treat or visit the rose stone.',points:{'tea-table':[51,68],'heart-stone':[73,53]}}
+};
+const objectNames={lantern:'Acorn Lantern',clock:'The little clock','tea-table':'Tiny Tea Table','heart-stone':'Rose Stone'};
+if(new URLSearchParams(location.search).get('from')==='world'){$('house-back').href='world/index.html';$('house-back').textContent='Back to the 3D tree';}
+function buttons(container,opts,chosen,handler){
+ container.replaceChildren(...Object.entries(opts).map(([key,option])=>{
+  const el=document.createElement('button');el.type='button';el.dataset.value=key;
+  el.setAttribute('aria-pressed',String(key===chosen));el.textContent=(option.icon?option.icon+'  ':'')+option.label;
+  if(option.color)el.style.setProperty('--swatch',option.color);
+  el.addEventListener('click',()=>{container.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));handler(key);});
+  return el;
+ }));
+}
+function decorate(){
+ $('room-decor').replaceChildren(...Object.keys(state).map(k=>{const v=roomOptions[k][state[k]],el=document.createElement('span');el.textContent=v.icon+' '+v.label;el.style.setProperty('--swatch',v.color);return el;}));
+ for(const [id,k] of [['lantern','lantern'],['tea-table','treat'],['heart-stone','window']]){
+  const v=roomOptions[k][state[k]],spot=document.querySelector('[data-object="'+id+'"]');
+  spot.style.setProperty('--spot-light',v.color);spot.querySelector('span').textContent=v.icon;
  }
- buttons.forEach(b=>b.onclick=()=>choose(b.dataset.picture));
- choose('door');
-})();
+ $('window-jewel-glow').style.setProperty('--swatch',roomOptions.window[state.window].color);
+ $('fairy-3d').hidden=companion!=='fairy';
+ if(companion!=='fairy')closeViewer();
+ $('room-3d').href=friendLink(state,companion);const l=$('fairy-invite');l.href=friendLink(state,companion);l.textContent=teaFriend(companion).model?'Invite Fairy Lumina for tea in 3D':'Walk inside in 3D';
+}
+function prep(){
+ $('room-choices').replaceChildren(...Object.keys(roomOptions).map(k=>{
+  const group=document.createElement('section'),title=document.createElement('h3'),row=document.createElement('div');
+  title.textContent={lantern:'Lantern',treat:'Tiny treat',window:'Window jewel'}[k];row.className='house-choice';row.setAttribute('role','group');row.setAttribute('aria-label',title.textContent);group.append(title,row);
+  buttons(row,roomOptions[k],state[k],key=>{state[k]=key;decorate();});return group;
+ }));
+}
+function populatePlay(){
+ createTeaFriends($('tea-friends'),{selected:companion,onChoose:(key,friend)=>{companion=key;$('tea-friend-result').textContent=friend.message;decorate();}});
+ buttons($('lantern-play'),roomOptions.lantern,state.lantern,key=>{state.lantern=key;decorate();$('lantern-choice-result').textContent=stories.lantern[key];});
+ buttons($('treat-play'),roomOptions.treat,state.treat,key=>{state.treat=key;decorate();$('treat-choice-result').textContent=stories.treat[key];});
+ buttons($('clock-play'),{listen:{label:'Listen for a tick',icon:'♪'},slow:{label:'Pause the gears',icon:'◷'},try:{label:'Try again',icon:'↻'}},null,key=>{$('clock-choice-result').textContent=stories.clock[key];});
+ buttons($('feel-play'),{happy:{label:'Sunshine',icon:'☀'},sad:{label:'Rain',icon:'☂'},angry:{label:'Thunder',icon:'ϟ'},unsure:{label:'Mist',icon:'☁'}},null,key=>{$('stone-choice-result').textContent=stories.feeling[key];});
+}
+function closeViewer(){$('fairy-3d').querySelector('[data-model-toggle][aria-expanded="true"]')?.click();}
+function closePlay(restore=false){closeViewer();panel.hidden=true;panel.querySelectorAll('.room-object').forEach(el=>el.hidden=true);if(restore&&lastTrigger?.isConnected)lastTrigger.focus();}
+function openObject(id,source){
+ if(!sceneObjects[scene].includes(id))return;
+ lastTrigger=source;panel.hidden=false;panel.querySelectorAll('.room-object').forEach(el=>el.hidden=el.id!==id);
+ $(id).querySelector('h2').focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'instant'});
+}
+function choose(key){
+ if(!views[key])return;scene=key;closePlay();$('window-jewel-glow').hidden=key!=='table';
+ document.querySelector('.house-art').classList.toggle('table',key==='table');
+ const v=views[key],img=document.querySelector('.house-art img');img.src=v.src;img.alt=v.text;
+ $('painting-caption').textContent=v.text;
+ document.querySelectorAll('[data-picture]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.picture===key)));
+ document.querySelectorAll('[data-object]').forEach(b=>{const p=v.points[b.dataset.object];b.hidden=!p;if(p){b.style.setProperty('--x',p[0]+'%');b.style.setProperty('--y',p[1]+'%');}});
+ $('object-actions').replaceChildren(...sceneObjects[key].map(id=>{const b=document.createElement('button');b.type='button';b.textContent=objectNames[id];b.onclick=()=>openObject(id,b);return b;}));
+ decorate();
+}
+function enter(){setup.hidden=true;visit.hidden=false;populatePlay();choose('door');$('room-reset').focus({preventScroll:true});}
+function reset(){if(location.hash)history.replaceState(null,'',location.pathname+location.search);Object.assign(state,roomDefaults);companion='solo';$('tea-friend-result').textContent='A cup for you, and a little chair if you want company.';for(const [id,msg] of [['lantern-choice-result','A little light for you.'],['clock-choice-result','Choose a tiny adventure, or just watch.'],['treat-choice-result','The table is ready.'],['stone-choice-result','The rose stone welcomes every kind of weather.']])$(id).textContent=msg;closePlay();visit.hidden=true;setup.hidden=false;prep();decorate();$('setup-title').scrollIntoView({block:'start'});$('room-enter').focus({preventScroll:true});}
+$('room-enter').onclick=enter;$('room-skip').onclick=()=>{Object.assign(state,roomDefaults);enter();};$('room-reset').onclick=reset;$('close-play').onclick=()=>closePlay(true);
+document.querySelectorAll('[data-picture]').forEach(b=>b.onclick=()=>choose(b.dataset.picture));
+document.querySelectorAll('[data-object]').forEach(b=>b.onclick=()=>openObject(b.dataset.object,b));
+prep();decorate();
+// Existing deep links remain functional, but no 3D starts until a link is activated.
+function openLinkedObject(){
+ const hash=location.hash.slice(1),target=hash==='fairy-3d'?'tea-table':hash;
+ const found=Object.keys(sceneObjects).find(k=>sceneObjects[k].includes(target));
+ if(!found)return;
+ if(hash==='fairy-3d')companion='fairy';
+ enter();choose(found);openObject(target,document.querySelector('[data-object="'+target+'"]'));
+}
+addEventListener('hashchange',openLinkedObject);openLinkedObject();
