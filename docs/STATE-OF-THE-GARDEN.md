@@ -1,5 +1,17 @@
 # State of the Garden
 
+**31 Dec 2026 · Smoother figures and a fuller Wardrobe (into `dev`, for review).** Asked for by the team: better models and character
+creation, without losing their charm.
+- **The figures** keep their outfits, colours and outlines, and are modelled smooth: rounded faces with real noses, lips and lids, hair in
+  locks, curls, braids and strands, hands with fingers, clothes with folds, hems, laces and buttons. They show wherever your own figure goes: the
+  Wardrobe, the Mirror Bower, the trail, every 3D place, and as friends see you.
+- **The Wardrobe** shows most choices as small pictures of *your own* figure wearing them. New: noses, lips and lip colour, earrings,
+  stitched patterns, twelve sets of colours, four hair styles (19 in all), a surprise for the face or the hair alone, and a wave.
+- **Looks already saved still work** and need nothing done. New choices are saved beside the old ones in the same place; the string friends receive has a
+  second form (`a2`) for them. The room server is unchanged.
+- Heavier than before (about 30 to 58 thousand triangles for your own figure, about half that for friends and on phones), so it is worth
+  a try on a real phone. How it is built and checked: `docs/TECHNICAL.md`, "The Wardrobe".
+
 **31 Dec 2026 · Joining takes only a name (into `dev`, for review).** Asked for by the team: make signing up, signing in and walking
 together as simple as they can be.
 - **New here:** one field, your name, and one button. A garden friend and a colour are picked for you; the rest is folded under
@@ -174,7 +186,7 @@ campaign are built but **parked** in `drafts/`.
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | Join with a name (`joinForm`, `openJoin`), share links (`shareLink`), Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
-| **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
+| **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-head,avatar-form,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
@@ -237,5 +249,6 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet. (On the island
   two browsers met through a room server on one computer.)
 - The Wardrobe has no "back to first steps" link.
-- Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
+- Wardrobe cloth: small leftovers (a toe through the hem of a floor-length gown in a run; a little of a coat's front when sitting; long front
+  locks over a capelet in a climb). The new figures have not been tried on a real phone yet.
 - Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.
