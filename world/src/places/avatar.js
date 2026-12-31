@@ -17,7 +17,7 @@ import { loft as loftRings, face, round, box, rng } from '../garden/critters.js'
 import { calm, glow, V } from './kit.js';
 import { DEFAULT_AVATAR, normalizeAvatar, OUTFITS, fromLook } from './avatar-kinds.js';
 import { Form, TAU, clamp01, lerp, smooth, bump, shade, blendHex, curve, refine, splineSteps, spacing, mixWeights, tubeGrid, ballGrid, through, wrapSkin, patches, paintOf, canvasOf, textureOf } from './avatar-form.js';
-import { headShape, buildHead, buildHair } from './avatar-head.js';
+import { EYE, headShape, buildHead, buildHair } from './avatar-head.js';
 
 const clear = (c) => c.slice(0, 7) + '00';
 
@@ -632,9 +632,9 @@ function design(a, J, fine = 1) {
     worn.sheet(refine(S3, { rows: 3, cols: 1, closed: false }), { closed: false, uv: (p, r, c, u, v) => G.at(v > 0.9 ? 'trim' : 'cloak', u * 9, v * 3), out: (p) => [p[0], 0.05, p[2] + 0.03] });
   }
   if (a.glasses) {
-    const y = 0.0705, r = 0.0268, zAt = (x) => { const p = H.skin(H.angleOf(x, y), y); return p[2] + 0.012; };
-    for (const s of [-1, 1]) { const cx = s * 0.0402, z = zAt(cx); thing(tubeGrid(Array.from({ length: 25 }, (_, i) => { const an = (i / 24) * TAU, x = cx + Math.sin(an) * r; return [x * H.G, HY + (y + Math.cos(an) * r * 0.95) * H.G, z - Math.abs(x) * 0.12]; }), () => [0.0017, 0.0017], () => [0, 0, 1], 6), 'gold', 1, 6); const e = H.round(s * 1.6, 0.074, 0.004); thing(tubeGrid([[(cx + s * r) * H.G, HY + 0.076 * H.G, z - 0.007], [e[0], e[1], e[2]], [e[0], e[1] - 0.004, e[2] - 0.02]], () => [0.0015, 0.0015], () => [0, 1, 0], 5), 'gold'); }
-    const z = zAt(0.016); thing(tubeGrid(through([[-0.0142 * H.G, HY + 0.0745 * H.G, z - 0.002], [0, HY + 0.081 * H.G, z + 0.004], [0.0142 * H.G, HY + 0.0745 * H.G, z - 0.002]], 4), () => [0.0015, 0.0015], () => [0, 0, 1], 5), 'gold');
+    const y = EYE.y, r = 0.0255, zAt = (x) => { const p = H.skin(H.angleOf(x, y), y); return p[2] + 0.012; };
+    for (const s of [-1, 1]) { const cx = s * EYE.x, z = zAt(cx); thing(tubeGrid(Array.from({ length: 25 }, (_, i) => { const an = (i / 24) * TAU, x = cx + Math.sin(an) * r; return [x * H.G, HY + (y + Math.cos(an) * r * 0.95) * H.G, z - Math.abs(x) * 0.12]; }), () => [0.0017, 0.0017], () => [0, 0, 1], 6), 'gold', 1, 6); const e = H.round(s * 1.6, 0.074, 0.004); thing(tubeGrid([[(cx + s * r) * H.G, HY + 0.076 * H.G, z - 0.007], [e[0], e[1], e[2]], [e[0], e[1] - 0.004, e[2] - 0.02]], () => [0.0015, 0.0015], () => [0, 1, 0], 5), 'gold'); }
+    const z = zAt(0.016); thing(tubeGrid(through([[-0.0115 * H.G, HY + 0.0735 * H.G, z - 0.002], [0, HY + 0.079 * H.G, z + 0.004], [0.0115 * H.G, HY + 0.0735 * H.G, z - 0.002]], 4), () => [0.0015, 0.0015], () => [0, 0, 1], 5), 'gold');
   }
   if (a.earrings !== 'none' && a.hat !== 'hood') for (const s of [-1, 1]) {
     const e = H.round(1.62, 0.062), c0 = [s * (e[0] + 0.003), e[1] - 0.027, e[2] - 0.004]; thing(ballGrid(c0, 0.0034, 0.0034, 0.0034, 6, 8), 'gold');
