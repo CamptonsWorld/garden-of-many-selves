@@ -1,6 +1,6 @@
 # State of the Garden
 
-**31 Dec 2026 · What the Garden gives back (into `dev`, for review).** Asked for by the team: small, quiet ways through the Garden to
+**31 Dec 2026 · What the Garden gives back (live, PR 60).** Asked for by the team: small, quiet ways through the Garden to
 its services, products, mission, giving jar and real-world work, with explainers and stock photographs.
 - `roots.html` is one page with everything on it: where money goes, five explainers (footprint, carbon removal, bees, seeds, wetlands), the
   giving jar, where things stand, an open ledger, Dani's sessions, things to take home, and fair questions.
@@ -10,7 +10,7 @@ its services, products, mission, giving jar and real-world work, with explainers
   Tending, the Herbarium, the den, Quests and Sessions; a home page section; a Menu group. Nothing pops up, and nothing is remembered about who looked.
 - Stock photographs show other people's work, and the page says so. Credits: `world/CREDITS.md`.
 
-**31 Dec 2026 · Smoother figures and a fuller Wardrobe (into `dev`, for review).** Asked for by the team: better models and character
+**31 Dec 2026 · Smoother figures and a fuller Wardrobe (live, PR 61).** Asked for by the team: better models and character
 creation, without losing their charm.
 - **The figures** keep their outfits, colours and outlines, and are modelled smooth: kind, rounded faces with small noses, lips and lids (sculpted again the same day, after the team called the first ones deformed), hair in
   locks, curls, braids and strands, hands with fingers, clothes with folds, hems, laces and buttons. They show wherever your own figure goes: the
@@ -22,18 +22,18 @@ creation, without losing their charm.
 - Heavier than before (about 40 to 65 thousand triangles for your own figure, about half that for friends and on phones), so it is worth
   a try on a real phone. How it is built and checked: `docs/TECHNICAL.md`, "The Wardrobe".
 
-**31 Dec 2026 · The Garden Party in 3D (into `dev`, for review).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
+**31 Dec 2026 · The Garden Party in 3D (live, PR 58).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
 everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
 Its sky, mountains and shore are the campfire painting's own, moving a little and mirrored in the lake; the bar and notes lie over it like glass.
 The painted fire stays the way it opens. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
 
-**31 Dec 2026 · The Garden Party: groups that meet at the fire (into `dev`, for review).** Asked for by the team: live gatherings with
+**31 Dec 2026 · The Garden Party: groups that meet at the fire (live, PR 58).** Asked for by the team: live gatherings with
 voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
 - `gather.html`: pick a fire or start a group, by link or open to anyone at the party. A group is a Garden Chat circle, so its people,
   messages, Report and blocks are the same ones. Up to 24 at a fire, 10 of them in the voice.
 - Voice goes straight between browsers and is never recorded. Notes are lines people type (notes, to-dos, decisions), kept 30 days.
 - **Voice is in Walk together too**, in every 3D place that has it: the name over whoever is talking lights up.
-- Needs the room server from the same change (Durable Object migration v4, `Board`), which deploys when it reaches `main`.
+- Runs on the room server from the same change (Durable Object migration v4, `Board`).
 - Not yet: a voice relay for strict networks (two secrets, see `server/README.md`), video, screen sharing, written transcripts.
 
 **31 Dec 2026 · Joining takes only a name (live, PR 59).** Asked for by the team: make signing up, signing in and walking
