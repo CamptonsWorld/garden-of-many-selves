@@ -244,6 +244,9 @@ export function openLine(an, front = 0.141, nape = -0.026) {
 }
 const HAIRLINE = curve([[-0.01, 0.1515], [0.1, 0.1512], [0.34, 0.1485], [0.6, 0.1405], [0.84, 0.1255], [1.04, 0.102], [1.18, 0.07], [1.3, 0.05], [1.42, 0.053], [1.6, 0.074]]);
 
+/** Where a headscarf ends: over the brow, above the ears, low at the nape. */
+export const scarfLine = (an) => { const c = Math.cos(an); return c > 0 ? lerp(0.058, 0.137, Math.pow(c, 0.62)) : lerp(0.058, 0.006, Math.pow(-c, 0.8)); };
+
 /**
  * The hair (and a beard). tools: settle(p, m) keeps what hangs below the chin off the figure; backAt(y); hat: what is worn on the head;
  * HYs: heights are world ones. Returns a Form, or null when there is none.
@@ -265,8 +268,15 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     g.fillStyle = a.trim; g.fillRect(0, 0, c.width, c.height * 0.045);                               // (what ties it is taken from up here)
   }
   const F = new Form('hair', { material: paintOf(textureOf(c), { roughness: 0.5 }) }), V01 = (y) => clamp01(Math.min(0.94, (y - Y0) / (Y1 - Y0)));
+  /** Hair under a headscarf, or in the crown of a hat, is pressed flat to the head. */
+  const pressed = (p) => {
+    const y = (p[1] - HY) / G, zc = H.ring(p[1]).zc, an = Math.atan2(p[0], p[2] - zc), line = hat === 'headscarf' ? scarfLine(an) : 0.13; if (y < line - 0.016) return;
+    const q = H.round(an, Math.min(y, H.topY - 0.001), hat === 'headscarf' ? 0.003 : 0.009), d = Math.hypot(p[0], p[2] - zc), to = Math.hypot(q[0], q[2] - zc); if (y > H.topY) p[1] = HY + H.topY * G;
+    if (d > to) { const k = lerp(1, to / d, smooth(line - 0.016, line + 0.006, y)); p[0] *= k; p[2] = zc + (p[2] - zc) * k; }
+  };
+  let free = false; const loose = (fn) => (...o) => { const was = free; free = true; fn(...o); free = was; };   // (but not a knot or a plait that hangs out from under it)
   const w = (p) => {
-    settle(p); const t = clamp01((HY - 0.01 - p[1]) / 0.17), on = t * (p[1] > J.spine_03.y + 0.02 ? clamp01((Math.abs(p[0]) - 0.09) / 0.1) * 0.7 : 0);
+    settle(p); if (['headscarf', 'sun-hat', 'pointed-hat'].includes(hat) && !free) pressed(p); const t = clamp01((HY - 0.01 - p[1]) / 0.17), on = t * (p[1] > J.spine_03.y + 0.02 ? clamp01((Math.abs(p[0]) - 0.09) / 0.1) * 0.7 : 0);
     p.w = t > 0 ? [['Head', 1 - t], ['spine_03', t - on], ...(on > 0.01 ? [['clavicle_' + (p[0] >= 0 ? 'l' : 'r'), on]] : [])] : HEADW; return p;
   };
   const middle = [0, HY + 0.08 * G, -0.012], outOf = (p) => (p[1] < HY - 0.03 ? [p[0] * 0.6, 0, p[2] + 0.03 < 0 ? -1 : 1] : [p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]]);
@@ -278,7 +288,7 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     if (curl) grid.forEach((ring, i) => { const o = outOf(line[i]), l = Math.hypot(...o) || 1; ring.forEach((p) => { for (let q = 0; q < 3; q++) p[q] += (o[q] / l) * curl * Math.sin((i / T) * Math.PI * 2.5); }); });
     F.sheet(grid.map((ring) => ring.map(w)), { uv: (p, q, k2, u) => [u0 + Math.abs(u - 0.5) * wide * 9, V01(p[1])] });
   };
-  const tie = (c0, dir, rad, wide = 0.007) => { const d = new THREE.Vector3(...dir).normalize(), G2 = tubeGrid(Array.from({ length: 5 }, (_, i) => { const t = (i / 4 - 0.5) * 2 * wide; return [c0[0] + d.x * t, c0[1] + d.y * t, c0[2] + d.z * t]; }), (t) => { const q = rad * (0.86 + 0.3 * Math.sin(t * Math.PI)); return [q, q]; }, () => (Math.abs(d.y) > 0.8 ? [0, 0, 1] : [0, 1, 0]), 12); F.sheet(G2.map((ring) => ring.map(w)), { uv: () => [0.5, 0.985] }); };
+  const tie = loose((c0, dir, rad, wide = 0.007) => { const d = new THREE.Vector3(...dir).normalize(), G2 = tubeGrid(Array.from({ length: 5 }, (_, i) => { const t = (i / 4 - 0.5) * 2 * wide; return [c0[0] + d.x * t, c0[1] + d.y * t, c0[2] + d.z * t]; }), (t) => { const q = rad * (0.86 + 0.3 * Math.sin(t * Math.PI)); return [q, q]; }, () => (Math.abs(d.y) > 0.8 ? [0, 0, 1] : [0, 1, 0]), 12); F.sheet(G2.map((ring) => ring.map(w)), { uv: () => [0.5, 0.985] }); });
   const P = (an, y, off) => H.round(an, y, off);
   /** The hair on the skull itself, combed from the crown (or from a parting) to its line, in soft waves of strands. */
   const cap = (off, line, { comb = 24, deep = 0.0035, twist = 0.6, levels = 14, end = 0.3, part = 0, lift = 0, all = 0 } = {}) => {
@@ -333,16 +343,16 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     }
   };
   /** A plait: soft lobes that cross, left over right, getting smaller to a tied end. */
-  const plait = (path, r0) => {
+  const plait = loose((path, r0) => {
     const line = through(path.map((p) => settle([...p], 0.016 + r0)), 3), N = line.length, step = Math.max(1, Math.round(N / Math.max(8, Math.round((HY - path.at(-1)[1]) / 0.026))));
     for (let i = 0; i + step < N; i += step) { const t = i / N, k = r0 * lerp(1, 0.55, t), p = line[i], q = line[Math.min(N - 1, i + step)], s = (i / step) % 2 ? 1 : -1, d = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize(), o = new THREE.Vector3(...outOf(p)).normalize(), x = new THREE.Vector3().crossVectors(d, o).normalize(), long = k * 1.55;
       const A = [-1, -0.4, 0.4, 1].map((e) => { const cross = s * k * 0.55 * (-e * 0.9 + 0.35), up = k * 0.34 * (1 - e * e); return [p[0] + d.x * e * long + x.x * cross + o.x * up, p[1] + d.y * e * long + x.y * cross + o.y * up, p[2] + d.z * e * long + x.z * cross + o.z * up]; });
       const u0 = r(); F.sheet(tubeGrid(through(A, 2), (e) => { const m = Math.pow(Math.sin(lerp(0.1, 0.93, e) * Math.PI), 0.7); return [k * 0.74 * m, k * 0.62 * m]; }, outOf, 8).map((ring) => ring.map(w)), { uv: (s2, i2, k2, u) => [u0 + Math.abs(u - 0.5) * 0.3, V01(s2[1])] }); }
     const e = line.at(-1), b4 = line.at(-4) ?? line[0], d = [e[0] - b4[0], e[1] - b4[1], e[2] - b4[2]]; tie(e, d, r0 * 0.5);
     const l = Math.hypot(...d) || 1; for (let i = 0; i < 4; i++) lock([e, [e[0] + (d[0] / l) * 0.02 + rr(-0.006, 0.006), e[1] + (d[1] / l) * 0.02, e[2] + (d[2] / l) * 0.02 + rr(-0.005, 0.005)], [e[0] + (d[0] / l) * 0.045 + rr(-0.013, 0.013), e[1] + (d[1] / l) * 0.045, e[2] + (d[2] / l) * 0.045 + rr(-0.008, 0.008)]].map((p) => settle(p, 0.008)), r0 * 0.34, r0 * 0.26, { k: 2, n: 6 });
-  };
+  });
   /** A knot of hair, wound round itself. */
-  const knot = (c0, rad, dir = [0, 1, 0]) => { const o = new THREE.Vector3(...dir).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), o), v = new THREE.Vector3(), grid = ballGrid([0, 0, 0], rad, rad * 0.8, rad, Math.round(16 * fine) + 2, Math.round(26 * fine)); F.sheet(grid.map((ring, i) => ring.map((s, j) => { const t = i / (grid.length - 1), k = 1 + 0.075 * Math.sin((j / ring.length) * TAU * 2 + t * 17) * Math.sin(t * Math.PI); v.set(s[0] * k, s[1], s[2] * k).applyQuaternion(q); return w([c0[0] + v.x, c0[1] + v.y, c0[2] + v.z]); })), { uv: (s, i, k, u) => [u * 1.4 + (i / grid.length) * 0.8, V01(s[1])] }); tie([c0[0] - o.x * rad * 0.62, c0[1] - o.y * rad * 0.62, c0[2] - o.z * rad * 0.62], dir, rad * 0.74, 0.006); };
+  const knot = loose((c0, rad, dir = [0, 1, 0]) => { const o = new THREE.Vector3(...dir).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), o), v = new THREE.Vector3(), grid = ballGrid([0, 0, 0], rad, rad * 0.8, rad, Math.round(16 * fine) + 2, Math.round(26 * fine)); F.sheet(grid.map((ring, i) => ring.map((s, j) => { const t = i / (grid.length - 1), k = 1 + 0.075 * Math.sin((j / ring.length) * TAU * 2 + t * 17) * Math.sin(t * Math.PI); v.set(s[0] * k, s[1], s[2] * k).applyQuaternion(q); return w([c0[0] + v.x, c0[1] + v.y, c0[2] + v.z]); })), { uv: (s, i, k, u) => [u * 1.4 + (i / grid.length) * 0.8, V01(s[1])] }); tie([c0[0] - o.x * rad * 0.62, c0[1] - o.y * rad * 0.62, c0[2] - o.z * rad * 0.62], dir, rad * 0.74, 0.006); });
   const nape = (s = 0) => [s * 0.06, HY + 0.012, s ? -0.105 : -0.135];                                  // where a knot sits under a hat
   const swept = (o = {}) => cap(0.0125, (an) => openLine(an), { comb: 26, deep: 0.0019, twist: 0.35, end: 0.12, all: 0.6, ...o });
   const wisps = () => { if (wrapped) return; for (const s of [-1, 1]) lock([P(s * 0.7, 0.158, -0.001), P(s * 0.92, 0.126, 0.009), P(s * 1.04, 0.096, 0.013), P(s * 1.12, 0.06, 0.015), P(s * 1.13, 0.008, 0.012)], 0.0062, 0.0036, { k: 3, n: 6, root: 0.08 }); };
@@ -379,12 +389,12 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     if (!wrapped) for (let i = 0; i < 9; i++) ringlet((i / 8 - 0.5) * 1.7, 0.158 + rr(-0.004, 0.006), rr(0.044, 0.058), 0.0088, { off: 0.013, tube: 0.0076 });
   }
   if (style === 'cloud') { const big = (y) => (hatted ? 0.012 : 0.02 + 0.042 * smooth(-0.03, 0.15, y)); cap((y) => big(y), (an) => openLine(an, 0.135, -0.03), { comb: 9, deep: 0.004, twist: 2, end: 0.2, all: 0.5 }); over(hatted ? 110 : 190, -0.034, (p, d) => { const o = big(p.y) + 0.002; curlBall([p[0] + d[0] * o, p[1] + d[1] * o, p[2] + d[2] * o], d, rr(0.0225, 0.031) * (hatted ? 0.7 : 1)); }, 11, 0.137); if (!hatted) for (const row of [0, 1]) for (let i = 0; i < 15; i++) { const an = ((i + row * 0.5) / 14 - 0.5) * 2.4, y = openLine(an, 0.137) + 0.003 + row * 0.017 + rr(-0.002, 0.004), p = P(an, y, 0.0085 + row * 0.012), q = P(an, y, 0); curlBall(p, [p[0] - q[0], 0.004 + row * 0.008, p[2] - q[2]], rr(0.0165, 0.021) + row * 0.004); } }
-  if (style === 'puffs') { swept({ part: 0.01 }); seed = 17; if (!hooded) for (const s of [-1, 1]) { const c0 = hatted ? [s * 0.1, HY + 0.02, -0.075] : [s * 0.098, HY + 0.178, -0.045], rad = hatted ? 0.036 : 0.052; tie([c0[0] - s * rad * 0.45, c0[1] - rad * 0.5, c0[2] + 0.012], [s, 1, -0.3], rad * 0.5); F.sheet(ballGrid(c0, rad * 0.82, rad * 0.82, rad * 0.82, 8, 12).map((q) => q.map(w)), { uv: (p, i, k, u) => [u, V01(p[1])] }); for (let i = 0; i < 46; i++) { const y = 1 - (2 * (i + 0.5)) / 46, q = Math.sqrt(1 - y * y), an = i * 2.4, d = [Math.cos(an) * q, y, Math.sin(an) * q]; curlBall([c0[0] + d[0] * rad * 0.82, c0[1] + d[1] * rad * 0.82, c0[2] + d[2] * rad * 0.82], d, rad * rr(0.26, 0.36)); } } }
+  if (style === 'puffs') { swept({ part: 0.01 }); seed = 17; free = true; if (!hooded) for (const s of [-1, 1]) { const c0 = hatted ? [s * 0.1, HY + 0.02, -0.075] : [s * 0.098, HY + 0.178, -0.045], rad = hatted ? 0.036 : 0.052; tie([c0[0] - s * rad * 0.45, c0[1] - rad * 0.5, c0[2] + 0.012], [s, 1, -0.3], rad * 0.5); F.sheet(ballGrid(c0, rad * 0.82, rad * 0.82, rad * 0.82, 8, 12).map((q) => q.map(w)), { uv: (p, i, k, u) => [u, V01(p[1])] }); for (let i = 0; i < 46; i++) { const y = 1 - (2 * (i + 0.5)) / 46, q = Math.sqrt(1 - y * y), an = i * 2.4, d = [Math.cos(an) * q, y, Math.sin(an) * q]; curlBall([c0[0] + d[0] * rad * 0.82, c0[1] + d[1] * rad * 0.82, c0[2] + d[2] * rad * 0.82], d, rad * rr(0.26, 0.36)); } } }
   if (style === 'braid') { swept(); wisps(); if (!hooded) plait([[0, HY + 0.02, -0.128], [0, HY - 0.05, -0.148], [0, HY - 0.15, -0.15], [0.004, HY - 0.27, -0.14], [0.01, HY - 0.4, -0.13]], 0.027); }
   if (style === 'twin-braids') { swept({ part: 0.01 }); wisps(); for (const s of [-1, 1]) plait([[s * 0.083, HY + 0.016, -0.055], [s * 0.1, HY - 0.04, -0.028], [s * 0.112, HY - 0.12, 0.03], [s * 0.112, HY - 0.2, 0.07], [s * 0.106, HY - 0.3, 0.09]], 0.0215); }
   if (style === 'bun') { swept(); wisps(); if (!hooded) { if (hatted) knot(nape(), 0.042, [0, 0.1, -1]); else knot([0, HY + 0.205, -0.088], 0.052, [0, 0.8, -0.6]); } }
   if (style === 'space-buns') { swept({ part: 0.01 }); if (!hooded) for (const s of [-1, 1]) hatted ? knot(nape(s), 0.034, [s * 0.4, 0, -1]) : knot([s * 0.08, HY + 0.213, -0.025], 0.041, [s * 0.55, 0.85, -0.1]); fringe(1, 0.098, 5, 0.0135); }
-  if (style === 'ponytail') { swept(); wisps(); if (!hooded) { const up = hatted ? 0.085 : 0, c0 = [0, HY + 0.145 - up, -0.128]; tie(c0, [0, 0.35, -1], 0.0205); seed = 3; for (let i = 0; i < 9; i++) { const an = (i / 9) * TAU, q = i ? 1 : 0, x = Math.cos(an) * 0.018 * q, z = Math.sin(an) * 0.014 * q; lock([c0, [x * 0.8, c0[1] + 0.012 + z * 0.5, -0.158 + z * 0.3], [x * 1.3, c0[1] - 0.05, -0.182 + z], [x * 1.6, c0[1] - 0.14, -0.176 + z], [x * 1.7 + 0.006, c0[1] - 0.24, -0.158 + z], [x * 1.2 + 0.012, c0[1] - 0.31 + rr(-0.02, 0.02), -0.142 + z * 0.5]].map((p) => settle(p, 0.018)), 0.018, 0.012, { k: 4 }); } } }
+  if (style === 'ponytail') { swept(); wisps(); free = true; if (!hooded) { const up = hat === 'headscarf' ? 0.132 : hatted ? 0.085 : 0, c0 = [0, HY + 0.145 - up, hat === 'headscarf' ? -0.112 : -0.128]; tie(c0, [0, 0.35, -1], 0.0205); seed = 3; for (let i = 0; i < 9; i++) { const an = (i / 9) * TAU, q = i ? 1 : 0, x = Math.cos(an) * 0.018 * q, z = Math.sin(an) * 0.014 * q; lock([c0, [x * 0.8, c0[1] + 0.012 + z * 0.5, -0.158 + z * 0.3], [x * 1.3, c0[1] - 0.05, -0.182 + z], [x * 1.6, c0[1] - 0.14, -0.176 + z], [x * 1.7 + 0.006, c0[1] - 0.24, -0.158 + z], [x * 1.2 + 0.012, c0[1] - 0.31 + rr(-0.02, 0.02), -0.142 + z * 0.5]].map((p) => settle(p, 0.018)), 0.018, 0.012, { k: 4 }); } } }
   if (style === 'locs') {
     cap(0.013, (an) => openLine(an, 0.136), { comb: 30, deep: 0.0032, twist: 0, end: 0.2, all: 0.5 }); seed = 19;
     const N = 24; for (let i = 0; i < N; i++) for (const layer of [0, 1]) {
