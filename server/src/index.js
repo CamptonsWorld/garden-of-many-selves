@@ -290,7 +290,7 @@ export class Room extends DurableObject {
     if (ai) me.kp = ai.keeper;
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at, ...(b.v ? { v: b.v } : {}) }));
-    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size };
+    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size, relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
     if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
     if (isGroup(a.room)) {

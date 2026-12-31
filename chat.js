@@ -173,23 +173,25 @@ function paintRoom() {
     rf.className = 'gc-room-face friend'; fill(rf, face(f.card, friend.pub, 38));
     $('gc-text').placeholder = `Message ${nameOf(f.card)}`;
   } else {
-    $('gc-room-name').textContent = circle ? `Circle · ${circle}` : 'The Campfire Circle';
+    $('gc-room-name').textContent = circle ? named(circle) || `Circle · ${circle}` : 'The Campfire Circle';
     rf.className = 'gc-room-face' + (circle ? ' circle' : ''); fill(rf, circle ? icon('lock', 17) : null);
     $('gc-text').placeholder = circle ? 'Message the circle' : 'Message the Campfire Circle';
   }
   $('gc-invite').hidden = !!friend;
+  $('gc-sit').hidden = !!friend; $('gc-sit').href = circle ? `gather.html?circle=${circle}` : 'gather.html?fire';
   paintRooms(); paintFriends();
 }
 
 // ---- rooms: the Campfire Circle and the private circles you've been in ---------------------------------------------------
 const circles = () => (readSettings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 8);
+const named = (code) => { const n = readSettings().names?.[code]; return typeof n === 'string' ? n.slice(0, 40) : ''; }; // (a group's name, given at the fire: gather.js)
 const remember = (code) => { if (code) writeSettings({ circles: [code, ...circles().filter((c) => c !== code)].slice(0, 8) }); };
 function paintRooms() {
   const row = (code) => {
     const now = !friend && code === circle, live = now && line?.you;
     const li = h('li', { 'data-key': 'r:' + code }, h('button.gc-row', { type: 'button', 'aria-current': now ? 'true' : null, onclick: () => { setCircle(code); pane('convo'); } },
       h('span.gc-room-face' + (code ? '.circle' : ''), { 'aria-hidden': 'true' }, code ? icon('lock', 16) : null),
-      h('span.gc-row-main', h('b', { text: code || 'The Campfire Circle' }), h('span', { text: live ? countText() : code ? 'Private circle' : 'Everyone in the Garden' }))));
+      h('span.gc-row-main', h('b', { text: named(code) || code || 'The Campfire Circle' }), h('span', { text: live ? countText() : code ? 'Private circle' : 'Everyone in the Garden' }))));
     if (code) li.append(h('button.gc-forget', { type: 'button', 'aria-label': `Forget the circle ${code}`, title: 'Forget this circle (its link still works)', onclick: (e) => { e.stopPropagation(); forget(code); } }, icon('x', 14)));
     return li;
   };
@@ -431,13 +433,22 @@ function quoteOf(re) {
   return h('button.gc-quote', { type: 'button', style: q && colorOf(q.card) && !q.mine ? `--qc:${colorOf(q.card)}` : null, 'aria-label': q ? `Reply to ${q.mine ? 'you' : nameOf(q.card)}: ${q.text}. Show it` : 'Reply to an earlier message', onclick: (e) => { e.stopPropagation(); jumpTo(re); } },
     h('b', { text: q ? (q.mine ? 'You' : nameOf(q.card)) : 'Earlier message' }), h('span', { text: q ? q.text : 'No longer by the fire' }));
 }
-function message({ id, pub, card, text, at, mine, past, re, react }) {
+/** A link to a group at the fire, in someone's words: a button beside them (only to this site's own page). */
+function seatIn(text) {
+  const m = text.match(/https?:\/\/[^\s]+\/gather\.html\?(?:circle=([a-z0-9-]{3,40})|fire)(?![\w-])/);
+  if (!m || !m[0].startsWith(location.origin + '/')) return null;
+  return h('a.gc-seat', { href: m[1] ? `gather.html?circle=${m[1]}` : 'gather.html?fire', text: 'Sit down with them' });
+}
+/** A page of notes sent from the fire (gather.js). */
+const pageOf = (note) => (note && typeof note.text === 'string' ? h('details.gc-page', h('summary', { text: String(note.title || 'Notes') }), h('div', { text: note.text })) : null);
+function message({ id, pub, card, text, at, mine, past, re, react, note }) {
+  const page = pageOf(note);
   dayLine(at);
   const cont = !!lastMsg && lastMsg.pub === pub && at - lastMsg.at < 4 * 60e3;
   const big = !re && EMOJI_ONLY.test(text.trim());
   const bubble = h('div.gc-bubble' + (big ? '.big' : ''),
     re ? quoteOf(re) : null,
-    h('span.gc-text', { text }), h('span.gc-pad', { 'aria-hidden': 'true' }),
+    page || h('span.gc-text', { text }), page ? null : seatIn(text), h('span.gc-pad', { 'aria-hidden': 'true' }),
     h('time.gc-t', { datetime: new Date(at).toISOString(), text: clock(at) }));
   const el = h('li.gc-msg' + (mine ? '.mine' : '.theirs') + (cont ? '.cont' : '.first') + (past ? '.past' : '') + (aiOf(card) ? '.ai' : ''), { 'data-pub': pub, 'data-id': id || null },
     mine ? null : h('span.gc-face', cont ? null : face(card, pub, 30)),
@@ -448,7 +459,7 @@ function message({ id, pub, card, text, at, mine, past, re, react }) {
   if (!mine && !cont) cards.set(pub, card);
   lastMsg = { pub, at };
   if (id) {
-    const m = { id, pub, card, text, at, mine, el, react: new Map() };
+    const m = { id, pub, card, text: page ? `${note.title}\n\n${note.text}` : text, at, mine, el, react: new Map() };
     const me = G.profile();
     for (const [e, who] of Object.entries(react || {})) if (REACTS.some(([k]) => k === e) && Array.isArray(who)) m.react.set(e, new Set(who.filter((p) => !me.blocked.includes(p))));
     msgs.set(id, m);
@@ -648,6 +659,7 @@ async function heardFrom(type, m) {
     }
     case 'welcome': {
       people.clear(); writers.clear(); msgs.clear();
+      if (circle && !friend && m.group?.name && m.group.name !== named(circle)) { writeSettings({ names: { ...readSettings().names, [circle]: String(m.group.name) } }); paintRoom(); }
       for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
       for (const x of m.peers) { people.set(x.s, { pub: x.pub, card: x.card }); freshen(x.pub, x.card); }
       const recent = [];
@@ -659,7 +671,7 @@ async function heardFrom(type, m) {
       if (friend) sys(`Only you and ${nameOf(friend.card)} can read this chat. It’s sealed in your browsers, and waits for them up to 30 days.`, 'sealed', icon('lock', 14));
       if (recent.length) {
         sys(friend ? 'Earlier' : 'Earlier by the fire', 'divider');
-        for (const r of recent) message({ id: MID.test(r.id || '') ? r.id : null, pub: r.pub, card: r.card, text: r.text, at: r.at, mine: r.pub === mine.pub, past: true, re: MID.test(r.re || '') ? r.re : undefined, react: r.react });
+        for (const r of recent) message({ id: MID.test(r.id || '') ? r.id : null, pub: r.pub, card: r.card, text: r.text, at: r.at, mine: r.pub === mine.pub, past: true, re: MID.test(r.re || '') ? r.re : undefined, react: r.react, note: r.note });
       }
       if (friend) sys(friendHere() ? `${nameOf(friend.card)} is here.` : `${nameOf(friend.card)} isn’t here just now. What you write waits for them.`);
       else sys(people.size ? `You sat down by the fire with ${people.size === 1 ? nameOf([...people.values()][0].card) : `${people.size} others`}.` : 'You sat down by the fire. Nobody else is here yet: share the link and they’ll appear.');
@@ -680,7 +692,7 @@ async function heardFrom(type, m) {
       if (!x || !okFrom(x.pub)) return;
       const text = friend ? await unseal(m.box) : m.text;
       if (typeof text !== 'string' || !text) return;
-      message({ id: MID.test(m.id || '') ? m.id : null, pub: x.pub, card: x.card, text, at: m.at || Date.now(), re: MID.test(m.re || '') ? m.re : undefined });
+      message({ id: MID.test(m.id || '') ? m.id : null, pub: x.pub, card: x.card, text, at: m.at || Date.now(), re: MID.test(m.re || '') ? m.re : undefined, note: m.note });
       paintStatus();
       return;
     }

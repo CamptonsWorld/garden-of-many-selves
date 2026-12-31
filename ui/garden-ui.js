@@ -240,11 +240,12 @@ const Menu=(()=>{let el,lastFocus;
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
    {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
   ["Together",[
+   {href:"gather.html",img:asset("art/campfire-small.webp"),name:"The Garden Party",line:"Sit round the fire with friends. Talk out loud and keep notes together."},
    {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"The Campfire Circle, private circles and your friends."},
    {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
    {href:"https://t.me/gardenofmanyselves",out:true,img:thumb("campfire","room"),name:"Garden Telegram",line:"Join the Garden\u2019s community on Telegram. Opens outside the Garden."},
    {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
-   {href:"campfire.html",img:asset("art/campfire-small.webp"),name:"The Campfire",line:"A constellation, a story and a marshmallow under the stars."}]],
+   {href:"campfire.html",img:asset("art/campfire-path-small.webp"),name:"The Campfire",line:"A constellation, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
    {href:"services.html",img:thumb("water","room"),name:"Sessions with Dani",line:"Readings and Reiki."},
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Draw one card",line:"A written reflection."},

@@ -8,6 +8,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { ROOMS, CIRCLES } from './config.js';
 import { connect, roomsAddress } from './net.js';
 import { createPeople } from './people.js';
+import { createVoice, canTalk, VOICE_NOTE, VOICE_NOTE_RELAY } from './voice.js';
 import { poser, poseStack, FLOWS, flowAt, SAFETY } from './poses.js';
 
 const here = new URL('.', import.meta.url), site = new URL('../../../', import.meta.url);
@@ -64,6 +65,7 @@ export async function attach(o) {
   const chatIn = h('input', { type: 'text', maxlength: '200', placeholder: 'Say something kind…', 'aria-label': 'Message to everyone here', autocomplete: 'off' });
   const chatForm = h('form.tg-chat', { onsubmit: (e) => { e.preventDefault(); sayIt(); } }, chatIn, h('button.gbtn', { type: 'submit', text: 'Send' }));
   const gestureBar = h('div.tg-gestures', { role: 'group', 'aria-label': 'Gestures' }, GESTURES.map(([id, label, icon]) => h('button', { type: 'button', title: label, 'aria-label': label, onclick: () => doGesture(id) }, h('span', { 'aria-hidden': 'true', text: icon }), h('small', { text: label }))));
+  const voiceBox = h('section.tg-circle');
   const flowBox = h('section.tg-flow', { hidden: true });
   const circleBox = h('section.tg-circle');
   const joinSwitch = h('input', { type: 'checkbox', role: 'switch' });
@@ -83,6 +85,25 @@ export async function attach(o) {
   let line = null, people = null, flow = null, inCircle = false, myMat = -1, myPose = null, myGesture = null, clock = 0;
   const names = new Map(); // s -> { pub, card }
   const people$ = () => people;
+  // talking out loud with whoever is here (voice.js): the name over whoever speaks lights up
+  let voiceWord = '';
+  const voice = createVoice({
+    send: (m) => !!line?.send(m), quietFor: (pub) => { const p = G.profile(); return !!pub && (p?.muted.includes(pub) || p?.blocked.includes(pub)); },
+    onChange: () => paintVoice(), onTalk: (s, on) => people?.people.get(s)?.tag?.el.classList.toggle('talk', on),
+    onTrouble: (why, n) => { voiceWord = why === 'full' ? `${n} people are talking already. You can still write.` : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'; paintVoice(); },
+  });
+  async function speak(mic) {
+    voiceWord = '';
+    try { if (voice.on) await voice.setMic(mic); else await voice.join({ mic }); }
+    catch (e) { voiceWord = e?.name === 'NotAllowedError' ? 'Your browser said no to the microphone. You can listen meanwhile.' : 'No microphone was found. You can listen meanwhile.'; if (!voice.on) voice.join({ mic: false }).catch(() => {}); paintVoice(); }
+  }
+  function paintVoice() {
+    if (!canTalk()) { voiceBox.hidden = true; return; }
+    const inIt = [...names.keys()].filter((s) => voice.of(s).on).length;
+    fill(voiceBox, h('p', h('b', { text: voice.on ? (voice.mic ? 'You’re talking with everyone here' : 'You’re listening, muted') : 'Talk out loud' }), inIt ? ` · ${inIt} ${inIt === 1 ? 'other' : 'others'} in the voice` : ''),
+      h('div.tg-row', voice.on ? [h('button.gbtn', { type: 'button', text: voice.mic ? 'Mute' : 'Unmute', onclick: () => speak(!voice.mic) }), h('button.gbtn.quiet', { type: 'button', text: 'Step out of the voice', onclick: () => voice.leave() })] : [h('button.gbtn', { type: 'button', text: 'Talk', onclick: () => speak(true) }), h('button.gbtn.quiet', { type: 'button', text: 'Just listen', onclick: () => speak(false) })]),
+      h('p.tg-fine', { text: voiceWord || (voice.relay ? VOICE_NOTE_RELAY : VOICE_NOTE) }));
+  }
 
   function paint() {
     const p = G?.profile();
@@ -103,8 +124,8 @@ export async function attach(o) {
       h('label.tg-switch', joinSwitch, h('span.tg-slider', { 'aria-hidden': 'true' }), h('span', h('b', { text: 'Walk together' }), h('small', { text: line ? 'Others here can see you.' : 'You’re walking on your own.' }))),
       h('p.tg-fine', { text: 'Others see your picture, name and colour, your look and familiar, and what you chose on your page. Your writing is never sent.' }),
     );
-    if (line) body.append(circleBox, flowBox, h('h3', { text: 'Here now' }), peopleList, gestureBar, h('h3', { text: 'Messages' }), log, chatForm);
-    paintCircle(); paintPeople(); paintFlow();
+    if (line) body.append(circleBox, voiceBox, flowBox, h('h3', { text: 'Here now' }), peopleList, gestureBar, h('h3', { text: 'Messages' }), log, chatForm);
+    paintCircle(); paintVoice(); paintPeople(); paintFlow();
     body.append(h('p.tg-fine', h('button.tg-link', { type: 'button', text: 'Edit my profile', onclick: () => G.openJoin({ onDone: () => line?.refresh() }) }), ' · ', h('a', { href: new URL('profile.html', site).href, text: 'What others see, and who you’ve muted' })));
   }
   function paintStatus(text, state = '') { status.textContent = text; button.dataset.state = state; }
@@ -134,8 +155,8 @@ export async function attach(o) {
       return h('li', { 'data-s': s },
         h('div.tg-who', G.avatar({ card: c, pub: x.pub, photo: line?.pics.get(x.pub) || '', size: 38 }),
           h('div', h('b', { text: c.name || c.id, style: /^#[0-9a-f]{6}$/i.test(c.color || '') ? `color:${c.color}` : null }), h('small', { text: [c.pronouns, c.familiar?.name ? `with ${c.familiar.name}` : ''].filter(Boolean).join(' · ') }), c.about ? h('small.tg-about', { text: c.about }) : null, chips.length ? h('div.tg-chips', chips) : null)),
-        h('div.tg-person-do', h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); paintPeople(); } }),
-          h('button.gbtn.quiet', { type: 'button', text: 'Block', onclick: (e) => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Block them?'; return; } G.block(x.pub, true, label); line?.send({ t: 'block', pub: x.pub }); gone(s); paintPeople(); } })));
+        h('div.tg-person-do', h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); voice.hush(); paintPeople(); } }),
+          h('button.gbtn.quiet', { type: 'button', text: 'Block', onclick: (e) => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Block them?'; return; } G.block(x.pub, true, label); line?.send({ t: 'block', pub: x.pub }); voice.drop(s); gone(s); paintPeople(); } })));
     }));
   }
   function note(who, text, kind = '') {
@@ -213,6 +234,7 @@ export async function attach(o) {
     people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
+      voice.handle(type, m);
       switch (type) {
         case 'status': {
           const s = m.state;
@@ -248,7 +270,7 @@ export async function attach(o) {
     paint();
   }
   function stop(keepWish) {
-    line?.close(); line = null; names.clear(); people?.clear(); flow = null; showMats(false); leaveCircle();
+    voice.leave(); line?.close(); line = null; names.clear(); people?.clear(); flow = null; showMats(false); leaveCircle();
     if (!keepWish) writeSettings({ on: false });
     button.classList.remove('on'); paintStatus(''); paint();
   }

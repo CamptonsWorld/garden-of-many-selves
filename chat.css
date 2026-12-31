@@ -270,3 +270,10 @@ body.gc #g-lumina{display:none}
  .gc-more{opacity:.8}
 }
 @media (prefers-reduced-motion:reduce){.gc *{animation:none!important;transition:none!important}}
+
+/* ---- to the fire, and what comes back from it (gather.html) ---------------------------------------------------------------- */
+.gc-sit,.gc-seat{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;box-sizing:border-box;border-radius:99px;background:var(--btn-gold);color:var(--btn-gold-ink);font:var(--btn-small);text-decoration:none;white-space:nowrap}
+.gc-sit:hover,.gc-seat:hover{background:#ffeebb}
+.gc-seat{margin:8px 0 4px;display:flex;width:fit-content}
+.gc-page summary{cursor:pointer;font-weight:600;color:var(--pale)}
+.gc-page div{margin:8px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}

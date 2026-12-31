@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>The Garden Party · Garden of Many Selves</title>
+<meta name="description" content="Meet around the fire with your friends: talk out loud, see who is speaking, keep notes together and send them to your group chat. No email, no password.">
+<meta property="og:title" content="Come sit by the fire"><meta property="og:description" content="You’re invited to the Garden Party. Open the link, sit down and talk.">
+<meta property="og:image" content="https://gardenofmanyselves.com/art/campfire.webp">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="gather.css">
+<script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
+<script defer src="ui/character-model.js" onerror="this.remove()"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script type="module" src="gather.js"></script>
+</head>
+<body class="gp" data-view="lobby">
+<header class="bar">
+ <a class="brand" href="index.html">Garden of Many Selves</a>
+ <nav aria-label="Garden navigation"><a class="button" href="chat.html">Garden Chat</a><a class="button" href="map.html">Back to map</a></nav>
+</header>
+<main id="gp-main" class="g-noglass">
+
+ <!-- finding a fire to sit at -->
+ <section class="gp-lobby" id="gp-lobby" aria-labelledby="gp-title">
+  <div class="gp-sheet">
+   <h1 id="gp-title">The Garden Party</h1>
+   <p class="gp-lead" id="gp-lead">Pick a fire, sit down and talk.</p>
+   <div id="gp-door" hidden></div>
+   <div id="gp-find">
+    <ul class="gp-fires" id="gp-fires" aria-label="Fires you can join"></ul>
+    <div class="gp-center"><button class="button primary" type="button" id="gp-start">Start a group</button></div>
+    <form class="gp-new" id="gp-new" hidden autocomplete="off">
+     <label for="gp-new-name">What shall we call it?</label>
+     <input id="gp-new-name" type="text" maxlength="40" placeholder="Moon circle" enterkeyhint="go">
+     <fieldset><legend>Who can find it?</legend>
+      <label class="gp-pick"><input type="radio" name="who" value="link" checked><span><b>People with the link</b><small>You send it to them.</small></span></label>
+      <label class="gp-pick"><input type="radio" name="who" value="open"><span><b>Anyone at the party</b><small>It shows here while someone is in it.</small></span></label>
+     </fieldset>
+     <div class="gp-center"><button class="button primary" type="submit">Light the fire</button><button class="button" type="button" id="gp-new-no">Not now</button></div>
+    </form>
+   </div>
+  </div>
+ </section>
+
+ <!-- at the fire -->
+ <section class="gp-room" id="gp-room" hidden aria-labelledby="gp-name">
+  <div class="gp-stage" id="gp-stage">
+   <img class="gp-paint" src="art/campfire.webp" alt="" aria-hidden="true">
+   <div class="gp-glow" aria-hidden="true"></div>
+   <header class="gp-head">
+    <div class="gp-head-who"><h1 id="gp-name"></h1><p id="gp-state" role="status"></p></div>
+    <span class="gp-timer" id="gp-timer" role="timer" hidden></span>
+    <button class="button gp-small" type="button" id="gp-invite"></button>
+   </header>
+   <ul class="gp-seats" id="gp-seats" aria-label="Around the fire"></ul>
+   <div class="gp-toast" id="gp-toast" role="status" hidden></div>
+  </div>
+
+  <aside class="gp-panel" id="gp-panel" hidden aria-label="Notes, chat and people">
+   <div class="gp-tabs" role="tablist" id="gp-tabs"></div>
+   <button class="gp-icon gp-close" type="button" id="gp-close" aria-label="Close"></button>
+   <div class="gp-tab" id="gp-tab-notes" role="tabpanel" aria-labelledby="gp-t-notes" hidden>
+    <ul class="gp-notes" id="gp-notes"></ul>
+    <form class="gp-add" id="gp-add" autocomplete="off">
+     <div class="gp-kinds" id="gp-kinds" role="radiogroup" aria-label="Kind of line"></div>
+     <div class="gp-line"><input id="gp-note" type="text" maxlength="300" placeholder="Write a note for everyone" aria-label="A note for everyone" enterkeyhint="done"><button class="gp-icon gold" type="submit" id="gp-note-add" aria-label="Add it"></button></div>
+    </form>
+    <div class="gp-after"><button class="button primary gp-small" type="button" id="gp-send">Send to group chat</button><button class="button gp-small" type="button" id="gp-save">Save a copy</button><button class="button gp-small" type="button" id="gp-fresh" hidden>New page</button></div>
+    <p class="gp-fine">Everyone in the group can read and add. Notes rest here for 30 days.</p>
+   </div>
+   <div class="gp-tab" id="gp-tab-chat" role="tabpanel" aria-labelledby="gp-t-chat" hidden>
+    <ol class="gp-chat" id="gp-chat" aria-live="polite" aria-label="Messages"></ol>
+    <form class="gp-line gp-say" id="gp-say" autocomplete="off"><input id="gp-text" type="text" maxlength="200" placeholder="Write a message" aria-label="Message" enterkeyhint="send"><button class="gp-icon gold" type="submit" id="gp-text-send" aria-label="Send"></button></form>
+   </div>
+   <div class="gp-tab" id="gp-tab-people" role="tabpanel" aria-labelledby="gp-t-people" hidden><ul class="gp-people" id="gp-people"></ul></div>
+  </aside>
+
+  <nav class="gp-bar" id="gp-bar" aria-label="At the fire">
+   <button class="gp-tool gp-talk" type="button" id="gp-talk"></button>
+   <button class="gp-tool" type="button" id="gp-hand" aria-pressed="false"></button>
+   <button class="gp-tool" type="button" id="gp-wave" aria-expanded="false" aria-controls="gp-waves"></button>
+   <button class="gp-tool" type="button" id="gp-b-notes" aria-pressed="false"></button>
+   <button class="gp-tool" type="button" id="gp-b-chat" aria-pressed="false"></button>
+   <button class="gp-tool" type="button" id="gp-more" aria-expanded="false" aria-controls="gp-mores"></button>
+   <button class="gp-tool gp-leave" type="button" id="gp-leave"></button>
+   <div class="gp-pop" id="gp-waves" role="menu" aria-label="Gestures" hidden></div>
+   <div class="gp-pop" id="gp-mores" role="menu" aria-label="More" hidden></div>
+  </nav>
+ </section>
+</main>
+<dialog class="gp-ask g-noglass" id="gp-ask" aria-labelledby="gp-ask-title"></dialog>
+</body>
+</html>
