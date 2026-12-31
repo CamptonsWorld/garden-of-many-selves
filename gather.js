@@ -5,9 +5,9 @@
 // Circle, open to everyone, has a fire too (without shared notes). Voice is world/src/together/voice.js. Everything shown
 // from others is set as text.
 //   gather.html            the fires to choose from
-//   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle;  ?3d  in the 3D view
-// The 3D view (world/src/together/fireside.js) is only another picture behind the same names, panels and buttons. It loads
-// when someone asks for it, and the choice is remembered on their device.
+//   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle;  ?3d=0  in the painted view
+// A fire opens in the 3D view (world/src/together/fireside.js), a picture behind the names, panels and buttons. The painted
+// fire shows while it loads, where there is no 3D, and for anyone who chooses it (remembered on their device).
 import { ROOMS } from './world/src/together/config.js';
 import { connect, roomsAddress } from './world/src/together/net.js';
 import { createVoice, canTalk, VOICE_NOTE, VOICE_NOTE_RELAY } from './world/src/together/voice.js';
@@ -273,7 +273,7 @@ function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySel
 
 // ---- the 3D view --------------------------------------------------------------------------------------------------------------
 let round = null, made3d = null, asked3d = false; // (round: the 3D fire while it shows; made3d: the one built, kept for next time)
-const wants3d = () => (VIEW3D !== null ? VIEW3D !== '0' : !!settings().fire3d) && !asked3d;
+const wants3d = () => (VIEW3D !== null ? VIEW3D !== '0' : settings().fire3d ?? !navigator.connection?.saveData) && !asked3d; // (3D is how a fire opens, unless they chose the painting or asked their browser to save data)
 function paintView(busy) {
   const b = $('gp-view'); b.disabled = !!busy;
   b.textContent = busy ? 'Opening 3D…' : round ? 'Painted view' : '3D view';
@@ -288,7 +288,7 @@ async function enter3d() {
     if (!place || !line) return paintView();
     round = made3d; paintSeats();
     if (await round.start() && place) document.body.dataset.look = '3d'; else leave3d();
-  } catch (e) { console.warn('[party] 3D', e); leave3d(); made3d = null; toast('3D couldn’t open here, so here is the painted fire.'); }
+  } catch (e) { console.warn('[party] 3D', e); leave3d(); made3d = null; if (settings().fire3d) toast('3D couldn’t open here, so here is the painted fire.'); }
   paintView();
 }
 function leave3d() {

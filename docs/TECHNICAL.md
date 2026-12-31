@@ -410,8 +410,9 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   group's maker may remove it. *Send to group chat* puts them in the chat as a page (`note` on a message), which chat.js draws.
 - Group names are remembered in `garden-chat-v1` (`names`), and `voiceOk` there means the note about voice was read once.
 - **The 3D view** (`world/src/together/fireside.js`, scene in `world/src/places/campfire-scene.js`, rules in `world/places/campfire/design.md`)
-  is another picture behind the same names, panels and buttons, and loads only when someone presses **3D view** (or `?3d`; kept as
-  `fire3d` in `garden-chat-v1`). `seat(list)` gets everyone in order with their `.gp-seat`, which it moves over their figure; people.js
+  is how a fire opens: a picture behind the names, panels and buttons, with the painting showing while it loads. **Painted view** goes back
+  (or `?3d=0`; kept as `fire3d` in `garden-chat-v1`), and a browser asked to save data starts painted. The camera is a still shot: it is
+  set again only when the ring or the room for it changes, never by itself and not by dragging. `seat(list)` gets everyone in order with their `.gp-seat`, which it moves over their figure; people.js
   draws the figures and calls `pose` for the raised hand and the look toward whoever talks. Without WebGL, or if it is lost, the painting stays.
 - To try it on one computer: `npm run dev` in `server/`, a file server at the root, and `gather.html?rooms=ws://127.0.0.1:8787`.
 

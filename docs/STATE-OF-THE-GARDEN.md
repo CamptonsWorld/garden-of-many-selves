@@ -25,7 +25,7 @@ creation, without losing their charm.
 **31 Dec 2026 · The Garden Party in 3D (live, PR 58).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
 everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
 Its sky, mountains and shore are the campfire painting's own, moving a little and mirrored in the lake; the bar and notes lie over it like glass.
-The painted fire stays the way it opens. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
+A fire opens in this view from the next going-live, as a still shot (31 Dec); **Painted view** is one tap away and shows wherever 3D can't. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
 
 **31 Dec 2026 · The Garden Party: groups that meet at the fire (live, PR 58).** Asked for by the team: live gatherings with
 voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
