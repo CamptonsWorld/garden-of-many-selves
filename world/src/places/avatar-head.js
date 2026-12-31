@@ -6,7 +6,7 @@ import { Form, TAU, clamp01, lerp, smooth, bump, shade, blendHex, curve, tubeGri
 
 const SHAPE = { // how wide the chin, the jaw and the cheeks are, how far down the chin comes, how full the cheeks
   oval: { chin: 1, jaw: 1, cheek: 1, drop: 0, full: 0.5 }, round: { chin: 1.2, jaw: 1.09, cheek: 1.05, drop: 0.005, full: 1.2 },
-  heart: { chin: 0.82, jaw: 0.92, cheek: 1.02, drop: -0.001, full: 0.8 }, square: { chin: 1.42, jaw: 1.14, cheek: 1.01, drop: -0.001, full: 0.15 },
+  heart: { chin: 0.82, jaw: 0.955, cheek: 1.005, drop: -0.001, full: 0.8 }, square: { chin: 1.4, jaw: 1.095, cheek: 1, drop: -0.001, full: 0.15 },
 };
 const NOSE = { // where the tip is, how far it stands out, how wide it is there, how high the bridge
   button: [0.037, 0.0112, 0.0088, 0.0016], straight: [0.0345, 0.0142, 0.008, 0.005], broad: [0.035, 0.0122, 0.0116, 0.0024],
@@ -41,7 +41,7 @@ export function headShape(a, HY) {
     z += (bridge * smooth(0, 0.3, k) * (1 - k * 0.6) + (out - bridge * 0.4) * Math.pow(k, 2.3)) * under * Math.exp(-Math.pow(ax / lerp(0.0078, wide, k * k), lerp(2, 2.3, k)));
     z += (0.0012 + wide * 0.17) * bump((ax - wide * 0.96) / 0.0044) * bump((y - ty0 + 0.0006) / 0.0056);   // the wings of it
     z += 0.0026 * bump(x / 0.024) * bump((y - mouthY - 0.001) / 0.0145);                             // the mouth's own mound
-    const w = 0.0175 + (a.mouth === 'grin' ? 0.004 : 0), my = mouthY + smile * 0.004 * (ax / w) ** 2;
+    const w = 0.0175 + (a.mouth === 'grin' ? 0.004 : 0), my = mouthY + smile * 0.0055 * (ax / w) ** 2;
     if (a.mouth !== 'grin' && a.mouth !== 'wonder') z -= 0.0013 * bump(x / (w * 0.95)) * bump((y - my) / 0.002);
     z += lip * 0.0013 * bump(x / (w * 0.72)) * bump((y - my - 0.0042) / 0.0032) + lip * 0.0022 * bump(x / (w * 0.6)) * bump((y - my + 0.0052) / 0.0038);
     z -= 0.0016 * bump(x / 0.018) * bump((y + 0.0125) / 0.006);                                      // under the lip
@@ -93,7 +93,7 @@ export function buildHead(a, H, brushOf, fine = 1) {
       for (const k of [-0.8, 0, 0.8]) { const p = P(s * x, y + k * w * 0.62 - 0.001), q = P(s * (x + 0.006), y + k * w * 0.42 + 0.0016 * (1 - t * 1.4)); b.line(...p, ...q, (k ? hairD : shade(a.hairColor, -0.05)) + 'b8', 0.0017 * K); }
     }
     // the mouth
-    const my = H.mouthY, w = 0.0182, lipC = a.lipColor || blendHex(blendHex(skinC, '#b8404a', 0.46), shade(skinC, -0.25), 0.2), line = shade(blendHex(lipC, '#5a1c1c', 0.55), -0.18), bend = H.smile * 0.0058, paints = a.lipColor ? 1 : 0.72, fat = lerp(0.7, 1.25, clamp01((H.lip - 0.5) / 1.3));
+    const my = H.mouthY, w = 0.0182, lipC = a.lipColor || blendHex(blendHex(skinC, '#b8404a', 0.46), shade(skinC, -0.25), 0.2), line = shade(blendHex(lipC, '#5a1c1c', 0.55), -0.18), bend = H.smile * 0.0074, paints = a.lipColor ? 1 : 0.72, fat = lerp(0.7, 1.25, clamp01((H.lip - 0.5) / 1.3));
     const L = (n, f) => Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * 2 - 1; return P(t * w * (a.mouth === 'grin' ? 1.15 : 1), f(t)); });
     const mid = (t) => my + bend * t * t + (a.mouth === 'smirk' ? 0.0028 * t * (t > 0 ? 1.6 : 0.3) : 0);
     const upper = (t) => mid(t) + 0.0052 * fat * Math.pow(Math.max(0, 1 - Math.abs(t) ** 1.6), 0.8) * (1 - 0.26 * bump(t / 0.16)), lower = (t) => mid(t) - 0.0066 * fat * Math.pow(Math.max(0, 1 - t * t), 0.75);
