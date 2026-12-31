@@ -99,7 +99,7 @@ export async function createFireside({ stage, photoOf, onLost }) {
   let reach = 1.95, depth = 1.9;
   const aim = new THREE.Vector3();
   // (the bar and the notes lie over the picture: the fire stays in the middle of what they leave free)
-  const over = { right: 0, below: 0, seen: 0 }, room = stage.parentElement;
+  const over = { right: 0, below: 0, above: 0, cam: 0, seen: 0 }, room = stage.parentElement;
   function measure() {
     const S = stage.getBoundingClientRect(), lap = (q) => { const el = room?.querySelector(q); return el && !el.hidden ? el.getBoundingClientRect() : null; }, bar = lap('.gp-bar'), panel = lap('.gp-panel');
     over.below = bar ? clamp(S.bottom - bar.top, 0, S.height * 0.3) : 0; over.right = panel && panel.width < S.width * 0.6 ? clamp(S.right - panel.left, 0, S.width * 0.6) : 0;
@@ -107,8 +107,8 @@ export async function createFireside({ stage, photoOf, onLost }) {
   function placeCamera(dt) {
     if (!dt || over.seen++ % 4 === 0) measure();
     const W = stage.clientWidth || 1, H = stage.clientHeight || 1;
-    const free = W - over.right, tall = H - over.below, aspect = free / tall;
-    camera.aspect = W / H; camera.setViewOffset(W, H, over.right / 2, over.below / 2, W, H); camera.fov = aspect < 0.8 ? 54 : 40;
+    const free = W - over.right, tall = H - over.below - over.above, aspect = free / tall;
+    camera.aspect = W / H; camera.setViewOffset(W, H, over.right / 2, (over.below - over.above) / 2, W, H); camera.fov = aspect < 0.8 ? 54 : 40;
     const v = Math.tan((camera.fov * Math.PI) / 360), tilt = aspect < 0.8 ? 0.33 : 0.15 + Math.min(0.12, chairs.size * 0.01);
     // (far enough for the whole ring to fit across, the nearest being the widest, and from front to back)
     const fit = Math.max((reach + 0.42) / ((v * free) / H) + depth * (aspect < 0.8 ? 0.1 : 0.42), (depth * Math.sin(tilt) + 1.05) / ((v * tall) / H) + depth * 0.5, 4.6);
@@ -128,16 +128,16 @@ export async function createFireside({ stage, photoOf, onLost }) {
       const z = top.distanceTo(camera.position); top.project(camera); foot.project(camera);
       const x = ((top.x + 1) / 2) * W, y = ((1 - top.y) / 2) * H, low = ((1 - foot.y) / 2) * H;
       c.el.classList.toggle('there', !!p.body);
-      rows.push({ el: c.el, x, y, z, high: Math.max(30, low - y), wide: c.wide });
+      rows.push({ el: c.el, x, y, z, high: Math.max(30, low - y), wide: c.wide, cam: !!over.cam && !!c.el.querySelector('.gp-cam') });
       if (!c.wide || c.name !== c.el.firstChild.textContent) { c.name = c.el.firstChild.textContent; c.wide = c.el.firstChild.offsetWidth; }
     }
     // (nearest first; a name that would lie on another steps up over it)
     rows.sort((a, b) => a.z - b.z);
     const laid = [];
     rows.forEach((r, i) => {
-      const half = (r.wide || 60) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(112, r.y);
+      const cam = r.cam ? r.el.querySelector('.gp-cam').offsetWidth : 0, half = Math.max(r.wide || 60, cam) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(r.cam ? over.cam + 96 : over.above ? over.above + 34 : 112, r.y);
       for (let n = 0; n < 6; n++) { const hit = laid.find((q) => Math.abs(q.x - x) < q.half + half + 3 && y < q.y + 25 && y > q.y - q.high + 3); if (!hit) break; y = hit.y - hit.high + 2; }
-      laid.push({ x, y, half, high: r.el.querySelector('.gp-raised') ? 64 : 28, r });
+      laid.push({ x, y, half, high: (r.el.querySelector('.gp-raised') ? 64 : 28) + (r.cam ? over.cam : 0), r });
       const st = r.el.style; st.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; st.zIndex = String(30 - i);
       st.setProperty('--bw', `${Math.round(r.high * 0.8)}px`); st.setProperty('--bh', `${Math.round(r.high)}px`); st.setProperty('--by', `${(r.y - y).toFixed(1)}px`); st.setProperty('--bx', `${(r.x - x).toFixed(1)}px`);
     });
@@ -196,6 +196,8 @@ export async function createFireside({ stage, photoOf, onLost }) {
       last = performance.now(); ask = requestAnimationFrame(loop);
       return true;
     },
+    /** How much of the picture's top is taken (the gallery, a shared screen), and how tall a camera over a head is. */
+    room(above, cam) { over.above = above; over.cam = cam; },
     clear() { seat([]); },
   };
 }

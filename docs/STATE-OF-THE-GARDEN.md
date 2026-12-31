@@ -1,5 +1,16 @@
 # State of the Garden
 
+**31 Dec 2026 · The Garden Party as a full meeting place (in `dev` for review, not live).** Asked for by the team: 3D first with a still camera, a
+copy of what was said for everyone, erasing afterwards, cameras, and a shared screen in the sky.
+- **3D is how a fire opens**, as a still shot: nothing drifts, tilts or turns, and dragging does nothing. **Painted view** is one tap away and shows wherever 3D can't.
+- **Everyone leaves with their own copy**: what was said, the messages, the notes and a summary. Each person's own browser writes down only their voice, in English,
+  after they agree; no outside service hears anything. Names and odd words can be misheard, and anyone can take a line back.
+- **The party is erased** from the room server ten minutes after the last person leaves, or at once when its maker ends it. What stays: each person's copy in their own
+  browser, the group's name, notes someone sent to the group chat (30 days), and anything reported.
+- **Cameras**: up to 6 at a fire, in a gallery by default or over each person's head. **One shared screen** hangs in the sky (computers can share, phones can watch).
+  Cameras, screens and writing down are for groups, not the open Campfire Circle.
+- The page and the room server must go live together. Not yet tried: a real phone, Safari, Windows, two homes. See TECHNICAL "The Garden Party" and `server/README.md`.
+
 **31 Dec 2026 · What the Garden gives back (live, PR 60).** Asked for by the team: small, quiet ways through the Garden to
 its services, products, mission, giving jar and real-world work, with explainers and stock photographs.
 - `roots.html` is one page with everything on it: where money goes, five explainers (footprint, carbon removal, bees, seeds, wetlands), the
@@ -25,7 +36,7 @@ creation, without losing their charm.
 **31 Dec 2026 · The Garden Party in 3D (live, PR 58).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
 everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
 Its sky, mountains and shore are the campfire painting's own, moving a little and mirrored in the lake; the bar and notes lie over it like glass.
-A fire opens in this view from the next going-live, as a still shot (31 Dec); **Painted view** is one tap away and shows wherever 3D can't. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
+Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
 
 **31 Dec 2026 · The Garden Party: groups that meet at the fire (live, PR 58).** Asked for by the team: live gatherings with
 voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
@@ -34,7 +45,7 @@ voice, names overhead, who is talking, shared notes, and an easy way to send the
 - Voice goes straight between browsers and is never recorded. Notes are lines people type (notes, to-dos, decisions), kept 30 days.
 - **Voice is in Walk together too**, in every 3D place that has it: the name over whoever is talking lights up.
 - Runs on the room server from the same change (Durable Object migration v4, `Board`).
-- Not yet: a voice relay for strict networks (two secrets, see `server/README.md`), video, screen sharing, written transcripts.
+- Not yet: a voice relay for strict networks (two secrets, see `server/README.md`).
 
 **31 Dec 2026 · Joining takes only a name (live, PR 59).** Asked for by the team: make signing up, signing in and walking
 together as simple as they can be.

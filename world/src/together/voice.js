@@ -9,19 +9,33 @@
 //   voice.handle(type, m)      give it every message from the room; it takes what is its own
 //   voice.join({ mic })        come in, talking or only listening;  voice.leave()
 //   voice.setMic(on), voice.setHand(up)
-//   voice.of(s)                { on, mic, hand, talk, trouble } of someone here (your own s too)
+//   voice.setCam(stream), voice.setScreen(on), voice.picture(s, what)    cameras and a shared screen (below)
+//   voice.of(s)                { on, mic, pen, cam, screen, hand, talk, trouble } of someone here (your own s too)
 //   voice.hush()               someone was muted or unmuted: look again at whom to play
 export const VOICE_NOTE = 'Your voice goes straight to the others’ devices and is never recorded or kept. A direct line means their device can see your internet address, as in most calls.';
 export const VOICE_NOTE_RELAY = 'Your voice is sealed, passes through a relay, and is never recorded or kept.';
 export const canTalk = () => typeof RTCPeerConnection === 'function' && !!navigator.mediaDevices?.getUserMedia;
 
-export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTrouble = () => {}, quietFor = () => false }) {
+// Cameras and a shared screen (createVoice({ video: true }), the party page only) go the same way: straight to each other person
+// in the voice. Every line is made with room for both, so turning one on or off needs no new introduction. Each browser has to
+// send its picture once per person, so the picture gets smaller as the circle grows (`tune`), and the room allows six cameras.
+const VIDEO = ['cam', 'screen'];
+export const canShow = () => canTalk() && typeof RTCRtpSender === 'function';
+export const canShare = () => canShow() && !!navigator.mediaDevices.getDisplayMedia && !matchMedia('(pointer:coarse) and (hover:none)').matches;
+/** How a picture goes to each of n people: at most this many bits a second, this much smaller, this many frames. */
+export function shape(what, n) {
+  if (what === 'screen') return { maxBitrate: Math.round(Math.max(350e3, Math.min(1.8e6, 4e6 / n))), maxFramerate: n > 5 ? 8 : 12, scaleResolutionDownBy: n > 5 ? 1.5 : 1 };
+  return { maxBitrate: Math.round(Math.max(130e3, Math.min(700e3, 1.6e6 / n))), maxFramerate: n > 5 ? 15 : 24, scaleResolutionDownBy: n > 5 ? 2 : n > 2 ? 1.5 : 1 };
+}
+
+export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTrouble = () => {}, quietFor = () => false, video = false }) {
   const states = new Map(); // s -> { pub, v, talk }
   const peers = new Map(); // s -> { pc, sound, queue, waiting, tries }
-  let you = null, relayed = false, wish = null, mine = null, track = null, ears = null, ice = null, iceWait = null, hand = false, talking = false, joining = false;
+  let you = null, relayed = false, wish = null, mine = null, track = null, ears = null, ice = null, iceWait = null, hand = false, pen = false, talking = false, joining = false;
+  const shown = { cam: null, screen: null }; // (your own pictures while they're on)
 
   const changed = () => onChange();
-  const tell = (talk = talking) => send({ t: 'v', on: !!wish, mic: !!wish?.mic, hand, ...(talk ? { talk: true } : {}) });
+  const tell = (talk = talking) => send({ t: 'v', on: !!wish, mic: !!wish?.mic, hand, ...(pen ? { pen: true } : {}), ...(shown.cam ? { cam: true } : {}), ...(shown.screen ? { screen: true } : {}), ...(talk ? { talk: true } : {}) });
 
   // ---- your microphone, and whether you're speaking just now ------------------------------------------------------------
   async function openMic() {
@@ -69,14 +83,17 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
     if (p) return p;
     const pc = new RTCPeerConnection({ iceServers: ice?.servers || [], iceTransportPolicy: ice?.relay ? 'relay' : 'all' });
     const sound = new Audio(); sound.autoplay = true; sound.playsInline = true;
-    p = { pc, sound, sender: null, waiting: [], tries: 0, work: Promise.resolve(), trouble: false };
+    p = { pc, sound, sender: null, video: {}, got: {}, waiting: [], tries: 0, work: Promise.resolve(), trouble: false };
     peers.set(s, p);
     pc.onicecandidate = (e) => { if (e.candidate?.candidate) send({ t: 'rtc', to: s, d: { ice: { candidate: e.candidate.candidate, sdpMid: e.candidate.sdpMid, sdpMLineIndex: e.candidate.sdpMLineIndex } } }); };
-    pc.ontrack = (e) => { sound.srcObject = new MediaStream([e.track]); sound.muted = quietFor(states.get(s)?.pub); play(sound); };
+    pc.ontrack = (e) => {
+      if (e.track.kind === 'video') { const what = VIDEO[pc.getTransceivers().indexOf(e.transceiver) - 1]; if (what) { p.got[what] = new MediaStream([e.track]); changed(); } return; }
+      sound.srcObject = new MediaStream([e.track]); sound.muted = quietFor(states.get(s)?.pub); play(sound);
+    };
     pc.onconnectionstatechange = () => {
       if (peers.get(s) !== p) return;
       const st = pc.connectionState;
-      if (st === 'connected') { p.tries = 0; if (p.trouble) { p.trouble = false; changed(); } }
+      if (st === 'connected') { p.tries = 0; tune(); if (p.trouble) { p.trouble = false; changed(); } }
       else if (st === 'failed') {
         if (calls(s) && p.tries++ < 2) return void offer(s, true);
         p.trouble = true; changed();
@@ -92,7 +109,9 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
     const p = link(s);
     return inTurn(p, async () => {
       if (p.pc.signalingState === 'closed') return;
-      if (!p.sender) { const t = p.pc.addTransceiver('audio', { direction: 'sendrecv' }); p.sender = t.sender; await p.sender.replaceTrack(track); }
+      if (!p.sender) { const t = p.pc.addTransceiver('audio', { direction: 'sendrecv' }); p.sender = t.sender; await p.sender.replaceTrack(track);
+        if (video) for (const what of VIDEO) { const v = p.pc.addTransceiver('video', { direction: 'sendrecv' }); slim(v); p.video[what] = v.sender; await v.sender.replaceTrack(trackOf(what)); }
+      }
       await p.pc.setLocalDescription(await p.pc.createOffer({ iceRestart: restart }));
       send({ t: 'rtc', to: s, d: thrifty(p.pc.localDescription) });
     });
@@ -105,7 +124,9 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
       return inTurn(p, async () => {
         await p.pc.setRemoteDescription(d);
         const t = p.pc.getTransceivers()[0];
-        if (t && !p.sender) { t.direction = 'sendrecv'; p.sender = t.sender; await p.sender.replaceTrack(track); }
+        if (t && !p.sender) { t.direction = 'sendrecv'; p.sender = t.sender; await p.sender.replaceTrack(track);
+          if (video) for (const [i, what] of VIDEO.entries()) { const v = p.pc.getTransceivers()[i + 1]; if (v?.receiver.track.kind === 'video') { v.direction = 'sendrecv'; slim(v); p.video[what] = v.sender; await v.sender.replaceTrack(trackOf(what)); } }
+        }
         for (const c of p.waiting.splice(0)) await p.pc.addIceCandidate(c).catch(() => {});
         await p.pc.setLocalDescription(await p.pc.createAnswer());
         send({ t: 'rtc', to: s, d: thrifty(p.pc.localDescription) });
@@ -120,8 +141,31 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
     });
     if (d.ice) return inTurn(p, async () => { if (p.pc.remoteDescription) await p.pc.addIceCandidate(d.ice).catch(() => {}); else p.waiting.push(d.ice); });
   }
-  function unlink(s) { const p = peers.get(s); if (!p) return; peers.delete(s); p.pc.onconnectionstatechange = null; p.pc.close(); p.sound.srcObject = null; }
+  function unlink(s) { const p = peers.get(s); if (!p) return; peers.delete(s); p.pc.onconnectionstatechange = null; p.pc.close(); p.sound.srcObject = null; tune(); }
   const unlinkAll = () => { for (const s of [...peers.keys()]) unlink(s); };
+
+  // ---- your camera and your screen ---------------------------------------------------------------------------------------------
+  const trackOf = (what) => shown[what]?.getVideoTracks()[0] || null;
+  /** (the two kinds of picture every browser knows, so that an introduction stays short) */
+  function slim(t) {
+    try { const all = RTCRtpReceiver.getCapabilities('video').codecs, h = all.filter((c) => /h264/i.test(c.mimeType)).slice(0, 2), few = [...all.filter((c) => /vp8/i.test(c.mimeType)), ...h, ...all.filter((c) => /rtx/i.test(c.mimeType))]; if (few.length) t.setCodecPreferences(few); } catch {}
+  }
+  /** The more people a picture goes to, the smaller each one is, so a home line and a small computer can carry it. */
+  function tune() {
+    const n = Math.max(1, peers.size);
+    for (const p of peers.values()) for (const what of VIDEO) {
+      const s = p.video[what]; if (!s || !shown[what]) continue;
+      try { const x = s.getParameters(); if (!x.encodings?.length) continue; Object.assign(x.encodings[0], shape(what, n)); x.degradationPreference = what === 'screen' ? 'maintain-resolution' : 'balanced'; s.setParameters(x).catch(() => {}); } catch {}
+    }
+  }
+  function show(what, stream) {
+    const was = shown[what]; if (was === stream) return;
+    shown[what] = stream; for (const t of was?.getTracks() || []) { t.onended = null; t.stop(); }
+    const t = trackOf(what);
+    if (t) { t.contentHint = what === 'screen' ? 'detail' : 'motion'; t.onended = () => { if (shown[what] === stream) { show(what, null); if (what === 'cam') onTrouble('cam-gone'); } }; }
+    for (const p of peers.values()) p.video[what]?.replaceTrack(t).catch(() => {});
+    tune(); if (wish && !iceWait) tell(); changed(); // (while you're still coming in, `begin` tells them)
+  }
 
   // a browser may hold sound back until the page is touched
   const held = new Set();
@@ -168,6 +212,7 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
           return;
         }
         case 'ice': ice = { servers: Array.isArray(m.servers) ? m.servers : [], relay: !!m.relay }; iceWait?.(); return;
+        case 'nocam': if (VIDEO.includes(m.what) && shown[m.what]) { show(m.what, null); onTrouble('no-' + m.what, m.max); } return;
         case 'vfull': end(); onTrouble('full', m.max); return changed();
         case 'hushed': if (wish) { end(); changed(); } return;
         case 'rtc': heard(m.s, m.d); return;
@@ -189,10 +234,28 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
       wish.mic = on; if (!on) talk(false); tell(); changed();
     },
     setHand(up) { hand = up; tell(); changed(); },
-    of(s) { const x = states.get(s); return { on: !!x?.v?.on, mic: !!x?.v?.mic, hand: x?.v?.hand || 0, talk: !!x?.talk, trouble: !!peers.get(s)?.trouble }; },
+    /** Your camera, once you've seen yourself in it: the stream to show, or null to stop. Only while you're in the voice. */
+    setCam(stream) { if (stream && !wish) { for (const t of stream.getTracks()) t.stop(); return; } show('cam', stream); },
+    /** Your screen: the browser asks which part. Resolves false when you change your mind. */
+    async setScreen(on) {
+      if (!on) return show('screen', null), true;
+      if (!wish) return false;
+      let stream;
+      try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { max: 1920 }, height: { max: 1200 }, frameRate: { max: 15 } }, audio: false }); }
+      catch (e) { if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return false; throw e; }
+      if (!wish) { for (const t of stream.getTracks()) t.stop(); return false; }
+      show('screen', stream); return true;
+    },
+    /** The picture of someone here ('cam' or 'screen'), your own too, or null. */
+    picture(s, what) { return s === you ? shown[what] : states.get(s)?.v?.[what] ? peers.get(s)?.got[what] || null : null; },
+    /** Whether your words are being written down (pen.js): the others see it. */
+    setPen(on) { if (pen === !!on) return; pen = !!on; if (wish) tell(); },
+    of(s) { const x = states.get(s); return { on: !!x?.v?.on, mic: !!x?.v?.mic, pen: !!x?.v?.pen, cam: s === you ? !!shown.cam : !!x?.v?.cam, screen: s === you ? !!shown.screen : !!x?.v?.screen, hand: x?.v?.hand || 0, talk: !!x?.talk, trouble: !!peers.get(s)?.trouble }; },
     hush() { for (const [s, p] of peers) p.sound.muted = quietFor(states.get(s)?.pub); },
     /** Someone blocked: the line to them ends at once. */
     drop: unlink,
+    /** Your own microphone while you're in the voice, for the pen. */
+    get stream() { return track?.readyState === 'live' ? mine : null; },
     get on() { return !!wish; }, get ready() { return !!wish && !!states.get(you)?.v?.on; }, get mic() { return !!wish?.mic; }, get hand() { return hand; }, get relay() { return relayed; },
     get lines() { return [...peers.values()].map((p) => p.pc.connectionState); },
     close() { end(); removeEventListener('pointerdown', touched); removeEventListener('keydown', touched); },
@@ -203,5 +266,6 @@ export function createVoice({ send, onChange = () => {}, onTalk = () => {}, onTr
     const me = states.get(you); if (me) me.talk = false;
     for (const t of mine?.getTracks() || []) { t.onended = null; t.stop(); }
     mine = track = null; held.clear();
+    for (const what of VIDEO) { for (const t of shown[what]?.getTracks() || []) { t.onended = null; t.stop(); } shown[what] = null; }
   }
 }

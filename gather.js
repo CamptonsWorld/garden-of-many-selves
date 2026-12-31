@@ -8,9 +8,15 @@
 //   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle;  ?3d=0  in the painted view
 // A fire opens in the 3D view (world/src/together/fireside.js), a picture behind the names, panels and buttons. The painted
 // fire shows while it loads, where there is no 3D, and for anyone who chooses it (remembered on their device).
+// What's said at a group's fire is written down by each speaker's own browser (pen.js), if they agree, and everyone who is
+// there keeps their own copy (keepsake.js). The room passes those words on and never stores them, and what it stores of the
+// notes and messages is sealed and goes when the party does (server/src/index.js, "A fire's page").
 import { ROOMS } from './world/src/together/config.js';
 import { connect, roomsAddress } from './world/src/together/net.js';
-import { createVoice, canTalk, VOICE_NOTE, VOICE_NOTE_RELAY } from './world/src/together/voice.js';
+import { createVoice, canTalk, canShow, canShare, VOICE_NOTE, VOICE_NOTE_RELAY } from './world/src/together/voice.js';
+import { createPen, canWrite } from './world/src/together/pen.js';
+import { createPictures } from './world/src/together/pictures.js';
+import * as K from './world/src/together/keepsake.js';
 import * as F from './ui/friends.js';
 
 const G = window.GardenProfile, $ = (id) => document.getElementById(id), base = roomsAddress(ROOMS);
@@ -38,6 +44,10 @@ const ICON = {
   heart: '<path d="M12 19.5S4.5 15 4.5 9.5A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7.5 1.5C19.5 15 12 19.5 12 19.5z"/>',
   notes: '<path d="M6 3.5h9l4 4v13H6zM15 3.5v4h4M9 12h7M9 16h5"/>',
   chat: '<path d="M20 11.5a7.5 7.5 0 0 1-11 6.600L4.5 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/>',
+  cam: '<rect x="3" y="6.5" width="12.5" height="11" rx="3"/><path d="M15.5 11l5-3v8l-5-3"/>',
+  camoff: '<path d="M8 6.5h4.5a3 3 0 0 1 3 3V11l5-3v8l-3-1.800M15 17a3 3 0 0 1-2 .5H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 1.500-2.600M4 4l16 16"/>',
+  share: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M12 14V8M9 10.500L12 7.6l3 2.900M8.500 20h7"/>',
+  big: '<path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15"/>',
   more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.2"/>',
   leave: '<path d="M14 4h3.5A1.5 1.5 0 0 1 19 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 8l-4 4 4 4M6 12h9"/>',
   invite: '<circle cx="9.5" cy="8" r="3.6"/><path d="M3 19.5c.4-3.4 3-5.5 6.5-5.5s6.1 2.1 6.5 5.5M18.5 7.5v6M15.5 10.5h6"/>',
@@ -65,6 +75,7 @@ const q = new URLSearchParams(location.search);
 let place = null; // { code } while at a fire ('' is the Campfire Circle), null in the lobby
 let making = null; // what a new group will be called, until its room has heard
 let line = null, group = null, notes = [], timer = null, rest = 0, panel = '', kind = 'note', lastPage = '', unread = { notes: 0, chat: 0 };
+let copy = null, agreed = null, told = false, ending = false; // (your own copy; whether your words may be written down: null until you've said)
 const people = new Map(), seats = new Map(); // s -> { pub, card }, s -> its element
 const me = () => G.profile();
 const quiet = (pub) => !!pub && (me()?.muted.includes(pub) || me()?.blocked.includes(pub));
@@ -75,10 +86,46 @@ const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?cir
 
 const voice = createVoice({
   send: (m) => !!line?.send(m), quietFor: quiet,
-  onChange: () => { paintTalk(); paintSeats(); if (panel === 'people') paintPeople(); stayAwake(); },
-  onTalk: (s, on) => { seats.get(s)?.classList.toggle('talk', on); round?.talk(s, on); paintState(); },
-  onTrouble: (why, n) => toast(why === 'full' ? `${n} people are talking already. You can listen in as soon as someone steps out, and write in the chat.` : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'),
+  video: true,
+  onChange: () => { useThePen(); paintTalk(); paintPen(); paintSeats(); if (panel === 'people') paintPeople(); stayAwake(); },
+  onTalk: (s, on) => { seats.get(s)?.classList.toggle('talk', on); pictures.talk(s, on); round?.talk(s, on); paintState(); },
+  onTrouble: (why, n) => toast(why === 'full' ? `${n} people are talking already. You can listen in as soon as someone steps out, and write in the chat.` : why === 'no-cam' ? `${n} cameras are on already, which is as many as this fire can carry. Yours can come on when one goes off.` : why === 'no-screen' ? 'Someone is sharing a screen already. You can share when they stop.' : why === 'cam-gone' ? 'Your camera stopped.' : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'),
 });
+
+// ---- the pen: your words, written down here and passed on ----------------------------------------------------------------------
+const pen = createPen({
+  onLine(text, at) {
+    if (!copy || !line || !agreed) return;
+    const id = newId(), ago = Math.max(0, Date.now() - at);
+    line.send({ t: 'say', id, text, ago }); // (someone who comes back after their line dropped asks for these again)
+    heardSaid({ id, pub: me().pub, by: nameOf(G.publicCard()), text, at: line.serverNow() - ago, how: 'said' });
+  },
+  onState(s) { if (s === 'broken') { voice.setPen(false); toast('This browser couldn’t write your words down, so they won’t be in the copies.'); } paintPen(); },
+});
+function useThePen() {
+  const on = !!place?.code && agreed === true && voice.mic && !!voice.stream && pen.state !== 'broken';
+  if (on) pen.write(voice.stream); else pen.rest();
+  voice.setPen(!!place?.code && agreed === true && voice.on && pen.state !== 'broken');
+}
+function heardSaid(l) { if (copy?.add(l)) { if (panel === 'words') paintWords(true); } }
+const wrote = (m, pub, card) => { if (copy && !m.note && typeof m.text === 'string' && (m.at || Date.now()) >= copy.data.at - 2000) heardSaid({ id: m.id, pub, by: nameOf(card), text: m.text, at: m.at || Date.now(), how: 'wrote' }); };
+function writers() { return [...(voice.of(line?.you).pen ? ['You'] : []), ...[...people].filter(([s, x]) => voice.of(s).pen && !quiet(x.pub)).map(([, x]) => nameOf(x.card))]; }
+function paintPen() {
+  const b = $('gp-pen'), n = place?.code ? writers().length : 0; b.hidden = !n;
+  if (n) { fill(b, icon('pen'), h('span', { text: 'Writing it down' })); b.setAttribute('aria-label', 'What’s said is being written down. See it'); if (!told && agreed === null) { told = true; toast('What’s said here is being written down, so everyone gets a copy at the end.'); } }
+  if (panel === 'words') paintWords();
+}
+function paintWords(added) {
+  const ol = $('gp-words'), low = added && ol.scrollHeight - ol.scrollTop - ol.clientHeight < 120, was = ol.scrollTop, mine = me()?.pub, list = copy?.data.lines.filter((l) => !quiet(l.pub)) || [];
+  let last = '';
+  fill(ol, list.length ? list.map((l) => { const again = last === l.pub + l.how; last = l.pub + l.how; return h('li', { 'data-id': l.id }, h('div', again ? null : h('b', { text: `${l.pub === mine ? 'You' : l.by}${l.how === 'wrote' ? ' wrote' : ''}` }), h('p', { text: l.text })),
+    l.pub === mine && l.how === 'said' ? h('button.gp-icon', { type: 'button', 'aria-label': `Take back: ${l.text}`, title: 'Take this back', onclick: () => { copy.drop(l.id, mine); line?.send({ t: 'unsay', id: l.id }); paintWords(); } }, icon('x')) : null); })
+    : h('li.gp-none', { text: 'Nothing said yet. Words appear here a moment after someone speaks.' }));
+  ol.scrollTop = low || !was ? 1e6 : was;
+  $('gp-mine').hidden = !voice.on; $('gp-mine').textContent = agreed ? 'Stop writing my words' : 'Write my words down too';
+  $('gp-pen-state').textContent = agreed && pen.state === 'opening' ? 'The pen is getting ready. What you say now will still be written.' : 'Each browser writes down only its own person, in English, and can mishear. You can take back any line of yours.';
+}
+function allowPen(ok) { agreed = ok && canWrite(); useThePen(); if (!agreed) pen.finish(0); paintPen(); if (ok && !agreed) toast('This browser can’t write words down, so yours won’t be in the copies.'); }
 
 // ---- the lobby ---------------------------------------------------------------------------------------------------------------
 let board = null, boardTimer = 0;
@@ -103,6 +150,8 @@ function paintFires() {
     open.filter((g) => !mine.includes(g.code)).map((g) => fireRow({ code: g.code, name: String(g.name || 'A group'), sub: String(g.about || 'Open to anyone at the party'), n: g.n, voice: g.voice })),
     mine.length ? h('li', h('h2', { text: 'Your groups' })) : null,
     mine.map((c) => fireRow({ code: c, name: names[c] || c, sub: '', n: live.get(c)?.n, voice: live.get(c)?.voice, art: 'campfire-room-small' })));
+  const kept = K.copies(); $('gp-copies').hidden = !kept.length;
+  fill($('gp-copy-list'), kept.map((c) => h('li', h('button.gp-kept', { type: 'button', onclick: () => showCopy(c) }, icon('notes'), h('span', h('b', { text: c.title }), h('small', { text: new Date(c.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) }))))));
 }
 function lobby(text) {
   place = null; group = null; making = null;
@@ -135,19 +184,23 @@ function go(code, fresh = null) {
 // ---- at the fire ---------------------------------------------------------------------------------------------------------------
 function sitDown() {
   document.body.dataset.view = 'room'; $('gp-lobby').hidden = true; $('gp-room').hidden = false;
+  copy = null; agreed = null; told = false; ending = false;
   group = null; notes = []; timer = null; rest = 0; lastPage = ''; unread = { notes: 0, chat: 0 };
   $('gp-chat').replaceChildren(); $('gp-seats').replaceChildren(); seats.clear(); people.clear();
   $('gp-b-notes').hidden = !place.code;
   if (place.code) keep({ circles: [place.code, ...circles().filter((c) => c !== place.code)].slice(0, 8) });
   showPanel(matchMedia('(min-width:821px)').matches ? (place.code ? 'notes' : 'chat') : '');
   paintAll(); say('Finding the fire…'); paintView();
-  const l = connect({ base, place: 'chat', circle: place.code, stay: true, on: (type, m) => { if (!line || l === line) hear(type, m); } });
+  const code = place.code, hello = code ? { fire: true, get key() { return copy?.data.key || K.keyFor(code); } } : {};
+  const l = connect({ base, place: 'chat', circle: code, stay: true, hello, on: (type, m) => { if (!line || l === line) hear(type, m); } });
   line = l;
   if (wants3d()) enter3d();
 }
-function getUp(text) {
+function getUp(text, over = false) {
+  const mine = copy?.close(over); copy = null; agreed = null;
   voice.leave(); const l = line; line = null; l?.close(); leave3d();
-  people.clear(); stayAwake(); closePops(); lobby(text);
+  people.clear(); stayAwake(); closePops(); paintPen(); pictures.clear(); lobby(text);
+  if (mine && !K.empty(mine)) showCopy(mine, true);
 }
 let status = '';
 const say = (t) => { status = t; paintState(); };
@@ -159,12 +212,21 @@ function hear(type, m) {
       else if (m.state === 'waiting') say(`Lost the others for a moment. Trying again in ${m.seconds} s`);
       else if (m.state === 'moved') getUp('You’re at the fire, or in this chat, in another tab.');
       else if (m.state === 'nokey') getUp('The fire didn’t know you just now. Try reloading the page.');
+      else if (m.state === 'refused' && ending) return;
       else if (m.state === 'refused') getUp(m.why === 'out' ? 'You were asked to leave this group for today.' : 'The fire didn’t know you just now. Try reloading the page.');
       else if (m.state === 'open') say('');
       return;
     case 'welcome': {
       people.clear(); for (const x of m.peers) people.set(x.s, { pub: x.pub, card: x.card });
       group = m.group || null; notes = (Array.isArray(m.notes) ? m.notes : []).filter(goodNote); setTimer(m.timer, m.now);
+      if (place.code && m.key) {
+        const gap = copy ? Math.max(0, Date.now() - copy.data.seen) : 0;
+        if (copy) copy.data.key = m.key; else copy = K.openCopy({ code: place.code, key: m.key, title: title() });
+        copy.met(me().pub, nameOf(G.publicCard())); for (const x of m.peers) if (!quiet(x.pub)) copy.met(x.pub, nameOf(x.card));
+        for (const r of m.recent || []) if (r.id && !quiet(r.pub)) wrote(r, r.pub, r.card);
+        // (what the others said while your line was down: each of them still has their own words)
+        const away = gap || copy.gap; copy.set({ notes: [...(copy.data.before || []), ...notes] }); if (m.back && away) line.send({ t: 'missed', ago: away + 15e3 });
+      }
       if (making) { line.send({ t: 'group', name: making.name, open: making.open }); making = null; if (matchMedia('(min-width:821px)').matches) invite(); }
       remember();
       $('gp-chat').replaceChildren();
@@ -173,23 +235,33 @@ function hear(type, m) {
       paintAll(); $('gp-chat').scrollTop = 1e6;
       return;
     }
-    case 'gone': people.clear(); paintSeats(); return;
-    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); paintSeats(); paintState(); if (panel === 'people') paintPeople(); if (!quiet(m.pub)) toast(`${nameOf(m.card)} sat down.`); return;
-    case 'leave': people.delete(m.s); paintSeats(); paintState(); if (panel === 'people') paintPeople(); return;
+    case 'gone': copy?.here(); people.clear(); paintSeats(); paintPen(); return;
+    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); if (!quiet(m.pub)) copy?.met(m.pub, nameOf(m.card)); paintSeats(); paintState(); if (panel === 'people') paintPeople(); if (!quiet(m.pub)) toast(`${nameOf(m.card)} sat down.`); return;
+    case 'leave': people.delete(m.s); paintPen(); paintSeats(); paintState(); if (panel === 'people') paintPeople(); return;
     case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; repaint(x.pub); } return; }
     case 'pic': repaint(m.pub); return;
-    case 'c': { const x = people.get(m.s); if (x && !quiet(x.pub)) { message({ ...m, pub: x.pub, card: x.card }); if (!m.note) bubble(m.s, m.text); } return; }
+    case 'c': { const x = people.get(m.s); if (x && !quiet(x.pub)) { message({ ...m, pub: x.pub, card: x.card }); wrote(m, x.pub, x.card); if (!m.note) bubble(m.s, m.text); } return; }
     case 'e': { const x = people.get(m.s); if (x && !quiet(x.pub)) { float(m.s, GLYPH[m.e]); round?.gesture(m.s, m.e); } return; }
-    case 'group': if (m.group) { group = m.group; remember(); paintHead(); paintNotes(); paintMore(); } return;
+    case 'say': { const x = people.get(m.s); if (x && !quiet(x.pub) && MID.test(m.id || '') && typeof m.text === 'string') heardSaid({ id: m.id, pub: x.pub, by: nameOf(x.card), text: m.text, at: m.at, how: 'said' }); return; }
+    case 'unsay': copy?.drop(m.id, m.pub); if (panel === 'words') paintWords(); return;
+    case 'missed': { // someone's line dropped for a while: your own words from meanwhile, handed to them
+      const now = line.serverNow(), mine = (copy?.data.lines || []).filter((l) => l.pub === me().pub && l.how === 'said' && l.at > now - m.ago).slice(-600);
+      for (let i = 0; i < mine.length; i += 15) line.send({ t: 'fill', to: m.s, lines: mine.slice(i, i + 15).map((l) => ({ id: l.id, text: l.text, ago: now - l.at })) });
+      return;
+    }
+    case 'fill': if (!quiet(m.pub)) for (const l of m.lines || []) heardSaid({ id: l.id, pub: m.pub, by: String(m.name || 'Someone'), text: String(l.text), at: l.at, how: 'said' }); return;
+    case 'closing': closing(m.by); return;
+    case 'over': getUp('The party is over. Until next time.', true); return;
+    case 'group': if (m.group) { group = m.group; copy?.set({ title: title() }); remember(); paintHead(); paintNotes(); paintMore(); } return;
     case 'n':
-      if (m.clear) { notes = []; toast('A fresh page.'); }
+      if (m.clear) { copy?.set({ before: [...(copy.data.before || []), ...notes] }); notes = []; toast('A fresh page.'); }
       else if (m.drop) notes = notes.filter((n) => n.id !== m.drop);
       else if (goodNote(m.line) && !me().blocked.includes(m.line.pub)) {
         const i = notes.findIndex((n) => n.id === m.line.id);
         if (i >= 0) notes[i] = m.line; else { notes.push(m.line); if (panel !== 'notes' && m.line.pub !== me().pub) { unread.notes++; paintDots(); } }
-        paintNotes(i < 0); return;
+        copy?.set({ notes: [...(copy.data.before || []), ...notes] }); paintNotes(i < 0); return;
       }
-      paintNotes(); return;
+      copy?.set({ notes: [...(copy.data.before || []), ...notes] }); paintNotes(); return;
     case 'nfull': toast('This page is full. Send it to the chat, then start a new one.'); return;
     case 'timer': setTimer(m.timer, m.now); toast(m.timer ? `${m.by} set ${m.timer.min} minutes.` : 'The timer is off.'); return;
     case 'hushed': resting(m.until); return;
@@ -230,21 +302,30 @@ function paintSeats() {
     el.classList.toggle('far', !mine && voice.on && !v.on);
     const muted = quiet(pub) || (v.on && !v.mic);
     fill(el.firstChild, card.ai ? h('i', { text: 'AI' }) : null, h('span', { text: name }), muted ? Object.assign(h('b.off', icon('micoff'))) : v.on ? icon('mic') : null);
-    el.children[1].setAttribute('aria-label', `${name}${mine ? ': change your picture or name' : ''}${v.on ? (v.mic ? ', in the voice' : ', muted') : ''}${v.trouble ? ', can’t be reached by voice' : ''}${v.hand ? ', hand up' : ''}`);
+    el.children[1].setAttribute('aria-label', `${name}${mine ? ': change your picture or name' : ''}${v.on ? (v.mic ? ', in the voice' : ', muted') : ''}${place.code && v.on && v.mic && !v.pen ? ', not written down' : ''}${v.trouble ? ', can’t be reached by voice' : ''}${v.hand ? ', hand up' : ''}`);
     el.querySelector('.gp-raised')?.remove();
     if (v.hand) el.append(h('span.gp-raised', { 'aria-hidden': 'true' }, icon('hand'), hands.length > 1 ? String(hands.indexOf(s) + 1) : ''));
   }
   if (round) round.seat(list.map(([s, pub, card]) => ({ s, pub, card, el: seats.get(s), talk: voice.of(s).talk, hand: !!voice.of(s).hand, quiet: quiet(pub) })));
   else arrange(list.map(([s]) => seats.get(s)));
+  paintPictures();
   requestAnimationFrame(() => requestAnimationFrame(() => $('gp-seats').querySelectorAll('.new').forEach((el) => el.classList.remove('new'))));
 }
 function arrange(els = [...seats.values()]) {
+  // (room at the top for the gallery, a shared screen or cameras over heads)
+  const over = taken.above ? taken.above + 62 : 118 + taken.cam;
   const st = $('gp-stage'), W = st.clientWidth, H = st.clientHeight, n = els.length;
   if (round || !W || !H || !n) return;
   // (where the painted fire is, however the painting is cut)
   const k = Math.max(W / 1670, H / 941), fx = W / 2 - 0.004 * 1670 * k, fy = H - 941 * k * 0.29;
   st.style.setProperty('--fx', `${fx}px`); st.style.setProperty('--fy', `${fy}px`);
-  const top = 118, low = H - 46, cy = Math.min(fy, (top + low) / 2 + (low - top) * 0.12);
+  // (under a big shared screen there's room for one row)
+  if (taken.above && H - over < 190) {
+    const wide = Math.min(W - 40, n * 150), size = Math.max(34, Math.min(64, (wide / n) * 0.7, (H - taken.above) * 0.5));
+    els.forEach((el, i) => { el.style.setProperty('--s', `${Math.round(size)}px`); el.style.transform = `translate(${Math.round(W / 2 - wide / 2 + (wide / n) * (i + 0.5))}px, ${Math.round(Math.min(H - size / 2 - 8, taken.above + 40 + size / 2))}px)`; el.style.zIndex = '10'; });
+    return;
+  }
+  const top = Math.min(over, H - 130), low = H - 46, cy = Math.min(fy, (top + low) / 2 + (low - top) * 0.12);
   const rx = Math.min(W / 2 - 52, 460), up = Math.max(30, cy - top), down = Math.max(30, low - cy);
   // (a tall narrow picture with many people has room above and below, so the ring stands up)
   const tall = rx < 230 && n > 5, ry = (sin) => (sin > 0 ? Math.min(down, rx * (tall ? 1.15 : 0.5)) : Math.min(up, rx * (tall ? 1.35 : 0.46)));
@@ -286,8 +367,8 @@ async function enter3d() {
       made3d = await createFireside({ stage: $('gp-stage'), photoOf: (pub) => (pub === me()?.pub ? G.photo() : line?.pics.get(pub) || ''), onLost: () => { leave3d(); made3d = null; toast('The 3D view stopped, so here is the painted fire.'); } });
     }
     if (!place || !line) return paintView();
-    round = made3d; paintSeats();
-    if (await round.start() && place) document.body.dataset.look = '3d'; else leave3d();
+    round = made3d; round.room(taken.above, taken.cam); paintSeats();
+    if (await round.start() && place) { document.body.dataset.look = '3d'; pictures.lay(); } else leave3d();
   } catch (e) { console.warn('[party] 3D', e); leave3d(); made3d = null; if (settings().fire3d) toast('3D couldn’t open here, so here is the painted fire.'); }
   paintView();
 }
@@ -296,7 +377,7 @@ function leave3d() {
   if (!round) return;
   const r = round; round = null; r.stop(); r.clear();
   for (const el of seats.values()) { el.removeAttribute('style'); el.classList.remove('there'); }
-  arrange(); paintView();
+  arrange(); paintView(); pictures.lay();
 }
 $('gp-view').onclick = () => { if (round) { keep({ fire3d: false }); leave3d(); asked3d = true; paintView(); } else { keep({ fire3d: true }); enter3d(); } };
 
@@ -308,25 +389,78 @@ function paintTalk() {
   else if (voice.mic) { b.dataset.mic = 'on'; tool('gp-talk', 'mic', 'Mute'); }
   else { b.dataset.mic = 'off'; tool('gp-talk', 'micoff', 'Unmute'); }
   b.disabled = !!rest;
+  const cam = $('gp-cam'), show = $('gp-share'), on = voice.of(line?.you);
+  cam.hidden = !place?.code || !canShow(); cam.disabled = !!rest; cam.setAttribute('aria-pressed', String(on.cam)); tool('gp-cam', on.cam ? 'cam' : 'camoff', 'Camera');
+  show.hidden = !place?.code || !canShare(); show.disabled = !!rest; show.setAttribute('aria-pressed', String(on.screen)); tool('gp-share', 'share', on.screen ? 'Stop' : 'Share');
   $('gp-hand').setAttribute('aria-pressed', String(voice.hand)); tool('gp-hand', 'hand', voice.hand ? 'Lower' : 'Hand');
 }
 $('gp-talk').onclick = () => {
   if (!line?.open) return toast('Still finding the fire. Try again in a moment.');
   if (voice.on) return setMic(!voice.mic);
   if (!canTalk()) return toast('This browser can’t do voice here. You can still write in the chat and the notes.');
+  if (place.code) return askTalk();
   if (settings().voiceOk) return talk(true);
   ask('Talk with the others', h('p', { text: voice.relay ? VOICE_NOTE_RELAY : VOICE_NOTE }), h('p', { text: 'Your browser will ask for your microphone.' }),
     h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Talk', onclick: () => { $('gp-ask').close(); keep({ voiceOk: true }); talk(true); } }), h('button.button', { type: 'button', text: 'Just listen', onclick: () => { $('gp-ask').close(); talk(false); } })));
+};
+/** Before anyone's first word at a group's fire: that it's written down, who gets it, and a way to say no. */
+function askTalk() {
+  const go = (ok) => { $('gp-ask').close(); allowPen(ok); if (voice.on) setMic(true); else talk(true); };
+  ask('Before you talk', h('p', { text: canWrite() ? 'What you say is written down by your own browser, and everyone at this fire keeps a copy. You can say no, stop at any time, or take back a line.' : 'What people say here is written down, and everyone at this fire keeps a copy. This browser can’t write yours, so your words won’t be in it.' }),
+    h('p', { text: voice.relay ? 'Your voice itself is sealed, passes through a relay, and is never recorded.' : 'Your voice itself goes straight to the others’ devices and is never recorded. A direct line means their device can see your internet address, as in most calls.' }),
+    canWrite() ? h('p.gp-fine', { text: 'The first time, writing it down fetches about 35 MB. It understands English.' }) : null,
+    h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Talk', onclick: () => go(canWrite()) }), canWrite() ? h('button.button', { type: 'button', text: 'Talk, but don’t write my words', onclick: () => go(false) }) : null,
+      voice.on ? null : h('button.button', { type: 'button', text: 'Just listen', onclick: () => { $('gp-ask').close(); talk(false); } })));
+}
+// ---- cameras and a shared screen (pictures.js) ---------------------------------------------------------------------------------
+const taken = { above: 0, cam: 0 };
+const pictures = createPictures({ stage: $('gp-stage'), room: $('gp-room'), icon, onJoin: () => $('gp-talk').click(), onStop: () => voice.setScreen(false),
+  onRoom(above, cam) { if (taken.above === above && taken.cam === cam) return; Object.assign(taken, { above, cam }); round?.room(above, cam); arrange(); } });
+const atHeads = () => settings().cams === 'heads';
+function paintPictures() {
+  if (!place || !line) return;
+  const all = [[line.you, me()?.pub, G.publicCard()], ...[...people].map(([s, x]) => [s, x.pub, x.card])].filter(([, pub]) => !quiet(pub)), mine = (s) => s === line.you;
+  const cams = all.filter(([s]) => voice.of(s).cam), scr = all.find(([s]) => voice.of(s).screen), inside = voice.on, shot = scr && voice.picture(scr[0], 'screen');
+  pictures.paint({
+    list: inside ? cams.map(([s, , card]) => ({ s, name: mine(s) ? 'You' : nameOf(card), mine: mine(s), talk: voice.of(s).talk, muted: !voice.of(s).mic, stream: voice.picture(s, 'cam'), seat: seats.get(s) })) : [],
+    screen: inside && scr ? { name: nameOf(scr[2]), mine: mine(scr[0]), stream: shot, whole: shot?.getVideoTracks()[0]?.getSettings?.().displaySurface === 'monitor' } : null,
+    heads: atHeads(), unseen: inside ? 0 : cams.length + (scr ? 1 : 0),
+  });
+  const b = $('gp-cams'); b.hidden = !inside || !cams.length; b.textContent = atHeads() ? 'Gallery' : 'Over heads'; b.title = atHeads() ? 'Show the cameras in a gallery' : 'Show each camera over that person’s head';
+}
+$('gp-cams').onclick = () => { keep({ cams: atHeads() ? 'gallery' : 'heads' }); paintPictures(); };
+const SEEN = () => (voice.relay ? 'Your picture is sealed, passes through a relay, and the Garden never records it.' : 'Your picture goes straight to the others’ devices, and the Garden never records it. A direct line means their device can see your internet address, as in most calls.');
+/** Everyone who isn't in the voice yet comes in to listen: a picture travels the same way as a voice. */
+async function comeIn() { if (!voice.on) await voice.join({ mic: false }); }
+$('gp-cam').onclick = async () => {
+  if (!line?.open) return toast('Still finding the fire. Try again in a moment.');
+  if (voice.of(line.you).cam) return voice.setCam(null);
+  let stream = null, used = false;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' } }); }
+  catch (e) { return toast(e?.name === 'NotAllowedError' ? 'Your browser said no to the camera. Allow it in the address bar to be seen.' : 'No camera was found, or something else is using it.'); }
+  // (you see yourself first, each time, before anyone else does)
+  const v = h('video.gp-mirror', { autoplay: true, playsinline: true }); v.muted = true; v.srcObject = stream;
+  ask('This is how you look', v, h('p', { text: 'Everyone in the voice at this fire will see you. ' + SEEN() }),
+    h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Turn my camera on', onclick: async () => { used = true; $('gp-ask').close(); try { await comeIn(); voice.setCam(stream); } catch { stream.getTracks().forEach((t) => t.stop()); } } }), h('button.button', { type: 'button', text: 'Not now', onclick: () => $('gp-ask').close() })));
+  $('gp-ask').addEventListener('close', () => { v.srcObject = null; if (!used) stream.getTracks().forEach((t) => t.stop()); }, { once: true });
+};
+$('gp-share').onclick = async () => {
+  if (!line?.open) return toast('Still finding the fire. Try again in a moment.');
+  if (voice.of(line.you).screen) return voice.setScreen(false);
+  const go = async () => { try { await voice.setScreen(true); } catch { toast('This browser couldn’t share a screen.'); } };
+  if (voice.on) return go();
+  ask('Share your screen', h('p', { text: 'You choose a window, a tab or your whole screen, and everyone in the voice sees it above the fire. ' + SEEN() }),
+    h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Choose what to share', onclick: () => { $('gp-ask').close(); comeIn(); go(); } })));
 };
 async function talk(mic) {
   try { await voice.join({ mic }); if (!mic) toast('You’re listening. Tap Unmute when you’d like to talk.'); }
   catch (e) { micTrouble(e); if (!voice.on) voice.join({ mic: false }).catch(() => {}); }
 }
-async function setMic(on) { try { await voice.setMic(on); } catch (e) { micTrouble(e); } }
+let held = false;
+async function setMic(on) { if (on && place?.code && agreed === null) { held = false; return askTalk(); } try { await voice.setMic(on); } catch (e) { micTrouble(e); } }
 const micTrouble = (e) => toast(e?.name === 'NotAllowedError' ? 'Your browser said no to the microphone. Allow it in the address bar to talk. You can listen meanwhile.' : 'No microphone was found. You can listen meanwhile.');
 $('gp-hand').onclick = () => { if (line?.open) voice.setHand(!voice.hand); };
 // (M mutes, and holding Space talks while muted)
-let held = false;
 const typing = (e) => e.target.closest?.('input,textarea,select,dialog,[contenteditable]');
 addEventListener('keydown', (e) => {
   if (!line || typing(e) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !voice.on) return;
@@ -346,7 +480,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { st
 // ---- gestures, more, invite, leaving ------------------------------------------------------------------------------------------
 tool('gp-wave', 'heart', 'React'); tool('gp-more', 'more', 'More'); tool('gp-leave', 'leave', 'Leave');
 fill($('gp-invite'), icon('invite'), 'Invite'); fill($('gp-close'), icon('x')); fill($('gp-note-add'), icon('up')); fill($('gp-text-send'), icon('up'));
-fill($('gp-waves'), GESTURES.map(([id, label, g]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { if (line?.send({ t: 'e', e: id })) { float(line.you, g); round?.gesture(line.you, id); } } }, h('span', { text: g, 'aria-hidden': 'true' }), label)));
+const gestures = () => GESTURES.map(([id, label, g]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { if (line?.send({ t: 'e', e: id })) { float(line.you, g); round?.gesture(line.you, id); } } }, h('span', { text: g, 'aria-hidden': 'true' }), label));
+fill($('gp-waves'), gestures());
 const POPS = [['gp-wave', 'gp-waves'], ['gp-more', 'gp-mores']];
 function closePops() { for (const [b, p] of POPS) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
 for (const [b, p] of POPS) $(b).onclick = (e) => {
@@ -359,8 +494,8 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
 function paintMore() {
   if (!place) return;
   const item = (glyph, text, onclick) => h('button', { type: 'button', role: 'menuitem', onclick: () => { closePops(); onclick(); } }, icon(glyph), text);
-  fill($('gp-mores'), item('people', 'People', () => showPanel('people')),
-    voice.on ? item('ear', 'Step out of the voice', () => voice.leave()) : null,
+  fill($('gp-mores'), h('div.gp-waves-in', gestures()), item('people', 'People', () => showPanel('people')), place.code ? item('pen', 'What’s been said', () => showPanel('words')) : null,
+    voice.on ? item('ear', voice.of(line?.you).cam ? 'Step out of the voice and camera' : 'Step out of the voice', () => voice.leave()) : null,
     place.code ? h('button', { type: 'button', disabled: true, style: 'cursor:default' }, icon('time'), timer ? 'Timer running' : 'Set a timer') : null,
     place.code ? h('div.gp-mins', timer ? h('button', { type: 'button', text: 'Stop it', onclick: () => { closePops(); line?.send({ t: 'timer', min: 0 }); } }) : [5, 10, 20, 45].map((n) => h('button', { type: 'button', text: `${n} min`, onclick: () => { closePops(); line?.send({ t: 'timer', min: n }); } }))) : null,
     place.code ? h('a', { href: `world/index.html?circle=${place.code}`, role: 'menuitem' }, icon('walk'), 'Walk the 3D Garden together') : null,
@@ -401,27 +536,64 @@ async function tellFriend(f) {
   } catch { return false; }
 }
 $('gp-leave').onclick = () => {
-  if (place.code && notes.length && pages().join() !== lastPage) {
-    return ask('Send the notes to the group chat?', h('p', { text: 'They’ll wait there for everyone, for 30 days.' }), h('div.gp-center',
-      h('button.button.primary', { type: 'button', text: 'Send and leave', onclick: async (e) => { e.currentTarget.disabled = true; const ok = await sendNotes(); $('gp-ask').close(); if (ok) getUp('Until next time. The notes are in your group’s chat.'); } }),
-      h('button.button', { type: 'button', text: 'Just leave', onclick: () => { $('gp-ask').close(); getUp('Until next time.'); } })));
-  }
-  getUp('Until next time.');
+  const others = [...people.values()].some((x) => !x.card.ai), content = !!copy && !K.empty(copy.data);
+  if (!place.code || (!content && !(isHost() && others))) return getUp('Until next time.');
+  const send = notes.length && pages().join() !== lastPage ? h('input', { type: 'checkbox' }) : null;
+  const go = (end) => async (e) => {
+    const d = $('gp-ask'); d.querySelectorAll('button,input').forEach((b) => { b.disabled = true; }); e.currentTarget.textContent = 'Finishing the last words…';
+    if (send?.checked && !(await sendNotes())) return d.close();
+    if (end) return void line?.send({ t: 'end' });
+    await lastWords(); d.close(); getUp('Until next time.');
+  };
+  ask('Leave the fire?', h('p', { text: content ? 'You’ll get your own copy of what was said, the notes and a summary.' : 'Nothing has been said or written yet.' }), others ? null : h('p', { text: 'You’re the last one here. In ten minutes the Garden’s server erases this party.' }),
+    send ? h('label.gp-pick', send, h('span', h('b', { text: 'Also put the notes in the group chat' }), h('small', { text: 'Anyone with the group’s link can read them there for 30 days.' }))) : null,
+    h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Leave', onclick: go(false) }), isHost() && others ? h('button.button', { type: 'button', text: 'End it for everyone', onclick: go(true) }) : null));
 };
+/** The microphone rests, and the pen finishes what it was writing. */
+async function lastWords() { if (voice.on && voice.mic) await voice.setMic(false).catch(() => {}); if (agreed && pen.state) await pen.finish(6000); }
+/** The one who made the group is ending the party: everyone's last words arrive, then it's over. */
+async function closing(by) {
+  if (ending) return; ending = true;
+  if (!isHost()) toast(`${by || 'The host'} is ending the party. Your copy is coming.`);
+  const mine = line; await lastWords();
+  if (isHost()) setTimeout(() => { if (line === mine) mine?.send({ t: 'end', now: true }); }, 6500);
+}
+
+// ---- your copy --------------------------------------------------------------------------------------------------------------------
+function showCopy(c, fresh = false) {
+  let sum = K.summary(c), body = h('div.gp-copy');
+  const list = (head, rows) => (rows.length ? [h('h3', { text: head }), h('ul', rows)] : []);
+  const paint = () => fill(body, list('Decisions', sum.decisions.map((t) => h('li', { text: t }))), list('To do', sum.todos.map((t) => h('li' + (t.done ? '.done' : ''), { text: t.text }))),
+    list('Main points', sum.points.map((p) => h('li', p.by ? h('b', { text: `${p.by}: ` }) : null, p.text))), list('Notes', sum.notes.map((n) => h('li', { text: `${n.text} (${n.by})` }))),
+    sum.points.length ? h('p.gp-fine', { text: K.HOW[sum.how] }) : null);
+  paint();
+  K.browserPoints(c).then((points) => { if (points) { sum = { ...sum, points, how: 'browser' }; paint(); } });
+  const file = () => new File([K.asText(c, sum)], `${c.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'party'}-${new Date(c.at).toISOString().slice(0, 10)}.txt`, { type: 'text/plain' });
+  const canShare = (() => { try { return !!navigator.canShare?.({ files: [file()] }); } catch { return false; } })();
+  ask(fresh ? 'Your copy is ready' : c.title, h('p', { text: (fresh ? `${c.title}. ` : '') + sum.about }), body,
+    h('details.gp-said', h('summary', { text: `Everything that was said (${c.lines.length})` }), h('ol', c.lines.length ? c.lines.map((l) => h('li', h('small', { text: clock(l.at) }), h('p', h('b', { text: `${l.by}${l.how === 'wrote' ? ' wrote' : ''}: ` }), l.text))) : h('li', { text: 'Nothing was written down.' }))),
+    h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Save it', onclick: () => { const f = file(), a = h('a', { href: URL.createObjectURL(f), download: f.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }),
+      canShare ? h('button.button', { type: 'button', text: 'Share', onclick: () => navigator.share({ files: [file()], title: c.title }).catch(() => {}) }) : null,
+      h('button.button', { type: 'button', text: 'Delete', onclick: () => ask('Delete your copy?', h('p', { text: 'It’s only in this browser, so nobody can bring it back. The others keep theirs.' }), h('div.gp-center', h('button.button.primary', { type: 'button', text: 'Delete it', onclick: () => { K.dropCopy(c.id); $('gp-ask').close(); if (!place) paintFires(); } }), h('button.button', { type: 'button', text: 'Keep it', onclick: () => showCopy(c) }))) })),
+    h('p.gp-fine', { text: `This copy is in this browser only, until you delete it.${K.copies().some((x) => x.id === c.id) ? '' : ' There’s no room to keep it here, so save it now.'} ${c.over ? 'The Garden’s server has erased the party.' : 'The Garden’s server never stores what is spoken, and erases the notes and messages ten minutes after the last person leaves.'}` }));
+}
 
 // ---- the panel -------------------------------------------------------------------------------------------------------------------
-const TABS = [['notes', 'Notes'], ['chat', 'Chat'], ['people', 'People']];
+const TABS = [['words', 'Said'], ['notes', 'Notes'], ['chat', 'Chat'], ['people', 'People']];
 fill($('gp-tabs'), TABS.map(([id, label]) => h('button', { type: 'button', role: 'tab', id: `gp-t-${id}`, 'aria-controls': `gp-tab-${id}`, text: label, onclick: () => showPanel(id) })));
 function showPanel(id) {
   panel = id; $('gp-panel').hidden = !id;
   for (const [t] of TABS) { $(`gp-tab-${t}`).hidden = t !== id; $(`gp-t-${t}`).setAttribute('aria-selected', String(t === id)); }
-  $('gp-t-notes').hidden = !place?.code;
+  $('gp-t-notes').hidden = $('gp-t-words').hidden = !place?.code;
   if (id in unread) unread[id] = 0;
   for (const t of ['notes', 'chat']) $(`gp-b-${t}`).setAttribute('aria-pressed', String(t === id));
   paintDots(); if (id === 'people') paintPeople();
   if (id === 'chat') $('gp-chat').scrollTop = 1e6;
   if (id === 'notes') $('gp-notes').scrollTop = 1e6;
+  if (id === 'words') { $('gp-words').scrollTop = 0; paintWords(true); }
 }
+$('gp-pen').onclick = () => showPanel(panel === 'words' ? '' : 'words');
+$('gp-mine').onclick = () => (agreed === null ? askTalk() : allowPen(!agreed));
 function paintDots() { for (const [t, g, l] of [['notes', 'notes', 'Notes'], ['chat', 'chat', 'Chat']]) tool(`gp-b-${t}`, g, l, unread[t] ? h('i.gp-dot', { style: 'font-style:normal', text: String(Math.min(99, unread[t])), 'aria-label': `${unread[t]} new` }) : null); }
 for (const t of ['notes', 'chat']) $(`gp-b-${t}`).onclick = () => { showPanel(panel === t ? '' : t); if (panel && matchMedia('(hover:hover)').matches) $(t === 'notes' ? 'gp-note' : 'gp-text').focus({ preventScroll: true }); };
 $('gp-close').onclick = () => showPanel('');
@@ -465,7 +637,7 @@ $('gp-send').onclick = async () => { $('gp-send').disabled = true; if (await sen
 $('gp-save').onclick = () => { const a = h('a', { href: URL.createObjectURL(new Blob([`${title()}, ${new Date().toLocaleString()}\n\n${pages().join('\n\n')}\n`], { type: 'text/plain' })), download: `${title().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'group'}-notes.txt` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 $('gp-fresh').onclick = () => {
   const clear = () => { $('gp-ask').close(); line?.send({ t: 'n', do: 'clear' }); };
-  ask('Start a new page?', h('p', { text: pages().join() === lastPage ? 'These notes are in the group chat, so nothing is lost.' : 'These notes haven’t been sent to the group chat. They’ll be gone for everyone.' }), h('div.gp-center', h('button.button.primary', { type: 'button', text: 'New page', onclick: clear }), h('button.button', { type: 'button', text: 'Keep these', onclick: () => $('gp-ask').close() })));
+  ask('Start a new page?', h('p', { text: pages().join() === lastPage ? 'These notes are in the group chat, so nothing is lost.' : 'These notes haven’t been sent to the group chat. Everyone’s own copy keeps them.' }), h('div.gp-center', h('button.button.primary', { type: 'button', text: 'New page', onclick: clear }), h('button.button', { type: 'button', text: 'Keep these', onclick: () => $('gp-ask').close() })));
 };
 
 // chat: the group's own chat, as it is in Garden Chat
@@ -483,14 +655,14 @@ $('gp-say').onsubmit = (e) => {
   e.preventDefault(); const text = $('gp-text').value.replace(/\s+/g, ' ').trim(); if (!text) return;
   if (rest) return resting(rest);
   const m = { t: 'c', id: newId(), text };
-  if (line?.send(m)) { $('gp-text').value = ''; message({ ...m, at: Date.now(), pub: me().pub, card: G.publicCard(), mine: true }); bubble(line.you, text); } else toast('Not connected just now. Your words are still in the box.');
+  if (line?.send(m)) { $('gp-text').value = ''; message({ ...m, at: Date.now(), pub: me().pub, card: G.publicCard(), mine: true }); wrote({ ...m, at: line.serverNow() }, me().pub, G.publicCard()); bubble(line.you, text); } else toast('Not connected just now. Your words are still in the box.');
 };
 
 // people
 function paintPeople() {
   if (!place || !line) return;
   const row = (s, pub, card, mine) => {
-    const v = voice.of(s), bits = [v.trouble ? 'their network or yours blocks the voice' : v.on ? (v.mic ? 'in the voice' : 'muted') : 'reading along', v.hand ? 'hand up' : '', card.ai ? `AI familiar of ${card.ai.name}` : '', group?.host === pub ? 'made this group' : '', !mine && quiet(pub) ? 'muted by you' : ''].filter(Boolean).join(' · ');
+    const v = voice.of(s), bits = [v.trouble ? 'their network or yours blocks the voice' : v.on ? (v.mic ? 'in the voice' : 'muted') : 'reading along', place.code && v.on && !v.pen ? 'words not written down' : '', v.hand ? 'hand up' : '', card.ai ? `AI familiar of ${card.ai.name}` : '', group?.host === pub ? 'made this group' : '', !mine && quiet(pub) ? 'muted by you' : ''].filter(Boolean).join(' · ');
     return h('li.gp-person', { 'data-s': s }, face(card, pub, 42), h('div', h('b', { text: mine ? `${nameOf(card)} (you)` : nameOf(card) }), h('small', { text: bits })), mine ? null : h('button.gp-icon', { type: 'button', 'aria-label': `Options for ${nameOf(card)}`, 'aria-expanded': 'false', onclick: () => person(s) }, icon('more')));
   };
   fill($('gp-people'), line.you ? row(line.you, me().pub, G.publicCard(), true) : null, [...people].filter(([, x]) => !me().blocked.includes(x.pub)).map(([s, x]) => row(s, x.pub, x.card, false)));

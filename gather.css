@@ -211,3 +211,66 @@ html.g #gp-main .gp-toast{color:var(--pale)}
 /* while a phone's keyboard is up, the panel has the room */
 @media (max-width:820px) and (max-height:520px){.gp-room:has(.gp-panel :is(input):focus) .gp-stage{display:none}.gp-room:has(.gp-panel :is(input):focus) .gp-panel{height:auto;margin:0;grid-area:1/1/3/2}.gp-room:has(.gp-panel :is(input):focus) .gp-bar{display:none}}
 @media (prefers-reduced-motion:reduce){.gp-glow,.gp-word{animation:none}.gp-seat{transition:none}.gp-float{animation-timing-function:steps(1)}}
+
+/* cameras and a shared screen (world/src/together/pictures.js lays them out) */
+.gp-wall{position:absolute;inset:0;z-index:2;pointer-events:none}
+.gp-wall>*{position:absolute;pointer-events:auto}
+.gp-gallery{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:center;pointer-events:none}
+.gp-cam{position:relative;box-sizing:border-box;width:var(--w,160px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#101a2e;box-shadow:0 14px 30px -14px #000,0 0 0 1.5px rgba(255,240,210,.22);pointer-events:auto;transition:box-shadow .25s}
+.gp-cam video{display:block;width:100%;height:100%;object-fit:cover}
+.gp-cam.mine video,.gp-mirror{transform:scaleX(-1)}
+.gp-cam.wait video{opacity:0}
+.gp-cam.talk{box-shadow:0 0 0 3px var(--live),0 0 26px 4px rgba(155,224,168,.5)}
+.gp-cam-name{position:absolute;left:6px;bottom:5px;max-width:calc(100% - 12px);box-sizing:border-box;display:flex;align-items:center;gap:4px;padding:0 8px 1px;border-radius:99px;background:rgba(8,14,30,.72);color:#fff4dc;font-size:14.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-cam-name svg{flex:none;width:13px;height:13px;color:#f0a48f}
+.gp-seat>.gp-cam{position:absolute;left:0;bottom:calc(var(--s)/2 + 38px);translate:-50% 0;width:var(--cam,110px);border-radius:12px;pointer-events:none}
+.gp-seat>.gp-cam .gp-cam-name{display:none}
+[data-look="3d"] .gp-seat>.gp-cam{bottom:36px}
+.gp-seat:has(>.gp-cam)>:is(.gp-raised,.gp-word){z-index:3}
+.gp-sky{box-sizing:border-box;margin:0;border-radius:18px;background:#0b1224;box-shadow:0 0 0 1.5px rgba(200,220,255,.3),0 0 90px 10px rgba(140,150,255,.34),0 0 200px 60px rgba(110,210,200,.14)}
+.gp-sky video{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.gp-sky>p{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--soft)}
+.gp-sky figcaption{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;pointer-events:none}
+.gp-sky figcaption>*{pointer-events:auto}
+.gp-sky figcaption>span{margin-right:auto;padding:2px 13px 3px;border-radius:99px;background:rgba(8,14,30,.78);color:#fff4dc;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-sky .gp-icon{background:rgba(8,14,30,.78)}
+.gp-see.button{translate:-50% 0;white-space:nowrap}
+.gp-mirror{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;background:#0b1224;margin:12px 0}
+.gp-waves-in{display:none}
+
+/* what's said, and your copy of it */
+.gp-pen{display:inline-flex;align-items:center;gap:8px}.gp-pen[hidden]{display:none}
+.gp-pen svg{width:18px;height:18px}
+.gp-words{flex:1;min-height:0;overflow:auto;list-style:none;margin:0;padding:8px 18px;overscroll-behavior:contain}
+.gp-words li{display:flex;align-items:flex-start;gap:6px;padding:3px 0}
+.gp-words li>div{flex:1;min-width:0}
+.gp-words b{display:block;margin-top:8px;color:var(--pale);font-size:16px;font-weight:600}
+.gp-words p{margin:0;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.gp-words .gp-icon{width:32px;height:32px;opacity:.5}.gp-words .gp-icon:is(:hover,:focus-visible){opacity:1}.gp-words .gp-icon svg{width:15px;height:15px}
+.gp-ask:has(.gp-copy){width:min(620px,calc(100vw - 24px))}
+.gp-copy h3{margin:16px 0 4px;font:600 20px/1.2 "EB Garamond",serif;color:var(--pale)}
+.gp-copy ul{margin:0;padding-left:1.1em;list-style:disc}
+.gp-copy li{display:list-item;padding:3px 0;overflow-wrap:anywhere}.gp-copy li b{font-weight:600}
+.gp-copy .done{text-decoration:line-through;opacity:.7}
+.gp-said{margin:16px 0}
+.gp-said summary,.gp-copies summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--pale)}
+.gp-said ol{list-style:none;margin:0;padding:4px 14px;max-height:38dvh;overflow:auto;border-radius:16px;background:rgba(0,0,0,.22)}
+.gp-said li{align-items:baseline}.gp-said li b{overflow:visible}.gp-said li p{margin:0;overflow-wrap:anywhere}
+.gp-said small{flex:none;width:68px;color:var(--soft);font-variant-numeric:tabular-nums lining-nums}
+.gp-copies{margin:12px 0 0}.gp-copies ul{list-style:none;margin:0;padding:0}
+.gp-kept{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.gp-kept:hover{background:rgba(255,248,230,.1)}.gp-kept svg{width:22px;height:22px;flex:none}.gp-kept b,.gp-kept small{display:block}.gp-kept small{color:var(--soft)}
+@media(max-width:1000px){.gp-bar .gp-tool:not(.gp-talk){min-width:66px;padding-inline:6px}}
+@media(max-width:820px){
+ .gp-bar:has(#gp-cam:not([hidden])) #gp-wave{display:none}
+ .gp-bar:has(#gp-cam:not([hidden])) .gp-waves-in{display:flex;justify-content:space-between;padding-bottom:4px}
+ #gp-mores .gp-waves-in button{width:44px;min-height:44px;padding:0;justify-content:center;font-size:0}
+ #gp-mores .gp-waves-in span{font-size:25px;line-height:1}
+ .gp-bar .gp-tool:not(.gp-talk){min-width:0;padding-inline:1px}
+ .gp-bar:has(#gp-cam:not([hidden])) .gp-tool{font-size:13.5px}
+ #gp-mores .gp-mins button{padding-inline:7px;font-size:15.5px}
+ .gp-cam-name{font-size:13px}.gp-cam{border-radius:10px}
+ #gp-cams{position:absolute;top:100%;left:14px;margin-top:-2px}
+ .gp-room:has(.gp-panel:not([hidden])) #gp-cams{display:none}
+}
+@media(max-width:820px){.gp-pen span{display:none}.gp-pen{padding-inline:14px}.gp-room:has(.gp-panel:not([hidden])) #gp-view{display:none}}
