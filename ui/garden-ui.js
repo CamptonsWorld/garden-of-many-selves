@@ -252,7 +252,12 @@ const Menu=(()=>{let el,lastFocus;
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
-   {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]]
+   {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]],
+  ["What the Garden gives back",[
+   {href:"roots.html#money",img:thumb("self","room"),name:"Where money goes",line:"The path we plan for every session, sale and gift."},
+   {href:"roots.html#world",img:asset("art/photos/bee-small.webp"),name:"The work outside",line:"Bees, seeds, wetlands and our own footprint."},
+   {href:"roots.html#jar",img:asset("art/campfire-small.webp"),name:"The giving jar",line:"Why the lid is still on."},
+   {href:"roots.html#take-home",img:thumb("atlas","room"),name:"Things to take home",line:"What we\u2019re planning to make."}]]
  ];
  /* pages that arrive with a later change (the shop thread's): each is listed only once it is really on the site.
     One small check per visit, when the menu first opens; once both pages are live, move them into groups() and drop the check. */
