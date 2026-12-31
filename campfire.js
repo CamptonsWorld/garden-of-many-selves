@@ -21,17 +21,23 @@ if(start==="trail" || (start?.startsWith("trail-") && window.GardenTrail?.loop.i
 }
 get("return").setAttribute("aria-label",get("return").textContent);
 const skyButtons=[...document.querySelectorAll("[data-sky]")];
-const constellations=[
- [[9,53],[32,21],[62,62],[82,30],[115,71],[139,38],[82,30],[32,21]],
- [[15,32],[41,70],[105,70],[131,32],[76,49],[15,32],[73,10],[131,32]],
- [[10,65],[42,42],[83,49],[106,20],[141,28],[113,71],[83,49]]
+// Simplified, illustrative star patterns, not a chart for a particular place or night.
+// Astronomy references:
+// https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/
+// https://science.nasa.gov/solar-system/skywatching/night-sky-network/spot-the-young-stars-of-the-hyades-and-pleiades/
+// https://www.iau.org/static/public/constellations/pdf/ORI.pdf
+// https://science.nasa.gov/resource/whats-up-september-2021/
+// https://science.nasa.gov/solar-system/skywatching/night-sky-network/connecting-the-dots-with-asterisms/
+const skyObjects=[
+ {name:"Pleiades",fact:"Astronomy · The Pleiades (M45) are an open star cluster in Taurus. A handful of its brightest stars make a compact, almost dipper-shaped pattern.",root:"Garden reflection · What small things have held your people together?",source:"NASA Hubble Messier 45 and NASA Night Sky Network",points:[[20,53,2.8],[20,46,1.8],[65,48,4],[102,28,3.2],[127,47,2.7],[116,18,2.3],[88,66,3],[133,34,1.8],[114,13,1.6]],lines:[]},
+ {name:"Orion",fact:"Astronomy · Orion is a constellation. Its three bright Belt stars lead the eye to the Sword, where the Orion Nebula is a birthplace of new stars.",root:"Garden reflection · What began with someone making room for you?",source:"NASA Night Sky Network and IAU Orion chart",points:[[33,12,4],[101,16,2.4],[50,88,2.5],[123,82,4],[61,52,3],[72,47,3],[82,43,3],[73,57,1.6],[74,64,2],[75,71,1.5]],lines:[[0,4,5,6,1],[4,2],[6,3],[5,7,8,9]]},
+ {name:"Arcturus",fact:"Astronomy · Arcturus is a bright star in Boötes. Follow the curve of the Big Dipper’s handle to find it; the Dipper itself belongs to Ursa Major.",root:"Garden reflection · Who helped you find your way without deciding it for you?",source:"NASA What’s Up: September 2021; NASA Night Sky Network",points:[[10,12,2],[34,9,2],[40,28,2],[13,36,2],[57,27,2],[76,35,2],[90,48,2],[121,78,5]],lines:[[0,1,2,3,0],[2,4,5,6]],arc:"M90 48 Q111 54 121 78"}
 ];
 for(const [i,button] of skyButtons.entries()){
- const path=constellations[i];
- const shape=button.querySelector("svg");
- shape.innerHTML='<polyline points="'+path.map(p=>p.join(",")).join(" ")+'"/>'+
- path.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="'+((k+i)%3===0?3:2.1)+'" style="animation-delay:-'+(k*.76)+'s"/>').join("")+
- path.filter((p,k)=>(k+i)%3===0).map(([x,y])=>'<path transform="translate('+x+' '+y+')" d="M0-9 Q1 -1 7 0 Q1 1 0 9 Q-1 1 -7 0 Q-1 -1 0 -9"/>').join("");
+ const sky=skyObjects[i], shape=button.querySelector("svg");
+ shape.innerHTML=sky.lines.map(line=>'<polyline points="'+line.map(k=>sky.points[k].slice(0,2).join(",")).join(" ")+'"/>').join("")+
+ (sky.arc?'<path class="sky-arc" d="'+sky.arc+'"/>':'')+
+ sky.points.map(([x,y,r],k)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="animation-delay:-'+(k*.76)+'s"/>').join("");
  button.onclick=()=>meet(i);
 }
 // The entire painting stays in frame. Extend the night above the lake on a phone.
@@ -117,6 +123,8 @@ get("roast").onclick=()=>{
 get("turn").onclick=()=>{side=1-side;stick.classList.toggle("turned",!!side);cook();};
 get("put-away").onclick=()=>putAway(false);get("eat").onclick=()=>putAway(true);
 const story=get("story");
+let returnFocus=null;
+story.addEventListener("close",()=>{ if(returnFocus?.isConnected&&!space.classList.contains("still"))returnFocus.focus({preventScroll:true}); returnFocus=null; });
 get("close").onclick=()=>story.close();
 story.onclick=e=>{if(e.target===story)story.close();};
 document.addEventListener("keydown",e=>{
@@ -138,7 +146,7 @@ function tell(byline,title,lines,options,caption="",image=null){
   choices.append(btn);
  }
  get("caption").textContent=caption;
- if(!story.open)story.showModal();
+ if(!story.open){returnFocus=document.activeElement;story.showModal();}
  story.scrollTop=0;get("story-title").focus({preventScroll:true});
 }
 const home=()=>story.close();
@@ -147,22 +155,38 @@ const ancestors=[
  "“Some stitches hold better when you leave a little give.” She loops the thread loosely over one finger.","What would you like to carry forward, and where could you leave yourself more room?"],
  ["The Hearthkeeper","He sets a clay cup on the stone between you. “When someone arrived late, my father always asked if they had eaten. The story could wait until the soup was warm.”","What small kindness has made you feel at home?",
  "He nudges a log into the center of the fire. “I still make enough for one more bowl.”","Whose welcome lives on in the way you care for others? How might you offer some of it to yourself?"],
- ["The Wayfinder","She holds her brass ring up to the sky. “A star can tell you which way is north. It took me half a lifetime to realize I was allowed to go west.”","When have you changed direction and felt more like yourself?",
+ ["The Wayfinder","She holds her brass ring up to the sky. “A star can help you find your way. It took me half a lifetime to realize I was allowed to change direction.”","When have you changed direction and felt more like yourself?",
  "The ring comes to rest in her lap. “On cloudy nights, I used to ask a friend to walk as far as the bend with me.”","Who would you choose for the next bend? What would you like to ask them?"]
 ];
 function meet(i,more=false){
- const [name,scene,q,second,other]=ancestors[i];
- tell("Ancestors beyond the Ages",name,more?[second,other]:[scene,q],
-  [more?["Visit "+ancestors[(i+1)%3][0],()=>meet((i+1)%3)]:["Stay a little longer",()=>meet(i,true)],["Return to the fire",home]],
-  "An imagined fireside story. Bring to mind someone from your family or a person who helped shape you.",i);
+ const [name,scene,q,second,other]=ancestors[i],sky=skyObjects[i];
+ tell("Star Roots · "+sky.name,name,more?[second,other,sky.root]:[sky.fact,scene,q,sky.root],
+  [more?["Listen to "+ancestors[(i+1)%3][0],()=>meet((i+1)%3)]:["Stay a little longer",()=>meet(i,true)],["Return to the fire",home]],
+  "Illustrated sky pattern, not a live sky map. Astronomy: "+sky.source+". The ancestor and symbolic roots are imagined Garden stories, not claims about anyone’s lineage.",i);
 }
-get("dani").onclick=()=>tell("Oracle Nook","Divine with Dani",[
- "Let a question settle as you watch the flames. In the Oracle Nook, draw a card for a written reflection.",
- "What do you hear differently when you let the question change?"
-],[["Draw one card","explore.html?from=campfire"+via+"#reading"],["Stay by the fire",home]],"");
+const firesideSymbols=[
+ ["Ember","A tiny glow can endure without needing to become a blaze.","Tell of a small courage that stayed warm through a difficult time."],
+ ["Cup","A cup has room to hold whatever we pour into it.","Who once welcomed you when you had nothing particularly useful to offer?"],
+ ["Path","Even a familiar path can look different in the light of a fire.","What choice have you made that brought you closer to a person, place or sense of home?"]
+];
+function dani(){
+ tell("Fireside symbolism","Hearth symbols",[
+ "Choose a small symbol from the hearth. Let it open a story about something that matters to you.",
+ "There is no right choice or prediction; these are imagined symbols for reflection."
+ ],[...firesideSymbols.map((item,i)=>[item[0],()=>symbolStory(i)]),["Draw one card","explore.html?from=campfire"+via+"#reading"],["Return to the fire",home]],"Choose any symbol or simply stay by the fire.");
+}
+function symbolStory(i){
+ const [name,meaning,q]=firesideSymbols[i];
+ tell("Hearth symbols",name,[meaning,q],[
+ ["Choose another symbol",dani],
+ ["Tell, listen or pass",()=>storyCircle(q,()=>symbolStory(i))],
+ ["Return to the fire",home]
+ ],"You can keep the answer to yourself or speak together with someone who is with you.");
+}
+get("dani").onclick=dani;
 const conversations=[
- ["Belonging","What part of yourself gets to come out around the people at this fire?","What’s the smallest thing someone does that tells you it’s safe to be that person?","What could we do to offer that welcome to the next person who sits down?"],
- ["Wonder","When did you last get so curious that you lost track of time?","What detail pulled you in first? Let the others tell you what caught their attention in your story.","If we had a free afternoon together, where would we go looking for that feeling?"],
+ ["Belonging","What part of yourself shines when you feel welcome?","What’s the smallest thing someone does that tells you it’s safe to be that person?","What could we do to offer that welcome to the next person who sits down?"],
+ ["Wonder","When did you last get so curious that you lost track of time?","What detail pulled you in first? If you are with someone, ask what caught their attention in your story.","If we had a free afternoon together, where would we go looking for that feeling?"],
  ["Change","Which version of you would be most surprised to see you here?","If that earlier self reached for a marshmallow, what story would you tell them while it toasted?","Which part of that story is still yours to write?"]
 ];
 function lumina(){
@@ -176,6 +200,7 @@ function talk(i,step){
  const [topic,...questions]=conversations[i];
  const q=questions[step-1],prompt="Have a thoughtful fireside conversation with me. Ask one question at a time, listen to my answer and build on it. Begin with this question: "+q;
  tell("Illuminate with Lumina",topic,[q],[
+  ["Tell, listen or pass",()=>storyCircle(q,()=>talk(i,step))],
   step===3?["Choose another topic",lumina]:["Go a little deeper",()=>talk(i,step+1)],
   ["Copy a prompt for ChatGPT",async()=>{
    try{await navigator.clipboard.writeText(prompt);get("caption").textContent="Copied. Paste into your own ChatGPT conversation when you’re ready.";}
@@ -183,6 +208,20 @@ function talk(i,step){
   }],["Return to the fire",home]
  ],"Read it aloud, or continue in your own chat. The Garden doesn’t listen in.");
 }
+function fireside(){
+ tell("Fireside stories","Gather round",[
+ "Take a turn telling a story, listening or simply resting by the embers. You can play on your own, too."
+ ],[["A story circle",()=>storyCircle("What small moment would you like to remember?")],
+ ["Star stories",()=>meet(0)],["Return to the fire",home]],"Nothing is recorded or sent.");
+}
+function storyCircle(question,back=fireside){
+ tell("A story circle","Tell, listen or pass",[question,"Any person present can take a turn, and anyone can pass. Visiting alone? Imagine a tale, reflect quietly or read the words."],[
+ ["Tell a little",()=>tell("Story circle","The storyteller’s turn",["Begin with “I remember…” and let one detail lead the way.","If you’re alone, you can think of the story rather than saying it."],[["Another turn",()=>storyCircle(question,back)],["Back to the activity",back],["Return to the fire",home]],"This is a private, unrecorded invitation. No answers are saved.")],
+ ["Listen",()=>tell("Story circle","Listen with care",["If someone is with you, let their story finish before offering your own. A simple “Thank you for sharing” is enough.","If you’re alone, give yourself a quiet moment to read or notice the fire."],[["Another turn",()=>storyCircle(question,back)],["Back to the activity",back],["Return to the fire",home]],"No chat, recording or connection to other users.")],
+ ["Pass for now",home],["Back to the activity",back]
+ ],"A local conversation activity, not a live chat. Nothing you say is recorded or sent.");
+}
+get("circle").onclick=fireside;
 get("lumina").onclick=lumina;
 get("spark").onclick=()=>tell("A secret in the sparks","Lumina",[
  "Four seats, a handful of stars, and a small message in the rising sparks. Listen with your eyes.",

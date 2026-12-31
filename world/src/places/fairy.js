@@ -5,18 +5,14 @@ import { V, turned, taperTube, canvasTexture, glow, paints, rng, sheet, TAU, tim
 import { cutHeart, quartz } from './cave-jewels.js';
 
 // The guest is independent of the visitor's character. One model per visit, only on invitation.
-function teaGuests(w) {
-  const replies = {
-    'Fairy Lumina':'Fairy Lumina dips a star into her cup. “One wish or two?”',
-    Moth:'The moth asks for moonlight with a pinch of cinnamon.',
-    Frog:'The frog orders a cup of cloud, extra sprinkles.',
-    Mouse:'The mouse offers you half a biscuit.'
-  };
-  const fairyName = 'Fairy Lumina';
-  let guest = '', fairy, flight, message = 'There’s a spare acorn cup. Who should have it?';
+import { roomState, roomDefaults, roomOptions, stories, teaFriend } from '../../../fairy-house-room.mjs';
+import { createTeaFriends } from '../../../fairy-house-guests.mjs';
+function teaGuests(w, decor, applyDecor) {
+  const invitation = 'A cup for you, and an empty chair if you want company.';
+  const welcome = 'Fairy Lumina brings a little sugar star. You can share a pretend treat, or just sit together.';
+  let guest = 'solo', fairy, flight, message = invitation;
   let report;
   const tell = text => { message = text; if (report) report.textContent = text; };
-
   async function bringFairy() {
     const { GLTFLoader } = await import('../../vendor/three/addons/loaders/GLTFLoader.js');
     const url = new URL('../../../art/visitor-models/fairy.glb', import.meta.url);
@@ -27,10 +23,10 @@ function teaGuests(w) {
     const center = box.getCenter(V());
     scene.position.sub(V(center.x, box.min.y, center.z));
     fairy = w.group([.33, 1.03, -.43], -.23);
-    fairy.name = fairyName;
+    fairy.name = 'Fairy Lumina';
     fairy.scale.setScalar(.60 / height);
     fairy.add(scene);
-    fairy.visible = guest === fairyName;
+    fairy.visible = teaFriend(guest).model;
     // The shared Garden clock stays still in reduced motion.
     w.each(() => {
       if (!fairy.visible) return;
@@ -39,30 +35,54 @@ function teaGuests(w) {
       fairy.rotation.y = -.23 + .13 * Math.sin(.89*t);
       fairy.rotation.z = .04 * Math.sin(1.78*t);
     });
-    if (fairy.visible) tell(replies[fairyName]);
+    if (fairy.visible) tell(welcome);
   }
   function invite(name) {
-    guest = name;
-    if (fairy) fairy.visible = guest === fairyName;
-    if (guest !== fairyName || fairy) return tell(replies[name]);
+    guest = teaFriend(name) === teaFriend('solo') ? 'solo' : name;
+    if (fairy) fairy.visible = teaFriend(guest).model;
+    if (!teaFriend(guest).model) return tell(guest==='solo'?invitation:teaFriend(guest).message);
+    if (fairy) return tell(welcome);
     tell('A little light is coming through the window…');
     flight ??= bringFairy().catch(() => {
       flight = null;
-      if (guest === fairyName) tell('Her wings couldn’t load. Tap Fairy Lumina to try again, or invite another guest.');
+      if (teaFriend(guest).model) tell('Her wings couldn’t load. Tap Fairy Lumina to try again, or enjoy tea by yourself.');
     });
   }
-  if (location.hash === '#fairy-guest') invite(fairyName);
+  function reset(){
+    Object.assign(decor, roomDefaults);applyDecor();invite('solo');
+    const back=document.querySelector('.reader:not([hidden]) .reader-foot button');
+    if(back)back.click();
+    const url=new URL(location.href);
+    for(const key of ['lantern','treat','window','friend'])url.searchParams.delete(key);
+    if(url.hash==='#fairy-guest')url.hash='';
+    history.replaceState(history.state,'',url);
+  }
+  const resetButton=document.createElement('button');
+  resetButton.className='gbtn quiet fairy-reset';resetButton.type='button';resetButton.setAttribute('aria-label','Reset room');resetButton.innerHTML='<span aria-hidden="true">↻</span><span class="reset-text"> Reset room</span>';resetButton.onclick=reset;
+  document.querySelector('.hud-actions')?.append(resetButton);
+  if (location.hash === '#fairy-guest') invite('fairy');
+  else {const selected=new URLSearchParams(location.search).get('friend');if(selected&&!teaFriend(selected).model)invite(selected);}
   return {
     tea(body, { h, choices }) {
       report = h('p', { role:'status' }, message);
-      const guests = Object.keys(replies).map(name => [name, name]);
-      body.append(report, choices('Choose a tea guest', guests, invite, guest));
+      const cards=h('div');createTeaFriends(cards,{selected:guest,prefix:'../',onChoose:key=>invite(key)});
+      body.append(report, cards,
+        choices('Pretend treats',Object.entries(roomOptions.treat).map(([key,v])=>[key,v.label]),key=>{decor.treat=key;applyDecor();tell(stories.treat[key]);},decor.treat));
       return () => { report = null; };
+    },
+    lamp(body,{h,choices}){
+      const result=h('p',{role:'status'},'Pick a light for the little room, or just watch.');
+      body.append(result,choices('Choose a lantern',Object.entries(roomOptions.lantern).map(([key,v])=>[key,v.label]),key=>{decor.lantern=key;applyDecor();result.textContent=stories.lantern[key];},decor.lantern));
+    },
+    rose(body,{h,choices}){
+      const result=h('p',{role:'status'},'If feelings were weather, what might visit today? You can pretend or pass.');
+      body.append(result,choices('Imagine a kind of weather',[['happy','Sunshine'],['sad','Rain'],['angry','Thunder'],['unsure','Mist']],key=>{result.textContent=stories.feeling[key];}));
     }
   };
 }
 
 function build(w) {
+  const decor=roomState(new URLSearchParams(location.search));
   const {add, std, mats, group} = w;
   const wood=mats.wood, dark=mats.dark, gold=mats.brass, bark=mats.bark;
   const cream=std({color:'#ffdfac'}), cap=std({color:'#c53c30',roughness:.65});
@@ -106,7 +126,8 @@ function build(w) {
     }
     g.beginPath();g.arc(0,0,61,0,TAU);g.fillStyle='#fff9ac';g.fill();g.stroke();
   });
-  add(new T.CircleGeometry(1.24,64),new T.MeshBasicMaterial({map:glass}),{at:[0,2.62,-4.12],cast:false});
+  const windowGlassMat=new T.MeshBasicMaterial({map:glass});
+  add(new T.CircleGeometry(1.24,64),windowGlassMat,{at:[0,2.62,-4.12],cast:false});
   rim([0,2.62,-4.14],1.34,.148,dark,undefined,false);
   rim([0,2.62,-4.03],1.235,.042,gold,undefined,false);
   const shelf=w.bookcase([-2.7,.02,-2.75],.64,{wide:1.36,rows:6,step:.36});
@@ -194,7 +215,22 @@ function build(w) {
   w.soft({sky:'#d8b088',earth:'#7a4a44',strength:1.15,fill:'#ffd2a0',fillStrength:1.15,from:[1,3,4]});
   w.sunlight({from:[0,3.9,-3.7],color:'#ffe2a8',strength:2.7,reach:6,at:[0,.3,.4]});
   const extra=new T.PointLight(0xff91ba,2.15,4);extra.position.set(1.62,1.55,-1.25);w.root.add(extra);
-  return teaGuests(w);
+  // Small color/prop choices, no new character, texture or renderer.
+  const treatMat=std({color:'#efc37d',roughness:.8});
+  const biscuit=group([.32,.76,.30]),cake=group([.32,.76,.30]);
+  add(new T.CylinderGeometry(.12,.12,.025,20),gold,{to:biscuit,at:[0,.012,0]});
+  add(new T.CylinderGeometry(.087,.087,.035,16),treatMat,{to:biscuit,at:[0,.038,0]});
+  add(new T.CylinderGeometry(.12,.12,.025,20),gold,{to:cake,at:[0,.012,0]});
+  add(new T.CylinderGeometry(.082,.088,.085,16),treatMat,{to:cake,at:[0,.062,0]});
+  sphere([0,.11,0],[.027,.026,.027],glaze,cake);
+  function applyDecor(){
+    const l=roomOptions.lantern[decor.lantern],t=roomOptions.treat[decor.treat],g=roomOptions.window[decor.window];
+    light.color.set(l.color);light.emissive.set(l.color);light.emissiveIntensity=l.intensity/1.85;bulb.color.set(l.color);bulb.intensity=l.intensity;
+    extra.color.set(g.color);windowGlassMat.color.set(g.color).lerp(new T.Color('#ffffff'),.55);
+    honey.color.set(t.color);treatMat.color.set(t.color);biscuit.visible=decor.treat==='biscuit';cake.visible=decor.treat==='cake';
+  }
+  applyDecor();
+  return teaGuests(w,decor,applyDecor);
 }
 
 visit({
@@ -215,10 +251,10 @@ visit({
   },
   spots:({h,link,row,world})=>[
     {id:'lamp',label:'Acorn Lantern',hint:'A little comfort',at:[-1.57,1.33,-1.21],hit:[-1.57,1.6,-1.21],view:'lamp',
-     open(body){body.append(h('p','If you could leave a light on for someone, where would you hang it?'),row(link('Look through the little door','../fairy-house.html')))}},
+     open(body,ctx){world.lamp(body,ctx);body.append(h('p','If you could leave a light on for someone, where would you hang it?'),row(link('Look through the little door','../fairy-house.html')))}},
     {id:'tea',label:'Tiny Tea Table',hint:'Invite Fairy Lumina or a friend',at:[0,.7,.54],hit:[0,1,0],size:[1.44,.72,1.47],view:'tea',
      open:world.tea},
     {id:'rose',label:'Rose Stone',hint:'A kind word',at:[1.63,.83,-1.27],hit:[1.63,1.12,-1.27],view:'rose',color:'#efa1cf',
-     open(body){body.append(h('p','Think of a kind word to leave here for your younger self. You can keep the word to yourself.'),row(link('Enter the Heart of the Tree','./heart.html'),link('Back to the oak','./index.html?out')))}}
+     open(body,ctx){world.rose(body,ctx);body.append(h('p','Think of a kind word to leave here for your younger self. You can keep the word to yourself.'),row(link('Enter the Heart of the Tree','./heart.html'),link('Back to the oak','./index.html?out')))}}
   ]
 });

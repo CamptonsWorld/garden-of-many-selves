@@ -86,6 +86,8 @@ function remember(id){
  localVisits.add(id);
 }
 refreshProgress();
+let clearView=false;
+try{clearView=localStorage.getItem("garden-clear-map-v1")==="yes"}catch{}
 const isMist=id=>id!=="self"&&!visited.has(id);
 
 /* ---------------------------------------------------------- the pop-up book */
@@ -250,7 +252,15 @@ function syncMist(){
  for(const id in pinEls){pinEls[id].classList.toggle("mist",isMist(id));pinEls[id].classList.toggle("visited",visited.has(id))}
  for(const id in chipEls){chipEls[id].classList.toggle("mist",isMist(id));chipEls[id].classList.toggle("visited",visited.has(id))}
  // Twelve shader slots, one per discoverable stop. The Tree never needs a slot.
- world?.setMist(trail.loop.filter(id=>id!=="self").map(id=>({id,amount:isMist(id)?1:0})));
+ for(const el of [...Object.values(pinEls),...Object.values(chipEls)]){
+  const id=el.dataset.place;
+  if(!el.dataset.baseDescription)el.dataset.baseDescription=el.getAttribute('aria-description')||'';
+  el.setAttribute('aria-description',(visited.has(id)?'Visited. ':id==='self'?'Starting tree. ':'Not yet visited. ')+el.dataset.baseDescription);
+ }
+ worldBox.classList.toggle('clear-view',clearView);
+ $("mist-clear").setAttribute('aria-pressed',String(clearView));
+ $("mist-clear").querySelector('span').textContent=clearView?' · On':' · Off';
+ world?.setMist(trail.loop.filter(id=>id!=="self").map(id=>({id,amount:!clearView&&isMist(id)?(world===flat?1:.32):0})));
  flat?.way(wayOnPage(),next,current);
 }
 function positionPins(){
@@ -610,6 +620,11 @@ $("return-entry").onclick=()=>{
  location.hash="map";
 };
 const mapHelp=$("map-help"),helpToggle=$("map-help-toggle"),helpCopy=$("map-help-copy");
+$("mist-clear").onclick=()=>{
+ clearView=!clearView;
+ try{localStorage.setItem('garden-clear-map-v1',clearView?'yes':'no')}catch{}
+ syncMist();
+};
 if(mapHelp&&helpToggle&&helpCopy){
  const showHelp=open=>{helpCopy.hidden=!open;helpToggle.setAttribute("aria-expanded",String(open))};
  mapHelp.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showHelp(true)});
@@ -617,11 +632,11 @@ if(mapHelp&&helpToggle&&helpCopy){
  let input="";
  helpToggle.addEventListener("pointerdown",e=>{input=e.pointerType});
  helpToggle.addEventListener("click",e=>showHelp(e.detail>0&&input==="mouse"?true:helpCopy.hidden));
- helpToggle.addEventListener("blur",()=>{if(!mapHelp.matches(":hover"))showHelp(false)});
+ mapHelp.addEventListener("focusout",e=>{if(!mapHelp.contains(e.relatedTarget)&&!mapHelp.matches(":hover"))showHelp(false)});
  document.addEventListener("pointerdown",e=>{if(!mapHelp.contains(e.target))showHelp(false)},{capture:true,passive:true});
  worldBox.addEventListener("wheel",()=>showHelp(false),{passive:true});
  addEventListener("hashchange",()=>showHelp(false));
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpCopy.hidden)showHelp(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!helpCopy.hidden){helpToggle.focus();showHelp(false)}});
 }
 document.addEventListener("keydown",e=>{
  if(e.key==="Escape"&&flight){e.preventDefault();flight.skip();return}

@@ -52,7 +52,7 @@ function wake(){if(!running&&live.size){running=true;requestAnimationFrame(frame
 document.addEventListener("visibilitychange",wake);
 function mount(host,scene,{pos="50% 50%",over=1.075,calm=1,at="50% 45%",flat=null,enter=false,scrolls=false}={}){
  const el=document.createElement("div"),view=document.createElement("div");el.className="gl-scene";view.className="gl-view";el.setAttribute("aria-hidden","true");el.append(view);host.append(el);
- let nat=null;const layers=[],mist=document.createElement("i"),[ax,ay]=at.split(" ").map(v=>parseFloat(v)/100);mist.className="gl-mist";
+ let nat=null;const layers=[],[ax,ay]=at.split(" ").map(v=>parseFloat(v)/100);
  const s={el,layers,over,calm,enter,scrolls,x:0,y:0,amp:0,step:0,aside:0,unit:1,width:0,born:performance.now(),shown:true,stop(){live.delete(s);io.disconnect();ro.disconnect()}};
  function fit(){
   if(!nat)return;const W=el.clientWidth,H=el.clientHeight,k=Math.max(W/nat[0],H/nat[1]),w=nat[0]*k,h=nat[1]*k,[fx,fy]=pos.split(" ").map(v=>parseFloat(v)/100),x=(W-w)*fx,y=(H-h)*fy;
@@ -63,7 +63,7 @@ function mount(host,scene,{pos="50% 50%",over=1.075,calm=1,at="50% 45%",flat=nul
  const known=()=>{if(!nat&&flat.naturalWidth){nat=[flat.naturalWidth,flat.naturalHeight];fit()}},loose=()=>{if(flat)flat.style.transform=flat.style.transformOrigin=flat.style.animation=""};
  if(flat&&!skip)flat.complete?known():flat.addEventListener("load",known,{once:true});
  const waits=skip||!SCENES.has(scene)?[Promise.reject()]:files(scene).map((href,i)=>{
-  const d=document.createElement("div");d.className="gl-layer";d.style.backgroundImage="url('"+href+"')";d.style.transformOrigin=at;d.style.transform="scale("+over+")";view.append(d);layers.push(d);if(!i)view.append(mist);
+  const d=document.createElement("div");d.className="gl-layer";d.style.backgroundImage="url('"+href+"')";d.style.transformOrigin=at;d.style.transform="scale("+over+")";view.append(d);layers.push(d);
   const im=new Image();im.src=href;return im.decode().then(()=>{if(!i&&!nat){nat=[im.naturalWidth,im.naturalHeight];fit()}});
  });
  // the painting itself is already on the page underneath: the layers ease in over it once all four are here

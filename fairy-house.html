@@ -7,10 +7,11 @@
   <title>The Fairy House · Garden of Many Selves</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-model-view.css">
-  <link rel="stylesheet" href="fairy-house.css?v=teaguest1">
-  <script type="module" src="ui/garden-model-view.js"></script>
-  <script src="fairy-house.js?v=teaguest1" defer></script>
+  <link rel="stylesheet" href="fairy-house.css?v=playroom3">
+  <link rel="stylesheet" href="fairy-house-guests.css">
+  <script type="module" src="fairy-house.js?v=playroom3"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<script type="module" src="ui/garden-model-view.js"></script>
 </head>
 <body>
 <header class="house-bar">
@@ -24,47 +25,61 @@
   <header class="house-intro">
     <p class="house-kicker">Through the fairy door · Tree of Self</p>
     <h1>The Fairy House</h1>
-    <p>The chairs are toadstools, the cups are acorns, and there’s room at the table for the younger you. Touch a glow to play, find a little comfort, or leave a kind word.</p>
+    <p>A tiny room for big feelings, little wonders and make-believe. Come as you are.</p>
   </header>
-  <nav class="house-ways" aria-label="Inside the tree">
-    <a class="through" href="world/fairy.html">Walk inside in 3D</a>
-    <a href="world/heart.html">Heart of the Tree</a>
-  </nav>
-  <figure class="house-scene">
-    <div class="house-art">
-      <img src="art/cohesion/self.webp" width="1440" height="810" fetchpriority="high" alt="A lamp, a mushroom seat and a red squirrel at the open fairy door.">
-      <a class="house-spot house-spot-lantern" href="#lantern" aria-label="Acorn Lantern: Find a little comfort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6M12 2.5V5M8 7.5h8l-.8 10H8.8z"/><path d="M7 20.5h10M12 11v3.5"/></svg></a>
-      <a class="house-spot house-spot-table" href="#tea-table" aria-label="Tiny Tea Table: Invite Fairy Lumina or a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5h11.5v4.3a5 5 0 0 1-5 5h-1.5a5 5 0 0 1-5-5z"/><path d="M16.5 10.8h1.3a2.4 2.4 0 0 1 0 4.8h-1.7M8.8 6.8c-.8-1 .8-1.7 0-3M12.7 6.8c-.8-1 .8-1.7 0-3"/></svg></a>
-      <a class="house-spot house-spot-heart" href="#heart-stone" aria-label="Rose Stone: Leave a kind word"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg></a>
-    </div>
-    <figcaption id="painting-caption">From inside the oak, a squirrel peers through the little door.</figcaption>
-    <div class="house-ways" role="group" aria-label="Painted views">
-      <button type="button" aria-pressed="true" data-picture="door">The open door</button>
-      <button type="button" aria-pressed="false" data-picture="clock">The clockmaker</button>
-      <button type="button" aria-pressed="false" data-picture="table">Tea table</button>
-    </div>
-  </figure>
-  <section class="house-objects" aria-label="Things to touch">
-    <details id="lantern">
-      <summary><span>Acorn Lantern</span><small>Find a little comfort</small></summary>
-      <div class="house-body">
-        <p>If your younger self could visit this room, what might help them feel a little more at ease: a light left on, a blanket, someone nearby, or a little space?</p>
-        <p>Pick whatever is kind to you right now. You don’t need to remember or revisit anything difficult.</p>
+  <section id="room-setup" class="room-setup" aria-labelledby="setup-title">
+    <img src="art/cohesion/self.webp" alt="A squirrel beside an open round door in a tree" width="1440" height="810">
+    <h2 id="setup-title">Make the little room yours</h2>
+    <p>Choose a light, a treat and a jewel-colored window. Or leave the room just as it is.</p>
+    <div id="room-choices"></div>
+    <button id="room-enter" class="room-primary" type="button">Open the fairy door ✦</button>
+    <button id="room-skip" class="room-secondary" type="button">Just explore</button>
+  </section>
+  <section id="room-visit" hidden aria-label="Explore the little room">
+    <div class="room-toolbar"><span id="room-decor" aria-live="polite"></span><button id="room-reset" type="button">Reset room</button></div>
+    <nav class="house-ways" aria-label="Inside the tree">
+      <a class="through" id="room-3d" href="world/fairy.html">Walk inside in 3D <span aria-hidden="true">✦</span></a>
+      <a href="world/heart.html">Heart of the Tree</a>
+      <a class="acorn-door-link" href="little-lanterns.html?from=fairy-house">Little Lanterns · Acorn Door</a>
+    </nav>
+    <figure class="house-scene">
+      <div class="house-art">
+        <img src="art/cohesion/self.webp" width="1440" height="810" fetchpriority="high" alt="A squirrel at the fairy door.">
+        <span id="window-jewel-glow" aria-hidden="true" hidden></span>
+        <button class="house-spot house-spot-lantern" data-object="lantern" aria-label="Acorn Lantern" type="button"><span aria-hidden="true">✦</span></button>
+        <button class="house-spot house-spot-clock" data-object="clock" aria-label="Clockmaker's clock" type="button" hidden><span aria-hidden="true">◷</span></button>
+        <button class="house-spot house-spot-table" data-object="tea-table" aria-label="Tiny Tea Table" type="button" hidden><span aria-hidden="true">☕</span></button>
+        <button class="house-spot house-spot-heart" data-object="heart-stone" aria-label="Rose Stone" type="button" hidden><span aria-hidden="true">♥</span></button>
       </div>
-    </details>
-    <details id="tea-table">
-      <summary><span>Tiny Tea Table</span><small>Invite Fairy Lumina or a friend</small></summary>
-      <div class="house-body">
-        <p>Choose a guest. Then imagine the silliest thing you could serve in an acorn cup.</p>
-        <div class="house-tea" role="group" aria-label="Choose a tiny tea guest" hidden>
-          <button type="button" data-guest="fairy" aria-pressed="false" aria-controls="fairy-3d">Fairy Lumina</button>
-          <button type="button" data-guest="moth" aria-pressed="false">Velvet moth</button>
-          <button type="button" data-guest="frog" aria-pressed="false">Puddle frog</button>
-          <button type="button" data-guest="mouse" aria-pressed="false">Pocket mouse</button>
-        </div>
-        <p id="house-guest" class="house-guest" role="status" hidden></p>
+      <figcaption id="painting-caption">The little door is open.</figcaption>
+      <div class="house-ways" role="group" aria-label="Painted views">
+        <button type="button" aria-pressed="true" data-picture="door">The open door</button>
+        <button type="button" aria-pressed="false" data-picture="clock">The clockmaker</button>
+        <button type="button" aria-pressed="false" data-picture="table">Tea table</button>
+      </div>
+    </figure>
+    <div role="group" id="object-actions" class="house-ways" aria-label="Things in this scene"></div>
+    <div id="play-panel" class="house-objects" hidden>
+      <section id="lantern" class="room-object" data-scene="door" hidden>
+        <h2 tabindex="-1">Acorn Lantern</h2><p>What light would feel nice right now? Tap to see the lantern change.</p>
+        <div id="lantern-play" class="house-choice" role="group" aria-label="Change the lantern"></div>
+        <p id="lantern-choice-result" class="choice-response" role="status">A little light for you.</p>
+      </section>
+      <section id="clock" class="room-object" data-scene="clock" hidden>
+        <h2 tabindex="-1">The clockmaker’s magic</h2><p>The little clock is all mixed up. What shall we try?</p>
+        <div id="clock-play" class="house-choice" role="group" aria-label="Play with the clock"></div>
+        <p id="clock-choice-result" class="choice-response" role="status">Choose a tiny adventure, or just watch.</p>
+      </section>
+      <section id="tea-table" class="room-object" data-scene="table" hidden>
+        <h2 tabindex="-1">Tiny Tea Table</h2><p>Serve an imaginary treat. A cup for you, and a cup if you’d like company.</p>
+        <p>Who would you like to share tea with?</p>
+        <div id="tea-friends"></div>
+        <p id="tea-friend-result" class="choice-response" role="status">A cup for you, and a little chair if you want company.</p>
+        <div id="treat-play" class="house-choice" role="group" aria-label="Pretend treats"></div>
+        <p id="treat-choice-result" class="choice-response" role="status">The table is ready.</p>
+        <a class="room-primary" id="fairy-invite" href="world/fairy.html?seat#fairy-guest">Walk inside in 3D</a>
         <div id="fairy-3d" data-garden-model="art/visitor-models/fairy.glb" hidden>
-          <a class="tea-visit" href="world/fairy.html?seat#fairy-guest">Join her for tea in 3D</a>
+
           <button type="button" data-model-toggle aria-expanded="false" aria-controls="fairy-viewer">See her wings up close</button>
           <div id="fairy-viewer" data-model-panel hidden>
             <div class="model-surface" data-model-surface></div>
@@ -77,16 +92,20 @@
             <p class="model-hint">Aurora Leafwing Fairy, created in Meshy for the Garden and optimized for the web. <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a></p>
           </div>
         </div>
-      </div>
-    </details>
-    <details id="heart-stone">
-      <summary><span>Rose Stone</span><small>Leave a kind word</small></summary>
-      <div class="house-body">
-        <p>Imagine setting one sentence beside the stone that your younger self might like to hear. “You don’t have to get it right to be welcome” is a place to start.</p>
-        <p>If words don’t come, choose a color for the window instead.</p>
-      </div>
-    </details>
+        <p class="small-note">You can have a tea party all on your own, too.</p>
+      </section>
+      <section id="heart-stone" class="room-object" data-scene="table" hidden>
+        <h2 tabindex="-1">Rose Stone</h2><p>If feelings were weather, what might visit today? Any weather is welcome. You can pretend or pass.</p>
+        <div id="feel-play" class="house-choice" role="group" aria-label="Imagine a kind of weather"></div>
+        <p id="stone-choice-result" class="choice-response" role="status">The rose stone welcomes every kind of weather.</p>
+      </section>
+      <button class="room-secondary" id="close-play" type="button">Back to the little room</button>
+    </div>
   </section>
+  <details class="grown-ups"><summary>For grown-ups · why we play</summary>
+    <p>The room is make-believe: it offers choices, noticing feelings, a gentle pause and pretend sharing. There are no right answers, scores or saved feelings. You can play alongside a child or try the same ideas away from the screen. A fictional guide is not a substitute for a caring adult, and this is not a validated treatment.</p>
+    <ul><li><a href="https://publications.aap.org/pediatrics/article/142/3/e20182058/38649/">American Academy of Pediatrics · The Power of Play</a></li><li><a href="https://developingchild.harvard.edu/resources/handouts-tools/brainbuildingthroughplay/">Harvard Center on the Developing Child · Brain-Building Through Play</a></li><li><a href="https://www.zerotothree.org/resource/how-to-foster-resilience-in-infants-and-toddlers-a-guide-for-educators-and-caregivers/">ZERO TO THREE · Resilience and emotional regulation</a></li></ul>
+  </details>
 </main>
 </body>
 </html>

@@ -12,7 +12,7 @@ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,thrift=!!navig
 const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>',ARROW=svg('<path d="M9 5l7 7-7 7"/>');
 const node=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
 const later=ms=>new Promise(r=>setTimeout(r,ms));
-return(host,items,{label="",left=false,seconds=9}={})=>{
+return(host,items,{label="",left=false,seconds=9,autoplay=true}={})=>{
  const n=items.length,mark="gallery-"+host.id,box=node("div","gal g-noglass"+(left?" left":""));box.setAttribute("role","group");box.setAttribute("aria-roledescription","carousel");box.setAttribute("aria-label",label);box.style.setProperty("--gal-s",seconds+"s");
  const well=node("div","gal-well"),stage=node("div","gal-stage"),into=node("a","gal-into"),pile=node("div","gal-pile"),foot=node("div","gal-foot"),steps=node("ol","gal-steps");
  into.tabIndex=-1;into.setAttribute("aria-hidden","true");into.draggable=false;
@@ -22,10 +22,10 @@ return(host,items,{label="",left=false,seconds=9}={})=>{
   s.setAttribute("role","group");s.setAttribute("aria-roledescription","slide");s.setAttribute("aria-label",p.name+", "+(i+1)+" of "+n);return s});
  const dots=items.map((p,i)=>{
   const li=node("li"),b=node("button","gal-step",'<span class="gal-dot">'+p.icon+'<svg class="gal-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500" pathLength="1"/></svg></span><span class="gal-name">'+p.step+'</span>');
-  b.type="button";b.setAttribute("aria-label",p.name);b.onclick=()=>turn(i,i>at?1:-1,true);li.append(b);steps.append(li);return b});
- const pause=node("button","gal-pause",svg('<path class="p" d="M9 6v12M15 6v12"/><path class="g" d="M9 6.500v11l8.500-5.500z"/>'));pause.type="button";pause.hidden=calm;
+  b.type="button";b.setAttribute("aria-label",!p.step||p.name.toLowerCase().split(/\s+/).includes(p.step.toLowerCase())?p.name:p.step+" · "+p.name);b.onclick=()=>turn(i,i>at?1:-1,true);li.append(b);steps.append(li);return b});
+ const pause=node("button","gal-pause",svg('<path class="p" d="M9 6v12M15 6v12"/><path class="g" d="M9 6.500v11l8.500-5.500z"/>'));pause.type="button";pause.hidden=calm||!autoplay;
  pile.append(...sheets);well.append(stage,into,node("i","gal-cut"),pile,arrow(-1,"Back"),arrow(1,"Next"));foot.append(pause,steps);box.append(well,foot);
- let at=-1,now=null,busy=0,playing=!calm&&!thrift,taken=false;const kept=new Map();
+ let at=-1,now=null,busy=0,playing=autoplay&&!calm&&!thrift,taken=false;const kept=new Map();
 
  // ---------- the painting ----------
  const layered=p=>p.scene&&window.GardenLayers?.on&&GardenLayers.has(p.scene),still=p=>layered(p)?(p.soft||p.art):p.art;
@@ -66,7 +66,7 @@ return(host,items,{label="",left=false,seconds=9}={})=>{
   if(next.g&&!first)await Promise.race([next.g.ready,later(500)]);
   if(me!==busy){next.g?.remove();next.v.remove();return}
   if(old){if(calm)await old.v.animate({opacity:[1,0]},{duration:350}).finished.catch(()=>{});else{pass(next,dir,false,1500);await pass(old,dir,true,1500)}old.g?.remove();old.v.remove()}
-  ready(i+1)}
+  if(autoplay)ready(i+1)}
  // keep the lit icon in sight on a narrow screen, without moving the page
  function follow(b){const r=steps.scrollWidth>steps.clientWidth&&b.parentElement;if(r)steps.scrollTo({left:r.offsetLeft-steps.offsetLeft-(steps.clientWidth-r.offsetWidth)/2,behavior:calm?"auto":"smooth"})}
 

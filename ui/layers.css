@@ -3,11 +3,6 @@
 .gl-scene.on{opacity:1}
 .gl-view{position:absolute}
 .gl-layer{position:absolute;inset:0;background:0 0/100% 100% no-repeat;will-change:transform;backface-visibility:hidden}
-/* a breath of mist between the far layer and the nearer ones (the picture joins up with itself, so it can drift for ever) */
-.gl-mist{position:absolute;left:0;top:30%;width:200%;height:62%;background:url(../art/layers/mist.webp) 0 0/50% 100% repeat-x;opacity:.4;animation:gl-drift 140s linear infinite}
-.gl-scene.still .gl-mist{animation-play-state:paused}
-@keyframes gl-drift{to{transform:translate3d(-50%,0,0)}}
-
 /* a place on the map: the layers ride on the painting's own box, through the same moves (ui/map.css) */
 .w-depth{position:absolute;transform-origin:var(--ox,50%) var(--oy,50%)}
 .w-layer.deep.kb img{animation:none}

@@ -171,6 +171,7 @@ function mountQuietGrove(){
   };
   motion.onclick=()=>{paused=!paused;playback()};
   toggle.onclick=()=>reveal(tools.hidden);
+  scene.addEventListener('click',e=>{if(active&&!e.target.closest('button,a,nav'))reveal(tools.hidden)});
   toggle.addEventListener('keydown',e=>{if(e.key==='Tab')reveal(true)});
   toggle.addEventListener('focus',()=>{if(active)reveal(true)});
   document.addEventListener('keydown',e=>{

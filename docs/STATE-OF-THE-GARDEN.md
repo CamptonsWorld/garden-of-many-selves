@@ -1,5 +1,7 @@
 # State of the Garden
 
+**30 Dec 2026 · Room and accessibility release candidate.** The animated fox opens the map directly. The illustrated book has its own link. Healing Waters offers an optional practitioner section. The Library has free resources and support, with journal prompts kept in their rooms. Map help includes a saved Clear view preference, independent of discovery history. The Fairy House carries temporary choices into the existing 3D room. Its public paintings, model viewer and shared walk integration remain in place. Campfire adds sky stories, symbols and a local story circle. Existing Oracle, trail and world return paths remain available. Little Lanterns includes a grown-up return path. No change to accounts, room servers or shared walk protocols.
+
 **28 Dec 2026 · The map-maker leaves the pictures (straight to `main`).** Asked for by the map-maker (the co-creator and builder): the site no longer
 shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
 design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so

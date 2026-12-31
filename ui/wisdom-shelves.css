@@ -1,0 +1,60 @@
+/* Book-shaped resource links, using the Garden's existing clothbound artwork and painted botanical vignettes. */
+#library .garden-stories,#library .library-resource-section{margin:1.15rem 0;padding:clamp(.75rem,2.5vw,1.4rem);border:1px solid #b5996c80;border-radius:14px;background:linear-gradient(140deg,#142b24d9,#14231ed9)}
+#library .garden-stories>p,#library .library-resource-section>p{font-size:1rem;line-height:1.45;margin:.4rem 0 1rem;color:#e9dec4}
+.library-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start;padding:.8rem .8rem 1.2rem;border:1px solid #9e754c80;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#1a150f1f,#120c089c),repeating-linear-gradient(92deg,#5b3f29 0,#694a31 7px,#795236 9px,#60432b 25px);box-shadow:inset 0 7px 16px #130b06aa,0 7px 0 #805635,0 10px 0 #352417,0 14px 16px #0a140d99;margin:0 0 1rem;min-width:0}
+.library-shelf.resource-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.library-shelf.care-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+#library .garden-story{min-width:0;border:0;border-radius:0;background:transparent;padding:0;margin:0;color:inherit;overflow:visible}
+#library .library-book{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;text-align:center;min-width:0;max-width:100%;min-height:219px;padding:.95rem .65rem .85rem 1rem;border:1px solid #bca071;border-radius:7px 11px 11px 7px;box-shadow:inset 7px 0 0 #051c1777,inset -3px 0 0 #eac99459,3px 3px 0 #c0a87c,5px 5px 0 #241a15,6px 7px 9px #100e0ad9;background:var(--book-cover,#1d4537) url('../art/book/cover-tall.webp') center/100% 100%;background-blend-mode:luminosity;color:#fff1d1!important;text-decoration:none!important;cursor:pointer;overflow-wrap:break-word;transition:transform .17s ease,filter .17s ease}
+#library .library-book::before{content:"";position:absolute;inset:6px 6px 6px 11px;border:1px solid #dfbc7655;border-radius:3px 7px 7px 3px;pointer-events:none}
+#library .library-book:focus-visible{outline:3px solid #fff2bc;outline-offset:4px}#library .library-book:hover{filter:brightness(1.13);transform:translateY(-2px)}
+#library .library-book b,#library .library-book small,#library .library-book .book-label,#library .library-book .book-action{position:relative;z-index:1;display:block;max-width:100%}
+#library .library-book b{font:600 clamp(1rem,2.3vw,1.28rem)/1.2 Georgia,serif;color:#fff2d2;text-wrap:balance}#library .library-book small{font:.83rem/1.28 system-ui,sans-serif;color:#f1e1bf;text-wrap:pretty}
+#library .book-label{font:700 .73rem/1.2 system-ui,sans-serif;color:#ffecbb;background:#12241cdb;padding:.27rem .45rem;border-radius:5px;border:1px solid #cbb57e77;text-wrap:balance}
+#library .library-book .book-action{font:650 .86rem/1.2 system-ui,sans-serif;color:#fff0cc;text-decoration:underline;text-underline-offset:.23em;margin-top:auto;padding:.4rem .04rem}
+#library .library-book img{display:block;width:100%;max-width:100px;height:68px;object-fit:contain;filter:drop-shadow(0 3px 8px #0007);pointer-events:none}
+#library .story-cover{min-height:285px;padding:1rem .8rem 1rem 1.05rem}#library .story-cover img{max-width:124px;height:112px;border-radius:6px;object-fit:cover;border:1px solid #d2ae6d77}#library .ribbon-cover{--book-cover:#473051}#library .lantern-cover{--book-cover:#52412a}
+#library .meditations-cover{--book-cover:#3c4b60}#library .mindful-cover{--book-cover:#514164}#library .yoga-cover{--book-cover:#6a4830}#library .qigong-cover{--book-cover:#3c6047}#library .earth-cover{--book-cover:#365344}#library .support-cover{--book-cover:#655130}
+#library .garden-story summary{list-style:none}#library .garden-story summary::-webkit-details-marker{display:none}#library .garden-story[open] summary .book-action{color:#ffdc8a}#library .garden-story[open] summary .book-action::after{content:" · Hide"}#library .garden-story-preview{margin:.85rem 0 0;padding:1rem;border:1px solid #d1b7898a;border-radius:7px;background:#f1dfb7;color:#32261a;box-shadow:inset 0 0 0 3px #c5aa7844}
+#library .garden-story-preview p{font:1rem/1.55 Georgia,serif;color:#3a2e20!important;margin:.15rem 0 .8rem}#library .garden-story-preview .edition-status{border-top:1px solid #b39e77;padding-top:.75rem;margin:0;font:1rem/1.4 system-ui,sans-serif}#library .edition-status strong{color:#32261a!important}#library .edition-status strong,#library .edition-status span{display:block}#library .edition-status span{font-size:.9rem;margin:.35rem 0 0;color:#584a36}
+#library .library-care{margin:1.1rem 0 .15rem!important;font:.92rem/1.45 system-ui,sans-serif!important;color:#e2d7bd}
+@media(max-width:760px){.library-shelf.resource-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.library-shelf{gap:.7rem;padding:.65rem .55rem 1rem}#library .library-book{min-height:220px}#library .story-cover{min-height:265px}#library .garden-story[open]{grid-column:1/-1}#library .garden-story[open] .story-cover{max-width:230px;margin:auto}}
+@media(max-width:380px){.library-shelf{gap:.7rem;padding:.55rem .45rem 1rem}#library .library-book{padding:.75rem .45rem .65rem .75rem;min-height:222px}#library .library-book b{font-size:1rem}#library .book-label{font-size:.69rem}#library .story-cover{min-height:275px}#library .story-cover img{height:90px}}
+@media(prefers-reduced-motion:reduce){#library .library-book{transition:none}#library .library-book:hover{transform:none}}
+/* The Library is a narrow reading alcove even on desktop: two books per row keeps words intact. */
+.library-shelf.resource-shelf{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.library-shelf.resource-shelf .library-book{height:100%}.library-book b{overflow-wrap:normal;hyphens:auto}
+@media(max-width:340px){.library-shelf.resource-shelf{grid-template-columns:1fr}.library-shelf.garden-story-shelf{grid-template-columns:1fr}#library .library-book{min-height:205px}}
+#library .library-resource-book{min-width:0;padding:0;border:0;background:transparent}#library .library-resource-book summary{list-style:none;height:auto!important}#library .library-resource-book summary::-webkit-details-marker{display:none}#library .library-resource-book[open]{grid-column:1/-1}#library .library-resource-book[open] summary{max-width:230px;margin:auto}#library .recording-links{margin:.4rem 0;padding-left:1.2rem}#library .recording-links a{display:inline-flex;align-items:center;min-height:44px;color:#254c3c;font-weight:600;text-decoration:underline;text-underline-offset:.18em}#library .recording-links a:focus-visible{outline-color:#354d42}
+/* Author editions: the physical jacket is a conventional 2:3 portrait hardcover.
+   Preview controls live beneath the binding, so their text never distorts the book. */
+#library .garden-story-shelf{align-items:start;justify-items:center}
+#library .garden-story{width:100%;min-width:0}
+#library .garden-story-shelf .story-cover{display:flex;flex-direction:column;align-items:center;gap:.38rem;justify-content:flex-start;padding:0;min-height:0;min-block-size:0;height:auto;width:100%;max-width:218px;margin:0 auto;background:none;border:0;border-radius:8px;box-shadow:none;transform:none}
+#library .garden-story-shelf .story-cover::before{display:none}
+#library .garden-story-shelf .story-cover:focus-visible{outline:3px solid #fff2bc;outline-offset:6px}
+#library .garden-story-shelf .story-cover:hover{transform:translateY(-2px)}
+#library .book-jacket{position:relative;box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(65px,1fr) auto;align-items:center;gap:.42rem;width:100%;aspect-ratio:2 / 3;min-width:0;padding:.95rem .8rem .8rem 1.05rem;border:1px solid #d6b77a;border-radius:5px 10px 10px 5px;text-align:center;box-shadow:inset 7px 0 0 #051c1777,inset -3px 0 0 #eac99459,3px 3px 0 #c0a87c,5px 5px 0 #241a15,6px 7px 9px #100e0ad9}
+#library .book-jacket::before{content:"";inset:6px 6px 6px 11px;position:absolute;border:double 3px #d8ab5b9c;border-radius:3px 7px 7px 3px;pointer-events:none}
+#library .ribbon-cover .book-jacket{background:radial-gradient(ellipse at 53% 36%,#314868 0%,#172b43 60%,#132134 100%);border-color:#baacc4}
+#library .ribbon-cover .book-jacket::before{border-color:#cfc1a899}
+#library .lantern-cover .book-jacket{background:radial-gradient(ellipse at 53% 41%,#575034 0%,#304536 56%,#182a21 100%)}
+#library .cover-imprint{font:600 .66rem/1.2 Georgia,serif;letter-spacing:.09em;text-transform:uppercase;color:#f1dcb2;text-wrap:balance}
+#library .story-cover b{font:600 clamp(1.06rem,2.3vw,1.3rem)/1.12 Georgia,serif;text-wrap:balance;max-width:18ch;justify-self:center}
+#library .cover-art{display:grid;position:relative;place-items:center;width:100%;height:100%;min-height:0;min-width:0;padding:.12rem 0;box-sizing:border-box;overflow:visible}
+#library .cover-art img{display:block;max-width:100%;width:auto;height:auto;max-height:145px;object-fit:contain;border-radius:1px;border:1px solid #e6c58e9c;filter:drop-shadow(0 3px 6px #050c14aa);box-sizing:border-box}
+#library .ribbon-art::after{content:"";position:absolute;bottom:1px;right:calc(50% - 50px);width:11px;height:26px;background:#457ab7;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);transform:rotate(-5deg);pointer-events:none}
+#library .lantern-art{background:radial-gradient(ellipse,#b28d4944,transparent 72%)}
+#library .lantern-art img{width:100%;height:auto}
+#library .story-cover small{font:500 .86rem/1.3 system-ui,sans-serif;color:#f1e1bf;justify-self:center}
+#library .story-cover .book-label{margin-top:.5rem}
+#library .story-cover .book-action{margin:0;min-height:44px;display:grid;place-items:center;padding:.25rem 0}
+#library .garden-story[open]{grid-column:1/-1}
+#library .garden-story[open] .story-cover{max-width:218px}
+@media(max-width:510px){#library .garden-story-shelf{grid-template-columns:1fr;gap:1rem}#library .garden-story-shelf .story-cover{max-width:min(205px,100%)}}
+@media(prefers-reduced-motion:reduce){#library .garden-story-shelf .story-cover:hover{transform:none}}
+/* Resource books continue to align within each shelf row. */
+#library .resource-shelf{align-items:stretch}
+#library .resource-shelf:has(.library-resource-book[open]){align-items:start}
+#library .resource-shelf:not(:has(.library-resource-book[open]))>.library-resource-book{display:flex;flex-direction:column;min-width:0}
+#library .resource-shelf:not(:has(.library-resource-book[open])) .library-resource-book summary{flex:1;box-sizing:border-box;width:100%;height:100%!important}
+
+#library .garden-story-placeholder .story-cover{cursor:default;filter:none;transform:none}#library .garden-story-placeholder .book-label{color:#f1e1bf}

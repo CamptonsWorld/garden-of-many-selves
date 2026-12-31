@@ -236,3 +236,11 @@ html.g .map-note p{margin:0 0 10px;font:500 1.1rem/1.32 var(--g-text)!important;
 @media (max-width:1040px){#w-world:not(.gl) .w-tag{display:none!important}#w-world:not(.gl) .w-short{display:inline!important}}
 @media (max-height:540px) and (orientation:landscape){.w-body{--rail:310px;--tools:50px}#map-help-toggle span{display:none}html.g .w-intro .w-tool{min-height:36px;font-size:.96rem;padding:.3em .8em}}
 @media (prefers-reduced-motion:reduce){.pb,.pb-pop,.pb-cut,.pb.swing .pb-half.l,.w-tool,.w-cut,.w-pin b{transition:none!important}}
+
+.pb-pop.mist::after{opacity:.55}
+@media(max-width:760px){.pb-pop.mist::after{opacity:.4}}
+#w-world.clear-view .valley-mist{display:none}
+#mist-clear{min-height:44px;min-width:125px}
+#mist-clear:focus-visible{outline:3px solid #213825;outline-offset:2px}
+#map-help-copy ul{max-height:65dvh;overflow:auto}
+@media(prefers-reduced-motion:reduce){.pb-pop.mist::after{transition:none}}
