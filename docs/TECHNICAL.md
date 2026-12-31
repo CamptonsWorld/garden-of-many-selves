@@ -111,6 +111,7 @@ else is cut from the Garden's own paintings. Run one again only when the paintin
 
 **Photographs.** Real ones live in `art/photos/`, apart from the paintings, each credited in `world/CREDITS.md` and on the
 page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions (home page and `services.html`).
+`tools/photos/roots.py` cuts the five in `roots.html`.
 
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by the team)**: profile.html is now two columns
