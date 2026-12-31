@@ -165,7 +165,7 @@ function frameCamera() {
   const dist = Math.max(tall / 2 / (tan * free), wide / 2 / (tan * camera.aspect));
   const lift = ((top - foot) / 2 / h) * 2 * dist * tan;
   camera.position.set(0, mid + lift + THREE.MathUtils.lerp(0.25, 0.04, t), dist);
-  look.set(0, mid + lift, 0); camera.lookAt(look); kind.intensity = THREE.MathUtils.lerp(0.25, 1, t);
+  look.set(0, mid + lift, 0); camera.lookAt(look); kind.intensity = THREE.MathUtils.lerp(0.25, 1, t); key.shadow.intensity = THREE.MathUtils.lerp(1, 0.4, t);   // (and what is worn on the head throws only a faint shade over it)
 }
 function size() {
   const w = stage.clientWidth, h = stage.clientHeight;
