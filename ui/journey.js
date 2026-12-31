@@ -11,16 +11,16 @@ const trail=window.GardenTrail;
 
 /* ------------------------------------------------------------ data (from v1) */
 const objects={
- campfire:[["By the fire","Meet the stars or roast a marshmallow","campfire","flame",49,68],["Moon Garden","Go back up the shore","shore-moon","moon",25,42],["Oracle Nook","Take the lower path","shore-oracle","card",78,50]],
+ campfire:[["By the fire","Meet the stars or roast a marshmallow","campfire","flame",49,68],["Moon Garden","Go back up the shore","shore-moon","moon",25,42],["Oracle Nook","Take the lower path","shore-oracle","card",78,50],["Lights across the water","See where a gift would go","roots:jar","lantern",62,45]],
  cove:[["Weekly table","Share gratitude or something learned","cove:circle","voice",45,72],["Passing stone","Choose a step and ask for support","cove:dream","stones",57,80],["Cushioned bench","Sit by the tide","cove:quiet","bed",21,63],["Creek path","Upstream to Healing Waters","upstream","wave",68,49]],
  pool:[["The water","Leave a reflection","pool","drop",46,52],["Violets by the stone","Open saved flowers and memories","flowers:saved","flower",70,86],["Fox tracks","Meet the Fox Guide","fox-guide","paw",37,80],["Mira","Meet the Pool guardian","mira","art/mira.webp",64,44]],
  intuition:[["Brass telescope","Make a birth chart or explore the zodiac","observatory","star",59,29],["Observation Notes","Read or keep a note here","observatory:notes","pen",77,82],["Amanda","Ask about astrology","amanda","art/guides/amanda-small.webp",36,49]],
  labyrinth:[["Lantern path","Take the single-path Moonstone Walk","moonstone-walk","spiral",50,41],["Hedge arch","Explore the branching hedge maze","labyrinth","gate",35,49],["Stone tokens","Play Color & Shape","labyrinth:symbols","crystal",86,66],["Lantern alcove","Try the marble board and Hall of Light","labyrinth-trials","lantern",69,54]],
- sun:[["Terrace seat","Meet the self you show the world","sun","sun",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","yoga",63,68]],
- grove:[["Stone bench","Take a moment of rest","grove","bed",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","lantern",76,31],["Moon Aster","Keep a rest flower","flowers:rest","flower",58,75]],
+ sun:[["Terrace seat","Meet the self you show the world","sun","sun",24,66],["Open terrace","Try a small practice in showing up","sun:show-up","yoga",63,68],["Lavender","Meet the gardens that feed bees","roots:bees","flower",81,73]],
+ grove:[["Stone bench","Take a moment of rest","grove","bed",29,53],["Hanging lantern","Follow the breathing light","meditation:breathing","lantern",76,31],["Moon Aster","Keep a rest flower","flowers:rest","flower",58,75],["Tree roots","See what the Garden gives back","roots:money","leaf",80,68]],
  self:[["My garden plot","Plant or tend an intention","intention-plot","sprout",73,76],["Daily Tending","Open your dawn or dusk journal","daily","sun",28,45],["Garden steps","Walk the Intention Garden","intention-walk","trail",80,51],["Fairy House (painted)","Explore the little house in 2D","fairy-house","gate",49,70],["Fairy House (3D)","Visit the tea table in 3D","house-3d","cube",60,65]],
  moon:[["Moonlit bench","Open a dream journal prompt","moon","pen",74,57],["Moonflowers","Keep a dream flower","flowers:dream","flower",52,26],["Lantern by the bench","Follow the light to the Campfire","campfire","lantern",80,33]],
- library:[["Bookshelves","Browse the free practices","library","book",24,49],["Open folio","Learn how to choose a practice","library:folio","note",52,56]],
+ library:[["Bookshelves","Browse the free practices","library","book",24,49],["Open folio","Learn how to choose a practice","library:folio","note",52,56],["Jars on the shelf","Find out how a seed library works","roots:seeds","seed",62,34]],
  water:[["Shrine","Explore Reiki and Dani's sessions","booking","lotus",48,34],["Still water","Notice a small sign of growth","water:growth","drop",48,62],["Creek mouth","Downstream to the Cove Community","downstream","wave",33,78],["Faint glint in the rocks","Look behind the spring","heart-cave","sparkle",12,54]],
  oracle:[["Tarot cards","Draw one card","reading","card",50,61],["Reading journal","Try a reflection on your reading","oracle:reading-note","pen",74,55],["Lantern path","Walk to the Campfire","campfire","lantern",26,42]],
  crypt:[["Hooded goddess statue","Touch the carved flower to open the hidden passage","crypt-chamber","key",70,29],["Lantern at the steps","Find support or take a pause","crypt:pause","lantern",14,23]],
@@ -421,6 +421,7 @@ function act(destination,label,control){
  if(!active)return;const from="?from="+encodeURIComponent(active[0]);
  const go=h=>{G.go?G.go(h):location.href=h};
  if(destination==="downstream"||destination==="upstream")return travel(destination==="downstream"?"cove":"water");
+ if(destination.startsWith("roots:"))return go("roots.html#"+destination.split(":")[1]);
  if(destination.startsWith("cove:"))return go("cove.html#"+destination.split(":")[1]);
  if(destination==="grove")return go("index.html#grove");
  if(destination==="shore-moon"||destination==="shore-oracle")return travel(destination.slice(6));

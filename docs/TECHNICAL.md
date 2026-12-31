@@ -76,6 +76,13 @@ meshes, and six lamps at most (three on a phone) are lent to whatever glows near
 browser without WebGL goes. `ui/garden-coins.js` is loaded by `ui/garden-ui.js` on every painted page; it notices what has been
 kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-COINS.md`.
 
+## What the Garden gives back (31 Dec 2026)
+
+`roots.html` is plain HTML with `roots.css`; `roots.js` fills in only what changes, from `roots-data.js`. An object in a painting links here with
+`roots:<section>` (`objects` and `act()` in `ui/journey.js`). A signpost is
+`<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
+`ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything

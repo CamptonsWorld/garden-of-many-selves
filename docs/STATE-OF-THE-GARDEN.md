@@ -1,5 +1,15 @@
 # State of the Garden
 
+**31 Dec 2026 · What the Garden gives back (into `dev`, for review).** Asked for by the team: small, quiet ways through the Garden to
+its services, products, mission, giving jar and real-world work, with explainers and stock photographs.
+- `roots.html` is one page with everything on it: where money goes, five explainers (footprint, carbon removal, bees, seeds, wetlands), the
+  giving jar, where things stand, an open ledger, Dani's sessions, things to take home, and fair questions.
+- **What changes lives in `roots-data.js`**: the Mission Fund share, the jar's link, the ledger, the work list, the things to take home. The share,
+  the link and every price are empty until the team settles them, and the page says so. The jar opens by itself once `jar.link` and `jar.who` are set.
+- Ways in: one object each in the Quiet Grove, Sun Terrace, Wisdom Library and Campfire paintings; one line (`.g-sign`) at the end of Daily
+  Tending, the Herbarium, the den, Quests and Sessions; a home page section; a Menu group. Nothing pops up, and nothing is remembered about who looked.
+- Stock photographs show other people's work, and the page says so. Credits: `world/CREDITS.md`.
+
 **28 Dec 2026 · The map-maker leaves the pictures (straight to `main`).** Asked for by the map-maker (the co-creator and builder): the site no longer
 shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
 design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so
@@ -156,7 +166,7 @@ campaign are built but **parked** in `drafts/`.
 
 | Area | What it is | Main files | Read |
 |---|---|---|---|
-| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/buttons.css`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `roots.html` (with `roots-data.js`), `explore.html`, `ui/garden-ui.{js,css}`, `ui/buttons.css`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
 | **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
