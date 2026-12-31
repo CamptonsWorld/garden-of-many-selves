@@ -2,7 +2,7 @@
 // from. Plain data, so the wardrobe (world/wardrobe.html) can list them without building anything.
 // A figure is kept in the character (ui/character-model.js, garden-character-v1) as `avatar`, in this shape:
 //   { build, chest, skin, ears, face, eyes, eyeColor, brows, mouth, marks, beard, hair, hairColor, tips, flowers,
-//     glasses, outfit, main, second, trim, hat, held, back, scarf, glow }
+//     glasses, outfit, main, second, trim, hat, held, back, scarf, glow, nose, lips, lipColor, earrings, pattern }
 // Every field is optional: normalizeAvatar() fills in what is missing and replaces anything it doesn't know.
 
 const list = (...xs) => xs.map(([id, name, line = '']) => ({ id, name, line }));
@@ -14,12 +14,16 @@ export const EARS = list(['round', 'Round'], ['pointed', 'Pointed'], ['long', 'L
 export const EYES = list(['bright', 'Bright'], ['gentle', 'Gentle'], ['peaceful', 'Peaceful (closed)'], ['starry', 'Starry'], ['round', 'Little dots']);
 export const BROWS = list(['soft', 'Soft'], ['straight', 'Straight'], ['arched', 'Arched'], ['bold', 'Bold'], ['none', 'None']);
 export const MOUTHS = list(['smile', 'Smile'], ['grin', 'Grin'], ['calm', 'Calm'], ['wonder', 'Wonder'], ['smirk', 'Sideways smile']);
-export const MARKS = list(['none', 'None'], ['freckles', 'Freckles'], ['blush', 'Rosy cheeks'], ['star', 'A star'], ['moon', 'A moon'], ['leaves', 'Painted leaves'], ['dots', 'Three dots']);
+export const NOSES = list(['button', 'Button'], ['straight', 'Straight'], ['broad', 'Broad'], ['long', 'Long'], ['upturned', 'Turned up']);
+export const LIPS = list(['soft', 'Soft'], ['full', 'Full'], ['thin', 'Fine']);
+export const EARRINGS = list(['none', 'None'], ['studs', 'Studs'], ['hoops', 'Hoops'], ['drops', 'Glowing drops'], ['leaves', 'Gold leaves']);
+export const MARKS = list(['none', 'None'], ['freckles', 'Freckles'], ['blush', 'Rosy cheeks'], ['star', 'A star'], ['moon', 'A moon'], ['leaves', 'Painted leaves'], ['dots', 'Three dots'], ['lines', 'Laughter lines']);
 export const BEARDS = list(['none', 'None'], ['stubble', 'Stubble'], ['moustache', 'Moustache'], ['short', 'Short beard'], ['long', 'Long beard']);
 export const HAIR = list(
   ['shaved', 'Shaved'], ['cropped', 'Cropped'], ['short', 'Short'], ['tousled', 'Tousled'], ['bob', 'Bob'], ['waves', 'Long waves'],
   ['long', 'Long and straight'], ['curls', 'Curls'], ['cloud', 'Cloud of curls'], ['braid', 'Braid'], ['twin-braids', 'Two braids'],
   ['bun', 'Bun'], ['space-buns', 'Two buns'], ['ponytail', 'Ponytail'], ['locs', 'Locs'],
+  ['side-sweep', 'Swept aside'], ['undercut', 'Swept over, sides cut close'], ['half-up', 'Half up'], ['puffs', 'Two puffs'],
 );
 export const HATS = list(
   ['none', 'Nothing'], ['flower-crown', 'Flower crown'], ['leaf-wreath', 'Leaf wreath'], ['hood', 'Hood up'], ['pointed-hat', 'Wanderer’s hat'],
@@ -27,6 +31,9 @@ export const HATS = list(
 );
 export const HELD = list(['none', 'Nothing'], ['lantern', 'A lantern'], ['staff', 'A staff'], ['book', 'A book'], ['bouquet', 'A posy of flowers'], ['teacup', 'A cup of tea']);
 export const BACKS = list(['none', 'Nothing'], ['cloak', 'A cloak'], ['wings', 'Fae wings'], ['satchel', 'A satchel']);
+
+/** What is stitched along the edges: the outfit's own, another of the Garden's, or nothing. */
+export const PATTERNS = list(['own', 'The outfit’s own'], ['none', 'Plain'], ['leaves', 'Leaves'], ['vines', 'Vines'], ['petals', 'Petals'], ['moons', 'Moons'], ['suns', 'Suns'], ['stars', 'Stars'], ['waves', 'Waves'], ['ripples', 'Ripples'], ['meander', 'Labyrinth'], ['keys', 'Keys'], ['lines', 'Lines'], ['dots', 'Dots']);
 
 /** The outfits, one for each of the Garden's places. colors: [main, second, trim]. */
 export const OUTFITS = [
@@ -78,12 +85,14 @@ export const SKINS = ['#f6dcc6', '#eec3a2', '#e0b088', '#c68a5e', '#a26a45', '#7
 export const HAIR_COLORS = ['#f1ead9', '#e5c27a', '#c98a4b', '#a35a2c', '#6b3c22', '#3b2518', '#16110e', '#8a8a92', '#9a8fb8', '#7a4f8f', '#4f7a6a', '#d0607a', '#4a7ab8'];
 export const EYE_COLORS = ['#5a3a22', '#8a6a3a', '#4f7a4a', '#4a7aa8', '#7a8a96', '#7a5aa8', '#c8962a', '#2a1a12'];
 export const CLOTH = ['#4f6a35', '#6b8a4a', '#2e6a7a', '#5a7a9a', '#2f3566', '#24304f', '#6a4a8e', '#8a7bb8', '#7a2e3a', '#b8643a', '#d0604a', '#e0a03a', '#b08a3a', '#e89ab8', '#9fc4d8', '#3a2e3e', '#5a4630', '#e8dcc0', '#f2e8d4', '#ece2cf', '#cfd6e8', '#c9a24a', '#e8c35a', '#1e1a1c'];
+export const LIP_COLORS = ['#c0506a', '#a8324a', '#d8786a', '#8a3a52', '#e08aa0', '#7a4a86', '#6a2a30'];
 export const GLOWS = ['#f4c96b', '#ffd9a0', '#c3a3e8', '#9fd0e8', '#b6e0a0', '#ffb3c8'];
 
 export const DEFAULT_AVATAR = {
   build: 'balanced', chest: 'even', skin: '#eec3a2', ears: 'round', face: 'oval', eyes: 'bright', eyeColor: '#5a3a22', brows: 'soft', mouth: 'smile', marks: 'none', beard: 'none',
   hair: 'waves', hairColor: '#6b3c22', tips: '', flowers: false, glasses: false,
   outfit: 'wanderer', main: '#4f6a35', second: '#e8dcc0', trim: '#c9a24a', hat: 'none', held: 'none', back: 'cloak', scarf: '', glow: '#f4c96b',
+  nose: 'button', lips: 'soft', lipColor: '', earrings: 'none', pattern: 'own',
 };
 
 /** Ready-made characters to choose and then change. Their names are of the outfit, not of anyone. */
@@ -114,9 +123,9 @@ export function outfitDefaults(o) {
 const ids = (xs) => xs.map((x) => x.id);
 const CHOICES = {
   build: ids(BUILDS), chest: ids(CHESTS), face: ids(FACES), ears: ids(EARS), eyes: ids(EYES), brows: ids(BROWS), mouth: ids(MOUTHS), marks: ids(MARKS),
-  beard: ids(BEARDS), hair: ids(HAIR), hat: ids(HATS), held: ids(HELD), back: ids(BACKS), outfit: ids(OUTFITS),
+  beard: ids(BEARDS), hair: ids(HAIR), hat: ids(HATS), held: ids(HELD), back: ids(BACKS), outfit: ids(OUTFITS), nose: ids(NOSES), lips: ids(LIPS), earrings: ids(EARRINGS), pattern: ids(PATTERNS),
 };
-const COLOURS = ['skin', 'eyeColor', 'hairColor', 'main', 'second', 'trim', 'glow'], OPTIONAL_COLOURS = ['tips', 'scarf'];
+const COLOURS = ['skin', 'eyeColor', 'hairColor', 'main', 'second', 'trim', 'glow'], OPTIONAL_COLOURS = ['tips', 'scarf', 'lipColor'];
 const hex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 /** A whole, valid figure from whatever was kept (missing or unknown parts take the defaults). */
@@ -130,7 +139,7 @@ export function normalizeAvatar(a) {
   return out;
 }
 
-const HAIR_2D = { shaved: 'short', cropped: 'short', short: 'short', tousled: 'short', bob: 'short', waves: 'waves', long: 'straight', curls: 'curls', cloud: 'curls', braid: 'braid', 'twin-braids': 'braid', bun: 'bun', 'space-buns': 'bun', ponytail: 'bun', locs: 'braid' };
+const HAIR_2D = { shaved: 'short', cropped: 'short', short: 'short', tousled: 'short', bob: 'short', waves: 'waves', long: 'straight', curls: 'curls', cloud: 'curls', braid: 'braid', 'twin-braids': 'braid', bun: 'bun', 'space-buns': 'bun', ponytail: 'bun', locs: 'braid', 'side-sweep': 'short', undercut: 'short', 'half-up': 'waves', puffs: 'bun' };
 const HAIR_3D = { curls: 'curls', waves: 'waves', straight: 'long', short: 'short', braid: 'braid', bun: 'bun' };
 /** A first figure for someone who has only the painted character's look (ui/character-model.js look). */
 export function fromLook(look = {}) {
