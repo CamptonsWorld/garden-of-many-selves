@@ -1,5 +1,9 @@
 # State of the Garden
 
+**31 Dec 2026 · The Garden Party in 3D (into `dev`, for review).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
+everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
+The painted fire stays the way it opens. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
+
 **31 Dec 2026 · The Garden Party: groups that meet at the fire (into `dev`, for review).** Asked for by the team: live gatherings with
 voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
 - `gather.html`: pick a fire or start a group, by link or open to anyone at the party. A group is a Garden Chat circle, so its people,
@@ -176,7 +180,7 @@ campaign are built but **parked** in `drafts/`.
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
-| **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/voice.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
+| **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |

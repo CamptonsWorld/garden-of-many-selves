@@ -5,7 +5,9 @@
 // Circle, open to everyone, has a fire too (without shared notes). Voice is world/src/together/voice.js. Everything shown
 // from others is set as text.
 //   gather.html            the fires to choose from
-//   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle
+//   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle;  ?3d  in the 3D view
+// The 3D view (world/src/together/fireside.js) is only another picture behind the same names, panels and buttons. It loads
+// when someone asks for it, and the choice is remembered on their device.
 import { ROOMS } from './world/src/together/config.js';
 import { connect, roomsAddress } from './world/src/together/net.js';
 import { createVoice, canTalk, VOICE_NOTE, VOICE_NOTE_RELAY } from './world/src/together/voice.js';
@@ -68,12 +70,13 @@ const me = () => G.profile();
 const quiet = (pub) => !!pub && (me()?.muted.includes(pub) || me()?.blocked.includes(pub));
 const isHost = () => !!group && group.host === me()?.pub;
 const title = () => (!place?.code ? 'The Campfire Circle' : group?.name || settings().names?.[place.code] || 'Your group');
+const VIEW3D = new URLSearchParams(location.search).get('3d');
 const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?circle=' + place.code : '?fire'}`;
 
 const voice = createVoice({
   send: (m) => !!line?.send(m), quietFor: quiet,
   onChange: () => { paintTalk(); paintSeats(); if (panel === 'people') paintPeople(); stayAwake(); },
-  onTalk: (s, on) => { seats.get(s)?.classList.toggle('talk', on); paintState(); },
+  onTalk: (s, on) => { seats.get(s)?.classList.toggle('talk', on); round?.talk(s, on); paintState(); },
   onTrouble: (why, n) => toast(why === 'full' ? `${n} people are talking already. You can listen in as soon as someone steps out, and write in the chat.` : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'),
 });
 
@@ -137,12 +140,13 @@ function sitDown() {
   $('gp-b-notes').hidden = !place.code;
   if (place.code) keep({ circles: [place.code, ...circles().filter((c) => c !== place.code)].slice(0, 8) });
   showPanel(matchMedia('(min-width:821px)').matches ? (place.code ? 'notes' : 'chat') : '');
-  paintAll(); say('Finding the fire…');
+  paintAll(); say('Finding the fire…'); paintView();
   const l = connect({ base, place: 'chat', circle: place.code, stay: true, on: (type, m) => { if (!line || l === line) hear(type, m); } });
   line = l;
+  if (wants3d()) enter3d();
 }
 function getUp(text) {
-  voice.leave(); const l = line; line = null; l?.close();
+  voice.leave(); const l = line; line = null; l?.close(); leave3d();
   people.clear(); stayAwake(); closePops(); lobby(text);
 }
 let status = '';
@@ -175,7 +179,7 @@ function hear(type, m) {
     case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; repaint(x.pub); } return; }
     case 'pic': repaint(m.pub); return;
     case 'c': { const x = people.get(m.s); if (x && !quiet(x.pub)) { message({ ...m, pub: x.pub, card: x.card }); if (!m.note) bubble(m.s, m.text); } return; }
-    case 'e': { const x = people.get(m.s); if (x && !quiet(x.pub)) float(m.s, GLYPH[m.e]); return; }
+    case 'e': { const x = people.get(m.s); if (x && !quiet(x.pub)) { float(m.s, GLYPH[m.e]); round?.gesture(m.s, m.e); } return; }
     case 'group': if (m.group) { group = m.group; remember(); paintHead(); paintNotes(); paintMore(); } return;
     case 'n':
       if (m.clear) { notes = []; toast('A fresh page.'); }
@@ -230,12 +234,13 @@ function paintSeats() {
     el.querySelector('.gp-raised')?.remove();
     if (v.hand) el.append(h('span.gp-raised', { 'aria-hidden': 'true' }, icon('hand'), hands.length > 1 ? String(hands.indexOf(s) + 1) : ''));
   }
-  arrange(list.map(([s]) => seats.get(s)));
+  if (round) round.seat(list.map(([s, pub, card]) => ({ s, pub, card, el: seats.get(s), talk: voice.of(s).talk, hand: !!voice.of(s).hand, quiet: quiet(pub) })));
+  else arrange(list.map(([s]) => seats.get(s)));
   requestAnimationFrame(() => requestAnimationFrame(() => $('gp-seats').querySelectorAll('.new').forEach((el) => el.classList.remove('new'))));
 }
 function arrange(els = [...seats.values()]) {
   const st = $('gp-stage'), W = st.clientWidth, H = st.clientHeight, n = els.length;
-  if (!W || !H || !n) return;
+  if (round || !W || !H || !n) return;
   // (where the painted fire is, however the painting is cut)
   const k = Math.max(W / 1670, H / 941), fx = W / 2 - 0.004 * 1670 * k, fy = H - 941 * k * 0.29;
   st.style.setProperty('--fx', `${fx}px`); st.style.setProperty('--fy', `${fy}px`);
@@ -265,6 +270,35 @@ function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySel
   const r = p.getBoundingClientRect(), st = $('gp-stage').getBoundingClientRect(), off = Math.max(0, st.left + 8 - r.left) - Math.max(0, r.right - st.right + 8);
   if (off) p.style.marginLeft = `${off}px`;
   setTimeout(() => p.remove(), 3500 + Math.min(5000, text.length * 60)); }
+
+// ---- the 3D view --------------------------------------------------------------------------------------------------------------
+let round = null, made3d = null, asked3d = false; // (round: the 3D fire while it shows; made3d: the one built, kept for next time)
+const wants3d = () => (VIEW3D !== null ? VIEW3D !== '0' : !!settings().fire3d) && !asked3d;
+function paintView(busy) {
+  const b = $('gp-view'); b.disabled = !!busy;
+  b.textContent = busy ? 'Opening 3D…' : round ? 'Painted view' : '3D view';
+}
+async function enter3d() {
+  asked3d = true; paintView(true);
+  try {
+    if (!made3d) {
+      const { createFireside } = await import('./world/src/together/fireside.js');
+      made3d = await createFireside({ stage: $('gp-stage'), photoOf: (pub) => (pub === me()?.pub ? G.photo() : line?.pics.get(pub) || ''), onLost: () => { leave3d(); made3d = null; toast('The 3D view stopped, so here is the painted fire.'); } });
+    }
+    if (!place || !line) return paintView();
+    round = made3d; paintSeats();
+    if (await round.start() && place) document.body.dataset.look = '3d'; else leave3d();
+  } catch (e) { console.warn('[party] 3D', e); leave3d(); made3d = null; toast('3D couldn’t open here, so here is the painted fire.'); }
+  paintView();
+}
+function leave3d() {
+  delete document.body.dataset.look; asked3d = false;
+  if (!round) return;
+  const r = round; round = null; r.stop(); r.clear();
+  for (const el of seats.values()) { el.removeAttribute('style'); el.classList.remove('there'); }
+  arrange(); paintView();
+}
+$('gp-view').onclick = () => { if (round) { keep({ fire3d: false }); leave3d(); asked3d = true; paintView(); } else { keep({ fire3d: true }); enter3d(); } };
 
 // ---- voice --------------------------------------------------------------------------------------------------------------------
 function tool(id, glyph, label, extra) { fill($(id), icon(glyph), h('span', { text: label }), extra); }
@@ -312,7 +346,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { st
 // ---- gestures, more, invite, leaving ------------------------------------------------------------------------------------------
 tool('gp-wave', 'heart', 'React'); tool('gp-more', 'more', 'More'); tool('gp-leave', 'leave', 'Leave');
 fill($('gp-invite'), icon('invite'), 'Invite'); fill($('gp-close'), icon('x')); fill($('gp-note-add'), icon('up')); fill($('gp-text-send'), icon('up'));
-fill($('gp-waves'), GESTURES.map(([id, label, g]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { if (line?.send({ t: 'e', e: id })) float(line.you, g); } }, h('span', { text: g, 'aria-hidden': 'true' }), label)));
+fill($('gp-waves'), GESTURES.map(([id, label, g]) => h('button', { type: 'button', role: 'menuitem', onclick: () => { if (line?.send({ t: 'e', e: id })) { float(line.you, g); round?.gesture(line.you, id); } } }, h('span', { text: g, 'aria-hidden': 'true' }), label)));
 const POPS = [['gp-wave', 'gp-waves'], ['gp-more', 'gp-mores']];
 function closePops() { for (const [b, p] of POPS) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
 for (const [b, p] of POPS) $(b).onclick = (e) => {
@@ -493,7 +527,7 @@ addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile') re
 addEventListener('storage', (e) => { if (!e.key || /^garden-(profile|character)-v1$/.test(e.key)) refresh(); });
 
 // ---- begin ---------------------------------------------------------------------------------------------------------------------
-window.__party = { voice, get line() { return line; } };
+window.__party = { voice, get line() { return line; }, get round() { return round; } };
 if (G && base && CIRCLE.test(q.get('circle') || '')) go(q.get('circle'));
 else if (G && base && q.has('fire')) go('');
 else lobby();
