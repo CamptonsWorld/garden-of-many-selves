@@ -34,7 +34,7 @@ const say = (t = '', warn = false) => { const s = $('fs-status'); s.textContent 
 const back = (() => { const b = new URLSearchParams(location.search).get('back') || ''; return /^\/(?![\/\\])[\w\-./%?=&~+:]*$/.test(b) ? b : ''; })();
 
 const STEPS = [
-  { id: 'you', label: 'You', title: 'A picture, a name and a colour', d: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0', kept: () => G.joined(), paint: you },
+  { id: 'you', label: 'You', title: 'What should we call you?', d: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0', kept: () => G.joined(), paint: you },
   { id: 'figure', label: 'Your figure', title: 'Your figure for the 3D Garden', d: 'M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM7 21l1.5-9L6 9.5 12 8l6 1.5-2.5 2.5L17 21M9.5 21l2.5-5 2.5 5', kept: () => !!C?.read().avatar, paint: figure },
   { id: 'familiar', label: 'Your familiar', title: 'A companion for this chapter', d: 'M5 4l3 4h8l3-4v8a7 7 0 0 1-14 0ZM9.5 12.5h.01M14.5 12.5h.01M11 16h2', kept: () => !!C?.read().familiar.kind, paint: familiar },
   { id: 'bell', label: 'The Bell', title: 'The Garden Bell and your Home Screen', d: 'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 20.5a2 2 0 0 0 4 0', kept: () => !!B()?.settings().on || B()?.installState() === 'installed', paint: bell },
@@ -98,8 +98,8 @@ $('fs-skip').onclick = () => go(at + 1);
 function you(body) {
   const p = G.profile();
   if (!p) {
-    put(body, h('p.fs-lede', { text: 'This is how others see you by the fire and on the paths. Choose a photo or a garden friend, a name to be known by, and a colour.' }),
-      h('div.fs-form', G.joinForm({ submitText: 'Keep it and go on', onDone: () => go(1) })));
+    put(body, h('p.fs-lede', { text: 'All it takes is a name. Your picture and colour are chosen for you, and you can change them now or any time.' }),
+      h('div.fs-form', G.joinForm({ submitText: 'Step into the Garden', onDone: () => go(1) })));
     return;
   }
   const face = h('span.fs-face', G.avatar({ card: G.publicCard(), pub: p.pub, photo: G.photo(), size: 120 }));

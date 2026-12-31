@@ -672,6 +672,19 @@ const CSS = `
 .gk-join .gk-status{margin:-8px 0 0}.gk-join .gk-status:empty{display:none}
 .gk-join .gk-been{justify-self:center;margin:-6px 0 0}
 
+.gk-join.new{gap:16px}
+.gk-join.new .gk-field input{min-height:54px;text-align:center;font-size:21px}
+.gk-join.new .gk-field>span{justify-content:center}
+.gk-join .gk-moreme{text-align:center}
+.gk-join .gk-moreme>summary{display:inline-block;padding:8px 12px;cursor:pointer;list-style:none;font:600 18px/1.3 "EB Garamond",Georgia,serif;color:#f0dca8;border-radius:12px}
+.gk-join .gk-moreme>summary::-webkit-details-marker{display:none}
+.gk-join .gk-moreme>summary:hover{color:#fff3cf}.gk-join .gk-moreme>summary:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+.gk-join .gk-moreme>div{display:grid;gap:20px;justify-items:center;padding:14px 0 6px}
+.gk-join .gk-moreme .gk-field,.gk-join .gk-moreme .gk-colours{width:100%;text-align:left}
+.gk-join.new .gk-moreme .gk-field>span{justify-content:space-between}
+.gk-join .gk-note-new{margin:0;text-align:center;font-size:17px;color:#d9d2c0}
+.gk-hello{position:fixed;z-index:9200;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);padding:9px 22px 9px 10px;border-radius:999px;background:#12291ff5;color:#fbe7b4;font:600 19px/1.3 "EB Garamond",Georgia,serif;box-shadow:0 16px 44px #000a;pointer-events:none;overflow-wrap:anywhere;animation:gk-in .3s ease both}
+
 .gk-veil{position:fixed;inset:0;z-index:9100;display:grid;place-items:center;padding:20px;pointer-events:none;background:rgba(4,10,8,.62);backdrop-filter:blur(4px);animation:gk-in .2s ease both}
 .gk-veil div{padding:34px 46px;border:2px dashed #e9c983;border-radius:26px;background:#0b1a14ee;color:#fbe7b4;text-align:center;font:600 25px/1.3 "EB Garamond",Georgia,serif;box-shadow:0 30px 80px #000c}
 .gk-veil small{display:block;margin-top:8px;font:italic 19px "EB Garamond",Georgia,serif;color:#d9d2c0}
@@ -700,13 +713,15 @@ function modal(labelId, onClose) {
 let uid = 0;
 
 /**
- * The one-step profile form: a picture, a name, a colour and a little about you. Without a profile it joins (and says how
- * to keep your Garden); with one it changes it. onDone(profile) when saved. Returns the form; form.focusName() to begin.
+ * The profile form. For someone new it is one field and one button: their name. A garden friend and a colour are already
+ * chosen for them, and "Choose my picture and colour" unfolds the rest for whoever wants it. With a profile it is the whole
+ * form, to change it. onDone(profile) when saved. Returns the form; form.focusName() to begin.
  */
 export function joinForm({ onDone, edit = !!profile(), submitText } = {}) {
   css();
   const p = profile(), n = ++uid;
-  const st = { name: p?.name || '', about: p?.about || '', color: p?.color || COLOURS[pick(COLOURS.length)][0], pic: p?.pic || '', photo: p?.photo || '' };
+  // (someone new may have named their character already; otherwise they begin with a garden friend and a colour by chance)
+  const st = { name: p?.name || (p ? '' : txt(character().name, 38)), about: p?.about || '', color: p?.color || COLOURS[pick(COLOURS.length)][0], pic: p ? p.pic : 'fam-' + PICS[pick(PICS.length)][0], photo: p?.photo || '' };
   const form = mk('form', { className: 'gk-join', noValidate: true, autocomplete: 'off' });
   const status = mk('p', { className: 'gk-status', role: 'status' });
 
@@ -743,7 +758,7 @@ export function joinForm({ onDone, edit = !!profile(), submitText } = {}) {
   main.addEventListener('drop', (e) => { main.classList.remove('over'); const f = [...(e.dataTransfer?.files || [])].find((x) => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); takePhoto(f); });
 
   // the words
-  const name = mk('input', { type: 'text', maxLength: 38, autocomplete: 'nickname', placeholder: 'What should we call you?', value: st.name, required: true, spellcheck: false });
+  const name = mk('input', { type: 'text', maxLength: 38, autocomplete: 'nickname', placeholder: 'What should we call you?', value: st.name, required: true, spellcheck: false, enterKeyHint: 'go' });
   const about = mk('textarea', { maxLength: 140, rows: 2, placeholder: 'What brings you to the Garden, or what you love…', value: st.about });
   const left = mk('small', {});
   const count = () => { const k = 140 - about.value.length; left.textContent = k < 40 ? `${k} left` : 'optional'; };
@@ -775,18 +790,17 @@ export function joinForm({ onDone, edit = !!profile(), submitText } = {}) {
   }
 
   const go = mk('button', { type: 'submit', className: 'gk-go', textContent: submitText || (p ? 'Save my profile' : 'Step into the Garden') });
-  form.append(
-    mk('div', { className: 'gk-pic' }, main, mk('p', { className: 'gk-pic-or', textContent: 'or choose a garden friend' }), row),
-    mk('label', { className: 'gk-field' }, mk('span', {}, 'Your name'), name),
-    colours,
-    mk('label', { className: 'gk-field' }, mk('span', {}, 'A little about you', left), about),
-    go, status);
-  if (!p) {
-    form.append(
-      mk('p', { className: 'gk-howto' }, mk('i', { ariaHidden: 'true', textContent: '✦' }), mk('span', {},
-        'No email and no password: you stay signed in on this browser, and everything you make here stays in it too. To keep it safe or carry it to another device, press ', mk('b', { textContent: 'Save my Garden' }),
-        ' on your page for one small file. Drag that file onto any Garden page to load it back.')),
-      mk('button', { type: 'button', className: 'gk-been', textContent: 'Been here before? Load my Garden file', onclick: () => openKeep('open') }));
+  const nameField = mk('label', { className: 'gk-field' }, mk('span', {}, 'Your name'), name), aboutField = mk('label', { className: 'gk-field' }, mk('span', {}, 'A little about you', left), about);
+  if (p) form.append(mk('div', { className: 'gk-pic' }, main, mk('p', { className: 'gk-pic-or', textContent: 'or choose a garden friend' }), row), nameField, colours, aboutField, go, status);
+  else {
+    form.classList.add('new');
+    // (your file is chosen right here: with nothing to weigh up, one tap brings your place back)
+    const mineFile = mk('input', { type: 'file', accept: '.garden,.json,application/json', hidden: true, ariaLabel: 'Choose my Garden file' });
+    mineFile.onchange = () => { if (mineFile.files[0]) openKeep('open', { file: mineFile.files[0] }); };
+    form.append(mk('div', { className: 'gk-pic' }, main), nameField, go, status,
+      mk('details', { className: 'gk-moreme' }, mk('summary', { textContent: 'Choose my picture and colour' }), mk('div', {}, row, colours, aboutField)),
+      mk('p', { className: 'gk-note-new', textContent: 'No email and no password. This browser remembers you.' }),
+      mk('button', { type: 'button', className: 'gk-been', textContent: 'Been here before? Open my Garden file', onclick: () => mineFile.click() }), mineFile);
   }
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -805,17 +819,35 @@ export function joinForm({ onDone, edit = !!profile(), submitText } = {}) {
   return form;
 }
 
-/** The profile form as a panel over the page. onDone(profile) once saved. */
-export function openJoin({ onDone, edit } = {}) {
+/** The profile form as a panel over the page. onDone(profile) once saved. title, sub, submitText: other words for it. */
+export function openJoin({ onDone, edit, title, sub, submitText } = {}) {
   document.querySelector('.gk-back')?.remove();
   const had = !!profile();
   const { box, close } = modal('gk-join-title');
-  const form = joinForm({ edit, onDone: (p) => { close(); onDone?.(p); } });
+  const form = joinForm({ edit, submitText, onDone: (p) => { close(); if (!had) hello(p); onDone?.(p); } });
   box.append(mk('button', { type: 'button', className: 'gk-x', ariaLabel: 'Close', innerHTML: '<i class="i-close" aria-hidden="true"></i>', onclick: close }),
-    mk('h2', { id: 'gk-join-title', textContent: had ? 'Your profile' : 'Join the Garden' }),
-    mk('p', { className: 'gk-sub', textContent: had ? 'How others see you by the fire and on the paths.' : 'A picture, a name and a colour, and you’re in.' }), form);
+    mk('h2', { id: 'gk-join-title', textContent: title || (had ? 'Your profile' : 'Join the Garden') }),
+    mk('p', { className: 'gk-sub', textContent: sub || (had ? 'How others see you by the fire and on the paths.' : 'Tell us your name, and you’re in.') }), form);
   form.focusName();
   return close;
+}
+
+/** A short welcome that goes by itself. */
+function hello(p) {
+  const el = mk('div', { className: 'gk-hello', role: 'status' }, avatar({ card: publicCard(), pub: p.pub, photo: photo(), size: 40 }), mk('span', { textContent: `Welcome, ${p.name}. You’re in.` }));
+  document.body.append(el);
+  setTimeout(() => el.remove(), 4200);
+}
+/**
+ * Hands a link to a friend: the phone's own share sheet where there is one, otherwise it is copied.
+ * Resolves to 'shared', 'copied', 'closed' (they put the sheet away) or 'no' (show them the link instead).
+ */
+export async function shareLink({ url, title = 'The Garden of Many Selves', text = '' }) {
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title, ...(text ? { text } : {}), url }); return 'shared'; }
+    catch (e) { if (e?.name === 'AbortError') return 'closed'; }
+  }
+  try { await navigator.clipboard.writeText(url); return 'copied'; } catch { return 'no'; }
 }
 
 // an arrow into a tray: a file goes in here
@@ -867,7 +899,11 @@ export function openKeep(which = 'save', { file: given = null } = {}) {
       if (!chosen) return;
       label.textContent = chosen.name; hint.textContent = 'Choose another'; whose.hidden = true; status.textContent = '';
       text = await chosen.text(); go.disabled = false;
-      try { showWhose(await openText(text)); pw.hidden = true; }
+      try {
+        showWhose(await openText(text)); pw.hidden = true;
+        // (someone coming back to a browser that doesn't know them: choosing the file is the whole of it)
+        if (chosen === given && !profile() && !whose.hidden) go.click();
+      }
       catch (e) { pw.hidden = e.code !== 'locked'; status.textContent = e.code === 'locked' ? 'This file is locked. Type its password.' : e.message; go.disabled = e.code !== 'locked'; if (!pw.hidden) pw.focus(); }
     };
     const showWhose = (got) => {
