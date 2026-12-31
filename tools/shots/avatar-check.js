@@ -63,7 +63,8 @@ const AXES = {
 };
 const SPINE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
 
-export function measure(THREE, body) {
+/** every: look at one point in so many (the figures are finely modelled, so a few of each part's points show what passes through). */
+export function measure(THREE, body, every = 1) {
   const parts = {}, inv = new THREE.Matrix4(), v = new THREE.Vector3();
   let skeleton = null;
   body.object.updateMatrixWorld(true);
@@ -120,7 +121,7 @@ export function measure(THREE, body) {
     for (let i = 0; i < part.n; i++) {
       if (!want(part.bind[i * 3], part.bind[i * 3 + 1], part.bind[i * 3 + 2], part.bone[i])) continue;
       const k = `${part.bind[i * 3].toFixed(4)},${part.bind[i * 3 + 1].toFixed(4)},${part.bind[i * 3 + 2].toFixed(4)}`;
-      if (seen.has(k)) continue; seen.add(k);
+      if (seen.has(k)) continue; seen.add(k); if (every > 1 && seen.size % every) continue;
       P.set(part.pos[i * 3], part.pos[i * 3 + 1], part.pos[i * 3 + 2]); fn(P, part.bone[i], k);
     }
   };
