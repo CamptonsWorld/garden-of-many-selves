@@ -57,6 +57,7 @@ key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xffb46a, 0.85); rim.position.set(-4, 3, -3); scene.add(rim);
 const fill = new THREE.DirectionalLight(0xbfd8ff, 0.3); fill.position.set(-3, 2, 4); scene.add(fill);
+const kind = new THREE.DirectionalLight(0xffeedd, 0.2); kind.position.set(-1.3, 2.1, 4); scene.add(kind); // (a soft light from the front, brighter when you look closely at the face)
 
 // a mossy stone to stand on, a few flowers at its foot and motes drifting up
 const props = new THREE.Group(); scene.add(props);
@@ -159,12 +160,12 @@ for (const b of document.querySelectorAll('[data-pose]')) b.addEventListener('cl
 const look = new THREE.Vector3();
 function frameCamera() {
   const h = stage.clientHeight, top = stage.querySelector('.wd-top').offsetHeight + 6, foot = stage.querySelector('.stage-foot').offsetHeight + 4;
-  const t = near * near * (3 - 2 * near), tall = THREE.MathUtils.lerp(2.3, 0.86, t), mid = THREE.MathUtils.lerp(0.95, 1.62, t), wide = THREE.MathUtils.lerp(1.5, 0.7, t);
+  const t = near * near * (3 - 2 * near), tall = THREE.MathUtils.lerp(2.3, 0.6, t), mid = THREE.MathUtils.lerp(0.95, 1.7, t), wide = THREE.MathUtils.lerp(1.5, 0.48, t);
   const free = Math.max(0.35, (h - top - foot) / h), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const dist = Math.max(tall / 2 / (tan * free), wide / 2 / (tan * camera.aspect));
   const lift = ((top - foot) / 2 / h) * 2 * dist * tan;
   camera.position.set(0, mid + lift + THREE.MathUtils.lerp(0.25, 0.04, t), dist);
-  look.set(0, mid + lift, 0); camera.lookAt(look);
+  look.set(0, mid + lift, 0); camera.lookAt(look); kind.intensity = THREE.MathUtils.lerp(0.25, 1, t);
 }
 function size() {
   const w = stage.clientWidth, h = stage.clientHeight;
