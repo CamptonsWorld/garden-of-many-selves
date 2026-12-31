@@ -11,7 +11,9 @@ const b64u = (b) => Buffer.from(b).toString('base64url');
 const enc = new TextEncoder();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
-const check = (ok, what) => { console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
+// (what is hoped for may come late from a slow machine, which saves before it speaks: keep looking for up to three seconds)
+const soon = async (look) => { let v = await look(); for (let i = 0; !v && i < 60; i++) { await wait(50); v = await look(); } return v; };
+const check = async (ok, what) => { if (typeof ok === 'function') ok = await soon(ok); console.log(ok ? 'ok  ' : 'FAIL', what); if (!ok) failed++; };
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 async function person(name) { const seed = crypto.getRandomValues(new Uint8Array(32)); return { name, seed, pub: b64u(await getPublicKeyAsync(seed)), card: { id: name + '-Fern-0001', name, color: '#5fbfae', about: 'Here to test' } }; }
@@ -57,51 +59,51 @@ async function visit(who, room, circle, extra = {}) {
 }
 
 const health = await get('/health');
-check(health.body?.ok, 'the server answers');
+await check(health.body?.ok, 'the server answers');
 const ana = await person('Ana'), ben = await person('Ben'), eve = await person('Eve');
 
 // ---- friend links: /u/<name> ----
 const name = `ana-${tag}`, other = `ana-new-${tag}`;
 let r = await post(ana, `/u/${name}`, { card: { ...ana.card, secret: 'journal' }, pic: PNG });
-check(r.status === 200 && r.body.handle === name, 'someone puts their card under a short name');
+await check(r.status === 200 && r.body.handle === name, 'someone puts their card under a short name');
 r = await get(`/u/${name}`);
-check(r.status === 200 && r.body.pub === ana.pub && r.body.card.name === 'Ana' && r.body.pic === PNG && !('secret' in r.body.card), 'anyone with the link sees their card and picture, and only the card fields allowed');
+await check(r.status === 200 && r.body.pub === ana.pub && r.body.card.name === 'Ana' && r.body.pic === PNG && !('secret' in r.body.card), 'anyone with the link sees their card and picture, and only the card fields allowed');
 r = await post(ben, `/u/${name}`, { card: ben.card });
-check(r.status === 409, 'a name already taken stays theirs');
+await check(r.status === 409, 'a name already taken stays theirs');
 r = await post(ben, `/u/admin`, { card: ben.card });
-check(r.status === 409, 'a few names are kept for the Garden');
+await check(r.status === 409, 'a few names are kept for the Garden');
 r = await post(ben, `/u/ben-${tag}`, { card: ben.card }, { badSig: true });
-check(r.status === 401, 'a wrong signature is turned away');
+await check(r.status === 401, 'a wrong signature is turned away');
 r = await post(ben, `/u/ben-${tag}`, { card: ben.card }, { t: Date.now() - 600e3 });
-check(r.status === 401, 'and so is an old one');
+await check(r.status === 401, 'and so is an old one');
 r = await post(ana, `/u/${other}`, { card: ana.card });
-check(r.status === 200 && (await get(`/u/${name}`)).status === 404 && (await get(`/u/${other}`)).body?.pub === ana.pub, 'changing names lets the old one go');
+await check(r.status === 200 && (await get(`/u/${name}`)).status === 404 && (await get(`/u/${other}`)).body?.pub === ana.pub, 'changing names lets the old one go');
 await post(ben, `/u/ben-${tag}`, { card: ben.card });
 
 // ---- doors: friend requests ----
 r = await post(ben, `/door/${ana.pub}`, { kind: 'friend', handle: `ben-${tag}`, card: ben.card });
-check(r.status === 200, 'someone knocks on a door to ask to be friends');
+await check(r.status === 200, 'someone knocks on a door to ask to be friends');
 r = await post(ana, `/door/${ana.pub}/read`, {});
 const knock = r.body?.knocks?.find((k) => k.from === ben.pub);
-check(knock?.kind === 'friend' && knock.handle === `ben-${tag}` && knock.card.name === 'Ben', 'the door’s owner sees who knocked');
+await check(knock?.kind === 'friend' && knock.handle === `ben-${tag}` && knock.card.name === 'Ben', 'the door’s owner sees who knocked');
 r = await post(ben, `/door/${ana.pub}/read`, {});
-check(r.status === 403, 'nobody else can read their door');
+await check(r.status === 403, 'nobody else can read their door');
 r = await post(ana, `/door/${ana.pub}`, { kind: 'friend', card: ana.card });
-check(r.status === 400, 'nobody knocks on their own door');
+await check(r.status === 400, 'nobody knocks on their own door');
 await post(ana, `/door/${ben.pub}`, { kind: 'yes', handle: other, card: ana.card });
-check((await post(ben, `/door/${ben.pub}/read`, {})).body?.knocks?.some((k) => k.from === ana.pub && k.kind === 'yes'), 'a yes goes back the same way');
-check((await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && (await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'a yes to an ask makes them friends on both doors');
+await check((await post(ben, `/door/${ben.pub}/read`, {})).body?.knocks?.some((k) => k.from === ana.pub && k.kind === 'yes'), 'a yes goes back the same way');
+await check((await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && (await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'a yes to an ask makes them friends on both doors');
 await post(eve, `/door/${ana.pub}`, { kind: 'yes', card: eve.card });
-check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(eve.pub), 'a yes nobody asked for makes no one a friend');
+await check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(eve.pub), 'a yes nobody asked for makes no one a friend');
 await post(ana, `/door/${ana.pub}/clear`, { knocks: [`${ben.pub}|friend`, `${eve.pub}|yes`] });
-check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.knocks?.length, 'and a door is cleared once answered');
+await check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.knocks?.length, 'and a door is cleared once answered');
 
 // ---- private chats: a room for exactly two keys ----
 const code = pairCode(ana.pub, ben.pub);
 const a1 = await visit(ana, 'dm', code, { with: ben.pub });
-check(!!a1.you && Array.isArray(a1.last('welcome').recent), 'a private chat opens for one of its two people');
+await check(!!a1.you && Array.isArray(a1.last('welcome').recent), 'a private chat opens for one of its two people');
 const e1 = await visit(eve, 'dm', code, { with: ben.pub });
-check(!e1.you && e1.last('err')?.why === 'pair', 'and not for anyone else');
+await check(!e1.you && e1.last('err')?.why === 'pair', 'and not for anyone else');
 const box = b64u(crypto.getRandomValues(new Uint8Array(60)));
 const benBell = LOCAL ? await bellFor(ben, ['dm']) : null;
 a1.send({ t: 'c', id: 'dm0001aa', box });
@@ -109,24 +111,24 @@ a1.send({ t: 'c', id: 'dm0002aa', text: 'plain words' });
 await wait(300);
 r = await post(ben, `/door/${ben.pub}/read`, {});
 const note = r.body?.dms?.find((d) => d.from === ana.pub);
-check(note?.n === 1 && note.card.name === 'Ana', 'a message while they’re away leaves a note on their door (and plain words aren’t taken)');
+await check(note?.n === 1 && note.card.name === 'Ana', 'a message while they’re away leaves a note on their door (and plain words aren’t taken)');
 if (LOCAL) {
-  check(benBell.ok && rang.get(benBell.path) === 1, 'and rings their Garden Bell, when they asked to hear when a friend writes');
+  await check(benBell.ok && rang.get(benBell.path) === 1, 'and rings their Garden Bell, when they asked to hear when a friend writes');
   const e2 = await visit(eve, 'dm', pairCode(eve.pub, ben.pub), { with: ben.pub });
   e2.send({ t: 'c', id: 'dm0004aa', box }); await wait(300);
-  check((await post(ben, `/door/${ben.pub}/read`, {})).body?.dms?.some((d) => d.from === eve.pub) && rang.get(benBell.path) === 1, 'someone who isn’t their friend leaves a note, but rings no bell');
+  await check((await post(ben, `/door/${ben.pub}/read`, {})).body?.dms?.some((d) => d.from === eve.pub) && rang.get(benBell.path) === 1, 'someone who isn’t their friend leaves a note, but rings no bell');
   e2.ws.close();
   await post(ben, `/door/${ben.pub}/clear`, { dms: [eve.pub] });
 }
 const b1 = await visit(ben, 'dm', code, { with: ana.pub });
 const kept = b1.last('welcome').recent || [];
-check(kept.length === 1 && kept[0].box === box && !('text' in kept[0]) && kept[0].pub === ana.pub, 'when they come, the sealed message is waiting for them');
+await check(kept.length === 1 && kept[0].box === box && !('text' in kept[0]) && kept[0].pub === ana.pub, 'when they come, the sealed message is waiting for them');
 b1.send({ t: 'c', id: 'dm0003aa', box }); await wait(200);
-check(a1.last('c')?.box === box && a1.last('c').id === 'dm0003aa', 'and they talk while both are there');
+await check(() => a1.last('c')?.box === box && a1.last('c').id === 'dm0003aa', 'and they talk while both are there');
 r = await post(ana, `/door/${ana.pub}/read`, {});
-check(!r.body?.dms?.some((d) => d.from === ben.pub), 'with no note when the other is already there');
+await check(!r.body?.dms?.some((d) => d.from === ben.pub), 'with no note when the other is already there');
 await post(ben, `/door/${ben.pub}/clear`, { dms: [ana.pub] });
-check(!(await post(ben, `/door/${ben.pub}/read`, {})).body?.dms?.length, 'a note is cleared once read');
+await check(!(await post(ben, `/door/${ben.pub}/read`, {})).body?.dms?.length, 'a note is cleared once read');
 
 // ---- reports in an open chat room ----
 const circle = (process.env.GARDEN_CIRCLE || 'test') + '-report-' + tag;
@@ -134,29 +136,29 @@ const zed = await visit(await person('Zed'), 'chat', circle);
 zed.send({ t: 'c', id: 'zz0001aa', text: 'something unkind' }); await wait(150);
 const r1 = await visit(await person('Rae'), 'chat', circle), r2 = await visit(await person('Sol'), 'chat', circle), r3 = await visit(await person('Tam'), 'chat', circle);
 r1.send({ t: 'report', pub: zed.pub, why: 'unkind', id: 'zz0001aa' }); await wait(150);
-check(r1.last('reported')?.pub === zed.pub && !zed.last('hushed'), 'a report is taken, and one report alone changes nothing for them');
+await check(() => r1.last('reported')?.pub === zed.pub && !zed.last('hushed'), 'a report is taken, and one report alone changes nothing for them');
 r1.send({ t: 'report', pub: zed.pub, why: 'unkind' }); r2.send({ t: 'report', pub: zed.pub, why: 'spam' }); await wait(150);
-check(!zed.last('hushed'), 'two people are not enough (and one person reporting twice counts once)');
+await check(() => !zed.last('hushed'), 'two people are not enough (and one person reporting twice counts once)');
 r3.send({ t: 'report', pub: zed.pub, why: 'unsafe' }); await wait(300);
 if (health.body?.hushFrom === 1) {
-  check(zed.last('hushed')?.until > Date.now() && r1.last('quiet')?.pub === zed.pub, 'three people: the room quiets them for a day, and everyone hears');
+  await check(() => zed.last('hushed')?.until > Date.now() && r1.last('quiet')?.pub === zed.pub, 'three people: the room quiets them for a day, and everyone hears');
   zed.send({ t: 'c', text: 'still here' }); await wait(200);
-  check(r2.last('c')?.text !== 'still here', 'what they write isn’t passed on');
+  await check(() => r2.last('c')?.text !== 'still here', 'what they write isn’t passed on');
   const late = await visit(await person('Uma'), 'chat', circle);
-  check(!(late.last('welcome').recent || []).some((m) => m.pub === zed.pub), 'and what the room kept of theirs is gone');
+  await check(!(late.last('welcome').recent || []).some((m) => m.pub === zed.pub), 'and what the room kept of theirs is gone');
   late.ws.close();
 } else console.log('(live rooms count three different places, so quieting is checked on the test server)');
 const z2 = await visit(zed, 'chat', circle + '-x');
 z2.send({ t: 'report', pub: ana.pub, why: 'unkind' }); await wait(100);
-check(!z2.last('quiet'), 'reports only count in the room they were made in');
+await check(() => !z2.last('quiet'), 'reports only count in the room they were made in');
 
 r = await post(eve, `/door/${ana.pub}/unfriend`, { pub: ben.pub });
-check(r.status === 403, 'only you can unfriend at your own door');
+await check(r.status === 403, 'only you can unfriend at your own door');
 await post(ana, `/door/${ana.pub}/unfriend`, { pub: ben.pub });
-check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && !(await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'removing a friend ends it on both doors');
+await check(!(await post(ana, `/door/${ana.pub}/read`, {})).body?.friends?.includes(ben.pub) && !(await post(ben, `/door/${ben.pub}/read`, {})).body?.friends?.includes(ana.pub), 'removing a friend ends it on both doors');
 await post(ana, `/u/${other}/drop`, {}); await post(ben, `/u/ben-${tag}/drop`, {});
-check((await get(`/u/${other}`)).status === 404, 'a name can be taken down');
-check((await post(ana, `/door/${ana.pub}/read`, {})).body?.handle === '', 'and their door forgets it too');
+await check((await get(`/u/${other}`)).status === 404, 'a name can be taken down');
+await check((await post(ana, `/door/${ana.pub}/read`, {})).body?.handle === '', 'and their door forgets it too');
 for (const v of [a1, b1, zed, r1, r2, r3, z2, e1]) v.ws.close();
 await wait(200);
 pushes?.close();
