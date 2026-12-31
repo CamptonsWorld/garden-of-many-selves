@@ -106,6 +106,9 @@ be offered to other practitioners as a paid service.
    chosen with local partners where possible.
 3. **Grants:** small grants to community gardens and ecological artists, which can be connected to Kickstart Creators.
 
+**On the site (31 Dec 2026):** `roots.html` explains this plan and says that no share is set and no gifts are taken yet. Once the team
+settles a share, a place for gifts or a first payment, put it in `roots-data.js`; the page follows.
+
 **Being honest about it**
 - Publish a short **Mission Fund report** each season on the site: money in, money out, where it went, receipts.
 - Use exact words: "removes" only for verified removal, "supports" for funding; never "carbon neutral" without the

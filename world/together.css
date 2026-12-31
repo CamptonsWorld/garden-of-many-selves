@@ -89,6 +89,9 @@
  font:1rem/1.3 var(--text);color:#2b1d07;background:linear-gradient(180deg,#fff6dc,#f3dfae);box-shadow:0 8px 20px -10px #000}
 .tg-tag p::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:#f3dfae}
 .tg-tag.saying p{display:block;animation:tg-say .3s ease-out}
+/* whoever is talking */
+.tg-tag.talk{background:#9be0a8;box-shadow:0 0 0 2px #9be0a8,0 0 26px 6px rgba(155,224,168,.6)}
+.tg-tag.talk :is(b,small){color:#10301a!important;opacity:1}
 @keyframes tg-say{from{opacity:0;transform:translate(-50%,6px)}}
 
 /* the practice's cue, at the foot of the picture */

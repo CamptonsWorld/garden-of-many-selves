@@ -55,7 +55,7 @@ const choice=(v,list)=>list.includes(v)?v:"";
 const hex=(v,fallback)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():fallback;
 const famIds=FAMILIARS.map(f=>f.id);
 /* the figure's fields (world/src/places/avatar-kinds.js knows what each may be; this only keeps the shape small and safe) */
-const AVATAR_KEYS=["build","chest","skin","ears","face","eyes","eyeColor","brows","mouth","marks","beard","hair","hairColor","tips","flowers","glasses","outfit","main","second","trim","hat","held","back","scarf","glow"];
+const AVATAR_KEYS=["build","chest","skin","ears","face","eyes","eyeColor","brows","mouth","marks","beard","hair","hairColor","tips","flowers","glasses","outfit","main","second","trim","hat","held","back","scarf","glow","nose","lips","lipColor","earrings","pattern"];
 function cleanAvatar(a){
  if(!a||typeof a!=="object"||Array.isArray(a))return null;
  const out={};

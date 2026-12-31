@@ -8,6 +8,8 @@ import {graphics} from '../lib/graphics.js';
 //   wardrobe.html?tab=hair      open on that part;   ?shot  no veil fade, window.__shotReady once the figure stands
 import * as THREE from '../../vendor/three/three.module.js';
 import { loadMan } from '../figure/man.js';
+import { clone as cloneFigure } from '../../vendor/three/addons/utils/SkeletonUtils.js';
+import { poser } from '../together/poses.js';
 import { makeBody } from './avatar.js';
 import * as K from './avatar-kinds.js';
 import { calm } from './kit.js';
@@ -51,10 +53,11 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
 scene.add(new THREE.HemisphereLight(0xffe6bf, 0x3a4a2a, 1.15));
 const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(2.5, 5, 4); key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 2.4, bottom: -0.4, near: 1, far: 14 }); key.shadow.bias = -0.0004;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 2.4, bottom: -0.4, near: 1, far: 14 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.014;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xffb46a, 0.85); rim.position.set(-4, 3, -3); scene.add(rim);
 const fill = new THREE.DirectionalLight(0xbfd8ff, 0.3); fill.position.set(-3, 2, 4); scene.add(fill);
+const kind = new THREE.DirectionalLight(0xffeedd, 0.2); kind.position.set(-1.3, 2.1, 4); scene.add(kind); // (a soft light from the front, brighter when you look closely at the face)
 
 // a mossy stone to stand on, a few flowers at its foot and motes drifting up
 const props = new THREE.Group(); scene.add(props);
@@ -88,6 +91,7 @@ const man = await loadMan({ base: './figure/', onProgress: (p) => { bar.style.wi
   throw e;
 });
 for (const m of man.meshes) m.visible = false;
+const doll = cloneFigure(man.object), dollBones = doll.getObjectByProperty('isSkinnedMesh', true).skeleton; // (a second one, whom the little pictures are taken of)
 scene.add(man.object);
 const skeleton = man.meshes[0].skeleton;
 const mixer = new THREE.AnimationMixer(man.object);
@@ -108,8 +112,12 @@ function play(name, fade = 0.35, once = false) {
   if (action && action !== next) next.crossFadeFrom(action, fade, false);
   next.play(); action = next; return next;
 }
+// a wave or a bow is laid over whatever they are doing (together/poses.js, the same ones friends see)
+const moves = poser(man.object, Object.fromEntries(skeleton.bones.map((b) => [b.name, b])));
+let gesture = null;
 function setPose(name) {
   if (name === 'jump') { jump(); return; }
+  if (name === 'wave' || name === 'bow') { gesture = { name, t: 0, dur: 2.6 }; return; }
   pose = name; jumping = false; play(name);
   for (const b of document.querySelectorAll('[data-pose]')) b.setAttribute('aria-pressed', String(b.dataset.pose === name));
 }
@@ -152,12 +160,12 @@ for (const b of document.querySelectorAll('[data-pose]')) b.addEventListener('cl
 const look = new THREE.Vector3();
 function frameCamera() {
   const h = stage.clientHeight, top = stage.querySelector('.wd-top').offsetHeight + 6, foot = stage.querySelector('.stage-foot').offsetHeight + 4;
-  const t = near * near * (3 - 2 * near), tall = THREE.MathUtils.lerp(2.3, 0.86, t), mid = THREE.MathUtils.lerp(0.95, 1.62, t), wide = THREE.MathUtils.lerp(1.5, 0.7, t);
+  const t = near * near * (3 - 2 * near), tall = THREE.MathUtils.lerp(2.3, 0.6, t), mid = THREE.MathUtils.lerp(0.95, 1.7, t), wide = THREE.MathUtils.lerp(1.5, 0.48, t);
   const free = Math.max(0.35, (h - top - foot) / h), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const dist = Math.max(tall / 2 / (tan * free), wide / 2 / (tan * camera.aspect));
   const lift = ((top - foot) / 2 / h) * 2 * dist * tan;
   camera.position.set(0, mid + lift + THREE.MathUtils.lerp(0.25, 0.04, t), dist);
-  look.set(0, mid + lift, 0); camera.lookAt(look);
+  look.set(0, mid + lift, 0); camera.lookAt(look); kind.intensity = THREE.MathUtils.lerp(0.25, 1, t); key.shadow.intensity = THREE.MathUtils.lerp(1, 0.4, t);   // (and what is worn on the head throws only a faint shade over it)
 }
 function size() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -166,26 +174,29 @@ function size() {
 }
 new ResizeObserver(size).observe(stage); size();
 
-// ---- pictures of a figure: the ready-made cards, the kept looks and the profile picture -----------------------------
-const rt = new THREE.WebGLRenderTarget(16, 16, { colorSpace: THREE.SRGBColorSpace });
-const snapCam = new THREE.PerspectiveCamera(26, 1, 0.05, 20);
-/** A picture of a figure (the one on the stand when avatar is cur): kind 'card' (4:5, to the knees) or 'portrait' (head and shoulders). */
+// ---- pictures of a figure: the ready-made cards, every choice as it would look on you, the kept looks, the profile picture
+// They are taken of a second figure that stands still somewhere else, so the one on the stand is never disturbed.
+const rt = new THREE.WebGLRenderTarget(16, 16, { colorSpace: THREE.SRGBColorSpace, samples: 4 });
+const snapCam = new THREE.PerspectiveCamera(26, 1, 0.05, 20), booth = new THREE.Scene();
+booth.add(doll, new THREE.HemisphereLight(0xffeacb, 0x4a5236, 1.45));
+for (const [c, k, x, y, z] of [[0xfff0d4, 2.1, 2.2, 3.4, 4], [0xffb46a, 0.9, -4, 3, -3], [0xbfd8ff, 0.4, -3, 2, 4]]) { const l = new THREE.DirectionalLight(c, k); l.position.set(x, y, z); booth.add(l); }
+{ const still = new THREE.AnimationMixer(doll); still.clipAction(man.clips.Idle).play(); still.update(0.4); }
+// [width, height, how it is turned, how wide the view is, the camera's height and distance, the height it looks at, across]
+const SHOTS = {
+  card: [320, 400, 0.4, 26, 1.5, 3.4, 1.31], portrait: [256, 256, 0.28, 20, 1.68, 1.75, 1.66], face: [168, 168, 0.2, 18, 1.72, 1.18, 1.722], hair: [168, 168, 0.62, 21, 1.74, 1.55, 1.715], hat: [168, 168, 0.4, 22, 1.78, 1.85, 1.77],
+  ear: [168, 168, 1.05, 14, 1.72, 1.1, 1.735], whole: [168, 210, 0.4, 25, 1.1, 4.5, 0.93], hand: [168, 168, 0.5, 26, 1.2, 2.9, 1.06], back: [168, 168, 2.55, 26, 1.35, 3.1, 1.15], outfit: [240, 300, 0.4, 25, 1.1, 4.5, 0.93],
+};
+/** A picture of a figure wearing `avatar`: one of SHOTS. */
 function snapshot(avatar, kind = 'card') {
-  const [w, h] = kind === 'portrait' ? [256, 256] : [320, 400];
+  const [w, h, turned, fov, y, away, at] = SHOTS[kind];
   rt.setSize(w, h);
-  const own = !body || !same(avatar, body.avatar), b = own ? makeBody(avatar, skeleton) : body;
-  if (own) { man.object.add(b.object); body?.show(false); }
-  const keepYaw = man.object.rotation.y; man.object.rotation.y = kind === 'portrait' ? 0.28 : 0.4;
-  props.visible = kind !== 'portrait'; motes.visible = false;
-  scene.updateMatrixWorld(true); b.update(0);
-  snapCam.aspect = w / h; snapCam.fov = kind === 'portrait' ? 20 : 24;
-  if (kind === 'portrait') { snapCam.position.set(0.02, 1.68, 1.75); snapCam.lookAt(0, 1.64, 0); } else { snapCam.position.set(0, 1.28, 3.3); snapCam.lookAt(0, 1.08, 0); }
-  snapCam.updateProjectionMatrix();
+  const b = makeBody(avatar, dollBones, { fine: kind === 'portrait' || kind === 'card' ? 1 : 0.6 });
+  doll.add(b.object); doll.rotation.y = turned; booth.updateMatrixWorld(true); b.update(0); booth.updateMatrixWorld(true);
+  snapCam.aspect = w / h; snapCam.fov = fov; snapCam.position.set(0, y, away); snapCam.lookAt(0, at, 0); snapCam.updateProjectionMatrix();
   const was = renderer.getClearAlpha();
-  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, snapCam); renderer.setRenderTarget(null); renderer.setClearAlpha(was);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(booth, snapCam); renderer.setRenderTarget(null); renderer.setClearAlpha(was);
   const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
-  man.object.rotation.y = keepYaw; props.visible = true; motes.visible = true;
-  if (own) { b.dispose(); body?.show(true); }
+  b.dispose();
   // upside down and with its colour multiplied through where it is see-through: turn it the right way and undo that
   const img = new ImageData(w, h);
   for (let y = 0; y < h; y++) {
@@ -196,6 +207,7 @@ function snapshot(avatar, kind = 'card') {
     }
   }
   const raw = el('canvas', { width: w, height: h }); raw.getContext('2d').putImageData(img, 0, 0);
+  if (kind !== 'card' && kind !== 'portrait') return raw;   // (a choice's picture lies on the tile's own ground)
   const out = el('canvas', { width: w / 2, height: h / 2 }), x = out.getContext('2d'), W = w / 2, H = h / 2;
   const glow = avatar.glow || '#f4c96b', bg = x.createRadialGradient(W / 2, H * 0.36, 0, W / 2, H * 0.4, Math.max(W, H) * 0.75);
   bg.addColorStop(0, glow); bg.addColorStop(0.38, mixHex(glow, '#1d3a2c', 0.55)); bg.addColorStop(1, '#0b1712');
@@ -242,6 +254,39 @@ function chips(k, list, label) {
   }
   return box;
 }
+/**
+ * One of several, each shown on your own figure as it would look. kind: how it is photographed (SHOTS); more: what else
+ * is changed for the picture (a hat off, so the hair can be seen). The pictures are taken a few at a time, only of
+ * what is on the screen, and taken again when something else about the figure has changed (develop(), below).
+ */
+const tiles = [];
+const seen = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { for (const e of es) { const t = tiles.find((x) => x.el === e.target); if (t) t.near = e.isIntersecting; } }, { root: $('panes'), rootMargin: '120px' }) : null;
+function tile(b, pic, kind, make) { const t = { el: b, pic, kind, make, near: !seen, key: '' }; tiles.push(t); seen?.observe(b); }
+function pictures(k, list, label, kind, more = {}) {
+  const box = el('div', { className: 'tiles' + (kind === 'whole' ? ' tall' : ''), role: 'group' }); box.setAttribute('aria-label', label);
+  for (const o of list) {
+    const pic = el('span', { className: 'pic' }), b = el('button', { type: 'button', className: 'tile' }, pic, el('span', { className: 'name', textContent: o.name }));
+    b.addEventListener('click', () => set({ [k]: o.id }));
+    control.push(() => b.setAttribute('aria-pressed', String(cur[k] === o.id)));
+    tile(b, pic, kind, () => ({ ...cur, ...more, [k]: o.id }));
+    box.append(b);
+  }
+  return box;
+}
+/** Takes the next picture that is wanted. True when it took one. */
+function develop() {
+  for (const t of tiles) {
+    if (!t.near || t.el.offsetParent === null) continue;
+    const a = K.normalizeAvatar(t.make()), k = JSON.stringify(a);
+    if (t.key === k) continue;
+    t.key = k;
+    const c = snapshot(a, t.kind); c.setAttribute('aria-hidden', 'true'); t.pic.replaceChildren(c);
+    return true;
+  }
+  return false;
+}
+/** A little button that changes only what is on this tab. */
+function shuffle(text, change) { const b = el('button', { type: 'button', className: 'chip', textContent: text }); b.addEventListener('click', () => { const a = surpriseMe(); set(Object.fromEntries(change.map((k) => [k, a[k]]))); }); return el('div', { className: 'begin-row' }, b); }
 function colours(k, list, label, { none = '' } = {}) {
   const box = el('div', { className: 'swatches', role: 'group' }); box.setAttribute('aria-label', label);
   const all = none ? ['', ...list] : list;
@@ -287,24 +332,30 @@ panes.begin = pane('begin',
   el('p', { className: 'soft', textContent: 'Each is dressed for a place in the Garden. Choose one, then make it yours.' }),
   presetCards, el('div', { className: 'begin-row' }, surprise, fromPortrait));
 
+const bare = { hat: 'none', held: 'none', back: 'none', scarf: '' }, brow = { ...bare, glasses: false };
 panes.body = pane('body',
-  group('Build', chips('build', K.BUILDS, 'Build')),
+  group('Build', pictures('build', K.BUILDS, 'Build', 'whole', { held: 'none', back: 'none' })),
   group('Chest', chips('chest', K.CHESTS, 'Chest')),
   group('Skin', colours('skin', K.SKINS, 'Skin')),
-  group('Ears', chips('ears', K.EARS, 'Ears')));
+  group('Ears', pictures('ears', K.EARS, 'Ears', 'ear', { ...bare, hair: 'cropped' })));
 
 panes.face = pane('face',
-  group('Face', chips('face', K.FACES, 'Face shape')),
-  group('Eyes', chips('eyes', K.EYES, 'Eyes')),
+  shuffle('Surprise me with a face', ['face', 'eyes', 'eyeColor', 'brows', 'nose', 'mouth', 'lips', 'marks']),
+  group('Face', pictures('face', K.FACES, 'Face shape', 'face', bare)),
+  group('Eyes', pictures('eyes', K.EYES, 'Eyes', 'face', brow)),
   group('Eye colour', colours('eyeColor', K.EYE_COLORS, 'Eye colour')),
-  group('Brows', chips('brows', K.BROWS, 'Brows')),
-  group('Mouth', chips('mouth', K.MOUTHS, 'Mouth')),
-  group('Marks', chips('marks', K.MARKS, 'Marks on the face')),
-  group('Beard', chips('beard', K.BEARDS, 'Beard')),
+  group('Brows', pictures('brows', K.BROWS, 'Brows', 'face', brow)),
+  group('Nose', pictures('nose', K.NOSES, 'Nose', 'face', brow)),
+  group('Mouth', pictures('mouth', K.MOUTHS, 'Mouth', 'face', brow)),
+  group('Lips', pictures('lips', K.LIPS, 'Lips', 'face', brow)),
+  group('Lip colour', colours('lipColor', K.LIP_COLORS, 'Lip colour', { none: 'Their own' })),
+  group('Marks', pictures('marks', K.MARKS, 'Marks on the face', 'face', brow)),
+  group('Beard', pictures('beard', K.BEARDS, 'Beard', 'face', brow)),
   group('Glasses', toggle('glasses', 'Round glasses')));
 
 panes.hair = pane('hair',
-  group('Style', chips('hair', K.HAIR, 'Hair style')),
+  shuffle('Surprise me with hair', ['hair', 'hairColor', 'tips', 'flowers']),
+  group('Style', pictures('hair', K.HAIR, 'Hair style', 'hair', bare)),
   group('Colour', colours('hairColor', K.HAIR_COLORS, 'Hair colour')),
   group('Tips', colours('tips', [...K.HAIR_COLORS.slice(0, 4), '#e8c35a', '#ffb3c8', '#9fd0e8', '#b6e0a0', '#c3a3e8'], 'Coloured tips', { none: 'No tips' })),
   group('Flowers', toggle('flowers', 'Little flowers tucked in')));
@@ -312,23 +363,34 @@ panes.hair = pane('hair',
 const outfitLine = el('p', { className: 'outfit-line' });
 const outfitCards = el('div', { className: 'cards outfits' });
 for (const o of K.OUTFITS) {
-  const dots = el('span', { className: 'dots' }, ...o.colors.map((c) => { const i = el('i'); i.style.background = c; return i; }));
-  const b = el('button', { type: 'button', className: 'card outfit' }, dots, el('span', {}, el('b', { textContent: o.name }), el('small', { textContent: placeName(o.place) })));
+  const pic = el('span', { className: 'pic' });
+  const b = el('button', { type: 'button', className: 'card outfit' }, pic, el('b', { textContent: o.name }), el('small', { textContent: placeName(o.place) }));
   b.addEventListener('click', () => set({ outfit: o.id, ...K.outfitDefaults(o) }));
   control.push(() => b.setAttribute('aria-pressed', String(cur.outfit === o.id)));
+  tile(b, pic, 'outfit', () => ({ ...cur, scarf: '', hat: 'none', held: 'none', back: 'none', outfit: o.id, ...K.outfitDefaults(o) }));
   outfitCards.append(b);
+}
+const setChips = el('div', { className: 'chips', role: 'group' }); setChips.setAttribute('aria-label', 'Colours that go together');
+for (const c of K.COLOUR_SETS) {
+  const [main, second, trim] = c.colors, b = el('button', { type: 'button', className: 'chip set' }, el('span', { className: 'dots' }, ...c.colors.map((x) => { const i = el('i'); i.style.background = x; return i; })), c.name);
+  b.addEventListener('click', () => set({ main, second, trim }));
+  control.push(() => b.setAttribute('aria-pressed', String(cur.main === main && cur.second === second && cur.trim === trim)));
+  setChips.append(b);
 }
 control.push(() => { outfitLine.textContent = K.OUTFITS.find((o) => o.id === cur.outfit)?.line || ''; });
 panes.clothes = pane('clothes',
   group('Outfit', outfitCards, outfitLine),
+  group('Colours that go together', setChips),
   group('Main colour', colours('main', K.CLOTH, 'Main colour')),
   group('Second colour', colours('second', K.CLOTH, 'Second colour')),
-  group('Trim', colours('trim', K.CLOTH, 'Trim colour')));
+  group('Trim', colours('trim', K.CLOTH, 'Trim colour')),
+  group('Stitched along the edges', chips('pattern', K.PATTERNS, 'Stitched pattern')));
 
 panes.extras = pane('extras',
-  group('On the head', chips('hat', K.HATS, 'On the head')),
-  group('In hand', chips('held', K.HELD, 'In hand')),
-  group('On the back', chips('back', K.BACKS, 'On the back')),
+  group('On the head', pictures('hat', K.HATS, 'On the head', 'hat', { back: 'none' })),
+  group('Earrings', pictures('earrings', K.EARRINGS, 'Earrings', 'ear', { ...bare, hair: 'bun' })),
+  group('In hand', pictures('held', K.HELD, 'In hand', 'hand', { back: 'none' })),
+  group('On the back', pictures('back', K.BACKS, 'On the back', 'back', { held: 'none' })),
   group('Scarf', colours('scarf', K.CLOTH, 'Scarf', { none: 'No scarf' })),
   group('Glow', el('p', { className: 'soft', textContent: 'The light of a lantern, a crystal or a crown.' }), colours('glow', K.GLOWS, 'Glow')));
 
@@ -395,6 +457,7 @@ function openTab(id) {
 }
 
 // ---- changing, keeping ------------------------------------------------------------------------------------------
+let changedAt = 0; // (when the figure last changed: the little pictures wait until it has been still a moment)
 let dragFrom = null; // (the figure as it was when a colour began to be dragged)
 /** Changes the figure. record: false while a colour is still being dragged (one step back undoes the whole drag). */
 function set(change, record = true) {
@@ -402,9 +465,9 @@ function set(change, record = true) {
   if (!record) dragFrom ??= cur;
   if (same(next, cur) && !(record && dragFrom)) return;
   if (record) { const from = dragFrom ?? cur; dragFrom = null; if (!same(from, next)) { history.push(from); if (history.length > 40) history.shift(); } }
-  cur = next; dirtyBody = true; refresh();
+  cur = next; dirtyBody = true; changedAt = performance.now(); refresh();
 }
-$('step-back').addEventListener('click', () => { if (!history.length) return; cur = history.pop(); dragFrom = null; dirtyBody = true; refresh(); });
+$('step-back').addEventListener('click', () => { if (!history.length) return; cur = history.pop(); dragFrom = null; dirtyBody = true; changedAt = performance.now(); refresh(); });
 function refresh() {
   for (const f of control) f();
   $('step-back').disabled = !history.length;
@@ -439,10 +502,11 @@ function surpriseMe() {
   Object.assign(a, {
     build: pick(ids(K.BUILDS)), chest: pick(ids(K.CHESTS)), skin: chance(0.85) ? pick(K.SKINS.slice(0, 8)) : pick(K.SKINS.slice(8)),
     ears: chance(0.7) ? 'round' : pick(ids(K.EARS)), face: pick(ids(K.FACES)), eyes: pick(ids(K.EYES)), eyeColor: pick(K.EYE_COLORS), brows: pick(not(K.BROWS, 'none')),
+    nose: pick(ids(K.NOSES)), lips: pick(ids(K.LIPS)), lipColor: chance(0.25) ? pick(K.LIP_COLORS) : '', earrings: chance(0.6) ? 'none' : pick(not(K.EARRINGS, 'none')), pattern: chance(0.75) ? 'own' : pick(not(K.PATTERNS, 'own')),
     mouth: pick(ids(K.MOUTHS)), marks: chance(0.5) ? 'none' : pick(not(K.MARKS, 'none')), beard: chance(0.65) ? 'none' : pick(not(K.BEARDS, 'none')),
     hair: pick(ids(K.HAIR)), hairColor: pick(K.HAIR_COLORS), tips: chance(0.2) ? pick(K.HAIR_COLORS) : '', glasses: chance(0.18), flowers: chance(0.2), glow: pick(K.GLOWS),
   });
-  if (chance(0.35)) { a.main = pick(K.CLOTH); a.second = pick(K.CLOTH); }
+  if (chance(0.45)) [a.main, a.second, a.trim] = pick(K.COLOUR_SETS).colors;
   if (!o.hat && chance(0.35)) a.hat = pick(not(K.HATS, 'none'));
   if (!o.held && chance(0.4)) a.held = pick(not(K.HELD, 'none'));
   if (!o.back && chance(0.3)) a.back = pick(not(K.BACKS, 'none'));
@@ -455,7 +519,7 @@ refresh(); markView();
 
 // ---- every frame ---------------------------------------------------------------------------------------------------
 const clock = new THREE.Clock();
-let first = true, cardsMade = 0;
+let first = true, cardsMade = 0, lastTaken = 0;
 function frame(now=performance.now()) {
   graphics.tick(now);
   if (graphics.paused) {clock.getDelta();requestAnimationFrame(frame);return}
@@ -466,6 +530,7 @@ function frame(now=performance.now()) {
   if (turnTo !== null) { const d = turnTo - yaw; yaw += d * Math.min(1, dt * 5); if (Math.abs(d) < 0.005) { yaw = turnTo; turnTo = null; } }
   man.object.rotation.y = yaw;
   near += (nearTo - near) * Math.min(1, dt * (calm ? 30 : 4));
+  if (gesture) { gesture.t += dt; const e = Math.min(1, gesture.t / 0.35, (gesture.dur - gesture.t) / 0.4); if (gesture.t >= gesture.dur) gesture = null; else moves.apply(gesture.name, e * e * (3 - 2 * e), gesture.t); }
   body.update(dt);
   if (!calm) { const p = motes.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * 0.08; if (y > 2.4) y = 0; p.setY(i, y); } p.needsUpdate = true; }
   frameCamera();
@@ -474,11 +539,13 @@ function frame(now=performance.now()) {
     graphics.begin(renderer,size);
     first = false; bar.style.width = '100%';
     setTimeout(() => $('loading').classList.add('gone'), shot ? 0 : 300);
-  } else if (cardsMade < presetPics.length) {
+  } else if (cardsMade < presetPics.length && !panes.begin.hidden) {
     // one ready-made card's picture each frame, once the figure is standing
     const [pic, a] = presetPics[cardsMade++];
     pic.replaceChildren(el('img', { src: picOf(a), alt: '' }));
-    if (cardsMade === presetPics.length) window.__shotReady = true;
+  } else if (now - changedAt > 280 && !dragging && now - lastTaken > 24) {
+    // and then the choices on the open tab, once the figure has been still for a moment
+    if (develop()) lastTaken = performance.now(); else window.__shotReady = true;
   }
   requestAnimationFrame(frame);
 }

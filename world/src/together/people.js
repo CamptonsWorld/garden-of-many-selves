@@ -29,7 +29,7 @@ const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-
 const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
-export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false, sight = 28, flight }) {
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false, sight = 28, flight, pose }) {
   const people = new Map(); // s -> person
   let template = null, loading = null, failed = false, clock = 0;
   let own = null, ownLoading = null, ownFailed = false; // (the Wardrobe's figures: the starter man, dressed by makeBody)
@@ -43,7 +43,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
   // (flat: a place without lamps, the meadow, where the Wardrobe's figures are given their light and shade as paint)
   function loadOwn() {
     ownLoading ??= Promise.all([import('../figure/man.js'), import('../places/avatar.js'), flat ? import('../places/companion.js').catch(() => ({})) : {}])
-      .then(async ([M, A, C]) => (own = { makeBody: A.makeBody, flatten: typeof C.flatten === 'function' ? C.flatten : null, man: await M.loadMan({ base: './figure/' }) }))
+      .then(async ([M, A, C]) => (own = { makeBody: A.makeBody, flatten: typeof C.flatten === 'function' ? C.flatten : null, man: await M.loadMan({ base: new URL('../../figure/', import.meta.url).href }) }))
       .catch((e) => { ownFailed = true; console.warn('[together] own figures', e); return null; });
     return ownLoading;
   }
@@ -56,7 +56,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     const body = cloneSkinned(own.man.object), bones = {}, meshes = [];
     body.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) meshes.push(o); });
     for (const m of meshes) m.visible = false;
-    const dress = own.makeBody(fig, meshes[0].skeleton);
+    const dress = own.makeBody(fig, meshes[0].skeleton, { fine: 0.5 });
     body.add(dress.object);
     if (flat && own.flatten) {
       own.flatten(body);
@@ -226,6 +226,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
         p.poser.apply(g.name, k, g.t);
         if (g.t >= g.dur) p.gesture = null;
       }
+      pose?.(p, dt); // (what a page lays over the rest: a look toward whoever talks, a raised hand)
       if (drop) { p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
       // (two people arriving at a place's door stand in one spot: nobody's view opens inside someone else's head)
       const up = camera.position.y - p.pos.y;

@@ -1,6 +1,42 @@
 # State of the Garden
 
-**31 Dec 2026 · Joining takes only a name (into `dev`, for review).** Asked for by the team: make signing up, signing in and walking
+**31 Dec 2026 · What the Garden gives back (live, PR 60).** Asked for by the team: small, quiet ways through the Garden to
+its services, products, mission, giving jar and real-world work, with explainers and stock photographs.
+- `roots.html` is one page with everything on it: where money goes, five explainers (footprint, carbon removal, bees, seeds, wetlands), the
+  giving jar, where things stand, an open ledger, Dani's sessions, things to take home, and fair questions.
+- **What changes lives in `roots-data.js`**: the Mission Fund share, the jar's link, the ledger, the work list, the things to take home. The share,
+  the link and every price are empty until the team settles them, and the page says so. The jar opens by itself once `jar.link` and `jar.who` are set.
+- Ways in: one object each in the Quiet Grove, Sun Terrace, Wisdom Library and Campfire paintings; one line (`.g-sign`) at the end of Daily
+  Tending, the Herbarium, the den, Quests and Sessions; a home page section; a Menu group. Nothing pops up, and nothing is remembered about who looked.
+- Stock photographs show other people's work, and the page says so. Credits: `world/CREDITS.md`.
+
+**31 Dec 2026 · Smoother figures and a fuller Wardrobe (live, PR 61).** Asked for by the team: better models and character
+creation, without losing their charm.
+- **The figures** keep their outfits, colours and outlines, and are modelled smooth: kind, rounded faces with small noses, lips and lids (sculpted again the same day, after the team called the first ones deformed), hair in
+  locks, curls, braids and strands, hands with fingers, clothes with folds, hems, laces and buttons. They show wherever your own figure goes: the
+  Wardrobe, the Mirror Bower, the trail, every 3D place, and as friends see you.
+- **The Wardrobe** shows most choices as small pictures of *your own* figure wearing them. New: noses, lips and lip colour, earrings,
+  stitched patterns, twelve sets of colours, four hair styles (19 in all), a surprise for the face or the hair alone, and a wave.
+- **Looks already saved still work** and need nothing done. New choices are saved beside the old ones in the same place; the string friends receive has a
+  second form (`a2`) for them. The room server is unchanged.
+- Heavier than before (about 40 to 65 thousand triangles for your own figure, about half that for friends and on phones), so it is worth
+  a try on a real phone. How it is built and checked: `docs/TECHNICAL.md`, "The Wardrobe".
+
+**31 Dec 2026 · The Garden Party in 3D (live, PR 58).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
+everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
+Its sky, mountains and shore are the campfire painting's own, moving a little and mirrored in the lake; the bar and notes lie over it like glass.
+The painted fire stays the way it opens. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
+
+**31 Dec 2026 · The Garden Party: groups that meet at the fire (live, PR 58).** Asked for by the team: live gatherings with
+voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
+- `gather.html`: pick a fire or start a group, by link or open to anyone at the party. A group is a Garden Chat circle, so its people,
+  messages, Report and blocks are the same ones. Up to 24 at a fire, 10 of them in the voice.
+- Voice goes straight between browsers and is never recorded. Notes are lines people type (notes, to-dos, decisions), kept 30 days.
+- **Voice is in Walk together too**, in every 3D place that has it: the name over whoever is talking lights up.
+- Runs on the room server from the same change (Durable Object migration v4, `Board`).
+- Not yet: a voice relay for strict networks (two secrets, see `server/README.md`), video, screen sharing, written transcripts.
+
+**31 Dec 2026 · Joining takes only a name (live, PR 59).** Asked for by the team: make signing up, signing in and walking
 together as simple as they can be.
 - **New here:** one field, your name, and one button. A garden friend and a colour are picked for you; the rest is folded under
   "Choose my picture and colour". Every *Join* link opens this small panel where you are, and *Your first steps* stays for later.
@@ -157,7 +193,7 @@ campaign are built but **parked** in `drafts/`.
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
 | 3D work branch | Keep the lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
-| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
+| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door, v4 Board; add new classes after v4. |
 | PRs | Opened under the `CamptonsWorld` account, so assign them to it; a review can't be requested from a PR's own author. |
 
 ## What lives where, and who looks after it
@@ -166,7 +202,7 @@ campaign are built but **parked** in `drafts/`.
 
 | Area | What it is | Main files | Read |
 |---|---|---|---|
-| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `explore.html`, `ui/garden-ui.{js,css}`, `ui/buttons.css`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
+| **The Painted Garden (2D)** | Home, Living Map, rooms, services, quests, journals; one top bar on every page | `index.html`, `map.html`, `services.html`, `roots.html` (with `roots-data.js`), `explore.html`, `ui/garden-ui.{js,css}`, `ui/buttons.css`, `ui/journey.js`, `ui/brand.css`, `ui/quest-kit.*`, `ui/compass.*` | `docs/TECHNICAL.md` |
 | **Soft layers and the first visit** | The paintings in four drifting layers; the opening (three pages, then the Atlas, then the map); the fox at the arch | `ui/layers.{js,css}`, `ui/opening.css`, `art/layers/`, `art/yours/`, `tools/layers/` | TECHNICAL "Soft layers and the first visit" |
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
@@ -174,9 +210,10 @@ campaign are built but **parked** in `drafts/`.
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | Join with a name (`joinForm`, `openJoin`), share links (`shareLink`), Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
-| **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
+| **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-head,avatar-form,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
+| **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
@@ -191,6 +228,7 @@ something visitors would care about goes live.
 - **The Wardrobe** = your own 3D figure (`world/wardrobe.html`). **Lumina's looks** = her gowns (`wardrobe.html` at the root).
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
+  **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
@@ -227,6 +265,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- The Garden Party's voice has been tried with three Chromium browsers on one computer, not yet between two homes, in Safari or on a real phone.
 - The den has been tried in Chromium at desktop and phone sizes, not yet in Safari, on Windows or on a real phone.
 - Lumina's map line still says "choose an outlined place"; on the paper map the places stand up from the page instead. A new
   line needs a new clip (`ui/voice/README.md`).
@@ -237,5 +276,6 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Push notifications on a real phone, and walking together with two real people, have not been tried by a person yet. (On the island
   two browsers met through a room server on one computer.)
 - The Wardrobe has no "back to first steps" link.
-- Wardrobe cloth: small leftovers (calf points under 3 cm in a run; capelet 2 cm in flight).
+- Wardrobe cloth: small leftovers (a toe through the hem of a floor-length gown in a run; a little of a coat's front when sitting; long front
+  locks over a capelet in a climb). The new figures have not been tried on a real phone yet.
 - Jen and her sister's first-visit test: findings go in `docs/FEEDBACK.md`.

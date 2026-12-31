@@ -10,7 +10,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
-- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`: pretend visitors. `npm install`,
+- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `wrangler.jsonc`: the name, the pages allowed to open rooms (`ALLOWED_ORIGINS`) and the room size (`ROOM_SIZE`).
 - Deploys from `.github/workflows/together.yml` once the repository has the secrets `CLOUDFLARE_API_TOKEN` and
@@ -41,6 +41,25 @@ people, from three different places (a daily salted hash of their address, never
 one room within a day, the room rests them for 24 hours: what they write, react or wave isn't passed on or kept, and what
 it kept of theirs goes. Each room keeps its last 100 reports (`report-book`) for the people who look after the Garden.
 Local tests run with `--var HUSH_PLACES:1`, so one computer can play three places.
+
+## Groups at the fire: voice, notes and the Board
+
+For `gather.html`. A group is a circle of Garden Chat (never the open room):
+
+- `v` `{ on, mic, hand, talk }`: who is in the voice (at most 10; `vfull` otherwise), muted or not, hand up, speaking. Everyone hears it,
+  the sender too. `rtc` `{ to, d }` passes one offer, answer or candidate to one person, only between two people in the voice who
+  haven't blocked each other. `ice` answers with the servers browsers use to find each other. The room never carries sound.
+- `n` `{ do: add | edit | drop | clear, id, text, kind: note | todo | choice, done }`: the shared notes, at most 200 lines of 300 characters.
+- `group` `{ name, about, open }`: the first person in a new, empty circle may name it, and only they change it after. `out` `{ pub }`: they
+  ask someone to leave for a day. `timer` `{ min }`.
+- A chat message may carry `note` `{ title, text }`, a page of notes. The room keeps the last ten for 30 days. Notes and a group's
+  name go 30 days after the last change (an alarm).
+- `GET /party`: how many are at the open fire, and the open groups with people in them (name, line, code, how many; never who).
+- Being rested by reports also ends someone's voice there and takes their group off the Board.
+
+**Voice relay (optional).** Without it, some connections fail on strict office or phone networks, and the people in a
+voice can see each other's internet address. With the Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare
+Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voice goes through the relay, still sealed.
 
 ## Friends, friend links and private chats
 

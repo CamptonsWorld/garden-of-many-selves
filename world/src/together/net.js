@@ -50,7 +50,7 @@ export function connect({ base, place, circle = '', on, stay = false, hello = {}
         case 'pic': if (typeof m.pub === 'string') { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); } emit('pic', m); return;
         case 'full': n = n >= 9 ? 1 : n + 1; emit('status', { state: 'full', copy: n }); return;
         case 'moved': stopped = true; emit('status', { state: 'moved' }); return;
-        case 'err': emit('status', { state: 'refused', why: m.why }); if (m.why === 'key') stopped = true; return;
+        case 'err': emit('status', { state: 'refused', why: m.why }); if (m.why === 'key' || m.why === 'out') stopped = true; return;
         default: emit(m.t, m);
       }
     };
