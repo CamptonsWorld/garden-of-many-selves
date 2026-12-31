@@ -48,7 +48,7 @@ void main() { vec3 N = normalize(vN), Vw = normalize(cameraPosition - vW); bool 
  * her hair and robe on their springs and the light at her throat. `clips`: the file of her moves.
  */
 export async function figure({ sun, sunColor, sky, lamp, lampColor, lampMost = 2 }, clips = 'bubble-clips.glb', onProgress) {
-  const man = await loadMan({ base: './figure/', man: 'lumina-bubble.glb', clips, onProgress });
+  const man = await loadMan({ base: new URL('../../figure/', import.meta.url).href, man: 'lumina-bubble.glb', clips, onProgress });
   const map = man.meshes[0].material.map;
   map.colorSpace = THREE.SRGBColorSpace;
   const paint = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertex, fragmentShader: fragment, uniforms: {

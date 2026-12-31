@@ -1,6 +1,20 @@
 # State of the Garden
 
-**31 Dec 2026 · Joining takes only a name (into `dev`, for review).** Asked for by the team: make signing up, signing in and walking
+**31 Dec 2026 · The Garden Party in 3D (into `dev`, for review).** At a fire, **3D view** swaps the painting for a 3D campfire by the lake:
+everyone sits round it as their own figure, names overhead, turning to whoever talks. Voice, notes, chat, hands and timer are the same ones.
+Its sky, mountains and shore are the campfire painting's own, moving a little and mirrored in the lake; the bar and notes lie over it like glass.
+The painted fire stays the way it opens. Not yet tried on a real phone, Safari or Windows. See TECHNICAL "The Garden Party".
+
+**31 Dec 2026 · The Garden Party: groups that meet at the fire (into `dev`, for review).** Asked for by the team: live gatherings with
+voice, names overhead, who is talking, shared notes, and an easy way to send them to the group chat.
+- `gather.html`: pick a fire or start a group, by link or open to anyone at the party. A group is a Garden Chat circle, so its people,
+  messages, Report and blocks are the same ones. Up to 24 at a fire, 10 of them in the voice.
+- Voice goes straight between browsers and is never recorded. Notes are lines people type (notes, to-dos, decisions), kept 30 days.
+- **Voice is in Walk together too**, in every 3D place that has it: the name over whoever is talking lights up.
+- Needs the room server from the same change (Durable Object migration v4, `Board`), which deploys when it reaches `main`.
+- Not yet: a voice relay for strict networks (two secrets, see `server/README.md`), video, screen sharing, written transcripts.
+
+**31 Dec 2026 · Joining takes only a name (live, PR 59).** Asked for by the team: make signing up, signing in and walking
 together as simple as they can be.
 - **New here:** one field, your name, and one button. A garden friend and a colour are picked for you; the rest is folded under
   "Choose my picture and colour". Every *Join* link opens this small panel where you are, and *Your first steps* stays for later.
@@ -157,7 +171,7 @@ campaign are built but **parked** in `drafts/`.
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
 | 3D work branch | Keep the lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
-| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door; add new classes after v3. |
+| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door, v4 Board; add new classes after v4. |
 | PRs | Opened under the `CamptonsWorld` account, so assign them to it; a review can't be requested from a PR's own author. |
 
 ## What lives where, and who looks after it
@@ -177,6 +191,7 @@ campaign are built but **parked** in `drafts/`.
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
+| **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
@@ -191,6 +206,7 @@ something visitors would care about goes live.
 - **The Wardrobe** = your own 3D figure (`world/wardrobe.html`). **Lumina's looks** = her gowns (`wardrobe.html` at the root).
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
+  **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
@@ -227,6 +243,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
 **Known loose ends**
+- The Garden Party's voice has been tried with three Chromium browsers on one computer, not yet between two homes, in Safari or on a real phone.
 - The den has been tried in Chromium at desktop and phone sizes, not yet in Safari, on Windows or on a real phone.
 - Lumina's map line still says "choose an outlined place"; on the paper map the places stand up from the page instead. A new
   line needs a new clip (`ui/voice/README.md`).
