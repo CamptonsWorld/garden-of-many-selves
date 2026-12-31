@@ -86,6 +86,13 @@ export const HAIR_COLORS = ['#f1ead9', '#e5c27a', '#c98a4b', '#a35a2c', '#6b3c22
 export const EYE_COLORS = ['#5a3a22', '#8a6a3a', '#4f7a4a', '#4a7aa8', '#7a8a96', '#7a5aa8', '#c8962a', '#2a1a12'];
 export const CLOTH = ['#4f6a35', '#6b8a4a', '#2e6a7a', '#5a7a9a', '#2f3566', '#24304f', '#6a4a8e', '#8a7bb8', '#7a2e3a', '#b8643a', '#d0604a', '#e0a03a', '#b08a3a', '#e89ab8', '#9fc4d8', '#3a2e3e', '#5a4630', '#e8dcc0', '#f2e8d4', '#ece2cf', '#cfd6e8', '#c9a24a', '#e8c35a', '#1e1a1c'];
 export const LIP_COLORS = ['#c0506a', '#a8324a', '#d8786a', '#8a3a52', '#e08aa0', '#7a4a86', '#6a2a30'];
+/** Colours that go well together, for any outfit: [main, second, trim]. */
+export const COLOUR_SETS = [
+  { id: 'moss', name: 'Moss and cream', colors: ['#4f6a35', '#e8dcc0', '#c9a24a'] }, { id: 'dusk', name: 'Dusk', colors: ['#6a4a8e', '#e89ab8', '#f2e8d4'] }, { id: 'ember', name: 'Embers', colors: ['#7a2e3a', '#e0a03a', '#3a2e3e'] },
+  { id: 'seaglass', name: 'Sea glass', colors: ['#2e6a7a', '#9fc4d8', '#f2e8d4'] }, { id: 'roses', name: 'Rose garden', colors: ['#e89ab8', '#f2e8d4', '#6b8a4a'] }, { id: 'midnight', name: 'Midnight', colors: ['#24304f', '#5a7a9a', '#e8c35a'] },
+  { id: 'honey', name: 'Honey', colors: ['#e0a03a', '#f2e8d4', '#5a4630'] }, { id: 'frost', name: 'Frost', colors: ['#cfd6e8', '#9fc4d8', '#2f3566'] }, { id: 'clay', name: 'Clay and sage', colors: ['#b8643a', '#ece2cf', '#6b8a4a'] },
+  { id: 'berry', name: 'Berries', colors: ['#7a2e3a', '#8a7bb8', '#cfd6e8'] }, { id: 'lavender', name: 'Lavender', colors: ['#8a7bb8', '#ece2cf', '#4f6a35'] }, { id: 'inkwell', name: 'Ink and gold', colors: ['#1e1a1c', '#5a4630', '#e8c35a'] },
+];
 export const GLOWS = ['#f4c96b', '#ffd9a0', '#c3a3e8', '#9fd0e8', '#b6e0a0', '#ffb3c8'];
 
 export const DEFAULT_AVATAR = {
@@ -99,18 +106,18 @@ export const DEFAULT_AVATAR = {
 export const PRESETS = [
   { id: 'grove', name: 'Grove wanderer', avatar: { outfit: 'wanderer', build: 'balanced', skin: '#c68a5e', hair: 'tousled', hairColor: '#3b2518', eyes: 'bright', eyeColor: '#4f7a4a', back: 'cloak', beard: 'stubble' } },
   { id: 'herbs', name: 'Herb keeper', avatar: { outfit: 'herbalist', build: 'soft', chest: 'full', skin: '#f6dcc6', hair: 'bun', hairColor: '#c98a4b', hat: 'flower-crown', held: 'bouquet', marks: 'freckles', mouth: 'grin' } },
-  { id: 'moon', name: 'Moon seer', avatar: { outfit: 'moon-seer', build: 'slender', chest: 'full', skin: '#7c4c2f', hair: 'long', hairColor: '#f1ead9', hat: 'circlet', held: 'lantern', eyes: 'gentle', eyeColor: '#7a5aa8', marks: 'moon', glow: '#c3a3e8' } },
-  { id: 'sun', name: 'Sun dancer', avatar: { outfit: 'sun-dancer', build: 'balanced', chest: 'full', skin: '#a26a45', hair: 'cloud', hairColor: '#16110e', hat: 'flower-crown', eyes: 'bright', mouth: 'grin', marks: 'dots' } },
-  { id: 'tide', name: 'Tide keeper', avatar: { outfit: 'tide-keeper', build: 'sturdy', skin: '#5a3622', hair: 'locs', hairColor: '#16110e', scarf: '#9fd4d8', held: 'teacup', beard: 'short', eyeColor: '#2a1a12' } },
-  { id: 'stars', name: 'Star scholar', avatar: { outfit: 'star-scholar', build: 'slender', skin: '#eec3a2', hair: 'short', hairColor: '#8a8a92', hat: 'pointed-hat', held: 'book', glasses: true, beard: 'long', eyes: 'gentle', eyeColor: '#4a7aa8' } },
+  { id: 'moon', name: 'Moon seer', avatar: { outfit: 'moon-seer', build: 'slender', chest: 'full', skin: '#7c4c2f', hair: 'long', hairColor: '#f1ead9', hat: 'circlet', held: 'lantern', eyes: 'gentle', eyeColor: '#7a5aa8', marks: 'moon', glow: '#c3a3e8', lips: 'full', nose: 'straight' } },
+  { id: 'sun', name: 'Sun dancer', avatar: { outfit: 'sun-dancer', build: 'balanced', chest: 'full', skin: '#a26a45', hair: 'cloud', hairColor: '#16110e', hat: 'flower-crown', eyes: 'bright', mouth: 'grin', marks: 'dots', nose: 'broad', lips: 'full', earrings: 'hoops' } },
+  { id: 'tide', name: 'Tide keeper', avatar: { outfit: 'tide-keeper', build: 'sturdy', skin: '#5a3622', hair: 'locs', hairColor: '#16110e', scarf: '#9fd4d8', held: 'teacup', beard: 'short', eyeColor: '#2a1a12', nose: 'broad', lips: 'full' } },
+  { id: 'stars', name: 'Star scholar', avatar: { outfit: 'star-scholar', build: 'slender', skin: '#eec3a2', hair: 'short', hairColor: '#8a8a92', hat: 'pointed-hat', held: 'book', glasses: true, beard: 'long', eyes: 'gentle', eyeColor: '#4a7aa8', nose: 'long' } },
   { id: 'lantern', name: 'Lantern keeper', avatar: { outfit: 'lantern-keeper', build: 'balanced', skin: '#e0b088', hair: 'ponytail', hairColor: '#16110e', hat: 'hood', held: 'lantern', back: 'cloak', eyes: 'gentle', eyeColor: '#c8962a' } },
-  { id: 'library', name: 'Library reader', avatar: { outfit: 'librarian', build: 'soft', skin: '#c68a5e', hair: 'bob', hairColor: '#3b2518', glasses: true, held: 'book', scarf: '#c9a24a', mouth: 'calm', marks: 'blush' } },
-  { id: 'oracle', name: 'Oracle', avatar: { outfit: 'oracle', build: 'balanced', chest: 'full', skin: '#cdbde6', ears: 'pointed', hair: 'braid', hairColor: '#7a4f8f', tips: '#e8c35a', hat: 'star-crown', held: 'staff', eyes: 'starry', eyeColor: '#c8962a', marks: 'star', glow: '#c3a3e8' } },
-  { id: 'atlas', name: 'Map maker', avatar: { outfit: 'cartographer', build: 'sturdy', skin: '#a26a45', hair: 'cropped', hairColor: '#3b2518', back: 'satchel', beard: 'moustache', brows: 'bold', mouth: 'smirk' } },
+  { id: 'library', name: 'Library reader', avatar: { outfit: 'librarian', build: 'soft', skin: '#c68a5e', hair: 'bob', hairColor: '#3b2518', glasses: true, held: 'book', scarf: '#c9a24a', mouth: 'calm', marks: 'blush', earrings: 'studs' } },
+  { id: 'oracle', name: 'Oracle', avatar: { outfit: 'oracle', build: 'balanced', chest: 'full', skin: '#cdbde6', ears: 'pointed', hair: 'braid', hairColor: '#7a4f8f', tips: '#e8c35a', hat: 'star-crown', held: 'staff', eyes: 'starry', eyeColor: '#c8962a', marks: 'star', glow: '#c3a3e8', earrings: 'drops', nose: 'straight' } },
+  { id: 'atlas', name: 'Map maker', avatar: { outfit: 'cartographer', build: 'sturdy', skin: '#a26a45', hair: 'cropped', hairColor: '#3b2518', back: 'satchel', beard: 'moustache', brows: 'bold', mouth: 'smirk', nose: 'straight' } },
   { id: 'labyrinth', name: 'Labyrinth walker', avatar: { outfit: 'labyrinth', build: 'slender', skin: '#e0b088', hair: 'twin-braids', hairColor: '#a35a2c', held: 'staff', hat: 'headscarf', eyes: 'bright', eyeColor: '#8a6a3a' } },
   { id: 'pool', name: 'Pool dreamer', avatar: { outfit: 'pool-dreamer', build: 'soft', chest: 'full', skin: '#c8d8e8', ears: 'long', hair: 'waves', hairColor: '#4a7ab8', tips: '#f1ead9', hat: 'leaf-wreath', eyes: 'peaceful', marks: 'leaves', glow: '#9fd0e8' } },
   { id: 'gardener', name: 'Gardener', avatar: { outfit: 'gardener', build: 'sturdy', skin: '#f6dcc6', hair: 'curls', hairColor: '#a35a2c', hat: 'sun-hat', back: 'satchel', marks: 'freckles', beard: 'short', mouth: 'grin' } },
-  { id: 'fae', name: 'Petal fae', avatar: { outfit: 'petal', build: 'slender', skin: '#b4d0a8', ears: 'long', hair: 'space-buns', hairColor: '#d0607a', hat: 'flower-crown', back: 'wings', eyes: 'starry', eyeColor: '#4f7a4a', marks: 'blush', glow: '#ffb3c8' } },
+  { id: 'fae', name: 'Petal fae', avatar: { outfit: 'petal', build: 'slender', skin: '#b4d0a8', ears: 'long', hair: 'space-buns', hairColor: '#d0607a', hat: 'flower-crown', back: 'wings', eyes: 'starry', eyeColor: '#4f7a4a', marks: 'blush', glow: '#ffb3c8', nose: 'upturned' } },
 ];
 for (const p of PRESETS) { const o = OUTFITS.find((x) => x.id === p.avatar.outfit); p.avatar = { ...DEFAULT_AVATAR, back: 'none', hat: 'none', held: 'none', ...outfitDefaults(o), ...p.avatar }; }
 

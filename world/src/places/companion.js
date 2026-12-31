@@ -10,7 +10,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const turnTo = (a, b, k) => wrap(a + wrap(b - a) * k);
 
 /** The creature in plain colour, for a land painted that way (its own materials want lamps). A flat-faced figure
- *  (one made like the Garden's wild creatures, or a person's own: avatar.js) is given each face's light and shade as
+ *  (one made like the Garden's wild creatures) is given each face's light and shade as
  *  paint, as they are out there. `light(n)`: how bright a face turned toward `n` is, 0 to 1 (the creatures' own
  *  light unless said). */
 const SUN = new THREE.Vector3(0.32, 0.8, 0.5).normalize();
@@ -31,10 +31,18 @@ export function flatten(root, light = creatureLight) {
       }
       col.needsUpdate = true;
     }
+    // (a person's own figure is modelled smooth: each of its points has the light of the way it faces. Cloth that moves
+    // keeps the light it had as it was made.)
+    const shaped = !faceted && !!m.userData.shaped && !!geo.attributes.normal;
+    if (shaped) {
+      const nor = geo.attributes.normal, col = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) col.fill(light(a.fromBufferAttribute(nor, i).normalize()), i * 3, i * 3 + 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
     if (!made.has(m)) {
       const color = m.color.clone();
       if (m.emissive.getHex() && m.emissiveIntensity > 0 && !m.emissiveMap) color.lerp(m.emissive, Math.min(1, m.emissiveIntensity)); // what glows, glows
-      made.set(m, new THREE.MeshBasicMaterial({ color, map: m.map, vertexColors: faceted, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, depthWrite: m.depthWrite }));
+      made.set(m, new THREE.MeshBasicMaterial({ color, map: m.map, vertexColors: faceted || shaped, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, depthWrite: m.depthWrite }));
     }
     o.material = made.get(m);
     o.castShadow = o.receiveShadow = false;

@@ -56,7 +56,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     const body = cloneSkinned(own.man.object), bones = {}, meshes = [];
     body.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) meshes.push(o); });
     for (const m of meshes) m.visible = false;
-    const dress = own.makeBody(fig, meshes[0].skeleton);
+    const dress = own.makeBody(fig, meshes[0].skeleton, { fine: 0.5 });
     body.add(dress.object);
     if (flat && own.flatten) {
       own.flatten(body);
