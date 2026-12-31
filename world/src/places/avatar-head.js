@@ -84,10 +84,12 @@ export function buildHead(a, H, brushOf, fine = 1) {
     b.blob(0, H.nose[0] + 0.001, 0.0105 * K, 0.0075, warm + '55', 1); b.blob(-0.018, H.nose[0] + 0.0045, 0.0032 * K, 0.0042, pale + '66', 1);
     b.blob(0, 0.12, 0.05 * K, 0.026, pale + '40', 1); b.blob(0, -0.03, 0.015 * K, 0.009, pale + '33', 1); b.blob(0, -0.0085, 0.012 * K, 0.0035, deep + '30', 1);
     if (a.marks === 'freckles') { let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); for (let i = 0; i < 46; i++) { const x = (r() - 0.5) * 0.108, y = 0.044 + (r() - 0.5) * 0.024 - Math.abs(x) * 0.09; b.oval(A(x, y), y, (0.0008 + r() * 0.0009) * K, 0.0008 + r() * 0.0007, shade(blendHex(skinC, '#a0502a', 0.5), -0.12) + 'b0'); } }
+    // where the hair grows from: a soft shade of it on the skin along its line
+    if (!['shaved', 'undercut', 'none'].includes(a.hair)) for (let i = 0; i <= 120; i++) { const an = (i / 120 - 0.5) * 3.7, u = (acrossFace(an) - 0.5) * R0; const d = Math.abs(an), side = smooth(0.8, 1.05, d); b.blob(u, openLine(an, 0.138) + lerp(0.001, 0.006, side), lerp(0.075, 0.035, side), lerp(0.0095, 0.008, side), shade(a.hairColor, -0.3) + (side > 0.5 ? '2c' : '1e'), 1); }
     // the brows, hair by hair
     const bw = { soft: 1, straight: 1, arched: 0.8, bold: 1.8, none: 0 }[a.brows] ?? 1;
     if (bw) for (const s of [-1, 1]) for (let i = 0; i < 46; i++) {
-      const t = i / 45, x = lerp(0.0172, 0.0545, t), up = a.brows === 'arched' ? 0.011 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.62) - t * 0.004 : a.brows === 'straight' ? 0.0015 * Math.sin(t * Math.PI) : 0.0065 * Math.sin(t * Math.PI * 0.8), y = 0.0972 + up, w = 0.0035 * bw * Math.pow(Math.sin(lerp(0.32, 1, t) * Math.PI), 0.6);
+      const t = i / 45, x = lerp(0.0172, 0.0545, t), up = a.brows === 'arched' ? 0.001 + 0.0088 * Math.sin(Math.min(1, t * 1.22) * Math.PI * 0.66) - t * 0.004 : a.brows === 'straight' ? 0.0018 + 0.0016 * Math.sin(t * Math.PI) : 0.0024 * (1 - t) + 0.0048 * Math.sin(t * Math.PI * 0.88), y = 0.098 + up, w = 0.0034 * bw * Math.pow(Math.sin(lerp(0.13, 1, t) * Math.PI), 0.7) * lerp(1.1, 0.8, t);
       for (const k of [-0.8, 0, 0.8]) { const p = P(s * x, y + k * w * 0.62 - 0.001), q = P(s * (x + 0.006), y + k * w * 0.42 + 0.0016 * (1 - t * 1.4)); b.line(...p, ...q, (k ? hairD : shade(a.hairColor, -0.05)) + 'b8', 0.0017 * K); }
     }
     // the mouth
@@ -132,22 +134,29 @@ export function buildHead(a, H, brushOf, fine = 1) {
   const F = new Form('head', { material: mat }), whole = [...under, ...grid];
   // (the seam of the paint runs down the back, so the sheet begins there)
   const back = cols.findIndex((an) => an > Math.PI), turned = whole.map((r) => [...r.slice(back), ...r.slice(0, back)]);
-  F.sheet(turned, { uv: (p, r, k, u) => { const [x, y] = uvAt(p.an, p.y); return [k === cols.length ? 1 + acrossFace(turned[r][0].an) : x, y]; } });
+  // (the light falls on it as if the nose and lips were half as sharp as they are: kinder, and more like a painting)
+  const soft = (p, r, k, N) => {
+    const front = Math.cos(p.an); if (front < 0.2 || r < under.length) return N;
+    const e = 0.004, a0 = H.round(p.an - 0.03, p.y), a1 = H.round(p.an + 0.03, p.y), y0 = H.round(p.an, Math.max(H.foot, p.y - e)), y1 = H.round(p.an, Math.min(H.topY - 0.001, p.y + e));
+    const n = new THREE.Vector3(y1[0] - y0[0], y1[1] - y0[1], y1[2] - y0[2]).cross(new THREE.Vector3(a1[0] - a0[0], a1[1] - a0[1], a1[2] - a0[2])).normalize(); if (n.z * p[2] + n.x * p[0] < 0) n.negate();
+    const m = new THREE.Vector3(...N).lerp(n, 0.5 * smooth(0.2, 0.6, front) * smooth(H.foot + 0.004, H.foot + 0.02, p.y)).normalize(); return [m.x, m.y, m.z];
+  };
+  F.sheet(turned, { normals: soft, uv: (p, r, k, u) => { const [x, y] = uvAt(p.an, p.y); return [k === cols.length ? 1 + acrossFace(turned[r][0].an) : x, y]; } });
   // ---- ears: a rim, the hollow inside it and a lobe, drawn out to a point for the fae
   const kind = a.ears, tall = { round: 0.029, pointed: 0.044, long: 0.074 }[kind] ?? 0.031;
   for (const s of [1, -1]) {
-    const n = Math.round(18 * fine) + 2, base = H.round(1.62, 0.062), lay = kind === 'long' ? 0.62 : kind === 'pointed' ? 0.42 : 0.3, out = kind === 'long' ? 0.34 : 0.4;
+    const n = Math.round(18 * fine) + 2, base = H.round(1.62, 0.06), fae = kind !== 'round', lay = kind === 'long' ? 0.66 : fae ? 0.4 : 0.26, out = kind === 'long' ? 0.95 : fae ? 0.75 : 0.55, thick = fae ? 1.5 : 1.35;
     // the ear's own flat: up (leaning back), and away from the head
-    const up = new THREE.Vector3(kind === 'long' ? 0.42 : 0.12, 1, -lay).normalize(), away = new THREE.Vector3(out, 0, -1).normalize(), nrm = new THREE.Vector3().crossVectors(up, away).normalize(); if (nrm.x < 0) nrm.negate();
+    const up = new THREE.Vector3(kind === 'long' ? 0.55 : fae ? 0.24 : 0.12, 1, -lay).normalize(), away = new THREE.Vector3(out, 0, -1).normalize(), nrm = new THREE.Vector3().crossVectors(up, away).normalize(); if (nrm.x < 0) nrm.negate();
     const rim = (t) => { // round the edge, from the top of where it joins, over the top and down to the lobe
-      const an = t * TAU, cu = Math.cos(an), sv = Math.sin(an); let u = cu > 0 ? cu * tall : cu * 0.0225, v = 0.0135 + sv * (kind === 'round' ? 0.0165 : 0.019);
-      if (kind !== 'round') { const k = Math.pow(Math.max(0, cu), kind === 'long' ? 1.5 : 1.8); v = lerp(v, 0.013 + (kind === 'long' ? 0.02 : 0.008), k); }
+      const an = t * TAU, cu = Math.cos(an), sv = Math.sin(an); let u = cu > 0 ? cu * tall : cu * 0.0225, v = 0.0125 + sv * (fae ? 0.0172 : 0.0165);
+      if (fae) { const k = Math.pow(Math.max(0, cu), 2.2); v = lerp(v, kind === 'long' ? 0.021 : 0.017, k); if (cu > 0) u = tall * lerp(cu, Math.pow(cu, 0.62), 0.5); }
       return [u, v];
     };
-    const put = (u, v, h) => { const p = [base[0] - 0.006 + up.x * u + away.x * v + nrm.x * h, base[1] + up.y * u + away.y * v + nrm.y * h, base[2] + 0.004 + up.z * u + away.z * v + nrm.z * h]; p[0] *= s; return p; };
-    const rings = [[0.8, -0.006], [1, -0.001], [1.02, 0.0025], [0.9, 0.0045], [0.72, 0.001], [0.45, -0.0015], [0.02, -0.002]].map(([k, h]) => Array.from({ length: n }, (_, i) => {
-      const [u, v] = rim(i / n), q = put(lerp(0.002, u, k), lerp(0.012, v, k), h + (k > 0.6 ? 0.003 * clamp01(v / 0.02) : 0)); q.w = HEADW;
-      q.uv = uvAt(1.5 * s, k > 0.95 ? 0.05 + u * 0.1 : lerp(0.05, 0.045, 1 - k)); return q;
+    const put = (u, v, h) => { const p = [base[0] - 0.0025 + up.x * u + away.x * v + nrm.x * h, base[1] + up.y * u + away.y * v + nrm.y * h, base[2] + 0.004 + up.z * u + away.z * v + nrm.z * h]; p[0] *= s; return p; };
+    const rings = [[0.72, -0.0055], [0.93, -0.003], [1.02, 0.0002], [0.99, 0.003], [0.88, 0.0038], [0.76, 0.0016], [0.6, -0.0012], [0.36, -0.002], [0.02, -0.001]].map(([k, h]) => Array.from({ length: n }, (_, i) => {
+      const [u, v] = rim(i / n), q = put(lerp(0.002, u, k), lerp(0.012, v, k), h * thick + (k > 0.6 ? 0.003 * clamp01(v / 0.02) : 0)); q.w = HEADW;
+      q.uv = uvAt(1.22 * s, 0.008 + u * 0.12 * k); return q;
     }));
     F.sheet(rings, { uv: (p) => p.uv, out: (p) => [(p[0] - s * 0.09) * 1, 0, p[2]] });
   }
@@ -263,9 +272,9 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
   const middle = [0, HY + 0.08 * G, -0.012], outOf = (p) => (p[1] < HY - 0.03 ? [p[0] * 0.6, 0, p[2] + 0.03 < 0 ? -1 : 1] : [p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]]);
   let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), rr = (lo, hi) => lo + (hi - lo) * r();
   /** One lock: a flat, soft-edged strand laid along a path, narrowing to its tip. */
-  const lock = (path, wide, thick, { k = 3, blunt = 0, n = 8, root = 0.6, curl = 0 } = {}) => {
+  const lock = (path, wide, thick, { k = 3, blunt = 0, n = 8, root = 0.6, curl = 0, hold = 2.4 } = {}) => {
     const line = through(path, k), u0 = r(), T = line.length - 1;
-    const grid = tubeGrid(line, (t) => { const s = Math.min(1, lerp(root, 1, clamp01(t * 3))) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.4) * (1 - blunt)), 0.7); return [Math.max(0.0004, wide * s), Math.max(0.0004, thick * Math.min(1, s * 1.25))]; }, outOf, n, { square: 2.2 });
+    const grid = tubeGrid(line, (t) => { const s = Math.min(1, lerp(root, 1, clamp01(t * 3))) * Math.pow(Math.max(0, 1 - Math.pow(t, hold) * (1 - blunt)), 0.7); return [Math.max(0.0004, wide * s), Math.max(0.0004, thick * Math.min(1, s * 1.25))]; }, outOf, n, { square: 2.2 });
     if (curl) grid.forEach((ring, i) => { const o = outOf(line[i]), l = Math.hypot(...o) || 1; ring.forEach((p) => { for (let q = 0; q < 3; q++) p[q] += (o[q] / l) * curl * Math.sin((i / T) * Math.PI * 2.5); }); });
     F.sheet(grid.map((ring) => ring.map(w)), { uv: (p, q, k2, u) => [u0 + Math.abs(u - 0.5) * wide * 9, V01(p[1])] });
   };
@@ -273,13 +282,13 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
   const P = (an, y, off) => H.round(an, y, off);
   /** The hair on the skull itself, combed from the crown (or from a parting) to its line, in soft waves of strands. */
   const cap = (off, line, { comb = 24, deep = 0.0035, twist = 0.6, levels = 14, end = 0.3, part = 0, lift = 0, all = 0 } = {}) => {
-    const n = Math.round(72 * fine), L = Math.round(levels * (fine < 1 ? 0.7 : 1)), o = typeof off === 'function' ? off : () => off;
+    const n = Math.round(96 * fine), L = Math.round(levels * (fine < 1 ? 0.7 : 1)), o = typeof off === 'function' ? off : () => off;
     const grid = Array.from({ length: L + 1 }, (_, i) => {
       const t = i / L;
       return Array.from({ length: n }, (_, j) => {
         const an = (j / n) * TAU, to = line(an), y = lerp(H.topY, to, Math.pow(t, 1.35) * 0.62 + t * 0.38), front = Math.cos(an), edge = lerp(1, end, smooth(0.62, 1, t) * Math.max(all, smooth(-0.35, 0.5, front)));
-        const wave = Math.sin(an * comb + t * twist * 6 + Math.sin(an * 5) * 0.8), groove = part ? deep * 1.6 * bump(((Math.sin(an) * (H.at(y).w + 0.01) - part * 0.03) / 0.006)) * smooth(-0.2, 0.3, front) : 0;
-        const p = P(an, y, (o(y, an) + lift * smooth(0, 0.3, t) * smooth(1, 0.6, t)) * edge + 0.0011 * smooth(0.6, 1, t) + deep * wave * smooth(0, 0.25, t) * lerp(1, edge, 0.8) - groove); p.an = an; return w(p);
+        const ear = 1 - 0.85 * bump((Math.abs(an > Math.PI ? an - TAU : an) - 1.62) / 0.34) * bump((y - 0.07) / 0.05), wave = Math.sin(an * comb + t * twist * 6 + Math.sin(an * 5) * 0.8), groove = part ? deep * 1.6 * bump(((Math.sin(an) * (H.at(y).w + 0.01) - part * 0.03) / 0.006)) * smooth(-0.2, 0.3, front) : 0;
+        const p = P(an, y, (o(y, an) + lift * smooth(0, 0.3, t) * smooth(1, 0.6, t)) * edge * ear + 0.0011 * smooth(0.6, 1, t) + deep * wave * smooth(0, 0.25, t) * lerp(1, edge, 0.8) * ear - groove); p.an = an; return w(p);
       });
     });
     { const y = grid[0].reduce((q, p) => q + p[1], 0) / n + o(H.topY, 0) * 0.22, z = grid[0].reduce((q, p) => q + p[2], 0) / n; grid.unshift(grid[0].map(() => w([0, y, z]))); }   // (closed over the crown)
@@ -288,10 +297,10 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
   const line = (front, side, nape) => (an) => hairline(H, an, front, side, nape);
   /** Locks that lie on the head from (an0, y0) to (an1, y1), lifting off at the tip. */
   const lay = (an0, y0, an1, y1, wide, thick, { off = 0.012, lift = 0.012, sag = 0, ...o } = {}) => lock([0, 0.33, 0.67, 1].map((t) => P(lerp(an0, an1, t), lerp(y0, y1, Math.pow(t, 1.25)), off + sag * Math.sin(t * Math.PI) + lift * t * t)), wide, thick, o);
-  const fringe = (dir = 1, y1 = 0.093, n = 6, wide = 0.0155) => { if (wrapped) return; for (let i = 0; i < n; i++) { const t = i / (n - 1), from = -dir * 0.42 + dir * t * 0.12, to = lerp(-dir * 0.58, dir * 0.66, t); lay(from, 0.178 - t * 0.004, to, y1 + 0.012 * Math.abs(t - 0.4) + (i % 2) * 0.004, wide, 0.0052, { off: 0.0115 + i * 0.0014, lift: 0.001, sag: 0.008, k: 4 }); } };
+  const fringe = (dir = 1, y1 = 0.093, n = 6, wide = 0.0155) => { if (wrapped) return; for (let i = 0; i < n; i++) { const t = i / (n - 1), from = -dir * 0.42 + dir * t * 0.12, to = lerp(-dir * 0.58, dir * 0.66, t); lay(from, 0.178 - t * 0.004, to, y1 + 0.004 + 0.016 * (t - 0.35) ** 2 + (i % 2) * 0.0025, wide * 1.35, 0.0046, { off: 0.0115 + i * 0.0014, lift: 0.0005, sag: 0.0085, k: 6, blunt: 0.03, hold: 3.6, n: 10 }); } };
   const crop = (rows, wide, lift, seed0, { front = true, ruffle = 0.25, reach = 0.05 } = {}) => {
     if (wrapped) return; seed = seed0;
-    rows.forEach(([y0, y1, n, off], q) => { if (hatted && y0 > 0.14) return; for (let i = 0; i < n; i++) { const an = ((i + (q % 2) * 0.5) / n) * TAU + rr(-0.08, 0.08), fr = Math.cos(an); if (!front && fr > 0.7) continue; if (y0 < hairline(H, an, 0.12, 0.05, -0.03) + 0.03) continue; const lo = Math.max(y1 + rr(-0.01, 0.008), hairline(H, an, 0.104, 0.045, -0.034) - reach * 0.1), y = Math.min(y0 - 0.02, lo); lay(an, y0, an + rr(-ruffle, ruffle) + 0.12, y, wide * rr(0.85, 1.2), 0.0062, { off, lift: lift * rr(0.6, 1.3), sag: 0.004 }); } });
+    rows.forEach(([y0, y1, n, off], q) => { if (hatted && y0 > 0.14) return; for (let i = 0; i < n; i++) { const an = ((i + (q % 2) * 0.5) / n) * TAU + rr(-0.08, 0.08), fr = Math.cos(an); if ((!front && fr > 0.7) || (y0 < 0.12 && fr > 0.12)) continue; if (y0 < hairline(H, an, 0.12, 0.05, -0.03) + 0.03) continue; const lo = Math.max(y1 + rr(-0.01, 0.008), hairline(H, an, 0.104, 0.045, -0.034) - reach * 0.1), y = Math.min(y0 - 0.02, lo); lay(an, y0, an + rr(-ruffle, ruffle) + 0.12, y, wide * rr(0.85, 1.2), 0.0062, { off, lift: lift * rr(0.6, 1.3), sag: 0.004 }); } });
   };
   /** A line that hangs over the shoulders without a kink where it meets them. */
   const eased = (path, k, m) => { let q = through(path, k).map((p) => settle(p, m)); for (let n = 0; n < 5; n++) q = q.map((p, i) => (i < 2 || i === q.length - 1 ? p : [0, 1, 2].map((c) => p[c] * 0.5 + (q[i - 1][c] + q[i + 1][c]) * 0.25))); const e = q.length - 1, z = [0, 1, 2].map((c) => q[e - 1][c] * 2 - q[e - 2][c]); q[e] = z; return q.map((p) => settle(p, m * 0.7)); };
@@ -332,7 +341,7 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
   const knot = (c0, rad, dir = [0, 1, 0]) => { const o = new THREE.Vector3(...dir).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), o), v = new THREE.Vector3(), grid = ballGrid([0, 0, 0], rad, rad * 0.8, rad, Math.round(16 * fine) + 2, Math.round(26 * fine)); F.sheet(grid.map((ring, i) => ring.map((s, j) => { const t = i / (grid.length - 1), k = 1 + 0.075 * Math.sin((j / ring.length) * TAU * 2 + t * 17) * Math.sin(t * Math.PI); v.set(s[0] * k, s[1], s[2] * k).applyQuaternion(q); return w([c0[0] + v.x, c0[1] + v.y, c0[2] + v.z]); })), { uv: (s, i, k, u) => [u * 1.4 + (i / grid.length) * 0.8, V01(s[1])] }); tie([c0[0] - o.x * rad * 0.62, c0[1] - o.y * rad * 0.62, c0[2] - o.z * rad * 0.62], dir, rad * 0.74, 0.006); };
   const nape = (s = 0) => [s * 0.06, HY + 0.012, s ? -0.105 : -0.135];                                  // where a knot sits under a hat
   const swept = (o = {}) => cap(0.0125, (an) => openLine(an), { comb: 26, deep: 0.0019, twist: 0.35, end: 0.12, all: 0.6, ...o });
-  const wisps = () => { if (wrapped) return; for (const s of [-1, 1]) lock([P(s * 0.8, 0.137, 0.006), P(s * 0.98, 0.112, 0.013), P(s * 1.12, 0.06, 0.015), P(s * 1.13, 0.008, 0.012)], 0.0062, 0.0036, { k: 3, n: 6 }); };
+  const wisps = () => { if (wrapped) return; for (const s of [-1, 1]) lock([P(s * 0.7, 0.158, -0.001), P(s * 0.92, 0.126, 0.009), P(s * 1.04, 0.096, 0.013), P(s * 1.12, 0.06, 0.015), P(s * 1.13, 0.008, 0.012)], 0.0062, 0.0036, { k: 3, n: 6, root: 0.08 }); };
 
   if (style === 'cropped') cap(0.0085, (an) => openLine(an, 0.137), { comb: 44, deep: 0.0012, end: 0.1, all: 0.8, twist: 0.2 });
   if (style === 'short') { cap(0.012, line(0.121, 0.052, -0.026), { comb: 22, deep: 0.003, all: 0.6 }); crop([[0.09, -0.012, 15, 0.0085], [0.16, 0.07, 14, 0.011], [0.2, 0.12, 9, 0.012]], 0.0165, 0.007, 3, { front: false }); fringe(1, 0.1, 5, 0.0165); }
@@ -353,7 +362,7 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     if (half && !hatted) { const c0 = P(Math.PI, 0.128, 0.018); tie(c0, [0, 0.3, -1], 0.016); seed = 5; for (let i = 0; i < 5; i++) lock([c0, [c0[0] + (i - 2) * 0.008, c0[1] - 0.012, c0[2] - 0.03], [c0[0] + (i - 2) * 0.016, c0[1] - 0.09, c0[2] - 0.034], [c0[0] + (i - 2) * 0.02, c0[1] - 0.19, c0[2] - 0.028]].map((p) => settle(p, 0.03)), 0.0155, 0.009, { k: 4 }); }
   }
   if (style === 'curls') { cap(0.013, line(0.124, 0.045, -0.026), { comb: 26, deep: 0.004, twist: 2, all: 0.6 }); over(hatted ? 90 : 150, -0.03, (p, d) => ringlet([p[0] + d[0] * 0.012, p[1] + d[1] * 0.012, p[2] + d[2] * 0.012], d, rr(0.036, 0.052), 0.0125), 9, 0.125); if (!wrapped) for (let i = 0; i < 8; i++) { const p = P((i / 7 - 0.5) * 1.4, 0.138, 0.014); ringlet(p, [p[0] * 5, 0.1, 0.7], rr(0.032, 0.042), 0.011); } }
-  if (style === 'cloud') { const big = (y) => (hatted ? 0.012 : 0.02 + 0.042 * smooth(-0.03, 0.15, y)); cap((y) => big(y), (an) => openLine(an, 0.135, -0.03), { comb: 9, deep: 0.004, twist: 2, end: 0.2, all: 0.5 }); over(hatted ? 110 : 190, -0.034, (p, d) => { const o = big(p.y) + 0.002; curlBall([p[0] + d[0] * o, p[1] + d[1] * o, p[2] + d[2] * o], d, rr(0.0225, 0.031) * (hatted ? 0.7 : 1)); }, 11, 0.137); }
+  if (style === 'cloud') { const big = (y) => (hatted ? 0.012 : 0.02 + 0.042 * smooth(-0.03, 0.15, y)); cap((y) => big(y), (an) => openLine(an, 0.135, -0.03), { comb: 9, deep: 0.004, twist: 2, end: 0.2, all: 0.5 }); over(hatted ? 110 : 190, -0.034, (p, d) => { const o = big(p.y) + 0.002; curlBall([p[0] + d[0] * o, p[1] + d[1] * o, p[2] + d[2] * o], d, rr(0.0225, 0.031) * (hatted ? 0.7 : 1)); }, 11, 0.137); if (!hatted) for (const row of [0, 1]) for (let i = 0; i < 15; i++) { const an = ((i + row * 0.5) / 14 - 0.5) * 2.4, y = openLine(an, 0.137) + 0.003 + row * 0.017 + rr(-0.002, 0.004), p = P(an, y, 0.0085 + row * 0.012), q = P(an, y, 0); curlBall(p, [p[0] - q[0], 0.004 + row * 0.008, p[2] - q[2]], rr(0.0165, 0.021) + row * 0.004); } }
   if (style === 'puffs') { swept({ part: 0.01 }); seed = 17; if (!hooded) for (const s of [-1, 1]) { const c0 = hatted ? [s * 0.1, HY + 0.02, -0.075] : [s * 0.098, HY + 0.178, -0.045], rad = hatted ? 0.036 : 0.052; tie([c0[0] - s * rad * 0.45, c0[1] - rad * 0.5, c0[2] + 0.012], [s, 1, -0.3], rad * 0.5); F.sheet(ballGrid(c0, rad * 0.82, rad * 0.82, rad * 0.82, 8, 12).map((q) => q.map(w)), { uv: (p, i, k, u) => [u, V01(p[1])] }); for (let i = 0; i < 46; i++) { const y = 1 - (2 * (i + 0.5)) / 46, q = Math.sqrt(1 - y * y), an = i * 2.4, d = [Math.cos(an) * q, y, Math.sin(an) * q]; curlBall([c0[0] + d[0] * rad * 0.82, c0[1] + d[1] * rad * 0.82, c0[2] + d[2] * rad * 0.82], d, rad * rr(0.26, 0.36)); } } }
   if (style === 'braid') { swept(); wisps(); if (!hooded) plait([[0, HY + 0.02, -0.128], [0, HY - 0.05, -0.148], [0, HY - 0.15, -0.15], [0.004, HY - 0.27, -0.14], [0.01, HY - 0.4, -0.13]], 0.027); }
   if (style === 'twin-braids') { swept({ part: 0.01 }); wisps(); for (const s of [-1, 1]) plait([[s * 0.083, HY + 0.016, -0.055], [s * 0.1, HY - 0.04, -0.028], [s * 0.112, HY - 0.12, 0.03], [s * 0.112, HY - 0.2, 0.07], [s * 0.106, HY - 0.3, 0.09]], 0.0215); }
@@ -364,19 +373,19 @@ export function buildHair(a, H, { settle, backAt, J, brushOf, hat, fine = 1 }) {
     cap(0.013, (an) => openLine(an, 0.136), { comb: 30, deep: 0.0032, twist: 0, end: 0.2, all: 0.5 }); seed = 19;
     const N = 24; for (let i = 0; i < N; i++) for (const layer of [0, 1]) {
       const an = Math.PI * 0.4 + (Math.PI * 1.2 * (i + layer * 0.5)) / (N - 1); if (an > Math.PI * 1.6 || (hooded && Math.cos(an) < -0.3) || (hooded && layer)) continue;
-      const len = rr(0.19, 0.31) + (Math.cos(an) < -0.5 ? 0.05 : 0), a0 = P(an, 0.178 - layer * 0.07, 0.004), a1 = P(an, 0.08, 0.018 + layer * 0.004), a2 = P(an, 0.02, 0.02 + layer * 0.004), sx = Math.sin(an), cz = Math.cos(an), end = [sx * 0.125, HY - len, cz > -0.2 ? 0.045 * (cz + 0.6) : backAt(HY - len) - 0.02];
-      const path = [a0, a1, a2, [lerp(a2[0], end[0], 0.45) * 1.06, lerp(a2[1], end[1], 0.4), lerp(a2[2], end[2], 0.4)], [end[0], lerp(a2[1], end[1], 0.75), lerp(a2[2], end[2], 0.85)], end].map((p) => settle(p, 0.017)), line2 = through(path, 3), u0 = r(), T = line2.length - 1;
-      F.sheet(tubeGrid(line2, (t, j) => { const q = 0.0083 * (1 + 0.13 * Math.sin(j * 2.3 + i)) * (t > 0.93 ? 0.7 : 1); return [q, q]; }, outOf, 7).map((ring) => ring.map(w)), { uv: (p, j, k, u) => [u0 + u * 0.12 + j * 0.05, V01(p[1])] });
+      const len = rr(0.19, 0.31) + (Math.cos(an) < -0.5 ? 0.05 : 0), a0 = P(an, 0.2035 - layer * 0.012, 0.004), a05 = P(an, 0.168, 0.0125 - layer * 0.004), a1 = P(an, 0.1, 0.0145 - layer * 0.004), a2 = P(an, 0.02, 0.02 + layer * 0.004), sx = Math.sin(an), cz = Math.cos(an), end = [sx * 0.125, HY - len, cz > -0.2 ? 0.045 * (cz + 0.6) : backAt(HY - len) - 0.02];
+      const path = [a0, a05, a1, a2, [lerp(a2[0], end[0], 0.45) * 1.06, lerp(a2[1], end[1], 0.4), lerp(a2[2], end[2], 0.4)], [end[0], lerp(a2[1], end[1], 0.75), lerp(a2[2], end[2], 0.85)], end].map((p) => settle(p, 0.017)), line2 = through(path, 3), u0 = r(), T = line2.length - 1;
+      F.sheet(tubeGrid(line2, (t, j) => { const q = 0.0083 * (1 + 0.1 * Math.sin(j * 2.3 + i) * smooth(0.2, 0.45, t)) * (t > 0.93 ? 0.7 : 1) * lerp(0.5, 1, smooth(0, 0.25, t)); return [q, q]; }, outOf, 7).map((ring) => ring.map(w)), { uv: (p, j, k, u) => [u0 + u * 0.12 + j * 0.05, V01(p[1])] });
       const tip = line2[T]; F.sheet(ballGrid(tip, 0.006, 0.006, 0.006, 4, 6).map((q) => q.map(w)), { uv: (p) => [u0, V01(p[1])] });
       if (i % 5 === 2 && !layer) { const at = line2[Math.round(T * 0.72)], b4 = line2[Math.round(T * 0.72) - 1]; tie(at, [at[0] - b4[0], at[1] - b4[1], at[2] - b4[2]], 0.0105, 0.006); }
     }
   }
   // ---- a beard: with the chin at the top and the chest at its tip, lying on whatever is worn there
   if (a.beard === 'short' || a.beard === 'long') {
-    const long = a.beard === 'long', n = Math.round(40 * fine), span = 1.62, L = Math.round((long ? 16 : 10) * (fine < 1 ? 0.7 : 1)), my = H.mouthY;
+    const long = a.beard === 'long', n = Math.round(40 * fine), span = 1.44, L = Math.round((long ? 16 : 10) * (fine < 1 ? 0.7 : 1)), my = H.mouthY;
     const grid = Array.from({ length: L + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => {
-      const an = -span + (2 * span * j) / n, x = Math.abs(an), t = i / L, y0 = x < 0.3 ? my - 0.0105 : lerp(my - 0.0105, 0.045, smooth(0.3, 1.45, x)), chin = -0.062, y1 = long ? lerp(-0.215, -0.03, Math.pow(clamp01(x / span), 0.7)) : lerp(-0.074, -0.01, Math.pow(clamp01(x / span), 1.6)), y = lerp(y0, y1, t);
-      const wave = 0.0016 * Math.sin(an * 24 + t * 5), q = H.skin(an, Math.max(y, chin + 0.012), 0), o = lerp(0.001, long ? 0.016 : 0.011, smooth(0, 0.35, t)) + wave, narrow = y < chin ? lerp(1, 0.16, clamp01((chin - y) / 0.155)) : 1;
+      const an = -span + (2 * span * j) / n, x = Math.abs(an), t = i / L, y0 = x < 0.3 ? my - 0.0105 : lerp(my - 0.0105, 0.056, smooth(0.3, 1.36, x)), chin = H.foot - 0.001, y1 = long ? lerp(-0.215, -0.03, Math.pow(clamp01(x / span), 0.7)) : lerp(-0.058, -0.004, Math.pow(clamp01(x / span), 1.8)), y = lerp(y0, y1, t);
+      const wave = 0.0016 * Math.sin(an * 24 + t * 5), q = H.skin(an, Math.max(y, chin + 0.017), 0), o = lerp(0.001, long ? 0.016 : 0.011, smooth(0, 0.35, t)) * lerp(0.15, 1, smooth(span, span - 0.42, x)) + wave, narrow = y < chin ? lerp(1, 0.16, clamp01((chin - y) / 0.155)) : 1;
       const l = Math.hypot(q[0], q[2]) || 1, p = [(q[0] + (q[0] / l) * o) * narrow, HY + y * G, q[2] + (q[2] / l) * o + (y < chin ? -0.012 * clamp01((chin - y) / 0.05) : 0)], tt = clamp01((HY - 0.075 - p[1]) / 0.12);
       settle(p, 0.012); p.w = tt > 0 ? [['Head', 1 - tt], ['spine_03', tt]] : HEADW; return p;
     }));
