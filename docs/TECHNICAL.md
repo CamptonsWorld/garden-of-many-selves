@@ -135,6 +135,8 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   link (ui/friends.js `myHandle`), an AI familiar (familiar.html) and Save my Garden file. Every step can be left
   for later; a step with something kept wears a small leaf and nothing is counted. It keeps only where you were
   (localStorage `garden-first-steps-v1`: `{ at }`) and takes `?back=` like profile.html.
+  Since 31 Dec 2026 `joinForm` asks someone new only for a name (picture and colour are picked, and folded under a summary),
+  and a *Join* link opens `openJoin` on the page you are on. A `?circle=` link walks someone who has joined straight in.
   ui/garden-ui.js puts **your picture** (to profile.html) or **Join** (to first-steps.html) in every top bar
   (`youChip`, read straight from garden-profile-v1), and on the small story scenes ui/compass.js adds the same as
   "You" / "Join". The menu is grouped Find your way, Wander the Garden, Your own pages, Together, Sessions & play;

@@ -3,12 +3,14 @@
 //   id, name, scene, camera, lit (optional), ground(x, z), self() -> { p, r, a, v }, figure() -> her body or null,
 //   walk(on) to make her walk (optional), stand(x, z, yaw) to put her somewhere (optional), actions (an element for the button),
 //   flat (optional: a place without lamps, so Wardrobe figures get their light as paint)
-// Nothing is sent until someone presses Walk together, and then only their public card and where they are.
+// Nothing is sent until someone presses Walk together or opens a friend's invitation (?circle=), and then only their public
+// card and where they are.
 import * as THREE from '../../vendor/three/three.module.js';
 import { ROOMS, CIRCLES } from './config.js';
 import { connect, roomsAddress } from './net.js';
 import { createPeople } from './people.js';
 import { createVoice, canTalk, VOICE_NOTE, VOICE_NOTE_RELAY } from './voice.js';
+import { asked } from './welcome.js';
 import { poser, poseStack, FLOWS, flowAt, SAFETY } from './poses.js';
 
 const here = new URL('.', import.meta.url), site = new URL('../../../', import.meta.url);
@@ -43,15 +45,23 @@ const writeSettings = (s) => {
   try { localStorage.removeItem(SETTINGS); } catch {}
   return false;
 };
+/** The circle this page was opened for (?circle=, a friend's invitation), or ''. */
+const invitation = () => { const c = new URLSearchParams(location.search).get('circle') || ''; return /^[a-z0-9-]{3,40}$/.test(c) ? c : ''; };
+// (which circle this tab stepped out of, so a reload doesn't walk back in)
+const LEFT = 'garden-walk-left';
+const leftFrom = () => { try { return sessionStorage.getItem(LEFT); } catch { return null; } };
+const setLeft = (c) => { try { if (c) sessionStorage.setItem(LEFT, c); else sessionStorage.removeItem(LEFT); } catch {} };
 const circleWords = ['moss', 'fern', 'heron', 'lantern', 'willow', 'ember', 'lotus', 'thistle', 'otter', 'sparrow', 'aster', 'brook', 'clover', 'maple', 'pebble', 'wren'];
 const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); return `${circleWords[r[0] % 16]}-${circleWords[r[1] % 16]}-${100 + (r[2] % 900)}`; };
 
 export async function attach(o) {
+  await asked;
   await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href })]);
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
   const settings = readSettings();
-  let circle = new URLSearchParams(location.search).get('circle') || (settings.now ?? settings.circle?.[o.id]) || '';
+  const invited = invitation();
+  let circle = invited || (settings.now ?? settings.circle?.[o.id]) || '';
   if (!/^[a-z0-9-]{3,40}$/.test(circle)) circle = '';
   // (a private circle walks on with you: stepping into the next place never puts you in the open room by surprise)
   let kept = !circle || settings.now === circle || writeSettings({ now: circle });
@@ -114,12 +124,12 @@ export async function attach(o) {
       return;
     }
     if (!p) {
-      body.append(h('p', { text: 'To walk with other people, make your profile: a picture, a name and a colour. No email, no password.' }),
-        h('button.gbtn', { type: 'button', text: 'Make my profile', onclick: () => G.openJoin({ onDone: () => { start(); showPanel(true); } }) }));
+      body.append(h('p', { text: 'Tell us your name, and you can walk with whoever is here. No email, no password.' }),
+        h('button.gbtn', { type: 'button', text: 'Walk together', onclick: () => G.openJoin({ onDone: () => { start(); showPanel(true); } }) }));
       return;
     }
     joinSwitch.checked = !!line;
-    joinSwitch.onchange = () => (joinSwitch.checked ? start() : stop());
+    joinSwitch.onchange = () => { if (joinSwitch.checked) start(); else { setLeft(circle); stop(); } };
     body.append(
       h('label.tg-switch', joinSwitch, h('span.tg-slider', { 'aria-hidden': 'true' }), h('span', h('b', { text: 'Walk together' }), h('small', { text: line ? 'Others here can see you.' : 'You’re walking on your own.' }))),
       h('p.tg-fine', { text: 'Others see your picture, name and colour, your look and familiar, and what you chose on your page. Your writing is never sent.' }),
@@ -136,11 +146,15 @@ export async function attach(o) {
       h('p', h('b', { text: circle ? `Private circle: ${circle}` : 'Open to everyone in this place' })),
       h('div.tg-row', code, h('button.gbtn.quiet', { type: 'button', text: 'Join', onclick: () => setCircle(code.value.trim().toLowerCase()) }), h('button.gbtn.quiet', { type: 'button', text: 'New circle', onclick: () => setCircle(newCircle()) }), circle ? h('button.gbtn.quiet', { type: 'button', text: 'Leave circle', onclick: () => setCircle('') }) : null),
       !kept ? h('p.tg-fine', { text: 'This browser couldn’t save your choice. In the next place you’ll be on your own until you join again.' }) : circle ? h('p.tg-fine', { text: 'Your circle goes with you from place to place.' }) : null,
-      invite ? h('p.tg-fine', 'Share this link with friends: ', h('button.tg-link', { type: 'button', text: 'Copy invite link', onclick: async (e) => { try { await navigator.clipboard.writeText(invite); e.target.textContent = 'Copied'; } catch { e.target.textContent = invite; } } })) : null);
+      invite ? h('p.tg-fine', 'Share this link with friends: ', h('button.tg-link', { type: 'button', text: 'Share the invitation', onclick: async (e) => { const b = e.target, how = await G.shareLink({ url: invite, text: 'Come and walk in the Garden with me.' }); if (how === 'copied') b.textContent = 'Copied'; else if (how === 'no') b.textContent = invite; } })) : null);
   }
   function setCircle(c) {
     if (c && !/^[a-z0-9-]{3,40}$/.test(c)) { paintStatus('A circle code is three or more letters, numbers or dashes.'); return; }
     circle = c;
+    // (the address keeps up, so a reload comes back to the same circle)
+    const at = new URL(location.href);
+    if (c) at.searchParams.set('circle', c); else at.searchParams.delete('circle');
+    history.replaceState(history.state, '', at);
     kept = writeSettings({ now: c, circle: { ...(readSettings().circle || {}), [o.id]: c } });
     if (line) { stop(true); start(); }
     paint();
@@ -231,6 +245,7 @@ export async function attach(o) {
   function gone(s) { names.delete(s); people?.remove(s); }
   function start() {
     if (line) return;
+    setLeft('');
     people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
@@ -310,8 +325,11 @@ export async function attach(o) {
     people.tick(dt, { see: !document.body.classList.contains('reading') });
   };
 
-  if (readSettings().on && base && G?.joined()) start();
+  // (an invitation walks you straight in; someone new says their name first, which welcome.js asks while the place loads)
+  const come = invited && leftFrom() !== invited;
+  if (base && G?.joined() && (readSettings().on || come)) start();
   else paintStatus('');
+  if (base && G && come && !G.joined()) addEventListener('garden-profile', function joined() { if (!G.joined()) return; removeEventListener('garden-profile', joined); start(); });
   const api = { start, stop, get line() { return line; }, get people() { return people$(); }, showPanel };
   window.GardenTogether = { ...window.GardenTogether, attach, current: api };
   return api;

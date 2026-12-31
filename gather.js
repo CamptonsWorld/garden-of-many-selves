@@ -376,9 +376,8 @@ function change() {
 }
 async function share() {
   const url = linkOf(), text = `Come sit by the fire: ${title()}`;
-  if (G.shareLink) { const r = await G.shareLink({ url, title: title(), text }); if (r === 'copied') toast('Link copied. Send it to anyone you like.'); return; }
-  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ url, title: title(), text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('Link copied. Send it to anyone you like.'); } catch { prompt('Copy this link:', url); }
+  const how = await G.shareLink({ url, title: title(), text });
+  if (how === 'copied') toast('Link copied. Send it to anyone you like.'); else if (how === 'no') prompt('Copy this link:', url);
 }
 function invite() {
   if (!place) return;

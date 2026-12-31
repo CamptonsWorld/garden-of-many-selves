@@ -186,7 +186,7 @@ function youChip(){
  const a=document.createElement("a");
  function paint(){
   let p=null;try{p=JSON.parse(localStorage.getItem("garden-profile-v1"))}catch{}
-  if(!p||typeof p!=="object"||typeof p.pub!=="string"){a.className="g-join";a.href=asset("first-steps.html");a.removeAttribute("aria-label");a.title="Join the Garden: a picture, a name and a colour";a.textContent="Join";a.hidden=page==="first-steps";return}
+  if(!p||typeof p!=="object"||typeof p.pub!=="string"){a.className="g-join";a.href=asset("first-steps.html");a.removeAttribute("aria-label");a.title="Join the Garden: all it asks is your name";a.textContent="Join";a.hidden=page==="first-steps";return}
   a.hidden=false;a.className="g-you";a.href=asset("profile.html");a.title="Your place in the Garden";
   const name=typeof p.name==="string"?p.name.trim().slice(0,38):"",color=/^#[0-9a-f]{6}$/i.test(p.color||"")?p.color:"#e9c983";
   a.setAttribute("aria-label",name?name+": your place in the Garden":"Your place in the Garden");
@@ -231,7 +231,7 @@ const Menu=(()=>{let el,lastFocus;
   ["Wander the Garden",["grove","pool","library","self","sun","moon","water","oracle","crypt","labyrinth","intuition","campfire","cove"].map(id=>({href:PLACES[id].href,img:thumb(id,"path"),name:PLACES[id].name,line:PLACES[id].line}))],
   ["Your own pages",[
    joined()?{href:"profile.html",img:thumb("library","room"),name:"Your place in the Garden",line:"Your picture and name, your friend link, what others see, save it all."}
-    :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"A picture, a name and a colour. No email, no password."},
+    :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"All it asks is your name. No email, no password."},
    {href:"first-steps.html",img:thumb("self","room"),name:"Your first steps",line:"Your figure, familiar, the Bell and friends, one step at a time."},
    {href:"den.html",img:asset("art/den/lantern-wood-small.webp"),name:"Your den",line:"A home of your own to decorate, and your gold coins."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
@@ -695,6 +695,16 @@ addEventListener("dragover",e=>{if(window.__gardenDrops||e.defaultPrevented||!ma
 addEventListener("drop",e=>{if(window.__gardenDrops||e.defaultPrevented)return;const f=[...(e.dataTransfer?.files||[])].find(x=>/\.(garden|json)$/i.test(x.name));if(!f)return;e.preventDefault();
  const open=()=>window.GardenProfile?.openKeep("open",{file:f});if(window.GardenProfile)return open();
  const s=document.createElement("script");s.src=asset("ui/garden-profile.js");s.onload=open;document.head.append(s)});
+/* Join asks for a name right where you are: every "Join" link (to first-steps.html, the way it still goes without this) opens
+   the one-field panel instead. A link that isn't about joining, like "Your first steps", keeps going to its page. */
+addEventListener("click",e=>{
+ const a=e.target.closest?.('a[href$="first-steps.html"]');
+ if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!/^\s*Join\b/.test(a.textContent))return;
+ try{if(JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub)return}catch{}
+ e.preventDefault();
+ const open=()=>window.GardenProfile?window.GardenProfile.openJoin():location.assign(a.href);
+ if(window.GardenProfile)return open();
+ const s=document.createElement("script");s.src=asset("ui/garden-profile.js");s.onload=open;s.onerror=open;document.head.append(s)});
 /* gold coins (ui/garden-coins.js): the Garden's thank-you for what someone does here, on every page */
 try{if(!window.GardenCoins&&!document.querySelector('script[src*="garden-coins.js"]')&&window.parent===window){const s=document.createElement("script");s.src=asset("ui/garden-coins.js");s.defer=true;document.head.append(s)}}catch{}
 /* the Garden Bell (ui/garden-bell.js): once someone has turned it on, any page tells it when today's tending is kept */

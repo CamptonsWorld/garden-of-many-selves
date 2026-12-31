@@ -139,10 +139,9 @@ function paintGate() {
   if (!G) { fill(body, h('p', { text: 'The chat couldn’t load here. Try reloading the page.' })); return; }
   if (!base) { fill(body, h('p', { text: 'Garden Chat opens soon.' })); return; }
   if (!p) {
-    const form = G.joinForm({ submitText: 'Step into the chat', onDone: stepIn });
+    const form = G.joinForm({ submitText: 'Come in', onDone: stepIn });
     fill(body,
-      h('p', { text: 'Make your place by the fire: a picture, a name and a colour. No email, no password.' }),
-      h('p.gc-fine', { text: whereTo() }),
+      h('p', { text: circle ? 'You’ve been invited to a private circle. Tell us your name and take a seat.' : wanted ? 'A friend would like to talk with you. Tell us your name and come in.' : 'Tell us your name and take a seat by the fire.' }),
       form);
     return;
   }
@@ -627,8 +626,13 @@ function pane(p) { $('gc-shell').dataset.pane = p; closePops(); }
 $('gc-list-open').onclick = () => pane('list');
 $('gc-list-back').onclick = () => pane('convo');
 
+// (which circle this tab stepped out of, so a reload doesn't walk back in)
+const LEFT = 'garden-chat-left';
+const leftFrom = () => { try { return sessionStorage.getItem(LEFT); } catch { return null; } };
+function setLeft(code = circle) { try { if (code) sessionStorage.setItem(LEFT, code); else sessionStorage.removeItem(LEFT); } catch {} }
+
 // ---- the line to the room -----------------------------------------------------------------------------------------------
-function stepIn() { writeSettings({ in: true }); if (wanted && !friend && !circle) openWanted(); else start(); }
+function stepIn() { setLeft(null); writeSettings({ in: true }); if (wanted && !friend && !circle) openWanted(); else start(); }
 function start() {
   if (line) return;
   $('gc-gate').hidden = true; $('gc-shell').hidden = false; $('gc-foot').hidden = true;
@@ -743,10 +747,11 @@ function stop(keep) {
   line?.close(); line = null; people.clear(); writers.clear();
   if (!keep) { writeSettings({ in: false }); paintGate(); }
 }
-$('gc-leave').onclick = () => stop(false);
+$('gc-leave').onclick = () => { setLeft(); stop(false); };
 $('gc-invite').onclick = async () => {
   const link = `${location.origin}${location.pathname}${circle ? '?circle=' + circle : ''}`;
-  try { await navigator.clipboard.writeText(link); toast(circle ? 'Link copied. Anyone with it can join this circle.' : 'Link copied. Send it to a friend.'); } catch { prompt('Copy this link for your friend:', link); }
+  const how = await G.shareLink({ url: link, title: 'Garden Chat', text: circle ? 'Come and sit with me in our circle in the Garden.' : 'Come and sit by the Campfire Circle with me.' });
+  if (how === 'copied') toast(circle ? 'Link copied. Anyone with it can join this circle.' : 'Link copied. Send it to a friend.'); else if (how === 'no') prompt('Copy this link for your friend:', link);
 };
 function setCircle(code) {
   code = (code || '').trim().toLowerCase().replace(/\s+/g, '-');
@@ -784,5 +789,6 @@ addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile') re
 fetch('hearth.html', { method: 'HEAD' }).then((r) => { $('gc-bell').hidden = !r.ok; }, () => {});
 left(); paintRoom();
 if (G && base && G.joined() && wanted && !circle) openWanted();
-else if (G && base && G.joined() && readSettings().in) start();
+// (an invitation takes someone who has joined straight in, unless they stepped out of that circle in this tab)
+else if (G && base && G.joined() && (readSettings().in || (circle && leftFrom() !== circle))) start();
 else paintGate();
