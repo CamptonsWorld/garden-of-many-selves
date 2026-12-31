@@ -182,7 +182,7 @@ for (const [c, k, x, y, z] of [[0xfff0d4, 2.1, 2.2, 3.4, 4], [0xffb46a, 0.9, -4,
 { const still = new THREE.AnimationMixer(doll); still.clipAction(man.clips.Idle).play(); still.update(0.4); }
 // [width, height, how it is turned, how wide the view is, the camera's height and distance, the height it looks at, across]
 const SHOTS = {
-  card: [320, 400, 0.4, 24, 1.28, 3.3, 1.08], portrait: [256, 256, 0.28, 20, 1.68, 1.75, 1.66], face: [168, 168, 0.2, 18, 1.72, 1.18, 1.722], hair: [168, 168, 0.62, 21, 1.74, 1.55, 1.715], hat: [168, 168, 0.4, 22, 1.78, 1.85, 1.77],
+  card: [320, 400, 0.4, 26, 1.5, 3.4, 1.31], portrait: [256, 256, 0.28, 20, 1.68, 1.75, 1.66], face: [168, 168, 0.2, 18, 1.72, 1.18, 1.722], hair: [168, 168, 0.62, 21, 1.74, 1.55, 1.715], hat: [168, 168, 0.4, 22, 1.78, 1.85, 1.77],
   ear: [168, 168, 1.05, 14, 1.72, 1.1, 1.735], whole: [168, 210, 0.4, 25, 1.1, 4.5, 0.93], hand: [168, 168, 0.5, 26, 1.2, 2.9, 1.06], back: [168, 168, 2.55, 26, 1.35, 3.1, 1.15], outfit: [240, 300, 0.4, 25, 1.1, 4.5, 0.93],
 };
 /** A picture of a figure wearing `avatar`: one of SHOTS. */

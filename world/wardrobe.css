@@ -136,3 +136,15 @@
  .tabs{padding-left:18px;padding-right:12px}
 }
 @media (prefers-reduced-motion:reduce){.chip,.card,.tile{transition:none}}
+/* a phone on its side: the panel keeps its room for the choices */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+ .panel-head{display:none}
+ .tabs{padding:8px 12px 0}
+ .panes{padding:2px 14px 12px}
+ .panel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px max(8px,env(safe-area-inset-bottom))}
+ .panel-foot .toggle{flex:1;font-size:.92rem}
+ .panel-foot .toggle small{display:none}
+ .panel-foot .foot-row{margin:0}
+ .panel-foot .status:empty{display:none}
+ .poses,.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}

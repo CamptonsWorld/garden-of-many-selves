@@ -757,6 +757,7 @@ function cloth(part, skeleton, index) {
     }
   };
   let way = 1, standing = false;
+  const SOFT = Math.round(R2 / 9);
   const put = [0, 0, 0];
   /** Moves a point of the cloth, facing m, off any leg it is nearer than `keep` to. True when it had to (put: where to). */
   const off = (x, y, z, mx, my, mz, keep, passes) => {
@@ -774,11 +775,30 @@ function cloth(part, skeleton, index) {
     }
     put[0] = x; put[1] = y; put[2] = z; return moved;
   };
+  // Cloth doesn't stretch: a stride draws it from one side to the other. So what is painted and stitched on it, and its
+  // folds, are shared out evenly along the hem as it lies now (and at the waist stay where they were sewn).
+  const made = new Float32Array(W2), lies = new Float32Array(W2), depth = new Float32Array(R2 * C2), uvNow = new THREE.BufferAttribute(uvs, 2);
+  let left = 0, wide = 1;
+  const measure = (to) => {
+    to[0] = 0;
+    for (let k = 1; k < W2; k++) { let d = 0; for (const r of [R2 >> 1, R2 - 1]) { const i = (r * C2 + (k % C2)) * 3, j = (r * C2 + k - 1) * 3; d += Math.hypot(flat[i] - flat[j], flat[i + 1] - flat[j + 1], flat[i + 2] - flat[j + 2]); } to[k] = to[k - 1] + d; }
+    for (let k = 1, all = to[W2 - 1] || 1; k < W2; k++) to[k] /= all;
+  };
+  const spread = (now) => {
+    for (let r = 0; r < R2; r++) {
+      const h = clamp01((r / (R2 - 1) - 0.12) / 0.6), k0 = h * h * (3 - 2 * h) * 0.9;
+      for (let k = 0; k < W2; k++) { const u = made[k] + (now[k] - made[k]) * k0; uvs[(r * W2 + k) * 2] = left + wide * u; if (k < C2) { const f = 0.5 - 0.5 * Math.cos(folds * TAU * u); out2[r * C2 + k] = depth[r * C2 + k] * f * f; } }
+    }
+    uvNow.needsUpdate = true;
+  };
   const drape = () => {
     for (let i = 0, n = R2 * C2; i < n; i++) { let x = 0, y = 0, z = 0; for (let q = from[i]; q < from[i + 1]; q += 2) { const g = mixOf[q], k = shareOf[q + 1]; x += out[g] * k; y += out[g + 1] * k; z += out[g + 2] * k; } flat[i * 3] = x; flat[i * 3 + 1] = y; flat[i * 3 + 2] = z; }
     facing(flat);
+    // (cloth has no sharp bends across it: where a knee or a calf pushes it out, that is spread up and down a little)
+    if (standing) for (let pass = 0; pass < SOFT; pass++) for (let r = 3; r < R2 - 1; r++) for (let o = r * C2 * 3, n = o + C2 * 3, w = C2 * 3; o < n; o++) flat[o] += ((flat[o - w] + flat[o + w]) * 0.5 - flat[o]) * 0.7;
     // (between the guiding points too, the lap most of all, the sheet lies on the legs and not in them)
     if (standing) for (let i = C2 * 2, n = R2 * C2; i < n; i++) { const o = i * 3; if (off(flat[o], flat[o + 1], flat[o + 2], face3[o], face3[o + 1], face3[o + 2], LIE, 1)) { flat[o] = put[0]; flat[o + 1] = put[1]; flat[o + 2] = put[2]; } }
+    if (standing) { measure(lies); spread(lies); }
     for (let i = 0, n = R2 * C2; i < n; i++) for (let q = 0; q < 3; q++) done[i * 3 + q] = flat[i * 3 + q] + face3[i * 3 + q] * out2[i];
     facing(done);
     const P = pos.array, N = nor.array;
@@ -789,10 +809,10 @@ function cloth(part, skeleton, index) {
   {
     nodes.forEach((q, i) => { out[i * 3] = q[0]; out[i * 3 + 1] = q[1]; out[i * 3 + 2] = q[2]; });
     drape(); let sum = 0; for (let i = 0; i < R2 * C2; i++) sum += face3[i * 3] * flat[i * 3] + face3[i * 3 + 2] * (flat[i * 3 + 2] + 0.03); if (sum < 0) way = -1;
-    const along = [0]; for (let k = 1; k < W2; k++) { let d = 0; for (const r of [R2 >> 1, R2 - 1]) { const i = (r * C2 + (k % C2)) * 3, j = (r * C2 + k - 1) * 3; d += Math.hypot(flat[i] - flat[j], flat[i + 2] - flat[j + 2]); } along.push(along[k - 1] + d); }
-    for (let r = 0; r < R2; r++) for (let k = 0; k < W2; k++) { const i = r * C2 + (k % C2), o = r * W2 + k, u = along[k] / along[W2 - 1], p = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]], t = uv(p, u); uvs[o * 2] = t[0]; uvs[o * 2 + 1] = t[1]; if (k < C2) { const f = 0.5 - 0.5 * Math.cos(folds * TAU * u); out2[i] = deep(p[1]) * f * f * 1.35; } if (r + 1 < R2 && k + 1 < W2) idx.push(o, o + 1, o + W2 + 1, o, o + W2 + 1, o + W2); }
+    measure(made);
+    for (let r = 0; r < R2; r++) for (let k = 0; k < W2; k++) { const i = r * C2 + (k % C2), o = r * W2 + k, p = [flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]], t = uv(p, 0); uvs[o * 2 + 1] = t[1]; left = t[0]; wide = uv(p, 1)[0] - left; if (k < C2) depth[i] = deep(p[1]) * 1.35; if (r + 1 < R2 && k + 1 < W2) idx.push(o, o + 1, o + W2 + 1, o, o + W2 + 1, o + W2); }
     if (way > 0) for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
-    drape(); geo.setAttribute('position', pos); geo.setAttribute('normal', nor); geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); geo.setIndex(idx); geo.userData.bind = pos.array.slice(); standing = true;
+    spread(made); drape(); geo.setAttribute('position', pos); geo.setAttribute('normal', nor); geo.setAttribute('uv', uvNow); geo.setIndex(idx); geo.userData.bind = pos.array.slice(); standing = true;
   }
   const set = () => {
     inv.copy(mesh.matrixWorld).invert();
