@@ -1,5 +1,15 @@
 # State of the Garden
 
+**31 Dec 2026 · Joining takes only a name (into `dev`, for review).** Asked for by the team: make signing up, signing in and walking
+together as simple as they can be.
+- **New here:** one field, your name, and one button. A garden friend and a colour are picked for you; the rest is folded under
+  "Choose my picture and colour". Every *Join* link opens this small panel where you are, and *Your first steps* stays for later.
+- **Invited:** a `?circle=` link takes someone who has joined straight in, in Garden Chat and in every 3D place. Someone new
+  says their name first (in 3D, while the place loads). Stepping out of a circle holds through a reload.
+- **Coming back:** the same browser remembers you. Elsewhere, "Been here before? Open my Garden file" brings your place back in one tap.
+- **Inviting:** `GardenProfile.shareLink` opens the phone's own share sheet, and copies the link on a computer.
+- Nothing changed in the room server, the saved keys or the Garden file. Not tried on a real phone yet.
+
 **28 Dec 2026 · The map-maker leaves the pictures (straight to `main`).** Asked for by the map-maker (the co-creator and builder): the site no longer
 shows or names them. Ten pictures in `art/sheets/` and `art/cohesion/` keep their file names and now hold other paintings from the
 design pack, or crops without them; the Atlas tiles were made again to match. `atlas-secret` and the layers of `yours-character` are gone, so
@@ -105,7 +115,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens the walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 24 Dec 2026** (production through PR 43; the den and the island are on `dev`).
+what is still open. **Last reviewed 31 Dec 2026** (production through PR 43; the den and the island are on `dev`).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -162,7 +172,7 @@ campaign are built but **parked** in `drafts/`.
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
 | **The 3D Garden** | The island (walk, fly, map, tour, coins), the Heart of the Tree hall, the 12 places, Fairy House, Heart Crystal Cave, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/island/`, `world/src/places/*`; `world/island/` is made by `tools/island/` | `world/places/island/design.md`, `world/places/PLACES.md`, each `design.md` |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
-| **You: profile and first steps** | One-step join, Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
+| **You: profile and first steps** | Join with a name (`joinForm`, `openJoin`), share links (`shareLink`), Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |

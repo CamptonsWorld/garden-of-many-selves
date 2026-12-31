@@ -61,9 +61,10 @@ function paint() {
   plaque({ card, pub: who.pub, photo: who.pic, eyebrow: 'A friend in the Garden', title: nameOf(card), about: card.about || '', where });
   more(); say('');
   if (!me) {
-    actions(link('What is the Garden?', 'index.html'));
+    actions();
     more(node('h2', { textContent: `Add ${nameOf(card)} as a friend` }),
-      G.joinForm({ submitText: `Join and add ${nameOf(card)}`, onDone: () => { more(); add(); } }));
+      G.joinForm({ submitText: `Join and add ${nameOf(card)}`, onDone: () => { more(); add(); } }),
+      node('p', { className: 'pf-fine' }, node('a', { href: 'index.html', textContent: 'What is the Garden?' })));
     return;
   }
   if (me.blocked.includes(who.pub)) { actions(link('Your page', 'profile.html')); say(`You’ve blocked ${nameOf(card)}. You can unblock them on your page.`); return; }
