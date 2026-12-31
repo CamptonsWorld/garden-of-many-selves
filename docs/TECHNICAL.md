@@ -161,12 +161,14 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
 - **The figures, modelled smooth (31 Dec 2026)**: avatar.js now makes each part as smooth sheets with painted canvas skins.
   `avatar-form.js` holds the tools (a `Form` collects sheets, tubes and small shapes, `patches` the small painted squares worn things are cut from), `avatar-head.js` the
   face, ears, hair and beards, `avatar.js` the body, clothes and everything worn, `avatar-kinds.js` the lists. `makeBody(model, skeleton,
-  { fine })`: 1 is the full figure (30 to 58 thousand triangles, hair the most of it), 0.5 about half (friends, people.js), 0.6 on phones
+  { fine })`: 1 is the full figure (40 to 65 thousand triangles, hair the most of it), 0.5 about half (friends, people.js), 0.6 on phones
   (self.js) and in the Wardrobe's small pictures. A new field needs a line in `AVATAR_KEYS` (ui/character-model.js) and, for friends to see it,
   in `FIG2` (ui/src/garden-profile.js, then rebuild its bundle); its default must look like what people had before.
+  **The head** is a bare round skull (`round`) with the face standing out from it (`feature`); hair, ears, glasses and hats are all placed from the
+  skull, so change its shape in `headShape` and look at every hat and hair style after. The light falls on a face half as sharply as it is shaped (`soft`).
   **The Wardrobe's pictures** (`snapshot`, `tile`, `develop` in wardrobe.js) are taken of a second figure standing in a small scene of its own,
   one at a time, only those on the screen, once the figure has been still for a moment. **Checks**: tools/shots/avatars.html also takes
-  `?hairs` (every hair style, or `?hairs=bun,locs`), `?face` (close up), `?with={"held":"book"}`, `?fine=0.5` and `?check&every=11` (one point in eleven).
+  `?hairs` (every hair style, or `?hairs=bun,locs`), `?face` (close up; judge a face from the front, turned and from the side, `&turn=0.7`), `?vary=mouth:smile,grin&on=sun` (one look with each), `?with={"held":"book"}`, `?fine=0.5` and `?check&every=11` (one point in eleven).
 - **Clothes that move with the body (19 Dec 2026)**: a design pass on the Wardrobe figures (avatar.js), because
   skirts and robes cut through the legs in a stride. A skirt, a robe, a coat's tails and the lower part of a cloak
   are now cloth worked out each frame instead of skinned: every ring of it is a band round both legs, each point

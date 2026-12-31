@@ -2,14 +2,14 @@
 
 **31 Dec 2026 · Smoother figures and a fuller Wardrobe (into `dev`, for review).** Asked for by the team: better models and character
 creation, without losing their charm.
-- **The figures** keep their outfits, colours and outlines, and are modelled smooth: rounded faces with real noses, lips and lids, hair in
+- **The figures** keep their outfits, colours and outlines, and are modelled smooth: kind, rounded faces with small noses, lips and lids (sculpted again the same day, after the team called the first ones deformed), hair in
   locks, curls, braids and strands, hands with fingers, clothes with folds, hems, laces and buttons. They show wherever your own figure goes: the
   Wardrobe, the Mirror Bower, the trail, every 3D place, and as friends see you.
 - **The Wardrobe** shows most choices as small pictures of *your own* figure wearing them. New: noses, lips and lip colour, earrings,
   stitched patterns, twelve sets of colours, four hair styles (19 in all), a surprise for the face or the hair alone, and a wave.
 - **Looks already saved still work** and need nothing done. New choices are saved beside the old ones in the same place; the string friends receive has a
   second form (`a2`) for them. The room server is unchanged.
-- Heavier than before (about 30 to 58 thousand triangles for your own figure, about half that for friends and on phones), so it is worth
+- Heavier than before (about 40 to 65 thousand triangles for your own figure, about half that for friends and on phones), so it is worth
   a try on a real phone. How it is built and checked: `docs/TECHNICAL.md`, "The Wardrobe".
 
 **31 Dec 2026 · Joining takes only a name (into `dev`, for review).** Asked for by the team: make signing up, signing in and walking
