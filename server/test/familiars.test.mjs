@@ -35,6 +35,8 @@ async function visitor(name, { k, card = {}, bond, blocks = [] } = {}) {
     ws.onerror = () => res();
     setTimeout(res, 3000);
   });
+  // (after a refusal the room hangs up: on a busy machine that can take a moment longer than the word itself)
+  for (let i = 0; v.last('err') && v.closed === null && i < 60; i++) await wait(50);
   await wait(100);
   return v;
 }
