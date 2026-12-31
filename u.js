@@ -61,12 +61,9 @@ function paint() {
   plaque({ card, pub: who.pub, photo: who.pic, eyebrow: 'A friend in the Garden', title: nameOf(card), about: card.about || '', where });
   more(); say('');
   if (!me) {
-    actions(button(`Join the Garden to add ${nameOf(card)}`, () => {
-      more(node('h2', { textContent: 'Join the Garden' }),
-        node('p', { textContent: 'A picture, a name and a colour, and you’re in. No email and no password.' }),
-        G.joinForm({ submitText: `Join and add ${nameOf(card)}`, onDone: () => { more(); add(); } }));
-      $('uf-more').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, true), link('What is the Garden?', 'index.html'));
+    actions(link('What is the Garden?', 'index.html'));
+    more(node('h2', { textContent: `Add ${nameOf(card)} as a friend` }),
+      G.joinForm({ submitText: `Join and add ${nameOf(card)}`, onDone: () => { more(); add(); } }));
     return;
   }
   if (me.blocked.includes(who.pub)) { actions(link('Your page', 'profile.html')); say(`You’ve blocked ${nameOf(card)}. You can unblock them on your page.`); return; }
@@ -92,7 +89,7 @@ async function add() {
 function paintMine(where) {
   const p = G.profile(), card = G.publicCard();
   plaque({ card, pub: p.pub, photo: G.photo(), eyebrow: 'Your friend link', title: nameOf(card), about: card.about || '', where });
-  actions(button('Copy my link', copy, true), link('Garden Chat', 'chat.html'), link('Edit my profile', 'profile.html'));
+  actions(button('Share my link', copy, true), link('Garden Chat', 'chat.html'), link('Edit my profile', 'profile.html'));
   const input = node('input', { type: 'text', value: who.handle, maxLength: 24, autocomplete: 'off', spellcheck: false, ariaLabel: 'Your link name' });
   const drop = button('Take my link down', async () => {
     if (drop.dataset.sure !== '1') { drop.dataset.sure = '1'; drop.textContent = 'Take it down? Tap again'; return; }
@@ -106,8 +103,8 @@ function paintMine(where) {
     node('div', { className: 'pf-row' }, drop));
 }
 async function copy() {
-  const url = F.linkFor(who.handle);
-  try { await navigator.clipboard.writeText(url); say('Copied. Send it to a friend.'); } catch { prompt('Your friend link:', url); }
+  const url = F.linkFor(who.handle), how = await G.shareLink({ url, text: 'Come and find me in the Garden.' });
+  if (how === 'copied') say('Copied. Send it to a friend.'); else if (how === 'no') prompt('Your friend link:', url);
 }
 async function claimAs(name) {
   say('');
