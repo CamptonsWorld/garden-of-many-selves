@@ -42,7 +42,8 @@ export async function walkingAs() {
 export async function ownFigure(model, { base = './figure/', onProgress } = {}) {
   const [{ loadMan }, { makeBody }] = await Promise.all([import('../figure/man.js'), import('./avatar.js')]);
   const man = await loadMan({ base, man: 'starter-man.glb', clips: 'starter-man-clips.glb', onProgress });
-  const body = makeBody(model, man.meshes[0].skeleton);
+  // (a phone's small screen shows a figure half as finely modelled just as well)
+  const body = makeBody(model, man.meshes[0].skeleton, { fine: matchMedia('(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)').matches ? 0.6 : 1 });
   man.object.add(body.object);
   for (const m of man.meshes) m.visible = false;
   return { man, body };

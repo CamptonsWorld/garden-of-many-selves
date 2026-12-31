@@ -16,15 +16,16 @@
 <div id="names"></div>
 <pre id="report"></pre>
 <!--
-  The ready-made characters (world/src/places/avatar-kinds.js PRESETS), each a low-poly body (world/src/places/avatar.js
+  The ready-made characters (world/src/places/avatar-kinds.js PRESETS), each a figure (world/src/places/avatar.js
   makeBody) on its own copy of the starter man's skeleton, playing his clips.
     avatars.html               in two rows, breathing (Idle)
     avatars.html?clip=Walk     any of his clips by name (TPose shows the pose the bodies are bound in)
     avatars.html?pose=sit      a pose that is not one of his clips: sit, kneel, and the flight moves hover, glide, boost,
                                climb, fall (tools/shots/avatar-check.js); held still at ?t=
-    avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?turn=3.1   from behind;  ?low  from hip height
+    avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?face  faces;  ?turn=3.1   from behind;  ?low  from hip height
+    avatars.html?hairs&on=fae  one look in every style of hair (or ?hairs=bun,locs);  ?with={"nose":"long"}  changes to every look;  ?vary=mouth:smile,grin&on=sun  one look with each of those;  ?fine=0.5  the lighter figure
     avatars.html?shot&t=0.6    held still at that moment of the clip, for a picture (waits on window.__shotReady)
-    avatars.html?check         no picture: every look in every pose (or ?poses=Walk,sit), four moments of each, measured for
+    avatars.html?check         no picture: every look in every pose (or ?poses=Walk,sit), four moments of each (?every=7: one point in seven, much sooner), measured for
                                clothes and body passing through each other. The table is on the page and in window.__check.
 -->
 <script type="module">
@@ -33,36 +34,39 @@ import { clone } from '../../world/vendor/three/addons/utils/SkeletonUtils.js';
 import { loadMan } from '../../world/src/figure/man.js';
 import { loadClipLibrary } from '../../world/src/figure/flight/character.js';
 import { makeBody } from '../../world/src/places/avatar.js';
-import { PRESETS } from '../../world/src/places/avatar-kinds.js';
+import { PRESETS, HAIR } from '../../world/src/places/avatar-kinds.js';
 import { poser, measure, POSES } from './avatar-check.js';
 
-const q = new URLSearchParams(location.search), check = q.has('check'), poseName = q.get('pose'), still = q.has('shot') || !!poseName, near = q.has('near'), low = q.has('low');
+const q = new URLSearchParams(location.search), check = q.has('check'), poseName = q.get('pose'), still = q.has('shot') || !!poseName, near = q.has('near'), low = q.has('low'), face = q.has('face');
 const turn = Number(q.get('turn')) || 0, at = Number(q.get('t') ?? 0.6), clipName = q.get('clip') || 'Idle';
-const only = q.get('only')?.split(','), list = only ? PRESETS.filter((p) => only.includes(p.id)) : PRESETS;
+const only = q.get('only')?.split(','), list = only ? PRESETS.filter((p) => only.includes(p.id)) : [...PRESETS];
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(2, Number(q.get('dpr')) || devicePixelRatio || 1));
 renderer.shadowMap.enabled = true;
 document.body.prepend(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(near ? 22 : 30, 1, 0.05, 100);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(near || face ? 22 : 30, 1, 0.05, 100);
 scene.background = new THREE.Color(0x241a12);
 scene.add(new THREE.HemisphereLight(0xffe6bf, 0x4a3524, 1.2));
-const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -2 }); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff0d4, 2.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.012; Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -2 }); scene.add(key);
 const rim = new THREE.DirectionalLight(0xffb46a, 0.7); rim.position.set(-5, 3, -4); scene.add(rim);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(20, 48), new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
+const took = [], more = JSON.parse(q.get('with') || '{}');
+if (q.has('hairs')) { list.length = 0; for (const h of HAIR) if (!q.get('hairs') || q.get('hairs').split(',').includes(h.id)) list.push({ id: h.id, name: h.name, avatar: { ...PRESETS.find((p) => p.id === (q.get('on') || 'pool')).avatar, hat: 'none', ...more, hair: h.id } }); }
+if (q.has('vary')) { const [field, values] = q.get('vary').split(':'); list.length = 0; for (const v of values.split(',')) list.push({ id: v, name: `${field}: ${v}`, avatar: { ...PRESETS.find((p) => p.id === (q.get('on') || 'pool')).avatar, hat: 'none', [field]: v } }); }
 const man = await loadMan({ base: '../../world/figure/' });
 const lib = poseName || check ? await loadClipLibrary() : null;
-const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = near ? 0.62 : poseName ? 1.15 : 0.95, all = [];
+const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = face ? 0.36 : near ? 0.62 : poseName ? 1.15 : 0.95, all = [];
 list.forEach((p, i) => {
   const r = Math.floor(i / per), c = i % per, n = r === rows - 1 ? list.length - r * per : per;
   const copy = clone(man.object);
   const skeleton = copy.getObjectByProperty('isSkinnedMesh', true).skeleton;
   copy.traverse((o) => { if (o.isSkinnedMesh) o.visible = false; });
-  const body = makeBody(p.avatar, skeleton);
+  const t0 = performance.now(), body = makeBody({ ...p.avatar, ...more }, skeleton, { fine: Number(q.get('fine')) || 1 }); took.push(performance.now() - t0);
   copy.add(body.object);
   copy.position.set((c - (n - 1) / 2) * gap + (r ? gap / 2 : 0), 0, -r * 2.2);
-  copy.rotation.y = (near ? 0.25 : 0.35) * (c - (n - 1) / 2) / Math.max(1, n / 2) + turn;
+  copy.rotation.y = (near || face ? 0.25 : 0.35) * (c - (n - 1) / 2) / Math.max(1, n / 2) + turn;
   scene.add(copy);
   let mixer = null, stand = null;
   if (poseName || check) stand = poser(THREE, man, copy, lib);
@@ -75,7 +79,8 @@ function size() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   const wide = per * gap * 0.5 + 0.4, dist = Math.max(near ? 1.6 : 3.5, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
   const lift = poseName && !/^(sit|kneel)$/.test(poseName) && POSES.indexOf(poseName) > 6 ? 0.7 : 0;
-  if (near) { camera.position.set(0, 1.72, dist); camera.lookAt(0, 1.62, 0); }
+  if (face) { const d = Math.max(0.5, (per * gap * 0.5 + 0.02) / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect); camera.position.set(0, 1.69, d); camera.lookAt(0, 1.67, 0); }
+  else if (near) { camera.position.set(0, 1.72, dist); camera.lookAt(0, 1.62, 0); }
   else if (low) { camera.position.set(0, 1.0 + lift, dist + rows * 0.8); camera.lookAt(0, 0.8 + lift, -1.1 * (rows - 1)); }
   else { camera.position.set(0, 1.5 + rows * 1.1 + lift, dist + rows * 0.8); camera.lookAt(0, 0.9 + lift, -1.1 * (rows - 1)); }
   camera.updateProjectionMatrix();
@@ -89,7 +94,7 @@ if (check) {
     const worst = {};
     for (const t of times) {
       a.stand.pose(pose, t); a.body.update(0);
-      for (const f of measure(THREE, a.body)) { const w = (worst[f.pair] ??= { n: 0, depth: 0, where: '' }); w.n = Math.max(w.n, f.n); if (f.depth > w.depth) { w.depth = f.depth; w.where = `${f.where} at ${t}`; } }
+      for (const f of measure(THREE, a.body, Number(q.get('every')) || 1)) { const w = (worst[f.pair] ??= { n: 0, depth: 0, where: '' }); w.n = Math.max(w.n, f.n); if (f.depth > w.depth) { w.depth = f.depth; w.where = `${f.where} at ${t}`; } }
     }
     for (const [pair, w] of Object.entries(worst)) {
       if (!w.n) continue;
@@ -117,6 +122,7 @@ if (check) {
       a.body.update(dt);
     }
     renderer.render(scene, camera);
+    window.__took = { ms: took.map(Math.round), parts: Object.fromEntries(all.map((a) => [a.look.id, a.body.object.children.map((m) => `${m.name} ${Math.round(m.geometry.index.count / 3)}`).join(', ')])), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };
     if (still) window.__shotReady = true; else requestAnimationFrame(frame);
   };
   frame();
