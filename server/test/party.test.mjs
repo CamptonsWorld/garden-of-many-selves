@@ -47,7 +47,9 @@ await check(() => ben.last('rtc')?.s === ana.you && ben.last('rtc').d.sdp === 'v
 ana.send({ t: 'rtc', to: ben.you, d: { type: 'offer', sdp: 'v=0' + 'x'.repeat(8000) } }); await wait();
 await check(() => ben.last('rtc').d.sdp.length > 8000 && !ana.closed, 'a long introduction fits');
 ana.send({ t: 'v', on: true, mic: true, talk: true }); ben.send({ t: 'v', on: true, mic: false, talk: true, hand: true }); await wait();
-await check(() => cat.all('v').some((m) => m.s === ana.you && m.talk) && cat.last('v').v.hand > 0 && !cat.last('v').talk, 'talking shows, muted people never show as talking, and a hand goes up');
+// (two people's words may arrive in either order, so each is looked for by who it is from)
+const heard = (who) => cat.all('v').filter((m) => m.s === who.you).at(-1);
+await check(() => cat.all('v').some((m) => m.s === ana.you && m.talk) && heard(ben)?.v.hand > 0 && !cat.all('v').some((m) => m.s === ben.you && m.talk), 'talking shows, muted people never show as talking, and a hand goes up');
 const dee = await visitor('Dee');
 await check(dee.last('welcome').peers.find((p) => p.s === ben.you)?.v.hand > 0, 'someone arriving sees who is in the voice and whose hand is up');
 ana.send({ t: 'ice' }); await wait(400);
