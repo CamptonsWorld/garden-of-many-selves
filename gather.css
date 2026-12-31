@@ -65,15 +65,17 @@ body.gp[data-view=room]{overflow:hidden;background:#0a1720}
 .gp-seat.talk>button{box-shadow:0 0 0 4px var(--live),0 0 34px 10px rgba(155,224,168,.6)}
 .gp-seat.talk .gp-over{background:var(--live);color:#10301a}
 .gp-seat.far{opacity:.62}
+.gp-seat:has(.gp-word){z-index:40!important}
 .gp-raised{position:absolute;right:calc(var(--s)/-2 - 6px);bottom:calc(var(--s)/-2 - 2px);min-width:26px;height:26px;padding:0 5px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:3px;background:var(--btn-gold);color:var(--btn-gold-ink);font:600 15px/1 "EB Garamond",serif}
 .gp-raised svg{width:16px;height:16px}
 .gp-float{position:absolute;left:0;bottom:calc(var(--s)/2 + 20px);translate:-50% 0;font-size:38px;line-height:1;pointer-events:none;animation:gp-up 2.4s ease-out both}
 @keyframes gp-up{0%{opacity:0;transform:translateY(16px) scale(.6)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-70px)}}
-html.g #gp-main .gp-word{font-size:16px;line-height:1.25;color:#2b1d07}
+html.g #gp-main .gp-word{font-size:16px!important;line-height:1.25!important;color:#2b1d07!important}
 html.g #gp-main .gp-page{color:#2b1d07}
+html.g #gp-main .gp-toast{color:var(--pale)}
 .gp-word{position:absolute;z-index:2;left:0;top:calc(var(--s)/2 + 8px);translate:-50% 0;width:max-content;max-width:190px;margin:0;padding:6px 12px;border-radius:14px;background:#fff3d6;color:#2b1d07;font-size:16px;line-height:1.25;overflow-wrap:anywhere;pointer-events:none;animation:gp-in .3s ease-out;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @keyframes gp-in{from{opacity:0}}
-.gp-toast{position:absolute;z-index:6;left:50%;bottom:14px;translate:-50% 0;width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 20px;border-radius:22px;background:rgba(8,20,16,.94);color:var(--pale);text-align:center;font-size:17px;line-height:1.3}
+.gp-toast{position:absolute;z-index:6;left:50%;top:78px;translate:-50% 0;width:max-content;max-width:calc(100% - 40px);box-sizing:border-box;padding:9px 20px;border-radius:22px;background:rgba(8,20,16,.94);color:var(--pale);text-align:center;font-size:17px;line-height:1.3}
 
 /* the bar */
 .gp-bar{grid-area:2/1/3/3;position:relative;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#0b1a14}
@@ -96,7 +98,7 @@ html.g #gp-main .gp-page{color:#2b1d07}
 #gp-mores{width:290px}
 #gp-mores :is(button,a){box-sizing:border-box;width:100%;min-height:44px;display:flex;align-items:center;gap:12px;padding:6px 14px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:18px;text-align:left;text-decoration:none;cursor:pointer}
 #gp-mores svg{width:20px;height:20px;flex:none;color:var(--gold)}
-#gp-mores .gp-mins{display:flex;gap:4px;padding:2px 8px 6px 40px}
+#gp-mores .gp-mins{display:flex;gap:4px;padding:2px 4px 6px 30px}
 #gp-mores .gp-mins button{width:auto;white-space:nowrap;min-height:38px;padding:4px 9px;font-size:16.5px;background:rgba(255,248,230,.08)}
 
 /* ---- notes, chat, people ---- */
@@ -148,7 +150,7 @@ html.g #gp-main .gp-page{color:#2b1d07}
 /* ---- small questions ---- */
 .gp-ask{box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:26px 26px 24px;border:0;border-radius:26px;background:#12281f;color:var(--ink);box-shadow:0 40px 100px -20px #000}
 .gp-ask::backdrop{background:rgba(4,10,16,.6)}
-.gp-ask h2{margin:0 0 .35em;font:600 27px/1.15 "EB Garamond",serif;color:var(--pale);text-wrap:balance}
+.gp-ask h2{margin:0 44px .35em 0;font:600 27px/1.15 "EB Garamond",serif;color:var(--pale);text-wrap:balance}
 .gp-ask p{margin:.4em 0}
 .gp-ask .gp-center{justify-content:flex-start}
 .gp-ask ul{list-style:none;margin:14px 0 0;padding:0}
@@ -163,7 +165,6 @@ html.g #gp-main .gp-page{color:#2b1d07}
  .gp-tool{flex:1 1 0;min-width:0;padding-inline:2px;font-size:14.5px}
  .gp-talk{flex:1.55 1 0}
  .gp-head{padding:10px 14px}
- .gp-toast{bottom:30px}
  .gp-dot{right:6px}
  .gp-room:has(.gp-panel:not([hidden])) .gp-head{padding-block:4px}
  .gp-over{font-size:15.5px;padding-inline:8px}

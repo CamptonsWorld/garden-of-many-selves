@@ -241,11 +241,16 @@ function arrange(els = [...seats.values()]) {
   st.style.setProperty('--fx', `${fx}px`); st.style.setProperty('--fy', `${fy}px`);
   const top = 118, low = H - 46, cy = Math.min(fy, (top + low) / 2 + (low - top) * 0.12);
   const rx = Math.min(W / 2 - 52, 460), up = Math.max(30, cy - top), down = Math.max(30, low - cy);
-  const ry = (sin) => (sin > 0 ? Math.min(down, rx * 0.5) : Math.min(up, rx * 0.46)), size = Math.max(40, Math.min(86, (Math.PI * (rx + Math.min(up, down))) / n * 0.62, H / 5));
+  // (a tall narrow picture with many people has room above and below, so the ring stands up)
+  const tall = rx < 230 && n > 5, ry = (sin) => (sin > 0 ? Math.min(down, rx * (tall ? 1.15 : 0.5)) : Math.min(up, rx * (tall ? 1.35 : 0.46)));
+  // (evenly spaced along the ring, starting with you at the front)
+  const at = (a) => [fx + Math.cos(a) * rx, cy + Math.sin(a) * ry(Math.sin(a))], ring = [0];
+  for (let i = 1; i <= 180; i++) { const [x, y] = at(Math.PI / 2 + ((i - 1) / 90) * Math.PI), [u, v] = at(Math.PI / 2 + (i / 90) * Math.PI); ring.push(ring[i - 1] + Math.hypot(u - x, v - y)); }
+  const size = Math.max(38, Math.min(86, (ring[180] / n) * 0.58, H / 5));
   els.forEach((el, i) => {
-    const a = Math.PI / 2 + (i / n) * Math.PI * 2, sin = Math.sin(a), y = cy + sin * ry(sin);
+    const want = (i / n) * ring[180], j = Math.max(1, ring.findIndex((d) => d >= want)), a = Math.PI / 2 + ((i ? j - 1 + (want - ring[j - 1]) / (ring[j] - ring[j - 1]) : 0) / 90) * Math.PI, sin = Math.sin(a), [x, y] = at(a);
     el.style.setProperty('--s', `${Math.round(size * (0.9 + 0.1 * sin))}px`);
-    el.style.transform = `translate(${Math.round(fx + Math.cos(a) * rx)}px, ${Math.round(y)}px)`;
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     el.style.zIndex = String(10 + Math.round(sin * 9));
   });
 }
@@ -255,7 +260,11 @@ const top = document.querySelector('header.bar');
 if (top) new ResizeObserver(() => document.body.style.setProperty('--g-bar', `${Math.round(top.getBoundingClientRect().bottom)}px`)).observe(top);
 function repaint(pub) { for (const [s, el] of seats) if (el.dataset.pub === pub) el.children[1].replaceChildren(face(pub === me().pub ? G.publicCard() : people.get(s)?.card, pub, 84)); paintSeats(); if (panel === 'people') paintPeople(); }
 function float(s, glyph) { const el = seats.get(s); if (!el || !glyph) return; const f = h('span.gp-float', { text: glyph, 'aria-hidden': 'true' }); el.append(f); setTimeout(() => f.remove(), 2400); }
-function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySelector('.gp-word')?.remove(); const p = h('p.gp-word', { text, 'aria-hidden': 'true' }); el.append(p); setTimeout(() => p.remove(), 3500 + Math.min(5000, text.length * 60)); }
+function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySelector('.gp-word')?.remove(); const p = h('p.gp-word', { text, 'aria-hidden': 'true' }); el.append(p);
+  // (kept inside the picture)
+  const r = p.getBoundingClientRect(), st = $('gp-stage').getBoundingClientRect(), off = Math.max(0, st.left + 8 - r.left) - Math.max(0, r.right - st.right + 8);
+  if (off) p.style.marginLeft = `${off}px`;
+  setTimeout(() => p.remove(), 3500 + Math.min(5000, text.length * 60)); }
 
 // ---- voice --------------------------------------------------------------------------------------------------------------------
 function tool(id, glyph, label, extra) { fill($(id), icon(glyph), h('span', { text: label }), extra); }
@@ -324,7 +333,7 @@ function paintMore() {
     h('a', { href: `chat.html${place.code ? '?circle=' + place.code : ''}`, role: 'menuitem' }, icon('chat'), 'Open in Garden Chat'),
     isHost() ? item('pen', 'Name and who can find it', change) : null);
 }
-function ask(heading, ...kids) { const d = $('gp-ask'); fill(d, h('h2', { id: 'gp-ask-title', text: heading }), kids); if (!d.open) d.showModal(); }
+function ask(heading, ...kids) { const d = $('gp-ask'); fill(d, h('button.gp-icon.gp-close', { type: 'button', 'aria-label': 'Close', onclick: () => d.close() }, icon('x')), h('h2', { id: 'gp-ask-title', text: heading }), kids); if (!d.open) d.showModal(); }
 $('gp-ask').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 function change() {
   const name = h('input', { type: 'text', maxlength: '40', value: group.name, 'aria-label': 'Name' }), pick = (v, t, s, on) => h('label.gp-pick', h('input', { type: 'radio', name: 'who2', value: v, checked: on }), h('span', h('b', { text: t }), h('small', { text: s })));
