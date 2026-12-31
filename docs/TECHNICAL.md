@@ -76,6 +76,13 @@ meshes, and six lamps at most (three on a phone) are lent to whatever glows near
 browser without WebGL goes. `ui/garden-coins.js` is loaded by `ui/garden-ui.js` on every painted page; it notices what has been
 kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-COINS.md`.
 
+## What the Garden gives back (31 Dec 2026)
+
+`roots.html` is plain HTML with `roots.css`; `roots.js` fills in only what changes, from `roots-data.js`. An object in a painting links here with
+`roots:<section>` (`objects` and `act()` in `ui/journey.js`). A signpost is
+`<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
+`ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
@@ -104,6 +111,7 @@ else is cut from the Garden's own paintings. Run one again only when the paintin
 
 **Photographs.** Real ones live in `art/photos/`, apart from the paintings, each credited in `world/CREDITS.md` and on the
 page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions (home page and `services.html`).
+`tools/photos/roots.py` cuts the five in `roots.html`.
 
 ## What's new
 - **Your place in the Garden, as a living page (19 Dec 2026, asked by the team)**: profile.html is now two columns
@@ -148,16 +156,27 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   map and menu go to tending.html, which offers the one-question-at-a-time path.
 - **The Wardrobe: your own low-poly figure (19 Dec 2026)**: world/wardrobe.html (+wardrobe.css,
   world/src/places/wardrobe.js), linked from the Character page and the Mirror Bower. Begin from 14 ready-made
-  looks, one for each place, then change build, skin, ears, face, eyes, brows, mouth, marks, beard, glasses,
-  15 hair styles and colours, 14 Garden outfits and their three colours, hats, things to carry, cloak, wings,
-  satchel, scarf and glow; the figure stands, looks about, walks, runs and jumps on the stand while you choose.
+  looks, one for each place, then change build, skin, ears, face, eyes, brows, nose, mouth, lips, marks, beard, glasses,
+  19 hair styles and colours, 14 Garden outfits, their three colours (or a set of three) and what is stitched along the edges, hats,
+  earrings, things to carry, cloak, wings, satchel, scarf and glow; the figure stands, walks, runs, jumps and waves while you choose.
   "Keep this look" saves it with the character (garden-character-v1: `avatar`, up to 8 `looks`, and
   `walker: 'self' | 'lumina'`) and keeps the painted look in step; "Use as my picture" makes a small portrait
   for the Garden profile (pic 'photo'). The figure is world/src/places/avatar.js `makeBody(model, skeleton)`,
-  painted low-poly parts skinned to the starter man's 65-bone skeleton so every clip plays on it unchanged;
+  painted parts skinned to the starter man's 65-bone skeleton so every clip plays on it unchanged;
   the choices are world/src/places/avatar-kinds.js. Check sheet: tools/shots/avatars.html (shots set "people").
   The Mirror Bower's glass shows the kept figure alive (a small picture drawn each frame in `before`), in place
   of the painted cameo.
+- **The figures, modelled smooth (31 Dec 2026)**: avatar.js now makes each part as smooth sheets with painted canvas skins.
+  `avatar-form.js` holds the tools (a `Form` collects sheets, tubes and small shapes, `patches` the small painted squares worn things are cut from), `avatar-head.js` the
+  face, ears, hair and beards, `avatar.js` the body, clothes and everything worn, `avatar-kinds.js` the lists. `makeBody(model, skeleton,
+  { fine })`: 1 is the full figure (40 to 65 thousand triangles, hair the most of it), 0.5 about half (friends, people.js), 0.6 on phones
+  (self.js) and in the Wardrobe's small pictures. A new field needs a line in `AVATAR_KEYS` (ui/character-model.js) and, for friends to see it,
+  in `FIG2` (ui/src/garden-profile.js, then rebuild its bundle); its default must look like what people had before.
+  **The head** is a bare round skull (`round`) with the face standing out from it (`feature`); hair, ears, glasses and hats are all placed from the
+  skull, so change its shape in `headShape` and look at every hat and hair style after. The light falls on a face half as sharply as it is shaped (`soft`).
+  **The Wardrobe's pictures** (`snapshot`, `tile`, `develop` in wardrobe.js) are taken of a second figure standing in a small scene of its own,
+  one at a time, only those on the screen, once the figure has been still for a moment. **Checks**: tools/shots/avatars.html also takes
+  `?hairs` (every hair style, or `?hairs=bun,locs`), `?face` (close up; judge a face from the front, turned and from the side, `&turn=0.7`), `?vary=mouth:smile,grin&on=sun` (one look with each), `?with={"held":"book"}`, `?fine=0.5` and `?check&every=11` (one point in eleven).
 - **Clothes that move with the body (19 Dec 2026)**: a design pass on the Wardrobe figures (avatar.js), because
   skirts and robes cut through the legs in a stride. A skirt, a robe, a coat's tails and the lower part of a cloak
   are now cloth worked out each frame instead of skinned: every ring of it is a band round both legs, each point
@@ -175,6 +194,9 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   sit clip); hair in the body or a capelet 54 / 513 / 13 cm, now 2 / 3 / 2 cm; arms in a skirt or the trunk
   30 / 91 / 13 cm, now 2 / 2 / 1 cm; arms and trunk through a capelet 68 / 297 / 7 cm, now 13 / 32 / 2 cm (flying
   and falling only).
+  Since 31 Dec the sheet itself is also laid on the legs between its guiding points, bends softly up and down, and shares its folds and
+  patterns out evenly along the hem as it lies (`measure`, `spread`), so nothing stitched on it stretches in a stride. The old numbers above
+  don't compare with the new, far denser figures; look at the pictures as well as the table.
 - **Walk as yourself (19 Dec 2026)**: with `walker: 'self'` the person's own figure walks, runs, jumps, flies
   and sits down in Lumina's place, in the hall, every place and the valley. Lumina walks for everyone else, and
   whenever the figure cannot be made; she still stands in each place as its guide when you sit.

@@ -19,7 +19,7 @@
 .chip:hover{box-shadow:var(--btn-lit)}
 .chip[aria-pressed=true]{color:var(--btn-gold-ink);background:var(--btn-gold);box-shadow:var(--btn-rest)}
 .chip:disabled{opacity:.45;cursor:default}
-.chip:focus-visible,.card:focus-visible,.swatch:focus-visible,.tab:focus-visible,.gbtn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.chip:focus-visible,.card:focus-visible,.tile:focus-visible,.swatch:focus-visible,.tab:focus-visible,.gbtn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 
 /* the panel */
 .panel{position:relative;min-width:0;display:flex;flex-direction:column;min-height:0;background:var(--plaque);border-left:1px solid rgba(233,201,131,.44);box-shadow:inset 0 0 0 5px rgba(6,14,11,.5),-20px 0 60px -30px #000}
@@ -56,12 +56,23 @@
 .card[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold),0 0 22px -6px #f4b860;background:rgba(60,70,40,.8)}
 .card .pic{display:block;aspect-ratio:4/5;border-radius:8px;background:radial-gradient(80% 70% at 50% 35%,rgba(244,201,107,.28),rgba(8,19,15,.2) 70%),#0f1f18 center/cover no-repeat}
 .card img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
-.outfits{grid-template-columns:1fr 1fr}
-.outfit{flex-direction:row;text-align:left;align-items:center;gap:9px;padding:8px 10px}
-.outfit .dots{display:flex;flex:none;flex-direction:column;gap:3px}
-.outfit .dots i{display:block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,240,210,.35)}
-.outfit b{display:block;font-weight:500;color:var(--gold-hi)}
-.outfit small{display:block;font-size:.92rem;opacity:.75;line-height:1.25;margin-top:2px}
+.outfit{gap:2px}
+.outfit b{display:block;font-weight:600;color:var(--gold-hi)}
+.outfit small{display:block;font-size:.9rem;opacity:.75;line-height:1.2}
+.card canvas,.tile canvas{display:block;width:100%;height:100%;border-radius:inherit}
+/* every choice as it looks on your own figure */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;padding:4px 4px 6px;border:0;border-radius:14px;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.07);font:600 .95rem/1.12 var(--text);text-align:center}
+.tile:hover{background:rgba(255,255,255,.13)}
+.tile[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold),0 0 22px -6px #f4b860;background:rgba(60,70,40,.8)}
+.tile .pic{display:block;aspect-ratio:1;border-radius:11px;overflow:hidden;background:radial-gradient(75% 70% at 50% 40%,rgba(244,214,150,.5),rgba(74,92,58,.42) 62%,rgba(12,28,21,.7))}
+.tiles.tall .pic{aspect-ratio:4/5}
+.outfit .pic{background:radial-gradient(75% 65% at 50% 38%,rgba(244,214,150,.48),rgba(74,92,58,.4) 62%,rgba(12,28,21,.7))}
+.tile .name{overflow-wrap:anywhere}
+.chip.set{display:inline-flex;align-items:center;gap:8px;padding-left:.7em}
+.dots{display:inline-flex}
+.dots i{display:block;width:15px;height:15px;margin-left:-5px;border-radius:50%;border:1px solid rgba(255,240,210,.45)}
+.dots i:first-child{margin-left:0}
 .begin-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px}
 .outfit-line{margin:.6em 0 0;font-style:italic;opacity:.85;font-size:.95rem}
 
@@ -107,8 +118,10 @@
  #step-back::before{content:"\21B6";font-size:1.05rem}
  .poses .chip[data-pose=Idle_LookAround]{display:none}
  .cards{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
- .outfits{grid-template-columns:1fr}
+ .tiles{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+ .tile{font-size:.9rem}
 }
+@media (max-width:1460px) and (min-aspect-ratio:1/1){.poses .chip[data-pose=Idle_LookAround]{display:none}}
 /* a narrow desktop: one row of buttons under the figure, and room for all the tabs */
 @media (max-width:1180px) and (min-aspect-ratio:1/1){
  .wd-top .hud-title{white-space:nowrap}.wd-top .hud-title small{display:none}
@@ -122,4 +135,16 @@
  .tab{padding:8px 6px 9px;font-size:1rem}
  .tabs{padding-left:18px;padding-right:12px}
 }
-@media (prefers-reduced-motion:reduce){.chip,.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.chip,.card,.tile{transition:none}}
+/* a phone on its side: the panel keeps its room for the choices */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+ .panel-head{display:none}
+ .tabs{padding:8px 12px 0}
+ .panes{padding:2px 14px 12px}
+ .panel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 14px max(8px,env(safe-area-inset-bottom))}
+ .panel-foot .toggle{flex:1;font-size:.92rem}
+ .panel-foot .toggle small{display:none}
+ .panel-foot .foot-row{margin:0}
+ .panel-foot .status:empty{display:none}
+ .poses,.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+}

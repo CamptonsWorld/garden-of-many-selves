@@ -63,22 +63,24 @@ const AXES = {
 };
 const SPINE = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'];
 
-export function measure(THREE, body) {
+/** every: look at one point in so many (the figures are finely modelled, so a few of each part's points show what passes through). */
+export function measure(THREE, body, every = 1) {
   const parts = {}, inv = new THREE.Matrix4(), v = new THREE.Vector3();
   let skeleton = null;
   body.object.updateMatrixWorld(true);
   for (const m of body.object.children) {
     // (cloth works its own points out each frame: avatar.js cloth(); they are read as they stand)
-    if (m.isMesh && m.geometry.userData.bind) { const pos = m.geometry.attributes.position.array, n = pos.length / 3; parts[m.name] = { pos, bind: m.geometry.userData.bind, bone: new Array(n).fill(''), n, mesh: m }; continue; }
+    if (m.isMesh && m.geometry.userData.bind) { const src = m.geometry.attributes.position.array, was = m.geometry.userData.bind, ix = m.geometry.index.array, n = ix.length, pos = new Float32Array(n * 3), bind = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { pos[i * 3 + k] = src[ix[i] * 3 + k]; bind[i * 3 + k] = was[ix[i] * 3 + k]; } parts[m.name] = { pos, bind, bone: new Array(n).fill(''), n, mesh: m }; continue; }
     if (!m.isSkinnedMesh) continue;
     if (!skeleton) { skeleton = m.skeleton; skeleton.update(); }
-    const g = m.geometry, n = g.attributes.position.count, pos = new Float32Array(n * 3), bind = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
-    const bone = new Array(n);
-    for (let i = 0; i < n; i++) {
-      m.getVertexPosition(i, v); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+    const g = m.geometry, ix = g.index.array, n = ix.length, N = g.attributes.position.count, at = new Float32Array(N * 3), src = g.attributes.position.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
+    const pos = new Float32Array(n * 3), bind = new Float32Array(n * 3), bone = new Array(n), of = new Array(N);
+    for (let i = 0; i < N; i++) {
+      m.getVertexPosition(i, v); at[i * 3] = v.x; at[i * 3 + 1] = v.y; at[i * 3 + 2] = v.z;
       let best = 0; for (let k = 1; k < 4; k++) if (sw[i * 4 + k] > sw[i * 4 + best]) best = k;
-      bone[i] = skeleton.bones[si[i * 4 + best]].name;
+      of[i] = skeleton.bones[si[i * 4 + best]].name;
     }
+    for (let i = 0; i < n; i++) { bone[i] = of[ix[i]]; for (let k = 0; k < 3; k++) { pos[i * 3 + k] = at[ix[i] * 3 + k]; bind[i * 3 + k] = src[ix[i] * 3 + k]; } }
     parts[m.name] = { pos, bind, bone, n, mesh: m };
     inv.copy(m.matrixWorld).invert();
   }
@@ -119,7 +121,7 @@ export function measure(THREE, body) {
     for (let i = 0; i < part.n; i++) {
       if (!want(part.bind[i * 3], part.bind[i * 3 + 1], part.bind[i * 3 + 2], part.bone[i])) continue;
       const k = `${part.bind[i * 3].toFixed(4)},${part.bind[i * 3 + 1].toFixed(4)},${part.bind[i * 3 + 2].toFixed(4)}`;
-      if (seen.has(k)) continue; seen.add(k);
+      if (seen.has(k)) continue; seen.add(k); if (every > 1 && seen.size % every) continue;
       P.set(part.pos[i * 3], part.pos[i * 3 + 1], part.pos[i * 3 + 2]); fn(P, part.bone[i], k);
     }
   };

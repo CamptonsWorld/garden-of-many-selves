@@ -1,6 +1,8 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2026-12-31-gives-back", "date": "2026-12-31", "title": "What the Garden gives back", "line": "See where money would go, meet the bees and seed libraries, and find out why the lid is still on the giving jar.", "href": "roots.html" },
+    { "id": "2026-12-31-wardrobe", "date": "2026-12-31", "title": "New faces in the Wardrobe", "line": "Your figure has softer features, fuller hair and clothes that fold. Every choice shows you wearing it, and there are noses, earrings and stitched patterns to try.", "href": "world/wardrobe.html" },
     { "id": "2026-12-31-garden-party", "date": "2026-12-31", "title": "The Garden Party", "line": "Sit round the fire with friends and talk out loud. You can see who is speaking, keep notes together and send them to your group chat. Choose 3D view to sit there as your own figure.", "href": "gather.html" },
     { "id": "2026-12-25-fairies-at-the-tree", "date": "2026-12-25", "title": "The fairies are back at the great Tree", "line": "Flags are up along the path, and deer, rabbits and an owl have come to look. You can walk with friends in every place in the 3D Garden now.", "href": "world/index.html?at=self" },
     { "id": "2026-12-24-island", "date": "2026-12-24", "title": "Fly over the whole Garden", "line": "Every place in the Garden now stands on one island. Walk it, fly over it, or tap the map and be carried there.", "href": "world/index.html" },

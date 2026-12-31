@@ -18,6 +18,13 @@ The two photographs beside the sessions, on the home page and in `services.html`
   - `reading.webp`: Anastasia Shuraeva, "[Hands Touching the Tarot Cards on the Table](https://www.pexels.com/photo/hands-touching-the-tarot-cards-on-the-table-6014324/)".
   - `reiki.webp`: Anete Lusina, "[Lady enjoying massage from masseur in room](https://www.pexels.com/photo/lady-enjoying-massage-from-masseur-in-room-5240738/)".
 
+The five photographs in `roots.html` (`art/photos/`) are stock pictures from Pexels under the same licence, cut and toned darker by `tools/photos/roots.py`. They don't show the Garden's own work:
+  - `servers.webp`: Brett Sayles, "[Server Racks on Data Center](https://www.pexels.com/photo/server-racks-on-data-center-4508751/)".
+  - `charcoal.webp`: Julia Filirovska, "[Backdrop of burnt coal with rugged surface](https://www.pexels.com/photo/backdrop-of-burnt-coal-with-rugged-surface-7138969/)".
+  - `bee.webp`: Ionescu Roxana, "[Macro Photography of Bee on a Flower](https://www.pexels.com/photo/macro-photography-of-bee-on-a-flower-672479/)".
+  - `seeds.webp`: Joice Rivas, "[Close-Up Shot of a Person Holding Beans](https://www.pexels.com/photo/close-up-shot-of-a-person-holding-beans-14251410/)".
+  - `wetland.webp`: Ozartedit, "[Marsh Reed Swamp Photo](https://www.pexels.com/photo/marsh-reed-swamp-photo-11686229/)".
+
 The land, sky, clouds, mountains, village, trees, stones and water are made in code by Patch.
 
 Lumina (`figure/lumina.glb`) is the Garden team's own sculpt of the Garden's guide, cut down for the web and rigged on the starter man's skeleton here (see `tools/lumina-rig/`).

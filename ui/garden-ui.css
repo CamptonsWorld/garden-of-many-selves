@@ -350,3 +350,16 @@ html.g .g-also a:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
 
 #g-menu .dev-note{margin:.25em 0 1em;color:#edd3a1;text-align:center;font:1.05rem/1.35 var(--g-serif)}
 #g-guide .lumi-ask{flex:none}
+
+/* ---------- a signpost: one quiet line at the end of a page, pointing to part of roots.html. One to a page, never over anything ---------- */
+.g-sign-row{display:flex;justify-content:center;padding:6px 16px}
+footer>.g-sign{margin:18px 0 0}.quest-foot:has(>.g-sign){padding-bottom:110px}
+html.g .g-sign{display:inline-flex;align-items:center;gap:12px;max-width:100%;box-sizing:border-box;min-height:48px;padding:9px 22px 9px 14px;border-radius:26px;text-align:left;text-decoration:none!important;color:#e6dcc4!important;background:rgba(18,42,33,.72);font:1.06rem/1.35 var(--g-text,"EB Garamond",Georgia,serif);transition:background .3s ease}
+html.g .g-sign b{font-weight:600;color:#fbe7b4}
+html.g .g-sign:hover{background:rgba(31,66,52,.85)}
+html.g .g-sign:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
+.g-sign i{flex:none;width:26px;height:26px;background:#e9c983;-webkit-mask:var(--s) center/contain no-repeat;mask:var(--s) center/contain no-repeat}
+.g-sign i[data-i="leaf"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-13.5 14.5-14C19 14 14 19 5 19zM5 19l7.5-7.5'/%3E%3C/svg%3E")}
+.g-sign i[data-i="seed"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21V11M12 13c-5 0-7-3-7-6 5 0 7 2 7 6zM12 11c0-4 2-7 7-7 0 5-2 7-7 7zM7 21h10'/%3E%3C/svg%3E")}
+.g-sign i[data-i="bee"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8c3.5 0 5 2.6 5 6s-2 6-5 6-5-2.6-5-6 1.500-6 5-6zM7.500 12h9M7.300 16h9.400M10 8C6 8 3 6.500 4 4.500S9 5 10.500 8M14 8c4 0 7-1.500 6-3.500S15 5 13.500 8'/%3E%3C/svg%3E")}
+.g-sign i[data-i="home"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4zM10 20v-6h4v6'/%3E%3C/svg%3E")}
