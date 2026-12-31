@@ -23,7 +23,7 @@
     avatars.html?pose=sit      a pose that is not one of his clips: sit, kneel, and the flight moves hover, glide, boost,
                                climb, fall (tools/shots/avatar-check.js); held still at ?t=
     avatars.html?only=moon,fae just those, nearer;  ?near   heads and shoulders;  ?face  faces;  ?turn=3.1   from behind;  ?low  from hip height
-    avatars.html?hairs&on=fae  one look in every style of hair (or ?hairs=bun,locs);  ?with={"nose":"long"}  changes to every look;  ?fine=0.5  the lighter figure
+    avatars.html?hairs&on=fae  one look in every style of hair (or ?hairs=bun,locs);  ?with={"nose":"long"}  changes to every look;  ?vary=mouth:smile,grin&on=sun  one look with each of those;  ?fine=0.5  the lighter figure
     avatars.html?shot&t=0.6    held still at that moment of the clip, for a picture (waits on window.__shotReady)
     avatars.html?check         no picture: every look in every pose (or ?poses=Walk,sit), four moments of each (?every=7: one point in seven, much sooner), measured for
                                clothes and body passing through each other. The table is on the page and in window.__check.
@@ -54,6 +54,7 @@ ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground)
 
 const took = [], more = JSON.parse(q.get('with') || '{}');
 if (q.has('hairs')) { list.length = 0; for (const h of HAIR) if (!q.get('hairs') || q.get('hairs').split(',').includes(h.id)) list.push({ id: h.id, name: h.name, avatar: { ...PRESETS.find((p) => p.id === (q.get('on') || 'pool')).avatar, hat: 'none', ...more, hair: h.id } }); }
+if (q.has('vary')) { const [field, values] = q.get('vary').split(':'); list.length = 0; for (const v of values.split(',')) list.push({ id: v, name: `${field}: ${v}`, avatar: { ...PRESETS.find((p) => p.id === (q.get('on') || 'pool')).avatar, hat: 'none', [field]: v } }); }
 const man = await loadMan({ base: '../../world/figure/' });
 const lib = poseName || check ? await loadClipLibrary() : null;
 const rows = list.length > 7 ? 2 : 1, per = Math.ceil(list.length / rows), gap = face ? 0.36 : near ? 0.62 : poseName ? 1.15 : 0.95, all = [];
