@@ -9,6 +9,7 @@ import * as THREE from '../../vendor/three/three.module.js';
 import { ROOMS, CIRCLES } from './config.js';
 import { connect, roomsAddress } from './net.js';
 import { createPeople } from './people.js';
+import { asked } from './welcome.js';
 import { poser, poseStack, FLOWS, flowAt, SAFETY } from './poses.js';
 
 const here = new URL('.', import.meta.url), site = new URL('../../../', import.meta.url);
@@ -53,6 +54,7 @@ const circleWords = ['moss', 'fern', 'heron', 'lantern', 'willow', 'ember', 'lot
 const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); return `${circleWords[r[0] % 16]}-${circleWords[r[1] % 16]}-${100 + (r[2] % 900)}`; };
 
 export async function attach(o) {
+  await asked;
   await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href })]);
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
@@ -301,7 +303,7 @@ export async function attach(o) {
     people.tick(dt, { see: !document.body.classList.contains('reading') });
   };
 
-  // (an invitation walks you straight in; someone new says their name first, which auto.js asks while the place loads)
+  // (an invitation walks you straight in; someone new says their name first, which welcome.js asks while the place loads)
   const come = invited && leftFrom() !== invited;
   if (base && G?.joined() && (readSettings().on || come)) start();
   else paintStatus('');
