@@ -86,7 +86,7 @@ Rules you always keep:
       h('div', h('b', { text: f.name, style: f.color ? `color:${f.color}` : null }), h('small', { text: `✦ AI · ${f.agent}` })));
     if (!g.joined()) {
       body.replaceChildren(preview,
-        h('p', { text: `${f.agent} would like to be your familiar, named ${f.name}. First, make your own place in the Garden: a picture, a name and a colour.` }),
+        h('p', { text: `${f.agent} would like to be your familiar, named ${f.name}. First, make your own place in the Garden.` }),
         g.joinForm({ submitText: 'Make my place', onDone: paintBond }));
       return;
     }

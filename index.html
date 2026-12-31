@@ -439,7 +439,7 @@ body{overflow-x:hidden}
  </section>
 
  <section class="hm-sec" aria-labelledby="hm-yours">
-  <header class="hm-head g-reveal"><div><p class="eyebrow">Your place in the Garden</p><h2 id="hm-yours">Make it yours</h2></div><div class="hm-join"><p>Join with a picture, a name and a colour. No email and no password, and what you keep stays in this browser. Then take the rest a step at a time, or not at all.</p><a class="button primary" href="first-steps.html" id="hm-join">Join the Garden</a><a class="button" href="profile.html" id="hm-place" hidden>Your place in the Garden</a></div></header>
+  <header class="hm-head g-reveal"><div><p class="eyebrow">Your place in the Garden</p><h2 id="hm-yours">Make it yours</h2></div><div class="hm-join"><p>Join with just your name. No email and no password, and what you keep stays in this browser. Then take the rest a step at a time, or not at all.</p><a class="button primary" href="first-steps.html" id="hm-join">Join the Garden</a><a class="button" href="profile.html" id="hm-place" hidden>Your place in the Garden</a></div></header>
   <!-- a plain list of links until the script makes a gallery of it (ui/gallery.js) -->
   <div class="hm-pieces" id="hm-makes">
    <a class="hm-piece" href="den.html" data-pos="60% 46%" data-art="art/den/lantern-wood.webp" data-soft="art/den/lantern-wood-small.webp" data-icon="den" data-step="Den" data-go="Open my den"><img src="art/den/lantern-wood-small.webp" alt="" loading="lazy"><span><small>A home of your own</small><b>Your den</b><span>Decorate it as you like. The flowers you press and the dreams you write come to live there.</span></span></a>
@@ -545,7 +545,8 @@ let door=null,bench=null;
 const stillness=()=>bench?.level($("grove-motion").textContent==="Play motion");
 $("grove-motion").addEventListener("click",stillness);
 // "Make it yours": someone who has joined is shown the way to their own place first
-try{const me=JSON.parse(localStorage.getItem("garden-profile-v1"));if(me&&typeof me.pub==="string"){$("hm-join").textContent="Your first steps";$("hm-join").classList.remove("primary");$("hm-place").hidden=false;$("hm-place").classList.add("primary");$("hm-join").before($("hm-place"))}}catch{}
+function hmJoined(){try{const me=JSON.parse(localStorage.getItem("garden-profile-v1"));if(me&&typeof me.pub==="string"){$("hm-join").textContent="Your first steps";$("hm-join").classList.remove("primary");$("hm-place").hidden=false;$("hm-place").classList.add("primary");$("hm-join").before($("hm-place"))}}catch{}}
+hmJoined();addEventListener("garden-profile",hmJoined);
 function show(next){
  grove?.reset();
  document.body.classList.toggle("inside-grove",next==="grove");

@@ -1,7 +1,9 @@
 // One line joins a 3D page to walking together, without touching its own scripts:
 //   <script type="module" src="./src/together/auto.js"></script>
 // It waits for the page's scene (window.__place for the places, window.__tg for the Tree of Self) and adds the Together
-// button. Nothing is sent anywhere until the visitor switches Walk together on.
+// button. Nothing is sent anywhere until the visitor switches Walk together on, or opens a friend's invitation (?circle=).
+// Someone new who was invited is asked their name (welcome.js) while the place is still loading.
+import { asked } from './welcome.js'; // (the name first, so the profile's script is there before the place needs it)
 const page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
 const started = performance.now();
 
@@ -23,4 +25,4 @@ async function look() {
   }
   if (performance.now() - started < 180000) setTimeout(look, 400);
 }
-look().catch((e) => console.warn('[together]', e));
+asked.then(look).catch((e) => console.warn('[together]', e));
