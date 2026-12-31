@@ -2,7 +2,8 @@
 // cushion, looking at whoever is talking. It only draws; gather.js keeps the room, and the names overhead are its own seats
 // (`el`), which this moves to stand over each figure.
 import * as THREE from '../../vendor/three/three.module.js';
-import { calm, clamp, createFinish, glow, time, turned } from '../places/kit.js';
+import { calm, clamp, createFinish, glow, time } from '../places/kit.js';
+import { cordPaint, tufted, velvet } from '../places/campfire-props.js';
 import { createCampfire } from '../places/campfire-scene.js';
 import { choice, policy } from '../lib/graphics-policy.js';
 import { createPeople } from './people.js';
@@ -11,13 +12,14 @@ const TAU = Math.PI * 2, wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x)), Y =
 const UP = new THREE.Vector3(-0.22, 1, 0.12), SEATED = 1.26, WEDGE = 0.85;
 
 /** Where n people sit: [x, z] each, you first (nearest, on the left), then round behind the fire to the right. */
-export function seatsRound(n, tall = false) {
-  if (n < 1) return [];
+export function seatsRound(count, tall = false) {
+  if (count < 1) return [];
+  const n = count > 1 && count % 2 ? count + 1 : count; // (always an even ring, one place left free: nobody's face is behind the flames)
   const half = n === 1 ? 0.95 : Math.min(tall ? 2.2 : 1.95, 0.72 + n * 0.28) + Math.max(0, n - 14) * 0.035, r = Math.min(4.5, Math.max(1.95, ((n - 1) * 0.98) / (2 * half))), rx = r * (tall ? 0.72 : 1.1), rz = r * (tall ? 1.2 : 0.96);
   // (spaced along the ring, not by angle, so nobody is squeezed where it is flatter)
   const at = (a) => [Math.sin(a) * rx, -Math.cos(a) * rz], run = [0], N = 240;
   for (let i = 1; i <= N; i++) { const [x, z] = at(-half + ((i - 1) / N) * 2 * half), [u, v] = at(-half + (i / N) * 2 * half); run.push(run[i - 1] + Math.hypot(u - x, v - z)); }
-  return Array.from({ length: n }, (_, k) => {
+  return Array.from({ length: count }, (_, k) => {
     if (n === 1) return at(-half);
     const want = (k / (n - 1)) * run[N], i = Math.max(1, run.findIndex((d) => d >= want - 1e-6)), f = (want - run[i - 1]) / (run[i] - run[i - 1] || 1);
     return at(-half + ((i - 1 + f) / N) * 2 * half);
@@ -44,14 +46,14 @@ export async function createFireside({ stage, photoOf, onLost }) {
   const chairs = new Map(); // s -> { el, talk, hand, quiet, cushion, ring, at, face, look }
   const layer = document.createElement('div'); // (people.js would hang its own names here: gather.js has them already)
   const people = createPeople({ scene, camera, lit: world.lit, layer, photoOf, sight: 60, pose });
-  const cushionShape = turned([[0, 0.012], [0.3, 0.004], [0.37, 0.03], [0.405, 0.075], [0.37, 0.12], [0.2, 0.14], [0.03, 0.132], [0, 0.126]], 36, 4), ringShape = new THREE.RingGeometry(0.42, 0.6, 56).rotateX(-Math.PI / 2);
+  const cushionShape = tufted(0.42, 0.15), ringShape = new THREE.RingGeometry(0.42, 0.6, 56).rotateX(-Math.PI / 2);
   const speakers = () => [...chairs].filter(([, c]) => c.talk && !c.quiet);
   let order = '';
 
   function chair(card) {
     const own = [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-f]{6}$/i.test(c || '')) || '#7a3650', color = new THREE.Color(own);
     const hsl = {}; color.getHSL(hsl); color.setHSL(hsl.h, Math.min(0.62, hsl.s), clamp(hsl.l, 0.2, 0.42));
-    const cushion = new THREE.Mesh(cushionShape, new THREE.MeshStandardMaterial({ color, roughness: 0.95 })); cushion.receiveShadow = true;
+    const cushion = new THREE.Mesh(cushionShape.velvet, velvet(`#${color.getHexString()}`, { gold: phone ? 0 : 0.5, seed: 5 + chairs.size })); cushion.receiveShadow = true; cushion.add(new THREE.Mesh(cushionShape.cord, cordPaint()));
     const ring = new THREE.Mesh(ringShape, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uK: { value: 0 } },
       vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'varying vec3 vP; uniform float uK; void main() { float l = (length(vP.xz) - 0.42) / 0.18; gl_FragColor = vec4(vec3(0.32, 1.0, 0.46) * uK * pow(max(1.0 - l, 0.0), 1.6), 1.0); }' }));
@@ -61,7 +63,7 @@ export async function createFireside({ stage, photoOf, onLost }) {
   }
   /** Everyone here, you first: [{ s, pub, card, el, talk, hand, quiet }]. */
   function seat(list) {
-    for (const [s, c] of chairs) if (!list.some((x) => x.s === s)) { scene.remove(c.cushion, c.ring, c.aura); c.cushion.material.dispose(); c.ring.material.dispose(); chairs.delete(s); people.remove(s); }
+    for (const [s, c] of chairs) if (!list.some((x) => x.s === s)) { scene.remove(c.cushion, c.ring, c.aura); c.cushion.material.map.dispose(); c.cushion.material.dispose(); c.ring.material.dispose(); chairs.delete(s); people.remove(s); }
     const tall = innerHeight > innerWidth * 1.15, at = seatsRound(list.length, tall), now = list.map((x) => x.s).join() + tall;
     list.forEach((x, i) => {
       let c = chairs.get(x.s); const fresh = !c;
@@ -74,7 +76,7 @@ export async function createFireside({ stage, photoOf, onLost }) {
       else people.update(x.s, { ...(print !== c.print ? { card: x.card || {} } : {}), ...where });
       c.print = print;
     });
-    if (now !== order) { order = now; reach = Math.max(tall ? 1.5 : 1.95, ...at.map(([x]) => Math.abs(x))); depth = Math.max(1.6, ...at.map(([, z]) => Math.abs(z))); }
+    if (now !== order) { order = now; reach = Math.max(tall ? 1.5 : 1.95, ...at.map(([x]) => Math.abs(x))); depth = Math.max(1.6, ...at.map(([, z]) => Math.abs(z))); world.company(reach, depth); }
   }
   /** Laid over how someone sits: a hand held up, a look toward whoever is talking, a little life while they talk. */
   function pose(p, dt) {
@@ -111,17 +113,25 @@ export async function createFireside({ stage, photoOf, onLost }) {
   // (a drag that began on someone doesn't open them)
   stage.addEventListener('click', (e) => { if (running && moved >= 6 && free(e)) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
   const aim = new THREE.Vector3();
+  // (the bar and the notes lie over the picture: the fire stays in the middle of what they leave free)
+  const over = { right: 0, below: 0, tr: 0, tb: 0, seen: 0 }, room = stage.parentElement;
+  function measure() {
+    const S = stage.getBoundingClientRect(), lap = (q) => { const el = room?.querySelector(q); return el && !el.hidden ? el.getBoundingClientRect() : null; }, bar = lap('.gp-bar'), panel = lap('.gp-panel');
+    over.tb = bar ? clamp(S.bottom - bar.top, 0, S.height * 0.3) : 0; over.tr = panel && panel.width < S.width * 0.6 ? clamp(S.right - panel.left, 0, S.width * 0.6) : 0;
+  }
   function placeCamera(dt) {
-    const W = stage.clientWidth || 1, H = stage.clientHeight || 1, aspect = W / H, k = dt ? Math.min(1, dt * 5) : 1;
-    camera.aspect = aspect; camera.fov = aspect < 0.8 ? 54 : 40;
-    const v = Math.tan((camera.fov * Math.PI) / 360), tilt = aspect < 0.8 ? 0.44 : 0.2 + Math.min(0.12, chairs.size * 0.01);
+    if (!dt || over.seen++ % 4 === 0) measure();
+    const W = stage.clientWidth || 1, H = stage.clientHeight || 1, k = dt ? Math.min(1, dt * 5) : 1; over.right += (over.tr - over.right) * k; over.below += (over.tb - over.below) * k;
+    const free = W - over.right, tall = H - over.below, aspect = free / tall;
+    camera.aspect = W / H; camera.setViewOffset(W, H, over.right / 2, over.below / 2, W, H); camera.fov = aspect < 0.8 ? 54 : 40;
+    const v = Math.tan((camera.fov * Math.PI) / 360), tilt = aspect < 0.8 ? 0.33 : 0.15 + Math.min(0.12, chairs.size * 0.01);
     // (far enough for the whole ring to fit across, the nearest being the widest, and from front to back)
-    const fit = Math.max((reach + 0.42) / (v * aspect) + depth * (aspect < 0.8 ? 0.1 : 0.42), (depth * Math.sin(tilt) + 1.05) / v + depth * 0.5, 4.6);
+    const fit = Math.max((reach + 0.42) / ((v * free) / H) + depth * (aspect < 0.8 ? 0.1 : 0.42), (depth * Math.sin(tilt) + 1.05) / ((v * tall) / H) + depth * 0.5, 4.6);
     for (const n of ['yaw', 'pitch', 'zoom']) eye[n] += (eye['t' + n] - eye[n]) * k;
     eye.dist += (fit * eye.zoom - eye.dist) * k;
     const sway = calm ? 0 : Math.sin(time.value * 0.13) * 0.025, yaw = eye.yaw + sway, pitch = clamp(tilt + eye.pitch, 0.08, 0.85), d = Math.min(eye.dist, 15);
     camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, 0.72 + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
-    aim.set(0, 1.12, 0); camera.lookAt(aim); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    aim.set(0, aspect < 0.8 ? 1.75 : 1.32, 0); camera.lookAt(aim); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
 
   // ---- names over heads ---------------------------------------------------------------------------------------------------------
@@ -142,19 +152,26 @@ export async function createFireside({ stage, photoOf, onLost }) {
     rows.sort((a, b) => a.z - b.z);
     const laid = [];
     rows.forEach((r, i) => {
-      const half = (r.wide || 60) / 2, x = clamp(r.x, half + 6, W - half - 6); let y = Math.max(112, r.y);
-      for (let n = 0; n < 6; n++) { const hit = laid.find((q) => Math.abs(q.x - x) < q.half + half + 3 && Math.abs(q.y - y) < 25); if (!hit) break; y = hit.y - 26; }
-      laid.push({ x, y, half });
+      const half = (r.wide || 60) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(112, r.y);
+      for (let n = 0; n < 6; n++) { const hit = laid.find((q) => Math.abs(q.x - x) < q.half + half + 3 && y < q.y + 25 && y > q.y - q.high + 3); if (!hit) break; y = hit.y - hit.high + 2; }
+      laid.push({ x, y, half, high: r.el.querySelector('.gp-raised') ? 64 : 28, r });
       const st = r.el.style; st.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; st.zIndex = String(30 - i);
       st.setProperty('--bw', `${Math.round(r.high * 0.8)}px`); st.setProperty('--bh', `${Math.round(r.high)}px`); st.setProperty('--by', `${(r.y - y).toFixed(1)}px`); st.setProperty('--bx', `${(r.x - x).toFixed(1)}px`);
     });
+    // (what someone wrote stays inside the picture, and above any name or hand it would cover)
+    for (const q of laid) {
+      const word = q.r.el.querySelector('.gp-word'); if (!word) continue;
+      const w = word.offsetWidth / 2, h = word.offsetHeight, x = clamp(q.x, w + 8, Math.max(w + 8, W - over.right - w - 10)); let low = q.y - q.high - 6;
+      for (let n = 0; n < 4; n++) { const hit = laid.find((o) => o !== q && Math.abs(o.x - x) < o.half + w && o.y > low - h && o.y - o.high < low); if (!hit) break; low = hit.y - hit.high - 4; }
+      low = Math.max(low, h + 74); word.style.setProperty('--wx', `${(x - q.x).toFixed(1)}px`); word.style.bottom = `${(q.y - low).toFixed(1)}px`;
+    }
   }
 
   // ---- the loop -------------------------------------------------------------------------------------------------------------------
   const finish = createFinish(renderer, world.finish);
   function fit() {
     const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
-    renderer.setPixelRatio(governor.ratio(devicePixelRatio || 1, W, H)); renderer.setSize(W, H, false); world.setView(renderer.domElement.height);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, governor.ratio(devicePixelRatio || 1, W, H) * (governor.adaptive ? (phone ? 1.5 : 1.3) : 1))); renderer.setSize(W, H, false); world.setView(renderer.domElement.height);
   }
   let running = false, started = false, last = 0, frames = 0, ask = 0;
   function tick(dt) {

@@ -266,9 +266,9 @@ if (top) new ResizeObserver(() => document.body.style.setProperty('--g-bar', `${
 function repaint(pub) { for (const [s, el] of seats) if (el.dataset.pub === pub) el.children[1].replaceChildren(face(pub === me().pub ? G.publicCard() : people.get(s)?.card, pub, 84)); paintSeats(); if (panel === 'people') paintPeople(); }
 function float(s, glyph) { const el = seats.get(s); if (!el || !glyph) return; const f = h('span.gp-float', { text: glyph, 'aria-hidden': 'true' }); el.append(f); setTimeout(() => f.remove(), 2400); }
 function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySelector('.gp-word')?.remove(); const p = h('p.gp-word', { text, 'aria-hidden': 'true' }); el.append(p);
-  // (kept inside the picture)
+  // (kept inside the picture; the 3D view sees to its own)
   const r = p.getBoundingClientRect(), st = $('gp-stage').getBoundingClientRect(), off = Math.max(0, st.left + 8 - r.left) - Math.max(0, r.right - st.right + 8);
-  if (off) p.style.marginLeft = `${off}px`;
+  if (off && document.body.dataset.look !== '3d') p.style.marginLeft = `${off}px`;
   setTimeout(() => p.remove(), 3500 + Math.min(5000, text.length * 60)); }
 
 // ---- the 3D view --------------------------------------------------------------------------------------------------------------
