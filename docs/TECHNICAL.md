@@ -398,6 +398,18 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   reads it back. `world/src/together/people.js` dresses a copy of the starter man in it with avatar.js's `makeBody`
   (flattened to paint in the meadow, which has no lamps). Everyone else walks as Lumina's body in their own colours.
 
+## A small planet (`world/planet.html`)
+- **Code** in `world/src/planet/`: `plan.js` the recipe (size, where things stand, height of the ground), `ground.js` ground, lake, fall and bridge,
+  `cubes.js` cube building and the one paint, `models.js` every cube-built thing, `life.js` people, giant, balloons, lights, `sky.js`, `suit.js`,
+  `me.js` walking on a ball, `tide.js` the breath, `sounds.js`, `main.js` the page. Everything is made in the page from seeds; there are no model files.
+- **Whoever walks stays at the top of the picture and the planet turns under them**, so figures, cloth and camera work as on flat ground.
+  `way` is a direction from the middle of the planet; `chart` is metres from the landing place.
+- **Walking together**: `attach()` takes `world` (from `placing(me)`), which says where a place on the planet is in the picture now and which way is up
+  there, and `wear`, to dress a friend's figure (the suit). Places go over the line in the planet's own axes. While someone sits, `v` is how full
+  their breath is (0 to 10), so the room server needed no change. `invite()` on the returned api makes a private circle and shares its link.
+- **Saved**: `garden-planet-v1` (which way the suit is worn).
+- `?shot=1` stops the clock: `window.__planet.tick(seconds)` moves it on by hand, for pictures and tests.
+
 ## Garden Chat, friends and friend links (optional)
 - **chat.html** (chat.js, chat.css): the Campfire Circle (open to everyone, with Report), private circles by code, and
   sealed chats with friends. Rooms run on the room server in `server/` (Cloudflare), places `chat` and `dm`.
