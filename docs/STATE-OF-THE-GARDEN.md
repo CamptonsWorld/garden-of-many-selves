@@ -1,5 +1,46 @@
 # State of the Garden
 
+**1 Jan 2027 · Programs for creators (in a pull request, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
+with guides that open at each level.
+- `programs.html`: a free start and four programs (Seed, Root, Bloom, Grove), and a free page to fill in and print, *Five plain sentences*. What changes is in
+  `programs-data.js`. Each price is null and each `open` is false until the team settles them. Nothing links to the page yet.
+- `guide.html`: where someone with a private code reads their guides. The guides are **never kept in this repository**. They come from the team's private desk
+  (`window.GARDEN_DESK` in `desk-data.js`) as `POST /pass` and `POST /guide`. The code stays in the tab and never goes in an address.
+- The buttons go to `join-in.html`, the join form. Not yet tried: a real phone, Safari.
+
+**1 Jan 2027 · Take part, and the Garden's desk (on `dev`, not live).** Asked for by the team: one short form for creators, teachers, friends,
+land and gatherings, pages that explain what we're doing, and a private dashboard where AI sorts and a person approves.
+- **The pages**: `take-part.html` (eight ways in), `join-in.html` (the form: three short steps), `projects.html` (here now, being made, hoped for)
+  and `privacy.html` (the site's first). Words live in `ways-data.js` and `projects-data.js`. In the Menu, on the home page and under `roots.html`.
+- **The desk** (`desk/`, its own Cloudflare Worker): Today, People, Approvals, To do, Programs, Money, Team, behind passkeys. AI sums up and
+  drafts without seeing names or contact details. Nothing is sent, accepted or moved forward until someone who may approve says yes.
+- **The paid programs** (`programs.html`, `guide.html`) are their own piece of work and use the desk for who has joined, codes and guides.
+- **Before it goes live**: the team's yes; the `DESK_SETUP_CODE` secret; a first owner's passkey (the form stays closed until then); the legal name on
+  `privacy.html` and a lawyer's look at it; who looks after which way in. Then add a line to `garden-news.json`.
+- Not yet tried: a real phone, Safari, the real AI (tests use a stand-in). See `desk/README.md`.
+
+**1 Jan 2027 · The Forum (on dev, not live: the team wants the live site kept as it is for now).** Asked for by the team: a place where people can post and talk among themselves.
+- **`forum.html`**: topics and answers that stay, in seven areas (Say hello, Around the Garden, Practices and reflections, Things we make, For creators,
+  Gatherings, Ideas for the Garden). Search, reactions, follow, share, change and take back. Garden Chat stays the main chat: **Talk about it live** opens a
+  talk beside a topic in Garden Chat, and that talk leads back to the topic.
+- **Anyone can read; joining with a name lets you write.** Before the first post each person agrees to the house rules and says they are 18 or over (nothing checks it).
+- **No photos.** Links are welcome, and a link from someone you haven't added names the site before it opens.
+- **Reports**: three from different people in different places hide a post and rest its writer for a day, until a keeper has looked. Keepers have a page at
+  `forum.html?keeper`. **Nobody is named as a keeper yet**: until someone is, reports wait and a hidden post stays hidden.
+- Found in the chat list, the Menu, the home page, the footer and your profile. The Bell has a switch for answers, off until someone turns it on.
+- Not yet tried: a real phone, Safari. `privacy.html` covers it. Free server limits are in `server/README.md`.
+
+**1 Jan 2027 · Easy on a phone (live, PR 73).** Asked for by the team: easy to save to the Home Screen, chats
+that are easy to come back to, and simple navigation on phones.
+- **A bar at the bottom of every painted page** on phones: Map, Atlas, Chat, Tending and You (or Join). The top bar keeps the name, the sound
+  and the Menu. It steps aside while someone types, in an open conversation and at a fire. The story scenes and 3D places keep their own controls.
+- **Keep the Garden on my phone**: one tap on Android, three pictured steps on iPhone. It is in the Menu, the chat list, the home page, the hearth and the first
+  steps; the card goes away for good when someone closes it. On an iPhone the app starts with empty storage, so the name, friends, chats and (when they fit)
+  pages are handed over from Safari on the phone itself, never through a server. If that can't work, people are pointed to their Garden file.
+- **Chat comes back to where you were**: it opens on your list of chats on a phone, and the last chat on a computer. The phone's Back goes from a chat to the list.
+- **Private circles keep their last 200 messages for 30 days**, like the Campfire Circle (it was 40 for six hours). Someone who joins with the link can read them.
+- Code: `ui/garden-app.js`. Not yet tried: a real iPhone or Android phone. The handover relies on iOS 17.2 or later copying cookies to the new app.
+
 **1 Jan 2027 · Garden Chat can do what the Telegram group did (live, PR 70).** Asked for by the team.
 - **Photos** in private circles and between friends, not in the open Campfire Circle until someone looks after it (decided by the team;
   `OPEN_PHOTOS` in `server/wrangler.jsonc` turns them on there). They are made smaller and lose their location data in the browser before they're sent, and one
@@ -243,7 +284,9 @@ campaign are built but **parked** in `drafts/`.
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-head,avatar-form,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
+| **Take part and the desk** | The form, the pages that explain the work, privacy; the team's private dashboard | `take-part.*`, `join-in.*`, `projects.html`, `privacy.html`, `{ways,projects,desk}-data.js`, `desk/`, `.github/workflows/desk.yml` | `desk/README.md` |
 | **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
+| **The Forum** | Topics and answers that stay, reports and the keepers' page | `forum.*`, `forum-data.js` (the areas and the house rules), `server/src/forum.js` | `server/README.md`, TECHNICAL "The Forum" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
@@ -259,6 +302,7 @@ something visitors would care about goes live.
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room, the Garden's main chat.
   **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
+- **The Forum** = topics that stay (`forum.html`). **A topic**, its **answers**, an **area**. **A keeper** = a person who looks after the Forum.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
@@ -271,15 +315,16 @@ something visitors would care about goes live.
 Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
 `garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
-`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
+`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
 ## Open
 
 **Decisions for the team**
+- Who looks after the Forum (at least one person; two is better), and who reads reports from the main chat.
 - Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.

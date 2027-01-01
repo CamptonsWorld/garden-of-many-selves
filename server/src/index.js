@@ -4,8 +4,8 @@
 // The room asks the visitor to sign a fresh challenge with the key behind their profile (Ed25519, made at random in their browser), so nobody can use someone else's
 // Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
 // messages (with replies, reactions and "is writing"), and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
-// own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
-// messages (and the pictures beside them) for a few hours, and its open room, the Garden's main chat, for a month. A quiet room hibernates and costs nothing.
+// own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last
+// messages (and the pictures beside them) for a month. A quiet room hibernates and costs nothing.
 //
 // Friends: someone may put their public card in the Garden's directory under a short name (gardenofmanyselves.com/u/<name>),
 // and everyone has a door, kept by a Door object for their key, where friends knock (a friend request, a yes) and where a
@@ -22,16 +22,18 @@
 // maker opened to everyone is listed on the Board while people are in it.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
+import { Forum, forum } from './forum.js';
 
-export { Bell };
+export { Bell, Forum };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
-const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory, in its circles)
+const KEEP_LAST = 40, KEEP_HOURS = 6; // (the words typed at a fire, and a note left anywhere else)
 // (the Campfire Circle is the Garden's main chat: it has more seats than a place to walk in, and remembers more, for longer)
-const MAIN = 'chat~open~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
+// (a private circle remembers as much, for as long, so people find their chat again)
+const MAIN = 'chat~open~', CHAT = 'chat~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
 const DM_LAST = 200, DM_DAYS = 30; // (a private chat's memory: sealed boxes only)
 const WORDS_MAX = 1000; // (a message in Garden Chat; in the places people walk, 200)
 // Photos in Garden Chat: made small by the browser that sends them, kept apart from the messages, and given only to whoever asks
@@ -48,6 +50,7 @@ const HUSH_REPORTS = 3, HUSH_HOURS = 24;
 const KIN_LAST = 60, KIN_HOURS = 14 * 24, KIN = /^k[0-9a-f]{24}$/;
 const keeps = (room) => room?.startsWith('chat~') || room?.startsWith('kin~');
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
+const isPic = (v) => typeof v === 'string' && v.length <= PIC_MAX && PIC.test(v);
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const BOND_DAYS = 100; // (a familiar's bond lasts at most this long, then its person renews it)
@@ -86,6 +89,7 @@ export default {
       if (request.method !== 'GET' || !cors['access-control-allow-origin']) return json({ error: 'this page may not ask' }, 403);
       return json(await env.ROOMS.get(env.ROOMS.idFromName(MAIN + 1)).glance(), 200, { ...cors, 'cache-control': 'no-store' });
     }
+    if (/^\/forum(\/|$)/.test(url.pathname)) return forum(request, env, url, cors, { signed, cardOf, placeOf, wordsOf, WORD, json, hushPlaces, isPic });
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
     if (url.pathname.startsWith('/bell/')) {
@@ -590,10 +594,10 @@ export class Room extends DurableObject {
     }
   }
   /** Photos go in circles and between friends. The main chat takes them only when OPEN_PHOTOS is "yes" (wrangler.jsonc). */
-  photosIn(room) { return !room?.startsWith(MAIN) || this.env.OPEN_PHOTOS === 'yes'; }
+  photosIn(room) { return !(room?.startsWith(MAIN) || isTalk(room)) || this.env.OPEN_PHOTOS === 'yes'; }
   /** A photo sent with a message: kept under the message's id, or refused (false) with the reason. */
   async shot(ws, a, { id, photo }) {
-    const main = a.room.startsWith(MAIN), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
+    const main = a.room.startsWith(MAIN), chat = a.room.startsWith(CHAT), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
     const w = Math.round(Number(photo?.w)), h = Math.round(Number(photo?.h)), data = photo?.data;
     if (!MID.test(id || '') || !(w > 0 && w <= 4000 && h > 0 && h <= 4000) || typeof data !== 'string') return no('photo');
     if (dm ? data.length > SHOT_BOX_MAX || !SHOT_BOX.test(data) : data.length > SHOT_MAX || !SHOT.test(data)) return no('photo');
@@ -602,7 +606,7 @@ export class Room extends DurableObject {
     if (list.some((x) => x.id === id) || (await this.recent(a.room)).some((m) => m.id === id)) return no('photo');
     // (in the main chat the count is for the place they write from as well, so a new name doesn't begin it again)
     if (list.filter((x) => now - x.at < 3600e3 && (x.pub === a.pub || (main && a.from && x.from === a.from))).length >= (main ? SHOTS_HOUR.main : SHOTS_HOUR.other)) return no('many');
-    const hours = dm ? DM_DAYS * 24 : main ? MAIN_DAYS * 24 : KEEP_HOURS;
+    const hours = dm ? DM_DAYS * 24 : chat ? MAIN_DAYS * 24 : KEEP_HOURS;
     await this.ctx.storage.put({ ['shot:' + id]: data, shots: [...list, { id, pub: a.pub, from: a.from || '', at: now, until: now + hours * 3600e3 }] });
     return { w, h, ...(photo.words === true ? { words: true } : {}) };
   }
@@ -683,22 +687,22 @@ export class Room extends DurableObject {
     const dm = !!(await this.ctx.storage.get('pair'));
     const hours = dm ? DM_DAYS * 24 : room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
     const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3, pages = Date.now() - NOTE_DAYS * 864e5;
-    // (a page of notes stays as long as the notes would. In the main chat, only what was written since it began to remember
+    // (a page of notes stays as long as the notes would. In Garden Chat, only what was written since a room began to remember
     // for a month is kept that long: earlier words were written when the page said six hours)
     const month = Date.now() - MAIN_DAYS * 864e5;
     return keep.filter((m) => m.at > (m.note ? pages : m.long ? month : since));
   }
   async keep(m, room) {
     const dm = !!(await this.ctx.storage.get('pair'));
-    const main = !!room?.startsWith(MAIN);
-    if (main) m.long = true;
-    const was = await this.recent(room), most = dm ? DM_LAST : main ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
+    const chat = !!room?.startsWith(CHAT);
+    if (chat) m.long = true;
+    const was = await this.recent(room), most = dm ? DM_LAST : chat ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
     const all = [...was, m], words = new Set(all.filter((x) => !x.note).slice(-most)), notes = new Set(all.filter((x) => x.note).slice(-10));
     const list = all.filter((x) => words.has(x) || notes.has(x));
     while (list.length > 1 && JSON.stringify(list).length > KEPT_MAX) list.splice(0, 10);
     await this.ctx.storage.put('recent', list);
     await this.letGo(list);
-    if (main) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
+    if (chat) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
     if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
   /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */
@@ -777,7 +781,9 @@ export class Board extends DurableObject {
 }
 
 /** A private or named circle of Garden Chat, which may have a name, notes and a timer (the open Campfire Circle has none). */
-const isGroup = (room) => !!room?.startsWith('chat~') && !room.startsWith('chat~open~');
+const isGroup = (room) => !!room?.startsWith('chat~') && !room.startsWith('chat~open~') && !isTalk(room);
+/** The live talk beside a forum topic (circle topic-<id>): anyone who reads the topic may come, so it has no host and no photos. */
+const isTalk = (room) => /^chat~topic-[a-z0-9]{10}~/.test(room || '');
 /** A page sealed with a key (both as base64url), and opened again: null when the key isn't the one. */
 async function seal(k, text) {
   const iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['encrypt']);
@@ -984,8 +990,8 @@ async function friends(request, env, url, cors) {
   return json(r.body, r.status, cors);
 }
 /** A signed body's signer and data, when the signature is good and fresh (five minutes either way). */
-async function signed(body, path) {
-  if (!body || !PUB.test(body.pub || '') || !SIG.test(body.sig || '') || typeof body.data !== 'string' || body.data.length > 20000) return null;
+async function signed(body, path, most = 20000) {
+  if (!body || !PUB.test(body.pub || '') || !SIG.test(body.sig || '') || typeof body.data !== 'string' || body.data.length > most) return null;
   const t = Number(body.t);
   if (!Number.isFinite(t) || Math.abs(Date.now() - t) > 300e3) return null;
   try {

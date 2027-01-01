@@ -13,7 +13,7 @@ const joined=()=>{try{return typeof JSON.parse(get("garden-profile-v1"))?.pub===
 const beside=()=>in3d||innerWidth>=900&&innerHeight>=480&&page!=="chat"&&page!=="gather";
 function paint(){
  const fresh=!dock&&page!=="chat"&&joined()&&news.at>(+get(SEEN)||0);
- btn.classList.toggle("fresh",fresh);btn.setAttribute("aria-label","Garden Chat"+(fresh?", new messages":""));
+ for(const b of [btn,document.querySelector(".g-chat-tab")]){b?.classList.toggle("fresh",fresh);b?.setAttribute("aria-label","Garden Chat"+(fresh?", new messages":""))}
  if(beside())btn.setAttribute("aria-expanded",String(!!dock));else btn.removeAttribute("aria-expanded");
  btn.title=news.here?(news.here===1?"Someone is":news.here+" people are")+" by the fire in Garden Chat":"Garden Chat"}
 async function look(){

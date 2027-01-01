@@ -1,5 +1,7 @@
 // The Garden's service worker. It does one thing: shows the Garden Bell's notifications (see ui/garden-bell.js and
 // server/src/bell.js) and opens the right page when one is tapped. It caches no pages, so the site is always the live one.
+// It also answers one address itself, carry/, which no server has: a blank page from which a Garden just put on an iPhone's
+// Home Screen picks up what Safari handed it (see ui/garden-app.js). Nothing asked of that address ever leaves the phone.
 // A bell carries only its kind and, for chat, who wrote and where. The words of the notification are written here.
 const ICON = 'ui/icon-192.png';
 const DAWN = 'What do you need to feel supported today? One word is a whole page.';
@@ -7,6 +9,11 @@ const DUSK = 'What can you set down before rest? One word is a whole page.';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url), at = new URL('carry/', self.registration.scope);
+  if (u.origin === at.origin && u.pathname === at.pathname) e.respondWith(new Response('<!doctype html><title>Garden</title>', { headers: { 'content-type': 'text/html' } }));
+});
 
 // (what the hearth page left for the bell: the familiar's name, so a bell can come from them)
 async function me() {
@@ -45,6 +52,13 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     url = `chat.html${handle || pub ? `?friend=${handle || pub}` : ''}`;
     tag = `dm-${handle || pub}`;
     await note({ k: 'dm', from, handle: handle || pub });
+  } else if (d.k === 'forum') {
+    const topic = /^[a-z0-9]{10}$/.test(d.topic || '') ? d.topic : '';
+    title = `${from} answered you`;
+    body = 'In the Garden Forum.';
+    url = `forum.html${topic ? `?t=${topic}` : ''}`;
+    tag = `forum-${topic}`;
+    await note({ k: 'forum', from, topic });
   } else if (d.k === 'kin') {
     title = `${from} left you a note`;
     body = '✦ AI familiar. Your hearth has it.';
@@ -54,7 +68,9 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     title = 'The Garden Bell is on';
     body = 'It rings only for what you chose. You can quiet it any time on your hearth page.';
   }
-  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' });
+  // (a light on the app's own icon when someone wrote; chat.js puts it out)
+  if (d.k === 'chat' || d.k === 'dm') await self.navigator.setAppBadge?.().catch(() => {});
+  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' || d.k === 'forum' });
 })()));
 
 self.addEventListener('notificationclick', (e) => {

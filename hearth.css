@@ -105,9 +105,6 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .hh-install{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(157,140,240,.11);border:1px solid rgba(157,140,240,.4);font-size:16px;color:#e8dfca}
 .hh-install p{margin:0 0 8px}
 .hh-install-t{display:flex;align-items:center;gap:8px;font-size:17.5px;color:#fff3d6}
-.hh-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
-.hh-steps li{display:flex;align-items:flex-start;gap:10px;counter-increment:s}
-.hh-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:2px;border-radius:50%;background:#c9b8ff;color:#1a1530;font:600 13px/1 system-ui,sans-serif}
 .hh-ic{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(6,15,11,.55);border:1px solid rgba(201,184,255,.35)}
 .hh-ic svg{width:18px;height:18px;fill:none;stroke:#e5dcff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hh-ic svg circle{fill:#e5dcff;stroke:none}

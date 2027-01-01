@@ -33,7 +33,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 const PAGE={
  moonlight:{art:"moon-room",scene:"night"},
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},forum:{art:"cove-circle",dim:1,scene:"water"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  den:{scene:"forest"},cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -223,6 +223,7 @@ const Menu=(()=>{let el,lastFocus;
  const groups=()=>[
   ["Start here",[
    {href:"chat.html",img:thumb("campfire","room"),name:"Garden Chat",line:"Where everyone in the Garden talks. Your friends and private circles are here too."},
+   {href:"forum.html",img:asset("art/cove-room-small.webp"),name:"The Forum",line:"Topics and answers that stay. Ask, say hello, show what you make."},
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
@@ -257,6 +258,11 @@ const Menu=(()=>{let el,lastFocus;
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]],
+  ["Take part",[
+   {href:"take-part.html",img:thumb("campfire","path"),name:"The ways in",line:"Make, teach, offer a place, lend a hand or be a friend."},
+   {href:"join-in.html",img:thumb("library","path"),name:"Tell us about you",line:"Three short steps, and a person writes back."},
+   {href:"projects.html",img:thumb("sun","aerial"),name:"Our projects",line:"What\u2019s here, what\u2019s being made and what we hope for."},
+   {href:"privacy.html",img:thumb("moon","path"),name:"Privacy",line:"What we keep, for how long, and how to take it back."}]],
   ["What the Garden gives back",[
    {href:"roots.html#money",img:thumb("self","room"),name:"Where money goes",line:"The path we plan for every session, sale and gift."},
    {href:"roots.html#world",img:asset("art/photos/bee-small.webp"),name:"The work outside",line:"Bees, seeds, wetlands and our own footprint."},
@@ -288,6 +294,10 @@ const Menu=(()=>{let el,lastFocus;
    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
    e.preventDefault();close();location.hash="#meet-lumina";location.reload();
   };
+  // (on a phone: the way to keep the Garden on the Home Screen, ui/garden-app.js)
+  const app=window.GardenApp;if(app&&!["installed","desktop"].includes(app.state())){const k=document.createElement("button");k.type="button";k.className="g-menu-keep";
+   k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 7v6M9 10.5l3 3 3-3M10.5 18.5h3"/></svg><span><b>Keep the Garden on my phone</b><small>Open it from your Home Screen, like an app.</small></span>';
+   k.onclick=()=>{close();app.open()};el.querySelector(".g-menu-body").prepend(k)}
   const tl=el.querySelector(".g-tools");tl.append(soundButton());const x=document.createElement("button");x.type="button";x.className="g-icon-btn";x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="g-lbl">Close</span>';x.onclick=close;tl.append(x);
   el.addEventListener("click",e=>{
    if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return;
@@ -296,7 +306,7 @@ const Menu=(()=>{let el,lastFocus;
   });
   el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.append(el);soon(el);
  }
- addEventListener("garden-profile",()=>{if(el&&!el.classList.contains("open")){el.remove();el=null}});
+ for(const t of ["garden-profile","garden-install"])addEventListener(t,()=>{if(el&&!el.classList.contains("open")){el.remove();el=null}});
  function open(){if(!el)build();lastFocus=document.activeElement;el.classList.add("open");document.body.style.overflow="hidden";Sound.ui("open");setTimeout(()=>{if(el?.classList.contains("open"))el.querySelector(".g-card")?.focus({preventScroll:true})},60)}
  function close(){el.classList.remove("open");document.body.style.overflow="";lastFocus?.focus?.({preventScroll:true})}
  return{open,close};
@@ -718,6 +728,8 @@ addEventListener("click",e=>{
 try{if(!window.GardenCoins&&!document.querySelector('script[src*="garden-coins.js"]')&&window.parent===window){const s=document.createElement("script");s.src=asset("ui/garden-coins.js");s.defer=true;document.head.append(s)}}catch{}
 /* the Garden Bell (ui/garden-bell.js): once someone has turned it on, any page tells it when today's tending is kept */
 try{if(!window.GardenBell&&JSON.parse(localStorage.getItem("garden-bell-v1"))?.on){const s=document.createElement("script");s.src=asset("ui/garden-bell.js");s.defer=true;document.head.append(s)}}catch{}
+/* the phone's bottom bar and the Home Screen (ui/garden-app.js): a page that doesn't name them itself gets them here */
+try{if(!window.GardenApp&&!document.querySelector('script[src*="garden-app.js"]')&&window.parent===window){const c=document.createElement("link");c.rel="stylesheet";c.href=asset("ui/garden-app.css");const s=document.createElement("script");s.src=asset("ui/garden-app.js");document.head.append(c,s)}}catch{}
 window.Garden={sound:Sound,setArt,lumina:Lumina,menu:Menu,toast,go,fireflies,places:PLACES,thumb,asset,tools,soundButton};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

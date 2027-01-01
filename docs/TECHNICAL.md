@@ -83,6 +83,12 @@ kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-C
 `<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
 `ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
 
+## Take part (1 Jan 2027)
+
+`take-part.html` and `projects.html` are plain HTML; `take-part.js` fills in the ways (`ways-data.js`) and projects (`projects-data.js`). `join-in.html?way=land`
+starts with a way chosen, and `&program=seed` remembers which program someone asked about. A half-written form stays in the tab (`garden-take-part-draft`, sessionStorage).
+It goes to the desk named in `desk-data.js`, and the browser keeps a private key to it, so someone can see it or take it back (`#sent`). The desk: `desk/README.md`.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
@@ -139,7 +145,7 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
 - **Your first steps, and a way in from everywhere (19 Dec 2026)**: first-steps.html (+first-steps.js/css) is the
   sign-up path, seven unhurried steps that each use what already exists: you (`GardenProfile.joinForm`), your figure
   (the Wardrobe, and `walker` in garden-character-v1), your familiar (`familiar` in the same), the Garden Bell and
-  the Home Screen (`GardenBell.installState/install`; the Bell's switches stay on hearth.html#bell), your friend
+  the Home Screen (`GardenApp.state/open`; the Bell's switches stay on hearth.html#bell), your friend
   link (ui/friends.js `myHandle`), an AI familiar (familiar.html) and Save my Garden file. Every step can be left
   for later; a step with something kept wears a small leaf and nothing is counted. It keeps only where you were
   (localStorage `garden-first-steps-v1`: `{ at }`) and takes `?back=` like profile.html.
@@ -215,6 +221,11 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   from the rooms. It makes its own VAPID key, so no secret is needed. It is only ever told "today's dawn
   is kept", never what was written; chat bells carry who and where, never the words. Tests:
   server/test/bell.test.mjs (a pretend push service opens each bell).
+- **On a phone (1 Jan 2027)**: ui/garden-app.js (+css, `window.GardenApp`), on every painted page with the shared top bar. It makes the
+  bottom bar (760px and narrower; `--tabs` is its height, for anything fixed to the bottom) and the Home Screen panel (`open()`), which the
+  Menu, hearth and first steps use. A page shows the quiet card with `<div data-g-install></div>`. On an iPhone, `pack()` puts the saves into
+  cookies with the path `carry/` while the panel is open and `arrive()` takes them in on the app's first start; sw.js answers `carry/`
+  itself, so they never go to a server. iOS copies cookies, and nothing else, to a new Home Screen app. Chat bells also set the app icon's badge.
 - **Threshold (index.html)**: rebuilt to match the reference look. Emblem + Cinzel wordmark, Enter and
   Menu top right, title in the arch, glowing orb, ornate path buttons, fireflies. "Enter" zooms through
   the arch into the map.
@@ -407,6 +418,13 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
 
+## The Forum (optional)
+- **forum.html** (forum.js, forum.css, forum-data.js): one page, moved about with `history`: `?area=`, `?t=` (a topic), `?new`, `?q=`, `?p=` (what someone
+  has written), `?view=following`, `?keeper`. Words are always set as text. Everything is fetched from `/forum` on the room server.
+- Writing goes through `ready()`: join first, then the house rules once. An unfinished post stays in `garden-forum-v1`, as do the topics someone follows.
+- **The live talk** is the Garden Chat circle `topic-<id>` (`isTalk` in chat.js and the server): no maker, no fire, no photos, and a way back to the topic.
+- Add or rename an area in `forum-data.js` and in `AREAS` in `server/src/forum.js`; ids never change once used.
+
 ## The Garden Party (optional)
 - **gather.html** (gather.js, gather.css): `?circle=<code>` goes straight to a group, `?fire` to the Campfire Circle, and without
   either it lists the fires. It joins the same room as chat.html (place `chat`), so one person is in only one of the two at a
@@ -458,3 +476,8 @@ ui/world-tex.js is art/world.webp as base64; regenerate it if that painting chan
 
 All saved data (journal, flowers, quests, intentions, visited places) uses the same localStorage keys as
 before, so nothing a visitor saved is lost.
+
+## Creator programs (`programs.html`, `guide.html`)
+
+`programs.js` draws the levels from `programs-data.js` (`price`: null, 0 or a number; `from: true` and `per: "a quarter"` change how it reads). `guide.js` reads a
+guide in Markdown and draws only headings, lists, tick boxes, tables, quotes, bold, italics and https links, all as text, never as HTML. Both print on white paper.
