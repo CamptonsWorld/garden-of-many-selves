@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Tell the Garden of Many Selves how you’d like to take part. Three short steps.">
+<title>Tell us about you · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="roots.css"><link rel="stylesheet" href="take-part.css">
+<script defer src="ui/garden-ui.js"></script><script defer src="desk-data.js"></script><script defer src="ways-data.js"></script><script defer src="join-in.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+</head>
+<body class="tp ji">
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="index.html">Home</a><a class="button" href="map.html">Map</a></nav></header>
+<main class="g-norev">
+<div class="ji-wrap">
+<noscript><p class="ji-card r-soft">This form needs JavaScript. You can also find us in Garden Chat.</p></noscript>
+
+<form class="ji-card r-soft" id="ji" novalidate hidden>
+ <div class="ji-top"><p class="ji-count" id="ji-count" aria-live="polite">Step 1 of 3</p><div class="ji-bar" aria-hidden="true"><i></i><i></i><i></i></div></div>
+
+ <section data-step="1" aria-labelledby="s1">
+  <h1 id="s1" tabindex="-1">How would you like to take part?</h1>
+  <p class="ji-sub">Choose up to three.</p>
+  <div class="ji-ways" id="ji-ways" role="group" aria-labelledby="s1"></div>
+ </section>
+
+ <section data-step="2" aria-labelledby="s2" hidden>
+  <h1 id="s2" tabindex="-1">Tell us a little</h1>
+  <p class="ji-sub">A line or two is plenty.</p>
+  <p class="ji-asked" id="ji-asked" hidden></p>
+  <div id="ji-asks"></div>
+  <div id="ji-creative" hidden>
+   <fieldset class="ji-now"><legend>Where are you with it now?</legend>
+    <label><input type="radio" name="now" value="starting"><span>Just starting</span></label>
+    <label><input type="radio" name="now" value="making"><span>I’ve made a few things</span></label>
+    <label><input type="radio" name="now" value="running"><span>It’s already running</span></label>
+   </fieldset>
+   <label class="ji-check"><input type="checkbox" id="ji-help"><span>I’d like help starting or growing this as my work</span></label>
+  </div>
+ </section>
+
+ <section data-step="3" aria-labelledby="s3" hidden>
+  <h1 id="s3" tabindex="-1">How do we write back?</h1>
+  <p class="ji-sub">We only use this to answer you.</p>
+  <div class="ji-field"><label for="ji-name">Your name</label><input id="ji-name" name="name" maxlength="80" autocomplete="name" required></div>
+  <div class="ji-field"><label for="ji-contact">Your email, or another way to reach you</label><input id="ji-contact" name="email" maxlength="160" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required></div>
+  <div class="ji-field" id="ji-place-box" hidden><label for="ji-place">Your nearest town <small>if you’d like to say</small></label><input id="ji-place" maxlength="120" autocomplete="address-level2"></div>
+  <div class="ji-trap" aria-hidden="true"><label>Leave this empty <input id="ji-website" tabindex="-1" autocomplete="off"></label></div>
+  <label class="ji-check"><input type="checkbox" id="ji-ok"><span>I’m 18 or older, and the Garden’s team may read this and write back.</span></label>
+  <p class="ji-fine">An AI tool sorts and sums up your answers without your name, your town or how to reach you. People make every decision. You can take it all back at any time. <a href="privacy.html" target="_blank" rel="noopener">How we keep it</a></p>
+ </section>
+
+ <p class="ji-oops" id="ji-oops" role="alert"></p>
+ <div class="ji-acts"><button class="button" type="button" id="ji-back" hidden><i class="i-back" aria-hidden="true"></i> Back</button><button class="button primary" type="submit" id="ji-next">Next</button></div>
+</form>
+
+<section class="ji-card r-soft ji-say" id="ji-closed" hidden>
+ <h1 tabindex="-1">The form isn’t open yet</h1>
+ <p>We’re getting ready to read what you send. Until then, come and say hello in Garden Chat.</p>
+ <div class="r-acts"><a class="button primary" href="chat.html">Open Garden Chat</a><a class="button" href="take-part.html">See the ways in</a></div>
+</section>
+
+<section class="ji-card r-soft ji-say" id="ji-done" hidden>
+ <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 58V30"/><path d="M32 36c-12 1-19-5-19-15 11-1 18 5 19 15z"/><path d="M32 30c0-12 6-20 19-21 1 13-6 21-19 21z"/></svg>
+ <h1 tabindex="-1">Thank you, <span id="ji-who"></span></h1>
+ <p>It’s with us now. A person will read it and write back to you.</p>
+ <div class="r-acts"><a class="button primary" href="chat.html">Say hello in Garden Chat</a><button class="button" type="button" id="ji-see">See what you sent</button></div>
+</section>
+
+<section class="ji-card r-soft" id="ji-mine" hidden>
+ <h1 tabindex="-1">What you sent us</h1>
+ <p class="ji-sub" id="mine-state"></p>
+ <dl id="mine-list"></dl>
+ <div class="ji-keep"><p>This browser remembers it. To open it somewhere else, keep this private link.</p><button class="button" type="button" id="mine-link">Copy my private link</button></div>
+ <p class="ji-oops" id="mine-oops" role="status"></p>
+ <div class="ji-acts"><button class="button" type="button" id="mine-remove">Take it back</button><a class="button primary" href="take-part.html">Done</a></div>
+ <div class="ji-sure" id="mine-sure" hidden><p>This removes your answer and how to reach you. We can’t bring it back.</p><div class="r-acts"><button class="button" type="button" id="mine-no">Keep it</button><button class="button primary" type="button" id="mine-yes">Yes, remove it</button></div></div>
+</section>
+
+<section class="ji-card r-soft ji-say" id="ji-gone" hidden><h1 tabindex="-1">It’s gone</h1><p id="gone-line">Your answer and how to reach you have been removed. You’re always welcome back.</p><div class="r-acts"><a class="button primary" href="map.html">Back to the Garden</a></div></section>
+<p class="ji-before" id="ji-before" hidden>You’ve written to us before. <button type="button" id="before-see">See what you sent</button></p>
+</div>
+</main>
+</body>
+</html>
