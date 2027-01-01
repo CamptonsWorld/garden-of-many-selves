@@ -65,7 +65,7 @@ ben.send({ t: 'e', e: 'wave' }); ben.send({ t: 'e', e: 'explode' });
 ben.send({ t: 'c', text: '  hello\u0000 there \u202e friend  ' });
 await wait(150);
 await check(() => ana.all('e').length === 1 && ana.last('e').e === 'wave', 'waves are passed on and unknown gestures are not');
-await check(ana.last('c')?.text === 'hello there friend', 'messages are cleaned of control characters');
+await check(() => ana.last('c')?.text === 'hello there friend', 'messages are cleaned of control characters');
 
 for (let i = 0; i < 12; i++) ben.send({ t: 'c', text: 'spam ' + i });
 await wait(250);
@@ -89,7 +89,7 @@ const cal = await visitor('Cal');
 await check(cal.last('welcome')?.flow?.flow === 'sun-salutation', 'someone arriving late joins the flow in time');
 ana.ws.close(); await wait(400);
 await check(() => ben.last('leave')?.s === ana.you, 'leaving is passed on');
-await check(ben.last('flow')?.state?.lead === 'Ben' || ben.last('flow')?.state?.lead === 'Cal', 'when the leader leaves, someone still there leads');
+await check(() => ben.last('flow')?.state?.lead === 'Ben' || ben.last('flow')?.state?.lead === 'Cal', 'when the leader leaves, someone still there leads');
 
 // blocking: neither sees the other
 const dee = await visitor('Dee', { blocks: [cal.pub] });

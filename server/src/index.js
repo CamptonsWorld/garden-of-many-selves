@@ -337,6 +337,8 @@ export class Room extends DurableObject {
     if (isGroup(a.room)) {
       const got = await this.ctx.storage.get(['group', 'timer']);
       welcome.group = got.get('group') || null;
+      // (a group that is still used keeps its name and its maker: the thirty days count from the last time anyone came)
+      if (welcome.group && !a.kp && Date.now() - ((await this.ctx.storage.get('touched')) || 0) > 864e5) await this.touch();
       if (me.fire) {
         const page = await this.open();
         welcome.key = me.k; welcome.back = !!me.back;
