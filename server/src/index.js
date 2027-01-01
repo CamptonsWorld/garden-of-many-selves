@@ -16,7 +16,9 @@
 //
 // Groups at the fire (gather.html): a Garden Chat circle can have a name, voice and shared notes. Voice goes straight between
 // the browsers (WebRTC); the room only introduces them to each other (`rtc`) and says who is in it (`v`). It never carries,
-// hears or keeps a word spoken. Notes are lines people type; they rest here for thirty days after the last one. A group its
+// hears or records a voice. What is said there is written down by each speaker's own browser, and those words are passed on
+// (`say`) but never stored. Notes and messages at the fire are stored only sealed, and go when the party does ("A fire's
+// page"). A group its
 // maker opened to everyone is listed on the Board while people are in it.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
@@ -24,7 +26,7 @@ import { Bell, kinCode } from './bell.js';
 export { Bell };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
-const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
+const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
 const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
@@ -41,13 +43,16 @@ const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const BOND_DAYS = 100; // (a familiar's bond lasts at most this long, then its person renews it)
+const CAMS = 6; // (how many cameras at one fire: each is sent straight to everyone in the voice, so more would strain a home line)
 const VOICES = 10; // (how many can talk in one room: each browser sends its voice to every other)
 const NOTE_KINDS = new Set(['note', 'todo', 'choice']), NOTES_MAX = 200, NOTE_DAYS = 30, CARD_MAX = 6000, OUT_HOURS = 24;
-const BIG = { pic: PIC_MAX + 200, rtc: 12000, c: CARD_MAX * 1.5 }; // (messages that may be longer than 4000 characters)
+const GRACE = 10 * 60e3; // (how long an empty fire waits for someone whose line dropped, before its page is erased)
+const BIG = { fill: PIC_MAX, pic: PIC_MAX + 200, rtc: 32000, c: CARD_MAX * 1.5 }; // (messages that may be longer than 4000 characters)
 const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 const AGENTS = /^[A-Za-z0-9 .+-]{1,20}$/;
 const enc = new TextEncoder();
 const send = (ws, msg) => { try { ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); } catch {} };
+const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
@@ -97,6 +102,7 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.size = Math.max(2, Math.min(60, Number(env.ROOM_SIZE) || 24));
+    this.page = null; this.saving = Promise.resolve(); this.asked = new Map(); // (a fire's page: see "A fire's page")
     this.buckets = new Map(); // (rate limits, forgotten when the room sleeps, which is fine)
     // a "ping" is answered without waking the room
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -179,7 +185,38 @@ export class Room extends DurableObject {
         const g = await this.ctx.storage.get('group');
         if (!g || g.host !== a.pub || !PUB.test(msg.pub || '') || msg.pub === a.pub || !this.allow(ws, 'out', 6)) return;
         await this.ctx.storage.put('out:' + msg.pub, Date.now() + OUT_HOURS * 3600e3);
+        await this.touch();
         for (const [other, b] of this.people()) if (b.pub === msg.pub || b.kp === msg.pub) { send(other, { t: 'err', why: 'out' }); other.close(4004, 'out'); }
+        return;
+      }
+      // What people say at a group's fire, as their own browser wrote it down (pen.js): passed on to the people at the fire,
+      // never kept here, and never given to an AI familiar. Everyone's own page keeps the copy.
+      case 'say': {
+        if (!a.fire || !a.v?.on || !a.v.pen || !MID.test(msg.id || '') || !this.allow(ws, 'say', 20) || (await this.hushed(ws, a))) return;
+        const text = WORD(msg.text, 800);
+        if (text) this.fire({ t: 'say', s: a.s, id: msg.id, text, at: since(msg.ago) }, a, ws);
+        return;
+      }
+      case 'unsay': // (a line taken back by whoever said it: each page checks that)
+        if (a.fire && MID.test(msg.id || '') && this.allow(ws, 'say', 20)) this.fire({ t: 'unsay', s: a.s, pub: a.pub, id: msg.id }, a, ws);
+        return;
+      case 'missed': // someone is back after their line dropped: each of the others hands them their own words from meanwhile
+        if (!a.fire || !a.back || !this.allow(ws, 'missed', 2)) return;
+        this.asked.set(a.s, Date.now());
+        return this.fire({ t: 'missed', s: a.s, ago: Math.min(3600e3, Math.max(0, Number(msg.ago) || 0)) }, a, ws);
+      case 'fill': {
+        const to = this.people().find(([, b]) => b.s === msg.to);
+        if (!a.fire || !to?.[1].fire || !Array.isArray(msg.lines) || !(Date.now() - this.asked.get(msg.to) < 60e3) || apart(a, to[1]) || !this.allow(ws, 'fill', 20)) return;
+        const lines = msg.lines.slice(0, 100).map((l) => ({ id: l?.id, text: WORD(l?.text, 800), at: since(l?.ago, 3600e3) })).filter((l) => MID.test(l.id || '') && l.text);
+        return send(to[0], { t: 'fill', s: a.s, pub: a.pub, name: a.card.name || a.id, lines });
+      }
+      case 'end': { // whoever made the group ends the party for everyone: first a moment for the last words, then the page is erased
+        const g = await this.ctx.storage.get('group');
+        if (!a.fire || g?.host !== a.pub || !this.allow(ws, 'end', 4)) return;
+        if (msg.now !== true) return this.fire({ t: 'closing', by: a.card.name || a.id });
+        this.fire({ t: 'over', by: a.card.name || a.id });
+        await this.erase();
+        for (const [other, b] of this.people()) if (b.fire) { other.serializeAttachment({ ...b, fire: false, k: undefined }); other.close(4005, 'over'); }
         return;
       }
       case 'm': { // where they are: position, heading, what they are doing
@@ -206,7 +243,10 @@ export class Room extends DurableObject {
         if (card) out.note = card;
         if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
-        if (keeps(a.room)) await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) }, a.room);
+        const kept = { ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) };
+        // (written at a group's fire: it goes when the party does. A page of notes sent to the chat was meant to stay.)
+        if (a.fire && !card) await this.turn((p) => { p.said = [...p.said, kept].slice(-KEEP_LAST); });
+        else if (keeps(a.room)) await this.keep(kept, a.room);
         if (card) await this.touch();
         if (keeps(a.room)) await this.ring(a, out);
         return;
@@ -288,15 +328,21 @@ export class Room extends DurableObject {
     const blocks = Array.isArray(msg.blocks) ? msg.blocks.filter((p) => PUB.test(p)).slice(-BLOCKS) : [];
     const me = { s: crypto.randomUUID().slice(0, 8), pub: msg.pub, id: card.id, card, at: place(msg.at || {}) || null, blocks, since: Date.now(), room: a.room, from: a.from || '' };
     if (ai) me.kp = ai.keeper;
+    if (msg.fire === true && isGroup(a.room) && !ai) { me.fire = true; await this.light(ws, me, msg.key); }
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at, ...(b.v ? { v: b.v } : {}) }));
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size, relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
     if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
     if (isGroup(a.room)) {
-      const got = await this.ctx.storage.get(['notes', 'group', 'timer']);
+      const got = await this.ctx.storage.get(['group', 'timer']);
       welcome.group = got.get('group') || null;
-      welcome.notes = (got.get('notes') || []).filter((n) => !me.blocks.includes(n.pub));
+      if (me.fire) {
+        const page = await this.open();
+        welcome.key = me.k; welcome.back = !!me.back;
+        welcome.notes = page.notes.filter((n) => !me.blocks.includes(n.pub));
+        welcome.recent = [...welcome.recent, ...page.said.filter((m) => m.at > Date.now() - KEEP_HOURS * 3600e3 && !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m)].sort((x, y) => x.at - y.at);
+      }
       if (got.get('timer')?.end > Date.now()) welcome.timer = got.get('timer');
     }
     const quiet = await this.hush(me.pub);
@@ -314,14 +360,20 @@ export class Room extends DurableObject {
     for (const [ws, b] of this.people()) if (!from || !apart(from, b)) send(ws, text);
   }
 
-  /** Who is in the voice: on, mic (open or muted), hand (raised, since when), and talk while they speak. */
+  /** Who is in the voice: on, mic (open or muted), cam, screen, hand (raised, since when), and talk while they speak. */
   async voice(ws, a, msg) {
     if (a.kp || a.room?.startsWith('kin~') || !this.allow(ws, 'v', 40)) return;
     if (await this.hushed(ws, a)) return;
     const was = a.v || {}, on = msg.on === true;
     if (on && !was.on && this.people().filter(([, b]) => b.v?.on).length >= VOICES) return send(ws, { t: 'vfull', max: VOICES });
     const v = {};
-    if (on) { v.on = true; v.mic = msg.mic === true; }
+    if (on) { v.on = true; v.mic = msg.mic === true; if (msg.pen === true && a.fire) v.pen = true; } // (pen: their words are being written down)
+    // (cameras and a shared screen: only at a group's fire, a few cameras, one screen. The pictures go between the browsers, never through here)
+    if (on && a.fire) for (const [what, max] of [['cam', CAMS], ['screen', 1]]) {
+      if (msg[what] !== true) continue;
+      if (was[what] || this.people().filter(([other, b]) => other !== ws && b.v?.[what]).length < max) v[what] = true;
+      else send(ws, { t: 'nocam', what, max });
+    }
     if (msg.hand === true) v.hand = was.hand || Date.now();
     if (JSON.stringify(v) !== JSON.stringify(was)) { a.v = Object.keys(v).length ? v : undefined; ws.serializeAttachment(a); }
     // (they hear it too, which is how their page knows it's in)
@@ -334,8 +386,8 @@ export class Room extends DurableObject {
 
   /** The group's shared notes: single lines, so nobody types over anybody. Your own words are yours to change; a tick is anyone's. */
   async note(ws, a, msg) {
-    if (!isGroup(a.room) || a.kp || !MID.test(msg.id || '') && msg.do !== 'clear' || !this.allow(ws, 'n', 20) || (await this.hushed(ws, a))) return;
-    const notes = (await this.ctx.storage.get('notes')) || [], i = notes.findIndex((n) => n.id === msg.id), host = (await this.ctx.storage.get('group'))?.host;
+    if (!a.fire || !MID.test(msg.id || '') && msg.do !== 'clear' || !this.allow(ws, 'n', 20) || (await this.hushed(ws, a))) return;
+    const host = (await this.ctx.storage.get('group'))?.host, { notes } = await this.open(), i = notes.findIndex((n) => n.id === msg.id);
     const text = WORD(msg.text, 300), kind = NOTE_KINDS.has(msg.kind) ? msg.kind : null;
     let out;
     if (msg.do === 'add') {
@@ -357,9 +409,8 @@ export class Room extends DurableObject {
       if (host && host !== a.pub) return;
       notes.length = 0; out = { t: 'n', clear: true };
     } else return;
-    await this.ctx.storage.put('notes', notes);
-    await this.touch();
-    this.all(out, out.line && msg.do === 'add' ? a : null);
+    await this.turn();
+    this.fire(out, out.line && msg.do === 'add' ? a : null);
   }
 
   /** The group's name, a line about it, and whether everyone at the party can find it. The first person in a new circle may
@@ -367,7 +418,7 @@ export class Room extends DurableObject {
   async group(ws, a, msg) {
     if (!isGroup(a.room) || a.kp || !this.allow(ws, 'group', 6) || (await this.hushed(ws, a))) return;
     const was = await this.ctx.storage.get('group');
-    if (was ? was.host !== a.pub : this.people().length > 1 || (await this.recent(a.room)).length || ((await this.ctx.storage.get('notes')) || []).length) return send(ws, { t: 'group', group: was || null });
+    if (was ? was.host !== a.pub : this.people().length > 1 || (await this.recent(a.room)).length || (a.fire && (await this.open()).notes.length)) return send(ws, { t: 'group', group: was || null });
     const name = WORD(msg.name, 40) || was?.name;
     if (!name) return;
     const group = { name, about: WORD(msg.about, 120), open: msg.open === true, host: a.pub, by: a.card.name || a.id };
@@ -391,17 +442,77 @@ export class Room extends DurableObject {
     } catch (e) { console.error('board', e?.message); }
   }
 
-  /** Notes and a group's name rest for thirty days after the last change, then the room lets them go. */
+  // ---- A fire's page: the notes, and the messages written there --------------------------------------------------------------
+  // It is meant to be gone when the party is, and a deleted value isn't quite: Cloudflare can bring a room's storage back as it
+  // was at any time in the last thirty days. So the page is only ever stored sealed (AES-GCM), and its key is never stored: it
+  // is beside the open sockets (which lose it as they close) and in the browsers of the people who are there. Once the last of
+  // them has left, nobody but them can open the page, and ten minutes later the sealed page goes too.
+  /** Someone sits down: the key of this fire, theirs from before if it still opens the page, or a new one and an empty page. */
+  async light(ws, me, given) {
+    const lit = () => this.people().find(([, b]) => b.fire && b.k)?.[1].k;
+    const take = (k) => { me.k = k; ws.serializeAttachment(me); }; // (at once, so that of two people arriving together the second finds it)
+    let k = lit();
+    if (k) take(k);
+    else {
+      await this.saving;
+      const page = KEY.test(given || '') ? await unseal(given, await this.ctx.storage.get('sealed')) : null;
+      k = lit(); // (someone may have sat down meanwhile)
+      if (k) take(k);
+      else {
+        take(page ? given : b64u(crypto.getRandomValues(new Uint8Array(32))));
+        this.page = page || { notes: [], said: [] };
+        const old = page ? null : await this.ctx.storage.get('notes'); // (notes from before they were sealed)
+        await this.ctx.storage.delete(page ? ['over'] : ['over', 'sealed', 'notes', 'timer']);
+        if (!page) await this.turn((p) => { if (old) p.notes.unshift(...old); }); // (stored even while empty: it's what shows that a key is this party's)
+      }
+    }
+    me.back = given === me.k;
+  }
+  /** The page, opened (again, when the room has slept). */
+  async open() {
+    if (this.page) return this.page;
+    const k = this.people().find(([, b]) => b.fire && b.k)?.[1].k, page = k ? await unseal(k, await this.ctx.storage.get('sealed')) : null;
+    return (this.page ||= page || { notes: [], said: [] });
+  }
+  /** Changes the page and stores it sealed, one change after another. */
+  async turn(change) {
+    const page = await this.open(), k = this.people().find(([, b]) => b.fire && b.k)?.[1].k;
+    change?.(page);
+    if (!k) return;
+    const words = JSON.stringify(page);
+    this.saving = this.saving.then(async () => { const box = await seal(k, words); if (this.page === page) await this.ctx.storage.put('sealed', box); }).catch((e) => console.error('page', e?.message));
+    await this.saving;
+  }
+  async erase() {
+    this.page = null; this.asked.clear();
+    await this.saving;
+    await this.ctx.storage.delete(['sealed', 'over', 'timer', 'notes']);
+  }
+  /** To everyone at the fire (not those who have the group's chat open, and not familiars). */
+  fire(msg, from, but) {
+    const text = JSON.stringify(msg);
+    for (const [ws, b] of this.people()) if (b.fire && ws !== but && (!from || !apart(from, b))) send(ws, text);
+  }
+
+  /** A group's name rests for thirty days after the last change, then the room lets it go. */
   async touch() {
     await this.ctx.storage.put('touched', Date.now());
-    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + NOTE_DAYS * 864e5 + 60e3);
+    await this.wake();
+  }
+  /** The next time there is something to let go of. */
+  async wake() {
+    const got = await this.ctx.storage.get(['touched', 'over']), at = [got.has('touched') && got.get('touched') + NOTE_DAYS * 864e5 + 60e3, got.get('over')].filter(Boolean);
+    if (at.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Math.min(...at)));
   }
   async alarm() {
-    const until = ((await this.ctx.storage.get('touched')) || 0) + NOTE_DAYS * 864e5;
-    if (until > Date.now()) return this.ctx.storage.setAlarm(until + 60e3);
-    await this.ctx.storage.put('recent', await this.recent());
-    const outs = [...(await this.ctx.storage.list({ prefix: 'out:' })).keys()];
-    await this.ctx.storage.delete(['notes', 'group', 'timer', 'touched', ...outs].slice(0, 128));
+    const over = await this.ctx.storage.get('over'), touched = await this.ctx.storage.get('touched');
+    if (over && over <= Date.now() + 500) { if (this.people().some(([, b]) => b.fire)) await this.ctx.storage.delete('over'); else await this.erase(); }
+    if (touched && touched + NOTE_DAYS * 864e5 <= Date.now()) {
+      await this.ctx.storage.put('recent', await this.recent());
+      const outs = [...(await this.ctx.storage.list({ prefix: 'out:' })).keys()];
+      await this.ctx.storage.delete(['notes', 'group', 'touched', ...outs].slice(0, 128));
+    }
+    await this.wake();
   }
 
   // The Sun Terrace's shared practice: one person leads, everyone follows the same timed sequence.
@@ -458,7 +569,7 @@ export class Room extends DurableObject {
   async report(ws, a, msg) {
     if (!a.room?.startsWith('chat~') || !PUB.test(msg.pub || '') || msg.pub === a.pub || !WHY.has(msg.why) || !this.allow(ws, 'report', 3)) return;
     const now = Date.now(), key = 'reports:' + msg.pub;
-    const said = MID.test(msg.id || '') ? (await this.recent(a.room)).find((m) => m.id === msg.id && m.pub === msg.pub)?.text || '' : '';
+    const said = MID.test(msg.id || '') ? [...(await this.recent(a.room)), ...(a.fire ? (await this.open()).said : [])].find((m) => m.id === msg.id && m.pub === msg.pub)?.text || '' : '';
     const list = ((await this.ctx.storage.get(key)) || []).filter((r) => now - r.at < HUSH_HOURS * 3600e3 && r.by !== a.pub);
     list.push({ by: a.pub, from: a.from || a.pub, why: msg.why, at: now });
     await this.ctx.storage.put(key, list.slice(-20));
@@ -542,6 +653,13 @@ export class Room extends DurableObject {
     this.pass(ws, a, { t: 'leave', s: a.s });
     await this.tidy(ws);
     await this.tell(a.room, ws);
+    // the last one at the fire has gone, and the page's key with them: it waits a little for a line that dropped, then goes
+    if (a.fire && !this.people().some(([other, b]) => other !== ws && b.fire)) {
+      await this.saving; this.page = null;
+      const wait = Math.max(500, Number(this.env.PARTY_GRACE) || GRACE);
+      await this.ctx.storage.put('over', Date.now() + wait);
+      await this.wake();
+    }
     // the leader left: the practice carries on with whoever is still here, and the leader's place passes on
     const cur = await this.ctx.storage.get('flow');
     const left = this.people().filter(([other]) => other !== ws);
@@ -573,10 +691,24 @@ export class Board extends DurableObject {
 
 /** A private or named circle of Garden Chat, which may have a name, notes and a timer (the open Campfire Circle has none). */
 const isGroup = (room) => !!room?.startsWith('chat~') && !room.startsWith('chat~open~');
+/** A page sealed with a key (both as base64url), and opened again: null when the key isn't the one. */
+async function seal(k, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['encrypt']);
+  return { iv, box: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text))) };
+}
+async function unseal(k, sealed) {
+  if (!sealed) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: sealed.iv }, key, sealed.box)));
+  } catch { return null; }
+}
+/** When something was, from how long ago it was (people's clocks differ; the room's is the one that counts). */
+const since = (ago, most = 180e3) => Date.now() - Math.min(most, Math.max(0, Number(ago) || 0));
 /** What two browsers say to each other to connect their voices: an offer, an answer, or a way to be reached. */
 function signalOf(d) {
   if (!d || typeof d !== 'object') return null;
-  if ((d.type === 'offer' || d.type === 'answer') && typeof d.sdp === 'string' && d.sdp.length < 10000) return { type: d.type, sdp: d.sdp };
+  if ((d.type === 'offer' || d.type === 'answer') && typeof d.sdp === 'string' && d.sdp.length < 28000) return { type: d.type, sdp: d.sdp };
   if (d.ice && typeof d.ice === 'object' && typeof d.ice.candidate === 'string' && d.ice.candidate.length < 600)
     return { ice: { candidate: d.ice.candidate, sdpMid: typeof d.ice.sdpMid === 'string' ? d.ice.sdpMid.slice(0, 20) : null, sdpMLineIndex: Number.isInteger(d.ice.sdpMLineIndex) ? d.ice.sdpMLineIndex : null } };
   return null;

@@ -46,16 +46,29 @@ Local tests run with `--var HUSH_PLACES:1`, so one computer can play three place
 
 For `gather.html`. A group is a circle of Garden Chat (never the open room):
 
-- `v` `{ on, mic, hand, talk }`: who is in the voice (at most 10; `vfull` otherwise), muted or not, hand up, speaking. Everyone hears it,
-  the sender too. `rtc` `{ to, d }` passes one offer, answer or candidate to one person, only between two people in the voice who
-  haven't blocked each other. `ice` answers with the servers browsers use to find each other. The room never carries sound.
+- `v` `{ on, mic, hand, talk, pen, cam, screen }`: who is in the voice (at most 10; `vfull` otherwise), muted or not, hand up, speaking, their words
+  being written down, camera on (at most 6), sharing a screen (one; `nocam` `{ what, max }` otherwise). Everyone hears it, the sender too. `rtc` `{ to, d }` passes one offer, answer or candidate to one person, only between two people in the voice who
+  haven't blocked each other. `ice` answers with the servers browsers use to find each other. The room never carries sound or pictures.
 - `n` `{ do: add | edit | drop | clear, id, text, kind: note | todo | choice, done }`: the shared notes, at most 200 lines of 300 characters.
 - `group` `{ name, about, open }`: the first person in a new, empty circle may name it, and only they change it after. `out` `{ pub }`: they
   ask someone to leave for a day. `timer` `{ min }`.
-- A chat message may carry `note` `{ title, text }`, a page of notes. The room keeps the last ten for 30 days. Notes and a group's
-  name go 30 days after the last change (an alarm).
+- A chat message may carry `note` `{ title, text }`, a page of notes. The room keeps the last ten for 30 days, because someone chose
+  to send them. A group's name goes 30 days after the last change (an alarm).
 - `GET /party`: how many are at the open fire, and the open groups with people in them (name, line, code, how many; never who).
 - Being rested by reports also ends someone's voice there and takes their group off the Board.
+
+### A fire's page
+The notes and the messages written at a fire are for the party only. A page of gather.html says hello with `fire: true` and gets the page and
+its `key`; chat.html and AI familiars get neither.
+
+- **What's said** is never stored. `say` `{ id, text, ago }` is passed on to the people at the fire, from someone whose `pen` is on; `unsay` `{ id }` takes a
+  line back. Someone back after a drop asks with `missed` `{ ago }`, and each of the others answers with `fill` `{ to, lines }`: their own words only.
+- **Notes and messages** are stored sealed (AES-GCM). The key is never stored: it lives in the open connections and in the browsers of the people
+  who were there, who give it back to open the page after a dropped line. This matters because Cloudflare can bring a room's storage back as it was
+  at any time in the last 30 days, so deleting alone would not be enough.
+- **Erased** ten minutes after the last person leaves (`PARTY_GRACE`, in milliseconds, for tests), or at once when the maker ends it:
+  `end` tells everyone (`closing`), then `end` `{ now: true }` erases and closes (`over`).
+- **What stays here:** the group's name and maker for 30 days, notes someone sent to the group chat for 30 days, and a message someone reported.
 
 **Voice relay (optional).** Without it, some connections fail on strict office or phone networks, and the people in a
 voice can see each other's internet address. With the Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare

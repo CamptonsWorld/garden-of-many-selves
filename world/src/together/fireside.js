@@ -9,7 +9,7 @@ import { choice, policy } from '../lib/graphics-policy.js';
 import { createPeople } from './people.js';
 
 const TAU = Math.PI * 2, wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x)), Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0);
-const UP = new THREE.Vector3(-0.22, 1, 0.12), SEATED = 1.26, WEDGE = 0.85;
+const UP = new THREE.Vector3(-0.22, 1, 0.12), SEATED = 1.26;
 
 /** Where n people sit: [x, z] each, you first (nearest, on the left), then round behind the fire to the right. */
 export function seatsRound(count, tall = false) {
@@ -94,43 +94,26 @@ export async function createFireside({ stage, photoOf, onLost }) {
     p.body.position.y -= (c.sunk = (p.dressed ? 0.21 : 0.13) * (p.poses.drop / 0.62));
   }
 
-  // ---- the eye: over your shoulder, turned by dragging, nearer and further with the wheel or two fingers -------------------------
-  const eye = { yaw: 0, pitch: 0, zoom: 1, tyaw: 0, tpitch: 0, tzoom: 1, dist: 0 }, held = new Map();
-  let reach = 1.95, depth = 1.9, moved = 0, spread = 0;
-  const free = (e) => !e.target.closest?.('.gp-head,.gp-toast,a,input');
-  const down = (e) => { if (!running || !free(e)) return; held.set(e.pointerId, [e.clientX, e.clientY]); if (held.size === 1) moved = 0; else { moved = 99; spread = 0; } };
-  const move = (e) => {
-    const was = held.get(e.pointerId); if (!was) return;
-    const dx = e.clientX - was[0], dy = e.clientY - was[1]; held.set(e.pointerId, [e.clientX, e.clientY]);
-    if (held.size > 1) { const [a, b] = [...held.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (spread) zoom(spread / d); spread = d; return; }
-    moved += Math.hypot(dx, dy); if (moved < 6) return;
-    eye.tyaw = clamp(eye.tyaw - (dx / stage.clientWidth) * 2.2, -WEDGE, WEDGE); eye.tpitch = clamp(eye.tpitch + (dy / stage.clientHeight) * 1.1, -0.2, 0.5);
-  };
-  const lift = (e) => { held.delete(e.pointerId); spread = 0; };
-  const zoom = (k) => { eye.tzoom = clamp(eye.tzoom * k, 0.5, 1.3); };
-  stage.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
-  stage.addEventListener('wheel', (e) => { if (running && free(e)) { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -80, 80) * 0.0022)); } }, { passive: false });
-  // (a drag that began on someone doesn't open them)
-  stage.addEventListener('click', (e) => { if (running && moved >= 6 && free(e)) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
+  // ---- the eye: a still shot ----------------------------------------------------------------------------------------------------
+  // It never drifts, turns or tilts (asked for 31 Dec 2026). It is set again, at once, only when the ring or the room for it changes.
+  let reach = 1.95, depth = 1.9;
   const aim = new THREE.Vector3();
   // (the bar and the notes lie over the picture: the fire stays in the middle of what they leave free)
-  const over = { right: 0, below: 0, tr: 0, tb: 0, seen: 0 }, room = stage.parentElement;
+  const over = { right: 0, below: 0, above: 0, cam: 0, seen: 0 }, room = stage.parentElement;
   function measure() {
     const S = stage.getBoundingClientRect(), lap = (q) => { const el = room?.querySelector(q); return el && !el.hidden ? el.getBoundingClientRect() : null; }, bar = lap('.gp-bar'), panel = lap('.gp-panel');
-    over.tb = bar ? clamp(S.bottom - bar.top, 0, S.height * 0.3) : 0; over.tr = panel && panel.width < S.width * 0.6 ? clamp(S.right - panel.left, 0, S.width * 0.6) : 0;
+    over.below = bar ? clamp(S.bottom - bar.top, 0, S.height * 0.3) : 0; over.right = panel && panel.width < S.width * 0.6 ? clamp(S.right - panel.left, 0, S.width * 0.6) : 0;
   }
   function placeCamera(dt) {
     if (!dt || over.seen++ % 4 === 0) measure();
-    const W = stage.clientWidth || 1, H = stage.clientHeight || 1, k = dt ? Math.min(1, dt * 5) : 1; over.right += (over.tr - over.right) * k; over.below += (over.tb - over.below) * k;
-    const free = W - over.right, tall = H - over.below, aspect = free / tall;
-    camera.aspect = W / H; camera.setViewOffset(W, H, over.right / 2, over.below / 2, W, H); camera.fov = aspect < 0.8 ? 54 : 40;
+    const W = stage.clientWidth || 1, H = stage.clientHeight || 1;
+    const free = W - over.right, tall = H - over.below - over.above, aspect = free / tall;
+    camera.aspect = W / H; camera.setViewOffset(W, H, over.right / 2, (over.below - over.above) / 2, W, H); camera.fov = aspect < 0.8 ? 54 : 40;
     const v = Math.tan((camera.fov * Math.PI) / 360), tilt = aspect < 0.8 ? 0.33 : 0.15 + Math.min(0.12, chairs.size * 0.01);
     // (far enough for the whole ring to fit across, the nearest being the widest, and from front to back)
     const fit = Math.max((reach + 0.42) / ((v * free) / H) + depth * (aspect < 0.8 ? 0.1 : 0.42), (depth * Math.sin(tilt) + 1.05) / ((v * tall) / H) + depth * 0.5, 4.6);
-    for (const n of ['yaw', 'pitch', 'zoom']) eye[n] += (eye['t' + n] - eye[n]) * k;
-    eye.dist += (fit * eye.zoom - eye.dist) * k;
-    const sway = calm ? 0 : Math.sin(time.value * 0.13) * 0.025, yaw = eye.yaw + sway, pitch = clamp(tilt + eye.pitch, 0.08, 0.85), d = Math.min(eye.dist, 15);
-    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, 0.72 + Math.sin(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * d);
+    const d = Math.min(fit, 15);
+    camera.position.set(0, 0.72 + Math.sin(tilt) * d, Math.cos(tilt) * d);
     aim.set(0, aspect < 0.8 ? 1.75 : 1.32, 0); camera.lookAt(aim); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
 
@@ -145,16 +128,16 @@ export async function createFireside({ stage, photoOf, onLost }) {
       const z = top.distanceTo(camera.position); top.project(camera); foot.project(camera);
       const x = ((top.x + 1) / 2) * W, y = ((1 - top.y) / 2) * H, low = ((1 - foot.y) / 2) * H;
       c.el.classList.toggle('there', !!p.body);
-      rows.push({ el: c.el, x, y, z, high: Math.max(30, low - y), wide: c.wide });
+      rows.push({ el: c.el, x, y, z, high: Math.max(30, low - y), wide: c.wide, cam: !!over.cam && !!c.el.querySelector('.gp-cam') });
       if (!c.wide || c.name !== c.el.firstChild.textContent) { c.name = c.el.firstChild.textContent; c.wide = c.el.firstChild.offsetWidth; }
     }
     // (nearest first; a name that would lie on another steps up over it)
     rows.sort((a, b) => a.z - b.z);
     const laid = [];
     rows.forEach((r, i) => {
-      const half = (r.wide || 60) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(112, r.y);
+      const cam = r.cam ? r.el.querySelector('.gp-cam').offsetWidth : 0, half = Math.max(r.wide || 60, cam) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(r.cam ? over.cam + 96 : over.above ? over.above + 34 : 112, r.y);
       for (let n = 0; n < 6; n++) { const hit = laid.find((q) => Math.abs(q.x - x) < q.half + half + 3 && y < q.y + 25 && y > q.y - q.high + 3); if (!hit) break; y = hit.y - hit.high + 2; }
-      laid.push({ x, y, half, high: r.el.querySelector('.gp-raised') ? 64 : 28, r });
+      laid.push({ x, y, half, high: (r.el.querySelector('.gp-raised') ? 64 : 28) + (r.cam ? over.cam : 0), r });
       const st = r.el.style; st.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; st.zIndex = String(30 - i);
       st.setProperty('--bw', `${Math.round(r.high * 0.8)}px`); st.setProperty('--bh', `${Math.round(r.high)}px`); st.setProperty('--by', `${(r.y - y).toFixed(1)}px`); st.setProperty('--bx', `${(r.x - x).toFixed(1)}px`);
     });
@@ -196,10 +179,10 @@ export async function createFireside({ stage, photoOf, onLost }) {
     if (governor.sample(ms)) fit();
     tick(Math.min(0.1, ms / 1000));
   }
-  function stop() { running = false; cancelAnimationFrame(ask); held.clear(); canvas.remove(); }
+  function stop() { running = false; cancelAnimationFrame(ask); canvas.remove(); }
   const seen = new ResizeObserver(() => { if (running) { fit(); if (started) tick(0); } }); seen.observe(stage);
   return {
-    seat, stop, people, world, camera, renderer, eye, tick,
+    seat, stop, people, world, camera, renderer, tick,
     get running() { return running; },
     talk(s, on) { const c = chairs.get(s); if (c) c.talk = on; },
     gesture(s, name) { people.gesture(s, name); if (name === 'joy') world.leap(); },
@@ -213,6 +196,8 @@ export async function createFireside({ stage, photoOf, onLost }) {
       last = performance.now(); ask = requestAnimationFrame(loop);
       return true;
     },
+    /** How much of the picture's top is taken (the gallery, a shared screen), and how tall a camera over a head is. */
+    room(above, cam) { over.above = above; over.cam = cam; },
     clear() { seat([]); },
   };
 }

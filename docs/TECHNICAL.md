@@ -408,11 +408,26 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   people, the one whose place in the room sorts later calls. Nobody is connected before pressing Talk or Just listen.
 - **Notes** are lines, so nobody types over anybody: your own words are yours to change, anyone may tick one, its writer or the
   group's maker may remove it. *Send to group chat* puts them in the chat as a page (`note` on a message), which chat.js draws.
+- **What's said, written down** (only at a group's fire): `pen.js` and `pen-worker.js` turn your own microphone into words on your own
+  device (`vendor/speech/`, about 35 MB the first time, English), if you agree in the dialog before your first word. No sound and no words go
+  to any outside service. Each line is passed to the people there (`say`), can be taken back (`unsay`), and isn't stored by the room.
+- **Everyone's copy** (`keepsake.js`): each browser gathers what was said, the messages and the notes as they come, so leaving early or a lost
+  line keeps what was heard so far; someone back after a drop asks each person for their own missed lines (`missed`, `fill`). The last 12 copies
+  stay in `garden-party-copies-v1` until deleted. The summary is made there too: decisions, to-dos, and lines people really said, picked by how
+  much they were talked about. Where the browser has its own summarizer ready, that writes the points and the copy says so.
+- **Erasing**: see `server/README.md`, "A fire's page". Gone ten minutes after the last person leaves, or at once when the maker ends the party.
+- **Cameras and a shared screen** (only at a group's fire): `voice.js` with `video: true` makes every line with room for both, so turning one on
+  needs no new introduction; `pictures.js` lays them out over either view: a gallery by default, or over heads (`cams: 'heads'` in
+  `garden-chat-v1`), and the screen in the sky. A camera shows you yourself before anyone else sees you.
+- **How many cameras**: six, held by the room (`CAMS`). Each is sent once per person, so `shape()` shares about 1.6 Mbps of upload between them:
+  640 by 360 for two others, 427 by 240 up to five, 320 by 180 beyond. Measured 31 Dec 2026 with ten people and six cameras on one computer: 1.6 Mbps up,
+  about 1 down, all arriving. More would need a paid relay that copies the pictures (an SFU).
 - Group names are remembered in `garden-chat-v1` (`names`), and `voiceOk` there means the note about voice was read once.
 - **The 3D view** (`world/src/together/fireside.js`, scene in `world/src/places/campfire-scene.js`, rules in `world/places/campfire/design.md`)
-  is another picture behind the same names, panels and buttons, and loads only when someone presses **3D view** (or `?3d`; kept as
-  `fire3d` in `garden-chat-v1`). `seat(list)` gets everyone in order with their `.gp-seat`, which it moves over their figure; people.js
-  draws the figures and calls `pose` for the raised hand and the look toward whoever talks. Without WebGL, or if it is lost, the painting stays.
+  is how a fire opens: a picture behind the names, panels and buttons, with the painting showing while it loads. **Painted view** goes back
+  (or `?3d=0`; kept as `fire3d` in `garden-chat-v1`), and a browser asked to save data starts painted. The camera is a still shot: it is
+  set again only when the ring or the room for it changes, never by itself and not by dragging. `seat(list)` gets everyone
+  in order with their `.gp-seat`, which it moves over their figure, and `room(above, cam)` how much sky the pictures take; people.js draws the figures and calls `pose` for the raised hand and the look toward whoever talks. Without WebGL, or if it is lost, the painting stays.
 - To try it on one computer: `npm run dev` in `server/`, a file server at the root, and `gather.html?rooms=ws://127.0.0.1:8787`.
 
 ## New files
