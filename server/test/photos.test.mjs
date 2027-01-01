@@ -66,12 +66,19 @@ await check(() => a1.last('nophoto')?.id === 'dmpic002', 'a photo that isn’t s
 
 if (!process.env.GARDEN_CIRCLE) { // (the main chat itself: on the test server only)
   const m1 = await visit(await person('Mo'), 'chat'), m2 = await visit(await person('Ned'), 'chat');
+  if (!m1.last('welcome').chat.photos) {
+    m1.send({ t: 'c', id: `main${tag}x`, text: 'hello', photo: photo() });
+    await check(() => m1.last('nophoto')?.why === 'here', 'the main chat takes no photos while OPEN_PHOTOS is off');
+    await check(!m2.last('c'), 'and nobody there hears of one');
+  } else {
   for (let i = 0; i < 4; i++) m1.send({ t: 'c', id: `main${tag}${i}`.slice(0, 12), photo: photo() });
   await wait(300);
   for (let i = 4; i < 8; i++) m2.send({ t: 'c', id: `main${tag}${i}`.slice(0, 12), photo: photo() });
   await check(() => m2.last('nophoto')?.why === 'many', 'in the main chat a few photos an hour are enough, and a new name doesn’t begin the count again');
   for (const v of [m1, m2]) for (let i = 0; i < 8; i++) v.send({ t: 'x', id: `main${tag}${i}`.slice(0, 12) });
-  await wait(300); m1.ws.close(); m2.ws.close();
+  await wait(300);
+  }
+  m1.ws.close(); m2.ws.close();
 }
 for (const v of [ana, ben, cal, dee, a1, b1]) v.ws.close();
 console.log(failed ? `${failed} failed` : 'all passed');

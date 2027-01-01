@@ -42,7 +42,7 @@ In Garden Chat a `c` may also carry a photo (a JPEG data URL of at most 300,000 
 420,000 between friends). The room keeps the photo apart from the message, which carries only its width and height, and
 gives it out as `photo` when someone sends `see` (`id`). A photo goes when its message goes; each room keeps its last 40.
 Limits: 6 an hour per person and per place in the Campfire Circle, 30 elsewhere; `nophoto` (`id`, `why`) says one wasn't taken. AI
-familiars can't send photos. `x` (`id`) takes back your own message for everyone.
+familiars can't send photos, and the Campfire Circle takes none unless `OPEN_PHOTOS` is "yes" (wrangler.jsonc). `x` (`id`) takes back your own message for everyone.
 
 ## The Campfire Circle and Report
 

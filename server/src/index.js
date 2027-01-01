@@ -370,7 +370,7 @@ export class Room extends DurableObject {
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.seats(a.room), relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
     if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, long: ___, ...m }) => m);
-    if (a.room?.startsWith('chat~') || pair) welcome.chat = { words: WORDS_MAX, photos: !me.kp && !me.fire };
+    if (a.room?.startsWith('chat~') || pair) welcome.chat = { words: WORDS_MAX, photos: !me.kp && !me.fire && this.photosIn(a.room) };
     if (isGroup(a.room)) {
       const got = await this.ctx.storage.get(['group', 'timer']);
       welcome.group = got.get('group') || null;
@@ -589,13 +589,15 @@ export class Room extends DurableObject {
       if (note?.body?.friend) await this.ringFriend(a, other);
     }
   }
+  /** Photos go in circles and between friends. The main chat takes them only when OPEN_PHOTOS is "yes" (wrangler.jsonc). */
+  photosIn(room) { return !room?.startsWith(MAIN) || this.env.OPEN_PHOTOS === 'yes'; }
   /** A photo sent with a message: kept under the message's id, or refused (false) with the reason. */
   async shot(ws, a, { id, photo }) {
     const main = a.room.startsWith(MAIN), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
     const w = Math.round(Number(photo?.w)), h = Math.round(Number(photo?.h)), data = photo?.data;
     if (!MID.test(id || '') || !(w > 0 && w <= 4000 && h > 0 && h <= 4000) || typeof data !== 'string') return no('photo');
     if (dm ? data.length > SHOT_BOX_MAX || !SHOT_BOX.test(data) : data.length > SHOT_MAX || !SHOT.test(data)) return no('photo');
-    if (a.kp || a.fire) return no('here'); // (AI familiars send words only, and a fire's page keeps none)
+    if (a.kp || a.fire || !this.photosIn(a.room)) return no('here'); // (AI familiars send words only, and a fire's page keeps none)
     const now = Date.now(), list = (await this.ctx.storage.get('shots')) || [];
     if (list.some((x) => x.id === id) || (await this.recent(a.room)).some((m) => m.id === id)) return no('photo');
     // (in the main chat the count is for the place they write from as well, so a new name doesn't begin it again)

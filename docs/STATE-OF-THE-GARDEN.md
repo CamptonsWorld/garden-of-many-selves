@@ -1,9 +1,10 @@
 # State of the Garden
 
-**1 Jan 2027 · Garden Chat can do what the Telegram group did (built, waiting for a yes to go live).** Asked for by the team.
-- **Photos** in every chat. They are made smaller and lose their location data in the browser before they're sent. In the Campfire Circle,
-  a photo from someone you haven't added stays covered until you tap it, one report takes it down for everyone, and a person can send 6 an
-  hour. Photos go when their message goes. Between friends they are sealed like the words.
+**1 Jan 2027 · Garden Chat can do what the Telegram group did (live, PR 70).** Asked for by the team.
+- **Photos** in private circles and between friends, not in the open Campfire Circle until someone looks after it (decided by the team;
+  `OPEN_PHOTOS` in `server/wrangler.jsonc` turns them on there). They are made smaller and lose their location data in the browser before they're sent, and one
+  report takes one down for everyone. If they're turned on in the open circle, a stranger's photo is covered until you tap it, and a person
+  can send 6 an hour. Photos go when their message goes. Between friends they are sealed like the words.
 - **Links** can be tapped. In the Campfire Circle, a link out of the Garden from someone you haven't added asks first and names the site.
 - **Longer messages** (1,000 characters, with line breaks), and **Take back, for everyone** on anything you wrote.
 - **The Chat button** is now in every 3D place (it opens over the view) and on `creek`, `cove-sunday`, `mira` and `resources`.
