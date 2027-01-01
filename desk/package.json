@@ -1,0 +1,14 @@
+{
+  "name": "garden-desk",
+  "private": true,
+  "description": "Keeps what people write on the Garden's form, and the team's private dashboard for it.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8788 --var SETUP_CODE:local-setup-code-for-tests --var AI_TEST:1 --var EASY:1",
+    "deploy": "wrangler deploy",
+    "test": "node test/desk.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

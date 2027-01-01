@@ -83,6 +83,12 @@ kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-C
 `<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
 `ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
 
+## Take part (1 Jan 2027)
+
+`take-part.html` and `projects.html` are plain HTML; `take-part.js` fills in the ways (`ways-data.js`) and projects (`projects-data.js`). `join-in.html?way=land`
+starts with a way chosen, and `&program=seed` remembers which program someone asked about. A half-written form stays in the tab (`garden-take-part-draft`, sessionStorage).
+It goes to the desk named in `desk-data.js`, and the browser keeps a private key to it, so someone can see it or take it back (`#sent`). The desk: `desk/README.md`.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
@@ -475,3 +481,8 @@ ui/world-tex.js is art/world.webp as base64; regenerate it if that painting chan
 
 All saved data (journal, flowers, quests, intentions, visited places) uses the same localStorage keys as
 before, so nothing a visitor saved is lost.
+
+## Creator programs (`programs.html`, `guide.html`)
+
+`programs.js` draws the levels from `programs-data.js` (`price`: null, 0 or a number; `from: true` and `per: "a quarter"` change how it reads). `guide.js` reads a
+guide in Markdown and draws only headings, lists, tick boxes, tables, quotes, bold, italics and https links, all as text, never as HTML. Both print on white paper.
