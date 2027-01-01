@@ -85,10 +85,10 @@ platform yet. The Garden gives them a place to start.
   the Mission Fund. Creators can graduate to paid creative services (video, design) at a fair rate.
 - A small number of places each season are held for people who could not otherwise take part.
 
-**The levels** *(proposal, 1 Jan 2027, asked for by the team)*: a free start (**Open Gate**: a listing or a page), then four paid programs.
+**The levels** *(prices chosen by the team 1 Jan 2027; not on sale)*: a free start (**Open Gate**: a listing or a page), then four paid programs.
 **Seed** is a guide to work through alone, **Root** a small class of six sessions, **Bloom** twelve weeks one to one with the back end set up,
-and **Grove** one quarter at a time for someone ready to grow. The first class stays free. Prices, terms, costs and the guides themselves are kept
-with the team, not in this public repository. `programs.html` shows the levels from `programs-data.js`, with no price until the team settles one.
+and **Grove** one quarter at a time for someone ready to grow. The first class stays free. Terms, costs and the guides themselves are kept
+with the team, not in this public repository. `programs.html` shows the levels from `programs-data.js`, with the prices. No level is open yet.
 Rules: no promise of clients or income; listings stay free and a program never moves one up; every level says when to stay where you are;
 people and payments are approved by a person, never by an automation.
 
