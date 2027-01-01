@@ -1,23 +1,40 @@
 # Your den and the gold coins
 
+**1 Jan 2027 · the big build-out (in a pull request into `dev`, not live).** Asked for by the team: far more to choose from, far more ways
+to make it your own, and placing that anyone can do with one thumb. "Things people can buy" was read as bought with gold coins.
+
 **23 Dec 2026 · first version.** Asked for by the team: a personal home garden everyone can decorate, full of what they have
 made on the site, with coins earned by doing things there.
 
-- **The den**: `world/den.html` (3D). **Its painted page**: `den.html` (your den's last picture, what lives there, your coins, five
+- **The den**: `world/den.html` (3D). **Its painted page**: `den.html` (your den's last picture, what lives there, your coins, nine
   dens to look round). Both work without joining.
 - Names: **Your den** (a visitor may name theirs), **gold coins**, **den link**. Never "points", "score" or "level".
 
 ## What a visitor can do
 
-1. **Decorate.** 215 pieces in nine baskets (57 of them free), each in 32 colours, turned, sized, raised, stacked on tables and copied.
-   Eight homes, six places to stand them, four seasons, six times of day (or the hour it really is) and seven kinds of weather. Up to
-   240 things. Undo, redo, lift the roof off, start again.
-2. **See what they have made.** Nine things grow by themselves, and only from something the visitor did: a flower bed (Herbarium), a
+1. **Decorate.** 549 things on fourteen shelves (93 of them free), 20 homes in three sizes, 10 places, gardens in three sizes, four
+   seasons, times of day, weather and quiet sounds. Up to 500 things in a den.
+   - **Build a house of your own** from the Building shelf: walls in six makes, windows, doors that open to whoever walks up, floors
+     and upper floors, stairs, roofs, domes, chimneys. Pieces meet edge to edge by themselves.
+   - **Make each thing your own:** any colour (or one of the sets that sit well together), a third colour for patterns, what it is made of,
+     a pattern, the colour of its light, which way it leans, words on a sign, a picture of yours in a frame (kept in the browser only).
+   - **Corners:** 20 handfuls already set out together, and your own to keep (24).
+   - **Dens on the shelf:** up to eight kept, one for every mood.
+2. **Put things down**, by finger, mouse or keys:
+   - Drag from the basket to where it should go, or tap it and tap the ground. Things light on whatever is under them: a table, a
+     shelf, a wall, an upper floor. What stands on a table goes with it.
+   - Three round handles on the chosen thing turn, size and raise it. Two fingers twist and size it. On a computer: the wheel, R, arrows, Alt for
+     no lining up, Ctrl+Z, Ctrl+D, Delete.
+   - Fences, paths and walls are drawn in a line; flowers are strewn with a sweep.
+   - **Several** chooses many to move, turn, colour or keep together. **Line up** joins and straightens. **Above** looks straight down.
+     **Roof** lifts the roof off. Undo and redo go all the way back.
+   - Anything not owned can be tried in place first.
+3. **See what they have made.** Nine things grow by themselves, and only from something the visitor did: a flower bed (Herbarium), a
    pool of lights (moments), a dream tree (dreams at dawn), sun and moon stones (tended days), beds (intentions), a quest board,
    stars over a bowl (Observatory notes), a signpost (places found) and lanterns (friends). Tap one to read it again.
-3. **Walk about** as Lumina or their own figure, inside the home too, with their familiar.
-4. **Take a photo** (wide, square, or tall for a story) or hide the buttons and let the den turn slowly, to film it.
-5. **Share a den link.** It holds only the decorations and the den's name. Nothing written or kept goes into it.
+4. **Walk about** as Lumina or their own figure, inside the home too, with their familiar.
+5. **Take a photo** (wide, square, or tall for a story) or hide the buttons and let the den turn slowly, to film it.
+6. **Share a den link.** It holds the decorations, the den's name and any words on its signs; never pictures of yours. Nothing written or kept goes into it.
 
 ## Coins: the rules
 
@@ -40,15 +57,19 @@ made on the site, with coins earned by doing things there.
 | A lost coin on the island (the 3D Garden) | 3 | seven a day |
 
 The everyday ones stop at 60 coins a day. Someone who already keeps things here is thanked for them once, with up to 300.
-Pieces cost 5 to 180, homes 50 to 150, places 60 to 120, the northern lights 40, falling stars 30. What is bought is owned for good, as
+Pieces cost 5 to 400, homes 40 to 200 (roomy 60, grand 120 more), places 60 to 160, bigger gardens 80 and 160, skies and weather 10 to 40. What is bought is owned for good, as
 many copies as wanted. Locked things can be tried in place first.
 
 ## How it is built
 
 | File | What |
 |---|---|
-| `world/src/den/catalog.js` | the shelves (`CATS`), the 32 colours, `piece(...)`; the order of pieces is lasting (links use it) |
-| `world/src/den/{grow,outdoors,indoors,wonders}.js` | the pieces, each a few lines of code |
+| `world/src/den/catalog.js` | the shelves (`CATS`), the colours and palettes, `piece(...)`; the order of pieces is lasting (links use it) |
+| `world/src/den/{grow,outdoors,indoors,wonders}.js` | the first 215 pieces, each a few lines of code |
+| `world/src/den/{building,walls,rooms,gardens,marvels}.js` | the next 334: the building kit; things for walls; rooms; gardens and water; lights, creatures and wonders |
+| `world/src/den/ways.js`, `sets.js` | how older pieces join, run in a line or strew; the ready-made corners |
+| `world/src/den/hold.js`, `hands.js`, `grip.js` | where a held thing goes (surfaces, joining, lining up); mouse, touch and keys; the round handles |
+| `world/src/den/look.js`, `sheets.js`, `pour.js`, `sounds.js` | the panel for one thing; the basket's pictures; drawing many things quickly; quiet sounds |
 | `world/src/den/build.js`, `stage.js` | shaping and painting a piece; standing it in a scene, its lamps and small movements |
 | `world/src/den/homes.js`, `land.js` | the homes; the places, seasons, hours and weather |
 | `world/src/den/made.js`, `kept.js` | what the visitor has made, in 3D; and counted, for the painted page |
@@ -57,18 +78,22 @@ many copies as wanted. Locked things can be tried in place first.
 | `world/src/den/door.js` | `makeDenDoor()`: the den's front door, for the 3D Garden |
 | `ui/garden-coins.js` | `GardenCoins`: the ledger, the thank-you, `give`, `buy`, `spend`, `ways` (on every painted page) |
 | `den.{html,css,js}` | the painted page |
-| `tools/den/` | `thumbs.mjs` draws the basket's pictures; `shows.mjs` sets out and photographs the five example dens |
+| `tools/den/` | `thumbs.mjs` draws the basket's pictures; `shows.mjs` sets out and photographs the nine example dens |
 
-**Adding a piece:** add a `piece('id', 'A name', 'shelf', price, { a, b, ... }, (b) => { ... })` at the **end of the last file imported
-in `index.js`**, never in the middle: a den link stores a piece by its place in the list. To retire one, mark it `gone: true` and leave
+**Adding a piece:** add a `piece('id', 'A name', 'shelf', price, { a, b, ... }, (b) => { ... })` at the **end of `marvels.js`** (the last file
+of pieces; `ways.js` adds none), never in the middle: a den link stores a piece by its place in the list. To retire one, mark it `gone: true` and leave
 it there. Options: `a`, `b` (colours), `two` (both can be changed), `small` (stands on tables), `top` (things stand on it at this
-height), `solid` (how wide it is to walk round), `pass`, `flat`, `hang`, `tall`. Then run `node tools/den/thumbs.mjs` (site served on port 8099).
+height), `solid` (how wide it is to walk round), `pass`, `flat`, `hang`, `tall`. `ends`
+(where it joins), `run` (drawn in a line), `strew`, `looks`, `wall`, `kit`, `deck` (can be stood on), `rise` (stairs), `door`, `says`, `frames`.
+Then run `node tools/den/thumbs.mjs <shelf>` (site served on port 8099).
 
 **Adding a way to earn:** call `GardenCoins.give('an-id-given-once', 5, 'why, in a few words')`, or teach `due()` to notice something kept.
 **A hidden coin elsewhere:** `GardenCoins.find('place-name-2026-12-24')` gives 3, once for each id. The island's seven are in
 `world/src/island/coins.js`: 36 hiding places, seven of them each day, the same for everyone, most to be reached by flying.
 
-Saved in the browser: `garden-den-v1` (the den), `garden-den-picture-v1` (its last picture), `garden-den-met-v1` (has read the welcome),
+Saved in the browser: `garden-den-v1` (the den), `garden-den-picture-v1` (its last picture), `garden-den-met-v1` (has read the welcome), `garden-den-kept-v1` (dens on the shelf),
+`garden-den-sets-v1` (corners of their own), `garden-den-pictures-v1` (pictures for frames), `garden-den-lately-v1` (things used lately),
+`garden-den-neat-v1` (lining up on or off),
 `garden-coins-v1` (what was given and spent, with ids and days). All travel in the Garden file. When two Gardens are joined, the
 fuller den stays, and a thing bought in both is paid for once.
 

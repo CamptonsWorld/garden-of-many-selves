@@ -102,7 +102,7 @@ export function createLook(den, panel) {
   }
   return {
     box, draw,
-    show(t, team) { const list = t ? [t] : [...team], had = shown; shown = list.length ? list : null; box.hidden = !shown; if (!shown) { box.replaceChildren(); return; } if (!had || had[0].p !== list[0].p) { dab = 'a'; if (list.length === 1 && t.p.says) tab = 'words'; else if (list.length === 1 && t.p.frames) tab = 'picture'; else if (tab === 'words' || tab === 'picture') tab = 'colour'; box.scrollTop = 0; } draw(); },
+    show(t, team) { const list = t ? [t] : [...team], had = shown; shown = list.length ? list : null; box.hidden = !shown; if (!shown) { box.replaceChildren(); return; } if (!had || had[0].p !== list[0].p) { dab = 'a'; t ??= list.length === 1 ? list[0] : null; if (list.length === 1 && t.p.says) tab = 'words'; else if (list.length === 1 && t.p.frames) tab = 'picture'; else if (tab === 'words' || tab === 'picture') tab = 'colour'; box.scrollTop = 0; } draw(); },
     /** Draws it again after a change, unless a finger is on a slider or words are being written. */
     again() { const a = document.activeElement; if (!shown || (a?.tagName === 'INPUT' && box.contains(a) && a.type === 'text')) return; draw(); },
     colours() { tab = 'colour'; draw(); },

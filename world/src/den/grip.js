@@ -48,7 +48,7 @@ export function createGrip(D) {
       const top = screen(V(q.x, Math.min(high, q.y + 4), q.z)), up = { x: top.x, y: Math.min(top.y - 40, c.y - 84) };
       if (t.home) { up.y = Math.max(up.y, room.t + 90); }
       const wall = t.p.wall; const S = wall ? [{ x: c.x + Math.max(52, 60), y: c.y + 34 }, { x: c.x - 60, y: c.y + 34 }] : [side(0.95), side(-0.95)];
-      const at = put(bar, up, { ...room, l: room.l + 74, r: room.r - 84 });
+      const at = put(bar, up, { ...room, l: room.l + 74, r: room.r - 122 });
       put(rise, { x: at.x + 122, y: at.y }, room); put(turn, S[0], room); put(size, S[1], room);
       copyB.hidden = !!(t.marks || t.home || t.trying); paintB.hidden = !!(t.marks || t.fam); awayB.hidden = !!t.home; rise.hidden = !!t.home; size.hidden = !!t.home;
     },

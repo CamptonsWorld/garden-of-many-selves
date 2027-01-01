@@ -256,7 +256,7 @@ const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), hitAt = V();
 const pointAt = (x, y) => { mouse.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); };
 function under(x, y) {
   pointAt(x, y);
-  let found = null, near = Infinity;
+  let found = null, near = Infinity, by = null, least = Infinity;   // (what the pointer is on, and what it is only beside)
   const B = new THREE.Sphere(), mid = V();
   for (const t of things) {
     // (most of the den is nowhere near the pointer: a round of space about each thing says so at once)
@@ -265,9 +265,11 @@ function under(x, y) {
     const flat = t.p.flat ? 1.2 : 0;
     for (const h of ray.intersectObject(t.obj, true)) { if (h.object.isSprite && !h.object.userData.flower) continue; d = h.distance + flat; break; }
     // (small and thin things are hard to touch exactly: near enough will do)
-    if (d === Infinity) { const c = V((t.box.min.x + t.box.max.x) / 2, (t.box.min.y + t.box.max.y) / 2, (t.box.min.z + t.box.max.z) / 2).applyMatrix4(t.obj.matrixWorld), r = Math.min(0.4, t.box.getSize(V()).length() * 0.32 * t.q.s); if (ray.ray.distanceToPoint(c) < Math.max(r, 0.012 * c.distanceTo(camera.position))) d = c.distanceTo(camera.position) + 0.6 + flat; }
+    if (d === Infinity) { const c = V((t.box.min.x + t.box.max.x) / 2, (t.box.min.y + t.box.max.y) / 2, (t.box.min.z + t.box.max.z) / 2).applyMatrix4(t.obj.matrixWorld), r = Math.min(0.4, t.box.getSize(V()).length() * 0.32 * t.q.s); if (ray.ray.distanceToPoint(c) < Math.max(r, 0.012 * c.distanceTo(camera.position))) { const k = c.distanceTo(camera.position) + 0.6 + flat; if (k < least) { least = k; by = t; } } }
     if (d < near) { near = d; found = t; }
   }
+  // (beside counts when there is nothing under the pointer but the ground or a rug, or when something small stands before something big)
+  if (by && least < near) { const big = (t) => t.box.getSize(V()).length() * t.q.s; if (!found || found.p?.flat || (big(by) < 0.8 && big(found) > 1.5)) { found = by; near = least; } }
   if (found && home.shell.visible) { const w = ray.intersectObject(home.shell, true).find((h) => h.object.isMesh && !['glass', 'veil'].includes(h.object.userData.key)); if (w && w.distance < near - 0.5) found = null; }
   if (!found && mode === 'decorate' && den.home.id !== 'bare' && den.home.id !== 'sky' && ray.intersectObjects(roofOff ? [home.shell] : [home.shell, home.roof], true).some((h) => h.object.isMesh)) return homeThing;
   return found;
@@ -377,15 +379,16 @@ const dimmed = new WeakMap();
 function touch(t) {
   hop(t); still = 0;
   if (t.fam) t.fam.call();
+  if (t.p.door) t.ajar = !t.ajar;
   if (!tone(t.p.id) && isLamp(t.p)) { const on = t.q.g !== 'off'; if (on) { dimmed.set(t.q, t.q.g || ''); t.q.g = 'off'; } else { const c = dimmed.get(t.q); if (c) t.q.g = c; else delete t.q.g; } P.lift(t); remake(t); tone('set'); commit(); fresh(); pourSoon(); }   // (a lamp is turned down and up by a touch)
   if (t.p.wish) panel.well();
 }
 const blocked = (x, z, y = 0) => { if (wallAt(x, z) && y < 2.6 * H) return true; for (const t of things) if (t.p.solid && !t.p.pass && !t.p.kit && t.p.deck === undefined && !t.p.flat && Math.hypot(t.q.x - x, t.q.z - z) < t.p.solid * t.q.s + 0.14 && y < t.q.y + Math.min(t.box.max.y * t.q.s, 9) && y + 1.6 > t.q.y) return true; return false; };
 /** Creatures wander a little, look about, and settle again. */
-function wander(t, dt, reach) {
+function wander(t, dt, far) {
   const s = t.stroll, o = t.fam.object, X = t.q.x + s.x, Z = t.q.z + s.z;
   if (mode === 'decorate') { s.go = 0; }
-  else if (s.go <= 0) { s.wait -= dt; if (s.wait < 0) { for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, d = reach * (0.3 + 0.7 * Math.random()), tx = Math.cos(a) * d, tz = Math.sin(a) * d; if (Math.hypot(t.q.x + tx, t.q.z + tz) < reach() - 0.3 && !blocked(t.q.x + tx, t.q.z + tz)) { s.tx = tx; s.tz = tz; s.go = 1; break; } } s.wait = 3 + Math.random() * 6; } }
+  else if (s.go <= 0) { s.wait -= dt; if (s.wait < 0) { for (let i = 0; i < 6; i++) { const a = Math.random() * TAU, d = far * (0.3 + 0.7 * Math.random()), tx = Math.cos(a) * d, tz = Math.sin(a) * d; if (Math.hypot(t.q.x + tx, t.q.z + tz) < reach() - 0.3 && !blocked(t.q.x + tx, t.q.z + tz)) { s.tx = tx; s.tz = tz; s.go = 1; break; } } s.wait = 3 + Math.random() * 6; } }
   else {
     const dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz), v = 0.5 * dt;
     if (d < 0.05) s.go = 0;
@@ -460,6 +463,8 @@ const useNear = () => { if (gcNear && !controls) openThing(gcNear); };
 // ---- a tap ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 const overCoin = (x, y) => { if (!coin) return false; pointAt(x, y); const c = coin.obj.position.clone(); c.y += 0.3; return ray.ray.distanceToPoint(c) < 0.32; };
 const hover = (x, y) => { const t = under(x, y); return mode === 'decorate' ? !!t && !t.home : !!(t && (t.marks || t.fam || t.p.wish || isLamp(t.p))) || overCoin(x, y); };
+/** Whether a place on the picture is close about a thing. */
+function nearTo(t, x, y) { const c = t.box.getCenter(V()).applyMatrix4(t.obj.matrixWorld).project(camera); return Math.hypot((c.x + 1) / 2 * innerWidth - x, (1 - c.y) / 2 * innerHeight - y) < 76; }
 function tap(x, y, add) {
   if (film.on) { panel.film(false); return; }
   if (!sounding && den.sound) { sounding = true; bed(den.sound); }
@@ -513,7 +518,9 @@ function live(dt) {
   // (filming: a slow swing from one side of the den to the other, and back)
   if (film.on) { film.t += dt; film.turn = clamp(1.15 * Math.sin(film.t * 0.11), -2.05 - view.yaw, 2.05 - view.yaw); }
   if (mode === 'walk') walkTick(dt); else placeEye(dt);
-  for (const x of things) { if (!calm && !x.q.k) x.obj.userData.tick?.(t + x.q.x); if (x.fam) wander(x, dt, 1.1); }
+  const foot = mode === 'walk' && walk?.walker.feet;
+  for (const x of things) { if (x.p.door) { const u = x.obj.userData, want = x.ajar || (foot && Math.hypot(x.q.x - foot.x, x.q.z - foot.z) < 1.7 * x.q.s && Math.abs(x.q.y - foot.y) < 2) ? 1 : 0; u.open = calm ? want : (u.open ?? 0) + (want - (u.open ?? 0)) * Math.min(1, dt * 5); if (calm) u.tick?.(t); }   // (a door opens to whoever walks up to it)
+    if (!calm && !x.q.k) x.obj.userData.tick?.(t + x.q.x); if (x.fam) wander(x, dt, 1.1); }
   if (mine) { mine.obj.visible = mode !== 'walk'; if (mine.obj.visible) wander(mine, dt, 2.6); }
   if (!calm) { home.shell.userData.tick?.(t); coin?.obj.userData.tick?.(t); }
   for (const [x, k] of hops) { const n = k + dt * 2.6; if (n >= 1) { hops.delete(x); stand(x); continue; } hops.set(x, n); const s = Math.sin(n * Math.PI), w = 1 + 0.09 * Math.sin(n * Math.PI * 2) * (1 - n); x.obj.position.y = x.q.y + 0.09 * s; x.obj.scale.set(x.q.s / w, x.q.s * w, x.q.s / w); const st = x.obj.getObjectByName('still'); if (st && !st.visible) hops.delete(x), stand(x); }
@@ -536,7 +543,7 @@ const D = {
   guest, coins, phone, calm, canvas, scene, camera, renderer, act, view, aim, film, ray, inset, get team() { return team; },
   land: () => land, cam: () => camera, get den() { return den; }, get mode() { return mode; }, get things() { return things; }, get chosen() { return chosen; }, get roofOff() { return roofOff; }, get canUndo() { return past.length > 0; }, get canRedo() { return ahead.length > 0; },
   get walk() { return walk; }, get brush() { return brush; }, get choosing() { return choosing; }, get lines() { return lines; }, get holding() { return !!hold.held; }, get drawing() { return hold.drawing; }, get panel() { return panel; },
-  floorAt, inHome, wallAt, reach, meet, pointAt, under, hover, tap, stand, moved, fresh, say, tone, setBrush, brushBegin, brushEnd, setDown, takeBack, useNear, bringSet, asking, ownsPiece,
+  floorAt, inHome, wallAt, reach, meet, pointAt, under, nearTo, hover, tap, stand, moved, fresh, say, tone, setBrush, brushBegin, brushEnd, setDown, takeBack, useNear, bringSet, asking, ownsPiece,
   walls: () => (den.home.id === 'bare' || den.home.id === 'sky' ? [] : [home.shell]), homeFloor: () => (den.home.id === 'bare' ? 0 : HIGH * H), homeHigh: () => H, homeCentre: () => ({ x: homeThing.q.x, z: homeThing.q.z, r: homeThing.q.r, on: den.home.id !== 'bare' }), get homeThing() { return homeThing; },
   get hands() { return hands; }, get hold() { return hold; }, lift: (...l) => P.lift(...l), wake() { still = 0; },
   /** The part of the picture nothing lies over. */
@@ -552,7 +559,7 @@ const D = {
   undo: () => back(past, ahead), redo: () => back(ahead, past),
   roof(off) { roofOff = off; home.roof.visible = !off; fresh(); },
   /** Straight down from above, with the roof off; and back. */
-  above(on) { if (on) { D.before = { yaw: aim.yaw, pitch: aim.pitch, dist: aim.dist, roof: roofOff }; aim.pitch = 1.5; aim.yaw = Math.round(aim.yaw / (Math.PI / 2)) * (Math.PI / 2); aim.dist = Math.max(aim.dist, 13); D.roof(true); } else { const b = D.before ?? { pitch: 0.4, dist: 14, roof: false }; aim.pitch = Math.min(b.pitch, 1); aim.dist = b.dist; D.roof(b.roof); } panel.sync(); },
+  above(on) { if (on) { D.before = { yaw: aim.yaw, pitch: aim.pitch, dist: aim.dist, roof: roofOff }; aim.pitch = 1.5; aim.yaw = Math.round(aim.yaw / (Math.PI / 2)) * (Math.PI / 2); aim.dist = Math.max(aim.dist, tall() ? 21 : 13); D.roof(true); } else { const b = D.before ?? { pitch: 0.4, dist: 14, roof: false }; aim.pitch = Math.min(b.pitch, 1); aim.dist = b.dist; D.roof(b.roof); } panel.sync(); },
   get fromAbove() { return aim.pitch > 1.35; },
   swing(a) { aim.yaw += a; },
   home(to) { const was = den.home; resettle(() => { den.home = clean({ home: { ...was, ...to } }).home; raiseHome(); }); },
@@ -588,7 +595,7 @@ hold.opts.lines = lines;
   addEventListener('den-draw', fresh);
   if (shot) { time.value = 20; const at = shot.split(',').map(Number); if (at.length > 2) { Object.assign(view, { yaw: at[0], pitch: at[1], dist: at[2] }); Object.assign(aim, view, { at: view.at }); if (at.length > 5) { view.at.set(at[3], at[4], at[5]); } aim.at = view.at.clone(); } mode = 'look'; live(0.016); for (let i = 0; i < 40; i++) lend(0.2); renderer.shadowMap.needsUpdate = true; finish.render(scene, camera); window.__den = api; window.__shotReady = true; return; }
   if (new URLSearchParams(location.search).has('step')) { window.__den = Object.assign(api, { step(dt = 0.05, n = 1) { for (let i = 0; i < n; i++) live(dt); finish.render(scene, camera); }, takeCoin, coin: () => coin, walker: () => walk, inside: inHome, grip, surface: hold.surface, pour, fingers: () => hands.busy,
-    load(d) { P.clear(); den = clean(d); if (den.items.length !== d.items.length) console.error('some pieces were left out'); den.items.forEach((q, k) => { q.on = d.items[k].on; q.up = d.items[k].up; }); raiseLand(); raiseHome(); for (const t of [...things]) remove(t); for (const q of den.items) { const t = raise(q); q.y = (q.on ? hold.surface(q.x, q.z, t) : floorAt(q.x, q.z)) + (t.p.hang ?? 0) + (q.up ?? 0); stand(t); } was = copy(); mine && (scene.remove(mine.obj), mine = null); fresh(); return den; }, info: () => ({ ...(() => { const r = renderer.info; r.autoReset = false; r.reset(); finish.render(scene, camera); const o = { calls: r.render.calls, tris: r.render.triangles }; r.autoReset = true; return o; })(), geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
+    load(d) { P.clear(); den = clean(d); if (den.items.length !== d.items.length) console.error('some pieces were left out'); den.items.forEach((q, k) => { q.on = d.items[k].on; q.up = d.items[k].up; }); raiseLand(); raiseHome(); for (const t of [...things]) remove(t); for (const q of den.items) { const t = raise(q); q.y = (q.on ? hold.surface(q.x, q.z, t) : floorAt(q.x, q.z)) + (t.p.hang ?? 0) + (q.up ?? 0); if (d.items[q.k = den.items.indexOf(q)].y) q.y = d.items[q.k].y; delete q.k; stand(t); } was = copy(); mine && (scene.remove(mine.obj), mine = null); fresh(); return den; }, info: () => ({ ...(() => { const r = renderer.info; r.autoReset = false; r.reset(); finish.render(scene, camera); const o = { calls: r.render.calls, tris: r.render.triangles }; r.autoReset = true; return o; })(), geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
   mode = 'look'; document.body.classList.add('looking');
   graphics.begin(renderer, fit);
   panel.begin();

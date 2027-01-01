@@ -18,6 +18,7 @@ const GO = {
   flap: (g, o, t) => { g.rotation.z = (o.side ?? 1) * (0.25 + 0.95 * Math.abs(Math.sin(t * (o.speed ?? 7) + (o.phase ?? 0)))); },
   orbit: (g, o, t, y, x, z) => { const a = t * (o.speed ?? 0.5) + (o.phase ?? 0); g.position.set(x + Math.cos(a) * o.r, y + Math.sin(a * 2.3) * 0.02, z + Math.sin(a) * o.r); g.rotation.y = -a; },
   flame: (g, o, t) => { const k = o.phase ?? 0; g.scale.set(1 + 0.12 * Math.sin(t * 9 + k), 1 + 0.2 * Math.sin(t * 7.3 + k * 2) + 0.1 * Math.sin(t * 17 + k), 1 + 0.12 * Math.cos(t * 8 + k)); g.rotation.z = 0.09 * Math.sin(t * 5 + k); },
+  door: (g) => { g.rotation.y = -1.75 * (g.parent?.userData.open ?? 0); },   // (den.js says how far open it stands)
   rise: (g, o, t, y, x, z) => { const k = (t * 0.32 + (o.phase ?? 0)) % 1, w = o.wide ?? 0.04; g.position.set(x + Math.sin(k * 9 + (o.phase ?? 0) * TAU) * w, y + k * o.h, z + Math.cos(k * 7) * w); g.scale.setScalar(Math.max(0.01, Math.sin(k * Math.PI))); },
   drift: (g, o, t, y, x, z) => { const k = o.phase ?? 0; g.position.set(x + Math.sin(t * 0.7 + k) * o.r, y + Math.sin(t * 0.9 + k * 2) * o.r, z + Math.cos(t * 0.6 + k) * o.r); },
   flit: (g, o, t, y, x, z) => {

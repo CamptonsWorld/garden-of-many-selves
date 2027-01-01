@@ -42,7 +42,7 @@ export function createPanel(den) {
 
   // ---- the small tools while decorating ------------------------------------------------------------------------------------------------
   const tool = (label, icon, run) => h('button.den-small', { type: 'button', 'aria-label': label, title: label, html: `${ICON[icon]}<span>${label}</span>`, onclick: run });
-  const undoB = tool('Undo', 'undo', () => den.undo()), redoB = tool('Redo', 'redo', () => den.redo()), manyB = tool('Several', 'several', () => { den.setChoosing(!den.choosing); if (den.choosing) say('Tap each thing you want. Then move, turn or paint them together.'); }), neatB = tool('Line up', 'neat', () => den.setLines(!den.lines)), aboveB = tool('From above', 'above', () => den.above(!den.fromAbove)), roofB = tool('Roof off', 'roof', () => { den.roof(!den.roofOff); sync(); });
+  const undoB = tool('Undo', 'undo', () => den.undo()), redoB = tool('Redo', 'redo', () => den.redo()), manyB = tool('Several', 'several', () => { den.setChoosing(!den.choosing); if (den.choosing) say('Tap each thing you want. Then move, turn or paint them together.'); }), neatB = tool('Line up', 'neat', () => den.setLines(!den.lines)), aboveB = tool('Above', 'above', () => den.above(!den.fromAbove)), roofB = tool('Roof', 'roof', () => { den.roof(!den.roofOff); sync(); });
   const doneB = h('button.gbtn.den-finish', { type: 'button', html: `${ICON.done}<span>Done</span>`, onclick: () => den.setMode('look') });
   const strip = h('div.den-strip', { role: 'toolbar', 'aria-label': 'Decorating', hidden: true }, undoB, redoB, manyB, neatB, aboveB, roofB, doneB);
   const brushBar = h('div.den-brushbar', { hidden: true }, h('p'), h('button.gbtn', { type: 'button', onclick: () => den.setBrush(null) }, 'That’s enough'));

@@ -2,7 +2,7 @@
 //
 //   A mouse    takes hold of anything and drags it; dragging the ground looks round; the right button or Shift slides the view
 //   One finger taps to choose; a chosen thing drags at once, any other after a short press; dragging the ground looks round
-//   Two fingers on what is held turn it and size it; anywhere else they move, turn and zoom the view
+//   Two fingers on what is held, or about what is chosen, turn it and size it; anywhere else they move, turn and zoom the view
 //   The basket a picture drags straight out into the den (a short press first, with a finger, so the shelf can still scroll)
 import { clamp, V } from './build.js';
 
@@ -54,6 +54,7 @@ export function createHands(D) {
     canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); D.wake();
     if (fingers.size === 2 && D.mode !== 'walk') {
       clearTimeout(pressing); pressing = 0; if (hold.drawing) D.brushEnd(true);
+      const c = D.chosen; if (D.mode === 'decorate' && c && !c.home && !hold.held && !g?.held) { const m = two(); if (g?.t === c || D.nearTo(c, m.x, m.y) || D.under(m.x, m.y) === c) grab(c, m.x, m.y); }   // (two fingers about the chosen thing turn and size it)
       pinch = { ...two(), thing: hold.held && hold.held.t, moved: !!hold.held?.moved }; if (g) g.far = 99; return;
     }
     if (fingers.size > 2) return;
@@ -61,7 +62,7 @@ export function createHands(D) {
     g = { x, y, lx: x, ly: y, far: 0, pan: e.button === 2 || e.button === 1 || (e.shiftKey && !D.brush), t: null, add: e.ctrlKey || e.metaKey };
     if (D.mode !== 'decorate' || g.pan) return;
     if (D.brush) { D.brushBegin(x, y); return; }
-    const t = D.under(x, y); g.t = t; if (!t || g.add || D.choosing) return;
+    const t = D.under(x, y); g.t = t; if (!t || g.add || (D.choosing && !D.team.has(t))) return;
     const mine = t === D.chosen || D.team.has(t);
     if (mine) g.drag = true; else if (t.home) g.t = null; else if (!touch) g.drag = true;
     else pressing = setTimeout(() => { pressing = 0; if (g && g.t === t && fingers.size === 1) { buzz(); grab(t, g.lx, g.ly); g.held = true; } }, HOLD);
