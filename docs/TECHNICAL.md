@@ -71,7 +71,7 @@ Check buttons at 100%, 125% and 150% zoom: thin lines and small capitals break u
 
 ## Your den and gold coins (23 Dec 2026)
 `world/den.html` is a 3D page of its own, built on the places' shared kit (paint, walking, companion, finish). Everything in it is made
-in code; its only pictures are the basket's (`world/places/den/`). While nobody is decorating, what stands still is poured into a few
+in code; its only pictures are the basket's, one sheet a shelf, fetched when the shelf opens (`world/places/den/pics/`). While nobody is decorating, what stands still is poured into a few
 meshes, and six lamps at most (three on a phone) are lent to whatever glows nearest. `den.html` is its painted page and where a
 browser without WebGL goes. `ui/garden-coins.js` is loaded by `ui/garden-ui.js` on every painted page; it notices what has been
 kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-COINS.md`.

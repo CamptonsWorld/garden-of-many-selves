@@ -20,12 +20,12 @@ body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:50
 .decorating .den-dock,.filming :is(.den-dock,.hud-top,.den-note){display:none}
 .den-note{position:fixed;z-index:6;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,8px);margin:0;box-sizing:border-box;width:max-content;max-width:min(480px,calc(100vw - 28px));padding:.65em 1.4em;border-radius:22px;background:var(--den-leaf);box-shadow:var(--den-rise);text-align:center;font-size:1.08rem;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .4s ease,transform .4s ease}
 .den-note.on{opacity:1;transform:translate(-50%,0)}
-.decorating .den-note{bottom:calc(30px + env(safe-area-inset-bottom))}
+.decorating .den-note{left:calc(50% + var(--den-left,0px)/2);bottom:calc(104px + env(safe-area-inset-bottom))}
 
 /* the basket */
 .den-panel{position:fixed;z-index:5;left:16px;top:84px;bottom:18px;width:min(384px,34vw);min-width:330px;box-sizing:border-box;display:flex;flex-direction:column;border-radius:24px;background:var(--den-leaf);box-shadow:var(--den-rise);overflow:hidden;animation:den-in .4s ease}
 @keyframes den-in{from{opacity:0;transform:translateX(-16px)}}
-.den-head{display:flex;align-items:center;gap:4px;padding:12px 12px 8px 20px}
+.den-head{display:flex;align-items:center;gap:4px;padding:12px 12px 8px}
 .den-head h2{flex:1;margin:0;font:var(--den-title);color:var(--gold-hi)}
 .den-icon{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;font-size:1.05rem;transition:background .25s ease}
 .den-icon:hover{background:var(--den-lit)}.den-icon[aria-pressed="true"]{background:var(--btn-gold);color:var(--btn-gold-ink)}.den-icon:disabled{opacity:.32;cursor:default;background:none}
@@ -95,6 +95,55 @@ body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:50
 .den-sheet .field{display:block;margin-top:14px}.den-sheet :is(input,textarea){box-sizing:border-box;width:100%;margin-top:6px;padding:.6em 1em;border:0;border-radius:16px;background:rgba(255,248,228,.93);color:#2c2212;font:500 1.12rem/1.3 var(--text)}
 .den-sheet textarea{word-break:break-all;margin-top:14px}
 
+/* the small tools while decorating: a soft bar over the view */
+.den-strip{position:fixed;z-index:6;left:calc(50% + var(--den-left,0px)/2);bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px 8px;border-radius:24px;background:var(--den-leaf);box-shadow:var(--den-rise)}
+.den-strip[hidden],.den-brushbar[hidden],.den-panel[hidden],.den-piece[hidden]{display:none}
+.den-small{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:66px;padding:8px 6px 6px;border:0;border-radius:17px;background:transparent;color:var(--ink);font:500 .92rem/1 var(--text);cursor:pointer;transition:background .25s ease;white-space:nowrap}
+.den-small:hover{background:var(--den-soft)}.den-small[aria-pressed="true"]{background:var(--den-lit);color:var(--gold-hi)}.den-small:disabled{opacity:.35;cursor:default;background:none}
+.den :is(.den-strip,.den-bar,.den-knob,.den-brushbar) svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.den-brushbar{position:fixed;z-index:6;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:10px 12px 10px 24px;border-radius:26px;background:var(--den-leaf);box-shadow:var(--den-rise);font-size:1.1rem;line-height:1.3;max-width:calc(100vw - 24px);box-sizing:border-box}
+.den-brushbar p{margin:0}.den-brushbar .gbtn{flex:none}
+.drawing #view{cursor:crosshair}
+.carrying .den-strip,.from-basket .den-note,.carrying #gc-chat{opacity:0;pointer-events:none}
+.den-panel{transition:transform .28s ease,opacity .28s ease}
+.carrying #view,.gripping #view{cursor:grabbing}
+
+/* the handles on a chosen thing */
+.den-grip{position:fixed;z-index:4;inset:0;pointer-events:none}.den-grip[hidden]{display:none}
+.den-knob{position:absolute;left:0;top:0;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff6dc;color:#4a3413;box-shadow:0 8px 20px -6px rgba(0,0,0,.6);pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+.den-knob:active{cursor:grabbing;background:#ffe7ac}.den-knob[hidden]{display:none}.den-knob.rise{width:42px;height:42px}
+.den-bar{position:absolute;left:0;top:0;display:flex;gap:0;padding:4px;border-radius:99px;background:var(--den-leaf);box-shadow:var(--den-rise);pointer-events:auto;will-change:transform}
+.den-bar button{display:grid;place-items:center;width:44px;height:42px;padding:0;border:0;border-radius:99px;background:transparent;color:var(--ink);cursor:pointer;transition:background .2s ease}.den-bar button[hidden]{display:none}
+.den-bar button:hover{background:var(--den-lit)}
+.gripping .den-bar{opacity:0}
+
+/* the five parts of the basket, and finding things in it */
+.den-partsrow{flex:1;display:flex;gap:2px}
+.den-partsrow button,.den-kinds button{flex:1 1 auto;min-height:44px;padding:0 .5em;border:0;border-radius:15px;background:transparent;color:var(--ink);font:500 1.1rem/1 var(--text);cursor:pointer;transition:background .25s ease}
+:is(.den-partsrow,.den-kinds) button:hover{background:var(--den-soft)}:is(.den-partsrow,.den-kinds) button[aria-selected="true"]{background:var(--den-lit);color:var(--gold-hi);font-weight:600}
+.den-finder{display:none;padding:2px 14px 8px 14px;gap:8px;flex-direction:column}[data-part="things"]:not(.has-piece) .den-finder{display:flex}
+.den-seek{box-sizing:border-box;width:100%;min-height:42px;padding:.3em 1.1em;border:0;border-radius:99px;background:rgba(255,248,228,.93);color:#2c2212;font:500 1.1rem/1.2 var(--text);outline-offset:2px}.den-seek::placeholder{color:#6b5b40}
+.den-filters{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;margin:0 -14px;padding:0 14px}.den-filters::-webkit-scrollbar{display:none}.den-filters .den-chip{flex:none;min-height:36px;padding:.2em .9em}
+.den-panel:not([data-part="things"]) .den-tabs,.seeking .den-tabs{display:none}.den-panel:not([data-part="things"]) .den-body,.seeking .den-body{padding-left:16px}
+.den-low,.has-piece .den-head{display:none}.has-piece .den-piece{padding-top:10px}
+.den-cell{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.den-chip[aria-pressed="true"]{background:rgba(247,222,160,.24);color:#fff3d2;font-weight:600}
+.den-fold{margin:4px 0}.den-fold summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:14px;cursor:pointer;font-size:1.08rem;list-style:none}.den-fold summary::-webkit-details-marker{display:none}.den-fold summary:hover{background:var(--den-soft)}
+.den-fold summary i{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 20deg,#c9695b,#e3b45e,#8fae6a,#6b9fb0,#8d79b8,#c9695b)}.den-fold .den-dyes{padding:6px 4px 12px}
+.den-kept{list-style:none;margin:0;padding:0}.den-kept li{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;margin-bottom:6px;border-radius:16px;background:var(--den-soft)}.den-kept li>div{flex:1;min-width:0}.den-kept b{display:block;font-weight:600;font-size:1.08rem;line-height:1.2}.den-kept small{font-size:.98rem;opacity:.85}
+.den-here b{font-weight:600;opacity:.85}.den-here span{flex:1}
+.den-row .den-chip{min-height:42px}
+
+/* what is chosen: its five leaves */
+.den-kinds{display:flex;gap:2px;margin:10px -6px 12px}
+.den-parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.den-parts .den-chip{padding-left:.45em}.den-parts i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 2px 4px rgba(255,255,255,.25),inset 0 -3px 5px rgba(0,0,0,.2)}
+.den-palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}.den-palette{padding:8px 8px 7px;border:0;border-radius:15px;background:var(--den-soft);color:var(--ink);font:500 .98rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}.den-palette:hover{background:var(--den-lit)}
+.den-palette i{display:flex;height:26px;margin-bottom:6px;border-radius:9px;overflow:hidden}.den-palette b{flex:1}
+.den-weaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.den-weave{padding:5px 5px 7px;border:0;border-radius:15px;background:var(--den-soft);color:var(--ink);font:500 .96rem/1.1 var(--text);cursor:pointer;transition:background .25s ease}.den-weave:hover{background:var(--den-lit)}.den-weave i{display:block;height:46px;margin-bottom:5px;border-radius:11px;background-size:46px}.den-weave[aria-pressed="true"]{background:rgba(247,222,160,.28);color:#fff3d2;font-weight:600}
+.den-slide{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px;font-size:1.04rem}.den-slide output{opacity:.85}.den-slide input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:#e3b96a;cursor:pointer}
+.den-piece .field input{box-sizing:border-box;width:100%;padding:.6em 1em;border:0;border-radius:16px;background:rgba(255,248,228,.93);color:#2c2212;font:500 1.15rem/1.3 var(--text)}
+.den-frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.den-frames button{aspect-ratio:1;padding:6px;border:0;border-radius:16px;background:var(--den-soft) center/cover;color:var(--ink);font:500 1rem/1.15 var(--text);cursor:pointer}.den-frames button[aria-pressed="true"]{background-color:rgba(247,222,160,.28);box-shadow:inset 0 0 0 99px rgba(247,222,160,.12)}
+
 /* phone and other narrow or upright screens: the basket is a sheet along the bottom */
 @media (max-width:760px),(max-aspect-ratio:1/1){
  .hud-top{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:6px}
@@ -107,8 +156,16 @@ body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:50
  .den-photo img{max-height:42svh}
  .den-panel{left:0;right:0;top:auto;bottom:0;width:auto;min-width:0;height:min(46svh,430px);border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);animation-name:den-up}
  .decorating .hud-top{display:none}
- .decorating .den-note{bottom:calc(min(46svh,430px) + 14px)}
- .den-head{padding:8px 10px 4px 16px}.den-head h2{font-size:1.3rem}
+ .decorating .den-note{left:50%;bottom:calc(var(--den-up,0px) + 14px)}
+ .den-head{padding:6px 8px 2px}.den-partsrow button{padding:0 .3em;font-size:1.08rem}
+ .den-low{display:inline-grid}.low .den-low svg{transform:rotate(180deg)}.den-panel.low{height:calc(54px + env(safe-area-inset-bottom))}.low :is(.den-finder,.den-basket,.den-try),.low:not(.has-piece) .den-piece{display:none!important}
+.den-panel.has-piece{height:min(42svh,390px)}
+ .carrying .den-panel{transform:translateY(105%)}
+ .den-strip{left:0;right:0;bottom:auto;top:0;transform:none;justify-content:space-between;gap:0;border-radius:0 0 22px 22px;padding:calc(4px + env(safe-area-inset-top)) 6px 5px}
+ .den-small{min-width:0;flex:1 1 0;padding:6px 1px 5px;font-size:.84rem}.den-strip .den-finish{min-height:44px;margin-left:4px;padding-inline:1em}.den-strip .den-finish svg{display:none}
+ .den-brushbar{top:calc(70px + env(safe-area-inset-top));width:calc(100vw - 20px);justify-content:space-between;padding-left:18px}
+ .den-finder{flex-direction:row;padding:0 10px 6px;align-items:center}.den-seek{flex:0 0 132px;min-height:38px;font-size:1rem;padding-inline:.9em}.den-filters{flex:1;margin:0;padding:0}
+ .den-weaves{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
  .den-basket{flex-direction:column}
  .den-tabs{width:auto;flex-direction:row;overflow:auto hidden;padding:0 10px 6px;gap:2px}
  .den-tab{width:auto;min-width:72px;padding:0 9px 7px;white-space:nowrap}.den-tab .den-pic{width:42px;height:42px}
@@ -117,5 +174,5 @@ body.den #loading h1,.den .hud-title span{font-family:var(--text);font-weight:50
  .den-sheet{padding:20px 20px 24px;border-radius:24px}
 }
 /* a phone on its side: the basket stays at the side, narrower */
-@media (max-height:480px) and (min-aspect-ratio:1/1){.walking .den-dock{bottom:auto;top:62px;left:auto;right:12px;transform:none}.den-panel{left:8px;top:8px;bottom:8px;width:330px;min-width:0;height:auto;border-radius:20px}.den-dock{bottom:10px}.decorating .hud-top{display:none}}
-@media (prefers-reduced-motion:reduce){.den-panel,.den-sheet{animation:none}}
+@media (max-height:480px) and (min-aspect-ratio:1/1){.walking .den-dock{bottom:auto;top:62px;left:auto;right:12px;transform:none}.den-strip{top:8px;bottom:auto;padding:3px 5px}.den-small{padding:5px 4px 4px;min-width:52px}.den-panel{left:8px;top:8px;bottom:8px;width:330px;min-width:0;height:auto;border-radius:20px}.den-dock{bottom:10px}.decorating .hud-top{display:none}}
+@media (prefers-reduced-motion:reduce){.den-panel,.den-sheet{animation:none;transition:none}}

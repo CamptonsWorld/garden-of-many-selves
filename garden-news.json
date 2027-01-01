@@ -1,6 +1,7 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2027-01-01-den-grows", "date": "2027-01-01", "title": "Much more for your den", "line": "There are more than five hundred things for your den now, twelve more homes, and walls, windows and roofs to build a house of your own. Drag anything where you want it, and give it your own colours.", "href": "den.html" },
     { "id": "2027-01-01-forum", "date": "2027-01-01", "title": "The Forum", "line": "There is a place for topics that stay now. Say hello, show what you make, ask a question, and come back to the answers.", "href": "forum.html" },
     { "id": "2027-01-01-on-your-phone", "date": "2027-01-01", "title": "The Garden on your phone", "line": "There is a bar at the bottom of the page for your thumb now, and you can keep the Garden on your Home Screen. Your private circles remember what was said for up to a month.", "href": "chat.html" },
     { "id": "2027-01-01-chat-photos", "date": "2027-01-01", "title": "Photos in Garden Chat", "line": "You can send photos to friends and in private circles now. Everywhere in the chat you can share links, write longer notes, and take back anything you wrote.", "href": "chat.html" },

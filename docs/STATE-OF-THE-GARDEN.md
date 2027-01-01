@@ -1,5 +1,12 @@
 # State of the Garden
 
+**1 Jan 2027 · Your den, built out (in a pull request into `dev`, not live).** Asked for by the team: far more things, deeper ways to make them your
+own, and the easiest placing we can make. Everything is bought with gold coins only.
+- 549 things (215 before), 20 homes, 10 places, bigger gardens, 20 ready-made corners, a building kit for a house of your own, own colours,
+  materials, patterns, lamp light, words and pictures. Placing was rewritten for one thumb, mouse and keys. Old den links still open.
+- How it works, how to add a piece and what is saved: `DEN-AND-COINS.md`. Not yet tried: a real phone, Safari, Windows.
+- Not built: friends in one den together, or gifts left in a den. Both need the room server.
+
 **1 Jan 2027 · Programs for creators (in a pull request, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
 with guides that open at each level.
 - `programs.html`: a free start and four programs (Seed, Root, Bloom, Grove), and a free page to fill in and print, *Five plain sentences*. What changes is in
@@ -161,7 +168,7 @@ place, and join them into one experience where people fly around and see every p
 **23 Dec 2026 · Your den and gold coins (on `dev`, for review).** Asked for by the team: a personal home garden everyone can
 decorate without end, showing everything they have made on the site, and coins for doing things there. The den is
 `world/den.html`, its painted page is `den.html`, and the rules, the prices and how to add a piece are in `DEN-AND-COINS.md`.
-- 215 decorations, eight homes, six places, four seasons; walk about in it, photograph it, film it, send a link to it.
+- 215 decorations, eight homes, six places at first (far more since 1 Jan 2027, see above), four seasons; walk about in it, photograph it, film it, send a link to it.
 - Pressed flowers, moments, dreams, tended days, intentions, quests, stars, places and friends grow there by themselves.
 - Every painted page now gives a small thank-you when coins come. The site makes no promise of discounts.
 - New ways in: the first sheet under "Make it yours" on the home page, the Menu's "Your own pages", and the profile.
@@ -222,7 +229,7 @@ with no orb or intermediate page. The painted entrance opens the whole map with 
 The 3D entrance opens the walkable Garden. The following notes describe the earlier live Garden.
 
 The project-wide picture: what is live, where each piece lives, who looks after it, the names and keys to keep, and
-what is still open. **Last reviewed 31 Dec 2026** (production through PR 43; the den and the island are on `dev`).
+what is still open. **Last reviewed 1 Jan 2027** (production through PR 43; the den and the island are on `dev`).
 
 Whoever changes something listed here updates its line and the date above. Keep it a map, not a diary: the details
 live in `docs/TECHNICAL.md`, `server/README.md`, `familiars/README.md` and each place's `design.md`.
@@ -317,7 +324,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
 `garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
