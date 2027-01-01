@@ -422,6 +422,8 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - **How many cameras**: six, held by the room (`CAMS`). Each is sent once per person, so `shape()` shares about 1.6 Mbps of upload between them:
   640 by 360 for two others, 427 by 240 up to five, 320 by 180 beyond. Measured 31 Dec 2026 with ten people and six cameras on one computer: 1.6 Mbps up,
   about 1 down, all arriving. More would need a paid relay that copies the pictures (an SFU).
+- **A link a team keeps**: `?circle=<code>&name=Our+fire`. The link never runs out. The room forgets a group's name and maker after 30 days
+  with nobody there, and the next person to come by such a link names it again. Use a long random code, and never write one in this repository.
 - Group names are remembered in `garden-chat-v1` (`names`), and `voiceOk` there means the note about voice was read once.
 - **The 3D view** (`world/src/together/fireside.js`, scene in `world/src/places/campfire-scene.js`, rules in `world/places/campfire/design.md`)
   is how a fire opens: a picture behind the names, panels and buttons, with the painting showing while it loads. **Painted view** goes back

@@ -5,7 +5,7 @@
 // Circle, open to everyone, has a fire too (without shared notes). Voice is world/src/together/voice.js. Everything shown
 // from others is set as text.
 //   gather.html            the fires to choose from
-//   gather.html?circle=x   straight to a group;  gather.html?fire  straight to the Campfire Circle;  ?3d=0  in the painted view
+//   gather.html?circle=x   straight to a group (&name=Our+fire names it if it has no name yet);  gather.html?fire  straight to the Campfire Circle;  ?3d=0  in the painted view
 // A fire opens in the 3D view (world/src/together/fireside.js), a picture behind the names, panels and buttons. The painted
 // fire shows while it loads, where there is no 3D, and for anyone who chooses it (remembered on their device).
 // What's said at a group's fire is written down by each speaker's own browser (pen.js), if they agree, and everyone who is
@@ -80,9 +80,13 @@ const people = new Map(), seats = new Map(); // s -> { pub, card }, s -> its ele
 const me = () => G.profile();
 const quiet = (pub) => !!pub && (me()?.muted.includes(pub) || me()?.blocked.includes(pub));
 const isHost = () => !!group && group.host === me()?.pub;
-const title = () => (!place?.code ? 'The Campfire Circle' : group?.name || settings().names?.[place.code] || 'Your group');
+// (a link can carry its group's name, ?circle=x&name=Our+fire: whoever comes first to an unnamed circle names it so. That is how
+// a link a team keeps stays the same fire, however long nobody came)
+const NAMED = { code: q.get('circle'), name: (q.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+const linkName = () => (place?.code && place.code === NAMED.code ? NAMED.name : '');
+const title = () => (!place?.code ? 'The Campfire Circle' : group?.name || linkName() || settings().names?.[place.code] || 'Your group');
 const VIEW3D = new URLSearchParams(location.search).get('3d');
-const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?circle=' + place.code : '?fire'}`;
+const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?circle=' + place.code + (linkName() ? '&name=' + encodeURIComponent(linkName()).replace(/%20/g, '+') : '') : '?fire'}`;
 
 const voice = createVoice({
   send: (m) => !!line?.send(m), quietFor: quiet,
@@ -228,6 +232,7 @@ function hear(type, m) {
         const away = gap || copy.gap; copy.set({ notes: [...(copy.data.before || []), ...notes] }); if (m.back && away) line.send({ t: 'missed', ago: away + 15e3 });
       }
       if (making) { line.send({ t: 'group', name: making.name, open: making.open }); making = null; if (matchMedia('(min-width:821px)').matches) invite(); }
+      else if (!group && linkName() && !m.peers.length) line.send({ t: 'group', name: linkName(), open: false });
       remember();
       $('gp-chat').replaceChildren();
       for (const r of m.recent || []) if (!quiet(r.pub)) message({ ...r, mine: r.pub === me().pub, past: true });
@@ -526,7 +531,7 @@ $('gp-invite').onclick = invite;
 /** An invitation in your private chat with a friend, sealed like any other message there (and their Garden Bell may ring). */
 async function tellFriend(f) {
   try {
-    const box = await G.sealFor(f.pub, `Come sit with us by the fire: ${title()} ${linkOf()}`.slice(0, 200)), circle = await F.pairCode(me().pub, f.pub);
+    const box = await G.sealFor(f.pub, `Come sit with us by the fire: ${title()} ${linkOf().split("&")[0]}`.slice(0, 200)), circle = await F.pairCode(me().pub, f.pub);
     return await new Promise((res) => {
       let l = null;
       const done = (ok) => { setTimeout(() => l?.close(), 500); res(ok); };
