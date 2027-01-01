@@ -5,6 +5,7 @@
 - Footsteps on grass: Kenney's Impact Sounds (https://kenney.nl), CC0 1.0.
 - Music: "Golden Hour Grove" (`audio/golden-hour-grove.ogg`), an ambient loop made for the Garden. Every sound in it is synthesized in code (`tools/music/golden-hour-grove.py`); no samples or recordings are used.
 - three.js: MIT, the three.js authors.
+- Writing words down at the fire (`vendor/speech/`): Moonshine tiny by Useful Sensors (MIT), Silero VAD (MIT), ONNX Runtime Web by Microsoft (MIT) and the vocabulary from llama-tokenizer-js (MIT). Full texts: `vendor/speech/LICENSES.txt`.
 - The wanderer: Patch's starter man, a MakeHuman figure (CC0 1.0), on the skeleton of Quaternius' Universal Animation Library. His hat, cloak and the way he is drawn are Patch's.
 - His clips: Quaternius' Universal Animation Library 1 and 2 (CC0 1.0) and Patch's own (CC0 1.0).
 - Flight: the flight model, the clip player and the air streaks are Flint Engine's (the Garden team's own), brought over in `src/figure/flight/`. The flight clips (`figure/clips/`) are Mesh2Motion's (https://mesh2motion.org), CC0 1.0: see `figure/clips/LICENCE.md`.

@@ -28,6 +28,7 @@
    <div id="gp-door" hidden></div>
    <div id="gp-find">
     <ul class="gp-fires" id="gp-fires" aria-label="Fires you can join"></ul>
+    <details class="gp-copies" id="gp-copies" hidden><summary>Your copies of past parties</summary><ul id="gp-copy-list"></ul></details>
     <div class="gp-center"><button class="button primary" type="button" id="gp-start">Start a group</button></div>
     <form class="gp-new" id="gp-new" hidden autocomplete="off">
      <label for="gp-new-name">What shall we call it?</label>
@@ -50,6 +51,8 @@
    <header class="gp-head">
     <div class="gp-head-who"><h1 id="gp-name"></h1><p id="gp-state" role="status"></p></div>
     <span class="gp-timer" id="gp-timer" role="timer" hidden></span>
+    <button class="button gp-small gp-pen" type="button" id="gp-pen" hidden></button>
+    <button class="button gp-small" type="button" id="gp-cams" hidden></button>
     <button class="button gp-small" type="button" id="gp-view">3D view</button>
     <button class="button gp-small" type="button" id="gp-invite"></button>
    </header>
@@ -57,9 +60,14 @@
    <div class="gp-toast" id="gp-toast" role="status" hidden></div>
   </div>
 
-  <aside class="gp-panel" id="gp-panel" hidden aria-label="Notes, chat and people">
+  <aside class="gp-panel" id="gp-panel" hidden aria-label="What’s said, notes, chat and people">
    <div class="gp-tabs" role="tablist" id="gp-tabs"></div>
    <button class="gp-icon gp-close" type="button" id="gp-close" aria-label="Close"></button>
+   <div class="gp-tab" id="gp-tab-words" role="tabpanel" aria-labelledby="gp-t-words" hidden>
+    <ol class="gp-words" id="gp-words"></ol>
+    <div class="gp-after"><button class="button gp-small" type="button" id="gp-mine" hidden></button></div>
+    <p class="gp-fine" id="gp-pen-state"></p>
+   </div>
    <div class="gp-tab" id="gp-tab-notes" role="tabpanel" aria-labelledby="gp-t-notes" hidden>
     <ul class="gp-notes" id="gp-notes"></ul>
     <form class="gp-add" id="gp-add" autocomplete="off">
@@ -67,7 +75,7 @@
      <div class="gp-line"><input id="gp-note" type="text" maxlength="300" placeholder="Write a note for everyone" aria-label="A note for everyone" enterkeyhint="done"><button class="gp-icon gold" type="submit" id="gp-note-add" aria-label="Add it"></button></div>
     </form>
     <div class="gp-after"><button class="button primary gp-small" type="button" id="gp-send">Send to group chat</button><button class="button gp-small" type="button" id="gp-save">Save a copy</button><button class="button gp-small" type="button" id="gp-fresh" hidden>New page</button></div>
-    <p class="gp-fine">Everyone in the group can read and add. Notes rest here for 30 days.</p>
+    <p class="gp-fine">Everyone at the fire can read and add. The notes are erased ten minutes after the last person leaves, and everyone keeps their own copy.</p>
    </div>
    <div class="gp-tab" id="gp-tab-chat" role="tabpanel" aria-labelledby="gp-t-chat" hidden>
     <ol class="gp-chat" id="gp-chat" aria-live="polite" aria-label="Messages"></ol>
@@ -78,6 +86,8 @@
 
   <nav class="gp-bar" id="gp-bar" aria-label="At the fire">
    <button class="gp-tool gp-talk" type="button" id="gp-talk"></button>
+   <button class="gp-tool" type="button" id="gp-cam" aria-pressed="false" hidden></button>
+   <button class="gp-tool gp-share" type="button" id="gp-share" aria-pressed="false" hidden></button>
    <button class="gp-tool" type="button" id="gp-hand" aria-pressed="false"></button>
    <button class="gp-tool" type="button" id="gp-wave" aria-expanded="false" aria-controls="gp-waves"></button>
    <button class="gp-tool" type="button" id="gp-b-notes" aria-pressed="false"></button>
