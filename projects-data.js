@@ -1,0 +1,14 @@
+/* What the Garden is working on: projects.html, and the first few on take-part.html. Edit this file, not the page.
+   Rules (docs/MISSION.md): only what is true today. state: here (anyone can use it now) | making (being worked on) | hope (not started).
+   way: which box the form opens with. now: true shows it on take-part.html. Private plans stay out: this repository is public. */
+window.GARDEN_PROJECTS = [
+  { state: "here", name: "The Garden itself", line: "Thirteen painted places with quiet practices, and a 3D island you can fly over.", need: "Try it on your own phone and tell us what felt wrong.", way: "hands", href: "map.html", go: "Wander in", img: "art/self-room-small.webp", now: true },
+  { state: "here", name: "Garden Chat", line: "One campfire where everyone talks, with private circles and sealed chats between friends.", need: "Say hello, and help new people feel welcome.", way: "friend", href: "chat.html", go: "Open the chat", img: "art/campfire-room-small.webp" },
+  { state: "here", name: "Sessions with Dani", line: "Readings and Reiki with a real person, booked at Dani Downloads.", need: "", way: "", href: "services.html", go: "See the sessions", img: "art/water-room-small.webp" },
+  { state: "here", name: "Little Lanterns", line: "Stories, games and twelve cards to print for children and the adults beside them.", need: "Try it with a class or a family, and tell us how it went.", way: "hands", href: "little-lanterns.html", go: "Open the Acorn Door", img: "art/sheets/fam-duckling.webp" },
+  { state: "making", name: "A home for creators and teachers", line: "Pages for people with a gift, a small class, and help with the first steps of making it their work.", need: "We’d love to meet the first few people.", way: "creator", img: "art/library-room-small.webp", now: true },
+  { state: "making", name: "Things to take home", line: "A tarot deck, a storybook, a season box and a pop-up book, all made from the Garden’s own paintings.", need: "Makers, printers and honest testers.", way: "creator", href: "roots.html#take-home", go: "See what’s planned", img: "art/atlas-room-small.webp" },
+  { state: "making", name: "The Mission Fund", line: "A share of what comes in would go to our own footprint first, then to living land.", need: "People who know funds, nonprofits or carbon accounting.", way: "hands", href: "roots.html#money", go: "See the plan", img: "art/sun-room-small.webp" },
+  { state: "hope", name: "A first patch of land", line: "Native flowers, shared seeds or a mended wet place, with people who already care for it.", need: "Somewhere to begin. It can be small.", way: "land", href: "roots.html#world", go: "Read about the work", img: "art/grove-room-small.webp", now: true },
+  { state: "hope", name: "Gathering in person", line: "Small circles and workshops, away from the screen.", need: "Hosts, rooms and good ideas.", way: "gather", img: "art/cove-room-small.webp" }
+];
