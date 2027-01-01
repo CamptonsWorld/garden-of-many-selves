@@ -418,6 +418,13 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
 
+## The Forum (optional)
+- **forum.html** (forum.js, forum.css, forum-data.js): one page, moved about with `history`: `?area=`, `?t=` (a topic), `?new`, `?q=`, `?p=` (what someone
+  has written), `?view=following`, `?keeper`. Words are always set as text. Everything is fetched from `/forum` on the room server.
+- Writing goes through `ready()`: join first, then the house rules once. An unfinished post stays in `garden-forum-v1`, as do the topics someone follows.
+- **The live talk** is the Garden Chat circle `topic-<id>` (`isTalk` in chat.js and the server): no maker, no fire, no photos, and a way back to the topic.
+- Add or rename an area in `forum-data.js` and in `AREAS` in `server/src/forum.js`; ids never change once used.
+
 ## The Garden Party (optional)
 - **gather.html** (gather.js, gather.css): `?circle=<code>` goes straight to a group, `?fire` to the Campfire Circle, and without
   either it lists the fires. It joins the same room as chat.html (place `chat`), so one person is in only one of the two at a

@@ -22,8 +22,9 @@
 // maker opened to everyone is listed on the Board while people are in it.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
+import { Forum, forum } from './forum.js';
 
-export { Bell };
+export { Bell, Forum };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
@@ -49,6 +50,7 @@ const HUSH_REPORTS = 3, HUSH_HOURS = 24;
 const KIN_LAST = 60, KIN_HOURS = 14 * 24, KIN = /^k[0-9a-f]{24}$/;
 const keeps = (room) => room?.startsWith('chat~') || room?.startsWith('kin~');
 const PIC = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/, PIC_MAX = 15000, BLOCKS = 12;
+const isPic = (v) => typeof v === 'string' && v.length <= PIC_MAX && PIC.test(v);
 const MID = /^[a-z0-9]{6,12}$/, REACTS = new Set(['love', 'laugh', 'wow', 'thanks', 'grow', 'glow']); // (a chat message's id, and the reactions it can have)
 const FLOWS = new Set(['sun-salutation', 'tree-and-mountain', 'gentle-stretch', 'breath-circle']);
 const BOND_DAYS = 100; // (a familiar's bond lasts at most this long, then its person renews it)
@@ -87,6 +89,7 @@ export default {
       if (request.method !== 'GET' || !cors['access-control-allow-origin']) return json({ error: 'this page may not ask' }, 403);
       return json(await env.ROOMS.get(env.ROOMS.idFromName(MAIN + 1)).glance(), 200, { ...cors, 'cache-control': 'no-store' });
     }
+    if (/^\/forum(\/|$)/.test(url.pathname)) return forum(request, env, url, cors, { signed, cardOf, placeOf, wordsOf, WORD, json, hushPlaces, isPic });
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
     if (url.pathname.startsWith('/bell/')) {
@@ -591,7 +594,7 @@ export class Room extends DurableObject {
     }
   }
   /** Photos go in circles and between friends. The main chat takes them only when OPEN_PHOTOS is "yes" (wrangler.jsonc). */
-  photosIn(room) { return !room?.startsWith(MAIN) || this.env.OPEN_PHOTOS === 'yes'; }
+  photosIn(room) { return !(room?.startsWith(MAIN) || isTalk(room)) || this.env.OPEN_PHOTOS === 'yes'; }
   /** A photo sent with a message: kept under the message's id, or refused (false) with the reason. */
   async shot(ws, a, { id, photo }) {
     const main = a.room.startsWith(MAIN), chat = a.room.startsWith(CHAT), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
@@ -778,7 +781,9 @@ export class Board extends DurableObject {
 }
 
 /** A private or named circle of Garden Chat, which may have a name, notes and a timer (the open Campfire Circle has none). */
-const isGroup = (room) => !!room?.startsWith('chat~') && !room.startsWith('chat~open~');
+const isGroup = (room) => !!room?.startsWith('chat~') && !room.startsWith('chat~open~') && !isTalk(room);
+/** The live talk beside a forum topic (circle topic-<id>): anyone who reads the topic may come, so it has no host and no photos. */
+const isTalk = (room) => /^chat~topic-[a-z0-9]{10}~/.test(room || '');
 /** A page sealed with a key (both as base64url), and opened again: null when the key isn't the one. */
 async function seal(k, text) {
   const iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['encrypt']);
@@ -985,8 +990,8 @@ async function friends(request, env, url, cors) {
   return json(r.body, r.status, cors);
 }
 /** A signed body's signer and data, when the signature is good and fresh (five minutes either way). */
-async function signed(body, path) {
-  if (!body || !PUB.test(body.pub || '') || !SIG.test(body.sig || '') || typeof body.data !== 'string' || body.data.length > 20000) return null;
+async function signed(body, path, most = 20000) {
+  if (!body || !PUB.test(body.pub || '') || !SIG.test(body.sig || '') || typeof body.data !== 'string' || body.data.length > most) return null;
   const t = Number(body.t);
   if (!Number.isFinite(t) || Math.abs(Date.now() - t) > 300e3) return null;
   try {

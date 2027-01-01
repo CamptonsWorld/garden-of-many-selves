@@ -35,7 +35,7 @@ function tabs(){
  // (the last tab is you, as the top bar has you: your picture, or Join)
  const paint=()=>{const p=me();you.href=asset(p?"profile.html":"first-steps.html");you.lastChild.textContent=p?"You":"Join";
   const f=p&&chip?.querySelector(".g-you-face");you.firstChild.replaceChildren();if(f)you.firstChild.append(f.cloneNode(true));else you.firstChild.innerHTML=svg(I.you)};
- const here=()=>{const at=page==="profile"||page==="first-steps"?"you":page==="map"&&location.hash&&location.hash!=="#map"?"":page;
+ const here=()=>{const at=page==="forum"?"chat":page==="profile"||page==="first-steps"?"you":page==="map"&&location.hash&&location.hash!=="#map"?"":page;
   for(const a of nav.children)if(a.dataset.tab===at)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")};
  paint();here();addEventListener("hashchange",here);if(chip)new MutationObserver(paint).observe(chip,{childList:true});
  document.body.append(nav);document.documentElement.classList.add("g-has-tabs");

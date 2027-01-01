@@ -5,7 +5,8 @@
 //   - dawn and/or dusk, at the minute of the day it chose, in its own time zone;
 //   - chat rooms it watches (Garden Chat circles), at most once every 10 minutes for each room;
 //   - its private line to its own familiars (kin~…), when a familiar leaves a note;
-//   - 'dm': when a friend writes to it while it's away (the room asks, and only for people who are friends on the server).
+//   - 'dm': when a friend writes to it while it's away (the room asks, and only for people who are friends on the server);
+//   - 'forum': when someone answers its topic or its answer in the forum (the forum asks), at most once in 10 minutes a topic.
 // The Bell never learns what anyone wrote in Daily Tending. When dawn or dusk is kept, the page only says "skip today's
 // dawn", so the bell stays quiet. Chat bells carry who wrote and where, never the words.
 //
@@ -22,9 +23,9 @@ const concat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) =>
 const sha256 = async (data) => new Uint8Array(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? enc.encode(data) : data));
 
 export const PUB = /^[A-Za-z0-9_-]{43}$/, SIG = /^[A-Za-z0-9_-]{86}$/;
-export const WATCH = /^(chat~[a-z0-9-]{3,40}|chat~open|kin~k[0-9a-f]{24}|dm)$/; // (dm: when a friend writes to me)
+export const WATCH = /^(chat~[a-z0-9-]{3,40}|chat~open|kin~k[0-9a-f]{24}|dm|forum)$/; // (dm: when a friend writes to me; forum: when someone answers me there)
 const P256DH = /^[A-Za-z0-9_-]{87}$/, AUTH = /^[A-Za-z0-9_-]{22}$/;
-const QUIET_MIN = 10, WATCH_MAX = 9, BLOCKS = 12, BATCH = 100;
+const QUIET_MIN = 10, WATCH_MAX = 10, BLOCKS = 12, BATCH = 100;
 // The push services that browsers use. Anything else is refused (a test server may be allowed with BELL_TEST_PUSH).
 const SERVICES = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /^[a-z0-9-]+\.notify\.windows\.com$/, /^push\.services\.mozilla\.com$/];
 
@@ -197,6 +198,22 @@ export class Bell extends DurableObject {
       if (JSON.parse(row.blocks || '[]').includes(pub)) continue;
       this.sql.exec('INSERT OR REPLACE INTO quiet (id, k, at) VALUES (?, ?, ?)', row.id, k, now);
       const status = await this.push(row, { k: 'dm', from: String(from).slice(0, 38), pub, handle: /^[a-z0-9-]{2,32}$/.test(handle || '') ? handle : '' }, { ttl: 24 * 3600, topic: hex(await sha256(k)).slice(0, 32) });
+      if (status >= 200 && status < 300) rung++;
+    }
+    return rung;
+  }
+
+  /** Someone answered `to` in the forum. Rings their bells that listen for it, unless they blocked who wrote. */
+  async answered({ to = '', from = 'Someone', pub = '', topic = '' } = {}) {
+    if (!PUB.test(to) || !PUB.test(pub) || to === pub || !/^[a-z0-9]{10}$/.test(topic)) return 0;
+    const now = Date.now(), k = 'forum:' + topic;
+    this.sql.exec('DELETE FROM quiet WHERE at < ?', now - QUIET_MIN * 60e3);
+    const rows = this.sql.exec(`SELECT b.* FROM watches w JOIN bells b ON b.id = w.id WHERE w.room = 'forum' AND b.pub = ? AND NOT EXISTS (SELECT 1 FROM quiet q WHERE q.id = b.id AND q.k = ?)`, to, k).toArray();
+    let rung = 0;
+    for (const row of rows) {
+      if (JSON.parse(row.blocks || '[]').includes(pub)) continue;
+      this.sql.exec('INSERT OR REPLACE INTO quiet (id, k, at) VALUES (?, ?, ?)', row.id, k, now);
+      const status = await this.push(row, { k: 'forum', from: String(from).slice(0, 38), topic }, { ttl: 24 * 3600, topic: hex(await sha256(k)).slice(0, 32) });
       if (status >= 200 && status < 300) rung++;
     }
     return rung;
