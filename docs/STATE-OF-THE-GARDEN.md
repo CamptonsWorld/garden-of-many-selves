@@ -1,5 +1,12 @@
 # State of the Garden
 
+**1 Jan 2027 · Creator pages (proposed, not live).** Asked for by the team, as the model for everyone who joins the Garden's network.
+- `dani.html` is the example: who she is, her Instagram and her three bookable sessions, each with its length, where it happens and its price, and a button to that
+  session in her own store. `campton.html` is a founder's page, and `founders.html` lists both. No other page links to `campton.html` or `founders.html`, on purpose:
+  the founders stay off the home page. All three ask search engines not to list them while they are examples.
+- **One entry in `creators-data.js` is one page** (how to add one: TECHNICAL "Creator pages"). Prices are copied by hand from her store (`checked` says when).
+- Before it goes live: Dani's yes to her words, picture and links.
+
 **1 Jan 2027 · Garden Chat can do what the Telegram group did (live, PR 70).** Asked for by the team.
 - **Photos** in private circles and between friends, not in the open Campfire Circle until someone looks after it (decided by the team;
   `OPEN_PHOTOS` in `server/wrangler.jsonc` turns them on there). They are made smaller and lose their location data in the browser before they're sent, and one

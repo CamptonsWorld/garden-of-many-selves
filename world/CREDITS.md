@@ -33,3 +33,7 @@ Lumina (`figure/lumina.glb`) is the Garden team's own sculpt of the Garden's gui
 The Observatory uses the Garden’s illustrated portrait of Amanda at the reading desk.
 
 Fairy Lumina, the optional tea guest, uses the Garden’s web-optimized *Aurora Leafwing Fairy* (art/visitor-models/fairy.glb), created in Meshy for the Garden. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Founder pages (1 Jan 2027)
+
+`art/founders/`: the photograph of Campton and the project pictures come from campton.live, supplied by Campton.

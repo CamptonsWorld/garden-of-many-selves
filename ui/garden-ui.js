@@ -32,6 +32,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 /* page → backdrop art + sound scene */
 const PAGE={
  moonlight:{art:"moon-room",scene:"night"},
+ dani:{art:"water-path",dim:1,scene:"water"},campton:{art:"grove-room",dim:1,scene:"forest"},founders:{art:"self-room",scene:"forest"},
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
  character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},

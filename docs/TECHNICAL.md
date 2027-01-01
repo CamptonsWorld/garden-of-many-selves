@@ -83,6 +83,12 @@ kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-C
 `<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
 `ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
 
+## Creator pages (1 Jan 2027)
+
+`creators-data.js` holds the people, `creator.js` draws them, `creator.css` dresses them. To add someone: add an entry (`offers` for what people book, `works` for
+what they make, `figure` for a painted cut-out or `photo` for a real picture), copy `dani.html`, and change its title, description, `data-creator` and the line
+inside `<noscript>`. Give the page a painting in `PAGE` in `ui/garden-ui.js`. `FOUNDERS` lists who is on `founders.html`. Take out the `noindex` line once the person has said yes.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything

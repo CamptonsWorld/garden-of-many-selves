@@ -1,0 +1,57 @@
+/* A creator's own page, and the founders page. Soft layers over the full-screen painting: no outlines, one gold button in a view. */
+body{margin:0;overflow-x:clip}
+html.g main.c-page{max-width:1240px;margin:0 auto;padding:clamp(96px,13vh,140px) clamp(16px,4.5vw,56px) 110px}
+.c-page :is(ul,dl){list-style:none;margin:0;padding:0}
+.c-page p{margin:0;font:1.15rem/1.55 var(--g-text,var(--btn-face));color:#ece3cf}
+.c-acts{display:flex;flex-wrap:wrap;gap:12px}
+
+.c-hero{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center;min-height:calc(88svh - 120px)}
+.c-pic{position:relative;width:100%;max-width:440px;margin:0 auto}
+.c-arch{aspect-ratio:4/5;border-radius:50% 50% 26px 26px/38% 38% 26px 26px;overflow:hidden;box-shadow:0 40px 70px -30px #000,0 0 90px -30px #f4b86088}
+.c-arch img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0!important}
+.c-figure{position:absolute;left:50%;bottom:-3%;height:97%;width:auto;max-width:none;transform:translateX(-50%);border-radius:0!important;filter:drop-shadow(0 0 18px rgba(255,214,140,.28)) drop-shadow(0 24px 20px rgba(0,0,0,.5))}
+.c-words{position:relative;display:grid;gap:16px;max-width:600px;text-shadow:0 1px 10px #000}
+/* a soft shade behind the words, so they read over any painting */
+.c-words::before{content:"";position:absolute;z-index:-1;inset:-70px -90px;background:radial-gradient(closest-side,rgba(5,14,10,.82),rgba(5,14,10,.6) 55%,transparent)}
+html.g .c-words h1,html.g .c-founders h1{margin:0;font-size:clamp(2.5rem,5.2vw,4.5rem)}
+html.g .c-page .eyebrow{margin:0;font:var(--btn-font);letter-spacing:0;text-transform:none}
+html.g .c-page .c-line{font:italic 500 clamp(1.3rem,1.75vw,1.6rem)/1.4 var(--g-serif);color:#fff4dc;text-wrap:balance}
+.c-words .c-acts{margin-top:8px}
+
+.c-band{padding-top:clamp(56px,8vh,90px);scroll-margin-top:20px}
+html.g .c-band h2{margin:0;font-size:clamp(2rem,3.4vw,3rem);color:var(--g-gold-hi)}
+.c-page .c-lead{margin-top:8px}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(16px,2vw,26px)}
+html.g .c-page .c-grid{margin-top:clamp(20px,3vh,32px)}
+.c-card{display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#163026,#0c1c16);box-shadow:0 30px 54px -32px #000}
+.c-card>img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:0!important}
+.c-body{display:flex;flex-direction:column;flex:1;gap:12px;padding:22px 24px 26px}
+html.g .c-body h3,.c-body b{margin:0;font:600 1.45rem/1.15 var(--btn-face);color:#fbe7b4}
+.c-body dl{display:grid;gap:5px;margin:4px 0 10px}
+.c-body dl div{display:grid;grid-template-columns:4.2em 1fr;gap:10px;font:1.08rem/1.35 var(--btn-face)}
+.c-body dt{color:#b9b19f}
+.c-body dd{margin:0;color:#fff4dc}
+.c-body .button{margin-top:auto;align-self:flex-start}
+html.g .c-page .c-fine{max-width:62em;margin-top:22px;font-size:1rem;line-height:1.45;color:#c9c0ac}
+
+.c-grid>li{display:flex}
+.c-grid>.c-card{display:flex}
+.c-work{width:100%;color:#ece3cf;text-decoration:none;transition:filter .3s ease}
+.c-work:hover{filter:brightness(1.12)}
+.c-work .c-body{gap:6px;font:1.08rem/1.4 var(--btn-face)}
+.c-work b i{margin-left:.35em;opacity:.7;width:.8em;height:.8em;vertical-align:-.06em}
+
+.c-founders{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.c-founders ul{display:grid;gap:18px;margin-top:22px}
+.c-founder{flex-direction:row;align-items:center;gap:26px;padding:24px 28px}
+.c-founder>img{width:128px;aspect-ratio:1;flex:none;border-radius:50%!important}
+.c-founder>div{display:grid;gap:6px}
+html.g .c-founder h2{margin:0;font-size:2rem;color:var(--g-gold-hi)}
+.c-founder .c-acts{margin-top:10px}
+
+@media (max-width:800px){
+ .c-hero{grid-template-columns:1fr;min-height:0}
+ .c-pic{max-width:270px}
+ .c-founder{align-items:flex-start;gap:18px;padding:22px 20px}
+ .c-founder>img{width:76px}
+}
