@@ -34,12 +34,12 @@ videos and recordings appear in the Garden as themselves.
 **Next: many practitioners.** Each practitioner gets:
 - a **place or corner in the Garden** that fits their gift (a stall in the Herbarium, a seat in the Oracle Nook, a mat on
   the Sun Terrace), with their own portrait in the Garden's painted style;
-- a **profile page** in the same template as "About Dani": who they are in their own words, what they offer, honest
+- a **profile page** in the same template as `dani.html` (example built 1 Jan 2027): who they are in their own words, what they offer, honest
   disclaimers, and their own booking link;
 - a place in the **"help me choose" picker** on `services.html`.
 
 **How it is built (for agents):** practitioners should become data, not hand-written pages. Plan: a
-`practitioners.js` list (id, name, pronouns, portrait, place, offerings with title / length / price / booking URL /
+`practitioners.js` list (begun as `creators-data.js`, which draws the profile pages; id, name, pronouns, portrait, place, offerings with title / length / price / booking URL /
 disclaimer, bio, approved: true/false) that `services.html`, the home page and the 3D places read. Dani is the first
 entry. Nothing shows until `approved` is true and the practitioner has signed off on their own words and picture.
 
