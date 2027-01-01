@@ -1,6 +1,6 @@
 # State of the Garden
 
-**31 Dec 2026 · The Garden Party as a full meeting place (in `dev` for review, not live).** Asked for by the team: 3D first with a still camera, a
+**31 Dec 2026 · The Garden Party as a full meeting place (live, PR 64).** Asked for by the team: 3D first with a still camera, a
 copy of what was said for everyone, erasing afterwards, cameras, and a shared screen in the sky.
 - **3D is how a fire opens**, as a still shot: nothing drifts, tilts or turns, and dragging does nothing. **Painted view** is one tap away and shows wherever 3D can't.
 - **Everyone leaves with their own copy**: what was said, the messages, the notes and a summary. Each person's own browser writes down only their voice, in English,
