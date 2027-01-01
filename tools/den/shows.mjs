@@ -1,12 +1,13 @@
 // The example dens people can look round (on den.html): set out here by hand, then photographed and turned into den links.
-//   node tools/den/shows.mjs [id]      with the site served (SITE=http://localhost:8099)
+//   node tools/den/shows.mjs [id …]    with the site served (SITE=http://localhost:8099)
 // Writes art/den/<id>.webp (and <id>-tall.webp for the first) and world/places/den/shows.json. Needs Playwright.
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const SITE = process.env.SITE ?? 'http://localhost:8099', ROOT = new URL('../../', import.meta.url), only = process.argv[2];
+const SITE = process.env.SITE ?? 'http://localhost:8099', ROOT = new URL('../../', import.meta.url), only = process.argv.slice(2);
 
-// one piece: [what, x, z, turn, size, { a, b (colours), on (stands on a table), up (lifted) }]
+// one piece: [what, x, z, turn, size, { a, b (colours), on (stands on a table), up (lifted), y (how high exactly, in a den with v: 2) }]
+// ['corner:tea', x, z, turn] sets out a whole ready-made corner (world/src/den/sets.js).
 const row = (id, from, to, n, o = {}) => Array.from({ length: n }, (_, i) => { const t = n < 2 ? 0 : i / (n - 1); return [Array.isArray(id) ? id[i % id.length] : id, from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, o.r ?? i * 1.7, o.s ?? 1, o]; });
 const ring = (id, x, z, rad, n, o = {}) => Array.from({ length: n }, (_, i) => { const a = (o.from ?? 0) + (i / (o.to ? n - 1 : n)) * ((o.to ?? Math.PI * 2) - (o.from ?? 0)); return [Array.isArray(id) ? id[i % id.length] : id, x + Math.sin(a) * rad, z + Math.cos(a) * rad, o.face ? a + (o.turn ?? 0) : i * 1.9, o.s ?? 1, o]; });
 const SHOWS = [
@@ -36,19 +37,34 @@ const SHOWS = [
     ['gravel', 0.1, 0, 0, 1], ['brick-path', 0.1, 2.0, 0, 1], ['brick-path', 0.1, 4.4, 0, 1], ['garden-gate', 0.1, 6.6, 0, 1.05], ...row('picket-fence', [-6.6, 6.6], [-1.6, 6.6], 4, { r: 0 }), ...row('picket-fence', [1.8, 6.6], [6.8, 6.6], 4, { r: 0 }), ['windmill', 7.0, -2.8, -0.3, 1.2], ['wishing-well', 3.2, 0.6, 0.3], ['apple-tree', -6.0, -0.8, 0, 1.15], ['apple-tree', -7.6, 2.6, 1, 0.95], ['maple', 7.8, 1.4, 0, 1], ['golden-ginkgo', -5.6, -4.4, 0, 1.1], ['bee-skep', -4.3, 0.8, 0.4, 1.1], ['garden-set', -4.4, 2.9, 0.3], ['tea-set', -4.4, 2.9, 0, 1, { on: true }],
     ['veg-bed', 3.6, 3.4, 0], ['cabbages', 5.6, 3.3, 0], ['pumpkins', 3.7, 5.2, 0, 1.1], ['pumpkins', 5.6, 5.1, 2, 1], ['strawberries', -2.3, 5.4, 0], ['flower-wheelbarrow', -2.3, 1.7, 0.8], ['water-barrel', 2.5, -1.4, 0], ...row('sunflowers', [-5.8, 5.6], [-3.6, 5.8], 3), ...row(['marigolds', 'asters', 'poppies'], [-1.1, 1.2], [-1.1, 5.4], 3), ...row(['asters', 'marigolds', 'poppies'], [1.4, 1.6], [1.4, 5.4], 3), ['hollyhocks', -2.7, -1.2, 0], ['hollyhocks', 2.9, -2.0, 0], ['songbirds', -0.6, 6.9, 0], ['weathervane', 6.4, 1.6, 0], ['guest-hedgehog', 2.4, 4.4, -1] ],
     eye: { yaw: 0.3, pitch: 0.24, dist: 15.2, at: [0, 1.5, 0.2] } },
+  { id: 'pearl-reef', name: 'The Pearl Under the Sea', line: 'Coral, lost treasure and a whale going by', v: 2, home: { id: 'shell', floor: 'sand', size: 'roomy' }, land: 'reef', season: 'summer', hour: 'day', weather: 'clear', items: [
+    ['rug-shore', 0, -2.9, 0, 1, { y: 0.1 }], ['shell-seat', 0, -3.9, 0, 1.1, { y: 0.1 }], ['chandelier', 0, -3.2, 0, 0.8, { y: 1.9 }], ['tide-pool', -3.9, 1.6, 0, 1.2], ['tide-pool', 4.6, 2.9, 1, 0.9], ['sea-chest', 2.3, 2.1, -0.5, 1.2], ['pirate-ship', -6.2, -1.6, 0.7, 1], ['broken-pillar', 3.4, 0.2], ['pillar', 5.6, 0.1], ['stone-arch', -5.6, 3.9, 0.7], ['ruin-wall', 6.6, -1.9, -0.4],
+    ['sky-whale', 2.2, -0.6, 0.6, 1.5, { y: 3.6 }], ...row('path-bend', [0, 0.6], [0.2, 3.2], 2, { r: 0 }), ['crystals', -2.3, 3.9, 0, 1], ['geode', -1.9, 2.1, 1], ['glow-bells', 1.9, 4.6], ['glow-bells', -2.1, 0.4], ['crystal-blooms', 3.1, 4.9], ['crystal-blooms', -3.4, 4.6], ['moon-lamp', -1.3, -2.1, 0, 0.8, { y: 0.1 }] ],
+    eye: { yaw: 0.28, pitch: 0.2, dist: 15.2, at: [0, 1.8, -0.2] } },
+  { id: 'cloud-castle', name: 'The Castle in the Clouds', line: 'A tower of your own, and a unicorn on the grass', v: 2, home: { id: 'tower', floor: 'starlight' }, land: 'clouds', season: 'spring', hour: 'gold', weather: 'clear', items: [
+    ['throne', 0, -3.9, 0, 1, { y: 0.1 }], ['rug-moon', 0, -2.9, 0, 0.9, { y: 0.1 }], ['little-castle', 6.2, -2.4, -0.5, 1.1], ['cloud-castle', -6.3, -2.2, 0.5, 1], ['unicorn', -3.1, 3.3, 0.9, 1.35], ['dream-door', 5.4, 2.9, -0.7], ['whale-fountain', 2.9, 2.2, -0.3], ['cloud-fountain', -5.4, 2.8], ['topiary-spiral', -1.9, 0.4], ['topiary-spiral', 1.9, 0.4],
+    ...row('cloud-floor', [0.1, 1], [0.2, 4.6], 3), ...row(['roses', 'peonies', 'lilies'], [-2.3, 5.4], [-4.6, 4.6], 3), ...row(['lilies', 'roses', 'peonies'], [2.6, 5.4], [4.6, 5], 3), ['little-dragon', 2, 3.9, -2.4], ['wishing-lanterns', -3.9, 0.3], ['sky-lantern', 3.6, 0.2] ],
+    eye: { yaw: 0.26, pitch: 0.2, dist: 16.4, at: [0, 2.5, -0.2] } },
+  { id: 'built-by-hand', name: 'The House Built by Hand', line: 'Every wall, window and roof put up one at a time', v: 2, home: { id: 'bare' }, plot: 'wide', land: 'meadow', season: 'spring', hour: 'day', weather: 'petals', items: [
+    ['corner:cottage', 0, -1.6, 0], ['corner:growing', -5.6, 0.8, 0.5], ['corner:tea', 5.6, 0.6, -0.4], ['corner:border', -3.6, 4.6, 0.3], ['corner:border', 4.2, 4.8, -0.3], ['corner:play', 6, -5, -0.3], ['corner:crystal', -6.4, -5.6, 0.4], ...row('stepping-path', [-0.85, 2], [0.1, 6.9], 3, { r: -0.2 }), ['garden-gate', 0.2, 8.4], ...row('picket-fence', [-6.4, 8.4], [-2, 8.4], 3, { r: 0 }), ...row('picket-fence', [2.4, 8.4], [6.8, 8.4], 3, { r: 0 }), ['cherry', -3.4, -4.4, 0, 1.1] ],
+    eye: { yaw: 0.36, pitch: 0.3, dist: 17.6, at: [0, 1.2, 0.2] } },
+  { id: 'stargazers-hill', name: 'The Stargazer’s Hill', line: 'A dome, a piano and the whole night sky', v: 2, home: { id: 'dome', floor: 'starlight', size: 'roomy' }, land: 'peaks', season: 'winter', hour: 'aurora', weather: 'clear', items: [
+    ['orrery', 0, -3.4, 0, 1, { y: 0.1 }], ['telescope', 2.6, 1.6, 2.6, 1.1], ['globe', -1.3, -3.2, 0, 1, { y: 0.1 }], ['lectern', 1.4, -2.9, -0.5, 1, { y: 0.1 }], ['corner:moon', -4.6, 1.8, 0], ['corner:music', 5.6, 3.6, -0.7], ['brazier', -0.9, 3.9], ['window-seat', -1.9, 5.4, 2.6], ['moon-chair', 1.2, 4.9, 3.5], ['blue-tree', -7.2, -2], ['blue-tree', 7, -2.4, 1, 0.9], ['moon-phases', 2.6, -0.4, -0.2], ['path-lights', 0.9, 1.6], ['path-lights', -0.9, 1.6], ...row('stepping-path', [0, 0.9], [0, 2.9], 2, { r: 0 }), ['curled-fox', 0.3, 4.9, 0.4] ],
+    eye: { yaw: 0.28, pitch: 0.19, dist: 15.8, at: [0, 2, 0] } },
 ];
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 await mkdir(new URL('art/den/', ROOT), { recursive: true });
 const file = new URL('world/places/den/shows.json', ROOT), kept = await readFile(file, 'utf8').then(JSON.parse).catch(() => []);
-await Promise.all(SHOWS.filter((s) => !only || s.id === only).map(async ({ id, name, line, eye, items, ...d }, i) => {
+await Promise.all(SHOWS.filter((s) => !only.length || only.includes(s.id)).map(async ({ id, name, line, eye, items, ...d }, i) => {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   page.on('pageerror', (e) => console.error(id, e.message));
   await page.goto(`${SITE}/world/den.html?step`); await page.waitForFunction('window.__shotReady', null, { timeout: 60000 });
   const out = await page.evaluate(async ({ d, items, name, eye, tall }) => {
-    const { pack } = await import('./src/den/state.js'), { BY_ID } = await import('./src/den/index.js');
+    const { pack } = await import('./src/den/state.js'), { BY_ID } = await import('./src/den/index.js'), { SETS } = await import('./src/den/sets.js');
+    items = items.flatMap((q) => { if (!q[0].startsWith('corner:')) return [q]; const [id, X, Z, R = 0] = q; return SETS.find((s) => s.id === id.slice(7)).items.map(({ i, x, z, r, s, ...o }) => [i, X + x * Math.cos(R) + z * Math.sin(R), Z - x * Math.sin(R) + z * Math.cos(R), r + R, s, o]); });
     const bad = items.map((q) => q[0]).filter((x) => !BY_ID[x]);
-    const den = __den.load({ ...d, name, items: items.map(([i, x, z, r = 0, s = 1, o = {}]) => ({ i, x, z, y: 0, r, s, a: o.a ?? '', b: o.b ?? '', on: o.on, up: o.up })) });
+    const den = __den.load({ ...d, name, items: items.map(([i, x, z, r = 0, s = 1, o = {}]) => ({ ...o, i, x, z, y: o.y ?? 0, r, s, a: o.a ?? '', b: o.b ?? '' })) });
     __den.step(0.05, 60);
     const at = __den.view.at.clone().set(...eye.at), shot = (w, h, k) => __den.develop(w, h, { yaw: eye.yaw, pitch: eye.pitch, dist: eye.dist * k, at }).toDataURL('image/webp', 0.86);
     return { bad, n: den.items.length, see: pack(den), wide: shot(1600, 1000, 1), tall: tall ? shot(900, 1400, 1.12) : '' };

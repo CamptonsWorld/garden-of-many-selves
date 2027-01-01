@@ -4,7 +4,8 @@
 <div id="g"></div>
 <script type="module">
 import * as THREE from '../../world/vendor/three/three.module.js';
-import { PIECES, BY_ID, shapes } from '../../world/src/den/index.js';
+import { PIECES, BY_ID, FACES, shapes } from '../../world/src/den/index.js';
+import { SETS } from '../../world/src/den/sets.js';
 import { dress } from '../../world/src/den/stage.js';
 import { HOMES, makeHome } from '../../world/src/den/homes.js';
 import { LANDS, makeLand } from '../../world/src/den/land.js';
@@ -14,16 +15,31 @@ renderer.setSize(size, size, false); renderer.toneMapping = THREE.ACESFilmicTone
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
 const sun = new THREE.DirectionalLight('#ffe2b4', 3.4); sun.position.set(3, 5, 4); const fill = new THREE.DirectionalLight('#c9c4f0', 1.1); fill.position.set(-4, 2, 2);
 scene.add(sun, fill, new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
+// the paintings in frames arrive a moment later: wait for them
+let busy = 0; const M = THREE.DefaultLoadingManager, { itemStart, itemEnd } = M; M.itemStart = (u) => { busy++; itemStart(u); }; M.itemEnd = (u) => { busy--; itemEnd(u); };
+const loaded = async () => { while (busy > 0) await new Promise((r) => setTimeout(r, 30)); };
 window.pieces = () => PIECES.map(({ id, cat, name, price }) => ({ id, cat, name, price }));
+window.faces = () => Object.keys(FACES).map((k) => `tab:${k}`);
 window.draw = async (id) => {
-  const p = BY_ID[id], s = shapes(id, p.a, p.b); let o, box = s.box.clone();
+  if (id.startsWith('tab:')) id = FACES[id.slice(4)];
+  const p = BY_ID[id], s = shapes({ i: id }); let o, box = s.box.clone();
   if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
-  else { o = dress(s); o.userData.tick?.(0.6, 0.6); }
+  else { o = dress(s); if (o.userData.tick) { o.userData.tick(0.6); o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m)); }); } }
   o.traverse((x) => { if (x.isSprite) x.visible = false; });
   scene.add(o); const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.12, box.getSize(new THREE.Vector3()).length() / 2);
   const d = r / Math.sin(13 * Math.PI / 180) * 0.95; cam.position.set(c.x + d * 0.42, c.y + d * (p.flat ? 0.75 : 0.36), c.z + d * 0.83).sub(c).setLength(d).add(c); cam.lookAt(c); cam.near = d / 20; cam.far = d * 4; cam.updateProjectionMatrix();
-  renderer.render(scene, cam); scene.remove(o);
+  renderer.render(scene, cam); if (busy) { await loaded(); renderer.render(scene, cam); } scene.remove(o);
   return renderer.domElement.toDataURL('image/png');
+};
+// a ready-made corner, set out on grass
+window.sets = () => SETS.map((s) => `set:${s.id}`);
+window.corner = async (what) => {
+  const set = SETS.find((s) => `set:${s.id}` === what), [w, h] = [320, 240], s = new THREE.Scene(), g = new THREE.Group(), box = new THREE.Box3(), c = new THREE.PerspectiveCamera(30, w / h, 0.1, 120);
+  for (const q of set.items) { const o = dress(shapes(q)); o.userData.tick?.(0.6); o.position.set(q.x, q.y, q.z); o.rotation.y = q.r; o.scale.setScalar(q.s); g.add(o); } g.updateMatrixWorld(true); g.traverse((m) => { if (m.isMesh) { m.castShadow = true; box.union(new THREE.Box3().setFromObject(m)); } });
+  const r = box.getSize(new THREE.Vector3()).length() / 2, m = box.getCenter(new THREE.Vector3()), d = (r / Math.sin(15 * Math.PI / 180)) * 0.74, key = sun.clone(), ground = new THREE.Mesh(new THREE.CircleGeometry(60, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#a3b36a', roughness: 1 }));
+  s.background = new THREE.Color('#dfe6c8'); s.fog = new THREE.Fog('#dfe6c8', d * 1.3, d * 3.2); ground.position.y = -0.01; ground.receiveShadow = true; key.castShadow = true; key.position.set(5, 9, 7); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 30 }); key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.001; s.add(g, ground, key, fill.clone(), new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
+  c.position.set(m.x + d * 0.3, m.y + d * 0.42, m.z + d * 0.86); c.lookAt(m.x, m.y * 0.9, m.z); renderer.shadowMap.enabled = true; renderer.setSize(w, h, false); renderer.render(s, c); if (busy) { await loaded(); renderer.render(s, c); }
+  const url = renderer.domElement.toDataURL('image/png'); renderer.setSize(size, size, false); renderer.shadowMap.enabled = false; return url;
 };
 // the homes and the places to stand them, as small views
 window.views = () => [...HOMES.map((h) => `home:${h.id}`), ...LANDS.map(([id]) => `land:${id}`)];
