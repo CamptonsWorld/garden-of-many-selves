@@ -408,6 +408,11 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
 
 ## The Garden Party (optional)
+- **lanterns.html** (lanterns.js, lanterns.css): the Night of Lanterns, painted. `?rehearse` is the rehearsal sky. The island's half is
+  `world/src/island/lanterns.js` (one instanced draw, and the `lanterns` mood in moods.js). Both use `ui/lantern-sky.js`: which night it is
+  (`lantern-nights.json`), a look at the sky every 15 seconds while the page is in view (`GET /lanterns`), letting one go (signed `POST /lanterns`),
+  and yours, kept in `garden-lanterns-v1` by night. Lanterns that went up between two looks are played back in their own moments. A lantern's place comes
+  from its number (`dice`), so everyone sees it in the same spot. With reduced motion they appear where they end up.
 - **gather.html** (gather.js, gather.css): `?circle=<code>` goes straight to a group, `?fire` to the Campfire Circle, and without
   either it lists the fires. It joins the same room as chat.html (place `chat`), so one person is in only one of the two at a
   time. Seats are laid out by `arrange()` round the fire in `art/campfire.webp`.

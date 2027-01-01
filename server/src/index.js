@@ -20,10 +20,13 @@
 // (`say`) but never stored. Notes and messages at the fire are stored only sealed, and go when the party does ("A fire's
 // page"). A group its
 // maker opened to everyone is listed on the Board while people are in it.
+//
+// The Night of Lanterns, one sky for everyone, is in lanterns.js.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
+import { lanterns, Sky } from './lanterns.js';
 
-export { Bell };
+export { Bell, Sky };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
@@ -86,6 +89,7 @@ export default {
       if (request.method !== 'GET' || !cors['access-control-allow-origin']) return json({ error: 'this page may not ask' }, 403);
       return json(await env.ROOMS.get(env.ROOMS.idFromName(MAIN + 1)).glance(), 200, { ...cors, 'cache-control': 'no-store' });
     }
+    if (url.pathname === '/lanterns') return lanterns(request, env, url, cors, { json, signed, hashed: async (words) => hex(await crypto.subtle.digest('SHA-256', enc.encode(words))), placeOf });
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
     if (url.pathname.startsWith('/bell/')) {

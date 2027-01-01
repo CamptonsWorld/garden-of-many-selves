@@ -51,3 +51,7 @@ later. A phone draws 1 to 1.7 million triangles on the ground and half that from
 **Check after a change:** every doorstep (`footing()` in `walk.js` stands her on the highest stone under her feet, or she can be
 held in a joint), the arrival over the sea, one place on foot (round the back too), the same place from the air, the
 way in and the way back out, a phone held upright, and reduced motion.
+
+**A Night of Lanterns** (1 Jan 2027, `world/src/island/lanterns.js`): while one is open, or with `?rehearse`, the whole island keeps one night with a full moon
+over the lawn (the `lanterns` mood), in place of each place's own hour. Everyone's lanterns rise from the lawn before the Tree and settle over it, low enough
+to be seen from the path and best seen from the air; yours rises from your hands. Near your face a lantern is drawn smaller, so it never becomes a wall.

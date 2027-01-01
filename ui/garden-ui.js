@@ -246,6 +246,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
    {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
   ["Together",[
+   {href:"lanterns.html",img:thumb("moon","aerial"),name:"The Night of Lanterns",line:"On the full moon, let a lantern go with everyone else\u2019s."},
    {href:"gather.html",img:asset("art/campfire-small.webp"),name:"The Garden Party",line:"Sit round the fire with friends. Talk out loud and keep notes together."},
    {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
    {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<title>The Night of Lanterns · Garden of Many Selves</title>
+<meta name="description" content="On the night of the full moon, light a lantern in the Garden and let it go with everyone else’s. One sky, shared by everyone who comes.">
+<meta property="og:title" content="The Night of Lanterns"><meta property="og:description" content="Light a lantern and let it go with everyone else’s. One sky, shared by everyone who comes.">
+<meta property="og:image" content="https://gardenofmanyselves.com/world/places/campfire/night.webp">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="lanterns.css">
+<script defer src="ui/character-model.js" onerror="this.remove()"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script type="module" src="lanterns.js"></script>
+</head>
+<body class="ln">
+<canvas id="ln-sky" aria-hidden="true"></canvas>
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="map.html">Back to map</a></nav></header>
+<main class="g-norev g-noglass">
+ <section class="ln-night" aria-labelledby="ln-title">
+  <div class="ln-top">
+   <p class="ln-tag" id="ln-tag" hidden>Rehearsal sky</p>
+   <h1 id="ln-title">The Night of Lanterns</h1>
+   <p class="ln-lead" id="ln-lead">Light a lantern, hold someone or something in mind, and let it go with everyone else’s.</p>
+   <p class="ln-when" id="ln-when"></p>
+  </div>
+  <div class="ln-dock">
+   <p class="ln-count" id="ln-count" role="status"></p>
+   <p class="ln-say" id="ln-say" role="status"></p>
+   <form class="ln-form" id="ln-form" hidden>
+    <fieldset><legend>Choose its light</legend><div class="ln-lights" id="ln-lights"></div></fieldset>
+    <label for="ln-words">A name, a wish, something to set down <small>if you like</small></label>
+    <textarea id="ln-words" rows="2" maxlength="300"></textarea>
+    <p class="ln-fine" id="ln-fine"></p>
+    <div class="ln-row"><button class="button primary" type="submit" id="ln-go">Let it go</button><button class="button" type="button" id="ln-no">Not now</button></div>
+   </form>
+   <div class="ln-row" id="ln-acts">
+    <button class="button primary" type="button" id="ln-light" hidden>Light a lantern</button>
+    <a class="button" id="ln-3d" hidden>See it in 3D</a>
+    <button class="button" type="button" id="ln-share">Invite a friend</button>
+   </div>
+   <noscript><p>The lanterns need JavaScript.</p></noscript>
+  </div>
+ </section>
+ <section class="ln-more" aria-label="About the night">
+  <div class="ln-sheet" id="ln-yours" hidden><h2>Your lanterns</h2><ul id="ln-list"></ul></div>
+  <div class="ln-sheet">
+   <h2>How the night works</h2>
+   <ul class="ln-how">
+    <li><b>One lantern each.</b> Everyone’s rises into the same sky, here and over the 3D Garden.</li>
+    <li><b>Nobody sees whose is whose.</b> The sky shows a light and its color, never a name. What you write on yours stays in this browser.</li>
+    <li><b>Come when you can.</b> <span id="ln-span">The sky opens hours before we gather and stays open until the next day.</span></li>
+    <li><b>All it asks is your name.</b> No email, no password. Just watching needs nothing at all.</li>
+   </ul>
+   <div class="ln-row"><button class="button" type="button" id="ln-cal" hidden>Add to my calendar</button><a class="button" id="ln-try" href="lanterns.html?rehearse" hidden>Try the rehearsal sky</a></div>
+  </div>
+  <div class="ln-sheet" id="ln-support">
+   <h2>If tonight feels heavy</h2>
+   <p>Letting go can bring a lot up. You don’t have to hold it alone. If you or someone else is in danger, call your local emergency number.</p>
+   <p><a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer">Find support in your country (Find A Helpline)</a></p>
+  </div>
+ </section>
+</main>
+<a class="ln-help" href="#ln-support">I need support</a>
+</body>
+</html>

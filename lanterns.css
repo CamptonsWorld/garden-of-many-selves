@@ -1,0 +1,44 @@
+/* The Night of Lanterns (lanterns.html): the painted night is the whole page, the lanterns rise over it, and the words lie on top. */
+html:has(body.ln){background:#060d2c}
+body.ln{isolation:isolate;--gold:#e9c983;--pale:#fbe7b4;--ink:#f6eedd;--soft:#d5cdbb;margin:0;min-height:100svh;color:var(--ink);background:none;font:19px/1.45 "EB Garamond",Georgia,serif}
+body.ln::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(4,8,34,.5),rgba(4,8,34,.06) 46%,rgba(4,8,30,.34)),url(world/places/campfire/night.webp) 50% 100%/cover}
+#ln-sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.ln [hidden]{display:none!important}
+body.ln #g-lumina{display:none}
+html.g .ln :is(small,label,legend,b,p,li,a,textarea,span,div):not(.button){font-family:"EB Garamond",Georgia,serif}
+.ln :is(a,button,textarea,input):focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+.ln-night{box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:40px;align-items:center;padding:104px 16px calc(34px + env(safe-area-inset-bottom,0px));text-align:center}
+.ln-top{position:relative;max-width:38em}
+.ln-top::before{content:"";position:absolute;z-index:-1;inset:-30px -60px -44px;background:radial-gradient(closest-side,rgba(4,8,34,.74),rgba(4,8,34,.5) 60%,transparent);pointer-events:none}
+.ln-tag{display:inline-block;margin:0 0 10px;padding:5px 16px;border-radius:999px;background:rgba(8,14,50,.72);color:var(--pale)}
+html.g .ln-night h1{margin:0;font:600 clamp(2.3rem,6vw,4.4rem)/1.05 "EB Garamond",Georgia,serif;color:var(--pale);text-shadow:0 2px 26px rgba(4,8,34,.95);text-wrap:balance}
+.ln-lead{max-width:27em;margin:.6em auto .5em;font-size:clamp(1.18rem,1.7vw,1.4rem);line-height:1.38;text-shadow:0 1px 12px #040822,0 0 3px #040822;text-wrap:balance}
+.ln-when{margin:0;font-size:1.16rem;color:var(--pale);text-shadow:0 1px 12px #040822,0 0 3px #040822}
+.ln-dock{box-sizing:border-box;width:min(540px,100%);padding:20px clamp(16px,3vw,28px) 22px;border-radius:28px;background:rgba(7,13,44,.66);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:0 30px 70px -34px #000}
+.ln-count{margin:0 0 4px;font-size:1.3rem;color:var(--pale)}.ln-count:empty,.ln-say:empty{display:none}
+.ln-say{margin:0 0 14px;text-wrap:balance}
+.ln-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ln-form fieldset{margin:0 0 16px;padding:0;border:0}
+.ln-form :is(legend,label[for]){display:block;width:100%;margin:0 0 8px;padding:0;text-align:center;font-weight:600;color:var(--pale)}
+.ln-form label small{white-space:nowrap;font-weight:400;font-size:1rem;color:var(--soft)}
+.ln-lights{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.ln-lights label{position:relative;display:grid;justify-items:center;gap:3px;min-width:58px;padding:7px 4px 4px;border-radius:16px;cursor:pointer;font-size:1rem;color:var(--ink)}
+.ln-lights label:has(:checked){background:rgba(255,240,205,.16)}
+.ln-lights label:has(:focus-visible){outline:2px solid var(--pale)}
+.ln-lights input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ln-lights i{width:26px;height:34px;border-radius:12px 12px 7px 7px/15px 15px 6px 6px;background:radial-gradient(70% 55% at 50% 78%,#fff8de,transparent),linear-gradient(180deg,color-mix(in srgb,var(--c) 72%,#3a1c10),var(--c));box-shadow:0 0 18px -2px var(--c)}
+.ln-form textarea{box-sizing:border-box;width:100%;padding:11px 16px;border:0;border-radius:18px;resize:vertical;background:rgba(255,248,230,.13);color:var(--ink);font-size:18px;line-height:1.35}
+.ln-fine{margin:7px 0 16px;font-size:1rem;line-height:1.35;color:var(--soft)}
+.ln-more{display:grid;gap:18px;width:min(720px,100% - 28px);margin:0 auto;padding:20px 0 calc(110px + env(safe-area-inset-bottom,0px))}
+.ln-sheet{padding:26px clamp(20px,4vw,38px) 28px;border-radius:26px;background:rgba(7,13,44,.84)}
+html.g .ln-sheet h2{margin:0 0 .5em;font:600 1.6rem/1.15 "EB Garamond",Georgia,serif;color:var(--pale)}
+.ln-sheet p{margin:0 0 .7em}.ln-sheet p:last-child{margin:0}.ln-sheet a:not(.button){color:var(--pale)}
+.ln-how{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:12px}.ln-how b{color:var(--pale)}
+#ln-list{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+#ln-list li{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:start}
+#ln-list i{grid-row:span 3;width:14px;height:14px;margin-top:7px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
+#ln-list q{white-space:pre-wrap;overflow-wrap:anywhere}#ln-list small{font-size:1rem;color:var(--soft)}
+#ln-list button{justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--pale);font:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.ln-help{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(7,13,44,.86);color:var(--pale);font-size:1.05rem;text-decoration:none}
+@media (max-width:640px){.ln-night{padding-top:84px;padding-bottom:74px;gap:24px}.ln-lights label{min-width:48px}}
+@media (prefers-reduced-motion:no-preference){.ln{scroll-behavior:smooth}html:has(.ln){scroll-behavior:smooth}}

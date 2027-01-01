@@ -151,3 +151,12 @@ html.gc-touch .isle #note{bottom:calc(230px + env(safe-area-inset-bottom,0px))}
  #map-pick{display:block}#map-pick img{display:none}
 }
 @media (prefers-reduced-motion:reduce){#title{display:none}}
+
+/* the Night of Lanterns: how many are up, and yours to light (src/island/lanterns.js) */
+#lanterns{position:fixed;z-index:9;left:20px;top:calc(140px + env(safe-area-inset-top,0px));box-sizing:border-box;width:min(330px,calc(100vw - 190px));padding:14px 16px 16px;border-radius:26px;color:var(--ink);background:linear-gradient(180deg,rgba(18,24,66,.84),rgba(9,13,42,.88));box-shadow:0 26px 60px -26px rgba(0,0,0,.9);opacity:0;transition:opacity .7s}
+.ready #lanterns{opacity:1}#lanterns[hidden],.touring #lanterns,.panel #lanterns,.isle:has(#talk:not([hidden])) #lanterns{display:none}
+#lanterns p{margin:0 0 9px;font:500 1.06rem/1.35 var(--text)}#lanterns p:empty{display:none}#lanterns .lantern-many{font-size:1.16rem;color:var(--gold-hi)}
+.lantern-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lantern-light{width:44px;height:48px;padding:0;border:0;border-radius:16px;cursor:pointer;background:radial-gradient(60% 46% at 50% 76%,#fff8de,transparent) center/24px 32px no-repeat,linear-gradient(var(--c),var(--c)) center/24px 32px no-repeat,rgba(255,240,205,.1)}
+.lantern-light:hover{background-color:rgba(255,240,205,.24)}.lantern-light:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+@media (max-width:640px){#lanterns{left:12px;top:calc(184px + env(safe-area-inset-top,0px));width:auto;max-width:calc(100vw - 130px);padding:12px 14px 14px}#lanterns:not(.open) a{display:none}}

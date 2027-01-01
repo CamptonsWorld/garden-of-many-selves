@@ -20,5 +20,7 @@ export const MOODS = {
   atlas: { sky: ['#3f3480', '#8a5cb0', '#e59ab0', '#3e3656'], cloud: ['#d28ab0', 0.56], sun: [-6, 7, 8], key: ['#ffbe98', 3.6], up: ['#9a92d0', '#5a4448', 1.4], fill: ['#f0d0e0', 1.2, 1, 4, 9], fog: ['#75629a', 0.0115], glow: '#e08a78', lamps: 1.4, sea: ['#303270', '#7c76ac'], bright: 1.06, stars: 0.3 },
   cove: { sky: ['#141a50', '#323a8c', '#7a62a8', '#28366a'], cloud: ['#54489a', 0.58], sun: [-0.8, 1.9, 9], key: ['#ffae86', 3.0], up: ['#7c80d4', '#6a4638', 1.4], fill: ['#ffb48c', 1.1, 0, 3.4, -8], fog: ['#5f5a9c', 0.009], glow: '#f0803c', lamps: 1.4, sea: ['#0f3f66', '#3fb3b4'], bright: 1.1, stars: 0.6, moon: [2.6, 3.1, 9] },
   campfire: { sky: ['#161a4a', '#4a3f86', '#c07a72', '#2f2c4c'], cloud: ['#a86a86', 0.4], sun: [-6, 3.4, -5], key: ['#a9a6f0', 1.9], up: ['#7f7cc4', '#5c4238', 1.55], fill: ['#ffcfae', 1.3, 3, 4, 8], fog: ['#4f4684', 0.0125], glow: '#e08a5c', lamps: 1.5, sea: ['#1b1e52', '#54508f'], bright: 1.14, stars: 1.1, milky: 0.7 },
+  // the Night of Lanterns (lanterns.js): the whole island by a full moon, clear enough to see lanterns a long way off
+  lanterns: { sky: ['#080c2e', '#1a1e56', '#4a3a78', '#171a40'], cloud: ['#544a90', 0.3], sun: [3.4, 4.4, 9], key: ['#bccaff', 3.6], up: ['#7385d0', '#4b3a44', 1.4], fill: ['#ffcfae', 1.25, -3, 4, -8], fog: ['#333a78', 0.0046], glow: '#7d74c4', lamps: 1.5, sea: ['#131648', '#47488f'], bright: 1.14, stars: 1.2, milky: 0.8, moon: [3.2, 3.3, 9] },
 };
 MOODS.self = MOODS.garden;
