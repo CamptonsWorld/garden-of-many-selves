@@ -403,6 +403,16 @@ function paintStatus() {
   else state('open', countText());
 }
 
+// ---- the light on the chat button (ui/garden-ui.js): when the main chat last had words you've seen -----------------------------
+let seenAt = 0;
+function seen(at = seenAt) {
+  if (friend || circle) return;
+  seenAt = Math.max(seenAt, at || 0);
+  if (document.hidden || !seenAt) return;
+  try { if (seenAt > (Number(localStorage.getItem('garden-chat-seen-v1')) || 0)) localStorage.setItem('garden-chat-seen-v1', String(seenAt)); } catch {}
+}
+document.addEventListener('visibilitychange', () => seen());
+
 // ---- the messages ---------------------------------------------------------------------------------------------------------
 const log = $('gc-log');
 const msgs = new Map(); // id -> { id, pub, card, text, at, mine, el, react: Map(reaction -> Set(public key)) }
@@ -565,6 +575,7 @@ async function say() {
     try { out.box = await G.sealFor(friend.pub, text); } catch { toast('That couldn’t be sealed just now. Your words are still in the box.'); return; }
   } else out.text = text;
   if (line?.send(out)) {
+    seen(line.serverNow() + 2000);
     const p = G.profile();
     message({ id, pub: p.pub, card: G.publicCard(), text, at: Date.now(), mine: true, re });
     input.value = ''; typedAt = 0; grow(); left(); endReply(); closePops();
@@ -662,7 +673,7 @@ async function heardFrom(type, m) {
       return;
     }
     case 'welcome': {
-      people.clear(); writers.clear(); msgs.clear();
+      people.clear(); writers.clear(); msgs.clear(); seen(m.now);
       if (circle && !friend && m.group?.name && m.group.name !== named(circle)) { writeSettings({ names: { ...readSettings().names, [circle]: String(m.group.name) } }); paintRoom(); }
       for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
       for (const x of m.peers) { people.set(x.s, { pub: x.pub, card: x.card }); freshen(x.pub, x.card); }
@@ -686,13 +697,14 @@ async function heardFrom(type, m) {
       if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
       return;
     }
-    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); freshen(m.pub, m.card); if (m.pub !== mine.pub) sys(friend ? `${nameOf(m.card)} is here.` : `${nameOf(m.card)} sat down by the fire.`); paintPeople(); paintCount(); return;
-    case 'leave': { const x = people.get(m.s); people.delete(m.s); writers.delete(m.s); if (x && x.pub !== mine.pub) sys(friend ? `${nameOf(x.card)} stepped away.` : `${nameOf(x.card)} went on their way.`); paintPeople(); paintCount(); return; }
+    // (in the main chat people come and go with every page they open, so only the count and the list say so)
+    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); freshen(m.pub, m.card); if (m.pub !== mine.pub && (friend || circle)) sys(friend ? `${nameOf(m.card)} is here.` : `${nameOf(m.card)} sat down by the fire.`); paintPeople(); paintCount(); return;
+    case 'leave': { const x = people.get(m.s); people.delete(m.s); writers.delete(m.s); if (x && x.pub !== mine.pub && (friend || circle)) sys(friend ? `${nameOf(x.card)} stepped away.` : `${nameOf(x.card)} went on their way.`); paintPeople(); paintCount(); return; }
     case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; cards.set(x.pub, m.card); freshen(x.pub, m.card); paintPeople(); repaintFaces(x.pub); } return; }
     case 'pic': { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); if (F.get(m.pub)) F.keep(m.pub, { pic: m.data || '' }); repaintFaces(m.pub); return; }
     case 'c': {
       const x = people.get(m.s);
-      writers.delete(m.s);
+      writers.delete(m.s); seen(m.at);
       if (!x || !okFrom(x.pub)) return;
       const text = friend ? await unseal(m.box) : m.text;
       if (typeof text !== 'string' || !text) return;
@@ -784,11 +796,14 @@ addEventListener('storage', (e) => { if (!e.key || /^garden-(profile|character)-
 addEventListener('garden-character', refresh);
 addEventListener('garden-profile', (e) => { if (e.detail?.what === 'profile') refresh(); });
 
+// beside another page (ui/garden-ui.js opens it there as ?embed=1): links go to the whole window, and the room fits its frame
+if (window.parent !== window && new URLSearchParams(location.search).get('embed') === '1') { document.documentElement.classList.add('g-embedded'); document.head.append(h('base', { target: '_top' })); }
+
 // ---- begin ----------------------------------------------------------------------------------------------------------------
 // (the Garden Bell lives on hearth.html: "Ring me" shows once that page is here)
 fetch('hearth.html', { method: 'HEAD' }).then((r) => { $('gc-bell').hidden = !r.ok; }, () => {});
 left(); paintRoom();
 if (G && base && G.joined() && wanted && !circle) openWanted();
-// (an invitation takes someone who has joined straight in, unless they stepped out of that circle in this tab)
-else if (G && base && G.joined() && (readSettings().in || (circle && leftFrom() !== circle))) start();
+// (someone who has joined walks straight in, until they step out; an invitation does too, unless they stepped out of that circle in this tab)
+else if (G && base && G.joined() && (readSettings().in !== false || (circle && leftFrom() !== circle))) start();
 else paintGate();

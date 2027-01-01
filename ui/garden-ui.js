@@ -199,9 +199,38 @@ function youChip(){
  }
  paint();addEventListener("garden-profile",paint);addEventListener("storage",e=>{if(!e.key||e.key==="garden-profile-v1")paint()});addEventListener("pageshow",e=>{if(e.persisted)paint()});
  return a}
-function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-label","Menu");m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),m,youChip());return t}
+/* Garden Chat, the Garden's main chat, one tap from every page. On a wide screen it opens beside the page you're on; on a phone,
+   and on the chat's own pages, it is simply a link. For people who have joined, a light on it says someone has written since they
+   last looked: the room server is asked only when someone last wrote and how many are there, and is told nothing about who asks. */
+const Chat=(()=>{let dock=null,from=null,news={here:0,at:0};const buttons=[],SEEN="garden-chat-seen-v1",HELD="garden-chat-news";
+ const joined=()=>{try{return typeof JSON.parse(store.get("garden-profile-v1"))?.pub==="string"}catch{return false}};
+ const beside=()=>innerWidth>=900&&innerHeight>=480&&page!=="chat"&&page!=="gather";
+ function paint(){const fresh=!dock&&page!=="chat"&&joined()&&news.at>(+store.get(SEEN)||0);
+  for(const b of buttons){b.classList.toggle("fresh",fresh);b.setAttribute("aria-label","Garden Chat"+(fresh?", new messages":""));b.setAttribute("aria-expanded",String(!!dock));if(page==="chat"||!beside())b.removeAttribute("aria-expanded");
+   b.title=news.here?(news.here===1?"Someone is":news.here+" people are")+" by the fire in Garden Chat":"Garden Chat"}}
+ async function look(){
+  if(!joined()||document.hidden||page==="chat")return;
+  try{const h=JSON.parse(sessionStorage.getItem(HELD));if(h&&Date.now()-h.t<60e3){news=h;paint();return}}catch{}
+  try{const[{ROOMS},{roomsAddress}]=await Promise.all([import(new URL(asset("world/src/together/config.js"),location.href)),import(new URL(asset("world/src/together/net.js"),location.href))]),r=await fetch(roomsAddress(ROOMS).replace(/^ws/,"http")+"/chat");
+   if(!r.ok)return;const n=await r.json();news={here:+n.here||0,at:+n.at||0,t:Date.now()};try{sessionStorage.setItem(HELD,JSON.stringify(news))}catch{}paint()}catch{}}
+ function open(){
+  from=document.activeElement;dock=document.createElement("aside");dock.id="g-chat";dock.setAttribute("aria-label","Garden Chat");
+  dock.innerHTML='<div class="g-chat-bar"><b>Garden Chat</b><a class="g-chat-full" href="'+asset("chat.html")+'">Full page</a><button type="button" class="g-chat-x" aria-label="Close the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><iframe title="Garden Chat" src="'+asset("chat.html?embed=1")+'" allow="clipboard-write"></iframe>';
+  dock.querySelector("button").onclick=close;dock.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  const f=dock.querySelector("iframe");f.onload=()=>{f.contentWindow.focus();f.contentDocument?.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented)close()})};
+  document.body.append(dock);root.classList.add("g-chatting");paint();Sound.ui("open")}
+ function close(){if(!dock)return;dock.remove();dock=null;root.classList.remove("g-chatting");paint();from?.focus?.({preventScroll:true})}
+ function button(){
+  const a=document.createElement("a");a.className="g-icon-btn g-chat-btn";a.href=asset("chat.html");if(page==="chat")a.setAttribute("aria-current","page");
+  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5l1.3-4A7.5 7.5 0 1 1 20 11.5z"/></svg><span class="g-lbl">Chat</span><i class="g-chat-dot" aria-hidden="true"></i>';
+  a.addEventListener("click",e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!beside())return;e.preventDefault();dock?close():open()});
+  buttons.push(a);paint();
+  if(buttons.length===1){setTimeout(look,1200);setInterval(look,120e3);addEventListener("resize",paint);document.addEventListener("visibilitychange",look);addEventListener("garden-profile",()=>{paint();look()});addEventListener("storage",e=>{if(!e.key||e.key===SEEN||e.key==="garden-profile-v1")paint()})}
+  return a}
+ return{button}})();
+function tools(){const t=document.createElement("div");t.className="g-tools";const m=document.createElement("button");m.type="button";m.className="g-icon-btn g-menu-btn";m.setAttribute("aria-label","Menu");m.setAttribute("aria-haspopup","dialog");m.innerHTML=ICON.menu+'<span class="g-lbl">Menu</span>';m.onclick=()=>Menu.open();t.append(soundButton(),Chat.button(),m,youChip());return t}
 function topbar(){
- if(page==="index"){document.querySelector(".t-nav")?.append(youChip());return}
+ if(page==="index"){const n=document.querySelector(".t-nav");if(n){n.insertBefore(Chat.button(),n.querySelector("#t-menu"));n.append(youChip())}return}
  let h=document.querySelector(".g-topbar")||document.querySelector("header.bar,header.quest-mast,body>header.frame,header.room-bar");
  if(!h)return;h.classList.add("g-topbar");
  const back=document.querySelector("main>nav.garden-backbar");if(back&&!h.contains(back)){back.classList.remove("garden-backbar");h.append(back)}
@@ -217,6 +246,7 @@ const Menu=(()=>{let el,lastFocus;
  const joined=()=>{try{return typeof JSON.parse(localStorage.getItem("garden-profile-v1"))?.pub==="string"}catch{return false}};
  const groups=()=>[
   ["Start here",[
+   {href:"chat.html",img:thumb("campfire","room"),name:"Garden Chat",line:"Where everyone in the Garden talks. Your friends and private circles are here too."},
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
@@ -241,9 +271,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
   ["Together",[
    {href:"gather.html",img:asset("art/campfire-small.webp"),name:"The Garden Party",line:"Sit round the fire with friends. Talk out loud and keep notes together."},
-   {href:"chat.html",img:thumb("self","room"),name:"Garden Chat",line:"The Campfire Circle, private circles and your friends."},
    {href:"profile.html#pf-link",img:thumb("atlas","aerial"),name:"Your friend link",line:"A link friends can add you by, on your page."},
-   {href:"https://t.me/gardenofmanyselves",out:true,img:thumb("campfire","room"),name:"Garden Telegram",line:"Join the Garden\u2019s community on Telegram. Opens outside the Garden."},
    {href:"familiar.html",img:thumb("moon","room"),name:"Invite your AI familiar",line:"Bring your AI agent in as your companion, always shown as AI."},
    {href:"campfire.html",img:asset("art/campfire-path-small.webp"),name:"The Campfire",line:"A constellation, a story and a marshmallow under the stars."}]],
   ["Sessions & play",[
@@ -264,7 +292,7 @@ const Menu=(()=>{let el,lastFocus;
  const SOON=["Take part",[
   {href:"shop.html",img:thumb("library","room"),name:"The Garden Shop",line:"The deck, the mystery box and keepsakes, coming soon."},
   {href:"campaign.html",img:thumb("self","aerial"),name:"Grow the Garden, 2027",line:"Our $500,000 plan for the year."}]];
- const card=(i,d)=>'<a class="g-card" style="--d:'+d+'ms" '+(i.out?'target="_blank" rel="noopener" href="'+i.href:'href="'+asset(i.href))+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>";
+ const card=(i,d)=>'<a class="g-card" style="--d:'+d+'ms" href="'+asset(i.href)+'"><img src="'+i.img+'" alt="" loading="lazy"><span><b>'+i.name+'</b><small>'+i.line+"</small></span></a>";
  function soon(menu){
   const there=i=>{const k="garden-page-"+i.href;let v=null;try{v=sessionStorage.getItem(k)}catch{}
    if(v!==null)return Promise.resolve(v==="1");

@@ -120,7 +120,7 @@ html.g .g-join:hover{box-shadow:var(--btn-lit)}html.g .g-join:active{box-shadow:
 .g-menu-group>p{margin:0 0 12px;font:var(--btn-font);color:var(--g-gold-hi)}
 .g-menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 /* four ways to start stay open; everything else waits, folded, under its own heading */
-.g-menu-first .g-menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-menu-first .g-menu-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 details.g-menu-group{margin:0 0 8px}
 .g-menu-group>summary{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 18px;border-radius:14px;cursor:pointer;list-style:none;font:var(--btn-large);color:var(--g-gold-hi);background:linear-gradient(90deg,rgba(227,194,122,.13),rgba(227,194,122,.02) 80%);transition:background .3s,color .3s}
 .g-menu-group>summary::-webkit-details-marker{display:none}
@@ -130,7 +130,7 @@ details.g-menu-group{margin:0 0 8px}
 .g-menu-group[open]>.g-menu-grid{padding:14px 0 16px}
 @media (prefers-reduced-motion:no-preference){.g-menu-group[open]>.g-menu-grid{animation:g-unfold .55s var(--g-ease) both}}
 @keyframes g-unfold{from{opacity:0;transform:translateY(-10px)}}
-@media (max-width:900px){.g-menu-first .g-menu-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.g-menu-first .g-menu-grid{grid-template-columns:1fr 1fr}.g-menu-first .g-card:first-child{grid-column:1/-1;aspect-ratio:16/7}}
 @media (max-width:560px){.g-menu-first .g-card::after{background:linear-gradient(180deg,transparent 14%,rgba(4,10,8,.6) 50%,rgba(4,10,8,.95))}.g-menu-first .g-menu-grid{gap:10px}.g-menu-first .g-card{aspect-ratio:1}details.g-menu-group .g-card{aspect-ratio:16/7}.g-menu-group>summary{padding:0 14px}}
 .g-card{--d:0ms;position:relative;display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--g-cream);box-shadow:0 16px 40px -20px #000;transform:translateY(18px) scale(.98);opacity:0;transition:transform .6s var(--g-ease) var(--d),opacity .6s var(--g-ease) var(--d),box-shadow .3s}
 #g-menu.open .g-card{transform:none;opacity:1}
@@ -328,8 +328,9 @@ html.g :is(.g-topbar,.t-top) :is(.g-you,.g-join){margin-left:2px}
 @media (max-width:1050px){html.g .has-ways :is(.g-menu-btn){width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g .has-ways .g-menu-btn .g-lbl{display:none}}
 @media (max-width:720px){html.g :is(.g-topbar,.t-top) .g-menu-btn{width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g :is(.g-topbar,.t-top) .g-menu-btn .g-lbl{display:none}}
 @media (max-width:560px){html.g .g-topbar .g-tools,html.g .t-top .t-nav{gap:5px!important}html.g :is(.g-topbar,.t-top) :is(.g-you,.g-join){margin-left:0}html.g :is(.g-topbar,.t-top) :is(.g-sound,.g-menu-btn){width:38px;min-width:38px;height:38px;min-height:38px}}
-/* the smallest phones: sound steps out of the bar (it is still in the Menu and beside Lumina) so nothing runs off the edge */
-@media (max-width:359px){html.g :is(.g-topbar,.t-top) .g-sound{display:none!important}html.g .g-join{padding:0 .6rem}}
+/* phones: sound steps out of the bar (it is still in the Menu and beside Lumina), so the chat has its place and nothing runs off the edge */
+@media (max-width:429px){html.g :is(.g-topbar,.t-top) .g-sound{display:none!important}}
+@media (max-width:359px){html.g .g-join{padding:0 .45rem}}
 /* a page's own few links, under its heading (they used to crowd the top bar, and went missing on phones) */
 .g-also{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0!important;padding:0}
 html.g .g-also a{display:inline-flex;align-items:center;min-height:40px;padding:0 1.05em;border-radius:999px;background:var(--btn-quiet);color:var(--btn-quiet-ink);text-decoration:none;font:var(--btn-small);box-shadow:var(--btn-soft);transition:box-shadow .3s ease}
@@ -363,3 +364,27 @@ html.g .g-sign:focus-visible{outline:2px solid #fbe7b4;outline-offset:3px}
 .g-sign i[data-i="seed"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21V11M12 13c-5 0-7-3-7-6 5 0 7 2 7 6zM12 11c0-4 2-7 7-7 0 5-2 7-7 7zM7 21h10'/%3E%3C/svg%3E")}
 .g-sign i[data-i="bee"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8c3.5 0 5 2.6 5 6s-2 6-5 6-5-2.6-5-6 1.500-6 5-6zM7.500 12h9M7.300 16h9.400M10 8C6 8 3 6.500 4 4.500S9 5 10.500 8M14 8c4 0 7-1.500 6-3.500S15 5 13.500 8'/%3E%3C/svg%3E")}
 .g-sign i[data-i="home"]{--s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9H4zM10 20v-6h4v6'/%3E%3C/svg%3E")}
+
+/* ── Garden Chat: its button in every top bar, and the chat beside the page on a wide screen ── */
+html.g :is(.g-topbar,.t-top) .g-chat-btn{height:40px;min-height:40px;padding:0 16px;gap:8px;text-decoration:none;white-space:nowrap}
+.g-chat-btn::after{display:none!important}
+.g-chat-btn[aria-current],.g-chat-btn[aria-expanded="true"]{color:#fff3d6;background:var(--btn-green,#25543f)}
+.g-chat-btn:focus-visible{outline:2px solid #f4d180;outline-offset:2px}
+.g-chat-dot{display:none;position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#f4b860;border:2px solid #0d1e17;box-shadow:0 0 10px #f4b860}
+.g-chat-btn.fresh .g-chat-dot{display:block}
+@media (max-width:1050px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g :is(.g-topbar,.t-top) .g-chat-btn .g-lbl{display:none}}
+@media (max-width:560px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:38px;min-width:38px;height:38px;min-height:38px}}
+@media (max-width:359px){html.g :is(.g-topbar,.t-top) :is(.g-chat-btn,.g-menu-btn){width:34px!important;min-width:34px!important}:is(.g-topbar,.t-top)>#waylinks a{padding:0 4px!important}}
+#g-chat{position:fixed;z-index:130;top:84px;right:16px;bottom:16px;width:min(410px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#0b1a14;box-shadow:0 0 0 1px rgba(233,201,131,.3),0 30px 80px -20px #000;animation:g-chat-in .35s var(--g-ease,ease) both}
+@keyframes g-chat-in{from{opacity:0;transform:translateX(24px)}}
+.g-chat-bar{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 8px 0 18px;border-bottom:1px solid rgba(233,201,131,.15);color:#fbe7b4}
+.g-chat-bar b{flex:1;font:600 1rem/1 var(--g-display,Cinzel,serif);letter-spacing:.07em}
+.g-chat-full{padding:8px 10px;color:#f3ecdc;font:var(--btn-small);text-decoration:none;border-radius:999px}
+.g-chat-full:hover{color:#fff8e4;background:rgba(255,240,200,.1)}
+.g-chat-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.g-chat-x:hover{background:rgba(255,240,200,.1)}
+.g-chat-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+:is(.g-chat-full,.g-chat-x):focus-visible{outline:2px solid #f4d180}
+#g-chat iframe{flex:1;min-height:0;width:100%;border:0;background:#0b1a14}
+@media (prefers-reduced-motion:reduce){#g-chat{animation:none}}
+@media (max-width:899px){#g-chat{inset:0;width:auto;border-radius:0}}
