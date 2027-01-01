@@ -269,9 +269,6 @@ const fromTime = (v) => { const m = /^(\d\d):(\d\d)$/.exec(v || ''); return m ? 
 const say12 = (m) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const PRESETS = { dawn: [360, 390, 420, 450, 480, 510, 540], dusk: [1140, 1170, 1200, 1230, 1260, 1290, 1320] };
 const ICON = {
-  share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>',
-  add: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
-  dots: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>',
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>',
 };
 const svgSpan = (k) => { const s = h('span.hh-ic'); s.innerHTML = ICON[k]; return s; };
@@ -290,24 +287,11 @@ function nextBell() {
 }
 
 function installCard() {
-  const b = B(), st = b?.installState?.() || 'desktop';
+  const st = window.GardenApp?.state() || 'desktop';
   if (st === 'installed' || st === 'desktop') return null;
-  const card = h('div.hh-install');
-  card.append(h('p.hh-install-t', svgSpan('home'), h('b', { text: 'Keep the Garden on your Home Screen' })));
-  if (st === 'prompt') {
-    card.append(h('p', { text: 'It opens like an app, straight to your hearth, and lets the Bell reach you.' }),
-      h('button.button.primary', { type: 'button', text: 'Add to Home Screen', onclick: async () => { if (await b.install()) paintBell(); } }));
-  } else if (st === 'ios' || st === 'ios-other') {
-    card.append(h('p', { text: st === 'ios-other' ? 'On this iPhone, open this page in Safari first. Then:' : 'On iPhone and iPad, the Bell can ring once the Garden is on your Home Screen. It takes three taps:' }),
-      h('ol.hh-steps',
-        h('li', svgSpan('share'), h('span', 'Tap ', h('b', { text: 'Share' }), ' (at the bottom of Safari, or beside the address bar).')),
-        h('li', svgSpan('add'), h('span', 'Scroll down and tap ', h('b', { text: 'Add to Home Screen' }), ', then ', h('b', { text: 'Add' }), '.')),
-        h('li', svgSpan('home'), h('span', 'Open ', h('b', { text: 'Garden' }), ' from your Home Screen and come back here to turn on the Bell.'))));
-  } else {
-    card.append(h('p', { text: 'Open your browser’s menu and choose “Add to Home screen” or “Install app”.' }),
-      h('ol.hh-steps', h('li', svgSpan('dots'), h('span', 'Tap the ', h('b', { text: 'menu' }), ' (⋮) at the top right.')), h('li', svgSpan('add'), h('span', 'Choose ', h('b', { text: 'Add to Home screen' }), ' or ', h('b', { text: 'Install app' }), '.'))));
-  }
-  return card;
+  return h('div.hh-install', h('p.hh-install-t', svgSpan('home'), h('b', { text: 'Keep the Garden on your Home Screen' })),
+    h('p', { text: st === 'ios' ? 'It opens like an app, straight to your hearth. On iPhone and iPad, the Bell can ring once it’s there.' : 'It opens like an app, straight to your hearth, and lets the Bell reach you.' }),
+    h('button.button.primary', { type: 'button', text: 'Add to Home Screen', onclick: () => window.GardenApp.open() }));
 }
 
 const sw = (id, label, on, { disabled = false, onchange } = {}) => {

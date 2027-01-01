@@ -82,7 +82,7 @@ function icon(name, size = 18) {
   s.innerHTML = ICON[name];
   return s;
 }
-for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'people'], ['gc-my-link', 'link', 16], ['gc-bell', 'bell'], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-photo-btn', 'photo'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
+for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'back'], ['gc-my-link', 'link', 16], ['gc-bell', 'bell'], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-photo-btn', 'photo'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
 document.querySelector('.gc-find-icon').append(icon('search', 16));
 
 // ---- faces: their photo, the garden friend they wear, their portrait, their initial, or the seal their key makes -------
@@ -129,6 +129,10 @@ let circle = new URLSearchParams(location.search).get('circle') || '';
 if (!CIRCLE.test(circle)) circle = '';
 let friend = null, pair = ''; // in a private chat: the friend ({ pub, handle, card }) and the room both keys make
 const wanted = new URLSearchParams(location.search).get('friend') || '';
+// (opened plainly, the chat comes back to where you last were; on a phone it opens on the list of your chats, like any messenger)
+const phone = matchMedia('(max-width:760px)'), plain = !circle && !wanted && !new URLSearchParams(location.search).has('circle');
+const last = readSettings().last || {};
+if (plain && CIRCLE.test(last.circle || '') && (readSettings().circles || []).includes(last.circle)) circle = last.circle;
 let line = null, unread = 0, restUntil = 0;
 const people = new Map(); // s -> { pub, card }
 const title = document.title;
@@ -185,15 +189,15 @@ function paintRoom() {
 }
 
 // ---- rooms: the Campfire Circle and the private circles you've been in ---------------------------------------------------
-const circles = () => (readSettings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 8);
+const circles = () => (readSettings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 24);
 const named = (code) => { const n = readSettings().names?.[code]; return typeof n === 'string' ? n.slice(0, 40) : ''; }; // (a group's name, given at the fire: gather.js)
-const remember = (code) => { if (code) writeSettings({ circles: [code, ...circles().filter((c) => c !== code)].slice(0, 8) }); };
+const remember = (code) => { if (code) writeSettings({ circles: [code, ...circles().filter((c) => c !== code)].slice(0, 24) }); };
 function paintRooms() {
   const row = (code) => {
     const now = !friend && code === circle, live = now && line?.you;
     const li = h('li', { 'data-key': 'r:' + code }, h('button.gc-row', { type: 'button', 'aria-current': now ? 'true' : null, onclick: () => { setCircle(code); pane('convo'); } },
       h('span.gc-room-face' + (code ? '.circle' : ''), { 'aria-hidden': 'true' }, code ? icon('lock', 16) : null),
-      h('span.gc-row-main', h('b', { text: named(code) || code || 'The Campfire Circle' }), h('span', { text: live ? countText() : code ? 'Private circle' : 'Everyone in the Garden' }))));
+      h('span.gc-row-main', h('b', { text: named(code) || code || 'The Campfire Circle' }), h('span', { text: !code && fresh() ? 'New messages' : live ? countText() : code ? 'Private circle' : 'Everyone in the Garden' }))));
     if (code) li.append(h('button.gc-forget', { type: 'button', 'aria-label': `Forget the circle ${code}`, title: 'Forget this circle (its link still works)', onclick: (e) => { e.stopPropagation(); forget(code); } }, icon('x', 14)));
     return li;
   };
@@ -407,11 +411,13 @@ function paintStatus() {
 }
 
 // ---- the light on the chat button (ui/garden-ui.js): when the main chat last had words you've seen -----------------------------
-let seenAt = 0;
+let seenAt = 0, newest = 0; // (newest: when the main chat's last words were written, for the list)
+const fresh = () => { try { return newest > (Number(localStorage.getItem('garden-chat-seen-v1')) || 0); } catch { return false; } };
 function seen(at = seenAt) {
   if (friend || circle) return;
   seenAt = Math.max(seenAt, at || 0);
   if (document.hidden || !seenAt) return;
+  if (phone.matches && $('gc-shell').dataset.pane === 'list') { paintRooms(); return; } // (not read yet: the list is in front)
   try { if (seenAt > (Number(localStorage.getItem('garden-chat-seen-v1')) || 0)) localStorage.setItem('garden-chat-seen-v1', String(seenAt)); } catch {}
 }
 document.addEventListener('visibilitychange', () => seen());
@@ -749,9 +755,16 @@ function toast(text) {
 }
 
 // ---- on a phone: one pane at a time ---------------------------------------------------------------------------------------
-function pane(p) { $('gc-shell').dataset.pane = p; closePops(); }
-$('gc-list-open').onclick = () => pane('list');
+// (a conversation opened from the list is a step forward, so the phone's own Back goes to the list again)
+function pane(p, step = true) {
+  const was = $('gc-shell').dataset.pane;
+  $('gc-shell').dataset.pane = p; closePops();
+  if (phone.matches && step && p === 'convo' && was === 'list') history.pushState({ convo: true }, '');
+  if (p === 'convo') { seen(); paintRooms(); log.scrollTop = log.scrollHeight; }
+}
+$('gc-list-open').onclick = () => { if (history.state?.convo) history.back(); else pane('list'); };
 $('gc-list-back').onclick = () => pane('convo');
+addEventListener('popstate', () => { if (phone.matches) pane(history.state?.convo ? 'convo' : 'list', false); });
 
 // (which circle this tab stepped out of, so a reload doesn't walk back in)
 const LEFT = 'garden-chat-left';
@@ -764,6 +777,7 @@ function start() {
   if (line) return;
   $('gc-gate').hidden = true; $('gc-shell').hidden = false; $('gc-foot').hidden = true;
   if (!friend) remember(circle);
+  writeSettings({ last: friend ? { friend: friend.pub } : { circle } });
   rest(0);
   paintRoom(); paintFamSwitch(); checkDoor();
   const where = friend ? { place: 'dm', circle: pair, hello: { with: friend.pub } } : { place: PLACE, circle };
@@ -789,7 +803,7 @@ async function heardFrom(type, m) {
       return;
     }
     case 'welcome': {
-      people.clear(); writers.clear(); msgs.clear(); seen(m.now);
+      people.clear(); writers.clear(); msgs.clear(); if (!friend && !circle) newest = m.recent?.at(-1)?.at || 0; seen(m.now);
       if (circle && !friend && m.group?.name && m.group.name !== named(circle)) { writeSettings({ names: { ...readSettings().names, [circle]: String(m.group.name) } }); paintRoom(); }
       for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
       MAX = m.chat?.words || 200; input.maxLength = MAX; photosHere = !!m.chat?.photos; $('gc-photo-btn').hidden = !photosHere; left();
@@ -821,7 +835,7 @@ async function heardFrom(type, m) {
     case 'pic': { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); if (F.get(m.pub)) F.keep(m.pub, { pic: m.data || '' }); repaintFaces(m.pub); return; }
     case 'c': {
       const x = people.get(m.s);
-      writers.delete(m.s); seen(m.at);
+      writers.delete(m.s); if (!friend && !circle) newest = m.at || Date.now(); seen(m.at);
       if (!x || !okFrom(x.pub)) return;
       const text = friend ? await unseal(m.box) : m.text;
       if (typeof text !== 'string' || !text) return;
@@ -933,7 +947,10 @@ if (window.parent !== window && new URLSearchParams(location.search).get('embed'
 // (the Garden Bell lives on hearth.html: "Ring me" shows once that page is here)
 fetch('hearth.html', { method: 'HEAD' }).then((r) => { $('gc-bell').hidden = !r.ok; }, () => {});
 left(); paintRoom();
-if (G && base && G.joined() && wanted && !circle) openWanted();
+if (plain && phone.matches) pane('list', false);
+navigator.clearAppBadge?.().catch(() => {});
+if (G && base && G.joined() && plain && !phone.matches && readSettings().in !== false && F.get(last.friend)?.state === 'friend') openFriend(last.friend);
+else if (G && base && G.joined() && wanted && !circle) openWanted();
 // (someone who has joined walks straight in, until they step out; an invitation does too, unless they stepped out of that circle in this tab)
 else if (G && base && G.joined() && (readSettings().in !== false || (circle && leftFrom() !== circle))) start();
 else paintGate();
