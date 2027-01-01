@@ -25,7 +25,7 @@ export function createHold(D) {
     for (const o of D.things) {
       if (o === t || skip?.has(o)) continue;
       if (o.p.deck !== undefined || (t?.p.small && o.p.top)) out.push({ y: o.q.y + tall(o) * o.q.s, o, grow: 0 });
-      if (o.p.rise && t?.p.ends && t.p.kit) out.push({ y: o.q.y + o.p.rise * o.q.s, o, grow: 0.35 });
+      if (o.p.rise && t?.p.ends && t.p.kit) out.push({ y: o.q.y + o.p.rise * o.q.s, o, grow: t.p.lid ? (t.p.ends.length > 2 ? 1.25 : 0.5) : 0.3 });
     }
     return out.sort((a, b) => b.y - a.y);
   }
