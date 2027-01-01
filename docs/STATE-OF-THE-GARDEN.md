@@ -1,6 +1,6 @@
 # State of the Garden
 
-**1 Jan 2027 · Easy on a phone (waiting for a yes to go live).** Asked for by the team: easy to save to the Home Screen, chats
+**1 Jan 2027 · Easy on a phone (live, PR 73).** Asked for by the team: easy to save to the Home Screen, chats
 that are easy to come back to, and simple navigation on phones.
 - **A bar at the bottom of every painted page** on phones: Map, Atlas, Chat, Tending and You (or Join). The top bar keeps the name, the sound
   and the Menu. It steps aside while someone types, in an open conversation and at a fire. The story scenes and 3D places keep their own controls.
