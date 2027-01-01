@@ -1,5 +1,16 @@
 # State of the Garden
 
+**1 Jan 2027 · Easy on a phone (waiting for a yes to go live).** Asked for by the team: easy to save to the Home Screen, chats
+that are easy to come back to, and simple navigation on phones.
+- **A bar at the bottom of every painted page** on phones: Map, Atlas, Chat, Tending and You (or Join). The top bar keeps the name, the sound
+  and the Menu. It steps aside while someone types, in an open conversation and at a fire. The story scenes and 3D places keep their own controls.
+- **Keep the Garden on my phone**: one tap on Android, three pictured steps on iPhone. It is in the Menu, the chat list, the home page, the hearth and the first
+  steps; the card goes away for good when someone closes it. On an iPhone the app starts with empty storage, so the name, friends, chats and (when they fit)
+  pages are handed over from Safari on the phone itself, never through a server. If that can't work, people are pointed to their Garden file.
+- **Chat comes back to where you were**: it opens on your list of chats on a phone, and the last chat on a computer. The phone's Back goes from a chat to the list.
+- **Private circles keep their last 200 messages for 30 days**, like the Campfire Circle (it was 40 for six hours). Someone who joins with the link can read them.
+- Code: `ui/garden-app.js`. Not yet tried: a real iPhone or Android phone. The handover relies on iOS 17.2 or later copying cookies to the new app.
+
 **1 Jan 2027 · Garden Chat can do what the Telegram group did (live, PR 70).** Asked for by the team.
 - **Photos** in private circles and between friends, not in the open Campfire Circle until someone looks after it (decided by the team;
   `OPEN_PHOTOS` in `server/wrangler.jsonc` turns them on there). They are made smaller and lose their location data in the browser before they're sent, and one

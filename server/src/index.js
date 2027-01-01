@@ -4,8 +4,8 @@
 // The room asks the visitor to sign a fresh challenge with the key behind their profile (Ed25519, made at random in their browser), so nobody can use someone else's
 // Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
 // messages (with replies, reactions and "is writing"), and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
-// own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
-// messages (and the pictures beside them) for a few hours, and its open room, the Garden's main chat, for a month. A quiet room hibernates and costs nothing.
+// own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last
+// messages (and the pictures beside them) for a month. A quiet room hibernates and costs nothing.
 //
 // Friends: someone may put their public card in the Garden's directory under a short name (gardenofmanyselves.com/u/<name>),
 // and everyone has a door, kept by a Door object for their key, where friends knock (a friend request, a yes) and where a
@@ -29,9 +29,10 @@ const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
-const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory, in its circles)
+const KEEP_LAST = 40, KEEP_HOURS = 6; // (the words typed at a fire, and a note left anywhere else)
 // (the Campfire Circle is the Garden's main chat: it has more seats than a place to walk in, and remembers more, for longer)
-const MAIN = 'chat~open~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
+// (a private circle remembers as much, for as long, so people find their chat again)
+const MAIN = 'chat~open~', CHAT = 'chat~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
 const DM_LAST = 200, DM_DAYS = 30; // (a private chat's memory: sealed boxes only)
 const WORDS_MAX = 1000; // (a message in Garden Chat; in the places people walk, 200)
 // Photos in Garden Chat: made small by the browser that sends them, kept apart from the messages, and given only to whoever asks
@@ -593,7 +594,7 @@ export class Room extends DurableObject {
   photosIn(room) { return !room?.startsWith(MAIN) || this.env.OPEN_PHOTOS === 'yes'; }
   /** A photo sent with a message: kept under the message's id, or refused (false) with the reason. */
   async shot(ws, a, { id, photo }) {
-    const main = a.room.startsWith(MAIN), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
+    const main = a.room.startsWith(MAIN), chat = a.room.startsWith(CHAT), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
     const w = Math.round(Number(photo?.w)), h = Math.round(Number(photo?.h)), data = photo?.data;
     if (!MID.test(id || '') || !(w > 0 && w <= 4000 && h > 0 && h <= 4000) || typeof data !== 'string') return no('photo');
     if (dm ? data.length > SHOT_BOX_MAX || !SHOT_BOX.test(data) : data.length > SHOT_MAX || !SHOT.test(data)) return no('photo');
@@ -602,7 +603,7 @@ export class Room extends DurableObject {
     if (list.some((x) => x.id === id) || (await this.recent(a.room)).some((m) => m.id === id)) return no('photo');
     // (in the main chat the count is for the place they write from as well, so a new name doesn't begin it again)
     if (list.filter((x) => now - x.at < 3600e3 && (x.pub === a.pub || (main && a.from && x.from === a.from))).length >= (main ? SHOTS_HOUR.main : SHOTS_HOUR.other)) return no('many');
-    const hours = dm ? DM_DAYS * 24 : main ? MAIN_DAYS * 24 : KEEP_HOURS;
+    const hours = dm ? DM_DAYS * 24 : chat ? MAIN_DAYS * 24 : KEEP_HOURS;
     await this.ctx.storage.put({ ['shot:' + id]: data, shots: [...list, { id, pub: a.pub, from: a.from || '', at: now, until: now + hours * 3600e3 }] });
     return { w, h, ...(photo.words === true ? { words: true } : {}) };
   }
@@ -683,22 +684,22 @@ export class Room extends DurableObject {
     const dm = !!(await this.ctx.storage.get('pair'));
     const hours = dm ? DM_DAYS * 24 : room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
     const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3, pages = Date.now() - NOTE_DAYS * 864e5;
-    // (a page of notes stays as long as the notes would. In the main chat, only what was written since it began to remember
+    // (a page of notes stays as long as the notes would. In Garden Chat, only what was written since a room began to remember
     // for a month is kept that long: earlier words were written when the page said six hours)
     const month = Date.now() - MAIN_DAYS * 864e5;
     return keep.filter((m) => m.at > (m.note ? pages : m.long ? month : since));
   }
   async keep(m, room) {
     const dm = !!(await this.ctx.storage.get('pair'));
-    const main = !!room?.startsWith(MAIN);
-    if (main) m.long = true;
-    const was = await this.recent(room), most = dm ? DM_LAST : main ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
+    const chat = !!room?.startsWith(CHAT);
+    if (chat) m.long = true;
+    const was = await this.recent(room), most = dm ? DM_LAST : chat ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
     const all = [...was, m], words = new Set(all.filter((x) => !x.note).slice(-most)), notes = new Set(all.filter((x) => x.note).slice(-10));
     const list = all.filter((x) => words.has(x) || notes.has(x));
     while (list.length > 1 && JSON.stringify(list).length > KEPT_MAX) list.splice(0, 10);
     await this.ctx.storage.put('recent', list);
     await this.letGo(list);
-    if (main) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
+    if (chat) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
     if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
   /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */

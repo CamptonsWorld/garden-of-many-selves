@@ -65,7 +65,7 @@ function icon(name) {
 }
 const settings = () => { try { return JSON.parse(localStorage.getItem(SETTINGS)) || {}; } catch { return {}; } };
 const keep = (s) => { try { localStorage.setItem(SETTINGS, JSON.stringify({ ...settings(), ...s })); } catch {} };
-const circles = () => (settings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 8);
+const circles = () => (settings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 24);
 const nameOf = (card) => card?.name || card?.id || 'Someone';
 const newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
 const clock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -192,7 +192,7 @@ function sitDown() {
   group = null; notes = []; timer = null; rest = 0; lastPage = ''; unread = { notes: 0, chat: 0 };
   $('gp-chat').replaceChildren(); $('gp-seats').replaceChildren(); seats.clear(); people.clear();
   $('gp-b-notes').hidden = !place.code;
-  if (place.code) keep({ circles: [place.code, ...circles().filter((c) => c !== place.code)].slice(0, 8) });
+  if (place.code) keep({ circles: [place.code, ...circles().filter((c) => c !== place.code)].slice(0, 24) });
   showPanel(matchMedia('(min-width:821px)').matches ? (place.code ? 'notes' : 'chat') : '');
   paintAll(); say('Finding the fire…'); paintView();
   const code = place.code, hello = code ? { fire: true, get key() { return copy?.data.key || K.keyFor(code); } } : {};

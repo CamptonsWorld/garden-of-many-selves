@@ -5,8 +5,8 @@ private circle), on the Workers free plan. It keeps no accounts: it checks that 
 with the key behind their profile (made at random in their browser, so nobody can use someone else's Garden ID), then
 passes between the people in the room where everyone is, waves and bows, short messages, profile pictures, and the Sun
 Terrace's shared practice. It holds each person's picture only while they're in the room; Garden Chat's rooms also keep
-their last messages (and the pictures beside them): 200 for up to 30 days in the Campfire Circle, the main chat, and 40 for
-six hours in a circle. A private chat between two friends keeps its
+their last messages (and the pictures beside them): 200 for up to 30 days, in the Campfire Circle and in
+every private circle. A private chat between two friends keeps its
 last 200 sealed boxes for 30 days. It also keeps a small directory of friend links and each person's door (below).
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
