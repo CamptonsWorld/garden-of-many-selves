@@ -1,0 +1,65 @@
+# The Garden's desk (desk/): the answers from join-in.html and the team's private dashboard, on Cloudflare Workers.
+# Tests run on every change. It deploys only from main. It needs the two Cloudflare secrets that together.yml uses, and one more:
+#   DESK_SETUP_CODE   a long random code (20 letters or more). Whoever types it on the desk first becomes its first owner.
+name: Garden desk
+
+on:
+  push:
+    branches: [main]
+    paths: ['desk/**', 'ways-data.js', '.github/workflows/desk.yml']
+  pull_request:
+    paths: ['desk/**', 'ways-data.js', '.github/workflows/desk.yml']
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency:
+  group: garden-desk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: desk } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: desk/package-lock.json }
+      - run: npm ci
+      - name: Pretend visitors and a pretend team at a local desk
+        run: |
+          npm run dev > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8788/health && break; sleep 1; done
+          npm test || (cat wrangler.log; exit 1)
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: desk } }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SETUP_CODE: ${{ secrets.DESK_SETUP_CODE }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Waiting for the Cloudflare secrets
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice title=Garden desk::Not deployed yet. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings > Secrets and variables > Actions."
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        with: { node-version: 22, cache: npm, cache-dependency-path: desk/package-lock.json }
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          set -o pipefail
+          npm ci
+          version="${GITHUB_SHA::7}"
+          npx wrangler deploy --var "VERSION:${version}" 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          if [ -n "$SETUP_CODE" ]; then printf '%s' "$SETUP_CODE" | npx wrangler secret put SETUP_CODE
+          else echo "::notice title=Garden desk::No DESK_SETUP_CODE yet, so nobody can become the first owner and the form stays closed."; fi
+          ok=''; for i in $(seq 1 24); do if curl -fsS "${url}/health" | grep -q "\"v\":\"${version}\""; then ok=1; break; fi; sleep 5; done
+          [ -n "$ok" ] || { echo "::error title=Garden desk::${url}/health did not answer as ${version}"; exit 1; }
+          echo "::notice title=Garden desk::Deployed ${version} to ${url}"
+          grep -qF "${url}" ../desk-data.js || echo "::warning title=Garden desk::desk-data.js names another address than ${url}, so the form can't reach the desk"

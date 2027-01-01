@@ -127,6 +127,7 @@ $('gc-hide-fams').onchange = (e) => { writeSettings({ hideFams: e.target.checked
 const base = roomsAddress(ROOMS);
 let circle = new URLSearchParams(location.search).get('circle') || '';
 if (!CIRCLE.test(circle)) circle = '';
+const isTalk = (code) => /^topic-[a-z0-9]{10}$/.test(code); // (the live talk beside a topic in the forum: anyone who reads it may come)
 let friend = null, pair = ''; // in a private chat: the friend ({ pub, handle, card }) and the room both keys make
 const wanted = new URLSearchParams(location.search).get('friend') || '';
 // (opened plainly, the chat comes back to where you last were; on a phone it opens on the list of your chats, like any messenger)
@@ -148,7 +149,7 @@ function paintGate() {
   if (!p) {
     const form = G.joinForm({ submitText: 'Come in', onDone: stepIn });
     fill(body,
-      h('p', { text: circle ? 'You’ve been invited to a private circle. Tell us your name and take a seat.' : wanted ? 'A friend would like to talk with you. Tell us your name and come in.' : 'Tell us your name and take a seat by the fire.' }),
+      h('p', { text: isTalk(circle) ? 'This is the live talk about a topic in the forum. Tell us your name and take a seat.' : circle ? 'You’ve been invited to a private circle. Tell us your name and take a seat.' : wanted ? 'A friend would like to talk with you. Tell us your name and come in.' : 'Tell us your name and take a seat by the fire.' }),
       form);
     return;
   }
@@ -159,7 +160,7 @@ function paintGate() {
     h('div.gc-row', h('button.button.primary', { type: 'button', text: 'Step into the chat', onclick: stepIn }), h('button.button', { type: 'button', text: 'Edit my profile', onclick: () => G.openJoin({ onDone: paintGate }) })),
     h('p.gc-fine', { text: whereTo() }));
 }
-const whereTo = () => (friend ? `You’re opening your private chat with ${nameOf(friend.card)}.` : wanted && !circle ? 'You’re opening a private chat with a friend.' : circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the Campfire Circle, where everyone in the Garden is welcome.');
+const whereTo = () => (friend ? `You’re opening your private chat with ${nameOf(friend.card)}.` : wanted && !circle ? 'You’re opening a private chat with a friend.' : isTalk(circle) ? 'You’re joining the live talk about a topic in the forum. Anyone who reads the topic can come.' : circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the Campfire Circle, where everyone in the Garden is welcome.');
 
 function state(s, text) { const el = $('gc-state'); el.dataset.state = s; el.lastElementChild.textContent = text; }
 const here = () => people.size + (line?.you ? 1 : 0);
@@ -179,12 +180,12 @@ function paintRoom() {
     rf.className = 'gc-room-face friend'; fill(rf, face(f.card, friend.pub, 38));
     $('gc-text').placeholder = `Message ${nameOf(f.card)}`;
   } else {
-    $('gc-room-name').textContent = circle ? named(circle) || `Circle · ${circle}` : 'The Campfire Circle';
-    rf.className = 'gc-room-face' + (circle ? ' circle' : ''); fill(rf, circle ? icon('lock', 17) : null);
+    $('gc-room-name').textContent = circle ? named(circle) || (isTalk(circle) ? 'A topic in the forum' : `Circle · ${circle}`) : 'The Campfire Circle';
+    rf.className = 'gc-room-face' + (circle ? ' circle' : ''); fill(rf, circle ? icon(isTalk(circle) ? 'chat' : 'lock', 17) : null);
     $('gc-text').placeholder = circle ? 'Message the circle' : 'Message the Campfire Circle';
   }
   $('gc-invite').hidden = !!friend;
-  $('gc-sit').hidden = !!friend; $('gc-sit').href = circle ? `gather.html?circle=${circle}` : 'gather.html?fire';
+  $('gc-sit').hidden = !!friend || isTalk(circle); $('gc-topic').hidden = !!friend || !isTalk(circle); $('gc-topic').href = `forum.html?t=${circle.slice(6)}`; $('gc-sit').href = circle ? `gather.html?circle=${circle}` : 'gather.html?fire';
   paintRooms(); paintFriends();
 }
 
@@ -196,8 +197,8 @@ function paintRooms() {
   const row = (code) => {
     const now = !friend && code === circle, live = now && line?.you;
     const li = h('li', { 'data-key': 'r:' + code }, h('button.gc-row', { type: 'button', 'aria-current': now ? 'true' : null, onclick: () => { setCircle(code); pane('convo'); } },
-      h('span.gc-room-face' + (code ? '.circle' : ''), { 'aria-hidden': 'true' }, code ? icon('lock', 16) : null),
-      h('span.gc-row-main', h('b', { text: named(code) || code || 'The Campfire Circle' }), h('span', { text: !code && fresh() ? 'New messages' : live ? countText() : code ? 'Private circle' : 'Everyone in the Garden' }))));
+      h('span.gc-room-face' + (code ? '.circle' : ''), { 'aria-hidden': 'true' }, code ? icon(isTalk(code) ? 'chat' : 'lock', 16) : null),
+      h('span.gc-row-main', h('b', { text: named(code) || (isTalk(code) ? 'A topic in the forum' : code) || 'The Campfire Circle' }), h('span', { text: !code && fresh() ? 'New messages' : live ? countText() : isTalk(code) ? 'Live talk about a forum topic' : code ? 'Private circle' : 'Everyone in the Garden' }))));
     if (code) li.append(h('button.gc-forget', { type: 'button', 'aria-label': `Forget the circle ${code}`, title: 'Forget this circle (its link still works)', onclick: (e) => { e.stopPropagation(); forget(code); } }, icon('x', 14)));
     return li;
   };
@@ -459,7 +460,7 @@ function seatIn(text) {
 }
 // ---- links: tappable, and honest about where they go ----------------------------------------------------------------------
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
-const trusted = (pub) => !!friend || !!circle || pub === G.profile()?.pub || F.isFriend(pub);
+const trusted = (pub) => !!friend || (!!circle && !isTalk(circle)) || pub === G.profile()?.pub || F.isFriend(pub);
 /** Someone's words, with web addresses as links. In the open circle, a link from someone who isn't your friend first says where it goes. */
 function wordsWithLinks(text, pub) {
   const out = []; let i = 0;

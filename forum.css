@@ -1,0 +1,168 @@
+/* The Garden Forum (forum.html): the areas beside a long list of topics, and a topic with its answers, over the Cove's ring of benches. */
+body.fo{--gold:#e9c983;--pale:#fbe7b4;--ink:#f3ecdc;--soft:#d3cab4;--line:rgba(233,201,131,.16);--leaf:linear-gradient(180deg,rgba(20,44,35,.95),rgba(12,29,22,.96));
+ margin:0;min-height:100svh;color:var(--ink);background:#0a1712;font:19px/1.5 var(--g-text,"EB Garamond",Georgia,serif)}
+body.fo::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,15,11,.3),rgba(6,15,11,.84) 62%)}
+.fo [hidden]{display:none!important}
+#fo-main{position:relative;z-index:1;box-sizing:border-box;width:min(1160px,100% - 40px);margin:0 auto;padding:clamp(96px,13vh,128px) 0 90px}
+body.fo #g-lumina{display:none}/* (the corner belongs to what people write) */
+.fo :is(h1,h2,h3,p,ul,ol,fieldset){margin:0}.fo :is(ul,ol){padding:0;list-style:none}
+.fo a{color:var(--pale)}
+.fo svg.fo-i{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fo svg.fo-i-more{stroke-width:3.2}
+.fo :is(a,button,input,textarea,select,summary):focus-visible{outline:2px solid var(--pale);outline-offset:3px;border-radius:12px}
+html.g .fo small{font:inherit;font-size:1rem}
+
+html.g body.fo,html.g .fo :is(p,li,a,b,span,label,legend,summary,input,select,textarea,small,time,i,.fo-words):not(.fo-head h1 *,.button,.button *,.g-topbar *,#g-tabs *,#g-menu *){font-family:var(--g-text,"EB Garamond",Georgia,serif)}
+
+/* ---- the top ---- */
+.fo-head{display:flex;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:clamp(22px,3.4vh,34px)}
+html.g .fo-head h1{font:600 clamp(2rem,3.7vw,3.1rem)/1.08 var(--g-display,"Cinzel",Georgia,serif);letter-spacing:.03em;color:#fff3cf;text-shadow:0 2px 20px #000}
+.fo-head h1 a{color:inherit;text-decoration:none}
+.fo-head p{margin-top:8px;max-width:33em;color:#f1e8d3;text-shadow:0 1px 10px #000;text-wrap:pretty}
+.fo-head .button{flex:none}
+.fo-body{display:grid;grid-template-columns:272px minmax(0,1fr);gap:clamp(20px,2.6vw,36px);align-items:start}
+
+/* ---- the areas ---- */
+.fo-side{position:sticky;top:88px;max-height:calc(100svh - 100px);overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.3) transparent;padding:14px;border-radius:24px;background:var(--leaf);box-shadow:0 24px 50px -30px #000}
+.fo-find input{box-sizing:border-box;width:100%;height:46px;padding:0 18px;border:0;border-radius:999px;color:var(--ink);background:rgba(2,9,6,.55);font:inherit}
+.fo ::placeholder{color:#b3a98f;opacity:1}
+#fo-areas{display:grid;gap:2px;margin:12px 0}
+.fo-area{display:flex;align-items:center;gap:12px;padding:7px 10px 7px 7px;border-radius:16px;text-decoration:none}
+.fo-area img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover}
+.fo-area b{display:block;font-weight:600;line-height:1.2;color:var(--ink)}
+html.g .fo-area small{color:#bdb398;line-height:1.2}
+.fo-area:hover,.fo-own a:hover{background:rgba(255,241,207,.07)}
+.fo-area[aria-current]{background:#25543f}.fo-area[aria-current] b{color:#fff3d6}html.g .fo-area[aria-current] small{color:#dcd9bd}
+.fo-own{display:grid;gap:2px;padding-top:10px;border-top:1px solid var(--line)}.fo-own:empty{display:none}
+.fo-own a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:14px;text-decoration:none;color:var(--ink)}
+.fo-own svg{color:var(--gold)}.fo-own a[aria-current]{background:#25543f}
+.fo-new{margin-left:auto;padding:1px 10px;border-radius:999px;color:#2e1f0a;background:#eecd89;font-weight:600;font-size:1rem}
+.fo-rules{margin-top:10px;padding:10px 12px 4px;border-top:1px solid var(--line)}
+.fo-rules summary{min-height:32px;cursor:pointer;color:var(--pale);font-weight:600}
+.fo-rule{display:grid;gap:9px;margin:8px 0 12px!important;line-height:1.35}.fo-rule b{color:var(--pale)}
+html.g .fo .fo-fine{font-size:1.06rem;line-height:1.4;color:var(--soft)}
+
+/* ---- a list of topics ---- */
+.fo-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin:4px 0 16px}
+html.g .fo-title h2{font:600 clamp(1.5rem,2.3vw,2rem)/1.15 var(--g-display,"Cinzel",Georgia,serif);color:#fff3cf;text-shadow:0 2px 16px #000}
+.fo h2:focus{outline:0}
+.fo-lead{flex-basis:100%;color:#efe6d0;text-shadow:0 1px 8px #000}
+.fo-tabs{display:flex;padding:4px;border-radius:999px;background:rgba(6,16,12,.78)}
+.fo-tabs a{padding:7px 16px;border-radius:999px;text-decoration:none;color:var(--soft);font-size:1.06rem;line-height:1.3}
+.fo-tabs a[aria-current]{color:#fff3d6;background:#25543f}
+.fo-list{border-radius:24px;background:var(--leaf);box-shadow:0 24px 50px -30px #000;overflow:hidden}
+.fo-topic{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 16px;padding:17px clamp(16px,2vw,24px)}
+.fo-topic.bare{grid-template-columns:minmax(0,1fr)}
+.fo-topic+.fo-topic::before{content:"";position:absolute;top:0;left:clamp(16px,2vw,24px);right:clamp(16px,2vw,24px);height:1px;background:var(--line)}
+.fo-topic>:first-child:not(.fo-go){grid-row:1/3}
+.fo-topic:hover{background:rgba(255,241,207,.045)}
+.fo-go{text-decoration:none}.fo-go::after{content:"";position:absolute;inset:0}
+.fo-topic :is(.fo-face,.fo-meta a,.fo-meta button){position:relative;z-index:1}
+html.g .fo-topic h3{display:flex;align-items:baseline;gap:8px;font:600 1.32rem/1.22 var(--g-text,"EB Garamond",serif);color:#fff3cf;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.fo-topic h3 svg{align-self:center;color:var(--gold)}
+.fo-topic.fresh h3::before{content:"";flex:none;align-self:center;width:10px;height:10px;border-radius:50%;background:#f4b860;box-shadow:0 0 10px #f4b860}
+.fo-go p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;color:#e1d8c3;line-height:1.38;overflow-wrap:anywhere}
+.fo-meta{display:flex;flex-wrap:wrap;gap:1px 16px;margin-top:6px!important;color:#bdb398;font-size:1.03rem;line-height:1.35}
+.fo-meta a{color:#dcc894;text-decoration:none}.fo-meta a:hover{text-decoration:underline}
+.fo-face,.fo-name,.fo-text,.fo-dots,.fo-x{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.fo-face{align-self:start;border-radius:50%;line-height:0}.fo .fo-face:focus-visible{border-radius:50%}
+.fo-more{display:flex!important;margin:20px auto 0}
+.fo-wait{padding:36px 24px;text-align:center;color:#efe6d0;text-shadow:0 1px 8px #000}
+.fo-empty{padding:clamp(34px,6vh,64px) 26px;border-radius:24px;text-align:center;background:var(--leaf)}
+html.g :is(.fo-empty,.fo-sheet,.fo-resting) h3{font:600 1.45rem/1.25 var(--g-text,"EB Garamond",serif);color:#fff3cf;letter-spacing:0;text-transform:none}
+.fo-empty p{max-width:34em;margin:8px auto 0;color:#e1d8c3;text-wrap:pretty}
+.fo-empty .fo-row{justify-content:center;margin-top:20px}
+.fo-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.fo-view>.fo-fine{margin-top:18px;text-align:center}
+.fo-text{display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#e9d6a4;text-decoration:underline;text-decoration-color:rgba(233,201,131,.45);text-underline-offset:3px}
+
+/* ---- a topic ---- */
+.fo-back{margin:0 0 12px!important}.fo-back a{display:inline-flex;align-items:center;gap:4px;min-height:40px;text-decoration:none;text-shadow:0 1px 8px #000}
+.fo-post{padding:clamp(22px,2.9vw,36px);border-radius:26px;background:var(--leaf);box-shadow:0 24px 50px -30px #000}
+html.g .fo-post h2{font:600 clamp(1.65rem,2.9vw,2.35rem)/1.15 var(--g-text,"EB Garamond",serif);color:#fff3cf;letter-spacing:0;text-transform:none;text-wrap:balance;overflow-wrap:anywhere}
+.fo-post h2 svg{margin-right:8px;color:var(--gold)}
+.fo-by{display:flex;align-items:center;gap:13px;line-height:1.25}
+.fo-post .fo-by{margin:18px 0 4px}
+html.g .fo .fo-meta,html.g .fo .fo-by p{color:#bdb398}
+html.g .fo .fo-by p{color:#bdb398;font-size:1.03rem}
+.fo-by i{margin-left:10px;padding:1px 10px;border-radius:999px;background:rgba(233,201,131,.16);color:#ecd9a6;font-style:normal;font-size:.98rem}
+.fo-name{font-weight:600;color:var(--pale);text-align:left;overflow-wrap:anywhere}.fo-name:hover{text-decoration:underline}
+.fo-dots{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -10px -6px auto;border-radius:50%;color:#cbbd98}.fo-dots:hover{background:rgba(255,241,207,.08)}
+.fo-words{margin-top:14px;max-width:42em;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.14rem;line-height:1.52}
+.fo-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:20px}
+.fo-reacts{display:flex;flex-wrap:wrap;gap:6px}
+.fo-reacts button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;height:40px;padding:0 10px;border:0;border-radius:999px;color:var(--ink);background:rgba(2,9,6,.42);font:1.08rem/1 var(--btn-face);cursor:pointer}
+.fo-reacts button[aria-pressed=true]{background:#2c6049}.fo-reacts button:hover{background:rgba(255,241,207,.13)}.fo-reacts .fo-react{color:#cbbd98}
+html.g .fo-many{margin:30px 0 12px 4px;font:600 1.35rem/1.2 var(--g-text,"EB Garamond",serif);color:#fff3cf;letter-spacing:0;text-transform:none;text-shadow:0 1px 8px #000}
+.fo-answers{display:grid;gap:10px}
+.fo-answer{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 15px;padding:18px clamp(16px,2.3vw,26px) 15px;border-radius:22px;background:var(--leaf);scroll-margin:120px}
+.fo-answer.gone{display:block;padding-block:12px;background:rgba(10,24,18,.72)}
+.fo-gone{color:#c9bfa6;font-style:italic}.fo-post .fo-gone{margin-top:12px}
+.fo-answer .fo-words{margin-top:8px;font-size:1.08rem}.fo-answer .fo-acts{margin-top:8px}
+.fo-answer.lit{animation:fo-lit 2.4s ease both}@keyframes fo-lit{0%,45%{box-shadow:0 0 0 2px #eecd89}}
+.fo-re{display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;box-sizing:border-box;margin-top:8px;padding:4px 14px 4px 10px;border-radius:12px;color:#d5cbb2!important;background:rgba(2,9,6,.36);text-decoration:none;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo-view>.fo-gone{margin-top:20px;text-align:center}
+
+/* ---- writing ---- */
+.fo-card{padding:clamp(18px,2.5vw,30px);border-radius:26px;background:var(--leaf);box-shadow:0 24px 50px -30px #000}
+.fo-form{display:grid;gap:18px}
+.fo-answerbox{gap:12px;margin-top:18px}
+.fo :is(.fo-form,.fo-field) :is(input[type=text],textarea,select){box-sizing:border-box;width:100%;padding:12px 16px;border:0;border-radius:16px;color:var(--ink);background:rgba(2,9,6,.5);box-shadow:inset 0 0 0 1px rgba(233,201,131,.2);font:1.12rem/1.45 var(--g-text,"EB Garamond",serif);resize:vertical}
+.fo :is(.fo-form,.fo-field) :is(input[type=text],textarea,select):focus{outline:0;box-shadow:inset 0 0 0 2px #cfae6a}
+.fo-field{display:grid;gap:6px}.fo-field>span,.fo-pick legend{padding:0;font-weight:600;color:var(--pale)}
+.fo-field select{height:48px;padding-block:0!important}.fo-field option{color:#f3ecdc;background:#12271f}
+.fo-pick{min-width:0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.fo-pick legend{margin-bottom:8px}
+.fo-pick label{position:relative;display:flex;align-items:center;gap:11px;min-height:52px;padding:4px 12px 4px 5px;border-radius:16px;background:rgba(2,9,6,.36);cursor:pointer;line-height:1.2}
+.fo-pick img{width:44px;height:44px;border-radius:12px;object-fit:cover}.fo-pick input{position:absolute;opacity:0}
+.fo-pick label:has(:checked){background:#2c6049;color:#fff3d6}.fo-pick label:has(:focus-visible){outline:2px solid var(--pale);outline-offset:2px}
+.fo-send{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+html.g .fo .fo-as{display:flex;align-items:center;gap:10px;color:var(--soft)}
+.fo-note{color:var(--pale)}.fo-note:empty{display:none}
+.fo-to{display:flex;align-items:center;gap:8px;padding:2px 4px 2px 12px;border-radius:12px;background:rgba(2,9,6,.36);color:#d5cbb2}
+.fo-to span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fo-to button{display:grid;place-items:center;width:40px;height:40px;border:0;background:none;color:inherit;cursor:pointer}
+
+/* ---- the small window, and a word at the bottom ---- */
+.fo-sheet{box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:28px clamp(20px,4vw,32px);border:0;border-radius:28px;color:var(--ink);background:linear-gradient(180deg,#1a3329,#0d1e17);box-shadow:0 40px 90px -20px #000;font:inherit;font-size:1.1rem}
+.fo-sheet::backdrop{background:rgba(3,9,7,.72)}
+html.g .fo-sheet h2{margin:0 44px 12px 0;font:600 1.6rem/1.2 var(--g-text,"EB Garamond",serif);color:#fff3cf;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.fo-sheet>*+.fo-row,.fo-sheet>.fo-fine,.fo-quiet,.fo-sheet>.fo-note{margin-top:18px}
+.fo-x{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.fo-who{display:flex;align-items:center;gap:18px}
+.fo-stack{display:grid;gap:9px}.fo-stack:empty{display:none}.fo-stack.keeper{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.fo-sheet p+.fo-stack{margin-top:14px}
+.fo-tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.fo-tick input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:#e9c983}
+.fo-host{font-size:1.25rem;color:var(--pale);overflow-wrap:anywhere}.fo-code{overflow-wrap:anywhere;font-family:ui-monospace,monospace;user-select:all}
+.fo-toast{position:fixed;z-index:200;left:50%;bottom:calc(var(--tabs,0px) + 22px);transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(520px,calc(100vw - 32px));padding:12px 22px;border-radius:20px;color:#2e1f0a;background:#f3dba0;box-shadow:0 18px 40px -14px #000}
+
+/* ---- the keepers' desk ---- */
+.fo-report{padding:20px clamp(16px,2.3vw,26px);display:grid;gap:12px}.fo-report+.fo-report{border-top:1px solid var(--line)}
+.fo-report .fo-words{margin:0;max-height:16em;overflow:auto}html.g .fo-report h3{font:600 1.3rem/1.2 var(--g-text,serif);color:#fff3cf;letter-spacing:0;text-transform:none}
+.fo-flag{margin-left:auto;padding:3px 13px;border-radius:999px;background:rgba(2,9,6,.42);color:var(--soft)}.fo-flag.on{background:#6b3a24;color:#ffe6cf}
+.fo-field.small{display:flex;align-items:center;gap:10px}.fo-field.small>span{font-weight:400;color:var(--soft)}.fo-field.small select{width:auto}
+.fo-resting{margin-top:26px;padding:20px 26px;border-radius:24px;background:var(--leaf)}.fo-resting li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 0}
+
+@media (max-width:860px){
+ #fo-main{width:calc(100% - 24px);padding:84px 0 40px}
+ .fo-head{margin-bottom:16px}
+ .fo-body{display:flex;flex-direction:column;align-items:stretch}
+ .fo-side{display:contents}.fo-view{min-width:0}#fo-areas,.fo-own{min-width:0}/* (the house rules come after the topics) */
+ .fo-find input{background:rgba(8,20,15,.9);box-shadow:inset 0 0 0 1px rgba(233,201,131,.2)}
+ /* the areas become a row to slide through */
+ #fo-areas{display:flex;gap:8px;margin:12px -12px 8px;padding:0 12px 4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}#fo-areas::-webkit-scrollbar{display:none}
+ .fo-area{flex:none;gap:9px;padding:5px 16px 5px 5px;border-radius:999px;background:rgba(14,32,25,.94);scroll-snap-align:center}.fo-area img{width:36px;height:36px;border-radius:50%}.fo-area small{display:none}
+ .fo-own{display:flex;flex-wrap:wrap;gap:0 4px;padding:0;border:0}.fo-own a{padding:0 12px 0 4px;text-shadow:0 1px 8px #000}.fo-new{margin-left:0}
+ .fo-rules{order:3;margin:22px 0 0;padding:6px 4px;border:0}.fo-rules summary{text-shadow:0 1px 8px #000}.fo-rules[open]{padding:12px 18px;border-radius:20px;background:var(--leaf)}
+ /* reading or writing: only what is in front of you */
+ body:not([data-at=list]) :is(.fo-side,.fo-head){display:none}
+}
+@media (max-width:560px){
+ .fo-head{display:grid;justify-items:start;gap:14px}
+ .fo-topic{grid-template-columns:40px minmax(0,1fr);gap:0 12px}.fo-topic .gk-av{--s:40px!important}
+ .fo-answer{grid-template-columns:minmax(0,1fr)}.fo-answer>.fo-face{position:absolute}.fo-answer .fo-by{min-height:42px;padding-left:54px}
+ .fo-post .fo-acts .fo-row{width:100%}.fo-post .fo-acts .button{flex:1 1 auto}
+ .fo-pick{grid-template-columns:1fr 1fr}.fo-pick label{font-size:1.02rem}
+}
+@media (prefers-reduced-motion:reduce){.fo-answer.lit{animation:none;box-shadow:0 0 0 2px #eecd89}}
+
+.fo-re span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.fo-re svg{flex:none}
+.fo-field.small>span{white-space:nowrap}

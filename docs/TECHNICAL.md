@@ -83,6 +83,12 @@ kept, so no other script has to know about coins. The rest is in `docs/DEN-AND-C
 `<a class="g-sign" href="roots.html#bees"><i data-i="bee" aria-hidden="true"></i><span><b>Lead.</b> Line.</span></a>` (icons: leaf, seed, bee, home; end of
 `ui/garden-ui.css`). Keep it to one on a page, at the end, never over anything.
 
+## Take part (1 Jan 2027)
+
+`take-part.html` and `projects.html` are plain HTML; `take-part.js` fills in the ways (`ways-data.js`) and projects (`projects-data.js`). `join-in.html?way=land`
+starts with a way chosen, and `&program=seed` remembers which program someone asked about. A half-written form stays in the tab (`garden-take-part-draft`, sessionStorage).
+It goes to the desk named in `desk-data.js`, and the browser keeps a private key to it, so someone can see it or take it back (`#sent`). The desk: `desk/README.md`.
+
 ## The open books (23 Dec 2026)
 
 The scripts in `tools/book/` make every picture here: the paper, the covers and the hollow are drawn in code, and everything
@@ -411,6 +417,13 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   HKDF, AES-GCM); the room only ever holds the sealed box, keeps the last 200 for 30 days, and admits only the pair.
 - **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
+
+## The Forum (optional)
+- **forum.html** (forum.js, forum.css, forum-data.js): one page, moved about with `history`: `?area=`, `?t=` (a topic), `?new`, `?q=`, `?p=` (what someone
+  has written), `?view=following`, `?keeper`. Words are always set as text. Everything is fetched from `/forum` on the room server.
+- Writing goes through `ready()`: join first, then the house rules once. An unfinished post stays in `garden-forum-v1`, as do the topics someone follows.
+- **The live talk** is the Garden Chat circle `topic-<id>` (`isTalk` in chat.js and the server): no maker, no fire, no photos, and a way back to the topic.
+- Add or rename an area in `forum-data.js` and in `AREAS` in `server/src/forum.js`; ids never change once used.
 
 ## The Garden Party (optional)
 - **gather.html** (gather.js, gather.css): `?circle=<code>` goes straight to a group, `?fire` to the Campfire Circle, and without

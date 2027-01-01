@@ -33,7 +33,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 const PAGE={
  moonlight:{art:"moon-room",scene:"night"},
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},forum:{art:"cove-circle",dim:1,scene:"water"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  den:{scene:"forest"},cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -223,6 +223,7 @@ const Menu=(()=>{let el,lastFocus;
  const groups=()=>[
   ["Start here",[
    {href:"chat.html",img:thumb("campfire","room"),name:"Garden Chat",line:"Where everyone in the Garden talks. Your friends and private circles are here too."},
+   {href:"forum.html",img:asset("art/cove-room-small.webp"),name:"The Forum",line:"Topics and answers that stay. Ask, say hello, show what you make."},
    {href:"atlas.html",img:thumb("atlas","room"),name:"Personal Atlas",line:"Your journal: everything you chose to keep."},
    {href:"map.html#map",img:thumb("self","aerial"),name:"Garden Map",line:"Pick a place, or follow the light."},
    {href:"tending.html",img:thumb("sun","path"),name:"Daily Tending",line:"Your dawn or dusk page."},
@@ -257,6 +258,11 @@ const Menu=(()=>{let el,lastFocus;
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]],
+  ["Take part",[
+   {href:"take-part.html",img:thumb("campfire","path"),name:"The ways in",line:"Make, teach, offer a place, lend a hand or be a friend."},
+   {href:"join-in.html",img:thumb("library","path"),name:"Tell us about you",line:"Three short steps, and a person writes back."},
+   {href:"projects.html",img:thumb("sun","aerial"),name:"Our projects",line:"What\u2019s here, what\u2019s being made and what we hope for."},
+   {href:"privacy.html",img:thumb("moon","path"),name:"Privacy",line:"What we keep, for how long, and how to take it back."}]],
   ["What the Garden gives back",[
    {href:"roots.html#money",img:thumb("self","room"),name:"Where money goes",line:"The path we plan for every session, sale and gift."},
    {href:"roots.html#world",img:asset("art/photos/bee-small.webp"),name:"The work outside",line:"Bees, seeds, wetlands and our own footprint."},

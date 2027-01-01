@@ -445,6 +445,7 @@ body{overflow-x:hidden}
   <!-- a plain list of links until the script makes a gallery of it (ui/gallery.js) -->
   <div class="hm-pieces" id="hm-makes">
    <a class="hm-piece" href="chat.html" data-scene="campfire-room" data-art="art/campfire-room.webp" data-soft="art/campfire-room-small.webp" data-icon="chat" data-step="Chat" data-go="Open Garden Chat"><img src="art/campfire-room-small.webp" alt="" loading="lazy"><span><small>Together</small><b>Garden Chat</b><span>Where the whole Garden talks. Everyone who has joined can sit down at the Campfire Circle, with friends and private circles beside it.</span></span></a>
+   <a class="hm-piece" href="forum.html" data-scene="cove-room" data-pos="50% 60%" data-art="art/cove-circle.webp" data-soft="art/cove-circle-small.webp" data-icon="forum" data-step="Forum" data-go="Open the forum"><img src="art/cove-circle-small.webp" alt="" loading="lazy"><span><small>Together</small><b>The Forum</b><span>Topics and answers that stay. Say hello, ask something, show what you make, or plan a gathering.</span></span></a>
    <a class="hm-piece" href="den.html" data-pos="60% 46%" data-art="art/den/lantern-wood.webp" data-soft="art/den/lantern-wood-small.webp" data-icon="den" data-step="Den" data-go="Open my den"><img src="art/den/lantern-wood-small.webp" alt="" loading="lazy"><span><small>A home of your own</small><b>Your den</b><span>Decorate it as you like. The flowers you press and the dreams you write come to live there.</span></span></a>
    <a class="hm-piece" href="world/wardrobe.html" data-scene="yours-wardrobe" data-pos="64% 78%" data-art="art/yours/wardrobe.webp" data-icon="cloak" data-step="Wardrobe" data-go="Open the Wardrobe"><img src="art/yours/wardrobe.webp" alt="" loading="lazy"><span><small>Your figure</small><b>The Wardrobe</b><span>Dress your own figure and walk the 3D Garden as yourself.</span></span></a>
    <a class="hm-piece" href="character.html" data-scene="yours-character" data-pos="50% 8%" data-art="art/sheets/character-family.webp" data-soft="art/sheets/character-family-small.webp" data-icon="portrait" data-step="Character" data-go="Make my character"><img src="art/sheets/character-family-small.webp" alt="" loading="lazy"><span><small>Your portrait</small><b>My Character</b><span>A painted portrait, a familiar, a herb and a card for this chapter.</span></span></a>
@@ -480,6 +481,7 @@ body{overflow-x:hidden}
   <div class="hm-pieces">
    <a class="hm-piece g-reveal" href="roots.html#money"><img src="art/self-room-small.webp" alt="" loading="lazy"><span><small>The path we plan</small><b>Where money goes</b><span>From a session, a sale or a gift, out to the land.</span></span></a>
    <a class="hm-piece g-reveal" href="roots.html#world"><img src="art/photos/bee-small.webp" alt="" loading="lazy"><span><small>Five short explainers</small><b>The work outside</b><span>Bees, seeds, wetlands, carbon and our own footprint.</span></span></a>
+   <a class="hm-piece g-reveal" href="take-part.html"><img src="art/campfire-room-small.webp" alt="" loading="lazy"><span><small>There’s room for you</small><b>Take part</b><span>Make, teach, offer a place, lend a hand or be a friend.</span></span></a>
    <a class="hm-piece g-reveal" href="roots.html#take-home"><img src="art/atlas-room-small.webp" alt="" loading="lazy"><span><small>Not for sale yet</small><b>Things to take home</b><span>What we’re planning to make from the Garden’s places.</span></span></a>
   </div>
  </section>
@@ -510,7 +512,7 @@ body{overflow-x:hidden}
 
  <footer class="hm-foot">
   <img src="ui/emblem.svg" alt="">
-  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="roots.html">What the Garden gives back</a><a href="resources.html">Resources</a><a href="explore.html#support">Safety &amp; support</a></nav>
+  <nav aria-label="Garden"><a href="map.html">Garden map</a><a href="first-steps.html">Join the Garden</a><a href="chat.html">Garden Chat</a><a href="forum.html">The Forum</a><a href="quests.html">Quests</a><a href="atlas.html">Personal Atlas</a><a href="services.html">Sessions with Dani</a><a href="roots.html">What the Garden gives back</a><a href="take-part.html">Take part</a><a href="resources.html">Resources</a><a href="explore.html#support">Safety &amp; support</a><a href="privacy.html">Privacy</a></nav>
   <a class="button" href="#world" id="hm-top">Back to the threshold<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.6M6.4 11.2 12 5.6l5.6 5.6"/></svg></a>
   <p class="fine">Anything you choose to save stays in this browser.</p>
  </footer>
@@ -632,6 +634,7 @@ if($("hm-places")&&window.gardenPlaces)GardenGallery($("hm-places"),[whole,...Ga
 const makes=$("hm-makes");
 if(makes){
  const MARKS={
+  forum:'<path d="M14.500 14.500a5.800 5.800 0 1 0-9.800-1.700L3.600 16l3.300-.9a5.800 5.800 0 0 0 7.600-.6z"/><path d="M17.200 9.600a5 5 0 0 1 2.300 7.300l.9 2.900-3-.8a5 5 0 0 1-6.300-1.300"/>',
   den:'<path d="M3.500 20h17M6 20v-8.200M18 20v-8.200M3.800 13.200 12 5.600l8.200 7.600M9.800 20v-3.400a2.200 2.200 0 0 1 4.400 0V20M15.800 8.800V5.400"/>',
   cloak:'<path d="M12 3c2.300 0 3.700 1.600 3.700 3.600 0 1.300-.6 2.300-1.500 3 3 1.100 4.800 5 5.300 11h-15c.5-6 2.300-9.900 5.300-11-.9-.7-1.500-1.700-1.500-3C8.300 4.600 9.700 3 12 3zM12 11v9.600M9.800 9.600c.6.500 1.300.8 2.200.8s1.600-.3 2.200-.8"/>',
   portrait:'<ellipse cx="12" cy="12" rx="8.200" ry="9.200"/><circle cx="12" cy="9.600" r="2.900"/><path d="M6.700 18.800c.7-2.900 2.700-4.500 5.300-4.500s4.600 1.600 5.300 4.500"/>',
