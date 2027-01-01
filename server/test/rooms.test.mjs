@@ -114,6 +114,24 @@ const ivy = await visitor('Ivy', { room: 'chat', circle, blocks: [gil.pub] });
 await check((ivy.last('welcome').recent || []).length === 0, 'but not messages from someone they blocked');
 await check(!('recent' in ben.last('welcome')), 'and other places keep nothing');
 
+// the main chat at a glance, for the button on every page: a count and a time, nothing about anyone
+const glance = () => fetch(BASE.replace(/^ws/, 'http') + '/chat', { headers: { Origin: ORIGIN } }).then((r) => r.json());
+const was = await glance();
+await check(Number.isInteger(was.here) && Number.isFinite(was.at) && Object.keys(was).length === 2, 'any page of the Garden may ask how the main chat is, and hears only a count and a time');
+await check((await fetch(BASE.replace(/^ws/, 'http') + '/chat', { headers: { Origin: 'https://example.com' } })).status === 403, 'another website may not');
+if (!process.env.GARDEN_CIRCLE) { // (not in the live rooms, where people would see it)
+  const una = await visitor('Una', { room: 'chat' });
+  await check(una.last('welcome').size === 60 && hal.last('welcome').size === 24, 'the main chat has more seats than other rooms');
+  const crowd = [una]; for (let i = 0; i < 8; i++) crowd.push(await visitor(`Crowd ${i}`, { room: 'chat' })); // (each may write only so fast)
+  for (const v of crowd) for (let i = 0; i < 5; i++) v.send({ t: 'c', text: `line ${i}` });
+  await check(async () => (await glance()).at > was.at, 'and a new message shows at a glance');
+  await wait(600);
+  const vic = await visitor('Vic', { room: 'chat' }), kept = vic.last('welcome').recent || [], ours = new Set(crowd.map((v) => v.pub));
+  await check(kept.filter((m) => ours.has(m.pub)).length === 45 && !('long' in kept.at(-1)), 'it remembers more than a circle does');
+  for (const v of crowd) v.ws.close();
+  vic.ws.close();
+}
+
 // profile pictures: passed on, given to whoever arrives, plain images only, and let go when their person leaves
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const pc = (process.env.GARDEN_CIRCLE || 'test') + '-pics-' + Math.random().toString(36).slice(2, 7);

@@ -268,6 +268,7 @@ body.gc #g-lumina{display:none}
  .gc-gestures{left:8px}
  .gc-jump,.gc-toast{bottom:110px}
  .gc-more{opacity:.8}
+ .gc-sit span{display:none}
 }
 @media (prefers-reduced-motion:reduce){.gc *{animation:none!important;transition:none!important}}
 
@@ -277,3 +278,9 @@ body.gc #g-lumina{display:none}
 .gc-seat{margin:8px 0 4px;display:flex;width:fit-content}
 .gc-page summary{cursor:pointer;font-weight:600;color:var(--pale)}
 .gc-page div{margin:8px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---- beside another page (ui/garden-ui.js): the room fills its frame, and the page around it has the title and the way out ---- */
+html.g-embedded body.gc>header{display:none!important}
+html.g-embedded #gc-main{width:100%;padding:0;min-height:0}
+html.g-embedded #gc-main:has(>#gc-gate:not([hidden])){padding:12px;min-height:100svh}
+html.g-embedded .gc-app{border:0;border-radius:0;box-shadow:none}
