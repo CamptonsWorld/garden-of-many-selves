@@ -1,6 +1,10 @@
 // The den's workbench. Every piece in the den is put together here from a few shared paints, its colours laid on as
 // vertex tints. So one chair in twelve colours still uses one paint, and when nobody is decorating a whole den full of
-// things is poured into a handful of meshes (den.js, `pour`).
+// things is poured into a handful of meshes (pour.js).
+//
+// A piece can also be remade by its owner: another material (`finish`), a pattern in a colour of its own (`weave`), the
+// colour of its light (`lit`), and on some their own words or picture. Those are settings on the Build, so the pieces
+// themselves are written once and never need to know.
 import * as THREE from '../../vendor/three/three.module.js';
 import { bloomTexture, boulder, canvasTexture, Cards, clamp, ease, fbm, growTree, hewn, leafMaterial, leafTexture, mergeGeometries, pillow, rng, rounded, sheet, strokes, taperTube, TAU, time, turned, V } from '../places/kit.js';
 
@@ -38,7 +42,7 @@ const PAINTS = {
     // a lit thing is brightest where it faces you and deepens to its own colour at the edge
     fragmentShader: 'varying vec3 vC, vN, vE; void main() { float k = abs(dot(normalize(vN + 1e-5), normalize(vE))); vec3 c = mix(vC * vC, vC, 0.35); gl_FragColor = vec4(mix(c * 0.8, vC * 1.25 + 0.04, k * k), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }),
   glass: () => std({ transparent: true, opacity: 0.3, roughness: 0.12, side: THREE.DoubleSide, depthWrite: false }),
-  gem: () => std({ roughness: 0.16, metalness: 0.1, flatShading: true, emissive: '#ffffff', emissiveIntensity: 0.05 }),
+  gem: () => std({ roughness: 0.16, metalness: 0.1, flatShading: true, side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: 0.05 }),
   veil: () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
   water: () => new THREE.ShaderMaterial({ transparent: true, uniforms: WATER, vertexColors: true,
     vertexShader: 'varying vec3 vW, vC; varying vec2 vUv; void main() { vC = color; vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -60,21 +64,90 @@ const LEAVES = { spray: ['spray', 5, { sway: 0.03, all: true, glow: 1.4 }], ivy:
 const PETALS = { bloom4: [4, 0.8], bloom5: [5, 0.62], bloom6: [6, 0.5], bloom8: [8, 0.4], daisy: [13, 0.24], full: [9, 0.75] };
 /** One of the shared paints, by name. */
 export const paint = (key) => once(key, () => {
+  if (key.includes('~')) { const [base, id] = key.split('~'); return patterned(base, id); }
+  if (key.includes(':')) return pictured(key);
   if (LEAVES[key]) { const [kind, seed, o] = LEAVES[key]; return leafMaterial(leafTexture(kind, seed), o); }
   if (PETALS[key]) { const [n, round] = PETALS[key]; return leafMaterial(bloomTexture(n, '#ffffff', '#dcd4dc', '#ffd23c', round), { sway: 0.012, all: true, glow: 1 }); }
   return PAINTS[key]();
 });
+/** What a piece can be remade in: [id, what it is called]. The order is lasting (den links use it). */
+export const FINISHES = [['wood', 'Wood'], ['stone', 'Stone'], ['glaze', 'Glazed clay'], ['metal', 'Metal'], ['cloth', 'Felt'], ['gem', 'Crystal'], ['glass', 'Glass'], ['glow', 'Moonlight'], ['moss', 'Mossy stone'], ['thatch', 'Straw']];
+const SOLID = new Set(['wood', 'stone', 'cloth', 'plain', 'glaze', 'metal', 'thatch', 'gem']);
+
+// ---- patterns: a mask each, laid over any cloth or wall in a second colour ------------------------------------------------------
+/** [id, name, metres across one repeat, how it is drawn (white is the second colour)]. The order is lasting. */
+export const PATTERNS = [
+  ['stripes', 'Stripes', 0.3, (g, w) => { for (const x of [0, 0.5]) g.fillRect(x * w, 0, w * 0.25, w); }],
+  ['bands', 'Bands', 0.34, (g, w) => { g.fillRect(0, w * 0.1, w, w * 0.34); g.fillRect(0, w * 0.6, w, w * 0.07); g.fillRect(0, w * 0.78, w, w * 0.07); }],
+  ['checks', 'Checks', 0.24, (g, w) => { g.globalAlpha = 0.5; g.fillRect(0, 0, w / 2, w); g.fillRect(0, 0, w, w / 2); }],
+  ['dots', 'Dots', 0.22, (g, w) => { for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) { g.beginPath(); g.arc(x * w, y * w, w * 0.12, 0, TAU); g.fill(); } }],
+  ['stars', 'Stars', 0.36, (g, w) => { for (const [x, y, r] of [[0.26, 0.28, 0.16], [0.76, 0.72, 0.13], [0.74, 0.2, 0.05], [0.22, 0.78, 0.06]]) starAt(g, x * w, y * w, r * w); }],
+  ['moons', 'Moons', 0.4, (g, w) => { for (const [x, y, r, t] of [[0.28, 0.3, 0.17, 0.5], [0.74, 0.74, 0.15, 2.6]]) { g.beginPath(); g.arc(x * w, y * w, r * w, t + 0.75, t + TAU - 0.75); g.arc(x * w + Math.cos(t) * r * w * 0.55, y * w + Math.sin(t) * r * w * 0.55, r * w * 0.8, t + TAU - 1.15, t + 1.15, true); g.fill(); } starAt(g, 0.76 * w, 0.26 * w, 0.05 * w); starAt(g, 0.24 * w, 0.76 * w, 0.05 * w); }],
+  ['leaves', 'Leaves', 0.42, (g, w) => { for (const [x, y, t] of [[0.25, 0.3, 0.5], [0.72, 0.22, 2.2], [0.3, 0.78, -0.8], [0.76, 0.72, 1.1]]) leafAt(g, x * w, y * w, w * 0.15, t); }],
+  ['flowers', 'Flowers', 0.44, (g, w) => { for (const [x, y, r] of [[0.28, 0.3, 0.085], [0.76, 0.7, 0.07], [0.74, 0.2, 0.045], [0.24, 0.78, 0.05]]) { for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; g.beginPath(); g.arc((x + Math.cos(a) * r) * w, (y + Math.sin(a) * r) * w, r * 0.72 * w, 0, TAU); g.fill(); } g.save(); g.fillStyle = '#000'; g.beginPath(); g.arc(x * w, y * w, r * 0.5 * w, 0, TAU); g.fill(); g.restore(); } }],
+  ['waves', 'Waves', 0.34, (g, w) => { g.lineWidth = w * 0.07; for (const y of [0.25, 0.75]) { g.beginPath(); for (let x = -4; x <= w + 4; x += 4) g.lineTo(x, (y + 0.1 * Math.sin((x / w) * TAU)) * w); g.stroke(); } }],
+  ['scales', 'Scallops', 0.26, (g, w) => { g.lineWidth = w * 0.055; for (const [x, y] of [[0, 0], [0.5, 0], [1, 0], [0.25, 0.5], [0.75, 0.5], [-0.25, 0.5], [1.25, 0.5], [0, 1], [0.5, 1], [1, 1]]) { g.beginPath(); g.arc(x * w, y * w, w * 0.25, 0, Math.PI); g.stroke(); } }],
+  ['diamonds', 'Diamonds', 0.3, (g, w) => { const d = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.72, y); g.lineTo(x, y + r); g.lineTo(x - r * 0.72, y); g.fill(); }; for (const [x, y] of [[0.25, 0.25], [0.75, 0.75]]) d(x * w, y * w, w * 0.2); for (const [x, y] of [[0.75, 0.25], [0.25, 0.75]]) d(x * w, y * w, w * 0.06); }],
+  ['hearts', 'Hearts', 0.34, (g, w) => { for (const [x, y, r] of [[0.27, 0.27, 0.13], [0.75, 0.75, 0.1]]) { const X = x * w, Y = y * w, R = r * w; g.beginPath(); g.moveTo(X, Y + R); g.bezierCurveTo(X - R * 1.8, Y - R * 0.3, X - R * 0.9, Y - R * 1.3, X, Y - R * 0.4); g.bezierCurveTo(X + R * 0.9, Y - R * 1.3, X + R * 1.8, Y - R * 0.3, X, Y + R); g.fill(); } }],
+  ['patchwork', 'Patchwork', 0.5, (g, w) => { const q = w / 2; g.globalAlpha = 0.9; g.fillRect(0, 0, q, q); g.globalAlpha = 0.45; g.fillRect(q, q, q, q); g.globalAlpha = 0.9; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(q * 1.25 + i * q * 0.5, q * 0.25 + j * q * 0.5, q * 0.1, 0, TAU); g.fill(); } for (let i = 0; i < 3; i++) g.fillRect(q * (0.1 + i * 0.33), q, q * 0.12, q); g.save(); g.globalAlpha = 1; g.fillStyle = '#000'; starAt(g, q / 2, q / 2, q * 0.3); g.restore(); }],
+  ['lattice', 'Lattice', 0.28, (g, w) => { g.lineWidth = w * 0.045; g.beginPath(); for (const k of [-1, 0, 1]) { g.moveTo(k * w, 0); g.lineTo((k + 1) * w, w); g.moveTo((k + 1) * w, 0); g.lineTo(k * w, w); } g.stroke(); }],
+  ['clouds', 'Clouds', 0.6, (g, w) => { for (const [x, y, s] of [[0.3, 0.32, 1], [0.76, 0.76, 0.8]]) for (const [a, b, r] of [[-0.11, 0.02, 0.06], [-0.03, -0.03, 0.085], [0.07, -0.01, 0.07], [0.13, 0.03, 0.05], [0.02, 0.03, 0.07]]) { g.beginPath(); g.arc((x + a * s) * w, (y + b * s) * w, r * s * w, 0, TAU); g.fill(); } }],
+  ['vines', 'Climbing vines', 0.5, (g, w) => { g.lineWidth = w * 0.022; for (const x0 of [0.25, 0.75]) { const at = (y) => x0 + 0.07 * Math.sin(y * TAU + x0 * 9); g.beginPath(); for (let y = -0.02; y <= 1.02; y += 0.02) g.lineTo(at(y) * w, y * w); g.stroke(); for (let i = 0; i < 6; i++) { const y = (i + 0.5) / 6, s = i % 2 ? 1 : -1; leafAt(g, (at(y) + s * 0.07) * w, y * w, w * 0.055, s > 0 ? -0.5 : Math.PI + 0.5); } } }],
+  ['mosaic', 'Mosaic', 0.4, (g, w) => { const r = rng(4); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.globalAlpha = 0.15 + 0.8 * r(); g.fillRect((i / 8 + 0.008) * w, (j / 8 + 0.008) * w, w * 0.109, w * 0.109); } }],
+  ['rays', 'Sunrise', 0.4, (g, w) => { for (const [X, Y] of [[0.5, 0.5], [0, 1], [1, 1]]) { for (let i = 0; i < 9; i += 2) { const a = Math.PI + (i / 9) * Math.PI, b = a + Math.PI / 9; g.beginPath(); g.moveTo(X * w, Y * w); g.arc(X * w, Y * w, w * 0.46, a, b); g.fill(); } } }],
+];
+function starAt(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * TAU, k = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.fill(); }
+function leafAt(g, x, y, r, t) { g.save(); g.translate(x, y); g.rotate(t); g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.85, r, 0); g.quadraticCurveTo(0, r * 0.85, -r, 0); g.fill(); g.strokeStyle = '#000'; g.lineWidth = Math.max(1.5, r * 0.09); g.beginPath(); g.moveTo(-r * 0.8, 0); g.lineTo(r * 0.7, 0); g.stroke(); g.restore(); }
+const PATTERN = Object.fromEntries(PATTERNS.map((x) => [x[0], x]));
+/** One repeat of a pattern on a canvas, for the swatches: the two colours as they will look. */
+export function swatch(id, size = 96, under = '#f6efe0', over = '#a02c4d') { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), m = maskOf(id, size); g.fillStyle = over; g.fillRect(0, 0, size, size); g.globalCompositeOperation = 'destination-in'; const k = document.createElement('canvas'); k.width = k.height = size; const q = k.getContext('2d'); q.drawImage(m, 0, 0); const d = q.getImageData(0, 0, size, size); for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = d.data[i]; q.putImageData(d, 0, 0); g.drawImage(k, 0, 0); g.globalCompositeOperation = 'destination-over'; g.fillStyle = under; g.fillRect(0, 0, size, size); return c; }
+function maskOf(id, size) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, size, size); g.fillStyle = g.strokeStyle = '#fff'; PATTERN[id][3](g, size); return c; }
+/** A paint with a pattern over it: the second colour comes with each point (`tint`). */
+function patterned(base, id) {
+  const m = paint(base).clone(), mask = new THREE.CanvasTexture(maskOf(id, 256)); mask.wrapS = mask.wrapT = THREE.RepeatWrapping; mask.anisotropy = 8; mask.generateMipmaps = true;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uMask = { value: mask };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 tint; attribute vec2 lay; varying vec3 vTint; varying vec2 vLay;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = tint; vLay = lay;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uMask; varying vec3 vTint; varying vec2 vLay;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vColor, vTint, texture2D(uMask, vLay).r);');
+  };
+  m.customProgramCacheKey = () => 'den-pattern';
+  return m;
+}
+
+// ---- pictures: the Garden's own paintings, the visitor's own photos, and their own words --------------------------------------------
+const loader = new THREE.TextureLoader();
+const canvasPaint = (w, h, draw, o = {}) => { const t = canvasTexture(w, h, draw); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, vertexColors: true, side: THREE.DoubleSide, ...o }); };
+function pictured(key) {
+  const [kind, what] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+  if (kind === 'say') {
+    const [ink, ...rest] = what.split('|'), text = rest.join('|');
+    return canvasPaint(1024, 384, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; const lay = (s) => { g.font = `600 ${s}px "EB Garamond", Georgia, serif`; const out = ['']; for (const w of text.split(' ')) { const t = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (g.measureText(t).width > W * 0.92 && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }; let s = 210, lines = lay(s); while (s > 40 && (lines.length * s * 1.02 > H * 0.94 || lines.some((l) => g.measureText(l).width > W * 0.94))) lines = lay(s -= 8); lines.forEach((l, i) => g.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * s * 1.0)); }, { transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+  }
+  const m = new THREE.MeshStandardMaterial({ color: '#b9ad98', roughness: 0.75, vertexColors: true, side: THREE.DoubleSide });
+  const src = kind === 'own' ? ownPicture(what) : new URL(`../../../art/${what}.webp`, import.meta.url).href;
+  if (src) loader.load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m.map = t; m.color.set('#ffffff'); m.needsUpdate = true; dispatchEvent(new CustomEvent('den-draw')); }, undefined, () => {});
+  return m;
+}
+export const FRAMES = 'garden-den-pictures-v1';
+/** The visitor's own pictures for their frames: { id: data address }, kept in this browser only. */
+export const ownPictures = () => { try { const v = JSON.parse(localStorage.getItem(FRAMES)); return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k, u]) => /^[a-z0-9]{1,16}$/.test(k) && /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/.test(u))) : {}; } catch { return {}; } };
+const ownPicture = (id) => ownPictures()[id];
+
 const NO_SHADOW = new Set(['glow', 'glass', 'veil', 'water']), CARDS = new Set([...Object.keys(LEAVES), ...Object.keys(PETALS)]);
-export const casts = (key) => !NO_SHADOW.has(key) && !PETALS[key] && key !== 'grass';
+export const casts = (key) => !NO_SHADOW.has(key) && !key.includes(':') && !PETALS[key] && key !== 'grass';
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = V(), P = V(), N = V();
 const place = (at, rot, scale) => M.compose(P.set(...(at ?? [0, 0, 0])), Q.setFromEuler(E.set(...(rot ?? [0, 0, 0]))), S.set(...(Array.isArray(scale) ? scale : [scale ?? 1, scale ?? 1, scale ?? 1])));
 
 /** Things being built: shapes and leaves in, a few merged geometries out. */
 export class Build {
-  constructor(a = '#8a5a34', b = '#e8c35a', seed = 1) { this.a = a; this.b = b; this.r = rng(seed); this.parts = new Map(); this.decks = new Map(); this.lights = []; this.halos = []; this.moves = []; this.flat = false; }
+  constructor(a = '#8a5a34', b = '#e8c35a', seed = 1) { this.a = a; this.b = b; this.r = rng(seed); this.parts = new Map(); this.decks = new Map(); this.lights = []; this.halos = []; this.moves = []; this.finish = ''; this.weave = ''; this.c = ''; this.lit = ''; this.words = ''; this.photo = ''; this.paper = ''; }
   /** Adds a shape in one of the paints. `vary`: how uneven the colour is; `foot`: darker toward the ground. */
-  add(key, geo, color = '#ffffff', at, rot, scale, { vary = 0.16, foot = true, moss = 0 } = {}) {
+  add(key, geo, color = '#ffffff', at, rot, scale, { vary = 0.16, foot = true, moss = 0, lay = null } = {}) {
+    if (key === 'glow' && this.lit) { if (this.lit === 'off') { key = 'plain'; color = mix(color, '#9a948a', 0.72); } else color = mix(this.lit, '#ffffff', 0.38); }
+    else if (this.finish && SOLID.has(key)) { if (this.finish === 'moss') { key = 'stone'; moss = Math.max(moss || 0, 0.55); } else key = this.finish; }
+    else if (this.finish && key === 'glass' && this.finish !== 'glass') key = this.finish === 'moss' ? 'stone' : this.finish;
+    if (this.weave && SOLID.has(key) && (!this.clothOnly || key === 'cloth')) key = `${key}~${this.weave}`;
     const g = geo.clone(), n = g.attributes.position.count, c = new Float32Array(n * 3), base = col(color), t = new THREE.Color(), green = col('#7f9a3c');
     const own = g.attributes.color && moss !== null ? g.attributes.color : null;
     g.applyMatrix4(place(at, rot, scale));
@@ -92,13 +165,28 @@ export class Build {
     }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
     if (!g.attributes.uv) { const u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { u[i * 2] = p.getX(i) + p.getY(i) * 0.4; u[i * 2 + 1] = p.getZ(i) + p.getY(i) * 0.7; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); }
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
+    const wove = key.includes('~');
+    if (wove) {
+      // the pattern's own map: laid flat on whichever way the surface mostly faces, the same size everywhere
+      const size = PATTERN[key.split('~')[1]][2], u = new Float32Array(n * 2), c2 = new Float32Array(n * 3), over = this.c ? col(this.c) : (base.r + base.g * 2 + base.b > 1.5 ? dark(base, 0.42) : pale(base, 0.5));
+      const q = g.attributes.uv;
+      for (let i = 0; i < n; i++) {
+        N.fromBufferAttribute(m, i); P.fromBufferAttribute(p, i);
+        if (lay) { u[i * 2] = q.getX(i) * lay[0] / size; u[i * 2 + 1] = q.getY(i) * lay[1] / size; }
+        else { const X = Math.abs(N.x), Y = Math.abs(N.y), Z = Math.abs(N.z); u[i * 2] = (Y > X && Y > Z ? P.x : X > Z ? P.z : P.x) / size; u[i * 2 + 1] = (Y > X && Y > Z ? P.z : P.y) / size; }
+        t.copy(over).multiplyScalar(0.82 + 0.18 * (c[i * 3 + 1] / Math.max(0.02, base.g))).toArray(c2, i * 3);
+      }
+      g.setAttribute('lay', new THREE.BufferAttribute(u, 2)); g.setAttribute('tint', new THREE.BufferAttribute(c2, 3));
+    }
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color', ...(wove ? ['lay', 'tint'] : [])].includes(k)) g.deleteAttribute(k);
     g.morphAttributes = {};
     if (!g.index) g.setIndex([...Array(n).keys()]);
     if (!this.parts.has(key)) this.parts.set(key, []);
     this.parts.get(key).push(g);
     return this;
   }
+  /** The paint for an inside wall: with the home's wallpaper over it, if it has one. */
+  papered(key) { return this.paper ? `${key}~${this.paper}` : key; }
   // ---- shapes, by what they are made of -------------------------------------------------------------------------------
   /** A board or beam. */
   board(w, h, d, c, at, rot, key = 'wood') { return this.add(key, hewn(w, h, d, 1 + ((w * 91 + h * 37 + d * 13) | 0) % 40, Math.min(0.02, Math.min(w, h, d) * 0.25)), c, at, rot); }
@@ -118,6 +206,10 @@ export class Build {
   /** A star or a leaf cut from board: points as [x, y]. */
   cut(key, pts, deep, c, at, rot, scale) { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); return this.add(key, new THREE.ExtrudeGeometry(s, { depth: deep, bevelEnabled: false }).translate(0, 0, -deep / 2), c, at, rot, scale); }
   star(key, r, c, at, rot, deep = 0.03, n = 5) { return this.cut(key, Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * TAU + Math.PI / 2, k = i % 2 ? r * 0.45 : r; return [Math.cos(a) * k, Math.sin(a) * k]; }), deep, c, at, rot); }
+  /** A picture, w by h, facing z: the visitor's own where they have put one in, or one of the Garden's paintings. */
+  picture(w, h, name, at, rot, crop = null) { const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv, k = w / h; const full = crop ?? 1.5, kx = k < full ? k / full : 1, ky = k > full ? full / k : 1; if (!this.photo) for (let i = 0; i < 4; i++) u.setXY(i, 0.5 + (u.getX(i) - 0.5) * kx, 0.5 + (u.getY(i) - 0.5) * ky); return this.add(this.photo ? `own:${this.photo}` : `art:${name}`, g, '#ffffff', at, rot, 1, { vary: 0, foot: false }); }
+  /** The visitor's own words on a board, w by h, facing z. */
+  say(w, h, ink, at, rot) { if (this.words) this.add(`say:${ink}|${this.words}`, new THREE.PlaneGeometry(w, h), '#ffffff', at, rot, 1, { vary: 0, foot: false }); return this; }
   cushion(w, h, d, c, at, rot) { return this.add('cloth', pillow(w, h, d), c, at, rot); }
 
   // ---- what grows --------------------------------------------------------------------------------------------------------
@@ -173,9 +265,9 @@ export class Build {
   }
   // ---- light and movement ------------------------------------------------------------------------------------------------
   /** A light: a soft halo always, and one of the den's few real lamps when it is near the eye. */
-  light(at, c = '#ffb45c', strength = 1.4, reach = 4.5, halo = 0.9) { this.lights.push({ at, c, strength, reach, halo }); return this; }
+  light(at, c = '#ffb45c', strength = 1.4, reach = 4.5, halo = 0.9) { if (this.lit === 'off') return this; if (this.lit) c = this.lit; this.lights.push({ at, c, strength, reach, halo }); return this; }
   /** Something that moves: `kind` is spin, bob, swing, orbit or flap; build it round its own middle, `at` is where it hangs. */
-  move(kind, at, o, make) { const b = new Build(this.a, this.b, 7 + this.moves.length); b.r = this.r; make(b); this.moves.push({ kind, at, o, built: b.done() }); return this; }
+  move(kind, at, o, make) { const b = new Build(this.a, this.b, 7 + this.moves.length); b.r = this.r; for (const k of ['finish', 'weave', 'clothOnly', 'c', 'lit', 'words', 'photo']) b[k] = this[k]; make(b); this.moves.push({ kind, at, o, built: b.done() }); return this; }
 
   done() {
     for (const [key, cards] of this.decks) { if (!cards.p.length) continue; if (!this.parts.has(key)) this.parts.set(key, []); this.parts.get(key).push(cards.geometry()); }

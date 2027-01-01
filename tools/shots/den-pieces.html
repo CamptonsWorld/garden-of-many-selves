@@ -16,7 +16,7 @@ const sun = new THREE.DirectionalLight('#ffe2b4', 3.4); sun.position.set(3, 5, 4
 scene.add(sun, fill, new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
 window.pieces = () => PIECES.map(({ id, cat, name, price }) => ({ id, cat, name, price }));
 window.draw = async (id) => {
-  const p = BY_ID[id], s = shapes(id, p.a, p.b); let o, box = s.box.clone();
+  const p = BY_ID[id], s = shapes({ i: id }); let o, box = s.box.clone();
   if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
   else { o = dress(s); o.userData.tick?.(0.6, 0.6); }
   o.traverse((x) => { if (x.isSprite) x.visible = false; });
