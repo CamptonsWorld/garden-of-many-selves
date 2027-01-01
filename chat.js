@@ -11,7 +11,8 @@ import * as F from './ui/friends.js';
 
 const G = window.GardenProfile, C = () => window.GardenCharacter;
 const $ = (id) => document.getElementById(id);
-const PLACE = 'chat', SETTINGS = 'garden-chat-v1', CIRCLE = /^[a-z0-9-]{3,40}$/, MID = /^[a-z0-9]{6,12}$/, MAX = 200;
+const PLACE = 'chat', SETTINGS = 'garden-chat-v1', CIRCLE = /^[a-z0-9-]{3,40}$/, MID = /^[a-z0-9]{6,12}$/;
+let MAX = 200, photosHere = false; // (the longest message and whether photos go here: the room says, in its welcome)
 const KEY = /^[A-Za-z0-9_-]{43}$/;
 // (why someone is reported: server/src/index.js WHY)
 const WHYS = [['unkind', 'Unkind or hurtful'], ['spam', 'Spam'], ['unsafe', 'Feels unsafe'], ['other', 'Something else']];
@@ -66,6 +67,8 @@ const ICON = {
   x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   edit: '<path d="M4.5 19.5h4l10-10a2.8 2.8 0 0 0-4-4l-10 10z"/><path d="M13.5 6.5l4 4"/>',
+  photo: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.8-4 3.2 2.6 3-2.4 4.500 3.800"/>',
+  trash: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500"/>',
   more: '<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
   flag: '<path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2.2 4 2.2 4h-11"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
@@ -79,7 +82,7 @@ function icon(name, size = 18) {
   s.innerHTML = ICON[name];
   return s;
 }
-for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'people'], ['gc-my-link', 'link', 16], ['gc-bell', 'bell'], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
+for (const [id, name, size] of [['gc-list-back', 'back'], ['gc-new', 'plus'], ['gc-list-open', 'people'], ['gc-my-link', 'link', 16], ['gc-bell', 'bell'], ['gc-invite', 'invite'], ['gc-leave', 'out'], ['gc-emoji-btn', 'smile'], ['gc-gesture-btn', 'sparkle'], ['gc-photo-btn', 'photo'], ['gc-send', 'send', 17], ['gc-jump', 'down', 15]]) $(id).prepend(icon(name, size));
 document.querySelector('.gc-find-icon').append(icon('search', 16));
 
 // ---- faces: their photo, the garden friend they wear, their portrait, their initial, or the seal their key makes -------
@@ -307,7 +310,7 @@ async function openFriend(pub) {
   if (line && friend?.pub === pub) { pane('convo'); return; }
   friend = { pub, handle: f.handle || '', card: f.card || {} }; pair = code;
   history.replaceState(null, '', location.pathname + '?friend=' + encodeURIComponent(f.handle || pub));
-  endReply(); closePops();
+  endReply(); endShot(); closePops();
   if (door.notes[pub]) { delete door.notes[pub]; F.clear({ dms: [pub] }).catch(() => {}); }
   if (line) stop(true);
   writeSettings({ in: true });
@@ -448,16 +451,119 @@ function seatIn(text) {
   if (!m || !m[0].startsWith(location.origin + '/')) return null;
   return h('a.gc-seat', { href: m[1] ? `gather.html?circle=${m[1]}` : 'gather.html?fire', text: 'Sit down with them' });
 }
+// ---- links: tappable, and honest about where they go ----------------------------------------------------------------------
+const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+const trusted = (pub) => !!friend || !!circle || pub === G.profile()?.pub || F.isFriend(pub);
+/** Someone's words, with web addresses as links. In the open circle, a link from someone who isn't your friend first says where it goes. */
+function wordsWithLinks(text, pub) {
+  const out = []; let i = 0;
+  for (const m of text.matchAll(LINK)) {
+    let raw = m[0].replace(/[.,;:!?\u2026*_]+$/, '');
+    while (/[)\]]$/.test(raw) && raw.split(raw.at(-1) === ')' ? '(' : '[').length < raw.split(raw.at(-1)).length) raw = raw.slice(0, -1);
+    let url; try { url = new URL(/^www\./i.test(raw) ? 'https://' + raw : raw); } catch { continue; }
+    if (!url.hostname.includes('.') && url.origin !== location.origin) continue;
+    out.push(text.slice(i, m.index));
+    const ours = url.origin === location.origin;
+    out.push(h('a.gc-url', { href: url.href, target: ours ? '_top' : '_blank', rel: 'noopener noreferrer nofollow ugc', text: raw,
+      onclick: (e) => { e.stopPropagation(); if (!ours && !trusted(pub)) { e.preventDefault(); leaving(url, e.currentTarget); } } }));
+    i = m.index + raw.length;
+  }
+  out.push(text.slice(i));
+  return out;
+}
+function leaving(url, from) {
+  closePops();
+  fill(menu, h('b.gc-menu-title', { text: 'This link leaves the Garden' }), h('p.gc-menu-where', h('b', { text: url.hostname }), 'We don’t know this page. Open it only if you trust who sent it.'),
+    h('a.gc-menu-item', { role: 'menuitem', href: url.href, target: '_blank', rel: 'noopener noreferrer nofollow ugc', text: 'Open it', onclick: () => closePops() }),
+    h('button.gc-menu-item', { type: 'button', role: 'menuitem', text: 'Stay here', onclick: (e) => { e.stopPropagation(); closePops(); } }));
+  place(from.getBoundingClientRect(), false);
+  menu.querySelector('button').focus({ preventScroll: true });
+}
+
+// ---- photos: small copies made here (which leaves out where and when they were taken), fetched only when seen ----------------
+const SHOT_MAX = 290000, shots = new Map(), asked = new Map(); // id -> data URL; id -> what to do when it comes
+let shot = null; // (the photo waiting beside the message box: { data, w, h })
+async function shrink(file) {
+  const im = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  let side = Math.min(1280, Math.max(im.width, im.height)), q = 0.84;
+  for (let i = 0; i < 9; i++) {
+    const k = side / Math.max(im.width, im.height), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', q);
+    if (data.startsWith('data:image/jpeg') && data.length <= SHOT_MAX) { im.close(); return { data, w: c.width, h: c.height }; }
+    if (q > 0.62) q -= 0.11; else side *= 0.8;
+  }
+  throw new Error('size');
+}
+async function takePhoto(file) {
+  if (!file || !photosHere || input.disabled) return;
+  try { shot = await shrink(file); } catch { toast('That picture couldn’t be opened here. Try a JPEG or PNG.'); return; }
+  const bar = $('gc-shot');
+  fill(bar, h('img', { src: shot.data, alt: 'The photo you’re sending' }), h('div.gc-replying-q', h('b', { text: 'Your photo' }), h('span', { text: friend ? `Only ${nameOf(friend.card)} will see it` : circle ? 'Everyone in this circle can see it' : 'Anyone in the Garden can see it' })),
+    h('button.gc-icon', { type: 'button', 'aria-label': 'Don’t send this photo', onclick: endShot }, icon('x', 15)));
+  bar.hidden = false; left(); input.focus({ preventScroll: true });
+}
+function endShot() { shot = null; $('gc-shot').hidden = true; left(); }
+$('gc-photo-btn').onclick = () => { closePops(); $('gc-photo').click(); };
+$('gc-photo').onchange = (e) => { takePhoto(e.target.files[0]); e.target.value = ''; };
+$('gc-text').addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/')); if (f && photosHere) { e.preventDefault(); takePhoto(f); } });
+/** A photo in a message. In the open circle, one from someone who isn't your friend stays covered until you choose to see it. */
+function pictureOf(id, photo, pub) {
+  const say = (t) => h('div.gc-nophoto', { text: t });
+  if (photo.down) return say('This photo was taken down');
+  const w = Math.min(4000, Math.max(1, +photo.w || 4)), hh = Math.min(4000, Math.max(1, +photo.h || 3));
+  const width = Math.round(Math.min(280, 320 * (w / hh)));
+  const el = h('button.gc-photo', { type: 'button', style: `width:${Math.max(90, width)}px;aspect-ratio:${w}/${Math.min(hh, w * 3)}` }), note = h('span');
+  el.append(icon('photo', 22), note);
+  const show = (data) => {
+    if (!data) { el.replaceWith(say('This photo has gone')); return; }
+    const low = nearBottom(); shots.set(id, data); el.classList.add('there'); el.setAttribute('aria-label', 'Photo. Show it large');
+    fill(el, h('img', { src: data, alt: '', draggable: 'false' })); el.onclick = (e) => { e.stopPropagation(); big(data); }; if (low) log.scrollTop = log.scrollHeight;
+  };
+  const get = () => {
+    note.textContent = 'Opening…'; asked.set(id, show);
+    if (!line?.send({ t: 'see', id })) { note.textContent = 'Tap to see'; asked.delete(id); }
+  };
+  if (shots.has(id)) show(shots.get(id));
+  else if (trusted(pub)) {
+    note.textContent = 'Photo'; el.onclick = (e) => { e.stopPropagation(); get(); };
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); get(); } }, { root: log, rootMargin: '200px' });
+    io.observe(el);
+  } else { note.textContent = 'A photo from someone you haven’t added. Tap to see'; el.onclick = (e) => { e.stopPropagation(); get(); }; }
+  return el;
+}
+function big(data) {
+  const d = $('gc-big');
+  fill(d, h('img', { src: data, alt: 'Photo' }), h('button.gc-icon', { type: 'button', 'aria-label': 'Close the photo' }, icon('x', 20)));
+  d.onclick = () => d.close(); d.showModal();
+}
+/** A message's photo is gone for everyone (reported), or the whole message is (taken back). */
+function photoDown(id) { shots.delete(id); const m = msgs.get(id); m?.el.querySelector('.gc-photo')?.replaceWith(h('div.gc-nophoto', { text: 'This photo was taken down' })); if ($('gc-big').open) $('gc-big').close(); }
+function takenBack(id) {
+  shots.delete(id); asked.delete(id);
+  const m = msgs.get(id);
+  if (!m) return;
+  // (the face and name sit on someone's first message of a few: the next one takes them over)
+  const next = m.el.nextElementSibling;
+  if (m.el.classList.contains('first') && next?.classList.contains('cont')) { next.classList.replace('cont', 'first'); if (!m.mine) { next.querySelector('.gc-face').replaceChildren(...m.el.querySelector('.gc-face').childNodes); const n = m.el.querySelector('.gc-name'); if (n) next.querySelector('.gc-body').prepend(n); } }
+  else if (!next) lastMsg = null;
+  m.el.remove(); msgs.delete(id);
+  if (replyTo === id) endReply();
+  if ($('gc-big').open) $('gc-big').close();
+}
+
 /** A page of notes sent from the fire (gather.js). */
 const pageOf = (note) => (note && typeof note.text === 'string' ? h('details.gc-page', h('summary', { text: String(note.title || 'Notes') }), h('div', { text: note.text })) : null);
-function message({ id, pub, card, text, at, mine, past, re, react, note }) {
+function message({ id, pub, card, text, at, mine, past, re, react, note, photo }) {
+  const pic = id && photo && typeof photo === 'object' ? pictureOf(id, photo, pub) : null, quietText = pic && !photo.words; // (without words of its own, the text says only "A photo")
   const page = pageOf(note);
   dayLine(at);
   const cont = !!lastMsg && lastMsg.pub === pub && at - lastMsg.at < 4 * 60e3;
   const big = !re && EMOJI_ONLY.test(text.trim());
-  const bubble = h('div.gc-bubble' + (big ? '.big' : ''),
+  const bubble = h('div.gc-bubble' + (big && !pic ? '.big' : '') + (pic ? '.pic' : ''),
     re ? quoteOf(re) : null,
-    page || h('span.gc-text', { text }), page ? null : seatIn(text), h('span.gc-pad', { 'aria-hidden': 'true' }),
+    pic, page || (quietText ? null : h('span.gc-text', wordsWithLinks(text, pub))), page || quietText ? null : seatIn(text), h('span.gc-pad', { 'aria-hidden': 'true' }),
     h('time.gc-t', { datetime: new Date(at).toISOString(), text: clock(at) }));
   const el = h('li.gc-msg' + (mine ? '.mine' : '.theirs') + (cont ? '.cont' : '.first') + (past ? '.past' : '') + (aiOf(card) ? '.ai' : ''), { 'data-pub': pub, 'data-id': id || null },
     mine ? null : h('span.gc-face', cont ? null : face(card, pub, 30)),
@@ -468,7 +574,7 @@ function message({ id, pub, card, text, at, mine, past, re, react, note }) {
   if (!mine && !cont) cards.set(pub, card);
   lastMsg = { pub, at };
   if (id) {
-    const m = { id, pub, card, text: page ? `${note.title}\n\n${note.text}` : text, at, mine, el, react: new Map() };
+    const m = { id, pub, card, text: page ? `${note.title}\n\n${note.text}` : text, at, mine, el, react: new Map(), photo: !!pic };
     const me = G.profile();
     for (const [e, who] of Object.entries(react || {})) if (REACTS.some(([k]) => k === e) && Array.isArray(who)) m.react.set(e, new Set(who.filter((p) => !me.blocked.includes(p))));
     msgs.set(id, m);
@@ -518,14 +624,20 @@ function openMenu(id) {
       h('button' + (m.react.get(e)?.has(me) ? '.on' : ''), { type: 'button', title: label, 'aria-label': label, onclick: () => { react(id, e); closePops(); } }, h('span', { text: glyph, 'aria-hidden': 'true' })))),
     h('button.gc-menu-item', { type: 'button', role: 'menuitem', onclick: () => { closePops(); startReply(id); } }, icon('reply', 17), h('span', { text: 'Reply' })),
     h('button.gc-menu-item', { type: 'button', role: 'menuitem', onclick: async () => { closePops(); try { await navigator.clipboard.writeText(m.text); toast('Copied'); } catch { toast('Couldn’t copy here.'); } } }, icon('copy', 17), h('span', { text: 'Copy text' })),
-    !m.mine && !friend ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); reasons(menu, m.pub, m.card, id); } }, icon('flag', 17), h('span', { text: 'Report' })) : null);
+    m.mine ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: () => { closePops(); if (!line?.send({ t: 'x', id })) toast('Not connected just now.'); } }, icon('trash', 17), h('span', { text: 'Take back, for everyone' })) : null,
+    !m.mine && !friend ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); reasons(menu, m.pub, m.card, id); } }, icon('flag', 17), h('span', { text: m.photo ? 'Report this photo' : 'Report' })) : null);
   menu.hidden = false;
   m.el.classList.add('held');
-  const r = m.el.querySelector('.gc-bubble').getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+  place(m.el.querySelector('.gc-bubble').getBoundingClientRect(), m.mine);
+  menu.querySelector('button')?.focus({ preventScroll: true });
+}
+/** The small menu, beside what it is about. */
+function place(r, right) {
+  menu.hidden = false;
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
   const top = r.top - mh - 8 > log.getBoundingClientRect().top ? r.top - mh - 8 : Math.min(innerHeight - mh - 8, r.bottom + 8);
   menu.style.top = `${Math.max(8, top)}px`;
-  menu.style.left = `${Math.max(8, Math.min(innerWidth - mw - 8, m.mine ? r.right - mw : r.left))}px`;
-  menu.querySelector('button')?.focus({ preventScroll: true });
+  menu.style.left = `${Math.max(8, Math.min(innerWidth - mw - 8, right ? r.right - mw : r.left))}px`;
 }
 function hold(el, id) {
   let timer = 0, x = 0, y = 0;
@@ -559,25 +671,29 @@ function left() {
   const n = MAX - input.value.length, el = $('gc-left');
   el.textContent = n <= 40 ? String(n) : '';
   el.classList.toggle('low', n <= 15);
-  $('gc-send').disabled = !input.value.trim() || input.disabled;
+  $('gc-send').disabled = (!input.value.trim() && !shot) || input.disabled;
 }
 function writing() {
   if (!input.value.trim() || !line?.open || Date.now() - typedAt < 3000) return;
   typedAt = Date.now(); line.send({ t: 'w' });
 }
 async function say() {
-  const text = input.value.replace(/\s+/g, ' ').trim();
-  if (!text || !line || input.disabled) return;
+  const words = input.value.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim(), pic = shot;
+  if ((!words && !pic) || !line || input.disabled || say.busy) return;
+  const text = words || 'A photo';
   const id = newId(), re = replyTo && msgs.has(replyTo) ? replyTo : undefined;
   const out = { t: 'c', id, ...(re ? { re } : {}) };
   if (friend) {
     // (sealed here, so the room only ever holds a box that the two of you can open)
-    try { out.box = await G.sealFor(friend.pub, text); } catch { toast('That couldn’t be sealed just now. Your words are still in the box.'); return; }
-  } else out.text = text;
+    say.busy = true;
+    try { out.box = await G.sealFor(friend.pub, text); if (pic) out.photo = { w: pic.w, h: pic.h, data: await G.sealFor(friend.pub, pic.data) }; } catch { toast('That couldn’t be sealed just now. Your words are still in the box.'); return; } finally { say.busy = false; }
+  } else { out.text = text; if (pic) out.photo = { ...pic }; }
+  if (pic && words) out.photo.words = true;
   if (line?.send(out)) {
     seen(line.serverNow() + 2000);
     const p = G.profile();
-    message({ id, pub: p.pub, card: G.publicCard(), text, at: Date.now(), mine: true, re });
+    message({ id, pub: p.pub, card: G.publicCard(), text, at: Date.now(), mine: true, re, photo: (pic && shots.set(id, pic.data), pic ? { w: pic.w, h: pic.h, words: !!words } : undefined) });
+    endShot();
     input.value = ''; typedAt = 0; grow(); left(); endReply(); closePops();
   } else toast('Not connected just now. Your words are still in the box.');
 }
@@ -676,6 +792,7 @@ async function heardFrom(type, m) {
       people.clear(); writers.clear(); msgs.clear(); seen(m.now);
       if (circle && !friend && m.group?.name && m.group.name !== named(circle)) { writeSettings({ names: { ...readSettings().names, [circle]: String(m.group.name) } }); paintRoom(); }
       for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
+      MAX = m.chat?.words || 200; input.maxLength = MAX; photosHere = !!m.chat?.photos; $('gc-photo-btn').hidden = !photosHere; left();
       for (const x of m.peers) { people.set(x.s, { pub: x.pub, card: x.card }); freshen(x.pub, x.card); }
       const recent = [];
       for (const r of (m.recent || []).filter((r) => okFrom(r.pub))) {
@@ -686,7 +803,7 @@ async function heardFrom(type, m) {
       if (friend) sys(`Only you and ${nameOf(friend.card)} can read this chat. It’s sealed in your browsers, and waits for them up to 30 days.`, 'sealed', icon('lock', 14));
       if (recent.length) {
         sys(friend ? 'Earlier' : 'Earlier by the fire', 'divider');
-        for (const r of recent) message({ id: MID.test(r.id || '') ? r.id : null, pub: r.pub, card: r.card, text: r.text, at: r.at, mine: r.pub === mine.pub, past: true, re: MID.test(r.re || '') ? r.re : undefined, react: r.react, note: r.note });
+        for (const r of recent) message({ id: MID.test(r.id || '') ? r.id : null, pub: r.pub, card: r.card, text: r.text, at: r.at, mine: r.pub === mine.pub, past: true, re: MID.test(r.re || '') ? r.re : undefined, react: r.react, note: r.note, photo: r.photo });
       }
       if (friend) sys(friendHere() ? `${nameOf(friend.card)} is here.` : `${nameOf(friend.card)} isn’t here just now. What you write waits for them.`);
       else sys(people.size ? `You sat down by the fire with ${people.size === 1 ? nameOf([...people.values()][0].card) : `${people.size} others`}.` : 'You sat down by the fire. Nobody else is here yet: share the link and they’ll appear.');
@@ -708,7 +825,7 @@ async function heardFrom(type, m) {
       if (!x || !okFrom(x.pub)) return;
       const text = friend ? await unseal(m.box) : m.text;
       if (typeof text !== 'string' || !text) return;
-      message({ id: MID.test(m.id || '') ? m.id : null, pub: x.pub, card: x.card, text, at: m.at || Date.now(), re: MID.test(m.re || '') ? m.re : undefined, note: m.note });
+      message({ id: MID.test(m.id || '') ? m.id : null, pub: x.pub, card: x.card, text, at: m.at || Date.now(), re: MID.test(m.re || '') ? m.re : undefined, note: m.note, photo: m.photo });
       paintStatus();
       return;
     }
@@ -720,6 +837,19 @@ async function heardFrom(type, m) {
       msg.react.set(m.e, who); paintReacts(msg);
       return;
     }
+    case 'photo': {
+      const show = asked.get(m.id); asked.delete(m.id);
+      let data = friend && m.data ? await unseal(m.data) : m.data;
+      if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data || '')) data = '';
+      show?.(data); return;
+    }
+    case 'nophoto': {
+      const was = msgs.get(m.id); takenBack(m.id);
+      if (was && was.text !== 'A photo' && !input.value) { input.value = was.text; grow(); left(); }
+      toast(m.why === 'many' ? 'That’s enough photos here for now. Try again in an hour.' : 'That photo couldn’t be sent here.'); return;
+    }
+    case 'x': takenBack(m.id); return;
+    case 'down': photoDown(m.id); return;
     case 'w': if (people.has(m.s)) heard(m.s); return;
     case 'e': { const x = people.get(m.s); if (!x || !DOING[m.e] || !okFrom(x.pub)) return; sys(`${nameOf(x.card)} ${DOING[m.e]}`, 'gesture', GLYPH[m.e]); float(m.s, GLYPH[m.e]); return; }
     case 'reported': toast('Thank you for telling the room. They’re muted for you now. If others feel the same, the room asks them to rest for a day.'); return;
@@ -771,7 +901,7 @@ function setCircle(code) {
   if (code === circle && line && !friend) return true;
   circle = code; friend = null; pair = '';
   history.replaceState(null, '', location.pathname + (circle ? '?circle=' + circle : ''));
-  endReply(); closePops();
+  endReply(); endShot(); closePops();
   if (line) { stop(true); start(); } else paintGate();
   paintRoom();
   return true;

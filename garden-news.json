@@ -1,6 +1,7 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2027-01-01-chat-photos", "date": "2027-01-01", "title": "Photos in Garden Chat", "line": "You can send photos to friends and in private circles now. Everywhere in the chat you can share links, write longer notes, and take back anything you wrote.", "href": "chat.html" },
     { "id": "2027-01-01-garden-chat", "date": "2027-01-01", "title": "Garden Chat on every page", "line": "The Chat button at the top of each page takes you to the Campfire Circle, where the whole Garden talks. What people say now stays for up to a month.", "href": "chat.html" },
     { "id": "2026-12-31-gives-back", "date": "2026-12-31", "title": "What the Garden gives back", "line": "See where money would go, meet the bees and seed libraries, and find out why the lid is still on the giving jar.", "href": "roots.html" },
     { "id": "2026-12-31-wardrobe", "date": "2026-12-31", "title": "New faces in the Wardrobe", "line": "Your figure has softer features, fuller hair and clothes that fold. Every choice shows you wearing it, and there are noses, earrings and stitched patterns to try.", "href": "world/wardrobe.html" },

@@ -370,21 +370,6 @@ html.g :is(.g-topbar,.t-top) .g-chat-btn{height:40px;min-height:40px;padding:0 1
 .g-chat-btn::after{display:none!important}
 .g-chat-btn[aria-current],.g-chat-btn[aria-expanded="true"]{color:#fff3d6;background:var(--btn-green,#25543f)}
 .g-chat-btn:focus-visible{outline:2px solid #f4d180;outline-offset:2px}
-.g-chat-dot{display:none;position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#f4b860;border:2px solid #0d1e17;box-shadow:0 0 10px #f4b860}
-.g-chat-btn.fresh .g-chat-dot{display:block}
 @media (max-width:1050px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g :is(.g-topbar,.t-top) .g-chat-btn .g-lbl{display:none}}
 @media (max-width:560px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:38px;min-width:38px;height:38px;min-height:38px}}
 @media (max-width:359px){html.g :is(.g-topbar,.t-top) :is(.g-chat-btn,.g-menu-btn){width:34px!important;min-width:34px!important}:is(.g-topbar,.t-top)>#waylinks a{padding:0 4px!important}}
-#g-chat{position:fixed;z-index:130;top:84px;right:16px;bottom:16px;width:min(410px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#0b1a14;box-shadow:0 0 0 1px rgba(233,201,131,.3),0 30px 80px -20px #000;animation:g-chat-in .35s var(--g-ease,ease) both}
-@keyframes g-chat-in{from{opacity:0;transform:translateX(24px)}}
-.g-chat-bar{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 8px 0 18px;border-bottom:1px solid rgba(233,201,131,.15);color:#fbe7b4}
-.g-chat-bar b{flex:1;font:600 1rem/1 var(--g-display,Cinzel,serif);letter-spacing:.07em}
-.g-chat-full{padding:8px 10px;color:#f3ecdc;font:var(--btn-small);text-decoration:none;border-radius:999px}
-.g-chat-full:hover{color:#fff8e4;background:rgba(255,240,200,.1)}
-.g-chat-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
-.g-chat-x:hover{background:rgba(255,240,200,.1)}
-.g-chat-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-:is(.g-chat-full,.g-chat-x):focus-visible{outline:2px solid #f4d180}
-#g-chat iframe{flex:1;min-height:0;width:100%;border:0;background:#0b1a14}
-@media (prefers-reduced-motion:reduce){#g-chat{animation:none}}
-@media (max-width:899px){#g-chat{inset:0;width:auto;border-radius:0}}

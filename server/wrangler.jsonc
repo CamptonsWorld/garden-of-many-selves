@@ -17,7 +17,9 @@
   "vars": {
     // Pages that may open a room. A * stands for any port.
     "ALLOWED_ORIGINS": "https://gardenofmanyselves.com,https://www.gardenofmanyselves.com,https://camptonsworld.github.io,http://localhost:*,http://127.0.0.1:*",
-    "ROOM_SIZE": "24"
+    "ROOM_SIZE": "24",
+    // Photos in the Campfire Circle, the chat open to anyone: "yes" turns them on. Off until someone looks after it (the team, 1 Jan 2027).
+    "OPEN_PHOTOS": "no"
   },
   "observability": { "enabled": true }
 }

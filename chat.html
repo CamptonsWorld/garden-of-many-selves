@@ -50,7 +50,7 @@
     <ul class="gc-rows gc-people" id="gc-people" aria-labelledby="gc-here-title"></ul>
     <label class="gc-switch" id="gc-fam-switch" hidden><input type="checkbox" id="gc-hide-fams"><span>Hide AI familiars</span></label>
    </div>
-   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The Campfire Circle keeps its last 200 messages for up to 30 days. Private circles keep 40 for six hours, and notes sent from the fire for 30 days. Chats with friends are sealed in your browsers, so only the two of you can read them, and wait up to 30 days. Your journals and Atlas never leave this browser.</div>
+   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The Campfire Circle keeps its last 200 messages for up to 30 days. Private circles keep 40 for six hours, and notes sent from the fire for 30 days. Chats with friends are sealed in your browsers, so only the two of you can read them, and wait up to 30 days. Photos can be sent in private circles and to friends, and go with their message. Anything you wrote can be taken back. Your journals and Atlas never leave this browser.</div>
   </aside>
 
   <section class="gc-convo" aria-labelledby="gc-room-name">
@@ -74,12 +74,14 @@
 
    <form class="gc-compose" id="gc-form" autocomplete="off">
     <div class="gc-replying" id="gc-replying" hidden></div>
+    <div class="gc-replying gc-shot" id="gc-shot" hidden></div>
     <div class="gc-box">
      <label class="sr" for="gc-text">Message</label>
-     <textarea id="gc-text" rows="1" maxlength="200" placeholder="Message the Campfire Circle" enterkeyhint="send"></textarea>
+     <textarea id="gc-text" rows="1" maxlength="1000" placeholder="Message the Campfire Circle" enterkeyhint="send"></textarea>
      <div class="gc-tools">
       <button class="gc-icon" type="button" id="gc-emoji-btn" aria-label="Emoji" aria-expanded="false" aria-controls="gc-emoji" data-tip="Emoji"></button>
       <button class="gc-icon" type="button" id="gc-gesture-btn" aria-label="Wave, bow or cheer" aria-expanded="false" aria-controls="gc-gestures" data-tip="Wave, bow or cheer"></button>
+      <button class="gc-icon" type="button" id="gc-photo-btn" aria-label="Add a photo" data-tip="Add a photo" hidden></button><input type="file" id="gc-photo" accept="image/*" hidden>
       <span class="gc-left" id="gc-left" aria-live="polite"></span>
       <button class="gc-send" type="submit" id="gc-send" aria-label="Send" disabled></button>
      </div>
@@ -93,5 +95,6 @@
  <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. The Campfire Circle keeps its last 200 messages for up to 30 days and private circles keep 40 for six hours, so people arriving can catch up, then they let them go; chats with friends are sealed so only the two of you can read them. Your journals and Atlas never leave this browser.</p>
 </main>
 <div class="gc-pop gc-msgmenu" id="gc-msgmenu" role="menu" aria-label="Message" hidden></div>
+<dialog class="gc-big" id="gc-big" aria-label="Photo"></dialog>
 </body>
 </html>
