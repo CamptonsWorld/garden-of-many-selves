@@ -5,7 +5,7 @@
 // Garden ID, then passes between the people in it: where each one is, what they are doing, waves and bows, short
 // messages (with replies, reactions and "is writing"), and the Sun Terrace's shared flow. It keeps no accounts. While people are connected, each socket carries its
 // own small card (see `attach`) and the room holds their profile picture; Garden Chat's rooms also keep their last few
-// messages (and the pictures beside them) for a few hours. A quiet room hibernates and costs nothing.
+// messages (and the pictures beside them) for a few hours, and its open room, the Garden's main chat, for a month. A quiet room hibernates and costs nothing.
 //
 // Friends: someone may put their public card in the Garden's directory under a short name (gardenofmanyselves.com/u/<name>),
 // and everyone has a door, kept by a Door object for their key, where friends knock (a friend request, a yes) and where a
@@ -29,7 +29,9 @@ const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
 const EMOTES = new Set(['wave', 'bow', 'heart', 'joy', 'nod', 'think', 'sit', 'stand', 'clap', 'namaste', 'stretch']);
 const POSES = /^[a-z0-9-]{1,20}$/;
-const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory)
+const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory, in its circles)
+// (the Campfire Circle is the Garden's main chat: it has more seats than a place to walk in, and remembers more, for longer)
+const MAIN = 'chat~open~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
 const DM_LAST = 200, DM_DAYS = 30; // (a private chat's memory: sealed boxes only)
 const BOX = /^[A-Za-z0-9_-]{24,1400}$/, HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,22}[a-z0-9]$/;
 const RESERVED = new Set(['admin', 'administrator', 'all', 'api', 'campfire', 'claude', 'everyone', 'garden', 'gardener', 'help', 'lumina', 'me', 'mod', 'moderator', 'mods', 'nova', 'null', 'official', 'root', 'staff', 'support', 'system', 'team', 'undefined', 'you']);
@@ -74,6 +76,10 @@ export default {
       if (request.method !== 'GET' || !cors['access-control-allow-origin']) return json({ error: 'this page may not ask' }, 403);
       return json(await env.BOARD.get(env.BOARD.idFromName('board')).list(), 200, { ...cors, 'cache-control': 'no-store' });
     }
+    if (url.pathname === '/chat') { // the main chat, from any page: how many are there, and when someone last wrote (never who, or what)
+      if (request.method !== 'GET' || !cors['access-control-allow-origin']) return json({ error: 'this page may not ask' }, 403);
+      return json(await env.ROOMS.get(env.ROOMS.idFromName(MAIN + 1)).glance(), 200, { ...cors, 'cache-control': 'no-store' });
+    }
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
     if (url.pathname.startsWith('/bell/')) {
@@ -110,11 +116,11 @@ export class Room extends DurableObject {
 
   async fetch(request) {
     const name = request.headers.get('x-garden-room') || 'room';
-    const here = this.ctx.getWebSockets().filter((ws) => ws.deserializeAttachment()?.s);
+    const here = this.ctx.getWebSockets().filter((ws) => ws.deserializeAttachment()?.s), size = this.seats(name);
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
-    if (here.length >= this.size) {
-      send(server, { t: 'full', size: this.size });
+    if (here.length >= size) {
+      send(server, { t: 'full', size });
       server.close(4001, 'full');
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -122,6 +128,13 @@ export class Room extends DurableObject {
     server.serializeAttachment({ nonce, room: name, since: Date.now(), from: (request.headers.get('x-garden-from') || '').slice(0, 12) });
     send(server, { t: 'challenge', n: nonce, room: name, now: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** How many this room holds. */
+  seats(name) { return name?.startsWith(MAIN) ? Math.max(this.size, MAIN_SIZE) : this.size; }
+  /** The main chat at a glance, for the button on every page. */
+  async glance() {
+    return { here: this.people().filter(([, b]) => !b.kp).length, at: (await this.recent()).at(-1)?.at || 0 };
   }
 
   /** The people in the room who said hello, with their cards. */
@@ -331,9 +344,9 @@ export class Room extends DurableObject {
     if (msg.fire === true && isGroup(a.room) && !ai) { me.fire = true; await this.light(ws, me, msg.key); }
     ws.serializeAttachment(me);
     const peers = this.people().filter(([other, b]) => other !== ws && !apart(me, b)).map(([, b]) => ({ s: b.s, pub: b.pub, card: b.card, at: b.at, ...(b.v ? { v: b.v } : {}) }));
-    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.size, relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
+    const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.seats(a.room), relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
-    if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, ...m }) => m);
+    if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, long: ___, ...m }) => m);
     if (isGroup(a.room)) {
       const got = await this.ctx.storage.get(['group', 'timer']);
       welcome.group = got.get('group') || null;
@@ -513,6 +526,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.put('recent', await this.recent());
       const outs = [...(await this.ctx.storage.list({ prefix: 'out:' })).keys()];
       await this.ctx.storage.delete(['notes', 'group', 'touched', ...outs].slice(0, 128));
+      await this.tidy();
     }
     await this.wake();
   }
@@ -606,14 +620,20 @@ export class Room extends DurableObject {
     const dm = !!(await this.ctx.storage.get('pair'));
     const hours = dm ? DM_DAYS * 24 : room?.startsWith('kin~') ? KIN_HOURS : KEEP_HOURS;
     const keep = (await this.ctx.storage.get('recent')) || [], since = Date.now() - hours * 3600e3, pages = Date.now() - NOTE_DAYS * 864e5;
-    return keep.filter((m) => m.at > (m.note ? pages : since)); // (a page of notes stays as long as the notes would)
+    // (a page of notes stays as long as the notes would. In the main chat, only what was written since it began to remember
+    // for a month is kept that long: earlier words were written when the page said six hours)
+    const month = Date.now() - MAIN_DAYS * 864e5;
+    return keep.filter((m) => m.at > (m.note ? pages : m.long ? month : since));
   }
   async keep(m, room) {
     const dm = !!(await this.ctx.storage.get('pair'));
-    const was = await this.recent(room), most = dm ? DM_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
+    const main = !!room?.startsWith(MAIN);
+    if (main) m.long = true;
+    const was = await this.recent(room), most = dm ? DM_LAST : main ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
     const all = [...was, m], words = new Set(all.filter((x) => !x.note).slice(-most)), notes = new Set(all.filter((x) => x.note).slice(-10));
     const list = all.filter((x) => words.has(x) || notes.has(x));
     await this.ctx.storage.put('recent', list);
+    if (main) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
     if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
   /** A reaction to a kept message: who reacted with what stays with the message ({ love: [pub, …] }). */

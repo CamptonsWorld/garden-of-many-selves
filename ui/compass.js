@@ -47,7 +47,8 @@
         you.className="way-you";you.href=joined?"profile.html":"first-steps.html";
         you.textContent=joined?"You":"Join";
         you.setAttribute("aria-label",joined?"Your place in the Garden":"Join the Garden");
-        compass.append(you);
+        const chat=document.createElement("a");chat.href="chat.html";chat.textContent="Chat";chat.setAttribute("aria-label","Garden Chat");
+        compass.append(chat,you);
       }
       if(hud)hud.append(compass);
       else{

@@ -1,5 +1,14 @@
 # State of the Garden
 
+**1 Jan 2027 · Garden Chat is the main chat, in place of Telegram (into `dev`, for review).** Decided by the team.
+- **A Chat button in the top bar of every painted page**, and a Chat link on the small story scenes. On a wide screen the chat opens beside
+  the page you're on; on a phone it goes to `chat.html`. It is first in the Menu and first in "Make it yours" on the home page.
+- **One sign-in:** anyone who has joined with a name walks straight in. Someone new gives their name in the chat itself.
+- **A light on the button** when someone has written in the Campfire Circle since you last looked (`GET /chat`: a count and a time, never who or what).
+- **The Campfire Circle** now holds 60 people and keeps its last 200 messages for up to 30 days (it was 24 people, 40 messages and six hours).
+  Private circles are unchanged. Comings and goings there show in the count and the list, not as lines in the talk.
+- The Telegram links are gone from the footer and the Menu. Page and room server go live together. Not yet tried: a real phone, Safari.
+
 **31 Dec 2026 · The Garden Party as a full meeting place (live, PR 64).** Asked for by the team: 3D first with a still camera, a
 copy of what was said for everyone, erasing afterwards, cameras, and a shared screen in the sky.
 - **3D is how a fire opens**, as a still shot: nothing drifts, tilts or turns, and dragging does nothing. **Painted view** is one tap away and shows wherever 3D can't.
@@ -68,8 +77,7 @@ pictures and page text. PR 54 adds a portrait and bio of them, so it needs chang
 portrait from Dani's draft (PR 54, `art/dani-steward-full.webp`) and a bio blended from that draft and the earlier text. The heading, tags,
 buttons, layout and the two session photographs are unchanged. The painted Healing Waters and Oracle
 Nook (`map.html`) and the two 3D doors ("Sessions with Dani", `art/dani-steward-face.webp`) show the same portrait.
-PR 54 rewrites the same section, so it needs `main` merged in first. The team's Telegram group
-(`https://t.me/gardenofmanyselves`) is linked as "Garden Telegram" in the home page footer and in the Menu under Together.
+PR 54 rewrites the same section, so it needs `main` merged in first.
 
 **25 Dec 2026 · Fairies at the great Tree, and walking together in every place (into `dev`, for review).** Asked for by the team:
 the fairy clearing first asked for on 18 Dec had stayed behind in the Heart of the Tree when the island was built.
@@ -238,7 +246,7 @@ something visitors would care about goes live.
 - **The Painted Garden** = the 2D site. **The 3D Garden** = `world/`. Capital T and P.
 - **The Wardrobe** = your own 3D figure (`world/wardrobe.html`). **Lumina's looks** = her gowns (`wardrobe.html` at the root).
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
-- **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room.
+- **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room, the Garden's main chat.
   **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
@@ -252,7 +260,7 @@ something visitors would care about goes live.
 Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
 `garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
-`garden-chat-v1` · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
+`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
 `garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the

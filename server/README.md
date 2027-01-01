@@ -5,13 +5,16 @@ private circle), on the Workers free plan. It keeps no accounts: it checks that 
 with the key behind their profile (made at random in their browser, so nobody can use someone else's Garden ID), then
 passes between the people in the room where everyone is, waves and bows, short messages, profile pictures, and the Sun
 Terrace's shared practice. It holds each person's picture only while they're in the room; Garden Chat's rooms also keep
-their last 40 messages for six hours (and the pictures beside them), and a private chat between two friends keeps its
+their last messages (and the pictures beside them): 200 for up to 30 days in the Campfire Circle, the main chat, and 40 for
+six hours in a circle. A private chat between two friends keeps its
 last 200 sealed boxes for 30 days. It also keeps a small directory of friend links and each person's door (below).
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
 - `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
+- `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
+  every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
 - `wrangler.jsonc`: the name, the pages allowed to open rooms (`ALLOWED_ORIGINS`) and the room size (`ROOM_SIZE`).
 - Deploys from `.github/workflows/together.yml` once the repository has the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`.
