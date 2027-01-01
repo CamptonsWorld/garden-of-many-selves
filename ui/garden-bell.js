@@ -112,28 +112,7 @@
     try { const r = await (await caches.open("garden-bell")).match("/bell/log"); return r ? await r.json() : []; } catch { return []; }
   }
 
-  // ---- keeping the Garden on the Home Screen (an installed Garden is also what iPhone needs for the Bell) -------------------
-  let deferred = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; dispatchEvent(new CustomEvent("garden-install")); });
-  addEventListener("appinstalled", () => { deferred = null; dispatchEvent(new CustomEvent("garden-install")); });
-  const ua = navigator.userAgent, android = /Android/i.test(ua);
-  /** 'installed' | 'prompt' (a button can install it) | 'ios' | 'ios-other' (not Safari, older iOS) | 'android' | 'desktop' */
-  function installState() {
-    if (standalone) return "installed";
-    if (deferred) return "prompt";
-    if (ios) { const v = +(/OS (\d+)_(\d+)/.exec(ua)?.slice(1, 3).join(".") || 0); return /CriOS|FxiOS|EdgiOS/.test(ua) && v < 16.4 ? "ios-other" : "ios"; }
-    return android ? "android" : "desktop";
-  }
-  async function install() {
-    if (!deferred) return false;
-    const e = deferred; deferred = null;
-    e.prompt();
-    const { outcome } = await e.userChoice.catch(() => ({ outcome: "dismissed" }));
-    dispatchEvent(new CustomEvent("garden-install"));
-    return outcome === "accepted";
-  }
-
-  window.GardenBell = { can, settings, turnOn, turnOff, keepSkips, remember, log, standalone, ios, installState, install };
+  window.GardenBell = { can, settings, turnOn, turnOff, keepSkips, remember, log, standalone, ios };
   const later = () => keepSkips().catch(() => {});
   addEventListener("garden-tending", () => setTimeout(later, 300));
   if (read().on) setTimeout(later, 1500);

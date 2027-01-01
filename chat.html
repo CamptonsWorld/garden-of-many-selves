@@ -4,12 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Garden Chat · Garden of Many Selves</title>
 <meta name="description" content="The Garden's main chat: the Campfire Circle, private circles and sealed chats with friends in the Garden, under your own picture, name and colour. No email, no password.">
-<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
 <link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="chat.css">
 <script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
 <script defer src="ui/character-model.js" onerror="this.remove()"></script>
-<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/compass.js"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/garden-app.js"></script><script defer src="ui/compass.js"></script>
 <script type="module" src="chat.js"></script>
+<link rel="stylesheet" href="ui/garden-app.css">
 </head>
 <body class="gc">
 <header class="bar">
@@ -42,6 +43,7 @@
      <span class="gc-find-icon" aria-hidden="true"></span>
      <input type="text" id="gc-circle" maxlength="40" placeholder="Join a circle by its code" aria-label="Join a private circle by its code" autocomplete="off" spellcheck="false" enterkeyhint="go">
     </form>
+    <div data-g-install></div>
     <h2 class="gc-sec">Rooms</h2>
     <ul class="gc-rows" id="gc-rooms"></ul>
     <div class="gc-sec-row"><h2 class="gc-sec" id="gc-friends-title">Friends <span class="gc-count" id="gc-friends-count"></span></h2><button class="gc-link-btn" type="button" id="gc-my-link" title="Copy your friend link, so people can add you">My friend link</button></div>
@@ -50,7 +52,7 @@
     <ul class="gc-rows gc-people" id="gc-people" aria-labelledby="gc-here-title"></ul>
     <label class="gc-switch" id="gc-fam-switch" hidden><input type="checkbox" id="gc-hide-fams"><span>Hide AI familiars</span></label>
    </div>
-   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The Campfire Circle keeps its last 200 messages for up to 30 days. Private circles keep 40 for six hours, and notes sent from the fire for 30 days. Chats with friends are sealed in your browsers, so only the two of you can read them, and wait up to 30 days. Photos can be sent in private circles and to friends, and go with their message. Anything you wrote can be taken back. Your journals and Atlas never leave this browser.</div>
+   <div class="gc-list-foot">Others see your picture, name, colour and the line about you. The Campfire Circle and private circles each keep their last 200 messages for up to 30 days, so you can come back to them, and anyone who joins with the link can read them too. Chats with friends are sealed in your browsers, so only the two of you can read them, and wait up to 30 days. Photos can be sent in private circles and to friends, and go with their message. Anything you wrote can be taken back. Your journals and Atlas never leave this browser.</div>
   </aside>
 
   <section class="gc-convo" aria-labelledby="gc-room-name">
@@ -92,7 +94,7 @@
   </section>
  </section>
 
- <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. The Campfire Circle keeps its last 200 messages for up to 30 days and private circles keep 40 for six hours, so people arriving can catch up, then they let them go; chats with friends are sealed so only the two of you can read them. Your journals and Atlas never leave this browser.</p>
+ <p class="gc-fine gc-foot" id="gc-foot">Others see your picture, name, colour and the line about you, and what you chose on <a href="profile.html">your page</a>. The Campfire Circle and private circles each keep their last 200 messages for up to 30 days, so you can come back to them and people arriving can catch up, then they let them go; chats with friends are sealed so only the two of you can read them. Your journals and Atlas never leave this browser.</p>
 </main>
 <div class="gc-pop gc-msgmenu" id="gc-msgmenu" role="menu" aria-label="Message" hidden></div>
 <dialog class="gc-big" id="gc-big" aria-label="Photo"></dialog>
