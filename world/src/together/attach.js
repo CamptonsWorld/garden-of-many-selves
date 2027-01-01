@@ -99,7 +99,7 @@ export async function attach(o) {
   let voiceWord = '';
   const voice = createVoice({
     send: (m) => !!line?.send(m), quietFor: (pub) => { const p = G.profile(); return !!pub && (p?.muted.includes(pub) || p?.blocked.includes(pub)); },
-    onChange: () => paintVoice(), onTalk: (s, on) => people?.people.get(s)?.tag?.el.classList.toggle('talk', on),
+    onChange: () => paintVoice(), onTalk: (s, on) => people?.people.get(s)?.tag?.el.classList.toggle('speaking', on),
     onTrouble: (why, n) => { voiceWord = why === 'full' ? `${n} people are talking already. You can still write.` : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'; paintVoice(); },
   });
   async function speak(mic) {
