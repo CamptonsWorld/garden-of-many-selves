@@ -1,7 +1,8 @@
 # State of the Garden
 
-**1 Jan 2027 · Garden Chat is the main chat, in place of Telegram (into `dev`, for review).** Decided by the team.
-- **A Chat button in the top bar of every painted page**, and a Chat link on the small story scenes. On a wide screen the chat opens beside
+**1 Jan 2027 · Garden Chat is the main chat, in place of Telegram (live, PR 68).** Decided by the team.
+- **A Chat button in the shared top bar**, and a Chat link on the small story scenes. Not there yet: the 3D places, and the pages without
+  that bar (`creek`, `cove-sunday`, `herbarium`, `little-lanterns`, `mira`, `resources`). On a wide screen the chat opens beside
   the page you're on; on a phone it goes to `chat.html`. It is first in the Menu and first in "Make it yours" on the home page.
 - **One sign-in:** anyone who has joined with a name walks straight in. Someone new gives their name in the chat itself.
 - **A light on the button** when someone has written in the Campfire Circle since you last looked (`GET /chat`: a count and a time, never who or what).
