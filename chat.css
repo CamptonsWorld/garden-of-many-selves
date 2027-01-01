@@ -251,8 +251,14 @@ body.gc #g-lumina{display:none}
  .gc-app{grid-template-columns:minmax(0,1fr);border-radius:18px 18px 0 0;border-bottom:0}
  .gc-app[data-pane="convo"] .gc-list,.gc-app[data-pane="list"] .gc-convo{display:none}
  .gc-phone{display:inline-grid}
- .gc-list{border-right:0}
- .gc-list-head{padding-left:8px}
+ .gc-list{border-right:0;overflow:auto}
+ .gc-list-head{position:sticky;top:0;z-index:2;background:#0e1f18}
+ .gc-list-scroll{flex:none;overflow:visible}
+ /* (the list is where the chat begins on a phone: a conversation's arrow comes back to it) */
+ #gc-list-back,.gc-list-btn .gc-badge{display:none!important}
+ .gc-icon{width:42px;height:42px}
+ .gc-list-head{padding-left:16px}
+ #gc-main:has(>.gc-app[data-pane="list"]){padding-bottom:0;height:calc(100svh - var(--tabs,0px))}
  .gc-head{gap:9px;padding:0 8px;height:58px}
  .gc-head .gc-room-face{width:34px;height:34px}
  .gc-head-who b{font-size:18px}
@@ -267,6 +273,7 @@ body.gc #g-lumina{display:none}
  .gc-emoji button{width:auto}
  .gc-gestures{left:8px}
  .gc-jump,.gc-toast{bottom:110px}
+ .gc-row{min-height:60px}
  .gc-more{opacity:.8}
  .gc-sit span{display:none}
 }
@@ -306,3 +313,6 @@ html.g-embedded .gc-app{border:0;border-radius:0;box-shadow:none}
 .gc-big[open]{display:grid;place-items:center}
 .gc-big img{max-width:100%;max-height:calc(100dvh - 32px);border-radius:10px}
 .gc-big .gc-icon{position:fixed;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:#12261e}
+
+/* the way to the forum, and back to a topic from its live talk */
+.gc a.gc-forum{width:auto;margin:2px 8px 0;text-decoration:none}.gc-forum img{flex:none;width:38px;height:38px;border-radius:12px;object-fit:cover}

@@ -139,7 +139,7 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
 - **Your first steps, and a way in from everywhere (19 Dec 2026)**: first-steps.html (+first-steps.js/css) is the
   sign-up path, seven unhurried steps that each use what already exists: you (`GardenProfile.joinForm`), your figure
   (the Wardrobe, and `walker` in garden-character-v1), your familiar (`familiar` in the same), the Garden Bell and
-  the Home Screen (`GardenBell.installState/install`; the Bell's switches stay on hearth.html#bell), your friend
+  the Home Screen (`GardenApp.state/open`; the Bell's switches stay on hearth.html#bell), your friend
   link (ui/friends.js `myHandle`), an AI familiar (familiar.html) and Save my Garden file. Every step can be left
   for later; a step with something kept wears a small leaf and nothing is counted. It keeps only where you were
   (localStorage `garden-first-steps-v1`: `{ at }`) and takes `?back=` like profile.html.
@@ -215,6 +215,11 @@ page that shows it. `tools/photos/sessions.py` cuts the two beside the sessions 
   from the rooms. It makes its own VAPID key, so no secret is needed. It is only ever told "today's dawn
   is kept", never what was written; chat bells carry who and where, never the words. Tests:
   server/test/bell.test.mjs (a pretend push service opens each bell).
+- **On a phone (1 Jan 2027)**: ui/garden-app.js (+css, `window.GardenApp`), on every painted page with the shared top bar. It makes the
+  bottom bar (760px and narrower; `--tabs` is its height, for anything fixed to the bottom) and the Home Screen panel (`open()`), which the
+  Menu, hearth and first steps use. A page shows the quiet card with `<div data-g-install></div>`. On an iPhone, `pack()` puts the saves into
+  cookies with the path `carry/` while the panel is open and `arrive()` takes them in on the app's first start; sw.js answers `carry/`
+  itself, so they never go to a server. iOS copies cookies, and nothing else, to a new Home Screen app. Chat bells also set the app icon's badge.
 - **Threshold (index.html)**: rebuilt to match the reference look. Emblem + Cinzel wordmark, Enter and
   Menu top right, title in the arch, glowing orb, ornate path buttons, fireflies. "Enter" zooms through
   the arch into the map.
@@ -406,6 +411,13 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   HKDF, AES-GCM); the room only ever holds the sealed box, keeps the last 200 for 30 days, and admits only the pair.
 - **Report** (Campfire and circles): mutes them for you at once. Three different people within a day ask the room to
   rest them for 24 hours: their words aren't passed on or kept. Gentle words only; nothing is scored.
+
+## The Forum (optional)
+- **forum.html** (forum.js, forum.css, forum-data.js): one page, moved about with `history`: `?area=`, `?t=` (a topic), `?new`, `?q=`, `?p=` (what someone
+  has written), `?view=following`, `?keeper`. Words are always set as text. Everything is fetched from `/forum` on the room server.
+- Writing goes through `ready()`: join first, then the house rules once. An unfinished post stays in `garden-forum-v1`, as do the topics someone follows.
+- **The live talk** is the Garden Chat circle `topic-<id>` (`isTalk` in chat.js and the server): no maker, no fire, no photos, and a way back to the topic.
+- Add or rename an area in `forum-data.js` and in `AREAS` in `server/src/forum.js`; ids never change once used.
 
 ## The Garden Party (optional)
 - **lanterns.html** (lanterns.js, lanterns.css): the Night of Lanterns, painted. `?rehearse` is the rehearsal sky. The island's half is

@@ -5,14 +5,14 @@ private circle), on the Workers free plan. It keeps no accounts: it checks that 
 with the key behind their profile (made at random in their browser, so nobody can use someone else's Garden ID), then
 passes between the people in the room where everyone is, waves and bows, short messages, profile pictures, and the Sun
 Terrace's shared practice. It holds each person's picture only while they're in the room; Garden Chat's rooms also keep
-their last messages (and the pictures beside them): 200 for up to 30 days in the Campfire Circle, the main chat, and 40 for
-six hours in a circle. A private chat between two friends keeps its
+their last messages (and the pictures beside them): 200 for up to 30 days, in the Campfire Circle and in
+every private circle. A private chat between two friends keeps its
 last 200 sealed boxes for 30 days. It also keeps a small directory of friend links and each person's door (below).
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
-- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`, `test/lanterns.test.mjs`,
-  `test/photos.test.mjs`: pretend visitors. `npm install`,
+- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
+  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -96,6 +96,16 @@ Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voic
 - `night=rehearsal` is always open: a key waits a minute between lanterns, and each is forgotten after an hour.
 - `LANTERN_TEST` (tests only) adds the nights `test-soon`, `test-open` and `test-over`. Against the live server the test uses the rehearsal sky only.
 - What it costs: about 240 looks an hour for each page that is open and in view.
+
+## The Forum
+`src/forum.js`, one Durable Object with everything in it. Reading is open; writing is signed with the profile's key. The list of addresses is at the top of the file.
+- **Keepers** are named by public key in `KEEPERS` (`wrangler.jsonc`, separated by commas). Someone who has joined opens `forum.html?keeper`, taps *Copy my keeper
+  code* and sends it to whoever edits the file. It is a public key, so it is safe in the repository. A keeper can leave, remove, pin, close, move, or ask someone to rest.
+- **Reports**: three people from three places hide a post; its writer rests 24 hours. A post a keeper has put back stays.
+- **Limits** per person and per place, so one person can't fill it. A place is a salted hash of the internet address that changes daily; addresses are never stored.
+- **Taken back** means the words and the name are wiped from the database. Cloudflare can restore an object to any moment of the last 30 days, so its own backups
+  may hold them that long.
+- Posts stay until their writer or a keeper takes them down. On Cloudflare's free plan, requests and storage are shared with the rest of the room server.
 
 ## Friends, friend links and private chats
 

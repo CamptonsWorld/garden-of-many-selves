@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>The Garden Forum · Garden of Many Selves</title>
+<meta name="description" content="Topics and answers that stay: say hello, ask, show what you make and plan a gathering with the people of the Garden. Anyone can read. Joining takes only a name.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="forum.css">
+<script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
+<script defer src="ui/character-model.js" onerror="this.remove()"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/garden-app.js"></script><script defer src="ui/compass.js"></script>
+<script type="module" src="forum.js"></script>
+<link rel="stylesheet" href="ui/garden-app.css">
+</head>
+<body class="fo">
+<header class="bar">
+ <a class="brand" href="index.html">Garden of Many Selves</a>
+ <nav aria-label="Garden navigation"><a class="button" href="map.html">Back to map</a></nav>
+</header>
+<main id="fo-main" class="g-noglass g-norev">
+ <header class="fo-head" id="fo-head">
+  <div><h1><a href="forum.html" data-go>The Garden Forum</a></h1>
+  <p>Topics and answers that stay, so you can come back to them. To talk right now, go to <a href="chat.html">Garden Chat</a>.</p></div>
+  <a class="button primary" id="fo-start" href="forum.html?new" data-go>Start a topic</a>
+ </header>
+ <div class="fo-body">
+  <aside class="fo-side" id="fo-side" aria-label="Areas of the forum">
+   <form class="fo-find" id="fo-find" role="search"><input type="search" id="fo-q" maxlength="80" placeholder="Search the forum" aria-label="Search the forum" autocomplete="off" enterkeyhint="search"></form>
+   <nav id="fo-areas" aria-label="Areas"></nav>
+   <nav class="fo-own" id="fo-own" aria-label="Yours"></nav>
+   <details class="fo-rules" id="fo-rules"><summary>How we talk here</summary><div id="fo-rules-body"></div></details>
+  </aside>
+  <section class="fo-view" id="fo-view" aria-live="polite"></section>
+ </div>
+</main>
+<dialog class="fo-sheet" id="fo-sheet"></dialog>
+<p class="fo-toast" id="fo-toast" role="status" hidden></p>
+<noscript><p style="text-align:center;padding:120px 20px">The forum needs JavaScript.</p></noscript>
+</body>
+</html>

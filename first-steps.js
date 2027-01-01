@@ -37,7 +37,7 @@ const STEPS = [
   { id: 'you', label: 'You', title: 'What should we call you?', d: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0', kept: () => G.joined(), paint: you },
   { id: 'figure', label: 'Your figure', title: 'Your figure for the 3D Garden', d: 'M12 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM7 21l1.5-9L6 9.5 12 8l6 1.5-2.5 2.5L17 21M9.5 21l2.5-5 2.5 5', kept: () => !!C?.read().avatar, paint: figure },
   { id: 'familiar', label: 'Your familiar', title: 'A companion for this chapter', d: 'M5 4l3 4h8l3-4v8a7 7 0 0 1-14 0ZM9.5 12.5h.01M14.5 12.5h.01M11 16h2', kept: () => !!C?.read().familiar.kind, paint: familiar },
-  { id: 'bell', label: 'The Bell', title: 'The Garden Bell and your Home Screen', d: 'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 20.5a2 2 0 0 0 4 0', kept: () => !!B()?.settings().on || B()?.installState() === 'installed', paint: bell },
+  { id: 'bell', label: 'The Bell', title: 'The Garden Bell and your Home Screen', d: 'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 20.5a2 2 0 0 0 4 0', kept: () => !!B()?.settings().on || window.GardenApp?.state() === 'installed', paint: bell },
   { id: 'friends', label: 'Friends', title: 'A link your friends can find you by', d: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.5a6 6 0 0 1 3.5 5.5', kept: () => !!G.profile()?.handle, paint: friends },
   { id: 'ai', label: 'An AI familiar', title: 'Bring your own AI, if you have one', d: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8ZM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z', kept: () => bonded().length > 0, paint: ai },
   { id: 'keep', label: 'Keep it', title: 'Save your Garden, and step in', d: 'M5 4h11l3 3v13H5ZM8 4v5h7V4M8 20v-6h8v6', kept: () => !!readJSON('garden-last-saved-v1', null), paint: keep },
@@ -167,19 +167,12 @@ function familiar(body) {
 function bell(body) {
   const b = B();
   if (!b) { put(body, h('p.fs-lede', { text: 'The Bell couldn’t load here. You can set it later at your familiar’s hearth.' }), h('div.pf-row', h('a.button', { href: 'hearth.html#bell', text: 'Open the hearth' }))); return; }
-  const st = b.installState(), can = b.can(), on = b.settings().on;
+  const st = window.GardenApp?.state() || 'desktop', can = b.can(), on = b.settings().on;
 
   const home = h('div.fs-card', h('h3', { html: icon('M4 11l8-7 8 7v9h-5v-6H9v6H4Z') + '<span>On your Home Screen</span>' }));
   if (st === 'installed') put(home, h('p', { text: 'The Garden is on your Home Screen. It opens like an app, straight to your hearth.' }));
-  else if (st === 'prompt') put(home, h('p', { text: 'It opens like an app, straight to your hearth, and lets the Bell reach you.' }),
-    h('button.button.primary', { type: 'button', text: 'Add to Home Screen', onclick: async () => { if (await b.install()) repaint(); } }));
-  else if (st === 'ios' || st === 'ios-other') put(home, 
-    h('p', { text: st === 'ios-other' ? 'On this iPhone, open this page in Safari first. Then:' : 'On iPhone and iPad, the Bell can ring once the Garden is on your Home Screen. It takes three taps:' }),
-    h('ol', h('li', {}, 'Tap ', h('b', { text: 'Share' }), ' (at the bottom of Safari, or beside the address bar).'),
-      h('li', {}, 'Scroll down and tap ', h('b', { text: 'Add to Home Screen' }), ', then ', h('b', { text: 'Add' }), '.'),
-      h('li', {}, 'Open ', h('b', { text: 'Garden' }), ' from your Home Screen.')));
-  else if (st === 'android') put(home, h('p', { text: 'Open your browser’s menu (⋮) and choose “Add to Home screen” or “Install app”.' }));
-  else put(home, h('p', { text: 'On a phone, the Garden can sit on your Home Screen and open like an app. On a computer, a bookmark does the same job.' }));
+  else put(home, h('p', { text: st === 'desktop' ? 'On a phone, the Garden can sit on your Home Screen and open like an app. On a computer, a bookmark does the same job.' : 'It opens like an app, straight to your hearth, and lets the Bell reach you.' }),
+    st === 'desktop' ? null : h('button.button.primary', { type: 'button', text: 'Add to Home Screen', onclick: () => window.GardenApp.open() }));
 
   const ring = h('div.fs-card', h('h3', { html: icon('M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15ZM10 20.5a2 2 0 0 0 4 0') + '<span>The Garden Bell</span>' }));
   const where = h('a.button' + (on ? '' : '.primary'), { href: 'hearth.html#bell', text: on ? 'Change what it rings for' : 'Set the Bell at the hearth' });

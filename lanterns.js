@@ -74,7 +74,7 @@ function show() {
           : `${now < night.gather + 2 * 3600e3 ? 'We’re gathered now. ' : ''}The sky is open until ${day(night.closes, { month: undefined, day: undefined })}, ${hour(night.closes)} your time.`;
   if (night && !rehearse) $('ln-span').textContent = state === 'over' ? 'The sky opens hours before we gather and stays open until the next day.' : `The sky opens ${day(night.opens)}, ${hour(night.opens)} your time, and closes ${day(night.closes)}, ${hour(night.closes)}.`;
   const busy = !$('ln-form').hidden, light = $('ln-light');
-  $('ln-acts').hidden = busy; $('ln-count').textContent = countWords();
+  $('ln-acts').hidden = busy; document.body.classList.toggle('ln-holding', busy); $('ln-count').textContent = countWords();
   light.hidden = !rehearse && (gone() || state === 'over' || state === 'none'); light.textContent = !rehearse && state === 'before' ? 'Try a lantern' : 'Light a lantern';
   $('ln-3d').hidden = !shared(); $('ln-3d').href = `world/index.html?out${rehearse ? '&rehearse' : ''}`;
   $('ln-cal').hidden = rehearse || !night || now >= night.gather; $('ln-try').hidden = rehearse || state === 'open';

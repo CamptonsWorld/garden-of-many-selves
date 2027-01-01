@@ -1,7 +1,7 @@
 /* The Garden Bell, in the browser: notifications that ring only for what someone chose, and only after they turn it on.
    window.GardenBell = {
      can()                      → 'yes' | 'install' (iPhone/iPad: add the Garden to the Home Screen first) | 'blocked' | 'no'
-     settings()                 → { on, dawn, dusk, chat: [rooms], kin, dm } (minutes of the day, or null; kept in this browser)
+     settings()                 → { on, dawn, dusk, chat: [rooms], kin, dm, forum } (minutes of the day, or null; kept in this browser)
      async turnOn(choice)       → asks the browser's permission, then tells the Bell what to ring for. choice as settings()
      async turnOff()            → the Bell forgets this browser
      async keepSkips()          → tells the Bell "today's dawn/dusk is kept" (never what was written), so it stays quiet
@@ -37,7 +37,7 @@
   }
   function settings() {
     const s = read(), m = (v) => (Number.isInteger(v) && v >= 0 && v < 1440 ? v : null);
-    return { on: !!s.on, dawn: m(s.dawn), dusk: m(s.dusk), chat: Array.isArray(s.chat) ? s.chat.filter((r) => /^[a-z0-9-]{3,40}$/.test(r)).slice(0, 8) : [], kin: !!s.kin, dm: !!s.dm, skipped: s.skipped || {} };
+    return { on: !!s.on, dawn: m(s.dawn), dusk: m(s.dusk), chat: Array.isArray(s.chat) ? s.chat.filter((r) => /^[a-z0-9-]{3,40}$/.test(r)).slice(0, 8) : [], kin: !!s.kin, dm: !!s.dm, forum: !!s.forum, skipped: s.skipped || {} };
   }
   async function worker() {
     const reg = await navigator.serviceWorker.register(root + "sw.js", { scope: root });
@@ -68,7 +68,7 @@
     try { reg = await worker(); sub = await subscription(reg); }
     catch { throw new Error("This browser wouldn’t start notifications here. In a private window they don’t work; in a regular window, try again in a moment."); }
     const body = { sub, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, dawn: next.dawn, dusk: next.dusk, hello: hello || !was.on };
-    const rooms = [...(next.chat || []).map((r) => "chat~" + r), ...(next.dm ? ["dm"] : [])];
+    const rooms = [...(next.chat || []).map((r) => "chat~" + r), ...(next.dm ? ["dm"] : []), ...(next.forum ? ["forum"] : [])];
     const G = window.GardenProfile, p = G?.profile?.();
     if (next.kin && p) rooms.push("kin~" + (await kinCode(p.pub)));
     if (rooms.length) {
@@ -77,7 +77,7 @@
       Object.assign(body, await G.sign(`garden-bell/v1|${id}`), { rooms, blocks: (p.blocked || []).slice(-12) });
     }
     await post("set", body);
-    write({ ...read(), on: true, dawn: next.dawn, dusk: next.dusk, chat: next.chat || [], kin: !!next.kin && !!p, dm: !!next.dm && !!p });
+    write({ ...read(), on: true, dawn: next.dawn, dusk: next.dusk, chat: next.chat || [], kin: !!next.kin && !!p, dm: !!next.dm && !!p, forum: !!next.forum && !!p });
     keepSkips().catch(() => {});
     return settings();
   }
@@ -112,28 +112,7 @@
     try { const r = await (await caches.open("garden-bell")).match("/bell/log"); return r ? await r.json() : []; } catch { return []; }
   }
 
-  // ---- keeping the Garden on the Home Screen (an installed Garden is also what iPhone needs for the Bell) -------------------
-  let deferred = null;
-  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; dispatchEvent(new CustomEvent("garden-install")); });
-  addEventListener("appinstalled", () => { deferred = null; dispatchEvent(new CustomEvent("garden-install")); });
-  const ua = navigator.userAgent, android = /Android/i.test(ua);
-  /** 'installed' | 'prompt' (a button can install it) | 'ios' | 'ios-other' (not Safari, older iOS) | 'android' | 'desktop' */
-  function installState() {
-    if (standalone) return "installed";
-    if (deferred) return "prompt";
-    if (ios) { const v = +(/OS (\d+)_(\d+)/.exec(ua)?.slice(1, 3).join(".") || 0); return /CriOS|FxiOS|EdgiOS/.test(ua) && v < 16.4 ? "ios-other" : "ios"; }
-    return android ? "android" : "desktop";
-  }
-  async function install() {
-    if (!deferred) return false;
-    const e = deferred; deferred = null;
-    e.prompt();
-    const { outcome } = await e.userChoice.catch(() => ({ outcome: "dismissed" }));
-    dispatchEvent(new CustomEvent("garden-install"));
-    return outcome === "accepted";
-  }
-
-  window.GardenBell = { can, settings, turnOn, turnOff, keepSkips, remember, log, standalone, ios, installState, install };
+  window.GardenBell = { can, settings, turnOn, turnOff, keepSkips, remember, log, standalone, ios };
   const later = () => keepSkips().catch(() => {});
   addEventListener("garden-tending", () => setTimeout(later, 300));
   if (read().on) setTimeout(later, 1500);
