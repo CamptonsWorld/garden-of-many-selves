@@ -73,7 +73,8 @@ async function bellLines(all = false) {
     const key = `${x.k}|${x.from}|${x.room || ''}`;
     if (said.has(key) || said.size >= 4) continue;
     said.add(key);
-    if (x.k === 'dm') out.push({ t: `${x.from} wrote to you while you were away.`, go: { href: /^[A-Za-z0-9_-]{2,43}$/.test(x.handle || '') ? `chat.html?friend=${x.handle}` : 'chat.html', label: `Read it` } });
+    if (x.k === 'forum') out.push({ t: `${x.from} answered you in the forum while you were away.`, go: { href: /^[a-z0-9]{10}$/.test(x.topic || '') ? `forum.html?t=${x.topic}` : 'forum.html', label: 'Read it' } });
+    else if (x.k === 'dm') out.push({ t: `${x.from} wrote to you while you were away.`, go: { href: /^[A-Za-z0-9_-]{2,43}$/.test(x.handle || '') ? `chat.html?friend=${x.handle}` : 'chat.html', label: `Read it` } });
     else if (x.k === 'kin') out.push({ t: `${x.from} left you a note on your private line.`, go: { href: '#kin', label: `Read ${x.from}’s note` } });
     else out.push({ t: `While you were away, ${x.from} wrote by the fire${x.room && x.room !== 'open' ? ` in ${x.room}` : ''}.`, go: { href: x.room && x.room !== 'open' ? `chat.html?circle=${x.room}` : 'chat.html', label: 'Open Garden Chat' } });
   }
@@ -275,10 +276,10 @@ const svgSpan = (k) => { const s = h('span.hh-ic'); s.innerHTML = ICON[k]; retur
 // what someone has picked on the page, before or after the Bell is on
 let pick = null;
 function pickFrom(s) {
-  const first = !s.on && s.dawn == null && s.dusk == null && !s.chat.length && !s.kin && !s.dm;
-  return { dawnOn: first || s.dawn != null, dawn: s.dawn ?? 450, duskOn: first || s.dusk != null, dusk: s.dusk ?? 1230, chat: [...s.chat], kin: s.kin, dm: s.dm };
+  const first = !s.on && s.dawn == null && s.dusk == null && !s.chat.length && !s.kin && !s.dm && !s.forum;
+  return { dawnOn: first || s.dawn != null, dawn: s.dawn ?? 450, duskOn: first || s.dusk != null, dusk: s.dusk ?? 1230, chat: [...s.chat], kin: s.kin, dm: s.dm, forum: s.forum };
 }
-const choice = () => ({ dawn: pick.dawnOn ? pick.dawn : null, dusk: pick.duskOn ? pick.dusk : null, chat: pick.chat, kin: pick.kin, dm: pick.dm });
+const choice = () => ({ dawn: pick.dawnOn ? pick.dawn : null, dusk: pick.duskOn ? pick.dusk : null, chat: pick.chat, kin: pick.kin, dm: pick.dm, forum: pick.forum });
 function nextBell() {
   const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), out = [];
   for (const k of ['dawn', 'dusk']) if (pick[k + 'On']) { const at = pick[k]; out.push({ k, at, tomorrow: at <= mins }); }
@@ -320,7 +321,7 @@ function changed() {
   st.className = 'hh-status'; st.textContent = 'Saving…';
   saveTimer = setTimeout(async () => {
     const c = choice(), status = () => $('hh-bell-body').querySelector('.hh-status');
-    if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm) { await b.turnOff(); paintBell(); status().textContent = 'Nothing is chosen, so the Bell is quiet now.'; return; }
+    if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm && !c.forum) { await b.turnOff(); paintBell(); status().textContent = 'Nothing is chosen, so the Bell is quiet now.'; return; }
     try { await b.turnOn(c); status().textContent = 'Saved.'; } catch (e) { status().className = 'hh-status warn'; status().textContent = e.message || 'That didn’t save. Try again in a moment.'; }
   }, 600);
 }
@@ -348,7 +349,7 @@ function paintBell({ keepOpen = false } = {}) {
       try {
         if (v) {
           const c = choice();
-          if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm) throw new Error('Choose at least one thing for the Bell to ring for.');
+          if (c.dawn == null && c.dusk == null && !c.chat.length && !c.kin && !c.dm && !c.forum) throw new Error('Choose at least one thing for the Bell to ring for.');
           await b.turnOn(c); paintBell(); $('hh-bell-body').querySelector('.hh-status').textContent = 'The Bell is on. A small hello is on its way.';
         } else { await b.turnOff(); paintBell(); $('hh-bell-body').querySelector('.hh-status').textContent = 'The Bell is quiet. It won’t ring until you turn it on again.'; }
       } catch (e) { paintBell(); const x = $('hh-bell-body').querySelector('.hh-status'); x.className = 'hh-status warn'; x.textContent = e.message || 'The Bell couldn’t be set just now.'; }
@@ -366,6 +367,9 @@ function paintBell({ keepOpen = false } = {}) {
   parts.push(h('div.hh-row' + (pick.dm ? '' : '.off'), h('div.hh-row-main',
     h('div', h('b', { text: 'When a friend writes to me' }), h('small', { text: joined ? 'Only friends you’ve both said yes to. Their name, never the words.' : 'Make your place in the Garden first.' })),
     sw('hb-dm', 'When a friend writes to me', pick.dm, { disabled: locked || !joined, onchange: (v) => { pick.dm = v; changed(); } }))));
+  parts.push(h('div.hh-row' + (pick.forum ? '' : '.off'), h('div.hh-row-main',
+    h('div', h('b', { text: 'When someone answers me in the forum' }), h('small', { text: joined ? 'An answer to your topic, or to something you wrote there.' : 'Make your place in the Garden first.' })),
+    sw('hb-forum', 'When someone answers me in the forum', pick.forum, { disabled: locked || !joined, onchange: (v) => { pick.forum = v; changed(); } }))));
   if (fams.length) parts.push(h('div.hh-row' + (pick.kin ? '' : '.off'), h('div.hh-row-main',
     h('div', h('b', { text: `Notes from ${fams.map((x) => x.name).join(' and ')}` }), h('small.ai', { text: '✦ When your AI familiar leaves you a note.' })),
     sw('hb-kin', 'Notes from your AI familiar', pick.kin, { disabled: locked, onchange: (v) => { pick.kin = v; changed(); } }))));

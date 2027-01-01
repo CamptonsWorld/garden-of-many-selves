@@ -12,7 +12,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
 - `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
-  `test/photos.test.mjs`: pretend visitors. `npm install`,
+  `test/photos.test.mjs`, `test/forum.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -85,6 +85,16 @@ its `key`; chat.html and AI familiars get neither.
 **Voice relay (optional).** Without it, some connections fail on strict office or phone networks, and the people in a
 voice can see each other's internet address. With the Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare
 Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voice goes through the relay, still sealed.
+
+## The Forum
+`src/forum.js`, one Durable Object with everything in it. Reading is open; writing is signed with the profile's key. The list of addresses is at the top of the file.
+- **Keepers** are named by public key in `KEEPERS` (`wrangler.jsonc`, separated by commas). Someone who has joined opens `forum.html?keeper`, taps *Copy my keeper
+  code* and sends it to whoever edits the file. It is a public key, so it is safe in the repository. A keeper can leave, remove, pin, close, move, or ask someone to rest.
+- **Reports**: three people from three places hide a post; its writer rests 24 hours. A post a keeper has put back stays.
+- **Limits** per person and per place, so one person can't fill it. A place is a salted hash of the internet address that changes daily; addresses are never stored.
+- **Taken back** means the words and the name are wiped from the database. Cloudflare can restore an object to any moment of the last 30 days, so its own backups
+  may hold them that long.
+- Posts stay until their writer or a keeper takes them down. On Cloudflare's free plan, requests and storage are shared with the rest of the room server.
 
 ## Friends, friend links and private chats
 

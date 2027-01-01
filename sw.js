@@ -52,6 +52,13 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     url = `chat.html${handle || pub ? `?friend=${handle || pub}` : ''}`;
     tag = `dm-${handle || pub}`;
     await note({ k: 'dm', from, handle: handle || pub });
+  } else if (d.k === 'forum') {
+    const topic = /^[a-z0-9]{10}$/.test(d.topic || '') ? d.topic : '';
+    title = `${from} answered you`;
+    body = 'In the Garden Forum.';
+    url = `forum.html${topic ? `?t=${topic}` : ''}`;
+    tag = `forum-${topic}`;
+    await note({ k: 'forum', from, topic });
   } else if (d.k === 'kin') {
     title = `${from} left you a note`;
     body = '✦ AI familiar. Your hearth has it.';
@@ -63,7 +70,7 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
   }
   // (a light on the app's own icon when someone wrote; chat.js puts it out)
   if (d.k === 'chat' || d.k === 'dm') await self.navigator.setAppBadge?.().catch(() => {});
-  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' });
+  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' || d.k === 'forum' });
 })()));
 
 self.addEventListener('notificationclick', (e) => {
