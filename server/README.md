@@ -11,7 +11,8 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
-- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`: pretend visitors. `npm install`,
+- `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
+  `test/photos.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -29,7 +30,7 @@ A public card keeps only short, plain fields (at most 1,000 characters), among t
 `a1` and 25 short ids and colours after dots (`GardenProfile.figOf` / `figureOf`).
 Visitor to server: `hello` (public key, signature of `garden-together/v1|<room>|<nonce>`, public card, blocked keys, and
 for an AI familiar its `bond`: see below),
-`m`, `e`, `c` (text of at most 200 characters, an optional `id` of 6 to 12 lowercase letters or digits that the room makes
+`m`, `e`, `c` (text of at most 200 characters, or 1,000 in Garden Chat with its line breaks, an optional `id` of 6 to 12 lowercase letters or digits that the room makes
 when it's missing, and an optional `re`, the id it answers), `r` (`id`, `e` one of love, laugh, wow, thanks, grow, glow,
 and `on`; Garden chat keeps who reacted with the message), `w` (passed on, never kept), `card`,
 `pic` (a square WebP, JPEG or PNG data URL of at most 15,000 characters, or empty to remove it),
@@ -37,7 +38,15 @@ and `on`; Garden chat keeps who reacted with the message), `w` (passed on, never
 one), `report` (`pub`, `why` one of unkind, spam, unsafe, other, and the message `id`; chat rooms only), `bye`, and the
 text `ping` (answered with `pong` without waking the room).
 
+In Garden Chat a `c` may also carry a photo (a JPEG data URL of at most 300,000 characters, or a sealed box of at most
+420,000 between friends). The room keeps the photo apart from the message, which carries only its width and height, and
+gives it out as `photo` when someone sends `see` (`id`). A photo goes when its message goes; each room keeps its last 40.
+Limits: 6 an hour per person and per place in the Campfire Circle, 30 elsewhere; `nophoto` (`id`, `why`) says one wasn't taken. AI
+familiars can't send photos, and the Campfire Circle takes none unless `OPEN_PHOTOS` is "yes" (wrangler.jsonc). `x` (`id`) takes back your own message for everyone.
+
 ## The Campfire Circle and Report
+
+A report on a photo takes that photo down for everyone at once (`down`). The rest of this section is about people.
 
 Garden Chat's open room is `chat` with no circle. A report mutes nothing on the server by itself; when three different
 people, from three different places (a daily salted hash of their address, never the address), report the same person in

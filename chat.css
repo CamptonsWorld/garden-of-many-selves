@@ -284,3 +284,25 @@ html.g-embedded body.gc>header{display:none!important}
 html.g-embedded #gc-main{width:100%;padding:0;min-height:0}
 html.g-embedded #gc-main:has(>#gc-gate:not([hidden])){padding:12px;min-height:100svh}
 html.g-embedded .gc-app{border:0;border-radius:0;box-shadow:none}
+
+/* ---- links and photos ---- */
+.gc-text{white-space:pre-wrap}
+.gc a.gc-url{color:#fbe7b4;text-decoration:underline;text-decoration-color:rgba(251,231,180,.5);text-underline-offset:3px;word-break:break-word}
+.gc a.gc-url:hover{text-decoration-color:currentColor}
+.gc-menu-where{max-width:250px;margin:0;padding:2px 12px 8px;font:15px/1.4 var(--g-text,serif);color:var(--soft)}
+.gc-menu-where b{display:block;font:600 17px/1.4 var(--g-text,serif);color:#fff7e2;overflow-wrap:anywhere}
+.gc .gc-msgmenu a.gc-menu-item{text-decoration:none;box-sizing:border-box}
+.gc-bubble.pic{padding:5px 5px 7px}
+.gc-bubble.pic .gc-text{display:block;padding:6px 6px 0}
+.gc-bubble.pic .gc-pad{float:right}
+.gc-photo{display:grid;place-content:center;justify-items:center;gap:8px;max-width:100%;min-height:60px;padding:0;border:0;border-radius:11px;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(233,201,131,.1) 0 12px,rgba(233,201,131,.05) 12px 24px),#12261e;color:#e9c983;font:15px/1.35 var(--g-text,serif);cursor:pointer}
+.gc-photo span{max-width:15em;padding:0 12px;text-align:center}
+.gc-photo.there{display:block;background:#0b1a14;cursor:zoom-in}
+.gc-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.gc-photo:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+.gc-nophoto{padding:10px 12px;border-radius:11px;background:rgba(3,9,7,.35);color:#bfb6a1;font:italic 15px/1.4 var(--g-text,serif)}
+.gc-shot img{flex:none;width:44px;height:44px;object-fit:cover;border-radius:8px}
+.gc-big{max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;padding:16px;box-sizing:border-box;border:0;background:rgba(3,9,7,.94);cursor:zoom-out}
+.gc-big[open]{display:grid;place-items:center}
+.gc-big img{max-width:100%;max-height:calc(100dvh - 32px);border-radius:10px}
+.gc-big .gc-icon{position:fixed;top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:#12261e}

@@ -1,7 +1,18 @@
 # State of the Garden
 
-**1 Jan 2027 · Garden Chat is the main chat, in place of Telegram (into `dev`, for review).** Decided by the team.
-- **A Chat button in the top bar of every painted page**, and a Chat link on the small story scenes. On a wide screen the chat opens beside
+**1 Jan 2027 · Garden Chat can do what the Telegram group did (live, PR 70).** Asked for by the team.
+- **Photos** in private circles and between friends, not in the open Campfire Circle until someone looks after it (decided by the team;
+  `OPEN_PHOTOS` in `server/wrangler.jsonc` turns them on there). They are made smaller and lose their location data in the browser before they're sent, and one
+  report takes one down for everyone. If they're turned on in the open circle, a stranger's photo is covered until you tap it, and a person
+  can send 6 an hour. Photos go when their message goes. Between friends they are sealed like the words.
+- **Links** can be tapped. In the Campfire Circle, a link out of the Garden from someone you haven't added asks first and names the site.
+- **Longer messages** (1,000 characters, with line breaks), and **Take back, for everyone** on anything you wrote.
+- **The Chat button** is now in every 3D place (it opens over the view) and on `creek`, `cove-sunday`, `mira` and `resources`.
+  `little-lanterns` and `herbarium` have none on purpose: they are for children, and the main chat is open to anyone. The team may decide otherwise.
+- Nobody looks over the main chat yet: reports are kept, but no person is named to read them. Not yet tried: a real phone, Safari.
+
+**1 Jan 2027 · Garden Chat is the main chat, in place of Telegram (live, PR 68).** Decided by the team.
+- **A Chat button in the shared top bar**, and a Chat link on the small story scenes. On a wide screen the chat opens beside
   the page you're on; on a phone it goes to `chat.html`. It is first in the Menu and first in "Make it yours" on the home page.
 - **One sign-in:** anyone who has joined with a name walks straight in. Someone new gives their name in the chat itself.
 - **A light on the button** when someone has written in the Campfire Circle since you last looked (`GET /chat`: a count and a time, never who or what).

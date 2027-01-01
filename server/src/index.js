@@ -33,7 +33,13 @@ const KEEP_LAST = 40, KEEP_HOURS = 6; // (Garden chat's memory, in its circles)
 // (the Campfire Circle is the Garden's main chat: it has more seats than a place to walk in, and remembers more, for longer)
 const MAIN = 'chat~open~', MAIN_LAST = 200, MAIN_DAYS = 30, MAIN_SIZE = 60;
 const DM_LAST = 200, DM_DAYS = 30; // (a private chat's memory: sealed boxes only)
-const BOX = /^[A-Za-z0-9_-]{24,1400}$/, HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,22}[a-z0-9]$/;
+const WORDS_MAX = 1000; // (a message in Garden Chat; in the places people walk, 200)
+// Photos in Garden Chat: made small by the browser that sends them, kept apart from the messages, and given only to whoever asks
+// to see one. They go with their message. In a private chat they are sealed, like the words.
+const SHOT = /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/, SHOT_BOX = /^[A-Za-z0-9_-]{24,}$/, SHOT_MAX = 300000, SHOT_BOX_MAX = 420000;
+const SHOTS_LAST = 40, SHOTS_HOUR = { main: 6, other: 30 }; // (how many a room holds, and how many someone may send in an hour)
+const KEPT_MAX = 1.4e6; // (a room's kept messages sit in one stored value, which may be 2 MB at most)
+const BOX = /^[A-Za-z0-9_-]{24,6000}$/, HANDLE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,22}[a-z0-9]$/;
 const RESERVED = new Set(['admin', 'administrator', 'all', 'api', 'campfire', 'claude', 'everyone', 'garden', 'gardener', 'help', 'lumina', 'me', 'mod', 'moderator', 'mods', 'nova', 'null', 'official', 'root', 'staff', 'support', 'system', 'team', 'undefined', 'you']);
 const KINDS = new Set(['friend', 'yes']), WHY = new Set(['unkind', 'spam', 'unsafe', 'other']);
 const HUSH_REPORTS = 3, HUSH_HOURS = 24;
@@ -49,7 +55,7 @@ const CAMS = 6; // (how many cameras at one fire: each is sent straight to every
 const VOICES = 10; // (how many can talk in one room: each browser sends its voice to every other)
 const NOTE_KINDS = new Set(['note', 'todo', 'choice']), NOTES_MAX = 200, NOTE_DAYS = 30, CARD_MAX = 6000, OUT_HOURS = 24;
 const GRACE = 10 * 60e3; // (how long an empty fire waits for someone whose line dropped, before its page is erased)
-const BIG = { fill: PIC_MAX, pic: PIC_MAX + 200, rtc: 32000, c: CARD_MAX * 1.5 }; // (messages that may be longer than 4000 characters)
+const BIG = { fill: PIC_MAX, pic: PIC_MAX + 200, rtc: 32000, c: SHOT_BOX_MAX + 9000 }; // (messages that may be longer than 4000 characters)
 const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }];
 const AGENTS = /^[A-Za-z0-9 .+-]{1,20}$/;
 const enc = new TextEncoder();
@@ -164,7 +170,7 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > PIC_MAX + 200) return ws.close(1009, 'too big');
+    if (typeof raw !== 'string' || raw.length > Math.max(...Object.values(BIG))) return ws.close(1009, 'too big');
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
     if (raw.length > (Object.hasOwn(BIG, msg?.t) ? BIG[msg.t] : 4000)) return ws.close(1009, 'too big');
@@ -249,11 +255,14 @@ export class Room extends DurableObject {
         if (!this.allow(ws, 'c', a.kp ? 3 : 6)) return send(ws, { t: 'slow' }); // (familiars speak a little more slowly than people)
         if (await this.hushed(ws, a)) return;
         if (a.room?.startsWith('dm~')) return this.sealed(ws, a, msg);
-        const text = String(msg.text ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+        const chat = a.room?.startsWith('chat~'), shot = chat && msg.photo ? await this.shot(ws, a, msg) : null;
+        if (shot === false) return;
+        const text = (chat ? wordsOf(msg.text, WORDS_MAX) : wordsOf(msg.text, 200).replace(/\n+/g, ' ')) || (shot ? 'A photo' : '');
         const card = !a.kp && isGroup(a.room) ? pageOf(msg.note) : null; // (a page of the group's notes, sent to its chat)
         if (!text) return;
         const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), text, at: Date.now() };
         if (card) out.note = card;
+        if (shot) out.photo = shot;
         if (MID.test(msg.re || '')) out.re = msg.re; // (a reply to an earlier message)
         this.pass(ws, a, out);
         const kept = { ...out, pub: a.pub, card: a.card, blocks: a.blocks || [], ...(a.kp ? { kp: a.kp } : {}) };
@@ -270,6 +279,20 @@ export class Room extends DurableObject {
         this.pass(ws, a, out);
         if (keeps(a.room) || a.room?.startsWith('dm~')) await this.react(out, a.room);
         return;
+      }
+      case 'see': { // a photo, for someone who wants to see it
+        if (!MID.test(msg.id || '') || !this.allow(ws, 'see', 40)) return;
+        const it = ((await this.ctx.storage.get('shots')) || []).find((x) => x.id === msg.id && !x.gone);
+        const data = it && !a.blocks?.includes(it.pub) && it.until > Date.now() ? await this.ctx.storage.get('shot:' + it.id) : null;
+        return send(ws, { t: 'photo', id: msg.id, data: data || '' });
+      }
+      case 'x': { // their own message, taken back for everyone
+        if (!MID.test(msg.id || '') || !this.allow(ws, 'x', 10)) return;
+        const list = await this.recent(a.room), left = list.filter((m) => m.id !== msg.id || m.pub !== a.pub);
+        if (left.length === list.length) return;
+        await this.ctx.storage.put('recent', left);
+        await this.letGo(left);
+        return this.all({ t: 'x', id: msg.id });
       }
       case 'w': { // they're writing a message (passed on, never kept)
         if (!this.allow(ws, 'w', 5) || (await this.hush(a.pub))) return;
@@ -347,6 +370,7 @@ export class Room extends DurableObject {
     const welcome = { t: 'welcome', you: me.s, peers, flow: (await this.ctx.storage.get('flow')) || null, now: Date.now(), size: this.seats(a.room), relay: !!(this.env.TURN_KEY_ID && this.env.TURN_KEY_API_TOKEN) };
     // (Garden chat: the last few messages, so someone arriving can catch up, without anyone they or the writer blocked)
     if (keeps(a.room) || pair) welcome.recent = (await this.recent(a.room)).filter((m) => !apart(me, m)).map(({ blocks: _, kp: __, long: ___, ...m }) => m);
+    if (a.room?.startsWith('chat~') || pair) welcome.chat = { words: WORDS_MAX, photos: !me.kp && !me.fire && this.photosIn(a.room) };
     if (isGroup(a.room)) {
       const got = await this.ctx.storage.get(['group', 'timer']);
       welcome.group = got.get('group') || null;
@@ -516,7 +540,7 @@ export class Room extends DurableObject {
   }
   /** The next time there is something to let go of. */
   async wake() {
-    const got = await this.ctx.storage.get(['touched', 'over']), at = [got.has('touched') && got.get('touched') + NOTE_DAYS * 864e5 + 60e3, got.get('over')].filter(Boolean);
+    const got = await this.ctx.storage.get(['touched', 'over', 'shots']), at = [...(got.get('shots') || []).map((x) => (x.gone ? x.at + 3600e3 : x.until) + 1000), got.has('touched') && got.get('touched') + NOTE_DAYS * 864e5 + 60e3, got.get('over')].filter(Boolean);
     if (at.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Math.min(...at)));
   }
   async alarm() {
@@ -528,6 +552,7 @@ export class Room extends DurableObject {
       await this.ctx.storage.delete(['notes', 'group', 'touched', ...outs].slice(0, 128));
       await this.tidy();
     }
+    await this.letGo();
     await this.wake();
   }
 
@@ -554,6 +579,7 @@ export class Room extends DurableObject {
     if (!BOX.test(msg.box || '')) return;
     const out = { t: 'c', s: a.s, id: MID.test(msg.id || '') ? msg.id : crypto.randomUUID().replace(/-/g, '').slice(0, 10), box: msg.box, at: Date.now() };
     if (MID.test(msg.re || '')) out.re = msg.re;
+    if (msg.photo) { const shot = await this.shot(ws, a, msg); if (!shot) return; out.photo = shot; }
     this.pass(ws, a, out);
     await this.keep({ ...out, pub: a.pub, card: a.card, blocks: a.blocks || [] }, a.room);
     const pair = (await this.ctx.storage.get('pair')) || [], other = pair.find((p) => p !== a.pub);
@@ -562,6 +588,35 @@ export class Room extends DurableObject {
       // (and their Garden Bell, if they asked to hear when a friend writes: only for friends, never with the words)
       if (note?.body?.friend) await this.ringFriend(a, other);
     }
+  }
+  /** Photos go in circles and between friends. The main chat takes them only when OPEN_PHOTOS is "yes" (wrangler.jsonc). */
+  photosIn(room) { return !room?.startsWith(MAIN) || this.env.OPEN_PHOTOS === 'yes'; }
+  /** A photo sent with a message: kept under the message's id, or refused (false) with the reason. */
+  async shot(ws, a, { id, photo }) {
+    const main = a.room.startsWith(MAIN), dm = a.room.startsWith('dm~'), no = (why) => { send(ws, { t: 'nophoto', id, why }); return false; };
+    const w = Math.round(Number(photo?.w)), h = Math.round(Number(photo?.h)), data = photo?.data;
+    if (!MID.test(id || '') || !(w > 0 && w <= 4000 && h > 0 && h <= 4000) || typeof data !== 'string') return no('photo');
+    if (dm ? data.length > SHOT_BOX_MAX || !SHOT_BOX.test(data) : data.length > SHOT_MAX || !SHOT.test(data)) return no('photo');
+    if (a.kp || a.fire || !this.photosIn(a.room)) return no('here'); // (AI familiars send words only, and a fire's page keeps none)
+    const now = Date.now(), list = (await this.ctx.storage.get('shots')) || [];
+    if (list.some((x) => x.id === id) || (await this.recent(a.room)).some((m) => m.id === id)) return no('photo');
+    // (in the main chat the count is for the place they write from as well, so a new name doesn't begin it again)
+    if (list.filter((x) => now - x.at < 3600e3 && (x.pub === a.pub || (main && a.from && x.from === a.from))).length >= (main ? SHOTS_HOUR.main : SHOTS_HOUR.other)) return no('many');
+    const hours = dm ? DM_DAYS * 24 : main ? MAIN_DAYS * 24 : KEEP_HOURS;
+    await this.ctx.storage.put({ ['shot:' + id]: data, shots: [...list, { id, pub: a.pub, from: a.from || '', at: now, until: now + hours * 3600e3 }] });
+    return { w, h, ...(photo.words === true ? { words: true } : {}) };
+  }
+  /** Photos whose message has gone, or whose time has, go too. (What was sent in the last hour is still counted.) */
+  async letGo(kept) {
+    const list = await this.ctx.storage.get('shots');
+    if (!list?.length) return;
+    const now = Date.now(), ids = new Set((kept || (await this.recent())).filter((m) => m.photo && !m.photo.down).map((m) => m.id));
+    const live = list.filter((x) => !x.gone && ids.has(x.id) && x.until > now).slice(-SHOTS_LAST), stay = new Set(live.map((x) => x.id));
+    const old = list.filter((x) => !x.gone && !stay.has(x.id)).map((x) => 'shot:' + x.id);
+    for (let i = 0; i < old.length; i += 128) await this.ctx.storage.delete(old.slice(i, i + 128));
+    const next = list.map((x) => (stay.has(x.id) ? x : { ...x, gone: true })).filter((x) => !x.gone || now - x.at < 3600e3);
+    if (next.length) await this.ctx.storage.put('shots', next); else await this.ctx.storage.delete('shots');
+    await this.wake();
   }
   async ringFriend(a, to) {
     if (!this.env.BELL) return;
@@ -593,13 +648,21 @@ export class Room extends DurableObject {
     const them = this.people().find(([, b]) => b.pub === msg.pub)?.[1]?.card;
     const book = (await this.ctx.storage.get('report-book')) || [];
     await this.ctx.storage.put('report-book', [...book, { pub: msg.pub, name: them?.name || '', by: a.pub, why: msg.why, said: said.slice(0, 200), at: now }].slice(-100));
+    // (a photo someone reports comes down for everyone at once: nobody should have to wait for three people)
+    const kept0 = await this.recent(a.room), pictured = MID.test(msg.id || '') && kept0.find((m) => m.id === msg.id && m.pub === msg.pub && m.photo && !m.photo.down);
+    if (pictured) {
+      pictured.photo = { ...pictured.photo, down: true };
+      await this.ctx.storage.put('recent', kept0);
+      await this.letGo(kept0);
+      this.all({ t: 'down', id: msg.id });
+    }
     send(ws, { t: 'reported', pub: msg.pub });
     const people = new Set(list.map((r) => r.by)), places = new Set(list.map((r) => r.from));
     if (people.size < HUSH_REPORTS || places.size < Math.min(HUSH_REPORTS, hushPlaces(this.env)) || (await this.hush(msg.pub))) return;
     const until = now + HUSH_HOURS * 3600e3;
     await this.ctx.storage.put('hush:' + msg.pub, until);
     const kept = await this.recent(a.room), left = kept.filter((m) => m.pub !== msg.pub);
-    if (left.length !== kept.length) await this.ctx.storage.put('recent', left);
+    if (left.length !== kept.length) { await this.ctx.storage.put('recent', left); await this.letGo(left); }
     this.unvoice(msg.pub);
     const group = await this.ctx.storage.get('group');
     if (group?.open && group.host === msg.pub) { await this.ctx.storage.put('group', { ...group, open: false }); this.all({ t: 'group', group: { ...group, open: false } }); await this.tell(a.room); }
@@ -632,7 +695,9 @@ export class Room extends DurableObject {
     const was = await this.recent(room), most = dm ? DM_LAST : main ? MAIN_LAST : room?.startsWith('kin~') ? KIN_LAST : KEEP_LAST;
     const all = [...was, m], words = new Set(all.filter((x) => !x.note).slice(-most)), notes = new Set(all.filter((x) => x.note).slice(-10));
     const list = all.filter((x) => words.has(x) || notes.has(x));
+    while (list.length > 1 && JSON.stringify(list).length > KEPT_MAX) list.splice(0, 10);
     await this.ctx.storage.put('recent', list);
+    await this.letGo(list);
     if (main) await this.touch(); // (so a month after the last words, they are let go even if nobody comes: see alarm)
     if (list.length <= was.length) await this.tidy(null, room); // (a message let go may have been the last one beside a picture)
   }
@@ -746,6 +811,8 @@ async function iceOf(env) {
   } catch (e) { console.error('turn', e?.message); }
   return { servers: STUN, relay: false };
 }
+/** Words as the chat passes them on: no hidden or control characters, and no more than one empty line together. */
+const wordsOf = (v, most) => String(v ?? '').slice(0, most * 4).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b\u200c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, most);
 /** A page of notes as it goes into the group's chat: a title and plain lines. */
 function pageOf(n) {
   if (!n || typeof n !== 'object' || typeof n.text !== 'string') return null;

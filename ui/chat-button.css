@@ -1,0 +1,26 @@
+/* Garden Chat beside any page (ui/chat-button.js): the light on its button, and the chat itself. Used by the painted pages and the 3D places. */
+.g-chat-btn{position:relative}
+.g-chat-dot{display:none;position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#f4b860;border:2px solid #0d1e17;box-shadow:0 0 10px #f4b860}
+.g-chat-btn.fresh .g-chat-dot{display:block}
+#g-chat{position:fixed;z-index:130;top:84px;right:16px;bottom:16px;width:min(410px,calc(100vw - 32px));display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#0b1a14;box-shadow:0 0 0 1px rgba(233,201,131,.3),0 30px 80px -20px #000;animation:g-chat-in .35s var(--g-ease,ease) both}
+@keyframes g-chat-in{from{opacity:0;transform:translateX(24px)}}
+.g-chat-bar{flex:none;display:flex;align-items:center;gap:8px;height:50px;padding:0 8px 0 18px;border-bottom:1px solid rgba(233,201,131,.15);color:#fbe7b4}
+.g-chat-bar b{flex:1;font:600 1rem/1 var(--g-display,Cinzel,serif);letter-spacing:.07em}
+.g-chat-full{padding:8px 10px;color:#f3ecdc;font:var(--btn-small);text-decoration:none;border-radius:999px}
+.g-chat-full:hover{color:#fff8e4;background:rgba(255,240,200,.1)}
+.g-chat-x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.g-chat-x:hover{background:rgba(255,240,200,.1)}
+.g-chat-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+:is(.g-chat-full,.g-chat-x):focus-visible{outline:2px solid #f4d180}
+#g-chat iframe{flex:1;min-height:0;width:100%;border:0;background:#0b1a14}
+@media (prefers-reduced-motion:reduce){#g-chat{animation:none}}
+@media (max-width:899px){#g-chat{inset:0;width:auto;border-radius:0}}
+@media (max-width:899px){#g-chat iframe{padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}.g-chat-bar{padding-top:env(safe-area-inset-top);height:calc(50px + env(safe-area-inset-top));box-sizing:border-box}}
+/* in the 3D places: one more button in the corner row (or on its own, where a page has no row) */
+.g-chat-btn.in-3d{text-decoration:none;gap:.45em}
+.g-chat-btn.in-3d svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.g-chat-btn.in-3d[aria-expanded="true"]{background:#25543f;color:#fff3d6}
+.g-chat-btn.in-3d.alone{position:fixed;z-index:40;top:calc(14px + env(safe-area-inset-top));right:14px}
+.g-chat-btn.in-3d~*{flex:none}
+@media (max-width:700px){.g-chat-btn.in-3d{box-sizing:border-box;width:42px;min-width:42px;padding:0!important;justify-content:center}.g-chat-btn.in-3d span{display:none}}
+@media (max-width:385px){.hud-top:has(.hud-actions a[href*="#support"]) #waylinks.way-extra{top:calc(102px + env(safe-area-inset-top))!important}}

@@ -138,7 +138,7 @@ body:has(.paths:not([hidden])) .gg{opacity:0;visibility:hidden}/* the lantern st
  .place:has(.hud-top #waylinks) .line{top:calc(104px + env(safe-area-inset-top))}
  .place .hud-actions a[href*="from=oracle#reading"]{top:calc(56px + env(safe-area-inset-top));right:10px}
 }
-@media (max-width:385px){.place .hud-actions a[href*="from=oracle#reading"]{top:calc(98px + env(safe-area-inset-top))}}
+@media (max-width:480px){.place .hud-actions a[href*="from=oracle#reading"]{top:calc(98px + env(safe-area-inset-top))}}
 .seated .pile-label.walk-only{display:none}
 @media(max-width:385px){
  .place .hud-top:has(.garden-sound) .hud-title span{display:none}
