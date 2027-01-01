@@ -9,6 +9,8 @@ export const CATS = [
   ['home', 'Home comforts'], ['walls', 'On the walls'], ['kitchen', 'Kitchen & feasts'], ['craft', 'Music & making'], ['lights', 'Lights'], ['friends', 'Creatures'], ['wonders', 'Wonders'],
 ];
 /** Looks that run across the shelves, for choosing by feeling. A piece says which it belongs to with `looks`. */
+/** The thing on each shelf's tab. */
+export const FACES = { grow: 'poppies', trees: 'cherry', paths: 'stepping-path', water: 'pond', build: 'kit-window', seats: 'armchair', home: 'cosy-bed', walls: 'painting-library', kitchen: 'stove', craft: 'harp', lights: 'lantern', friends: 'stone-fox', wonders: 'balloon', lately: 'hourglass' };
 export const LOOKS = [['moon', 'Moonlit'], ['fairy', 'Fairy'], ['harvest', 'Harvest'], ['sea', 'Seaside'], ['tea', 'Tea party'], ['scholar', 'Scholar'], ['ruin', 'Old stone'], ['winter', 'Winter'], ['crystal', 'Crystal'], ['sky', 'Sky & clouds'], ['play', 'Play'], ['desert', 'Desert']];
 export const PIECES = [], BY_ID = {};
 /**

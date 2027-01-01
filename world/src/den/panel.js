@@ -13,7 +13,7 @@ import { ICON, seg } from './icons.js';
 import { createLook, dyes, patterns } from './look.js';
 import { createSheets } from './sheets.js';
 
-const LATELY = 'garden-den-lately-v1', FACE = { grow: 'poppies', trees: 'cherry', paths: 'stepping-path', water: 'pond', build: 'kit-wall', seats: 'armchair', home: 'cosy-bed', walls: 'painting-library', kitchen: 'stove', craft: 'harp', lights: 'lantern', friends: 'stone-fox', wonders: 'balloon' };
+const LATELY = 'garden-den-lately-v1';
 export function createPanel(den) {
   const { guest, coins, act } = den;
   const live = h('p.sr', { role: 'status' }), note = h('p.den-note', { role: 'status' });
@@ -52,7 +52,7 @@ export function createPanel(den) {
   let part = 'things', cat = 'grow', find = '', which = 'all';
   const parts = h('div.den-partsrow', { role: 'tablist', 'aria-label': 'The basket' }, PARTS.map(([id, name]) => h('button', { type: 'button', role: 'tab', 'data-part': id, onclick: () => { low(false); open(id); } }, name)));
   const seek = h('input.den-seek', { type: 'search', placeholder: 'Find a thing', 'aria-label': 'Find a thing', autocomplete: 'off' }); seek.addEventListener('input', () => { find = seek.value.trim().toLowerCase(); draw(); body.scrollTop = 0; }); seek.addEventListener('focus', () => low(false));
-  const tabs = h('div.den-tabs', { role: 'tablist', 'aria-label': 'Shelves' }, [...CATS, ['lately', 'Used lately']].map(([id, name]) => h('button.den-tab', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => { seek.value = find = ''; if (LOOKS.some(([l]) => l === which)) which = 'all'; cat = id; open('things'); } }, picture(FACE[id] ?? 'hourglass'), h('span', name))));
+  const tabs = h('div.den-tabs', { role: 'tablist', 'aria-label': 'Shelves' }, [...CATS, ['lately', 'Used lately']].map(([id, name]) => h('button.den-tab', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => { seek.value = find = ''; if (LOOKS.some(([l]) => l === which)) which = 'all'; cat = id; open('things'); } }, picture(`tab:${id}`), h('span', name))));
   const filters = h('div.den-filters', { role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ...(coins ? [['own', 'Mine already'], ['afford', 'Within my purse']] : []), ...LOOKS].map(([id, name]) => h('button.den-chip', { type: 'button', 'data-which': id, onclick: () => { which = id; draw(); body.scrollTop = 0; } }, name)));
   const body = h('div.den-body', { role: 'tabpanel', tabindex: '-1' }), tryBar = h('div.den-try', { hidden: true });
   const lowB = h('button.den-icon.den-low', { type: 'button', 'aria-label': 'Tuck the basket away', html: ICON.tuck, onclick: () => low(!panel.classList.contains('low')) });

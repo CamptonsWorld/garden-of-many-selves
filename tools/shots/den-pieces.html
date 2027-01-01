@@ -4,7 +4,7 @@
 <div id="g"></div>
 <script type="module">
 import * as THREE from '../../world/vendor/three/three.module.js';
-import { PIECES, BY_ID, shapes } from '../../world/src/den/index.js';
+import { PIECES, BY_ID, FACES, shapes } from '../../world/src/den/index.js';
 import { SETS } from '../../world/src/den/sets.js';
 import { dress } from '../../world/src/den/stage.js';
 import { HOMES, makeHome } from '../../world/src/den/homes.js';
@@ -19,7 +19,9 @@ scene.add(sun, fill, new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
 let busy = 0; const M = THREE.DefaultLoadingManager, { itemStart, itemEnd } = M; M.itemStart = (u) => { busy++; itemStart(u); }; M.itemEnd = (u) => { busy--; itemEnd(u); };
 const loaded = async () => { while (busy > 0) await new Promise((r) => setTimeout(r, 30)); };
 window.pieces = () => PIECES.map(({ id, cat, name, price }) => ({ id, cat, name, price }));
+window.faces = () => Object.keys(FACES).map((k) => `tab:${k}`);
 window.draw = async (id) => {
+  if (id.startsWith('tab:')) id = FACES[id.slice(4)];
   const p = BY_ID[id], s = shapes({ i: id }); let o, box = s.box.clone();
   if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
   else { o = dress(s); if (o.userData.tick) { o.userData.tick(0.6); o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m)); }); } }
