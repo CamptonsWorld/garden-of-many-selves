@@ -53,7 +53,7 @@ For `gather.html`. A group is a circle of Garden Chat (never the open room):
 - `group` `{ name, about, open }`: the first person in a new, empty circle may name it, and only they change it after. `out` `{ pub }`: they
   ask someone to leave for a day. `timer` `{ min }`.
 - A chat message may carry `note` `{ title, text }`, a page of notes. The room keeps the last ten for 30 days, because someone chose
-  to send them. A group's name goes 30 days after the last change (an alarm).
+  to send them. A group's name and maker go 30 days after anyone last came (an alarm).
 - `GET /party`: how many are at the open fire, and the open groups with people in them (name, line, code, how many; never who).
 - Being rested by reports also ends someone's voice there and takes their group off the Board.
 

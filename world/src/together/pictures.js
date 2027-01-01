@@ -70,7 +70,7 @@ export function createPictures({ stage, room, icon, onJoin, onStop, onRoom }) {
     const y = Math.max(head ? head.bottom : 0, view?.width && W0 < 700 ? view.bottom : 0) - box.top + 4, small = W < 700, n = gallery.hidden ? 0 : now.list.length, side = 14;
     let end = 0;
     if (now.screen) {
-      const tall = Math.max(120, (H - y) * (small ? 0.62 : 0.66)), ratio = film.videoWidth ? film.videoWidth / film.videoHeight : WIDE;
+      const tall = Math.max(120, (H - y) * (small ? 0.62 : 0.61)), ratio = film.videoWidth ? film.videoWidth / film.videoHeight : WIDE;
       let x = side, w = W - side * 2, top = y, high = tall;
       if (n && small) { const t = tiles(n, w, Math.min(58, tall * 0.3), 100); set(gallery, x, y, w, t.h * t.rows + GAP * (t.rows - 1)); gallery.style.setProperty('--w', `${t.w}px`); top = y + t.h * t.rows + GAP * t.rows; high = tall - (top - y); }
       else if (n) { // (beside the screen, in one column or two)

@@ -137,6 +137,7 @@ export async function createFireside({ stage, photoOf, onLost }) {
     rows.forEach((r, i) => {
       const cam = r.cam ? r.el.querySelector('.gp-cam').offsetWidth : 0, half = Math.max(r.wide || 60, cam) / 2, x = clamp(r.x, half + 6, W - over.right - half - 6); let y = Math.max(r.cam ? over.cam + 96 : over.above ? over.above + 34 : 112, r.y);
       for (let n = 0; n < 6; n++) { const hit = laid.find((q) => Math.abs(q.x - x) < q.half + half + 3 && y < q.y + 25 && y > q.y - q.high + 3); if (!hit) break; y = hit.y - hit.high + 2; }
+      if (over.above) y = Math.max(y, over.above + 32); // (never behind a shared screen)
       laid.push({ x, y, half, high: (r.el.querySelector('.gp-raised') ? 64 : 28) + (r.cam ? over.cam : 0), r });
       const st = r.el.style; st.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; st.zIndex = String(30 - i);
       st.setProperty('--bw', `${Math.round(r.high * 0.8)}px`); st.setProperty('--bh', `${Math.round(r.high)}px`); st.setProperty('--by', `${(r.y - y).toFixed(1)}px`); st.setProperty('--bx', `${(r.x - x).toFixed(1)}px`);

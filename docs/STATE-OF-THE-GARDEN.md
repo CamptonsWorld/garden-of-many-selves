@@ -9,7 +9,7 @@ copy of what was said for everyone, erasing afterwards, cameras, and a shared sc
   browser, the group's name, notes someone sent to the group chat (30 days), and anything reported.
 - **Cameras**: up to 6 at a fire, in a gallery by default or over each person's head. **One shared screen** hangs in the sky (computers can share, phones can watch).
   Cameras, screens and writing down are for groups, not the open Campfire Circle.
-- The page and the room server must go live together. Not yet tried: a real phone, Safari, Windows, two homes. See TECHNICAL "The Garden Party" and `server/README.md`.
+- A team can keep one link for every gathering (`&name=` in it names the fire again after a long quiet spell). Not yet tried: a real phone, Safari, Windows, two homes. See TECHNICAL "The Garden Party" and `server/README.md`.
 
 **31 Dec 2026 · What the Garden gives back (live, PR 60).** Asked for by the team: small, quiet ways through the Garden to
 its services, products, mission, giving jar and real-world work, with explainers and stock photographs.
