@@ -1,5 +1,13 @@
 # State of the Garden
 
+**1 Jan 2027 · Programs for creators (in a pull request, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
+with guides that open at each level.
+- `programs.html`: a free start and four programs (Seed, Root, Bloom, Grove), and a free page to fill in and print, *Five plain sentences*. What changes is in
+  `programs-data.js`. Each price is null and each `open` is false until the team settles them. Nothing links to the page yet.
+- `guide.html`: where someone with a private code reads their guides. The guides are **never kept in this repository**. They come from the team's private desk
+  (`window.GARDEN_DESK` in `desk-data.js`) as `POST /pass` and `POST /guide`. The code stays in the tab and never goes in an address.
+- The buttons go to `join-in.html`, the join form. Not yet tried: a real phone, Safari.
+
 **1 Jan 2027 · Take part, and the Garden's desk (on `dev`, not live).** Asked for by the team: one short form for creators, teachers, friends,
 land and gatherings, pages that explain what we're doing, and a private dashboard where AI sorts and a person approves.
 - **The pages**: `take-part.html` (eight ways in), `join-in.html` (the form: three short steps), `projects.html` (here now, being made, hoped for)
