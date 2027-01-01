@@ -18,10 +18,10 @@ own, and the easiest placing we can make. Everything is bought with gold coins o
 - How it works, how to add a piece and what is saved: `DEN-AND-COINS.md`. Not yet tried: a real phone, Safari, Windows.
 - Not built: friends in one den together, or gifts left in a den. Both need the room server.
 
-**1 Jan 2027 · Programs for creators (in a pull request, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
+**1 Jan 2027 · Programs for creators (on `dev`, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
 with guides that open at each level.
 - `programs.html`: a free start and four programs (Seed, Root, Bloom, Grove), and a free page to fill in and print, *Five plain sentences*. What changes is in
-  `programs-data.js`. Each price is null and each `open` is false until the team settles them. Nothing links to the page yet.
+  `programs-data.js`. The team chose the prices on 1 Jan 2027; each `open` stays false until a level may be sold. Nothing links to the page yet.
 - `guide.html`: where someone with a private code reads their guides. The guides are **never kept in this repository**. They come from the team's private desk
   (`window.GARDEN_DESK` in `desk-data.js`) as `POST /pass` and `POST /guide`. The code stays in the tab and never goes in an address.
 - The buttons go to `join-in.html`, the join form. Not yet tried: a real phone, Safari.
