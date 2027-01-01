@@ -41,8 +41,12 @@ function tabs(){
  document.body.append(nav);document.documentElement.classList.add("g-has-tabs");
  // (the keyboard needs the room while someone writes)
  const typing=e=>e?.matches?.('textarea,[contenteditable="true"],input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=file],[type=color])');
- addEventListener("focusin",e=>document.documentElement.classList.toggle("g-typing",!!typing(e.target)));
- addEventListener("focusout",()=>document.documentElement.classList.remove("g-typing"))}
+ /* the bar waits a moment before it comes back: a finger on "Post it" leaves the field first, and the bar mustn't slip in under that tap */
+ let back,held=false;
+ const bar=()=>{if(held)back=setTimeout(bar,120);else document.documentElement.classList.remove("g-typing")};
+ addEventListener("pointerdown",()=>{held=true},true);for(const k of ["pointerup","pointercancel"])addEventListener(k,()=>{held=false},true);
+ addEventListener("focusin",e=>{if(typing(e.target)){clearTimeout(back);document.documentElement.classList.add("g-typing")}});
+ addEventListener("focusout",()=>{clearTimeout(back);back=setTimeout(bar,120)})}
 
 /* ---- keeping it on the Home Screen ------------------------------------------------------------------------------------------- */
 let deferred=null,just=false;
