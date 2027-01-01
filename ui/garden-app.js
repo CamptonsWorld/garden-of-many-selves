@@ -35,14 +35,18 @@ function tabs(){
  // (the last tab is you, as the top bar has you: your picture, or Join)
  const paint=()=>{const p=me();you.href=asset(p?"profile.html":"first-steps.html");you.lastChild.textContent=p?"You":"Join";
   const f=p&&chip?.querySelector(".g-you-face");you.firstChild.replaceChildren();if(f)you.firstChild.append(f.cloneNode(true));else you.firstChild.innerHTML=svg(I.you)};
- const here=()=>{const at=page==="profile"||page==="first-steps"?"you":page==="map"&&location.hash&&location.hash!=="#map"?"":page;
+ const here=()=>{const at=page==="forum"?"chat":page==="profile"||page==="first-steps"?"you":page==="map"&&location.hash&&location.hash!=="#map"?"":page;
   for(const a of nav.children)if(a.dataset.tab===at)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")};
  paint();here();addEventListener("hashchange",here);if(chip)new MutationObserver(paint).observe(chip,{childList:true});
  document.body.append(nav);document.documentElement.classList.add("g-has-tabs");
  // (the keyboard needs the room while someone writes)
  const typing=e=>e?.matches?.('textarea,[contenteditable="true"],input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=file],[type=color])');
- addEventListener("focusin",e=>document.documentElement.classList.toggle("g-typing",!!typing(e.target)));
- addEventListener("focusout",()=>document.documentElement.classList.remove("g-typing"))}
+ /* the bar waits a moment before it comes back: a finger on "Post it" leaves the field first, and the bar mustn't slip in under that tap */
+ let back,held=false;
+ const bar=()=>{if(held)back=setTimeout(bar,120);else document.documentElement.classList.remove("g-typing")};
+ addEventListener("pointerdown",()=>{held=true},true);for(const k of ["pointerup","pointercancel"])addEventListener(k,()=>{held=false},true);
+ addEventListener("focusin",e=>{if(typing(e.target)){clearTimeout(back);document.documentElement.classList.add("g-typing")}});
+ addEventListener("focusout",()=>{clearTimeout(back);back=setTimeout(bar,120)})}
 
 /* ---- keeping it on the Home Screen ------------------------------------------------------------------------------------------- */
 let deferred=null,just=false;

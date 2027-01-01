@@ -1,5 +1,16 @@
 # State of the Garden
 
+**1 Jan 2027 · The Forum (waiting for a yes to go live).** Asked for by the team: a place where people can post and talk among themselves.
+- **`forum.html`**: topics and answers that stay, in seven areas (Say hello, Around the Garden, Practices and reflections, Things we make, For creators,
+  Gatherings, Ideas for the Garden). Search, reactions, follow, share, change and take back. Garden Chat stays the main chat: **Talk about it live** opens a
+  talk beside a topic in Garden Chat, and that talk leads back to the topic.
+- **Anyone can read; joining with a name lets you write.** Before the first post each person agrees to the house rules and says they are 18 or over (nothing checks it).
+- **No photos.** Links are welcome, and a link from someone you haven't added names the site before it opens.
+- **Reports**: three from different people in different places hide a post and rest its writer for a day, until a keeper has looked. Keepers have a page at
+  `forum.html?keeper`. **Nobody is named as a keeper yet**: until someone is, reports wait and a hidden post stays hidden.
+- Found in the chat list, the Menu, the home page, the footer and your profile. The Bell has a switch for answers, off until someone turns it on.
+- Not yet tried: a real phone, Safari. There is still no privacy page. Free server limits are in `server/README.md`.
+
 **1 Jan 2027 · Easy on a phone (waiting for a yes to go live).** Asked for by the team: easy to save to the Home Screen, chats
 that are easy to come back to, and simple navigation on phones.
 - **A bar at the bottom of every painted page** on phones: Map, Atlas, Chat, Tending and You (or Join). The top bar keeps the name, the sound
@@ -255,6 +266,7 @@ campaign are built but **parked** in `drafts/`.
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
 | **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
+| **The Forum** | Topics and answers that stay, reports and the keepers' page | `forum.*`, `forum-data.js` (the areas and the house rules), `server/src/forum.js` | `server/README.md`, TECHNICAL "The Forum" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
@@ -270,6 +282,7 @@ something visitors would care about goes live.
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room, the Garden's main chat.
   **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
+- **The Forum** = topics that stay (`forum.html`). **A topic**, its **answers**, an **area**. **A keeper** = a person who looks after the Forum.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
@@ -282,7 +295,7 @@ something visitors would care about goes live.
 Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
 `garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
-`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
+`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
 `garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-coins-v1`. (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
@@ -291,6 +304,7 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 ## Open
 
 **Decisions for the team**
+- Who looks after the Forum (at least one person; two is better), and who reads reports from the main chat.
 - Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor
   (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
 - Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
