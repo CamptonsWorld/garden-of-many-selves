@@ -77,12 +77,12 @@ export function connect({ base, place, circle = '', on, stay = false, hello = {}
     pics,
     /** Your profile changed: the room hears your new card (and picture, when that changed). */
     refresh() { if (send({ t: 'card', card: G.publicCard() })) sendPic(); },
-    /** Where you are now: { p: [x, y, z], r, a, k, v }. Sent when it changes, at most eight times a second. */
+    /** Where you are now: { p: [x, y, z], r, a, k, v } (v: how fast; sitting by a planet's lake, how full your breath is, 0 to 10). Sent when it changes, at most eight times a second. */
     move(at) {
       last = at;
       const now = performance.now() / 1000;
       if (now - lastSent < RATE) return;
-      if (sent && sent.a === at.a && sent.k === at.k && Math.abs(sent.r - at.r) < 0.02 && Math.hypot(sent.p[0] - at.p[0], sent.p[1] - at.p[1], sent.p[2] - at.p[2]) < 0.015) return;
+      if (sent && sent.a === at.a && sent.k === at.k && Math.abs(sent.r - at.r) < 0.02 && (at.a !== 'sit' || Math.abs((sent.v || 0) - (at.v || 0)) < 0.15) && Math.hypot(sent.p[0] - at.p[0], sent.p[1] - at.p[1], sent.p[2] - at.p[2]) < 0.015) return;
       if (send({ t: 'm', ...at })) { sent = at; lastSent = now; }
     },
     serverNow: () => Date.now() + offset,

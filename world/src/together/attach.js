@@ -2,7 +2,8 @@
 // attachValley (the Tree of Self); a new world can call window.GardenTogether.attach({...}) with the same things:
 //   id, name, scene, camera, lit (optional), ground(x, z), self() -> { p, r, a, v }, figure() -> her body or null,
 //   walk(on) to make her walk (optional), stand(x, z, yaw) to put her somewhere (optional), actions (an element for the button),
-//   flat (optional: a place without lamps, so Wardrobe figures get their light as paint)
+//   flat (optional: a place without lamps, so Wardrobe figures get their light as paint),
+//   world, wear (optional: a planet, where the ground turns under you; see people.js)
 // Nothing is sent until someone presses Walk together or opens a friend's invitation (?circle=), and then only their public
 // card and where they are.
 import * as THREE from '../../vendor/three/three.module.js';
@@ -99,7 +100,7 @@ export async function attach(o) {
   let voiceWord = '';
   const voice = createVoice({
     send: (m) => !!line?.send(m), quietFor: (pub) => { const p = G.profile(); return !!pub && (p?.muted.includes(pub) || p?.blocked.includes(pub)); },
-    onChange: () => paintVoice(), onTalk: (s, on) => people?.people.get(s)?.tag?.el.classList.toggle('talk', on),
+    onChange: () => paintVoice(), onTalk: (s, on) => people?.people.get(s)?.tag?.el.classList.toggle('speaking', on),
     onTrouble: (why, n) => { voiceWord = why === 'full' ? `${n} people are talking already. You can still write.` : why === 'mic-gone' ? 'Your microphone stopped, so you’re muted.' : 'Tap anywhere to hear the others.'; paintVoice(); },
   });
   async function speak(mic) {
@@ -246,7 +247,7 @@ export async function attach(o) {
   function start() {
     if (line) return;
     setLeft('');
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, world: o.world, wear: o.wear, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       voice.handle(type, m);
@@ -330,7 +331,15 @@ export async function attach(o) {
   if (base && G?.joined() && (readSettings().on || come)) start();
   else paintStatus('');
   if (base && G && come && !G.joined()) addEventListener('garden-profile', function joined() { if (!G.joined()) return; removeEventListener('garden-profile', joined); start(); });
-  const api = { start, stop, get line() { return line; }, get people() { return people$(); }, showPanel };
+  /** One tap to bring someone: a private circle if there is none yet, and its link, shared or copied ('shared', 'copied', 'no'). */
+  async function invite({ text = 'Come and walk in the Garden with me.' } = {}) {
+    if (!base || !G) return 'no';
+    if (!G.joined()) return new Promise((done) => G.openJoin({ onDone: async () => { start(); done(await invite({ text })); } }));
+    if (!circle) setCircle(newCircle());
+    if (!line) start();
+    return G.shareLink({ url: `${location.origin}${location.pathname}?circle=${circle}`, text });
+  }
+  const api = { start, stop, invite, /** Out of the voice, still here. */ hush: () => voice.leave(), get talking() { return voice.on; }, get line() { return line; }, get people() { return people$(); }, showPanel };
   window.GardenTogether = { ...window.GardenTogether, attach, current: api };
   return api;
 }
