@@ -390,9 +390,13 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 ## Garden Chat, friends and friend links (optional)
 - **chat.html** (chat.js, chat.css): the Campfire Circle (open to everyone, with Report), private circles by code, and
   sealed chats with friends. Rooms run on the room server in `server/` (Cloudflare), places `chat` and `dm`.
-- **The Chat button** (`Chat` in ui/garden-ui.js) is in every top bar. At 900px and wider it opens `chat.html?embed=1` in a frame beside the page;
+- **The Chat button** (ui/chat-button.js and .css; garden-ui.js puts the link in the top bar, and the 3D pages load the script themselves, which
+  adds the button to their corner row). In a 3D place it always opens over the view. On a painted page, at 900px and wider it opens `chat.html?embed=1` in a frame beside the page;
   otherwise it is a link (always so on chat.html and gather.html, since one person is in a room once). Its light compares `GET /chat` on the
   room server with `garden-chat-seen-v1`, which chat.js writes.
+- **Photos and links** (chat.js): `shrink` redraws a photo as a JPEG of at most 1280px, which drops its location data. A message carries only
+  the photo's size; the picture is asked for when it's to be seen (`see`). `pictureOf` and `leaving` cover photos and ask before outside links in
+  the Campfire Circle when the sender isn't a friend. Words are always set as text, and only `http(s)` addresses become links.
 - **Friend links**: `gardenofmanyselves.com/u/<name>` lands on 404.html, which forwards to `u.html?h=<name>` (u.js):
   someone's picture, name, colour and line, with Add friend, Say yes or Message. Your own page lets you copy, rename or
   take down your link; profile.html shows it too (profile-link.js). The directory keeps only that public card.

@@ -246,6 +246,7 @@ function hear(type, m) {
     case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; repaint(x.pub); } return; }
     case 'pic': repaint(m.pub); return;
     case 'c': { const x = people.get(m.s); if (x && !quiet(x.pub)) { message({ ...m, pub: x.pub, card: x.card }); wrote(m, x.pub, x.card); if (!m.note) bubble(m.s, m.text); } return; }
+    case 'x': [...$('gp-chat').children].find((li) => li.dataset.id === m.id)?.remove(); return;
     case 'e': { const x = people.get(m.s); if (x && !quiet(x.pub)) { float(m.s, GLYPH[m.e]); round?.gesture(m.s, m.e); } return; }
     case 'say': { const x = people.get(m.s); if (x && !quiet(x.pub) && MID.test(m.id || '') && typeof m.text === 'string') heardSaid({ id: m.id, pub: x.pub, by: nameOf(x.card), text: m.text, at: m.at, how: 'said' }); return; }
     case 'unsay': copy?.drop(m.id, m.pub); if (panel === 'words') paintWords(); return;
@@ -351,7 +352,7 @@ const top = document.querySelector('header.bar');
 if (top) new ResizeObserver(() => document.body.style.setProperty('--g-bar', `${Math.round(top.getBoundingClientRect().bottom)}px`)).observe(top);
 function repaint(pub) { for (const [s, el] of seats) if (el.dataset.pub === pub) el.children[1].replaceChildren(face(pub === me().pub ? G.publicCard() : people.get(s)?.card, pub, 84)); paintSeats(); if (panel === 'people') paintPeople(); }
 function float(s, glyph) { const el = seats.get(s); if (!el || !glyph) return; const f = h('span.gp-float', { text: glyph, 'aria-hidden': 'true' }); el.append(f); setTimeout(() => f.remove(), 2400); }
-function bubble(s, text) { const el = seats.get(s); if (!el) return; el.querySelector('.gp-word')?.remove(); const p = h('p.gp-word', { text, 'aria-hidden': 'true' }); el.append(p);
+function bubble(s, text) { if (text.length > 200) text = text.slice(0, 199) + '…'; const el = seats.get(s); if (!el) return; el.querySelector('.gp-word')?.remove(); const p = h('p.gp-word', { text, 'aria-hidden': 'true' }); el.append(p);
   // (kept inside the picture; the 3D view sees to its own)
   const r = p.getBoundingClientRect(), st = $('gp-stage').getBoundingClientRect(), off = Math.max(0, st.left + 8 - r.left) - Math.max(0, r.right - st.right + 8);
   if (off && document.body.dataset.look !== '3d') p.style.marginLeft = `${off}px`;

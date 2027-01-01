@@ -12,7 +12,8 @@ h1:focus{outline:none}
 #echo{color:#e4cbff;margin-bottom:1em}
 #actions{display:flex;flex-wrap:wrap;gap:10px}
 button,a{font:var(--btn-font);text-decoration:none;cursor:pointer;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:999px;min-height:46px;padding:.55em 1.25em;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
-#home{position:absolute;top:16px;left:16px;font:var(--btn-small);background:var(--btn-quiet);color:var(--btn-quiet-ink);box-shadow:var(--btn-soft);display:inline-flex;align-items:center;gap:.35em}
+#home,#chat{position:absolute;top:16px;left:16px;font:var(--btn-small);background:var(--btn-quiet);color:var(--btn-quiet-ink);box-shadow:var(--btn-soft);display:inline-flex;align-items:center;gap:.35em}
+#chat{left:auto;right:16px}
 #actions .primary{background:var(--btn-gold);color:var(--btn-gold-ink)}
 button:hover,a:hover{box-shadow:var(--btn-lit)}
 :focus-visible{outline:3px solid #edd6ff;outline-offset:3px}
@@ -24,7 +25,7 @@ main{display:flex;flex-direction:column}
 #painting{height:clamp(210px,43svh,69vw);position:relative}
 #story{flex:1;padding:20px}
 #card{padding:1em 0}
-#home{top:9px;left:9px}
+#home,#chat{top:9px;left:9px}#chat{left:auto;right:9px}
 }
 @media (prefers-reduced-motion:no-preference){
  @keyframes garden-arrival{from{opacity:.65}to{opacity:1}}
