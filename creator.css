@@ -1,5 +1,5 @@
 /* A creator's own page, and the founders page. Soft layers over the full-screen painting: no outlines, one gold button in a view. */
-body{margin:0;overflow-x:clip}
+body{margin:0}
 html.g main.c-page{max-width:1240px;margin:0 auto;padding:clamp(96px,13vh,140px) clamp(16px,4.5vw,56px) 110px}
 .c-page :is(ul,dl){list-style:none;margin:0;padding:0}
 .c-page p{margin:0;font:1.15rem/1.55 var(--g-text,var(--btn-face));color:#ece3cf}
@@ -55,3 +55,4 @@ html.g .c-founder h2{margin:0;font-size:2rem;color:var(--g-gold-hi)}
  .c-founder{align-items:flex-start;gap:18px;padding:22px 20px}
  .c-founder>img{width:76px}
 }
+@media (max-width:1420px){.c-page{overflow-x:clip}} /* the shade behind the words must not widen the page */
