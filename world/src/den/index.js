@@ -6,4 +6,7 @@ import './wonders.js';
 import './building.js';
 import './walls.js';
 import './rooms.js';
+import './gardens.js';
+import './marvels.js';
+import './ways.js';
 export * from './catalog.js';

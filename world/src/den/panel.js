@@ -13,7 +13,7 @@ import { ICON, seg } from './icons.js';
 import { createLook, dyes, patterns } from './look.js';
 import { createSheets } from './sheets.js';
 
-const LATELY = 'garden-den-lately-v1', FACE = { grow: 'poppies', trees: 'cherry', paths: 'stepping-path', water: 'pond', build: 'kit-wall', seats: 'armchair', home: 'cosy-bed', walls: 'painting-oak', kitchen: 'stove', craft: 'harp', lights: 'lantern', friends: 'stone-fox', wonders: 'balloon' };
+const LATELY = 'garden-den-lately-v1', FACE = { grow: 'poppies', trees: 'cherry', paths: 'stepping-path', water: 'pond', build: 'kit-wall', seats: 'armchair', home: 'cosy-bed', walls: 'painting-library', kitchen: 'stove', craft: 'harp', lights: 'lantern', friends: 'stone-fox', wonders: 'balloon' };
 export function createPanel(den) {
   const { guest, coins, act } = den;
   const live = h('p.sr', { role: 'status' }), note = h('p.den-note', { role: 'status' });

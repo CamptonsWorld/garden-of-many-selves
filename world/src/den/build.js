@@ -226,7 +226,7 @@ export class Build {
   puff(at, rad, n, c, { size = 0.22, key = 'spray', squash = 1, hang = 0 } = {}) {
     const r = this.r, k = this.deck(key), base = col(c), t = new THREE.Color(), d = V(), m = V();
     // a shaded heart behind the leaves, so a bush is never see-through
-    if (key === 'spray' && n > 24 && squash > 0.4) this.add('plain', new THREE.IcosahedronGeometry(rad * (rad > 0.8 ? 0.5 : 0.64), 2), dark(c, 0.6), at, null, [1, squash, 1], { vary: 0.4, foot: false });
+    if (key === 'spray' && n > 24 && squash > 0.4) this.add('plain', new THREE.IcosahedronGeometry(rad * (rad > 0.8 || size < 0.11 ? 0.5 : 0.64), 2), dark(c, 0.6), at, null, [1, squash, 1], { vary: 0.4, foot: false });
     for (let i = 0; i < n; i++) {
       d.set(r() - 0.5, r() - 0.45, r() - 0.5).normalize();
       const q = V(...at).add(V(d.x, d.y * squash, d.z).multiplyScalar(rad * (0.35 + 0.65 * Math.sqrt(r()))));
