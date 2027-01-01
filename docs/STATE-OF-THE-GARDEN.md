@@ -1,5 +1,16 @@
 # State of the Garden
 
+**1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
+- **One sky for everyone.** `lanterns.html` (painted) and the 3D island show the same lanterns and the same count. One lantern each a night, chosen from
+  six lights. The sky never says whose is whose, and what someone writes on theirs stays in their browser.
+- **When** is in `lantern-nights.json`: it opens 14:00 UTC on January 22, gathers at 02:00 UTC (7 pm Mountain Standard Time) and closes 24 hours after opening. The gathering time
+  is a proposal. Changing it means deploying the room server too, which a merge to `main` does.
+- **Before the night** the page counts down and lets you try a lantern only you see. **`lanterns.html?rehearse`** is a shared sky that is always open and forgets
+  within the hour: use it to rehearse, or as a demo link. In 3D: `world/index.html?out&rehearse`.
+- While a night is open the whole island is under a full moon, whatever hour each place keeps.
+- To settle before it goes live: the gathering time, who looks after the night (and a second person), Cloudflare's paid plan, Lumina's words
+  (none are on the page; a new line needs the team's yes and a clip). Not yet tried: a real phone, Safari, two homes, a real crowd.
+
 **1 Jan 2027 · Your den, built out (in a pull request into `dev`, not live).** Asked for by the team: far more things, deeper ways to make them your
 own, and the easiest placing we can make. Everything is bought with gold coins only.
 - 549 things (215 before), 20 homes, 10 places, bigger gardens, 20 ready-made corners, a building kit for a house of your own, own colours,
@@ -321,7 +332,7 @@ something visitors would care about goes live.
 `garden-profile-v1` (profile; an Ed25519 seed behind it, never shown) · `garden-character-v1` (character, familiar,
 Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
 `garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
-`garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` ·
+`garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` · `garden-lanterns-v1` ·
 `garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
 `garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the

@@ -146,7 +146,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
     l.target.position.copy(p); l.position.copy(p).addScaledVector(dir, far); l.target.updateMatrixWorld(); l.updateMatrixWorld(); l.shadow.needsUpdate = true;
   };
   const light = {
-    near, wide, fill, hemi, bright: 1, haze: 1, place: null, k: 0,
+    near, wide, fill, hemi, bright: 1, haze: 1, place: null, k: 0, /** The Night of Lanterns: the same night everywhere. */ night: false,
     /** Whether the shadows have been drawn yet: until then nothing in this paint can be. */
     get drawn() { return !!(near.shadow.map && wide.shadow.map); },
     /** Where you are decides the hour. `quick`: at once, not over a few seconds. */
@@ -155,7 +155,7 @@ export function createLight(scene, { phone = false, size = phone ? 1024 : 2048 }
       for (const w of WHERE) { const d = Math.hypot(at.x - w.x, at.z - w.z), e = ease((w.r + 11 - d) / 12); if (e > k) { k = e; best = w; } }
       k *= ease((30 - high) / 14);
       light.place = best && k > 0.02 ? best.id : null; light.k = k;
-      const a = LIST.garden, b = best ? LIST[best.id] : a, t = quick ? 1 : 1 - Math.exp(-dt / 1.1);
+      const a = light.night ? LIST.lanterns : LIST.garden, b = best && !light.night ? LIST[best.id] : a, t = quick ? 1 : 1 - Math.exp(-dt / 1.1);
       light.haze = 1 - 0.55 * ease((high - 4) / 14);   // (from the air you look over the mist, not through it)
       for (let i = 0; i < now.length; i++) { want[i] = lerp(a[i], b[i], k); now[i] = lerp(now[i], want[i], t); }
       read();

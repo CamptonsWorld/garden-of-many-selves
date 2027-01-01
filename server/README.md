@@ -12,7 +12,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
 - `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
-  `test/photos.test.mjs`, `test/forum.test.mjs`: pretend visitors. `npm install`,
+  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -85,6 +85,17 @@ its `key`; chat.html and AI familiars get neither.
 **Voice relay (optional).** Without it, some connections fail on strict office or phone networks, and the people in a
 voice can see each other's internet address. With the Worker secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare
 Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voice goes through the relay, still sealed.
+
+## The Night of Lanterns
+
+`src/lanterns.js`. Each night in `lantern-nights.json` (bundled at deploy, so a change to it needs a deploy) is a `Sky` object of its own.
+- `GET /lanterns?night=<id>&since=<n>`: `{ now, count, up: [[n, at, c]] }`, the lanterns after the nth, at most the last 400. Never whose.
+- `POST /lanterns` with `{ night, c }`, signed like a knock on a door with the path `/lanterns`: `{ ok, n, at }`, or an error: `already`, `wait`, `many`, `early`, `over`.
+- One a night for a key. Keys are free to make, so a connection may let 40 go in a day. To tell, it keeps a hash of the key and of the place, and erases
+  both an hour after the night closes. The colours and times stay.
+- `night=rehearsal` is always open: a key waits a minute between lanterns, and each is forgotten after an hour.
+- `LANTERN_TEST` (tests only) adds the nights `test-soon`, `test-open` and `test-over`. Against the live server the test uses the rehearsal sky only.
+- What it costs: about 240 looks an hour for each page that is open and in view.
 
 ## The Forum
 `src/forum.js`, one Durable Object with everything in it. Reading is open; writing is signed with the profile's key. The list of addresses is at the top of the file.

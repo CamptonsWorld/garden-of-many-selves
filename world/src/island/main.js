@@ -5,6 +5,7 @@
 //
 //   ?at=<place>  start on that place's path        &out  facing away from it, as if you had just stepped out
 //   ?out         before the great Tree's door, facing the garden        ?tour  the flying tour at once        &film  no buttons
+//   ?rehearse    the rehearsal sky of the Night of Lanterns (lanterns.js)
 //   ?shot, ?step for the tools: nothing moves until window.__isle.tick(seconds) says so (?shot with ?at or ?out is the
 //                view on arriving there, without her in it: the picture a doorway shows; ?shot=x,y,z,tx,ty,tz,fov is the island
 //                seen from x,y,z towards tx,ty,tz, and a y below 0 means that far above the ground)
@@ -23,6 +24,7 @@ import { createSpeedLines } from '../figure/flight/lines.js';
 import { createSounds } from '../valley/sounds.js';
 import { fetchCrate } from './crate.js';
 import { createLight, U } from './light.js';
+import { hangLanterns } from './lanterns.js';
 import { createGround, loadGround } from './ground.js';
 import { createClouds, createSky } from './sky.js';
 import { createSea } from './sea.js';
@@ -503,6 +505,8 @@ if (straight && !still) {
 }
 // (coming in over the water: the whale leaps beside her way, nearer the middle where the picture is narrow)
 if (state === 'rails') { rails(0); if (!shot) life.leap(...(innerHeight > innerWidth ? [-17, 121] : [-4, 124]), -2.2, 1.1); } else walk.follow(0.016);
+// (on a Night of Lanterns, or with ?rehearse: everyone's lanterns)
+const lanterns = shot ? null : hangLanterns({ scene, land, light, phone: gentle, film, where: () => (walk && state === 'walk' ? walk.walker : null) });
 camera.updateMatrixWorld();
 await stage(0.92, 'Mixing the paint');
 // (whoever arrives beside a place finds it whole)
@@ -510,7 +514,7 @@ if (state !== 'rails') await places.ready(camera.position, base);
 await finish.ready(scene, camera);
 tick(0.016); tick(0.016);
 await stage(1);
-window.__isle = { THREE, tick, coins, over, camera, renderer, scene, finish, light, land, places, plants, water, tree, bits, life, folk, U, top, get walk() { return walk; }, get pilot() { return pilot; }, get state() { return state; }, get trip() { return trip; }, get tourWay() { return (tourWay ??= tourLine({ land, top })); }, get whole() { return whole; }, coming, go, tour, sit, setOut, skip, enter, wayTo: (id) => wayTo(walk.walker.feet, id, { land, top }), offering, words };
+window.__isle = { THREE, tick, coins, over, camera, renderer, scene, finish, light, land, places, plants, water, tree, bits, life, folk, lanterns, U, top, get walk() { return walk; }, get pilot() { return pilot; }, get state() { return state; }, get trip() { return trip; }, get tourWay() { return (tourWay ??= tourLine({ land, top })); }, get whole() { return whole; }, coming, go, tour, sit, setOut, skip, enter, wayTo: (id) => wayTo(walk.walker.feet, id, { land, top }), offering, words };
 $('loading').classList.add('gone');
 setTimeout(() => $('loading').remove(), 1100);
 document.body.classList.add('ready');
