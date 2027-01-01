@@ -458,3 +458,8 @@ ui/world-tex.js is art/world.webp as base64; regenerate it if that painting chan
 
 All saved data (journal, flowers, quests, intentions, visited places) uses the same localStorage keys as
 before, so nothing a visitor saved is lost.
+
+## Creator programs (`programs.html`, `guide.html`)
+
+`programs.js` draws the levels from `programs-data.js` (`price`: null, 0 or a number; `from: true` and `per: "a quarter"` change how it reads). `guide.js` reads a
+guide in Markdown and draws only headings, lists, tick boxes, tables, quotes, bold, italics and https links, all as text, never as HTML. Both print on white paper.

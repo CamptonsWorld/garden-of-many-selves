@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Open the guides that came with your program.">
+<title>Your guides · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="programs.css">
+<script defer src="ui/garden-ui.js"></script><script defer src="desk-data.js"></script><script defer src="guide.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+</head>
+<body>
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="index.html">Home</a><a class="button" href="programs.html">Programs</a></nav></header>
+<main class="g-norev">
+<section class="b-gate" id="gate" aria-labelledby="gate-title">
+ <h1 id="gate-title">Open your guides</h1>
+ <p>Your code is in the message you got when your place was confirmed.</p>
+ <form id="gate-form"><label for="code">Your code</label><input id="code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="120" required><button class="button primary" type="submit">Open</button></form>
+ <p class="b-say" id="say" role="status"></p>
+ <p>No code? <a href="programs.html">See what there is</a>, and start with what’s free.</p>
+</section>
+<div class="b-read g-noglass" id="read" hidden>
+ <aside class="b-side"><nav class="b-tabs" id="tabs" aria-label="Your guides"></nav><nav aria-label="In this guide"><ul class="b-toc" id="toc"></ul></nav><button class="button" type="button" id="print">Print</button><button class="button" type="button" id="close">Close my guides</button></aside>
+ <div class="b-paper" id="paper" role="article" aria-label="Your guide" tabindex="-1"></div>
+</div>
+</main>
+</body>
+</html>
