@@ -1,0 +1,71 @@
+# The team's test copy of the Garden: everything on dev, at its own address with rooms, a desk and storage of its own (tools/test-site/).
+# It goes up again after every change to dev. It never touches the live site, the live rooms or anything they keep.
+# It uses the two Cloudflare secrets that together.yml uses, and one more that a person chooses:
+#   TEST_SITE_PASSWORD   20 letters or more. Asked at the door of the test site, and the setup code of the test desk.
+#                        Without it the site is open to anyone with its address, and nobody can set up the test desk.
+name: Team test site
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    paths: ['tools/test-site/**', '.github/workflows/test-site.yml']
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency:
+  group: garden-test-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Make the copy, and check that no live address is left in it
+        run: node tools/test-site/build.mjs
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORD: ${{ secrets.TEST_SITE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci --prefix server
+      - run: node tools/test-site/build.mjs
+      - name: Put up the rooms, the desk and the site
+        run: |
+          W="$PWD/server/node_modules/.bin/wrangler"; V="VERSION:${GITHUB_SHA::7}"
+          if [ -n "$WORD" ] && [ "${#WORD}" -lt 20 ]; then echo "::error title=Test site::TEST_SITE_PASSWORD needs 20 letters or more"; exit 1; fi
+          # (the rooms first: the desk is bound to them)
+          for part in server desk gate; do
+            cd "$GITHUB_WORKSPACE/.test-site/$part"
+            grep -qE '"name": "garden-(together-test|desk-test|test)"' wrangler.jsonc || { echo "::error::$part has lost its test name"; exit 1; }
+            "$W" deploy --var "$V"
+          done
+          if [ -n "$WORD" ]; then
+            cd "$GITHUB_WORKSPACE/.test-site/gate" && printf '%s' "$WORD" | "$W" secret put TEST_SITE_PASSWORD
+            cd "$GITHUB_WORKSPACE/.test-site/desk" && printf '%s' "$WORD" | "$W" secret put SETUP_CODE
+          else echo "::notice title=Test site::No TEST_SITE_PASSWORD yet, so the site is open to anyone with its address and the test desk can't be set up."; fi
+      - name: See that it answers, and only as a test
+        run: |
+          A=lensdesktop.workers.dev; V="${GITHUB_SHA::7}"
+          for n in garden-together-test garden-desk-test garden-test; do
+            ok=''; for i in $(seq 1 24); do curl -fsS "https://$n.$A/health" | grep -q "\"v\":\"$V\"" && { ok=1; break; }; sleep 5; done
+            [ -n "$ok" ] || { echo "::error title=Test site::$n did not answer as $V"; exit 1; }
+          done
+          curl -sSI "https://garden-test.$A/garden-data.js" | grep -i 'x-robots-tag: noindex'
+          [ "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Range: bytes=0-99' "https://garden-test.$A/world/places/crossing/lull.mp4")" = 206 ]
+          page=$(curl -sS -o /dev/null -w '%{http_code}' "https://garden-test.$A/chat.html"); [ "$page" = "$([ -n "$WORD" ] && echo 401 || echo 200)" ]
+          # pretend visitors try the test rooms, in a circle of their own
+          cd server && GARDEN_ROOMS="wss://garden-together-test.$A" GARDEN_ORIGIN="https://garden-test.$A" GARDEN_CIRCLE=deploy-check node test/rooms.test.mjs
+          echo "::notice title=Test site::$V is at https://garden-test.$A"
