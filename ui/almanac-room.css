@@ -19,6 +19,7 @@ html.g #g-stage .g-art{animation:none}
 .moonlight .place,.moonlight .label{display:inline-flex;align-items:center;gap:12px;min-height:32px;text-transform:uppercase;color:var(--gold);font:500 12px/1.4 var(--g-sans);letter-spacing:.2em;text-decoration:none}
 .moonlight .place:before,.moonlight .place:after{content:"";width:32px;height:1px;background:linear-gradient(90deg,transparent,#f8cf82)}
 .moonlight .place:after{transform:rotate(180deg)}
+html.g .moonlight h1{font-family:var(--g-display)!important;letter-spacing:.02em!important}
 html.g .moonlight h1,html.g .moonlight h2{font:400 clamp(41px,4.7vw,65px)/.98 var(--g-serif);letter-spacing:-.025em;color:var(--milk);text-wrap:balance;margin:9px auto 13px}
 html.g main.moonlight p{font:400 clamp(21px,1.85vw,26px)/1.32 var(--g-serif)!important;text-wrap:pretty;color:#fff3dc;max-width:35ch;margin:20px auto}
 html.g main.moonlight details p{font:400 16px/1.5 var(--g-sans)!important;max-width:none;color:#e8e6ed;margin:12px auto}

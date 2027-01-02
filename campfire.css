@@ -166,3 +166,4 @@ h2{font-size:clamp(2rem,3.7vw,2.7rem);text-wrap:balance}
 
 @media(min-width:751px) and (max-width:1100px){.actions nav{max-width:70vw;margin:auto}.actions nav button{padding:.6rem .76rem;line-height:1.15;text-wrap:balance}}
 @media(min-width:1101px) and (max-width:1260px){.actions nav button{padding-inline:1.15rem}}
+.camp-ways{display:flex;justify-content:center;gap:.35rem 1.4rem;flex-wrap:wrap}

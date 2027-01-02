@@ -69,6 +69,18 @@ first frame; other pages wait for `ui/garden-ui.js` to add it.
 `ui/garden-ui.js` gives opaque boxes the framed panel with corner flourishes; put `g-noglass` on a box that should stay plain.
 Check buttons at 100%, 125% and 150% zoom: thin lines and small capitals break up at the sizes in between.
 
+## One look on every page (2 Jan 2027)
+
+- **Letters.** Page titles, the wordmark and the small line above a title (the kicker) are Cinzel; page titles are weight 400. Everything else is EB Garamond. In `ui/garden-ui.css`,
+  `--g-serif` is EB Garamond and `--g-sans` is the same letters drawn 12% larger for small print ("Garden Small"). Don't add another typeface. `world/crossing.html` is the one exception.
+- **Story pages** don't load the shared top bar. They carry `<html class="story">` and load `ui/story.css` last. `st-ground` plus one of `st-pool`, `st-water`, `st-labyrinth`,
+  `st-moonlit`, `st-self`, `st-grove` on the body puts a dark painting behind. The emblem in their small row of links (`ui/compass.js`) goes home.
+- **A page with no painting of its own** takes `class="g-ground g-ground-library"` (or `-fire`, `-maze`, `-self`) on the body, from `ui/garden-ui.css`. Write a new one there, not as an
+  inline `url()`: a picture address inside a custom property is read from the style sheet's folder.
+- **Links in text** get their colour from `ui/garden-ui.css` unless a page sets one.
+- **Lumina on phones** checks what is under her when scrolling stops and gets `.g-lean` if it is a button or a field (`ui/garden-ui.js`).
+- **Gold** marks the one main action in a view. "Leave 3D" is `.gbtn quiet`.
+
 ## Your den and gold coins (23 Dec 2026)
 `world/den.html` is a 3D page of its own, built on the places' shared kit (paint, walking, companion, finish). Everything in it is made
 in code; its only pictures are the basket's, one sheet a shelf, fetched when the shelf opens (`world/places/den/pics/`). While nobody is decorating, what stands still is poured into a few

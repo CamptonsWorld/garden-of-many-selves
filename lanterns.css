@@ -11,7 +11,7 @@ html.g .ln :is(small,label,legend,b,p,li,a,textarea,span,div):not(.button){font-
 .ln-top{position:relative;max-width:38em}
 .ln-top::before{content:"";position:absolute;z-index:-1;inset:-30px -60px -44px;background:radial-gradient(closest-side,rgba(4,8,34,.74),rgba(4,8,34,.5) 60%,transparent);pointer-events:none}
 .ln-tag{display:inline-block;margin:0 0 10px;padding:5px 16px;border-radius:999px;background:rgba(8,14,50,.72);color:var(--pale)}
-html.g .ln-night h1{margin:0;font:600 clamp(2.3rem,6vw,4.4rem)/1.05 "EB Garamond",Georgia,serif;color:var(--pale);text-shadow:0 2px 26px rgba(4,8,34,.95);text-wrap:balance}
+html.g .ln-night h1{margin:0;font:400 clamp(2rem,5.2vw,3.9rem)/1.06 var(--g-display);letter-spacing:.02em;color:var(--pale);text-shadow:0 2px 26px rgba(4,8,34,.95);text-wrap:balance}
 .ln-lead{max-width:27em;margin:.6em auto .5em;font-size:clamp(1.18rem,1.7vw,1.4rem);line-height:1.38;text-shadow:0 1px 12px #040822,0 0 3px #040822;text-wrap:balance}
 .ln-when{margin:0;font-size:1.16rem;color:var(--pale);text-shadow:0 1px 12px #040822,0 0 3px #040822}
 .ln-dock{box-sizing:border-box;width:min(540px,100%);padding:20px clamp(16px,3vw,28px) 22px;border-radius:28px;background:rgba(7,13,44,.66);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:0 30px 70px -34px #000}

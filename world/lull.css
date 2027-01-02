@@ -3,7 +3,7 @@
 .lull #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 .lull #loading{background:radial-gradient(70% 60% at 50% 55%,rgba(112,64,200,.34),transparent 70%),#07051a}
 .lull .hud-top{z-index:12}
-.lull #loading h1,.ll-title h1{font:500 clamp(3.4rem,8vw,6rem)/1 var(--text);letter-spacing:0;color:var(--ink);text-shadow:none}
+.lull #loading h1,.ll-title h1{font:400 clamp(3.2rem,7.6vw,5.8rem)/1 var(--display);letter-spacing:.02em;color:var(--ink);text-shadow:none}
 .lull .hud-title span{font:500 1.1rem var(--text);letter-spacing:0}
 .lull .hud-actions{align-items:center}
 .ll-purse{display:flex;align-items:center;gap:7px;padding:0 14px 0 8px;min-height:44px;border-radius:22px;background:var(--night);color:var(--ink);font:500 1.15rem var(--text)}.ll-purse .gcoin{width:26px;height:26px}.ll-purse:empty{display:none}

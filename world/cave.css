@@ -43,7 +43,7 @@
 #pause #theme{color:#fac7b8;font-style:italic;margin:0}
 #prompt em{display:block;margin:.7rem 0;font-size:1.18rem;color:#ffe0ac}
 @media(pointer:coarse),(any-pointer:coarse){#stick{display:grid;place-items:center}}
-@media(max-width:799px){.rim h1{display:none}}
+@media(max-width:1179px){.rim h1{display:none}}
 @media(max-width:460px){
  .rim{left:7px;right:7px}.grotto .rim nav{gap:4px}
  .grotto .rim #home,.grotto .rim #help{padding:.4rem .64rem;font-size:.96rem}

@@ -7,8 +7,9 @@
 #waylinks.way-extra{position:fixed;top:calc(64px + env(safe-area-inset-top));left:15px;z-index:14;box-shadow:0 6px 18px #00120755}
 #waylinks.way-extra a{padding-inline:12px}
 #waylinks.way-extra a svg,#waylinks.way-extra .way-wide{display:none}
-#waylinks a.way-you{color:var(--btn-gold-ink,#2e1f0a);background:var(--btn-gold,#eecd89)}
-#waylinks a.way-you:is(:hover,:focus-visible){box-shadow:inset 0 0 0 99px rgba(255,255,255,.16)}
+/* (quiet, like its neighbours: the one gold button belongs to the page) */
+#waylinks a.way-you{color:#ffe7b0;background:rgba(255,236,190,.1)}
+#waylinks.way-extra a.way-home{padding:0 4px 0 6px}#waylinks .way-home img{display:block;width:26px;height:26px}
 .hud-top #waylinks.way-extra{position:static;order:1;align-self:center}
 .hud-top .hud-actions{order:2}
 body[data-stop=room-practice] #waylinks{top:8px;left:50%;transform:translateX(-50%)}
@@ -68,8 +69,8 @@ html.g .has-ways.g-topbar{gap:8px!important;background:linear-gradient(#071a14f7
  #threshold-links a{flex-direction:row;min-height:48px;gap:8px;font-size:1.0625rem;padding:4px;min-width:0;text-align:center}
  #threshold-links svg{width:19px;height:19px}
  .door .low{padding-bottom:20px}
- body:has(#main-door):not(.inside-grove) #g-lumina{bottom:auto;top:calc(94px + env(safe-area-inset-top))}
- body:has(#main-door) .g-lumi-btn{width:46px;height:46px}
+ body:has(#main-door):not(.inside-grove) #g-lumina{bottom:auto;top:calc(68px + env(safe-area-inset-top));right:12px}
+ html.g.g-has-tabs body:has(#main-door):not(.inside-grove) .g-lumi-btn{width:42px;height:42px}
  .t-top.has-ways{padding-top:12px}
  #my-journey b{font-size:17px}
 }

@@ -1,7 +1,9 @@
 /* Someone's page in the Garden (u.html, at /u/<name>): their plaque from profile.css, and a little more below it. */
 .uf-page{max-width:900px;margin:0 auto}
 .uf-card{animation:uf-rise .6s var(--g-ease,cubic-bezier(.2,.75,.2,1)) both}
-.uf-card.missing .pf-me{opacity:.5}
+.uf-card.missing .pf-me>.gk-av,.uf-card.missing .pf-me>.gk-av *{background-image:none}
+.uf-card.missing .pf-me>.gk-av{background:url(ui/emblem.svg) center/42% no-repeat,radial-gradient(circle at 50% 30%,#2b4a37,#10241c)!important}
+.uf-card.missing .pf-me>.gk-av>*{visibility:hidden}
 body.uf .uf-card h1{background:none;color:#fbe7b4}
 .uf-pr{display:inline-block;margin-left:8px;font-size:.85em;color:#cfc5ae;font-style:normal}
 .uf-link{color:#fbe7b4;overflow-wrap:anywhere}

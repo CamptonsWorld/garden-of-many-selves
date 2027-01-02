@@ -5,7 +5,7 @@ body.cove{margin:0;background:#0e201f;color:#fff2d4}
 .cove article{width:min(25rem,90vw);box-sizing:border-box;margin:6.5rem 5vw 4rem;padding:clamp(20px,2.5vw,40px);border:1px solid #d0b576a1;border-radius:8rem 8rem 1.5rem 1.5rem;box-shadow:0 6px 40px #040e17a8,inset 0 0 0 6px #12211e,inset 0 0 0 7px #c3ae784d;background:linear-gradient(150deg,#0b2926fa,#15192ef0);text-align:center;font:1.27rem/1.33 'EB Garamond',Georgia,serif}
 .cove article a{color:#ffe4ab}
 .cove article .map-home{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
-.cove article .tide{letter-spacing:.13em;text-transform:uppercase;color:#eec888;font-size:.81rem;margin:1.3rem 0 .5rem}
+.cove article .tide{font:600 .7rem/1.4 Cinzel,serif!important;letter-spacing:.2em;text-transform:uppercase;color:#eec888;margin:1.3rem 0 .5rem}
 .cove h1{font:500 clamp(2rem,3.45vw,3.3rem)/1.02 'EB Garamond',Georgia,serif;margin:.3em 0;color:#fff1d5}
 .cove #steps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .cove #steps :is(button,a){display:flex;align-items:center;justify-content:center;cursor:pointer;padding:.5em 1.35em;text-decoration:none;color:var(--btn-green-ink);background:var(--btn-green);border:0;border-radius:32px;font:var(--btn-font);min-height:48px;box-sizing:border-box;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}

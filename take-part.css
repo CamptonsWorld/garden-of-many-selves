@@ -28,7 +28,7 @@
 .tp .r-card p.tp-need{margin-top:-.3rem;color:#e4dcc9}
 .tp-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.tp-acts .button{margin:0}
 .tp-more{margin-top:clamp(18px,2vw,28px)}
-.tp .r-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tp .r-cards:not(:has(>:nth-child(4):last-child)){grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 
 /* the form */
 html.g body.ji{min-height:100svh;background:linear-gradient(180deg,rgba(5,11,9,.55),rgba(5,11,9,.82)),url(art/campfire-path.webp) 50% 50%/cover fixed #08120f!important}

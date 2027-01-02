@@ -11,9 +11,15 @@
 @font-face{font-family:"Cormorant";src:url(../vendor/fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../vendor/fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(../vendor/fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
-@font-face{font-family:"Inter";src:url(../vendor/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Inter";src:url(../vendor/fonts/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Inter";src:url(../vendor/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+/* the small print: the same letters, drawn a little larger so they read at the sizes set for it (it was Inter until 2 Jan 2027) */
+@font-face{font-family:"Garden Small";src:url(../vendor/fonts/eb-garamond-latin-400-normal.woff2) format("woff2");font-weight:400;size-adjust:112%;font-display:swap}
+@font-face{font-family:"Garden Small";src:url(../vendor/fonts/eb-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;size-adjust:112%;font-display:swap}
+@font-face{font-family:"Garden Small";src:url(../vendor/fonts/eb-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;size-adjust:112%;font-display:swap}
+@font-face{font-family:"Garden Small";src:url(../vendor/fonts/eb-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;size-adjust:112%;font-display:swap}
 
 :root{
  --g-night:#08120f;--g-deep:#0d1b16;--g-moss:#163126;--g-fern:#2b4a37;
@@ -21,8 +27,8 @@
  --g-line:rgba(233,201,131,.38);--g-line-soft:rgba(233,201,131,.18);
  --g-gold:#e9c983;--g-gold-hi:#fbe7b4;--g-ember:#f4b860;--g-cream:#fff6e3;--g-mist:#d9d2c0;--g-lilac:#d6c1f0;
  --g-display:"Cinzel","Trajan Pro",Georgia,serif;
- --g-serif:"Cormorant","Cormorant Garamond",Georgia,serif;
- --g-sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --g-serif:"EB Garamond",Georgia,serif;
+ --g-sans:"Garden Small","EB Garamond",Georgia,serif;
  --g-ease:cubic-bezier(.2,.75,.2,1);--g-ease-soft:cubic-bezier(.45,.05,.25,1);
  --g-r:18px;
 }
@@ -42,6 +48,8 @@ html.g-arrive body{animation:g-arrive .7s var(--g-ease) both}
 html.g *,html.g *::before,html.g *::after{box-sizing:border-box}
 html.g{background:var(--g-night);scrollbar-color:#e9c98355 transparent}
 html.g body{font-family:var(--g-sans);color:var(--g-cream);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* a link nobody dressed is still the Garden's, never the browser's blue */
+:where(html.g) a:where(:any-link){color:#ffe2a1;text-underline-offset:.2em}
 html.g h1{font-family:var(--g-display);font-weight:400;letter-spacing:.02em;line-height:1.04;color:var(--g-gold-hi);text-shadow:0 2px 24px #000a,0 0 40px #f4b86022;text-wrap:balance}
 html.g h2,html.g h3{font-family:var(--g-serif);font-weight:500;letter-spacing:.005em;color:var(--g-cream);text-wrap:balance}
 :where(html.g) :where(p,li,dd){text-wrap:pretty} /* no single word left alone on a last line */
@@ -150,6 +158,7 @@ html.g .g-card small{display:block;margin-top:3px;font:500 1rem/1.2 var(--btn-fa
 .g-lumi-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #f3d99acc;box-shadow:0 0 0 4px rgba(10,22,18,.6),0 0 30px 4px #c9b6ff55,0 10px 30px -8px #000;transition:transform .5s var(--g-ease)}
 .g-lumi-btn::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(from 0deg,transparent,#e9c98388,transparent 30%,#d6c1f088,transparent 60%,#e9c98366,transparent);animation:g-spin 9s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%,#000 66%,transparent 68%);mask:radial-gradient(circle,transparent 58%,#000 60%,#000 66%,transparent 68%)}
 .g-lumi-btn:hover img{transform:scale(1.06)}
+.g-lumi-btn.g-lean:not(:focus-visible){translate:calc(100% - 12px) 0;opacity:.8}.g-lumi-btn{transition:translate .35s var(--g-ease),opacity .35s}
 .g-lumi-btn .g-dot{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fffbe6,#f4b860);box-shadow:0 0 12px #f4b860;animation:g-pulse 2s ease-in-out infinite}
 @keyframes g-spin{to{transform:rotate(1turn)}}
 @keyframes g-pulse{50%{transform:scale(.7);opacity:.6}}
@@ -373,3 +382,9 @@ html.g :is(.g-topbar,.t-top) .g-chat-btn{height:40px;min-height:40px;padding:0 1
 @media (max-width:1050px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:40px;min-width:40px;padding:0!important;justify-content:center;border-radius:50%}html.g :is(.g-topbar,.t-top) .g-chat-btn .g-lbl{display:none}}
 @media (max-width:560px){html.g :is(.g-topbar,.t-top) .g-chat-btn{width:38px;min-width:38px;height:38px;min-height:38px}}
 @media (max-width:359px){html.g :is(.g-topbar,.t-top) :is(.g-chat-btn,.g-menu-btn){width:34px!important;min-width:34px!important}:is(.g-topbar,.t-top)>#waylinks a{padding:0 4px!important}}
+
+/* ---------- plain pages (the gate to the guides, privacy, a wrong address ...): a painting far back instead of a bare dark page.
+   <body class="... g-ground g-ground-library"> ---------- */
+.g-ground-library{--ground:url(../art/library-path.webp)}.g-ground-fire{--ground:url(../art/campfire-path.webp)}.g-ground-maze{--ground:url(../art/labyrinth-path.webp)}.g-ground-self{--ground:url(../art/self-path.webp)}
+html.g body.g-ground{background:none!important;position:relative;min-height:100svh}
+html.g body.g-ground::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,15,11,.66),rgba(6,15,11,.8) 50%,#08120f 100%),var(--ground,none) center/cover no-repeat,#08120f}

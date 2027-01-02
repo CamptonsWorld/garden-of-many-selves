@@ -132,3 +132,5 @@ body.reading :is(#g-lumina,#waylinks){display:none!important}
 }
 @media (max-width:400px){.st-top{gap:8px;padding-inline:14px}.story .button{padding-inline:14px}}
 @media (max-width:760px){.door h1{margin-top:112px}.journal-tab{padding:6px 14px 8px;font-size:1.04rem;max-width:20.5rem}}
+/* a soft shade behind the gold letters, so they read over the bright leaves in the arch */
+@media (max-width:760px){.door h1{background:radial-gradient(closest-side,rgba(5,14,12,.72),rgba(5,14,12,.42) 62%,transparent)}}

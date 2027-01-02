@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="story">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,7 +13,8 @@
 <script defer src="ui/paths.js"></script>
 <script defer src="campfire.js"></script>
 <link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
-<link rel="stylesheet" href="ui/cohesion-scenes.css"></head>
+<link rel="stylesheet" href="ui/cohesion-scenes.css"><link rel="stylesheet" href="ui/story.css">
+</head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -38,9 +39,9 @@
   <button id="quiet" class="control" aria-label="Hide controls and rest" aria-pressed="false" title="Hide controls and rest"><svg aria-hidden="true"><use href="#eye"/></svg></button>
  </header>
  <section class="invitation" aria-label="The night sky">
-  <p><a class="cohesion-trail" href="#camp-stroll">Illustrated lantern trail</a> &nbsp;·&nbsp; <a class="cohesion-trail" href="gather.html">Meet friends at the fire</a></p>
   <h1>The Campfire</h1>
   <p>Choose a constellation to meet the <em>Ancestors beyond the Ages</em></p>
+  <p class="camp-ways"><a class="cohesion-trail" href="#camp-stroll">Illustrated lantern trail</a><a class="cohesion-trail" href="gather.html">Meet friends at the fire</a></p>
  </section>
  <div class="stars" aria-label="Ancestors beyond the Ages" role="group">
   <button data-sky="0" aria-label="Meet the Weaver"><svg viewBox="0 0 148 95" aria-hidden="true"></svg><span>The Weaver</span></button>
