@@ -57,6 +57,10 @@ made on the site, with coins earned by doing things there.
 | Your character; your familiar's name; your first friend | 15; 10; 15 | once |
 | The lost coin in the den | 5 | one a day |
 | A lost coin on the island (the 3D Garden) | 3 | seven a day |
+| Find a place on Lull (`world/lull.html`) | 10 | each place once |
+| A lost coin on Lull | 3 | five a day |
+
+Finishing a place's task on Lull also puts one thing in the den, free (`gift` in `world/src/lull/places.js`).
 
 The everyday ones stop at 60 coins a day. Someone who already keeps things here is thanked for them once, with up to 300.
 Pieces cost 5 to 400, homes 40 to 200 (roomy 60, grand 120 more), places 60 to 160, bigger gardens 80 and 160, skies and weather 10 to 40. What is bought is owned for good, as
