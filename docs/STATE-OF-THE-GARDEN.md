@@ -1,15 +1,5 @@
 # State of the Garden
 
-**1 Jan 2027 · A first planet (in a pull request into `dev`, not live, linked from nowhere, noindex).** Asked for by the team: planets of people's own, with the same
-character, a suit and a ship. This is step one: one planet, one friend, one breath.
-- **`world/planet.html`** ("Little Blue Hour", a working name): see it from space, land, and walk right round it as your own figure in a glass garden suit.
-- **Breath Tide**: sit by the lake, hold to breathe in, let go to breathe out. The water answers, a friend's breath shows beside yours, and breaths
-  raise a bridge to the great tree. No scores, no camera, no health claims.
-- **Invite** makes a private circle and its link in one tap. Voice and Walk together are the Garden's own.
-- **Come back to Earth** stops everything and offers a grounding step and real support links.
-- To settle: its name, whether the telescope in the Star Observatory should open it, and what comes next (a planet each, a ship to fly, more practices).
-  Not yet tried: a real phone, Safari, two homes. Rules: `world/places/planet/design.md`.
-
 **1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
 - **One sky for everyone.** `lanterns.html` (painted) and the 3D island show the same lanterns and the same count. One lantern each a night, chosen from
   six lights. The sky never says whose is whose, and what someone writes on theirs stays in their browser.
@@ -306,7 +296,6 @@ campaign are built but **parked** in `drafts/`.
 | **The open books** | The book whose pages turn (opening and Atlas), the pop-up map, the wisp's tour, the home page's galleries | `ui/book.{js,css}`, `ui/popbook.{js,css}`, `ui/popup-pieces.js`, `ui/wisp.{js,css}`, `ui/gallery.{js,css}`, `art/book/`, `tools/book/` | TECHNICAL "The open books" |
 | **Lumina (guide, voice, intro)** | Her guide panel, Hush voice clips, welcome and intro, her 3D bust | `ui/garden-ui.js` (`SAY`, `WELCOME`), `ui/journey.js` (`lumina`, `mapSay`), `ui/voice/`, `ui/lumina3d.js`, `tools/lumina-voice/` | `ui/voice/README.md` |
 | **The 3D Garden** | The island (walk, fly, map, tour, coins), the Heart of the Tree hall, the 12 places, Fairy House, Heart Crystal Cave, sitting, walking as Lumina or yourself | `world/` (except the files below), `world/src/island/`, `world/src/places/*`; `world/island/` is made by `tools/island/` | `world/places/island/design.md`, `world/places/PLACES.md`, each `design.md` |
-| **The planet** | One small world past the telescope: walking on a ball, Breath Tide, the suit | `world/planet.{html,css}`, `world/src/planet/` | `world/places/planet/design.md`, TECHNICAL "A small planet" |
 | **Controls** | Touch stick, Interact/Jump/Fly/Sit/View buttons, keys (E, G/double Space, X, V, M) | `ui/garden-controls.{js,css}`, `world/src/lib/controls.js` | (in TECHNICAL) |
 | **You: profile and first steps** | Join with a name (`joinForm`, `openJoin`), share links (`shareLink`), Garden file save/load, picture or Join in every top bar, the sign-up path | `ui/src/garden-profile.js` → `ui/garden-profile.js` (esbuild bundle), `profile.*`, `first-steps.*` | TECHNICAL "first steps" |
 | **Your sheets** | Character, Daily Tending, Atlas; the Mirror Bower; familiars (garden friends) as low-poly figures | `character.*`, `tending.*`, `atlas*.{html,js}`, `ui/atlas.css`, `ui/sheets.css` (Character and Daily Tending), `ui/character-model.js` (`GardenCharacter`), `ui/garden-today.js`, `world/character.html`, `world/src/places/{character,familiar,critters}.js` | `world/places/character/design.md` |
@@ -346,7 +335,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` · `garden-lanterns-v1` ·
 `garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1` · `garden-planet-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
