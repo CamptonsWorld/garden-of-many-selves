@@ -86,7 +86,10 @@ const NAMED = { code: q.get('circle'), name: (q.get('name') || '').replace(/\s+/
 const linkName = () => (place?.code && place.code === NAMED.code ? NAMED.name : '');
 const title = () => (!place?.code ? 'The Campfire Circle' : group?.name || linkName() || settings().names?.[place.code] || 'Your group');
 const VIEW3D = new URLSearchParams(location.search).get('3d');
-const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?circle=' + place.code + (linkName() ? '&name=' + encodeURIComponent(linkName()).replace(/%20/g, '+') : '') : '?fire'}`;
+// (?sky=lull: this fire burns on Lull, world/lull.html, and nowhere else. &walk=x: the circle they were walking there in)
+const ON_LULL = q.get('sky') === 'lull', WALK = /^[a-z0-9-]{3,40}$/.test(q.get('walk') || '') ? q.get('walk') : '';
+const linkOf = () => `${location.origin}${location.pathname}${place.code ? '?circle=' + place.code + (linkName() ? '&name=' + encodeURIComponent(linkName()).replace(/%20/g, '+') : '') : '?fire'}${ON_LULL && place.code ? '&sky=lull' + (WALK ? '&walk=' + WALK : '') : ''}`;
+if (ON_LULL) { document.body.dataset.sky = 'lull'; const back = document.querySelector('.bar a[href="map.html"]'); back.href = `world/lull.html?at=fire${WALK ? `&circle=${WALK}` : ''}`; back.textContent = 'Back to Lull'; document.querySelector('.gp-paint').src = 'art/star-fire.webp'; }
 
 const voice = createVoice({
   send: (m) => !!line?.send(m), quietFor: quiet,
@@ -370,7 +373,8 @@ async function enter3d() {
   try {
     if (!made3d) {
       const { createFireside } = await import('./world/src/together/fireside.js');
-      made3d = await createFireside({ stage: $('gp-stage'), photoOf: (pub) => (pub === me()?.pub ? G.photo() : line?.pics.get(pub) || ''), onLost: () => { leave3d(); made3d = null; toast('The 3D view stopped, so here is the painted fire.'); } });
+      const place3d = ON_LULL ? (await import('./world/src/lull/starfire.js')).starPlace : undefined;
+      made3d = await createFireside({ place: place3d, stage: $('gp-stage'), photoOf: (pub) => (pub === me()?.pub ? G.photo() : line?.pics.get(pub) || ''), onLost: () => { leave3d(); made3d = null; toast('The 3D view stopped, so here is the painted fire.'); } });
     }
     if (!place || !line) return paintView();
     round = made3d; round.room(taken.above, taken.cam); paintSeats();
@@ -532,7 +536,7 @@ $('gp-invite').onclick = invite;
 /** An invitation in your private chat with a friend, sealed like any other message there (and their Garden Bell may ring). */
 async function tellFriend(f) {
   try {
-    const box = await G.sealFor(f.pub, `Come sit with us by the fire: ${title()} ${linkOf().split("&")[0]}`.slice(0, 200)), circle = await F.pairCode(me().pub, f.pub);
+    const box = await G.sealFor(f.pub, `Come sit with us by the fire: ${title()} ${linkOf().split("&")[0]}${ON_LULL ? "&sky=lull" : ""}`.slice(0, 200)), circle = await F.pairCode(me().pub, f.pub);
     return await new Promise((res) => {
       let l = null;
       const done = (ok) => { setTimeout(() => l?.close(), 500); res(ok); };
