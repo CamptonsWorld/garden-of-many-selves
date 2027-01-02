@@ -13,11 +13,12 @@
 //   GET  /forum/news?t                 when each of these topics was last answered (for the ones a browser follows)
 //   GET  /forum/faces?p                the photos of up to 20 people, kept apart because they are large
 //   POST /forum/post, /reply, /edit, /drop, /react, /report, /me, /forget          (signed)
-//   POST /forum/desk, /forum/keep      for the people who look after the forum: KEEPERS in wrangler.jsonc, public keys
+//   POST /forum/desk, /forum/keep      for moderators: people the team's desk let in (care.js), and KEEPERS in wrangler.jsonc, public keys
 //
 // Reports: three different people from three different places rest a post (nobody sees it) until a keeper has looked, and its
 // writer can't write for a day. A post a keeper has put back stays until a keeper takes it down.
 import { DurableObject } from 'cloudflare:workers';
+import { care } from './care.js';
 
 /** The areas (forum-data.js has their names and words for the page). */
 export const AREAS = new Set(['hello', 'garden', 'practice', 'making', 'creators', 'gather', 'ideas']);
@@ -53,6 +54,8 @@ export async function forum(request, env, url, cors, { signed, cardOf, placeOf, 
   const who = await signed(body, path, 60000); // (a long post, beside a card and a photo)
   if (!who) return reply({ error: 'not signed', status: 401 });
   const d = who.data, me = { pub: who.pub, place: (await placeOf(request)) || who.pub, keeper: keepers(env).has(who.pub) };
+  let mod = null; // (someone the team's desk made a moderator: care.js. Asked only where it matters)
+  if (['desk', 'keep', 'me', 'edit', 'reply'].includes(act)) { try { mod = await care(env).keeper(who.pub); } catch (e) { console.error('care', e?.message); } me.keeper ||= !!mod; }
   if ((act === 'desk' || act === 'keep') && !me.keeper) return reply({ error: 'keepers', status: 403 });
   if (act === 'post' || act === 'reply') {
     const card = cardOf(d.card, typeof d.card?.id === 'string' ? d.card.id : 'Visitor');
@@ -71,7 +74,13 @@ export async function forum(request, env, url, cors, { signed, cardOf, placeOf, 
     case 'me': return reply(await it.me(me));
     case 'forget': return reply(await it.forget(me));
     case 'desk': return reply(await it.desk());
-    case 'keep': return reply(await it.keep(me, { id: String(d.id || ''), pub: PUB.test(d.pub || '') ? d.pub : '', do: String(d.do || ''), area: AREAS.has(d.area) ? d.area : '', days: Number(d.days) || 0 }));
+    case 'keep': {
+      const x = { id: ID.test(d.id || '') ? d.id : '', pub: PUB.test(d.pub || '') ? d.pub : '', do: String(d.do || ''), area: AREAS.has(d.area) ? d.area : '', days: Number(d.days) || 0 }, rest = x.do === 'rest' || x.do === 'wake';
+      if (rest && (!x.pub || x.pub === me.pub)) return reply(no('who'));
+      // (by way of care.js, so it is written down and a rest counts in the open chats too)
+      const r = await care(env).act(mod?.name || 'A keeper of the forum', rest ? { do: x.do, pub: x.pub, days: x.days, name: WORD((await it.cards([x.pub]))[x.pub]?.name, 40) } : { do: 'forum', what: x.do, id: x.id, area: x.area });
+      return reply(r.error ? no(r.error, r.error === 'gone' ? 404 : 400) : r);
+    }
   }
 }
 const keepers = (env) => new Set(String(env.KEEPERS || '').split(',').map((s) => s.trim()).filter((s) => PUB.test(s)));
@@ -307,6 +316,7 @@ export class Forum extends DurableObject {
     return { ok: true, rested: true };
   }
   /** What waits for a keeper: reported posts with their words and why, and who is resting. */
+  waiting() { return this.one('SELECT COUNT(DISTINCT r.post) AS c FROM reports r JOIN posts p ON p.id = r.post').c; }
   desk() {
     const list = this.rows('SELECT p.*, r.c, r.whys, r.at AS told FROM (SELECT post, COUNT(*) AS c, GROUP_CONCAT(why) AS whys, MAX(at) AS at FROM reports GROUP BY post ORDER BY at DESC LIMIT 60) r JOIN posts p ON p.id = r.post ORDER BY p.state DESC, r.at DESC');
     const resting = this.rows('SELECT pub, card, rest FROM people WHERE rest > ? ORDER BY rest DESC LIMIT 60', Date.now());

@@ -36,7 +36,7 @@ input[type=date] { min-width: 0; }
 .row.end { justify-content: flex-end; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; align-items: end; }
 .stack { display: grid; gap: 14px; } .stack > * { min-width: 0; }
-.tight { gap: 4px; }
+.tight { gap: 4px 8px; }
 
 /* the frame */
 .frame { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100dvh; }
@@ -99,7 +99,7 @@ dialog .row { margin-top: 6px; }
   .frame { display: block; } .side { display: none; }
   main { padding: 22px 16px calc(104px + env(safe-area-inset-bottom)); }
   .door { padding-bottom: 40px; }
-  .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--deep); border-top: 1px solid var(--line-2); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--deep); border-top: 1px solid var(--line-2); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
   .tabs a { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 54px; color: var(--mist); text-decoration: none; font-size: .95rem; line-height: 1.2; border-radius: 12px; } .tabs a[aria-current] { color: var(--gold-hi); background: var(--moss); }
   .tabs .count { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 20px; padding: 0 5px; font-size: .85rem; margin: 0; }
   .card { padding: 17px 16px; } .item { padding: 12px 14px; }
@@ -108,3 +108,14 @@ dialog .row { margin-top: 6px; }
   .wide-table thead { display: none; } .wide-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; border-top: 1px solid var(--line); } .wide-table td { border: 0; padding: 1px 0; } .wide-table td.full { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* the Garden's own page: what is going on, reports and switches */
+.nums { display: flex; flex-wrap: wrap; gap: 8px 34px; margin-bottom: 28px; } .num-card { display: flex; align-items: baseline; gap: 8px; } .num-card b { font: 400 1.9rem/1 "Cinzel", serif; color: var(--gold-hi); font-variant-numeric: lining-nums; } .num-card span { color: var(--mist); }
+.frame main > .card { margin-bottom: 34px; }
+.quote { padding: 12px 16px; background: #0a1712; border-radius: 12px; }
+select.small { width: auto; max-width: 180px; }
+.flip { min-width: 74px; background: none; border: 1px solid var(--line-2); } .flip[aria-checked=true] { background: var(--gold); color: #23190a; border-color: transparent; }
+.row > .grow { min-width: 0; } .row > .grow:not(span) { flex-basis: 200px; }
+fieldset { border: 0; margin: 0; padding: 0; } legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.pick { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-weight: 400; margin: 0; cursor: pointer; } .pick + .pick { border-top: 1px solid var(--line); } .pick small { display: block; line-height: 1.35; }
+input[type=radio] { width: 24px; height: 24px; min-height: 0; accent-color: var(--gold); flex: none; margin: 2px 0 0; }

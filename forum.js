@@ -10,6 +10,7 @@ import * as F from './ui/friends.js';
 const G = window.GardenProfile, $ = (id) => document.getElementById(id), KEY = 'garden-forum-v1', ID = /^[a-z0-9]{10}$/, PUB = /^[A-Za-z0-9_-]{43}$/;
 const MAX = { title: 120, body: 5000, reply: 3000 };
 const REACTS = [['love', '💛', 'Love'], ['thanks', '🙏', 'Thank you'], ['grow', '🌱', 'Growing'], ['glow', '✨', 'Lovely'], ['laugh', '😂', 'Funny'], ['wow', '😮', 'Wow']];
+const BOARD = window.GARDEN_DESK || 'https://garden-desk.lensdesktop.workers.dev';
 const WHYS = [['unkind', 'Unkind or hurtful'], ['spam', 'Spam or adverts'], ['unsafe', 'Feels unsafe'], ['other', 'Something else']];
 const WHY = Object.fromEntries(WHYS);
 
@@ -229,6 +230,7 @@ async function list(now) {
   const tab = (sort, text) => h('a', { href: `forum.html?${new URLSearchParams({ ...(at.area ? { area: at.area } : {}), ...(sort === 'new' ? { sort } : {}) })}`.replace(/\?$/, ''), 'data-go': '', 'aria-current': at.sort === sort ? 'true' : null, text });
   const head = title(a ? a.name : 'Everything', h('nav.fo-tabs', { 'aria-label': 'Order' }, tab('talk', 'Latest answers'), tab('new', 'Newest topics'))), rows = h('ul.fo-list');
   if (a) head.append(h('p.fo-lead', { text: a.line }));
+  if (a?.id === 'creators') head.append(h('p.fo-lead', h('a', { href: 'chat.html?circle=cafe', target: '_top', text: 'Talk live in the Cosmic Cafe' }), ' or ', h('a', { href: 'creators.html', text: 'see your own page here' }), '.'));
   fill(head, waiting());
   const got = await get(`/forum/list?${q}`);
   if (!now()) return;
@@ -360,7 +362,7 @@ function menuButton(p, ctx, head = false) {
       !own ? item('Remove it for good', () => sure(p)) : null) : null);
   } }, icon('more'));
 }
-const sure = (p) => openSheet('Remove it for good?', h('p', { text: 'Its words go, for everyone. This can’t be undone.' }), h('div.fo-row', h('button.button', { type: 'button', text: 'Remove it', onclick: async () => { try { await post('/forum/keep', { id: p.id, do: 'remove' }); sheet.close(); toast('Removed.'); whoAmI(); show(); } catch (e) { toast(e.message); } } }), h('button.button.primary', { type: 'button', text: 'Leave it', onclick: () => sheet.close() })));
+const sure = (p) => openSheet('Remove it for good?', h('p', { text: 'Its words go, for everyone. This can’t be undone.' }), h('div.fo-row', h('button.button', { type: 'button', text: 'Remove it', onclick: async () => { try { await post('/forum/keep', { id: p.id, do: 'remove' }); sheet.close(); toast('Removed.'); whoAmI(); if (p.title && at.t) go('forum.html', { replace: true }); else show(); } catch (e) { toast(e.message); } } }), h('button.button.primary', { type: 'button', text: 'Leave it', onclick: () => sheet.close() })));
 function report(p) {
   openSheet('What’s wrong with it?', h('p', { text: 'Only the people who look after the forum see reports, and they don’t see who sent them. If three people report something, it’s put out of sight until someone has looked.' }),
     h('div.fo-stack', ...WHYS.map(([why, text]) => h('button.button', { type: 'button', text, onclick: async () => { try { await post('/forum/report', { id: p.id, why }); openSheet('Thank you', h('p', { text: 'Your report is in. If you’d rather not see this person here, you can hide what they write.' }), h('div.fo-row', h('button.button', { type: 'button', text: 'Hide what they write', onclick: () => { G.mute(p.pub, true, nameOf(people.get(p.pub))); sheet.close(); show(); } }), h('button.button.primary', { type: 'button', text: 'Done', onclick: () => { sheet.close(); show(); } }))); } catch (e) { toast(e.message); } } }))),
@@ -423,13 +425,13 @@ function answerBox(t, done) {
 
 // ---- the keepers' desk --------------------------------------------------------------------------------------------------------------------
 async function desk(now) {
-  const head = title('Looking after the forum'), p = me();
+  const head = [title('Looking after the forum'), h('p.fo-fine', 'Only the forum is here. ', h('a', { href: BOARD + '/#/garden', text: 'The team’s board' }), ' has the chats too, and a record of what was done.')], p = me();
   if (!p) return fill(head, empty('This page is for the people who look after the forum', 'Join first, then open it again.', h('button.button.primary', { type: 'button', text: 'Join the Garden', onclick: () => G.openJoin({ onDone: async () => { await whoAmI(); show(); } }) })));
   fill(head, waiting());
   let d; try { d = await post('/forum/desk'); } catch (e) {
     if (!now()) return;
     if (e.status !== 403) throw e;
-    return fill(head, empty('You don’t look after the forum yet', 'If the team has asked you to, copy your keeper code and send it to them. It isn’t a secret: it only tells the Garden which person is you. Once they’ve added it, this page opens in the browser you’re using now, and anywhere you’ve opened your Garden file.', h('button.button.primary', { type: 'button', text: 'Copy my keeper code', onclick: async () => { try { await navigator.clipboard.writeText(p.pub); toast('Copied. Send it to the team.'); } catch { openSheet('Your keeper code', h('p.fo-code', { text: p.pub })); } } })));
+    return fill(head, empty('You don’t look after the forum yet', 'Moderators are made on the team’s board. If you’re on the team, open it, go to The Garden and tie your Garden profile. Then this page opens for you here.', h('a.button.primary', { href: BOARD, text: 'Open the team’s board' })));
   }
   if (!now()) return;
   know(d.people); mine.waiting = d.reports.length; paintOwn();

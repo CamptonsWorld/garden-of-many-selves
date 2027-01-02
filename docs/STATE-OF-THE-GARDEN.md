@@ -1,5 +1,9 @@
 # State of the Garden
 
+**2 Jan 2027 · Business documents moved out (on `dev`).** Asked for by the team: business plans, product plans, roles, meeting notes and the parked shop and
+campaign pages now live in the team's private documents. Nothing on the site changed. If your branch still edits one of those files, leave it deleted
+here and give the change to the team. Older entries below may still name them.
+
 **2 Jan 2027 · The creators' side (on `dev`, not live).** Asked for by the team: a polished place for creators, a demo of how their work would fit in,
 pictures of what small businesses here could look like, and a chat of their own.
 - **`creators.html`** (in the Menu, and from `take-part.html`, `programs.html` and `projects.html`): how people find you, four ways to start, what we ask of each other.
@@ -7,7 +11,8 @@ pictures of what small businesses here could look like, and a chat of their own.
   goes. It stays in their browser (`garden-creator-demo-v1`). *Use this in the form* only fills the form's own draft; nothing is sent.
 - **`creator-samples.html`**: three made-up creators, drawn as animals so nobody takes them for real people, each marked Sample. All prices are examples; edit them in
   `creator-samples-data.js`. No real creator is shown until they say yes.
-- **The Cosmic Cafe** is one more open room in Garden Chat (`chat.html?circle=cafe`), not a second system. Anyone who has joined may come.
+- **The Cosmic Cafe** is one more open room in Garden Chat (`chat.html?circle=cafe`), not a second system. Anyone who has joined may come. It has its own row in the
+  chat list and its own welcome, no photos, the same reports and moderators as the Campfire Circle, and a link from the Forum’s For creators area.
 - Each picture says whether it can be used now, is being made, or is an idea. The directory of creators and cards beside places aren't built. Not yet tried: a real phone, Safari.
 
 **1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
@@ -36,6 +41,15 @@ with guides that open at each level.
   (`window.GARDEN_DESK` in `desk-data.js`) as `POST /pass` and `POST /guide`. The code stays in the tab and never goes in an address.
 - The buttons go to `join-in.html`, the join form. Not yet tried: a real phone, Safari.
 
+**2 Jan 2027 · One board for the whole Garden (on `dev`, not live).** Asked for by the team: admins and moderators for the chats and the Forum, one place to
+manage everything, and a link that gives someone access.
+- **The desk has a page called The Garden**: reports from Garden Chat and the Forum together, open chats, topics, groups at the fire, who is resting, switches
+  (pause the open chats, photos in them, the form) and a record of what was done. A new role, **Moderator**, sees only that.
+- **Team > Give someone access** makes a one-time link for a Moderator, Helper, Can approve or Admin. Taking someone off ends everything at once.
+- **`moderator.html`** ties a moderator's Garden profile to their place, so *Take down* and *Ask them to rest* are in the chats and the Forum. This replaces keeper codes.
+- **The Cosmic Cafe's room** is on the server (`chat.html?circle=cafe`), looked after like the Campfire Circle.
+- **Before it goes live**: what the desk needs below. The rooms (migration v7) go up first and the desk's workflow waits for them. Not tried on a real phone or Safari.
+
 **1 Jan 2027 · Take part, and the Garden's desk (on `dev`, not live).** Asked for by the team: one short form for creators, teachers, friends,
 land and gatherings, pages that explain what we're doing, and a private dashboard where AI sorts and a person approves.
 - **The pages**: `take-part.html` (eight ways in), `join-in.html` (the form: three short steps), `projects.html` (here now, being made, hoped for)
@@ -53,8 +67,8 @@ land and gatherings, pages that explain what we're doing, and a private dashboar
   talk beside a topic in Garden Chat, and that talk leads back to the topic.
 - **Anyone can read; joining with a name lets you write.** Before the first post each person agrees to the house rules and says they are 18 or over (nothing checks it).
 - **No photos.** Links are welcome, and a link from someone you haven't added names the site before it opens.
-- **Reports**: three from different people in different places hide a post and rest its writer for a day, until a keeper has looked. Keepers have a page at
-  `forum.html?keeper`. **Nobody is named as a keeper yet**: until someone is, reports wait and a hidden post stays hidden.
+- **Reports**: three from different people in different places hide a post and rest its writer for a day, until a moderator has looked, on the team's board or at
+  `forum.html?keeper`. **Until there is a moderator**, reports wait and a hidden post stays hidden.
 - Found in the chat list, the Menu, the home page, the footer and your profile. The Bell has a switch for answers, off until someone turns it on.
 - Not yet tried: a real phone, Safari. `privacy.html` covers it. Free server limits are in `server/README.md`.
 
@@ -196,7 +210,7 @@ decorate without end, showing everything they have made on the site, and coins f
 
 **23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
 order in which products open with little money up front, coins that become small store discounts, and ten website ideas. Decided so
-far: a flat packet each month and a bigger box each season. See `POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
+far: a flat packet each month and a bigger box each season. The plans are in the team's private documents; the website ideas are in `FEATURE-IDEAS.md`. Nothing on the site changed.
 
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
@@ -268,8 +282,8 @@ and you can walk into it: the **Heart of the Tree** hall, with signed doors to e
 step** (picture, name, colour; no keys), **dress their own figure** in the Wardrobe and walk as it, keep **Character,
 Daily Tending and Atlas sheets**, **chat** in the Campfire Circle and with friends (sealed private chats, `/u/name`
 links), **walk together** and see each other, get **Garden Bell** notifications, and can invite their **AI agent as a
-familiar**. The mission, business plan, characters, ebook and tarot plans are written in `docs/`. The shop and the 2027
-campaign are built but **parked** in `drafts/`.
+familiar**. The mission and characters are written in `docs/`; business and product plans are in the
+team's private documents.
 
 **Before you change anything:**
 1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
@@ -292,7 +306,7 @@ campaign are built but **parked** in `drafts/`.
 | Review | Use the existing Advanced Private Garden for testing. The old public /test/ pages only forward bookmarks. |
 | Archive | Branch `archive/garden-before-test-retirement-448911b` holds the entire pre-retirement tree at commit `448911ba1d3f6491dcfa25a93973a364633af433`. Inspect it with `git show 448911b:test/map.html`. |
 | 3D work branch | Keep the lumina-intro-threshold source intact. Integrate approved changes through review. Do not republish the old preview directory. |
-| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door, v4 Board; add new classes after v4. |
+| Room server | `server/` on Cloudflare Workers + Durable Objects, `wss://garden-together.lensdesktop.workers.dev`, deployed by `.github/workflows/together.yml` on push to `main` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Durable Object migrations: v1 Room, v2 Bell, v3 Door, v4 Board, v5 Forum, v6 Sky, v7 Care; add new classes after v7. |
 | PRs | Opened under the `CamptonsWorld` account, so assign them to it; a review can't be requested from a PR's own author. |
 
 ## What lives where, and who looks after it
@@ -312,13 +326,13 @@ campaign are built but **parked** in `drafts/`.
 | **The Wardrobe (your figure)** | Dress your own low-poly figure; cloth that moves with the body | `world/wardrobe.html`, `world/src/places/{wardrobe,avatar,avatar-head,avatar-form,avatar-kinds}.js`, `tools/shots/avatars.html` | TECHNICAL "Wardrobe" |
 | **Your den and gold coins** | A home and garden to decorate, what the visitor has made growing in it, coins on every painted page, den links | `world/den.{html,css}`, `world/src/den/`, `world/places/den/`, `den.*`, `ui/garden-coins.{js,css}`, `art/den/`, `tools/den/` | `docs/DEN-AND-COINS.md` |
 | **Together** | Room server, walking together, friends' figures, Garden Chat (Campfire Circle, circles, sealed friend chats), friend links, Report | `server/`, `world/src/together/`, `chat.*`, `u.*`, `404.html`, `ui/friends.js`, `profile-link.js` | `server/README.md` |
-| **Take part and the desk** | The form, the pages that explain the work, privacy; the team's private dashboard | `take-part.*`, `join-in.*`, `projects.html`, `privacy.html`, `{ways,projects,desk}-data.js`, `desk/`, `.github/workflows/desk.yml` | `desk/README.md` |
+| **Take part and the desk** | The form, the pages that explain the work, privacy; the team's private dashboard | `take-part.*`, `join-in.*`, `projects.html`, `privacy.html`, `{ways,projects,desk}-data.js`, `moderator.*`, `server/src/care.js`, `desk/`, `.github/workflows/desk.yml` | `desk/README.md` |
 | **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
 | **The Forum** | Topics and answers that stay, reports and the keepers' page | `forum.*`, `forum-data.js` (the areas and the house rules), `server/src/forum.js` | `server/README.md`, TECHNICAL "The Forum" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
-| **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
-| **Shop and campaign (parked)** | Shop page, 2027 "Grow the Garden" campaign, Garden Letter sign-up (closed) | `drafts/shop-and-campaign/`, `ui/letter.{js,css}` | `docs/SHOP-AND-CAMPAIGN.md` |
+| **Docs** | Mission, characters, prompts, website ideas, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
+| **Garden Letter** | Newsletter sign-up (closed) | `ui/letter.{js,css}` | the notes at the top of `ui/letter.js` |
 
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.
@@ -330,7 +344,7 @@ something visitors would care about goes live.
 - **Familiar** = the garden friend on your Character sheet. **AI familiar** = someone's bonded AI agent.
 - **The Campfire** = the tune-and-story scene (`campfire.html`). **The Campfire Circle** = Garden Chat's open room, the Garden's main chat.
   **The Garden Party** = the page where groups meet at the fire (`gather.html`). **A group** = a private or named circle of Garden Chat.
-- **The Forum** = topics that stay (`forum.html`). **A topic**, its **answers**, an **area**. **A keeper** = a person who looks after the Forum.
+- **The Forum** = topics that stay (`forum.html`). **A topic**, its **answers**, an **area**. **A moderator** = a person the team asked to look after the open chats and the Forum (never "mod" or "keeper" to visitors). **To rest** = to read and not write for a while.
 - **Daily Tending** links go to `tending.html`. **Heart of the Tree** = the hall inside the Tree of Self (`world/heart.html`).
 - **Lumina** = the guide in the world (and the name the team sometimes gives its building agent). **Nova** = Jen's AI, joining later.
 - **Your den** = the visitor's own home and garden (`den.html`, `world/den.html`). **Gold coins** = the Garden's thank-you, never "points".
@@ -352,18 +366,11 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 ## Open
 
 **Decisions for the team**
-- Who looks after the Forum (at least one person; two is better), and who reads reports from the main chat.
-- Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor
-  (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
-- Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
-- Tarot: guidebook author(s), traditional names or not; ebook title.
-- Whether the hardcover pop-up book's campaign replaces the $500,000 year; who hand-finishes the paintings for print.
-- When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
-  appears by itself).
+- Who moderates the chats and the Forum (at least one person; two is better). They need a link from the desk.
+- Newsletter provider for the Garden Letter. Business and product decisions are kept in the team's private documents.
 
 **Work in progress**
-- **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
-- Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
+- Practitioners as data (`practitioners.js`, Dani first): planned, not built.
 - The Herbarium is in the Atlas and Reflection Pool. The 3D Library has its own plant notes.
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 

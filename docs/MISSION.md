@@ -58,7 +58,7 @@ Readings, Reiki and spiritual practices are offered for reflection and support. 
 legal or financial advice, and the site says so where services are offered.
 
 ### 5. Give back to the earth
-A fixed share of everything that comes in goes to the Mission Fund (see `BUSINESS-PLAN.md`), and we publish what it did.
+A fixed share of everything that comes in goes to the Mission Fund, and we publish what it did.
 
 ### 6. Lift others up
 The Garden is a launch pad. When it grows, it makes room for budding artists, healers and spiritual people through the
