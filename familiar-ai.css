@@ -29,7 +29,7 @@
 .fa-steps p{margin:5px 0 0;color:#e3d9c3}
 .fa-steps .soft{font-size:16.5px;color:#bfb6a1}
 html.g .fa small{font-family:var(--g-text,"EB Garamond",Georgia,serif)}
-.fa-guide a:not(.button){color:#fbe7b4;text-underline-offset:3px}
+.fa-guide a:not(.button),#fa-now-line a{color:#fbe7b4;text-underline-offset:3px}
 .fa-steps .soft .button{min-height:38px;padding:0 1em;margin-left:6px;vertical-align:middle}
 .fa .fa-key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:15px!important}
 .fa input:not([type]),.fa input[type=password],.fa select{font:inherit;font-size:17px;color:#f3ecdc;background:rgba(6,15,11,.7);border:1px solid rgba(233,201,131,.35);border-radius:12px;padding:10px 14px;width:100%;box-sizing:border-box;min-height:46px}
