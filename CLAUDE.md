@@ -5,7 +5,7 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
 
 > **Read me first, Lumina (19 Dec 2026).** A lot landed on 18 and 19 Dec (PRs 6 to 28): the 2D/3D choice, the Heart
 > of the Tree, one-step join, the Wardrobe, sheets, chat and friends, walking together, the Garden Bell, AI familiars,
-> and the business docs. Read the catch-up note at the top of **`docs/STATE-OF-THE-GARDEN.md`** before anything else,
+> and the docs. Read the catch-up note at the top of **`docs/STATE-OF-THE-GARDEN.md`** before anything else,
 > and update that page when you finish your work.
 
 ## 1. Read before you act
@@ -14,18 +14,15 @@ It applies to everything you change or make: code, pages, words, art, audio, 3D,
 2. `docs/STATE-OF-THE-GARDEN.md`: what is live, what lives where, who looks after which files, names, saved keys,
    and what is open.
 3. The doc for what you are touching:
-   - business, services, products, Mission Fund, Kickstart Creator: `docs/BUSINESS-PLAN.md`; the shop, the Garden
-     Letter and the 2027 campaign (parked): `docs/SHOP-AND-CAMPAIGN.md`
-   - who does what, how work flows, feedback: `docs/ORGANIZATION.md`, `docs/FEEDBACK.md`
+   - business plans, products (deck, boxes, books), the shop, roles and meeting notes: kept in the team's private
+     documents, not here (since 2 Jan 2027). If you can't reach them, ask the team. Never copy them into this repository.
+   - feedback from testing: `docs/FEEDBACK.md`
    - characters, voices, image prompts: `docs/CHARACTERS.md`, `docs/ART-STYLE.md`
-   - the ebook: `docs/EBOOK.md`; the tarot deck and mystery box: `docs/TAROT-AND-MYSTERY-BOX.md`;
-     the pop-up book: `docs/POP-UP-BOOK.md`; website ideas: `docs/FEATURE-IDEAS.md`
+   - website ideas: `docs/FEATURE-IDEAS.md`
    - your den and gold coins (what earns them, how to add a decoration): `docs/DEN-AND-COINS.md`
-   - marketing: `docs/MARKETING.md` (once it lands)
    - the site's code: `docs/TECHNICAL.md`; a 3D place: `world/places/PLACES.md` and its `design.md`;
      Lumina's spoken lines: `ui/voice/README.md`; the room server: `server/README.md`; AI familiars:
      `familiars/README.md`
-4. The latest notes in `docs/meetings/`.
 
 If the docs and a person's request disagree, the person's request wins for that task; then update the doc (with the
 date) if they made a lasting decision.
@@ -81,8 +78,8 @@ Nova is Jen's own AI, and will come into the Garden at a later time (decided 202
 - Check pages at phone size as well as desktop.
 - **Images:** build every prompt with `docs/ART-STYLE.md` (recipe, STYLE block) and `docs/CHARACTERS.md` (CHARACTER
   blocks), attach reference pictures, and treat results as drafts for a person to choose.
-- **Decisions and ideas:** when the team decides or dreams something new, add it to the right doc with the date. Add
-  meeting summaries to `docs/meetings/` (work only, nothing personal). Feedback goes in `docs/FEEDBACK.md`.
+- **Decisions and ideas:** when the team decides or dreams something new, add it to the right doc with the date. Business
+  plans and meeting summaries go in the team's private documents, never here. Feedback goes in `docs/FEEDBACK.md`.
 - When something visitors would care about goes live, add a line to `garden-news.json`.
 - Keep the docs short and current: change an existing line rather than adding a contradicting one. **Before you
   finish, update `docs/STATE-OF-THE-GARDEN.md` and its date.**

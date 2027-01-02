@@ -32,7 +32,7 @@ assistance and chosen, shaped and approved by the team. Read the [mission and pr
 - **Kickstart Creator:** a launch program for budding artists, healers and spiritual people, with video and design help.
 - **The Mission Fund:** a share of everything that comes in removes our carbon footprint and funds ecological work.
 
-The plan is in [docs/BUSINESS-PLAN.md](docs/BUSINESS-PLAN.md).
+The team keeps its business plans in private documents.
 
 ## Run it locally
 
@@ -51,14 +51,9 @@ and how to rebuild the bundles are in [docs/TECHNICAL.md](docs/TECHNICAL.md).
 |---|---|
 | [State of the Garden](docs/STATE-OF-THE-GARDEN.md) | what is live, where it lives, who looks after it, and what is open |
 | [Mission and principles](docs/MISSION.md) | why the Garden exists and the rules every change follows |
-| [Business plan](docs/BUSINESS-PLAN.md) | practitioners, products, Kickstart Creator, Mission Fund, UCPS, phases |
-| [Organization](docs/ORGANIZATION.md) | who does what and how work flows |
 | [Characters](docs/CHARACTERS.md) | Lumina, the Garden family and the familiars, with image prompts |
 | [Art style](docs/ART-STYLE.md) | the painted look and how to prompt image generators |
-| [Ebook](docs/EBOOK.md) | the storybook journal: outline and prompts |
-| [Tarot and Mystery Box](docs/TAROT-AND-MYSTERY-BOX.md) | the deck and the box: design and prompts |
 | [Feedback](docs/FEEDBACK.md) | requirements and findings from testing |
-| [Meeting notes](docs/meetings/) | decisions and ideas from team calls |
 | [Technical guide](docs/TECHNICAL.md) | how the site and the 3D worlds are built |
 | [3D place rules](world/places/PLACES.md) | how each 3D place is designed |
 | [For AI agents](CLAUDE.md) | read first if you are an agent working on this repository |
