@@ -109,6 +109,8 @@ function keeperOf(ai) {
   for (const x of people.values()) if (x.pub === ai.keeper) return nameOf(x.card);
   return String(ai.name || '').slice(0, 38) || 'someone';
 }
+/** Only the room gives this label, to someone the team asked to look after the open chats. */
+const modBadge = (card) => (card?.mod ? h('span.gc-mod', { title: 'Looks after the Garden’s open chats', text: 'Moderator' }) : null);
 function aiBadge(card) {
   const ai = aiOf(card);
   if (!ai) return null;
@@ -127,14 +129,16 @@ $('gc-hide-fams').onchange = (e) => { writeSettings({ hideFams: e.target.checked
 const base = roomsAddress(ROOMS);
 let circle = new URLSearchParams(location.search).get('circle') || '';
 if (!CIRCLE.test(circle)) circle = '';
+const CAFE = 'cafe', CAFE_NAME = 'The Cosmic Cafe'; // (the creators' room: open to everyone who has joined, like the Campfire Circle)
+const isCafe = (code) => code === CAFE, isPrivate = (code) => !!code && !isCafe(code);
 const isTalk = (code) => /^topic-[a-z0-9]{10}$/.test(code); // (the live talk beside a topic in the forum: anyone who reads it may come)
 let friend = null, pair = ''; // in a private chat: the friend ({ pub, handle, card }) and the room both keys make
 const wanted = new URLSearchParams(location.search).get('friend') || '';
 // (opened plainly, the chat comes back to where you last were; on a phone it opens on the list of your chats, like any messenger)
 const phone = matchMedia('(max-width:760px)'), plain = !circle && !wanted && !new URLSearchParams(location.search).has('circle');
 const last = readSettings().last || {};
-if (plain && CIRCLE.test(last.circle || '') && (readSettings().circles || []).includes(last.circle)) circle = last.circle;
-let line = null, unread = 0, restUntil = 0;
+if (plain && CIRCLE.test(last.circle || '') && (isCafe(last.circle) || (readSettings().circles || []).includes(last.circle))) circle = last.circle;
+let line = null, unread = 0, restUntil = 0, paused = false, iMod = false; // (iMod: I look after this open chat; the room says so, and checks it again each time)
 const people = new Map(); // s -> { pub, card }
 const title = document.title;
 
@@ -142,6 +146,8 @@ function paintGate() {
   const p = G?.profile();
   const body = $('gc-gate-body');
   closePops();
+  const cafe = isCafe(circle) && !friend && !wanted;
+  $('gc-gate-title').textContent = cafe ? CAFE_NAME : 'Come in from the dark'; $('gc-gate').dataset.room = cafe ? 'cafe' : '';
   $('gc-gate').hidden = false; $('gc-shell').hidden = true; $('gc-foot').hidden = false;
   state('off', 'Not in the room yet');
   if (!G) { fill(body, h('p', { text: 'The chat couldn’t load here. Try reloading the page.' })); return; }
@@ -149,7 +155,7 @@ function paintGate() {
   if (!p) {
     const form = G.joinForm({ submitText: 'Come in', onDone: stepIn });
     fill(body,
-      h('p', { text: isTalk(circle) ? 'This is the live talk about a topic in the forum. Tell us your name and take a seat.' : circle ? 'You’ve been invited to a private circle. Tell us your name and take a seat.' : wanted ? 'A friend would like to talk with you. Tell us your name and come in.' : 'Tell us your name and take a seat by the fire.' }),
+      h('p', { text: isTalk(circle) ? 'This is the live talk about a topic in the forum. Tell us your name and take a seat.' : isCafe(circle) ? 'This is where people who make and teach talk shop. Tell us your name and pull up a chair.' : circle ? 'You’ve been invited to a private circle. Tell us your name and take a seat.' : wanted ? 'A friend would like to talk with you. Tell us your name and come in.' : 'Tell us your name and take a seat by the fire.' }),
       form);
     return;
   }
@@ -160,12 +166,12 @@ function paintGate() {
     h('div.gc-row', h('button.button.primary', { type: 'button', text: 'Step into the chat', onclick: stepIn }), h('button.button', { type: 'button', text: 'Edit my profile', onclick: () => G.openJoin({ onDone: paintGate }) })),
     h('p.gc-fine', { text: whereTo() }));
 }
-const whereTo = () => (friend ? `You’re opening your private chat with ${nameOf(friend.card)}.` : wanted && !circle ? 'You’re opening a private chat with a friend.' : isTalk(circle) ? 'You’re joining the live talk about a topic in the forum. Anyone who reads the topic can come.' : circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the Campfire Circle, where everyone in the Garden is welcome.');
+const whereTo = () => (friend ? `You’re opening your private chat with ${nameOf(friend.card)}.` : wanted && !circle ? 'You’re opening a private chat with a friend.' : isTalk(circle) ? 'You’re joining the live talk about a topic in the forum. Anyone who reads the topic can come.' : isCafe(circle) ? 'You’re joining the Cosmic Cafe, where creators talk shop. Anyone in the Garden can come.' : circle ? `You’re joining the private circle “${circle}”.` : 'You’re joining the Campfire Circle, where everyone in the Garden is welcome.');
 
 function state(s, text) { const el = $('gc-state'); el.dataset.state = s; el.lastElementChild.textContent = text; }
 const here = () => people.size + (line?.you ? 1 : 0);
 const friendHere = () => !!friend && [...people.values()].some((x) => x.pub === friend.pub);
-const countText = () => (friend ? (friendHere() ? 'Here now' : 'Away just now. They’ll see it when they’re back') : here() === 1 ? 'Just you, for now' : `${here()} by the fire`);
+const countText = () => (friend ? (friendHere() ? 'Here now' : 'Away just now. They’ll see it when they’re back') : here() === 1 ? 'Just you, for now' : `${here()} ${isCafe(circle) ? 'in the Cafe' : 'by the fire'}`);
 function paintCount() {
   $('gc-count').textContent = line?.you ? String(here()) : '';
   $('gc-list-count').textContent = line?.you && here() > 1 ? String(here()) : '';
@@ -180,29 +186,30 @@ function paintRoom() {
     rf.className = 'gc-room-face friend'; fill(rf, face(f.card, friend.pub, 38));
     $('gc-text').placeholder = `Message ${nameOf(f.card)}`;
   } else {
-    $('gc-room-name').textContent = circle ? named(circle) || (isTalk(circle) ? 'A topic in the forum' : `Circle · ${circle}`) : 'The Campfire Circle';
-    rf.className = 'gc-room-face' + (circle ? ' circle' : ''); fill(rf, circle ? icon(isTalk(circle) ? 'chat' : 'lock', 17) : null);
-    $('gc-text').placeholder = circle ? 'Message the circle' : 'Message the Campfire Circle';
+    $('gc-room-name').textContent = isCafe(circle) ? CAFE_NAME : circle ? named(circle) || (isTalk(circle) ? 'A topic in the forum' : `Circle · ${circle}`) : 'The Campfire Circle';
+    rf.className = 'gc-room-face' + (isCafe(circle) ? ' cafe' : circle ? ' circle' : ''); fill(rf, isPrivate(circle) ? icon(isTalk(circle) ? 'chat' : 'lock', 17) : null);
+    $('gc-text').placeholder = isCafe(circle) ? 'Message the Cosmic Cafe' : circle ? 'Message the circle' : 'Message the Campfire Circle';
   }
+  log.dataset.room = !friend && isCafe(circle) ? 'cafe' : '';
   $('gc-invite').hidden = !!friend;
-  $('gc-sit').hidden = !!friend || isTalk(circle); $('gc-topic').hidden = !!friend || !isTalk(circle); $('gc-topic').href = `forum.html?t=${circle.slice(6)}`; $('gc-sit').href = circle ? `gather.html?circle=${circle}` : 'gather.html?fire';
+  $('gc-sit').hidden = !!friend || isTalk(circle) || isCafe(circle); $('gc-topic').hidden = !!friend || !isTalk(circle); $('gc-topic').href = `forum.html?t=${circle.slice(6)}`; $('gc-sit').href = circle ? `gather.html?circle=${circle}` : 'gather.html?fire';
   paintRooms(); paintFriends();
 }
 
-// ---- rooms: the Campfire Circle and the private circles you've been in ---------------------------------------------------
-const circles = () => (readSettings().circles || []).filter((c) => CIRCLE.test(c)).slice(0, 24);
+// ---- rooms: the Campfire Circle, the Cosmic Cafe and the private circles you've been in ---------------------------------------------------
+const circles = () => (readSettings().circles || []).filter((c) => CIRCLE.test(c) && !isCafe(c)).slice(0, 24);
 const named = (code) => { const n = readSettings().names?.[code]; return typeof n === 'string' ? n.slice(0, 40) : ''; }; // (a group's name, given at the fire: gather.js)
-const remember = (code) => { if (code) writeSettings({ circles: [code, ...circles().filter((c) => c !== code)].slice(0, 24) }); };
+const remember = (code) => { if (isPrivate(code)) writeSettings({ circles: [code, ...circles().filter((c) => c !== code)].slice(0, 24) }); };
 function paintRooms() {
   const row = (code) => {
     const now = !friend && code === circle, live = now && line?.you;
     const li = h('li', { 'data-key': 'r:' + code }, h('button.gc-row', { type: 'button', 'aria-current': now ? 'true' : null, onclick: () => { setCircle(code); pane('convo'); } },
-      h('span.gc-room-face' + (code ? '.circle' : ''), { 'aria-hidden': 'true' }, code ? icon(isTalk(code) ? 'chat' : 'lock', 16) : null),
-      h('span.gc-row-main', h('b', { text: named(code) || (isTalk(code) ? 'A topic in the forum' : code) || 'The Campfire Circle' }), h('span', { text: !code && fresh() ? 'New messages' : live ? countText() : isTalk(code) ? 'Live talk about a forum topic' : code ? 'Private circle' : 'Everyone in the Garden' }))));
-    if (code) li.append(h('button.gc-forget', { type: 'button', 'aria-label': `Forget the circle ${code}`, title: 'Forget this circle (its link still works)', onclick: (e) => { e.stopPropagation(); forget(code); } }, icon('x', 14)));
+      h('span.gc-room-face' + (isCafe(code) ? '.cafe' : code ? '.circle' : ''), { 'aria-hidden': 'true' }, isPrivate(code) ? icon(isTalk(code) ? 'chat' : 'lock', 16) : null),
+      h('span.gc-row-main', h('b', { text: isCafe(code) ? CAFE_NAME : named(code) || (isTalk(code) ? 'A topic in the forum' : code) || 'The Campfire Circle' }), h('span', { text: !code && fresh() ? 'New messages' : live ? countText() : isTalk(code) ? 'Live talk about a forum topic' : isCafe(code) ? 'For people who make and teach' : code ? 'Private circle' : 'Everyone in the Garden' }))));
+    if (isPrivate(code)) li.append(h('button.gc-forget', { type: 'button', 'aria-label': `Forget the circle ${code}`, title: 'Forget this circle (its link still works)', onclick: (e) => { e.stopPropagation(); forget(code); } }, icon('x', 14)));
     return li;
   };
-  fillRows($('gc-rooms'), row(''), circles().map(row));
+  fillRows($('gc-rooms'), row(''), row(CAFE), circles().map(row));
 }
 function forget(code) {
   writeSettings({ circles: circles().filter((c) => c !== code) });
@@ -235,7 +242,9 @@ function paintFriends() {
       n ? h('span.gc-unread', { text: String(n), 'aria-hidden': 'true' }) : null),
       n ? null : h('button.gc-forget', { type: 'button', 'aria-label': `Remove ${nameOf(f.card)} from your friends`, title: 'Remove from your friends', onclick: (e) => { e.stopPropagation(); unfriend(f, e.currentTarget); } }, icon('x', 14)));
   };
-  fillRows($('gc-friends'), requests.map(ask), list.map(row),
+  const trade = (k) => h('li.gc-request', { 'data-key': 't:' + k.from }, face(k.card, k.from, 40), h('div.gc-who', h('b', { text: nameOf(k.card), style: tint(k.card) }), h('span.gc-who-about', { text: 'has a trade for you' })),
+    h('div.gc-asks', h('a.gc-yes', { href: `trade.html?t=${k.trade}`, text: 'Look' })));
+  fillRows($('gc-friends'), (door.trades || []).filter((k) => !me.blocked.includes(k.from)).map(trade), requests.map(ask), list.map(row),
     !requests.length && !list.length ? h('li.gc-empty', { 'data-key': 'none', text: 'Share your friend link and the people you love can add you. Or tap someone by the fire.' }) : null);
   $('gc-friends-count').textContent = requests.length ? String(requests.length) : '';
   const waiting = requests.length + Object.keys(door.notes).length;
@@ -336,7 +345,7 @@ function paintPeople() {
     const muted = !me && mine.muted.includes(pub), label = card.name ? `${card.name} · ${card.id}` : card.id;
     const li = h('li.gc-person' + (me ? '.me' : '') + (muted ? '.muted' : '') + (aiOf(card) ? '.ai' : ''), { 'data-s': s, 'data-key': 'p:' + pub, title: card.about || null },
       face(card, pub, 40),
-      h('div.gc-who', h('b', { text: me ? `${nameOf(card)} (you)` : nameOf(card), style: tint(card) }), aiBadge(card),
+      h('div.gc-who', h('b', { text: me ? `${nameOf(card)} (you)` : nameOf(card), style: tint(card) }), aiBadge(card), modBadge(me ? { mod: iMod } : card),
         h('span.gc-who-about', { text: [muted ? 'muted' : '', !me && F.isFriend(pub) ? 'friend' : '', card.about || [card.pronouns, card.familiar?.name ? `with ${card.familiar.name}` : ''].filter(Boolean).join(' · ')].filter(Boolean).join(' · ') })));
     if (me) li.append(h('button.gc-more', { type: 'button', 'aria-label': 'Edit my profile', title: 'Edit my profile', onclick: (e) => { e.stopPropagation(); G.openJoin({ onDone: refresh }); } }, icon('edit', 16)));
     if (!me) {
@@ -357,10 +366,12 @@ function paintPeople() {
         const f = F.get(pub), asking = door.requests.some((k) => k.from === pub), ai = !!aiOf(card);
         const box = h('div.gc-menu', { role: 'menu' },
           f?.state === 'friend' && friend?.pub !== pub ? h('button', { type: 'button', text: 'Message', onclick: () => { closePops(); openFriend(pub); } }) : null,
+          f?.state === 'friend' ? h('button', { type: 'button', text: 'Trade', onclick: () => { closePops(); window.open(`trade.html?with=${pub}`, window.parent === window ? '_self' : '_top'); } }) : null,
           !f && !ai ? h('button', { type: 'button', text: asking ? 'Say yes to their friend request' : 'Add friend', onclick: () => { closePops(); addFriend(pub, card); } }) : null,
           f?.state === 'asked' ? h('button', { type: 'button', text: 'Asked to be friends', disabled: true }) : null,
           F.HANDLE.test(card.handle || '') ? h('button', { type: 'button', text: 'Their page', onclick: () => { closePops(); window.open(F.pageFor(card.handle), '_blank'); } }) : null,
           h('button', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(pub, !muted, label); paintPeople(); } }),
+          iMod && !ai && !card.mod ? h('button', { type: 'button', text: 'Ask them to rest', onclick: (ev) => { ev.stopPropagation(); askRest(box, pub, card); } }) : null,
           friend ? null : h('button.warn', { type: 'button', text: 'Report', onclick: (ev) => { ev.stopPropagation(); reasons(box, pub, card); } }),
           block);
         li.append(box);
@@ -376,6 +387,12 @@ function paintPeople() {
   fillRows($('gc-people'), line?.you ? row(line.you, mine.pub, myCard, true) : null, others.map(([s, x]) => row(s, x.pub, x.card, false)));
 }
 /** Report: why, in a few words. It mutes them for you at once; three different people make the room rest them a day. */
+/** A moderator asks someone to rest: they can read, and not write, in every open chat and the forum. */
+function askRest(box, pub, card) {
+  const cls = box === menu ? '.gc-menu-item' : '', item = (text, go) => h('button' + cls, { type: 'button', role: 'menuitem', text, onclick: (e) => { e.stopPropagation(); closePops(); go?.(); } });
+  fill(box, h('b.gc-menu-title', { text: `Ask ${nameOf(card)} to rest for` }), [[1, 'A day'], [7, 'A week'], [30, 'A month'], [3650, 'For good']].map(([days, text]) => item(text, () => { if (!line?.send({ t: 'mod', do: 'rest', pub, days })) toast('Not connected just now.'); })), item('Cancel'));
+  box.querySelector('button')?.focus({ preventScroll: true });
+}
 function reasons(box, pub, card, id) {
   fill(box, h('b.gc-menu-title', { text: `What’s happening with ${nameOf(card)}?` }),
     WHYS.map(([why, label]) => h('button' + (box === menu ? '.gc-menu-item' : ''), { type: 'button', role: 'menuitem', text: label, onclick: (e) => { e.stopPropagation(); report(pub, card, why, id); } })),
@@ -460,7 +477,7 @@ function seatIn(text) {
 }
 // ---- links: tappable, and honest about where they go ----------------------------------------------------------------------
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
-const trusted = (pub) => !!friend || (!!circle && !isTalk(circle)) || pub === G.profile()?.pub || F.isFriend(pub);
+const trusted = (pub) => !!friend || (isPrivate(circle) && !isTalk(circle)) || pub === G.profile()?.pub || F.isFriend(pub);
 /** Someone's words, with web addresses as links. In the open circle, a link from someone who isn't your friend first says where it goes. */
 function wordsWithLinks(text, pub) {
   const out = []; let i = 0;
@@ -507,7 +524,7 @@ async function takePhoto(file) {
   if (!file || !photosHere || input.disabled) return;
   try { shot = await shrink(file); } catch { toast('That picture couldn’t be opened here. Try a JPEG or PNG.'); return; }
   const bar = $('gc-shot');
-  fill(bar, h('img', { src: shot.data, alt: 'The photo you’re sending' }), h('div.gc-replying-q', h('b', { text: 'Your photo' }), h('span', { text: friend ? `Only ${nameOf(friend.card)} will see it` : circle ? 'Everyone in this circle can see it' : 'Anyone in the Garden can see it' })),
+  fill(bar, h('img', { src: shot.data, alt: 'The photo you’re sending' }), h('div.gc-replying-q', h('b', { text: 'Your photo' }), h('span', { text: friend ? `Only ${nameOf(friend.card)} will see it` : isPrivate(circle) ? 'Everyone in this circle can see it' : 'Anyone in the Garden can see it' })),
     h('button.gc-icon', { type: 'button', 'aria-label': 'Don’t send this photo', onclick: endShot }, icon('x', 15)));
   bar.hidden = false; left(); input.focus({ preventScroll: true });
 }
@@ -575,7 +592,7 @@ function message({ id, pub, card, text, at, mine, past, re, react, note, photo }
   const el = h('li.gc-msg' + (mine ? '.mine' : '.theirs') + (cont ? '.cont' : '.first') + (past ? '.past' : '') + (aiOf(card) ? '.ai' : ''), { 'data-pub': pub, 'data-id': id || null },
     mine ? null : h('span.gc-face', cont ? null : face(card, pub, 30)),
     h('div.gc-body',
-      !mine && !cont ? h('div.gc-name', h('b', { text: nameOf(card), style: tint(card) }), aiBadge(card)) : null,
+      !mine && !cont ? h('div.gc-name', h('b', { text: nameOf(card), style: tint(card) }), aiBadge(card), modBadge(card)) : null,
       bubble, h('div.gc-reacts', { hidden: true })),
     id ? h('button.gc-act', { type: 'button', 'aria-label': 'React, reply or copy', title: 'React, reply or copy', onclick: (e) => { e.stopPropagation(); openMenu(id); } }, icon('react', 17)) : null);
   if (!mine && !cont) cards.set(pub, card);
@@ -610,7 +627,7 @@ function react(id, e) {
 }
 function jumpTo(id) {
   const m = msgs.get(id);
-  if (!m) { toast('That message is no longer by the fire.'); return; }
+  if (!m) { toast('That message is no longer here.'); return; }
   m.el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   m.el.classList.add('flash'); setTimeout(() => m.el.classList.remove('flash'), 1400);
 }
@@ -632,7 +649,8 @@ function openMenu(id) {
     h('button.gc-menu-item', { type: 'button', role: 'menuitem', onclick: () => { closePops(); startReply(id); } }, icon('reply', 17), h('span', { text: 'Reply' })),
     h('button.gc-menu-item', { type: 'button', role: 'menuitem', onclick: async () => { closePops(); try { await navigator.clipboard.writeText(m.text); toast('Copied'); } catch { toast('Couldn’t copy here.'); } } }, icon('copy', 17), h('span', { text: 'Copy text' })),
     m.mine ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: () => { closePops(); if (!line?.send({ t: 'x', id })) toast('Not connected just now.'); } }, icon('trash', 17), h('span', { text: 'Take back, for everyone' })) : null,
-    !m.mine && !friend ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); reasons(menu, m.pub, m.card, id); } }, icon('flag', 17), h('span', { text: m.photo ? 'Report this photo' : 'Report' })) : null);
+    !m.mine && !friend ? h('button.gc-menu-item.warn', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); reasons(menu, m.pub, m.card, id); } }, icon('flag', 17), h('span', { text: m.photo ? 'Report this photo' : 'Report' })) : null,
+    iMod && !m.mine ? [h('button.gc-menu-item.mod', { type: 'button', role: 'menuitem', onclick: () => { closePops(); if (!line?.send({ t: 'mod', do: 'down', id })) toast('Not connected just now.'); } }, icon('trash', 17), h('span', { text: 'Take down, for everyone' })), m.card.mod ? null : h('button.gc-menu-item.mod', { type: 'button', role: 'menuitem', onclick: (e) => { e.stopPropagation(); askRest(menu, m.pub, m.card); } }, icon('lock', 17), h('span', { text: 'Ask them to rest' }))] : null);
   menu.hidden = false;
   m.el.classList.add('held');
   place(m.el.querySelector('.gc-bubble').getBoundingClientRect(), m.mine);
@@ -807,7 +825,7 @@ async function heardFrom(type, m) {
       people.clear(); writers.clear(); msgs.clear(); if (!friend && !circle) newest = m.recent?.at(-1)?.at || 0; seen(m.now);
       if (circle && !friend && m.group?.name && m.group.name !== named(circle)) { writeSettings({ names: { ...readSettings().names, [circle]: String(m.group.name) } }); paintRoom(); }
       for (const [k, v] of Object.entries(m.pics || {})) pics.set(k, v);
-      MAX = m.chat?.words || 200; input.maxLength = MAX; photosHere = !!m.chat?.photos; $('gc-photo-btn').hidden = !photosHere; left();
+      MAX = m.chat?.words || 200; input.maxLength = MAX; iMod = !!m.chat?.mod; photosHere = !!m.chat?.photos; $('gc-photo-btn').hidden = !photosHere; left();
       for (const x of m.peers) { people.set(x.s, { pub: x.pub, card: x.card }); freshen(x.pub, x.card); }
       const recent = [];
       for (const r of (m.recent || []).filter((r) => okFrom(r.pub))) {
@@ -817,21 +835,24 @@ async function heardFrom(type, m) {
       log.replaceChildren(); lastMsg = null; lastDay = ''; bulk = true;
       if (friend) sys(`Only you and ${nameOf(friend.card)} can read this chat. It’s sealed in your browsers, and waits for them up to 30 days.`, 'sealed', icon('lock', 14));
       if (recent.length) {
-        sys(friend ? 'Earlier' : 'Earlier by the fire', 'divider');
+        sys(friend || isCafe(circle) ? 'Earlier' : 'Earlier by the fire', 'divider');
         for (const r of recent) message({ id: MID.test(r.id || '') ? r.id : null, pub: r.pub, card: r.card, text: r.text, at: r.at, mine: r.pub === mine.pub, past: true, re: MID.test(r.re || '') ? r.re : undefined, react: r.react, note: r.note, photo: r.photo });
       }
       if (friend) sys(friendHere() ? `${nameOf(friend.card)} is here.` : `${nameOf(friend.card)} isn’t here just now. What you write waits for them.`);
+      else if (isCafe(circle)) sys(people.size ? `You pulled up a chair in the Cosmic Cafe. ${people.size === 1 ? nameOf([...people.values()][0].card) + ' is' : people.size + ' others are'} here.` : 'You’re the first one in the Cosmic Cafe just now. Say what you’re making, and it will be here when others come.');
       else sys(people.size ? `You sat down by the fire with ${people.size === 1 ? nameOf([...people.values()][0].card) : `${people.size} others`}.` : 'You sat down by the fire. Nobody else is here yet: share the link and they’ll appear.');
       bulk = false; paintPeople(); paintCount();
-      if (m.hushed) rest(m.hushed, true);
+      if (restUntil && !m.hushed) rest(0);
+      if (m.hushed) rest(m.hushed, true, m.hushed - Date.now() > 864e5 + 6e4);
+      if (paused !== !!m.chat?.paused) { pause(!!m.chat?.paused, !!m.chat?.paused); if (!paused) paintRoom(); }
       if (replyTo && !msgs.has(replyTo)) endReply();
       requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; $('gc-jump').hidden = true; });
       if (matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
       return;
     }
     // (in the main chat people come and go with every page they open, so only the count and the list say so)
-    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); freshen(m.pub, m.card); if (m.pub !== mine.pub && (friend || circle)) sys(friend ? `${nameOf(m.card)} is here.` : `${nameOf(m.card)} sat down by the fire.`); paintPeople(); paintCount(); return;
-    case 'leave': { const x = people.get(m.s); people.delete(m.s); writers.delete(m.s); if (x && x.pub !== mine.pub && (friend || circle)) sys(friend ? `${nameOf(x.card)} stepped away.` : `${nameOf(x.card)} went on their way.`); paintPeople(); paintCount(); return; }
+    case 'join': people.set(m.s, { pub: m.pub, card: m.card }); freshen(m.pub, m.card); if (m.pub !== mine.pub && (friend || isPrivate(circle))) sys(friend ? `${nameOf(m.card)} is here.` : `${nameOf(m.card)} sat down by the fire.`); paintPeople(); paintCount(); return;
+    case 'leave': { const x = people.get(m.s); people.delete(m.s); writers.delete(m.s); if (x && x.pub !== mine.pub && (friend || isPrivate(circle))) sys(friend ? `${nameOf(x.card)} stepped away.` : `${nameOf(x.card)} went on their way.`); paintPeople(); paintCount(); return; }
     case 'card': { const x = people.get(m.s); if (x) { x.card = m.card; cards.set(x.pub, m.card); freshen(x.pub, m.card); paintPeople(); repaintFaces(x.pub); } return; }
     case 'pic': { if (m.data) pics.set(m.pub, m.data); else pics.delete(m.pub); if (F.get(m.pub)) F.keep(m.pub, { pic: m.data || '' }); repaintFaces(m.pub); return; }
     case 'c': {
@@ -867,8 +888,12 @@ async function heardFrom(type, m) {
     case 'down': photoDown(m.id); return;
     case 'w': if (people.has(m.s)) heard(m.s); return;
     case 'e': { const x = people.get(m.s); if (!x || !DOING[m.e] || !okFrom(x.pub)) return; sys(`${nameOf(x.card)} ${DOING[m.e]}`, 'gesture', GLYPH[m.e]); float(m.s, GLYPH[m.e]); return; }
-    case 'reported': toast('Thank you for telling the room. They’re muted for you now. If others feel the same, the room asks them to rest for a day.'); return;
-    case 'hushed': rest(m.until, !restUntil); return;
+    case 'reported': toast('Thank you for telling the room. They’re muted for you now. If others feel the same, the room asks them to rest for a day.' + (friend ? '' : ' The Garden’s moderators will look too.')); return;
+    case 'hushed': if (m.until) rest(m.until, !restUntil || m.by === 'mod', m.by === 'mod'); else if (restUntil) { rest(0); paintRoom(); sys('You can write here again.', 'rest'); } return;
+    case 'paused': pause(true, true); return;
+    case 'rules': pause(!!m.paused, true); photosHere = !!m.photos; $('gc-photo-btn').hidden = !photosHere; return;
+    case 'mod': iMod = !!m.on; if (paused && !restUntil) input.disabled = !iMod; closePops(); paintPeople(); sys(iMod ? 'You’re a moderator here now. Open a message’s menu to take it down or ask someone to rest.' : 'You’re no longer a moderator here.', 'rest'); return;
+    case 'modded': toast(m.ok ? (m.do === 'down' ? 'Taken down, for everyone.' : 'They’re resting. They can still read.') : m.error === 'keeper' ? 'They’re on the team, so that can’t be done here.' : m.error === 'gone' ? 'That message has already gone.' : 'That didn’t work. Please try again.'); return;
     case 'quiet': {
       if (!KEY.test(m.pub || '')) return;
       document.querySelectorAll(`.gc-msg[data-pub="${CSS.escape(m.pub)}"]`).forEach((el) => { msgs.delete(el.dataset.id); el.remove(); });
@@ -887,16 +912,24 @@ function freshen(pub, card) {
   F.keep(pub, { card, ...(F.HANDLE.test(card.handle || '') ? { handle: card.handle } : {}) });
   if (friend?.pub === pub) friend.card = card;
 }
-/** When the room has asked you to rest: you can read along, and write again when the day is over. */
-function rest(until, say) {
+/** The open chats can be paused by the team: everyone can read, and only the team can write. */
+function pause(on, say) {
+  if (paused === on) return;
+  paused = on;
+  if (!restUntil) { input.disabled = on && !iMod; if (input.disabled) input.placeholder = 'The chat is paused for a while'; else paintRoom(); }
+  if (say) sys(on ? 'The team has paused this chat for a while. You can still read along, and your friends and private circles are open as always.' : 'The chat is open again.', 'rest');
+  left();
+}
+/** When the room has asked you to rest: you can read along, and write again when the time is over. */
+function rest(until, say, byMod) {
   clearTimeout(rest.timer);
   restUntil = until > Date.now() ? until : 0;
-  input.disabled = !!restUntil;
+  input.disabled = !!restUntil || (paused && !iMod);
   if (restUntil) {
-    const when = new Date(restUntil).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    input.placeholder = `Resting until ${when}`;
-    if (say) sys(`A few people asked the room for quiet, so you’re resting here until ${when}. You can still read along, and your friends and private circles are open as always.`, 'rest');
-    rest.timer = setTimeout(() => { rest(0); paintRoom(); }, Math.min(restUntil - Date.now() + 1000, 2 ** 31 - 1));
+    const far = restUntil - Date.now(), forever = far > 1000 * 864e5, when = new Date(restUntil).toLocaleString([], far > 6 * 864e5 ? { month: 'long', day: 'numeric' } : { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    input.placeholder = forever ? 'Resting' : `Resting until ${when}`;
+    if (say) sys(`${byMod ? 'A moderator has asked you to rest here' : 'A few people asked the room for quiet, so you’re resting here'}${forever ? '' : ` until ${when}`}. You can still read along, and your friends and private circles are open as always.`, 'rest');
+    if (!forever) rest.timer = setTimeout(() => { rest(0); paintRoom(); }, Math.min(restUntil - Date.now() + 1000, 2 ** 31 - 1));
   }
   left();
 }
@@ -907,8 +940,8 @@ function stop(keep) {
 $('gc-leave').onclick = () => { setLeft(); stop(false); };
 $('gc-invite').onclick = async () => {
   const link = `${location.origin}${location.pathname}${circle ? '?circle=' + circle : ''}`;
-  const how = await G.shareLink({ url: link, title: 'Garden Chat', text: circle ? 'Come and sit with me in our circle in the Garden.' : 'Come and sit by the Campfire Circle with me.' });
-  if (how === 'copied') toast(circle ? 'Link copied. Anyone with it can join this circle.' : 'Link copied. Send it to a friend.'); else if (how === 'no') prompt('Copy this link for your friend:', link);
+  const how = await G.shareLink({ url: link, title: 'Garden Chat', text: isCafe(circle) ? 'Come and talk shop with me in the Cosmic Cafe, in the Garden.' : circle ? 'Come and sit with me in our circle in the Garden.' : 'Come and sit by the Campfire Circle with me.' });
+  if (how === 'copied') toast(isPrivate(circle) ? 'Link copied. Anyone with it can join this circle.' : 'Link copied. Send it to a friend.'); else if (how === 'no') prompt('Copy this link for your friend:', link);
 };
 function setCircle(code) {
   code = (code || '').trim().toLowerCase().replace(/\s+/g, '-');

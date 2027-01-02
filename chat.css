@@ -113,6 +113,7 @@ body.gc #g-lumina{display:none}
 .gc-row.asked{opacity:.72}
 .gc-unread{flex:none;display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--gold);color:#1c140a;font:700 11.5px/1 var(--g-text,serif)}
 .gc .gc-friends>.gc-empty{padding:4px 12px 6px;font:italic 15px/1.4 var(--g-text,"EB Garamond",serif);color:var(--faint);animation:none}
+.gc-room-face.cafe{background-image:url(ui/thumbs/cove-room.webp);background-position:center}
 .gc-room-face.friend{background:none;box-shadow:none}
 .gc-wave{position:absolute;left:34px;top:0;font-size:20px;animation:gc-float 2.2s ease-out forwards;pointer-events:none}
 .gc-switch{display:flex;align-items:center;gap:9px;margin:10px 20px 0;font:15px var(--g-text,serif);color:var(--soft);cursor:pointer}
@@ -137,6 +138,8 @@ body.gc #g-lumina{display:none}
 
 .gc-log{flex:1;min-height:0;list-style:none;margin:0;padding:12px clamp(12px,2.4vw,26px) 10px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(233,201,131,.3) transparent}
 .gc-log:empty::before{content:"It’s quiet by the fire. Say hello, or wave.";display:block;margin:20vh auto 0;text-align:center;font-style:italic;color:var(--soft)}
+.gc-gate[data-room="cafe"] .gc-gate-art{background-image:url(art/cove-room-small.webp)}
+.gc-log[data-room="cafe"]:empty::before{content:"The Cafe is quiet. What are you making?"}
 .gc .gc-log>li{margin:0;padding:0;font-size:inherit;line-height:inherit;color:inherit;font-family:inherit}
 
 /* one message: received on the left with their face and name, yours on the right in gold */
@@ -148,6 +151,7 @@ body.gc #g-lumina{display:none}
 .gc-msg.mine.first{margin-top:10px}
 .gc-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:min(66ch,76%)}
 .gc-msg.mine .gc-body{align-items:flex-end}
+.gc-mod{flex:none;width:fit-content;padding:1px 9px;border-radius:999px;background:rgba(233,201,131,.16);color:#fbe7b4;font:600 14px/1.45 var(--g-text,"EB Garamond",serif)}
 .gc-name{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;margin:0 0 3px 3px}
 .gc-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15.5px/1.2 var(--g-text,"EB Garamond",serif);color:var(--pale)}
 .gc-bubble{position:relative;max-width:100%;box-sizing:border-box;padding:6px 11px 7px 12px;border-radius:15px;border:1px solid rgba(233,201,131,.12);background:rgba(243,236,220,.075);color:#f6efdd;font:17px/1.4 var(--g-text,"EB Garamond",serif);overflow-wrap:anywhere}

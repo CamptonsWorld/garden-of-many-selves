@@ -25,6 +25,7 @@ export function createSheets(den, panel) {
       h('p', 'Coins are the Garden’s thank-you for the things you do here. They bring home decorations, houses, gardens and skies. They are never sold, never taken away, and they wait for you as long as you like.'),
       h('h3', 'Ways to earn them'),
       h('ul.den-ways', coins.ways({ base: '../' }).map((w) => h('li', w.id === 'find' ? h('div', h('b', w.name), h('small', w.line)) : h('a', { href: w.href }, h('b', w.name), h('small', w.line)), h('span.den-price', { html: w.done ? '<em>Done today</em>' : `${coins.COIN}<b>${w.coins}</b>` })))),
+      window.GardenTrade && !guest ? h('div.den-row', h('button.gbtn.quiet', { type: 'button', onclick: (e) => { e.currentTarget.closest('dialog').close(); window.GardenTrade.open(); } }, 'Trade with a friend')) : null,
       log.length ? h('details', h('summary', 'Where they came from and went'), h('ul.den-log', log.map((x) => h('li', h('span', x.name), h('b', `${x.n > 0 ? '+' : '−'}${Math.abs(x.n)}`))))) : null,
     ]);
   }

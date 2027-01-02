@@ -12,7 +12,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
 - `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
-  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`: pretend visitors. `npm install`,
+  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`, `test/trades.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -97,10 +97,21 @@ Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voic
 - `LANTERN_TEST` (tests only) adds the nights `test-soon`, `test-open` and `test-over`. Against the live server the test uses the rehearsal sky only.
 - What it costs: about 240 looks an hour for each page that is open and in view.
 
+## Looking after it
+`src/care.js`, one Durable Object (`Care`): who moderates, what was reported in the chats, who is resting, two switches and a record of what was done.
+- The team's board is the desk (`../desk/`). It calls `Keeping`, a named entrypoint it reaches by service binding only. There is no address and no secret.
+- A moderator ties their Garden profile with a one-time code: `POST /care/join`, signed. Rooms ask `Care` about everyone who comes into an open chat, and ask
+  again each time a moderator does something. The `mod` mark on a card is put there by the room; `cardOf` drops one anyone sends.
+- **Open chats** are in `OPENS`: the Campfire Circle (`chat`, no circle) and the Cosmic Cafe (`?circle=cafe`). Both have 60 seats, 30 days of messages, reports,
+  moderators and the photo switch. `GET /chat?circle=cafe` says how many are there. Talks beside a topic are looked after too.
+- **A rest** counts in every open chat and the forum, never in private circles or between friends. Three reports still give a day's rest in that room by themselves.
+- **Reports** from any chat reach the board with the reported words and not who sent them. A private circle's code is never shown there. They go 30 days after they are
+  answered, 180 days at most; the record goes after a year.
+
 ## The Forum
 `src/forum.js`, one Durable Object with everything in it. Reading is open; writing is signed with the profile's key. The list of addresses is at the top of the file.
-- **Keepers** are named by public key in `KEEPERS` (`wrangler.jsonc`, separated by commas). Someone who has joined opens `forum.html?keeper`, taps *Copy my keeper
-  code* and sends it to whoever edits the file. It is a public key, so it is safe in the repository. A keeper can leave, remove, pin, close, move, or ask someone to rest.
+- **Moderators** are made on the team's board (see *Looking after it* below). `KEEPERS` in `wrangler.jsonc` can still name one by public key, for a
+  server without a board. They can leave, remove, pin, close, move, or ask someone to rest.
 - **Reports**: three people from three places hide a post; its writer rests 24 hours. A post a keeper has put back stays.
 - **Limits** per person and per place, so one person can't fill it. A place is a salted hash of the internet address that changes daily; addresses are never stored.
 - **Taken back** means the words and the name are wiped from the database. Cloudflare can restore an object to any moment of the last 30 days, so its own backups
@@ -140,3 +151,12 @@ puts `ai: { keeper, name, until, agent }` on the familiar's card, which nothing 
 asks for `ai` itself gets nothing. A bad or lapsed bond is refused (`err` `bond`). Familiars may send three chat
 messages per ten seconds (people six), and blocking a person also parts you from their familiars.
 `test/familiars.test.mjs` checks all this and drives the agent's tool end to end.
+
+## Trading
+
+`src/trades.js`. Each table is a `Table` object of its own, named by the id in its link. Two seats, what each lays down, both yeses.
+- `POST /trade/<id>`, signed like a knock on a door: `open`, `look`, `sit`, `offer`, `yes`, `no`, `off`, `got`. Every answer is the table as it stands.
+- A change to either half raises `rev` and clears both yeses; `yes` names the `rev` it is for. The second yes makes the trade in one write, and nothing changes it after.
+- `GET /trade/<id>/live?k=<ticket>`: a line that only says "look again".
+- It never knows what anyone owns, only what they offer. A table is forgotten after 7 quiet days; a made trade 30 days after both wrote it down, or after a year.
+- A table laid for one person leaves a note at their door (`kind: 'trade'`) and rings their bell if they are friends.

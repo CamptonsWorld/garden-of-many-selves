@@ -1,5 +1,5 @@
 /* What roots.html shows that changes with time. Edit this file, not the page.
-   Rules (docs/MISSION.md, docs/BUSINESS-PLAN.md section 5): only what is true today; plans are called plans; no share,
+   Rules (docs/MISSION.md): only what is true today; plans are called plans; no share,
    price, partner or figure goes in until the team has settled it; "removes" only for verified removal. */
 window.GARDEN_ROOTS = {
   /* The Mission Fund's share of what comes in. null until the team sets it; then e.g. { products: 10, bookings: 5 } (per cent). */

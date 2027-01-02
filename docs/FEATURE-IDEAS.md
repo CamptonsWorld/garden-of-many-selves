@@ -6,7 +6,7 @@ Status: **ideas, 23 and 24 Dec 2026** (asked for by the team). None is agreed ye
 | # | Feature | What happens | Builds on | Size |
 |---|---|---|---|---|
 | 1 | Your flight film | One tap makes a 20-second vertical film: out of your den, over the places you have tended, up into the sky | flyable world, den | medium |
-| 2 | The page that wakes up | Point a phone at a printed pop-up scene and the place comes alive above the paper | `POP-UP-BOOK.md`, 3D places | large |
+| 2 | The page that wakes up | Point a phone at a printed pop-up scene and the place comes alive above the paper | the pop-up book, 3D places | large |
 | 3 | Your garden's song | Every flower and object in your den is a note, so each den plays its own music | den, flowers | small |
 | 4 | Night of Lanterns (built 1 Jan 2027, `lanterns.html` and the island; waiting for the team's yes to go live) | At each full moon everyone present lets a lantern go, and the sky fills together | room server, moon almanac | medium |
 | 5 | The real sky | The Garden follows your own sunset, season and moon; moonflowers open only after dark | moon almanac | medium |

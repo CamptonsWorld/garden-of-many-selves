@@ -1,6 +1,8 @@
 # Your den and the gold coins
 
-**1 Jan 2027 · the big build-out (in a pull request into `dev`, not live).** Asked for by the team: far more to choose from, far more ways
+**2 Jan 2027 · trading with a friend (on `dev`, not live).** Asked for by the team: "trade items". See "Trading" below.
+
+**1 Jan 2027 · the big build-out (on `dev`, not live).** Asked for by the team: far more to choose from, far more ways
 to make it your own, and placing that anyone can do with one thumb. "Things people can buy" was read as bought with gold coins.
 
 **23 Dec 2026 · first version.** Asked for by the team: a personal home garden everyone can decorate, full of what they have
@@ -39,10 +41,10 @@ made on the site, with coins earned by doing things there.
 ## Coins: the rules
 
 - **Only for doing, never for how well.** Coins look at *whether* something was kept, never at what it says.
-- **Never sold, never taken away, never run out.** No streaks, and nothing is lost by staying away. Letting an intention go is
+- **Never sold, never taken away, never run out.** (A friend may be given some, in a trade both said yes to.) No streaks, and nothing is lost by staying away. Letting an intention go is
   worth the same as its bloom.
-- **No promises.** The site says nothing about discounts or money. The plan for store codes is in `SHOP-AND-CAMPAIGN.md`,
-  "Coins and store discounts". When it opens: keep it small, because coins live in the visitor's browser and can be edited.
+- **No promises.** The site says nothing about discounts or money. The plan for store codes is in the team's
+  private documents. When it opens: keep it small, because coins live in the visitor's browser and can be edited.
 
 | Thing | Coins | Most |
 |---|---|---|
@@ -59,6 +61,23 @@ made on the site, with coins earned by doing things there.
 The everyday ones stop at 60 coins a day. Someone who already keeps things here is thanked for them once, with up to 300.
 Pieces cost 5 to 400, homes 40 to 200 (roomy 60, grand 120 more), places 60 to 160, bigger gardens 80 and 160, skies and weather 10 to 40. What is bought is owned for good, as
 many copies as wanted. Locked things can be tried in place first.
+
+## Trading
+
+`trade.html`: two people each lay den things and coins on a table, or nothing at all (a gift). Nothing changes hands until both say yes.
+
+- **The ways in:** a friend in the list; a link for anyone (`trade.html?t=...`, the first to open it has the other seat); "Trade" in a friend's menu in
+  Garden Chat; "Trade" beside a person in any 3D place where people walk together; the den's "Mine" tab and purse. Over a page or place it opens as a panel
+  (`GardenTrade.open`).
+- **The rules:** up to 12 things and 500 coins from each. Any change takes back both yeses, and a yes waits a moment after a change. A last look shows
+  both halves in words. A made trade can't be taken back. They need not be there at the same time: a table waits seven days.
+- **What can be traded:** anything brought home with coins (`world/places/den/things.json`). Not the free things, homes, places, skies or gardens. Giving away your last one
+  takes it out of your den, also from the dens on the shelf. A second one is a spare to give again. Something given away can be bought again.
+- **Never lost, never in two hands.** The table is one object on the room server (`server/src/trades.js`): the second yes makes the trade in one write, and both
+  browsers write the same answer into their own ledger, once. What a yes would give is set aside first, and can't be spent. If the line or the page goes, the next page
+  with coins on it asks what came of it.
+- **What it can't promise.** What someone owns is kept in their own browser, and the server takes their word for it. Opening an old Garden file, or using one Garden in two browsers,
+  can bring back something given away. That is fine for play coins and is a reason never to let coins or things be worth money.
 
 ## How it is built
 
@@ -78,14 +97,15 @@ many copies as wanted. Locked things can be tried in place first.
 | `world/src/den/door.js` | `makeDenDoor()`: the den's front door, for the 3D Garden |
 | `ui/garden-coins.js` | `GardenCoins`: the ledger, the thank-you, `give`, `buy`, `spend`, `ways` (on every painted page) |
 | `den.{html,css,js}` | the painted page |
-| `tools/den/` | `thumbs.mjs` draws the basket's pictures; `shows.mjs` sets out and photographs the nine example dens |
+| `trade.{html,css,js}`, `ui/trading.js`, `ui/garden-trade.js` | the table's page; what keeps the table and the ledger in step; the panel over other pages |
+| `tools/den/` | `thumbs.mjs` draws the basket's pictures; `things.mjs` writes the names and prices the trading table reads; `shows.mjs` sets out and photographs the nine example dens |
 
 **Adding a piece:** add a `piece('id', 'A name', 'shelf', price, { a, b, ... }, (b) => { ... })` at the **end of `marvels.js`** (the last file
 of pieces; `ways.js` adds none), never in the middle: a den link stores a piece by its place in the list. To retire one, mark it `gone: true` and leave
 it there. Options: `a`, `b` (colours), `two` (both can be changed), `small` (stands on tables), `top` (things stand on it at this
 height), `solid` (how wide it is to walk round), `pass`, `flat`, `hang`, `tall`. `ends`
 (where it joins), `run` (drawn in a line), `strew`, `looks`, `wall`, `kit`, `deck` (can be stood on), `rise` (stairs), `door`, `says`, `frames`.
-Then run `node tools/den/thumbs.mjs <shelf>` (site served on port 8099).
+Then run `node tools/den/things.mjs` and `node tools/den/thumbs.mjs <shelf>` (site served on port 8099).
 
 **Adding a way to earn:** call `GardenCoins.give('an-id-given-once', 5, 'why, in a few words')`, or teach `due()` to notice something kept.
 **A hidden coin elsewhere:** `GardenCoins.find('place-name-2026-12-24')` gives 3, once for each id. The island's seven are in
@@ -94,13 +114,15 @@ Then run `node tools/den/thumbs.mjs <shelf>` (site served on port 8099).
 Saved in the browser: `garden-den-v1` (the den), `garden-den-picture-v1` (its last picture), `garden-den-met-v1` (has read the welcome), `garden-den-kept-v1` (dens on the shelf),
 `garden-den-sets-v1` (corners of their own), `garden-den-pictures-v1` (pictures for frames), `garden-den-lately-v1` (things used lately),
 `garden-den-neat-v1` (lining up on or off),
-`garden-coins-v1` (what was given and spent, with ids and days). All travel in the Garden file. When two Gardens are joined, the
+`garden-coins-v1` (what was given and spent, with ids and days; `trades` made and what is set `aside`),
+`garden-trades-v1` (the tables that are still open). All travel in the Garden file. When two Gardens are joined, the
 fuller den stays, and a thing bought in both is paid for once.
 
 Check a view without the loop: `world/den.html?step` puts the den in `window.__den` (`step(dt, n)`, `load(den)`, `develop(w, h)`).
 
 ## Not done yet
 
+- Trading was tried with two browsers on one computer: not yet between two homes, on a real phone or in Safari.
 - Friends cannot walk in one den together, or leave something there. The link shows a den as it was when it was sent.
 - Tried in Chromium at desktop and phone sizes only: not Safari, Windows or a real phone.
 - Trees and flowers a visitor places do not change with the season; the ones around the den do.
