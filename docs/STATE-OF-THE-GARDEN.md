@@ -1,5 +1,15 @@
 # State of the Garden
 
+**2 Jan 2027 · The creators' side (on `dev`, not live).** Asked for by the team: a polished place for creators, a demo of how their work would fit in,
+pictures of what small businesses here could look like, and a chat of their own.
+- **`creators.html`** (in the Menu, and from `take-part.html`, `programs.html` and `projects.html`): how people find you, four ways to start, what we ask of each other.
+- **`creator-demo.html`**: someone types a name and a sentence and sees their page, their card, a place in the Garden, a Forum hello, the Cafe and where each link
+  goes. It stays in their browser (`garden-creator-demo-v1`). *Use this in the form* only fills the form's own draft; nothing is sent.
+- **`creator-samples.html`**: three made-up creators, drawn as animals so nobody takes them for real people, each marked Sample. All prices are examples; edit them in
+  `creator-samples-data.js`. No real creator is shown until they say yes.
+- **The Cosmic Cafe** is one more open room in Garden Chat (`chat.html?circle=cafe`), not a second system. Anyone who has joined may come.
+- Each picture says whether it can be used now, is being made, or is an idea. The directory of creators and cards beside places aren't built. Not yet tried: a real phone, Safari.
+
 **1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
 - **One sky for everyone.** `lanterns.html` (painted) and the 3D island show the same lanterns and the same count. One lantern each a night, chosen from
   six lights. The sky never says whose is whose, and what someone writes on theirs stays in their browser.
@@ -21,7 +31,7 @@ own, and the easiest placing we can make. Everything is bought with gold coins o
 **1 Jan 2027 · Programs for creators (on `dev`, not live, noindex).** Asked for by the team: programs that help people launch a spiritual creator practice,
 with guides that open at each level.
 - `programs.html`: a free start and four programs (Seed, Root, Bloom, Grove), and a free page to fill in and print, *Five plain sentences*. What changes is in
-  `programs-data.js`. The team chose the prices on 1 Jan 2027; each `open` stays false until a level may be sold. Nothing links to the page yet.
+  `programs-data.js`. The team chose the prices on 1 Jan 2027; each `open` stays false until a level may be sold. `creators.html` links to it.
 - `guide.html`: where someone with a private code reads their guides. The guides are **never kept in this repository**. They come from the team's private desk
   (`window.GARDEN_DESK` in `desk-data.js`) as `POST /pass` and `POST /guide`. The code stays in the tab and never goes in an address.
 - The buttons go to `join-in.html`, the join form. Not yet tried: a real phone, Safari.

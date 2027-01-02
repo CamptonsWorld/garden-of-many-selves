@@ -261,6 +261,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]],
   ["Take part",[
    {href:"take-part.html",img:thumb("campfire","path"),name:"The ways in",line:"Make, teach, offer a place, lend a hand or be a friend."},
+   {href:"creators.html",img:thumb("cove","path"),name:"For creators",line:"See your own page here, and how it all joins up."},
    {href:"join-in.html",img:thumb("library","path"),name:"Tell us about you",line:"Three short steps, and a person writes back."},
    {href:"projects.html",img:thumb("sun","aerial"),name:"Our projects",line:"What\u2019s here, what\u2019s being made and what we hope for."},
    {href:"privacy.html",img:thumb("moon","path"),name:"Privacy",line:"What we keep, for how long, and how to take it back."}]],
