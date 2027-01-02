@@ -230,6 +230,7 @@ async function list(now) {
   const tab = (sort, text) => h('a', { href: `forum.html?${new URLSearchParams({ ...(at.area ? { area: at.area } : {}), ...(sort === 'new' ? { sort } : {}) })}`.replace(/\?$/, ''), 'data-go': '', 'aria-current': at.sort === sort ? 'true' : null, text });
   const head = title(a ? a.name : 'Everything', h('nav.fo-tabs', { 'aria-label': 'Order' }, tab('talk', 'Latest answers'), tab('new', 'Newest topics'))), rows = h('ul.fo-list');
   if (a) head.append(h('p.fo-lead', { text: a.line }));
+  if (a?.id === 'creators') head.append(h('p.fo-lead', h('a', { href: 'chat.html?circle=cafe', target: '_top', text: 'Talk live in the Cosmic Cafe' }), ' or ', h('a', { href: 'creators.html', text: 'see your own page here' }), '.'));
   fill(head, waiting());
   const got = await get(`/forum/list?${q}`);
   if (!now()) return;
