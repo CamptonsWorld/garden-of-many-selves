@@ -12,7 +12,7 @@ last 200 sealed boxes for 30 days. It also keeps a small directory of friend lin
 - `src/index.js`: the Worker, the `Room` class and the `Door` class. Rooms hibernate when quiet, so an empty Garden costs
   nothing.
 - `test/rooms.test.mjs`, `test/familiars.test.mjs`, `test/bell.test.mjs`, `test/friends.test.mjs`, `test/party.test.mjs`,
-  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`: pretend visitors. `npm install`,
+  `test/photos.test.mjs`, `test/forum.test.mjs`, `test/lanterns.test.mjs`, `test/trades.test.mjs`: pretend visitors. `npm install`,
   `npm run dev` in one terminal, `npm test` in another.
 - `GET /chat`: how many people are in the Campfire Circle and when someone last wrote (never who, or what). The chat button on
   every page asks it for people who have joined. The Campfire Circle holds 60 people; other rooms hold `ROOM_SIZE`.
@@ -140,3 +140,12 @@ puts `ai: { keeper, name, until, agent }` on the familiar's card, which nothing 
 asks for `ai` itself gets nothing. A bad or lapsed bond is refused (`err` `bond`). Familiars may send three chat
 messages per ten seconds (people six), and blocking a person also parts you from their familiars.
 `test/familiars.test.mjs` checks all this and drives the agent's tool end to end.
+
+## Trading
+
+`src/trades.js`. Each table is a `Table` object of its own, named by the id in its link. Two seats, what each lays down, both yeses.
+- `POST /trade/<id>`, signed like a knock on a door: `open`, `look`, `sit`, `offer`, `yes`, `no`, `off`, `got`. Every answer is the table as it stands.
+- A change to either half raises `rev` and clears both yeses; `yes` names the `rev` it is for. The second yes makes the trade in one write, and nothing changes it after.
+- `GET /trade/<id>/live?k=<ticket>`: a line that only says "look again".
+- It never knows what anyone owns, only what they offer. A table is forgotten after 7 quiet days; a made trade 30 days after both wrote it down, or after a year.
+- A table laid for one person leaves a note at their door (`kind: 'trade'`) and rings their bell if they are friends.

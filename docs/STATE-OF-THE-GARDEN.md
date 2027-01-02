@@ -1,5 +1,10 @@
 # State of the Garden
 
+**2 Jan 2027 · Trading with a friend (on `dev`, not live).** Asked for by the team. Den things and gold coins change hands on a table for two, and only when both say yes.
+- `trade.html`, from the den, Garden Chat, a link, or "Trade" beside someone in a 3D place. How it works, its rules and its limits: `DEN-AND-COINS.md`, "Trading".
+- It needs the room server's new `Table` (migration v7), which goes live with a merge to `main`.
+- A new kind of den thing can be traded once `node tools/den/things.mjs` has been run. Not yet tried: a real phone, Safari, two homes.
+
 **1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
 - **One sky for everyone.** `lanterns.html` (painted) and the 3D island show the same lanterns and the same count. One lantern each a night, chosen from
   six lights. The sky never says whose is whose, and what someone writes on theirs stays in their browser.
@@ -11,7 +16,7 @@
 - To settle before it goes live: the gathering time, who looks after the night (and a second person), Cloudflare's paid plan, Lumina's words
   (none are on the page; a new line needs the team's yes and a clip). Not yet tried: a real phone, Safari, two homes, a real crowd.
 
-**1 Jan 2027 · Your den, built out (in a pull request into `dev`, not live).** Asked for by the team: far more things, deeper ways to make them your
+**1 Jan 2027 · Your den, built out (on `dev`, not live).** Asked for by the team: far more things, deeper ways to make them your
 own, and the easiest placing we can make. Everything is bought with gold coins only.
 - 549 things (215 before), 20 homes, 10 places, bigger gardens, 20 ready-made corners, a building kit for a house of your own, own colours,
   materials, patterns, lamp light, words and pictures. Placing was rewritten for one thumb, mouse and keys. Old den links still open.
@@ -335,7 +340,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` · `garden-lanterns-v1` ·
 `garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-coins-v1` · `garden-trades-v1` (trading tables still open) · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 

@@ -1,0 +1,9 @@
+/* the trading table over a page, and the small invitation (ui/garden-trade.js) */
+.gtrade{position:fixed;z-index:60;right:16px;top:16px;bottom:16px;width:min(560px,calc(100vw - 32px));border-radius:26px;overflow:hidden;background:#14231b;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.gtrade iframe{display:block;width:100%;height:100%;border:0}
+.gtrade-x{position:absolute;z-index:1;right:14px;top:14px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,246,220,.1);color:#f3ecdc;cursor:pointer}
+.gtrade-x:hover{background:rgba(255,246,220,.18)}.gtrade-x:focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+.gtrade-x svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.gtrade-word{position:fixed;z-index:59;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:12px 14px 12px 20px;border-radius:24px;background:linear-gradient(172deg,rgba(33,56,44,.97),rgba(15,30,23,.98));color:#f3ecdc;box-shadow:0 24px 60px -24px rgba(0,0,0,.75)}
+.gtrade-word p{margin:0 6px 0 0;font:500 1.15rem/1.3 "EB Garamond",Georgia,serif}.gtrade-word b{font-weight:600;color:#fbe7b4}
+@media (max-width:640px){.gtrade-word{top:calc(112px + env(safe-area-inset-top))}.gtrade{inset:0;width:auto;border-radius:0}.gtrade-x{top:calc(10px + env(safe-area-inset-top));right:10px}}

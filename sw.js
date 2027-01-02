@@ -52,6 +52,12 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     url = `chat.html${handle || pub ? `?friend=${handle || pub}` : ''}`;
     tag = `dm-${handle || pub}`;
     await note({ k: 'dm', from, handle: handle || pub });
+  } else if (d.k === 'trade') {
+    const id = /^[a-z0-9]{16,24}$/.test(d.trade || '') ? d.trade : '';
+    title = `${from} has a trade for you`;
+    body = 'Have a look at what’s on the table. Nothing changes hands until you both say yes.';
+    url = `trade.html${id ? `?t=${id}` : ''}`;
+    tag = `trade-${id}`;
   } else if (d.k === 'forum') {
     const topic = /^[a-z0-9]{10}$/.test(d.topic || '') ? d.topic : '';
     title = `${from} answered you`;
@@ -70,7 +76,7 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
   }
   // (a light on the app's own icon when someone wrote; chat.js puts it out)
   if (d.k === 'chat' || d.k === 'dm') await self.navigator.setAppBadge?.().catch(() => {});
-  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' || d.k === 'forum' });
+  await self.registration.showNotification(title, { body, tag, icon: ICON, badge: ICON, data: { url }, renotify: d.k === 'chat' || d.k === 'kin' || d.k === 'dm' || d.k === 'forum' || d.k === 'trade' });
 })()));
 
 self.addEventListener('notificationclick', (e) => {

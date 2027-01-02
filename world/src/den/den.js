@@ -118,8 +118,12 @@ function bringMade() {
   }
 }
 const sameKey = (q) => ['i', 'x', 'z', 'y', 'r', 's', 'a', 'b', 'c', 'm', 'p', 'g', 'u', 'v', 'k', 'w', 'o'].map((k) => q[k] || 0).join('|');
+/** Something traded away leaves every den it stood in, also the ones on the shelf and the ones undo brings back. */
+const goneAway = (i) => !guest && i[0] !== '~' && !!coins?.gaveAway?.(`den-${i}`);
+function letGone() { const n = den.items.length; den.items = den.items.filter((q) => !goneAway(q.i)); return n - den.items.length; }
 /** Stands everything the den has in it. What is already standing just so is left as it is. */
 function raiseAll() {
+  letGone();
   const have = new Map(); for (const t of things) if (!t.trying) { const k = sameKey(t.q); if (!have.has(k)) have.set(k, []); have.get(k).push(t); }
   const next = []; for (const q of den.items) { if (q.i[0] === '~') continue; const t = have.get(sameKey(q))?.pop(); if (t) t.q = q; next.push(t ?? q); }
   const stay = new Set(next.filter((t) => t.obj)); remove(...things.filter((t) => !stay.has(t) && !t.marks));
@@ -583,6 +587,7 @@ hold.opts.lines = lines;
   if (!den.started && !guest) den.started = new Date().toISOString().slice(0, 10);
   raiseLand(); await stage(0.45, 'Raising the roof');
   raiseHome(); await stage(0.6, 'Setting things out');
+  const left = letGone();
   for (const q of den.items) if (q.i[0] !== '~') { if (Math.abs(q.y) < 0.001) q.y = floorAt(q.x, q.z); raise(q); }
   bringMade(); ownFamiliar(); hideCoin(); await stage(0.85, 'Lighting the lamps');
   P.settle(things);
@@ -592,6 +597,8 @@ hold.opts.lines = lines;
   await stage(1);
   $('loading').classList.add('gone'); document.body.classList.add('ready');
   addEventListener('resize', () => { fit(); if (mode === 'look') lookHome(); });
+  if (left) { commit(); say('What you gave a friend has left your den.'); }
+  coins?.on(() => { if (!things.some((t) => !t.trying && goneAway(t.q.i))) return; choose(null); raiseAll(); was = copy(); keep(); panel.sync(); say('What you gave a friend has left your den.'); });
   addEventListener('den-draw', fresh);
   if (shot) { time.value = 20; const at = shot.split(',').map(Number); if (at.length > 2) { Object.assign(view, { yaw: at[0], pitch: at[1], dist: at[2] }); Object.assign(aim, view, { at: view.at }); if (at.length > 5) { view.at.set(at[3], at[4], at[5]); } aim.at = view.at.clone(); } mode = 'look'; live(0.016); for (let i = 0; i < 40; i++) lend(0.2); renderer.shadowMap.needsUpdate = true; finish.render(scene, camera); window.__den = api; window.__shotReady = true; return; }
   if (new URLSearchParams(location.search).has('step')) { window.__den = Object.assign(api, { step(dt = 0.05, n = 1) { for (let i = 0; i < n; i++) live(dt); finish.render(scene, camera); }, takeCoin, coin: () => coin, walker: () => walk, inside: inHome, grip, surface: hold.surface, pour, fingers: () => hands.busy,

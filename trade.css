@@ -1,0 +1,50 @@
+/* Trading with a friend (trade.html), by itself or in the panel over a 3D place. Soft leaves of colour, no outlines, one gold button. */
+body.tr{margin:0;min-height:100svh;background:radial-gradient(120% 70% at 50% -5%,#2c4a3a,#14231b 62%,#101b15);color:#f3ecdc;font:500 1.15rem/1.42 "EB Garamond",Georgia,serif}
+.tr [hidden]{display:none!important}
+#tr{box-sizing:border-box;width:min(880px,100%);margin:0 auto;padding:clamp(92px,13vh,128px) clamp(16px,4vw,32px) 120px}
+html.tr-in body.tr>header{display:none!important}html.tr-in #tr{padding-top:22px;padding-bottom:40px}
+html.g .tr h1{margin:0;font:500 clamp(2rem,5vw,3.2rem)/1.08 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none;color:#fbe7b4}
+html.g .tr h2{margin:0 0 .5rem;font:600 1.35rem/1.2 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none;color:#fbe7b4}
+html.tr-in .tr h1{font-size:2rem!important;padding-right:48px}
+.tr p{margin:0;text-wrap:pretty}.tr ul{list-style:none;margin:0;padding:0}
+.tr-lead{max-width:36em;margin:.7rem 0 0!important;color:#e8e0cc;font-size:1.25rem}
+.tr-home h2{margin-top:2rem!important}
+.tr-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tr .button{cursor:pointer}.tr .button:disabled{opacity:.45;cursor:default}
+.tr :is(button,a,input):focus-visible{outline:2px solid #fbe7b4;outline-offset:2px}
+.tr-new .button{margin-top:14px}
+.tr-fine{margin-top:2.2rem!important;color:#cfc8b4;font-size:1.05rem}
+.tr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.tr-list button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border:0;border-radius:22px;background:rgba(255,246,220,.075);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tr-list button:hover{background:rgba(255,246,220,.14)}.tr-list b{display:block;font-weight:600;color:#fff0cc}.tr-list small{font-size:1.02rem;color:#d9d2c0}
+.tr-new{margin-top:2.4rem;padding:22px;border-radius:26px;background:rgba(255,246,220,.055)}.tr-new h2{margin-top:0!important}
+.tr-who{display:flex;align-items:center;gap:16px}.tr-who p{margin-top:.2rem;color:#d9d2c0}
+.tr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.tr-side{min-width:0;min-height:150px;padding:16px;border-radius:24px;background:rgba(255,246,220,.07);transition:background-color .4s ease}
+.tr-side.yes{background:rgba(226,184,92,.24)}
+.tr-side h2{display:flex;justify-content:space-between;gap:8px}.tr-side h2 em{padding:0 .7em;border-radius:99px;background:#f0c55a;color:#2a1d08;font-style:normal;font-size:1.05rem;line-height:1.6}
+.tr-none{color:#cfc8b4}
+.tr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.tr-cards :is(button,div){display:flex;flex-direction:column;align-items:center;width:100%;height:100%;box-sizing:border-box;padding:6px 4px 9px;border:0;border-radius:18px;background:rgba(10,22,16,.35);color:inherit;font:500 1rem/1.15 "EB Garamond",Georgia,serif;text-align:center}
+.tr-cards button{cursor:pointer}.tr-cards button:hover{background:rgba(10,22,16,.6)}.tr-cards small{display:block;margin-top:2px;color:#f0d08c;font-size:.95rem}
+.tr-pic{display:grid;place-items:center;width:72px;aspect-ratio:1;flex:none;background-repeat:no-repeat}.tr-pic.purse .gcoin{width:46px;height:46px}
+.tr-act{margin-top:16px}.tr-act p b{font-weight:600;color:#fbe7b4}.tr-act .tr-row{margin-top:12px}
+.tr-mine{margin-top:30px}
+.tr-purse{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.tr-purse .gcoin{display:block;width:30px;height:30px}.tr-purse label{margin-right:4px}
+.tr-step{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,246,220,.12);color:inherit;font:500 1.5rem/1 "EB Garamond",Georgia,serif;cursor:pointer}.tr-step:disabled{opacity:.35}
+.tr-purse input{width:4.2rem;height:44px;box-sizing:border-box;border:0;border-radius:16px;background:#f3ead2;color:#2a2416;font:600 1.2rem/1 "EB Garamond",Georgia,serif;text-align:center;appearance:textfield;-moz-appearance:textfield}.tr-purse input::-webkit-inner-spin-button{display:none}
+.tr-purse small{font-size:1.05rem;color:#cfc8b4}
+.tr-find{box-sizing:border-box;width:100%;max-width:360px;height:46px;margin-bottom:12px;padding:0 18px;border:0;border-radius:99px;background:#f3ead2;color:#2a2416;font:500 1.1rem/1 "EB Garamond",Georgia,serif}
+.tr-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tr-shelf button{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;padding:6px 4px 10px;border:0;border-radius:18px;background:rgba(255,246,220,.06);color:inherit;font:500 1.02rem/1.15 "EB Garamond",Georgia,serif;cursor:pointer}
+.tr-shelf button:hover{background:rgba(255,246,220,.13)}.tr-shelf button[aria-pressed=true]{background:rgba(226,184,92,.34);color:#fff3d0}.tr-shelf small{color:#f0d08c;font-size:.95rem}
+.tr-end{display:grid;justify-items:center;gap:14px;padding:6vh 0;text-align:center}.tr-end .tr-row{justify-content:center}.tr-end p{max-width:32em}.tr-end .tr-cards{display:flex;flex-wrap:wrap;justify-content:center}.tr-end .tr-cards li{width:118px}.tr-end .tr-fine{margin-top:0!important}
+html.tr-in .tr-end h1{padding:0}
+.tr-wait{padding:20vh 0;text-align:center;color:#d9d2c0}
+.tr-say{position:fixed;z-index:8;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,10px);box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:13px 22px;border-radius:22px;background:#f3ead2;color:#2a2416;font:500 1.12rem/1.3 "EB Garamond",Georgia,serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}.tr-say.on{opacity:1;transform:translate(-50%,0)}
+.tr-sure{box-sizing:border-box;width:min(520px,calc(100vw - 28px));padding:26px;border:0;border-radius:28px;background:linear-gradient(172deg,#2b4838,#15261d);color:#f3ecdc;font:inherit;box-shadow:0 30px 80px -20px #000}.tr-sure::backdrop{background:rgba(6,14,10,.66)}
+.tr-sure h2{font-size:1.8rem!important;outline:0!important}.tr-sure p{margin-top:12px}.tr-sure h3{margin:0 0 4px;font:600 1.15rem/1.2 "EB Garamond",Georgia,serif;color:#fbe7b4}
+.tr-both{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tr-both>div{padding:14px;border-radius:20px;background:rgba(255,246,220,.08)}.tr-both p{margin:0}
+@media (max-width:760px){html:not(.tr-in) .tr-say{bottom:calc(92px + env(safe-area-inset-bottom))}}
+@media (max-width:480px){.tr-purse{gap:6px}.tr-purse label{margin:0}.tr-purse input{width:3.4rem}.tr-two{gap:8px}.tr-side{padding:12px 10px}.tr-cards{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.tr-pic{width:60px}.tr-act .button{flex:1 1 auto}}
+@media (prefers-reduced-motion:reduce){.tr *{transition:none!important}}
