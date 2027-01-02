@@ -7,7 +7,8 @@ pictures of what small businesses here could look like, and a chat of their own.
   goes. It stays in their browser (`garden-creator-demo-v1`). *Use this in the form* only fills the form's own draft; nothing is sent.
 - **`creator-samples.html`**: three made-up creators, drawn as animals so nobody takes them for real people, each marked Sample. All prices are examples; edit them in
   `creator-samples-data.js`. No real creator is shown until they say yes.
-- **The Cosmic Cafe** is one more open room in Garden Chat (`chat.html?circle=cafe`), not a second system. Anyone who has joined may come.
+- **The Cosmic Cafe** is one more open room in Garden Chat (`chat.html?circle=cafe`), not a second system. Anyone who has joined may come. It has its own row in the
+  chat list and its own welcome, no photos, the same reports and moderators as the Campfire Circle, and a link from the Forum’s For creators area.
 - Each picture says whether it can be used now, is being made, or is an idea. The directory of creators and cards beside places aren't built. Not yet tried: a real phone, Safari.
 
 **1 Jan 2027 · The Night of Lanterns (on `dev`, not live).** Asked for by the team, for the full moon of January 22.
