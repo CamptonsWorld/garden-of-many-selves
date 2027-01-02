@@ -257,6 +257,7 @@ const Menu=(()=>{let el,lastFocus;
    {href:"explore.html#reading",img:thumb("oracle","room"),name:"Draw one card",line:"A written reflection."},
    {href:"observatory.html",img:thumb("intuition","room"),name:"Star Observatory",line:"Your birth sky in 3D."},
    {href:"labyrinth.html",img:thumb("labyrinth","room"),name:"The Labyrinth",line:"Intuition games."},
+   {href:"world/lull.html",img:asset("ui/thumbs/lull.webp"),name:"Lull",line:"A small world past the telescope. Walk right round it."},
    {href:"crypt-chamber.html",img:asset("ui/thumbs/crypt-chamber.webp"),name:"The Hidden Chamber",line:"Ten books in the lamplight."},
    {href:"world/ley-lands.html",img:asset("art/ley-lands-small.webp"),name:"Fly the Ley Lands",line:"A night flight over isles of light."}]],
   ["Take part",[

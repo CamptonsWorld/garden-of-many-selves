@@ -177,6 +177,8 @@ export function createFamiliar(fam) {
       }
       motes.geometry.attributes.position.needsUpdate = true;
     },
+    /** The ground itself turned (a planet): everything of its moves along. */
+    carry(move) { move(at); for (let i = 0; i < N; i++) { move(want.fromArray(pos, i * 3)); want.toArray(pos, i * 3); } },
     dispose() { mat.dispose(); motes.geometry.dispose(); motes.material.dispose(); },
   };
 }
