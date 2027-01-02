@@ -389,6 +389,12 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   out the tufts of the coat. If a file doesn't arrive, the place opens without them.
 - `world/src/garden/critters.js` is the older, flat-faced set. The familiars and the Wardrobe still use its tools, and `world/meadow.html` its animals.
 
+## The Crossing (`world/crossing.html`)
+- Plain three.js with its own finish (`world/src/crossing/picture.js`): the near scene is drawn with an alpha into a half-float picture, the sky or a film stands behind it untouched, then bloom and tone.
+  No tone mapping on the renderer. `lights.js` moves one set of points between shapes in the vertex shader; `become(name, seconds)` changes the shape.
+- It loads `world/src/ship/parked.js` and `helm.js` if they are there. How it is put together, its films and its score: `world/places/crossing/design.md`. Tests: `tools/crossing/README.md`.
+- **Addresses**: `?shot` stops the clock (`window.__cross.tick(seconds)`, `.draw()`, `.goTo(stop)`). **Saved**: `garden-crossing-v1`.
+
 ## Lull (`world/lull.html`)
 - **The picture** is drawn straight with WebGL 2 (`world/src/lull/picture.js`, `shade.glsl.js`, `sky.glsl.js`): about 200,000 pieces, each in the level of detail its
   distance asks for. three.js draws people, the ship and the fire into the same picture (`figures.js`), so grass hides feet and leaves shade faces. Call `inLull(root)` on
