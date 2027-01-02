@@ -1,5 +1,5 @@
-// The Crossing's sound: a score in layers that grows with the flight (tools/crossing/score.py), small notes for whatever is
-// touched, and the hush of the ship. Everything keeps to one clock, so a layer always comes in on the beat.
+// The Crossing's sound: a score in layers that grows stop by stop (tools/crossing/score.py), small notes for whatever is
+// touched, and the hush of going. Everything keeps to one clock, so a layer always comes in on the beat.
 const AT = new URL('../../places/crossing/sound/', import.meta.url).href, ROUND = 24, LAYERS = ['air', 'bells', 'thread', 'weave', 'turning', 'wide'];
 // how much of each layer, stop by stop
 const MIX = {
@@ -9,7 +9,7 @@ const MIX = {
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];      // (five notes that agree with every chord of the round)
 
 export function createSound() {
-  let ctx = null, out, music, small, hum, humGain, humTone, t0 = 0, on = localStorage.getItem('garden-sound-v2') !== 'off', stop = 'lift', shut = false;
+  let ctx = null, out, music, small, hum, humGain, humTone, t0 = 0, on = localStorage.getItem('garden-sound-v2') !== 'off', stop = '', shut = false;
   const got = {}, gains = {}, playing = {};
   const bytes = {}, fetchIt = (n) => (bytes[n] ??= fetch(`${AT}${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(n)))));
   const load = async (n) => { try { got[n] = await ctx.decodeAudioData(await fetchIt(n)); } catch { got[n] = null; } return got[n]; };
@@ -37,23 +37,23 @@ export function createSound() {
       const limit = ctx.createDynamicsCompressor(); limit.threshold.value = -9; limit.ratio.value = 6; out.connect(limit).connect(ctx.destination);
       music = ctx.createGain(); music.gain.value = 0.9; small = ctx.createGain(); small.gain.value = 0.5; music.connect(out); small.connect(out);
       const echo = ctx.createDelay(1), back = ctx.createGain(); echo.delayTime.value = 0.375; back.gain.value = 0.34; small.connect(echo); echo.connect(back).connect(echo); back.connect(out);
-      // the ship: soft brown air through a low door
+      // going: soft brown air through a low door
       const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.985 + (Math.random() * 2 - 1) * 0.06; d[i] = v; } for (let i = 0; i < 4000; i++) d[i] = d[i] * (i / 4000) + d[n - 4000 + i] * (1 - i / 4000);
       hum = ctx.createBufferSource(); hum.buffer = b; hum.loop = true; hum.loopEnd = (n - 4000) / ctx.sampleRate; humTone = ctx.createBiquadFilter(); humTone.type = 'lowpass'; humTone.frequency.value = 180; humGain = ctx.createGain(); humGain.gain.value = 0; hum.connect(humTone).connect(humGain).connect(out); hum.start();
       t0 = ctx.currentTime;
-      load('lift').then(() => { if (stop === 'lift' || stop === 'garden') { t0 = ctx.currentTime; once('lift'); } });
+      load('lift').then(() => { if (stop === 'garden') { t0 = ctx.currentTime; once('lift'); } });
       (async () => { for (const k of LAYERS) { await load(k); if (shut) return; blend(4); } await load('lull'); })();
     },
-    /** The flight has come to a stop. */
+    /** The crossing has come to a stop. */
     at(id) {
       const was = stop; stop = id; if (!ctx) return;
-      if (id !== 'lift' && id !== 'garden') playing.lift?.end();
-      if (id === 'lift' && was !== 'lift') { playing.lull?.end(); t0 = ctx.currentTime; once('lift'); }
+      if (id !== 'garden') playing.lift?.end();
+      if (id === 'garden' && was !== 'garden') { playing.lull?.end(); t0 = ctx.currentTime; once('lift'); }
       if (id === 'lull' && was !== 'lull') once('lull', 1, 0.3); else if (id !== 'lull') playing.lull?.end();
       blend(id === 'lull' ? 1.5 : 3.2);
     },
-    /** 0 to 1: how fast the ship is going. */
-    speed(k) { if (!ctx) return; const t = ctx.currentTime; humGain.gain.setTargetAtTime(0.1 + 0.5 * k, t, 0.25); humTone.frequency.setTargetAtTime(150 + 900 * k, t, 0.25); },
+    /** 0 to 1: how fast you are going. */
+    speed(k) { if (!ctx) return; const t = ctx.currentTime; humGain.gain.setTargetAtTime(0.02 + 0.42 * k, t, 0.25); humTone.frequency.setTargetAtTime(150 + 900 * k, t, 0.25); },
     /** A plucked light. step: 0 to 10 up the scale. */
     note(step, loud = 0.3, long = 1.8) {
       if (!ctx || !on) return;

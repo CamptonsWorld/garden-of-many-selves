@@ -11,7 +11,7 @@
 - Flight: the flight model, the clip player and the air streaks are Flint Engine's (the Garden team's own), brought over in `src/figure/flight/`. The flight clips (`figure/clips/`) are Mesh2Motion's (https://mesh2motion.org), CC0 1.0: see `figure/clips/LICENCE.md`.
 - Physics: Rapier 0.21.0 by Dimforge (Apache-2.0), see `RAPIER-LICENSE.txt`.
 - Lull (`places/lull/`, `src/lull/picture.js`, `shade.glsl.js`, `sky.glsl.js`): the models, colours, sky and the way it is drawn are the team's own, from a game of theirs, published here with their yes (2 Jan 2027).
-- The Crossing (`places/crossing/`): the score was written for it (`tools/crossing/score.py`) and played with MuseScore General (S. Christian Collins, MIT, after FluidR3 by Frank Wen, MIT). Its two films show the Garden's own island and Lull. Its sky is Lull's.
+- The Crossing (`places/crossing/`): the score was written for it (`tools/crossing/score.py`) and played with MuseScore General (S. Christian Collins, MIT, after FluidR3 by Frank Wen, MIT). Its film shows Lull, and its dotted island is a picture of the Garden's own. Its type is Inter and Roboto Mono (SIL Open Font License 1.1, `places/crossing/type/LICENCE.txt`).
 - Ambience, in the released demo only, cut from the Sonniss GDC Game Audio Bundles (https://sonniss.com/gameaudiogdc/), licensed for use in a game and not under an open licence:
   - `summer.ogg`, `leaves.ogg`, `crickets.ogg`: Alexander Kopeikin, "Quad ambience of Crimea in summer" (2018 bundle).
   - `grass.ogg`: Hzandbits, "Wind In Trees" (2017 bundle).
