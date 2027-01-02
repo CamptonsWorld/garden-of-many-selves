@@ -1,5 +1,13 @@
 # State of the Garden
 
+**2 Jan 2027 · One look on every page (on `dev`, not live).** Asked for by the team: every page looked at again, on a computer and a phone, and made to match.
+- **The thirteen story pages** (Campfire, Cove, creek, Cove Sunday, Fairy House, fox, Heart Cave, Intention Walk, Wayside Trials, Mira, Moonstone Walk, resources, practice) now share
+  the Garden's letters, dark painted ground and buttons through one file, `ui/story.css`. A new story page needs `<html class="story">` and that file, loaded last.
+- **Titles are Cinzel 400 everywhere**, small text is EB Garamond everywhere, and links in text are gold, never the browser's blue. Plain dark pages got a painting behind (`g-ground`).
+- **On phones Lumina leans off the edge** when a button or a field comes to rest under her, and stands clear of the home page's title.
+- **In the 3D places** "Leave 3D" and the sound button are quiet, so the gold button is the thing to do there. The Crossing keeps its own black and white on purpose.
+- Rules and class names: `docs/TECHNICAL.md`, "One look on every page". Not yet tried: a real phone, Safari, Windows.
+
 **2 Jan 2027 · A test site for the team (follows `dev`).** Asked for by the team: everything on `dev`, to try on their own phones and computers before a release.
 - **https://garden-test.lensdesktop.workers.dev**, put up again by itself after every change to `dev`. Its rooms, desk and storage are its own; nothing there reaches the live Garden.
 - Each page has a red *Test site* mark. It asks for a password once the secret `TEST_SITE_PASSWORD` is set. How it works: `tools/test-site/README.md`.

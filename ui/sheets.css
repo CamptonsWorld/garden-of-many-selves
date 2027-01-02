@@ -10,7 +10,7 @@ html.g .sheet-page{position:relative;z-index:2;width:min(1260px,94vw);margin:0 a
 .sheet-page input.sr{width:1px!important;min-width:0!important;height:1px!important;padding:0!important;border:0!important;margin:0!important;clip-path:inset(50%)}
 
 /* ---------------------------------------------------------------- headings */
-.sheet-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font:600 .72rem/1 var(--g-display);letter-spacing:.22em;text-transform:uppercase;color:#ecd08f}
+.sheet-kicker{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font:600 .7rem/1.4 var(--g-display)!important;letter-spacing:.2em;text-transform:uppercase;color:#ecd08f}
 .sheet-kicker::before{content:"";width:32px;height:10px;background:url(orn/tick.svg) center/contain no-repeat}
 .sheet-title{margin:0;font:400 clamp(2.4rem,5vw,4.4rem)/1.02 var(--g-display)!important;color:#fbe7b4;text-shadow:0 2px 24px #000,0 0 40px rgba(244,184,96,.25);letter-spacing:.02em}
 .sheet-lead{max-width:56ch;margin:.7rem 0 0;font:italic 400 clamp(1.1rem,1.6vw,1.3rem)/1.5 var(--g-text);color:#efe4cc;text-shadow:0 1px 10px #000}

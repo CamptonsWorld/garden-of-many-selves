@@ -49,6 +49,9 @@
         you.setAttribute("aria-label",joined?"Your place in the Garden":"Join the Garden");
         const chat=document.createElement("a");chat.href="chat.html";chat.textContent="Chat";chat.setAttribute("aria-label","Garden Chat");
         compass.append(chat,you);
+        // (and the way home, as the wordmark is on every other page; the Campfire's row has no room for it)
+        if(page!=="campfire"){const home=document.createElement("a");home.className="way-home";home.href="index.html";home.setAttribute("aria-label","Garden of Many Selves, the front page");
+          const mark=document.createElement("img");mark.src="ui/emblem.svg";mark.alt="";home.append(mark);compass.prepend(home)}
       }
       if(hud)hud.append(compass);
       else{
@@ -61,8 +64,8 @@
     }
     function here(){
       if(!nested&&page==="map"){
-        if(!location.hash||location.hash==="#map")compass.firstChild.setAttribute("aria-current","page");
-        else compass.firstChild.removeAttribute("aria-current");
+        if(!location.hash||location.hash==="#map")compass.querySelector("a:not(.way-home)").setAttribute("aria-current","page");
+        else compass.querySelector("a:not(.way-home)").removeAttribute("aria-current");
       }
     }
     here();addEventListener("hashchange",here);

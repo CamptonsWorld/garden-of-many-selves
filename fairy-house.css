@@ -6,7 +6,7 @@ a{color:var(--amber)}
 .house-bar,.house{width:min(100% - 2rem,1040px);margin-inline:auto}
 .house-bar{padding:1rem 0 .65rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
 .house-bar a{display:inline-flex;align-items:center;min-height:44px;font:var(--btn-small);text-decoration:none}
-.house-bar nav a{padding:.4em 1.1em;border-radius:999px;color:var(--btn-quiet-ink);background:rgba(70,49,80,.62);box-shadow:var(--btn-soft);transition:box-shadow .3s ease}.house-bar nav a:hover{box-shadow:var(--btn-lit)}
+.house-bar nav a{padding:.4em 1.1em;border-radius:999px;color:var(--btn-quiet-ink);background:var(--btn-quiet);box-shadow:var(--btn-soft);transition:box-shadow .3s ease}.house-bar nav a:hover{box-shadow:var(--btn-lit)}
 .house-bar nav{display:flex;gap:.5rem 1rem;flex-wrap:wrap}
 .house-bar .house-brand{font-size:1.15rem}
 .house-intro{max-width:42rem;margin:2rem auto 1.8rem;text-align:center}
@@ -40,7 +40,7 @@ figcaption{padding:.7rem 0;text-align:center;font-size:.94rem}
 }
 
 .house-ways{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:1rem auto 1.35rem}
-.house-ways a,.house-ways button{font:var(--btn-font);border:0;padding:.55em 1.25em;border-radius:999px;background:linear-gradient(180deg,#5b4166,#3f2b49 55%,#302039);color:var(--btn-green-ink);text-decoration:none;display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:44px;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
+.house-ways a,.house-ways button{font:var(--btn-font);border:0;padding:.55em 1.25em;border-radius:999px;background:var(--btn-green);color:var(--btn-green-ink);text-decoration:none;display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:44px;box-shadow:var(--btn-rest);transition:box-shadow .3s ease}
 .house-ways .through,.house-ways button[aria-pressed=true]{background:var(--btn-gold);color:var(--btn-gold-ink)}
 .house-ways :is(a,button):hover{box-shadow:var(--btn-lit)}
 .house-art:not(.table){aspect-ratio:16/9}

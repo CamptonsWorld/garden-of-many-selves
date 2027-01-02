@@ -1,6 +1,6 @@
 /* Keep the paintings unobscured and the day's question beside its response. */
 #tending .hero-in{min-width:0}
-#tending .sheet-kicker{font:600 .76rem/1.3 var(--g-sans)!important;letter-spacing:.19em}
+#tending .sheet-kicker{font:600 .74rem/1.3 var(--g-display)!important;letter-spacing:.2em}
 #tending .sheet-lead{margin-top:.45rem}
 #tending #guided-tending{display:inline-flex;align-items:center;min-height:44px;padding:.5rem .3rem;vertical-align:middle;margin:.7rem 0 0 .75rem;text-decoration:underline;text-underline-offset:4px;font:500 1.05rem/1.3 var(--g-serif);color:#ffdf9a}
 #tending .phase-switch{vertical-align:middle;margin-top:.7rem}

@@ -171,6 +171,8 @@ html.gc-touch .start-plaque .keys{line-height:1.4}
 
 /* Keep the 3D sound switch reachable without crowding the place name. */
 .hud-top .hud-actions .garden-sound{box-sizing:border-box;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;justify-content:center}
+/* (one gold button in a view, and it is never this one) */
+.hud-actions .garden-sound{color:var(--btn-quiet-ink);background:var(--btn-quiet);box-shadow:var(--btn-soft)}
 .garden-sound[aria-pressed="true"] .sound-cross,.garden-sound[aria-pressed="false"] .sound-waves{display:none}
 @media(max-width:600px){
  .hud-actions:has(.garden-sound){gap:5px;flex:1 0 235px;flex-wrap:wrap;align-items:center;justify-content:flex-end}

@@ -92,3 +92,7 @@ html.g .r-hero p.lead{max-width:29em;margin:0 0 1.7rem;font:italic 500 clamp(1.3
 .r-qs p{margin:0 0 1.2rem 1.4em;max-width:58em;color:#e4dcc9}
 .r-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:clamp(36px,4vw,56px) 16px 110px}
 @media (prefers-reduced-motion:reduce){.jar-light,.r-flow li::after{animation:none!important}}
+
+/* four cards stand two and two, or all in a row, never three and one left over */
+@media (min-width:720px){.r-cards:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1180px){.r-cards:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}

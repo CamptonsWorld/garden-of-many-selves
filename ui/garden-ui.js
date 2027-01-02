@@ -451,6 +451,13 @@ function addQuestions(){
   const btn=document.createElement("button");btn.type="button";btn.className="g-lumi-btn";btn.setAttribute("aria-label","Ask Lumina, your guide");btn.setAttribute("aria-controls","g-guide");btn.setAttribute("aria-expanded","false");btn.innerHTML='<img src="'+asset("ui/lumina-face.webp")+'" alt=""><span class="g-dot"></span>';
   btn.onclick=()=>toggle();bubble.onclick=()=>toggle(true);
   wrap.append(bubble,btn);document.body.append(wrap);alive(btn);
+  // On a phone she stands over the page: when a button or a field comes to rest under her, she leans out of its way.
+  if(matchMedia("(max-width:720px)").matches){let still;
+   const lean=()=>{btn.classList.remove("g-lean");const r=btn.getBoundingClientRect();if(!r.width||r.top<innerHeight/2)return;
+    const under=[[.5,.5],[-.06,.35],[.15,.3],[.15,.75],[.6,.1]].some(([x,y])=>document.elementsFromPoint(r.left+r.width*x,r.top+r.height*y).some(e=>!wrap.contains(e)&&!e.closest("#g-tabs")&&e.closest("a,button,input,textarea,select,summary")));
+    btn.classList.toggle("g-lean",under&&!panel?.classList.contains("open"))};
+   const soon=()=>{clearTimeout(still);still=setTimeout(lean,180)};
+   addEventListener("scroll",soon,{passive:true});addEventListener("resize",soon);addEventListener("load",()=>setTimeout(lean,600));setTimeout(lean,1200)}
   panel=document.createElement("section");panel.id="g-guide";panel.setAttribute("aria-label","Lumina, your guide");
   panel.innerHTML='<div class="g-guide-hero"></div><button class="g-guide-x" type="button" aria-label="Close"><i class="i-close" aria-hidden="true"></i></button><div class="g-guide-name"><h2>Lumina</h2><p>Keeper of the lanterns · your guide</p></div><div class="g-guide-body"><div class="g-guide-bubble"><p class="g-guide-say"></p></div><div class="g-guide-links"></div><div class="g-guide-sound"></div></div>';
   panel.querySelector(".g-guide-x").onclick=()=>toggle(false);panel.querySelector(".g-guide-sound").append(soundButton(),Object.assign(document.createElement("span"),{textContent:"Leaves, birdsong and the occasional twinkle. Water by the pools."}));

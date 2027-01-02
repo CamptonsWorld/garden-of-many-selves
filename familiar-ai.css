@@ -1,6 +1,7 @@
 /* Choose your familiar's AI (familiar-ai.html). The page itself is familiar.css's. */
 .fa .fa-now{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center}
 .fa-face{width:84px;height:84px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#3c2f17,#16110a);box-shadow:0 0 26px rgba(240,163,94,.25)}
+.fa-face:empty{background:url(ui/emblem.svg) center/46% no-repeat,radial-gradient(circle at 50% 30%,#2b4a37,#10241c)}
 .fa-face img{width:100%;height:100%;object-fit:cover;display:block}
 .fa-now-words p{margin:4px 0 0;color:#d8cfb8}
 .fa-switch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

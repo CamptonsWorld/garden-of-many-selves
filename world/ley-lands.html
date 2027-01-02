@@ -25,6 +25,19 @@ h1{margin:0 -.42em 0 0;font:200 clamp(28px,4.6vw,66px)/1 ui-sans-serif,-apple-sy
 #ui.fly.old #back{opacity:.35}
 #ui.fly.old #back:hover{opacity:1}
 </style>
+<style>
+/* the Garden's letters and soft buttons, over this night's own colours */
+@font-face{font-family:Cinzel;src:url(../vendor/fonts/cinzel-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(../vendor/fonts/eb-garamond-latin-500-normal.woff2) format("woff2");font-display:swap}
+html,body{font-family:"EB Garamond",Georgia,serif}
+h1{margin:0;font:400 clamp(30px,5vw,68px)/1.05 Cinzel,serif;letter-spacing:.06em}
+#sub,#go{letter-spacing:.02em;text-transform:none;font-size:19px;color:#cfe6ff}#go{font-size:21px;color:#fff}
+#hint{letter-spacing:.02em;text-transform:none;font-size:15px;opacity:.75;text-align:center;padding:0 16px}
+#back,.g-chat-btn.in-3d.alone{display:inline-flex;align-items:center;gap:7px;min-height:38px;box-sizing:border-box;padding:0 16px;border:0;border-radius:99px;background:rgba(10,26,52,.74);color:#e3f1ff;font:500 16px/1 "EB Garamond",Georgia,serif;letter-spacing:0;text-transform:none;text-decoration:none;opacity:1}
+.g-chat-btn.in-3d.alone svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#ui{padding-top:max(7.5vh,78px)}
+@media(max-width:720px){#hint{bottom:18px}#ui{padding-top:118px}}
+</style>
 <link rel="stylesheet" href="../ui/compass.css"><script defer src="../garden-data.js"></script><script defer src="../ui/paths.js"></script><script defer src="../ui/compass.js"></script>
   <script defer src="../ui/chat-button.js"></script>
   </head>

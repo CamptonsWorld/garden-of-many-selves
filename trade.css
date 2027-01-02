@@ -1,9 +1,9 @@
 /* Trading with a friend (trade.html), by itself or in the panel over a 3D place. Soft leaves of colour, no outlines, one gold button. */
-body.tr{margin:0;min-height:100svh;background:radial-gradient(120% 70% at 50% -5%,#2c4a3a,#14231b 62%,#101b15);color:#f3ecdc;font:500 1.15rem/1.42 "EB Garamond",Georgia,serif}
+body.tr{margin:0;min-height:100svh;color:#f3ecdc;font:500 1.15rem/1.42 "EB Garamond",Georgia,serif}
 .tr [hidden]{display:none!important}
 #tr{box-sizing:border-box;width:min(880px,100%);margin:0 auto;padding:clamp(92px,13vh,128px) clamp(16px,4vw,32px) 120px}
-html.tr-in body.tr>header{display:none!important}html.tr-in #tr{padding-top:22px;padding-bottom:40px}
-html.g .tr h1{margin:0;font:500 clamp(2rem,5vw,3.2rem)/1.08 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none;color:#fbe7b4}
+html.tr-in body.tr{background:radial-gradient(120% 70% at 50% -5%,#2c4a3a,#14231b 62%,#101b15)!important}html.tr-in body.tr::before{content:none!important}html.tr-in body.tr>header{display:none!important}html.tr-in #tr{padding-top:22px;padding-bottom:40px}
+html.g .tr h1{margin:0;font:400 clamp(1.9rem,4.6vw,3.2rem)/1.08 var(--g-display)!important;letter-spacing:.02em!important;text-transform:none;color:#fbe7b4}
 html.g .tr h2{margin:0 0 .5rem;font:600 1.35rem/1.2 "EB Garamond",Georgia,serif!important;letter-spacing:0!important;text-transform:none;color:#fbe7b4}
 html.tr-in .tr h1{font-size:2rem!important;padding-right:48px}
 .tr p{margin:0;text-wrap:pretty}.tr ul{list-style:none;margin:0;padding:0}

@@ -9,7 +9,7 @@ body.den-page{margin:0;background:#101b15}
 @keyframes dn-breathe{to{transform:scale(1.045)}}
 .dn-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,20,15,.34),transparent 24%,transparent 42%,rgba(12,22,17,.72) 78%,#101b15),linear-gradient(90deg,rgba(9,20,15,.5),transparent 55%)}
 .dn-words{position:relative;z-index:1;max-width:33rem}
-html.g .dn-words h1{margin:0 0 .5rem;font:500 clamp(3rem,6.4vw,5.6rem)/1 "EB Garamond",Georgia,serif!important;letter-spacing:-.01em!important;text-transform:none;color:#fff3d6;text-shadow:0 3px 26px rgba(0,0,0,.6)}
+html.g .dn-words h1{margin:0 0 .5rem;font:400 clamp(2.6rem,5.6vw,4.8rem)/1.04 var(--g-display)!important;letter-spacing:.02em!important;text-transform:none;color:#fff3d6;text-shadow:0 3px 26px rgba(0,0,0,.6)}
 html.g .dn-words p{margin:0 0 1.5rem;font:500 clamp(1.22rem,1.6vw,1.42rem)/1.42 "EB Garamond",Georgia,serif!important;color:#fff4dc;text-shadow:0 1px 14px rgba(0,0,0,.8);text-wrap:pretty}
 html.g .dn-words .dn-soft{margin:1.2rem 0 0;font-size:1.15rem!important}
 .dn-acts{display:flex;flex-wrap:wrap;gap:12px}
