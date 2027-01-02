@@ -1,13 +1,14 @@
 // What a den is, as it is kept in this browser, and as a link someone can open to look at it.
 // Kept under `garden-den-v1` (so it travels in the Garden file with everything else). Whatever comes in, from storage or
 // from a link, is checked piece by piece: nothing in it is trusted.
+// A ship (site.js) is kept the same way under names of its own, and its link begins with a 3.
 import { FINISHES, PATTERNS } from './build.js';
 import { BY_ID, DYES, PIECES } from './index.js';
-import { FLOORS, HOME, HOMES, SIZES } from './homes.js';
-import { HOURS, LANDS, PLOTS, SEASONS, WEATHERS } from './land.js';
+import { cleanHull, DECKS, DRIVES, FIRST, FLOORS, HOME, HOMES, HOURS, LANDS, PLOTS, PROWS, ROOMS, SEASONS, SIZES, WEATHERS, WINGS } from './place.js';
+import { SHIP } from './site.js';
 import { SOUNDS } from './sounds.js';
 
-export const KEY = 'garden-den-v1', PICTURE = 'garden-den-picture-v1', MOST = 500, FAR = Math.max(...PLOTS.map((p) => p[3])), TALL = 14;
+export const KEY = SHIP ? 'garden-ship-v1' : 'garden-den-v1', PICTURE = SHIP ? 'garden-ship-picture-v1' : 'garden-den-picture-v1', MOST = 500, FAR = Math.max(...PLOTS.map((p) => p[3])), TALL = 14;
 const ids = (list) => list.map((x) => (Array.isArray(x) ? x[0] : x.id));
 const one = (v, list, d) => (list.includes(v) ? v : d);
 const num = (v, lo, hi, d) => (Number.isFinite(+v) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -34,14 +35,14 @@ export function cleanItem(q) {
 export const SMALL = 0.3, BIG = 4;
 export function clean(d) {
   d = d && typeof d === 'object' ? d : {};
-  const h = d.home && typeof d.home === 'object' ? d.home : {}, made = new Set();
+  const h = d.home && typeof d.home === 'object' ? d.home : {}, made = new Set(), hull = SHIP ? { ...cleanHull(h), d: dye(h.d), e: dye(h.e), x: 0, z: 0, r: 0 } : null;
   return {
     v: 2, name: typeof d.name === 'string' ? d.name.replace(/\s+/g, ' ').trim().slice(0, 40) : '',
-    home: { id: one(h.id, ids(HOMES), 'root'), a: dye(h.a), b: dye(h.b), c: dye(h.c), f: dye(h.f), floor: one(h.floor, ids(FLOORS), HOME[one(h.id, ids(HOMES), 'root')].floor), paper: one(h.paper, ids(PATTERNS), ''), ink: dye(h.ink), size: one(h.size, ids(SIZES), 'cosy'), x: num(h.x, -FAR, FAR, 0), z: num(h.z, -FAR, FAR, 0), r: num(h.r, -99, 99, 0) % (Math.PI * 2) },
-    plot: one(d.plot, ids(PLOTS), 'snug'), grass: dye(d.grass), sound: one(d.sound, ids(SOUNDS), ''),
-    land: one(d.land, ids(LANDS), 'wood'), season: one(d.season, ids(SEASONS), 'summer'), hour: one(d.hour, ids(HOURS), 'now'), weather: one(d.weather, ids(WEATHERS), 'fireflies'),
+    home: { id: one(h.id, ids(HOMES), FIRST), a: dye(h.a), b: dye(h.b), c: dye(h.c), f: dye(h.f), floor: one(h.floor, ids(FLOORS), HOME[one(h.id, ids(HOMES), FIRST)].floor), paper: one(h.paper, ids(PATTERNS), ''), ink: dye(h.ink), size: one(h.size, ids(SIZES), 'cosy'), x: num(h.x, -FAR, FAR, 0), z: num(h.z, -FAR, FAR, 0), r: num(h.r, -99, 99, 0) % (Math.PI * 2), ...hull },
+    plot: one(d.plot, ids(PLOTS), PLOTS[0][0]), grass: dye(d.grass), sound: one(d.sound, ids(SOUNDS), ''),
+    land: one(d.land, ids(LANDS), SHIP ? 'stars' : 'wood'), season: one(d.season, ids(SEASONS), SHIP ? '' : 'summer'), hour: one(d.hour, ids(HOURS), SHIP ? 'lamplit' : 'now'), weather: one(d.weather, ids(WEATHERS), SHIP ? 'dust' : 'fireflies'),
     items: (Array.isArray(d.items) ? d.items : []).map(cleanItem).filter((q) => q && !(q.i[0] === '~' && (made.has(q.i) || !made.add(q.i)))).slice(0, MOST),
-    away: Array.isArray(d.away) ? d.away.filter((x) => MADE.includes(x)) : [],   // (made things the visitor has put away)
+    away: Array.isArray(d.away) ? d.away.filter((x) => MADE.includes(x)) : SHIP ? [...MADE] : [],   // (made things the visitor has put away; on a ship they begin that way, because they live in the den)
     seen: d.seen && typeof d.seen === 'object' ? Object.fromEntries(MADE.map((k) => [k, num(d.seen[k], 0, 1e6, 0)])) : {},
     started: typeof d.started === 'string' ? d.started.slice(0, 10) : '',
   };
@@ -55,9 +56,20 @@ export function save(d) {
   try { localStorage.setItem(KEY, JSON.stringify(out)); return true; } catch { return false; }
 }
 
-// ---- the den somebody finds the first time: a few free things, set out as a room and a garden ----------------------------------
+// ---- the den (or the ship) somebody finds the first time: a few free things, set out as a room and a garden ----------------------------------
 const put = (i, x, z, r = 0, o = {}) => ({ i, x, z, y: 0, r, s: 1, a: '', b: '', ...o });
-export const starter = () => clean({
+const aboard = () => clean({
+  home: { id: 'dandelion' }, land: 'stars', hour: 'lamplit', weather: 'dust', items: [
+    // the bridge
+    put('ships-wheel', 9.1, 0, -Math.PI / 2), put('captains-chair', 7.9, -2.1, Math.PI / 2 - 0.4), put('chart-table', 8.2, 2.5, -2.6, { s: 0.9 }), 
+    // the great room
+    put('compass-rug', 1.4, 0, 0, { s: 1.15 }), put('round-rug', -3.3, 0.6, 0, { s: 1.1 }), put('armchair', 0.5, -2.1, 0.5), put('armchair', 2.5, -2.0, -0.5), put('tea-table', 1.5, -1.5, 0, { s: 0.85 }), put('tea-set', 1.5, -1.5, 0.4, { y: 0.56 }),
+    put('travel-chest', -0.4, 3.9, Math.PI), put('bookcase-low', 3.2, -4.2, 0), put('side-table', -5.1, -3.6, 0), put('candles', -5.1, -3.6, 0, { y: 0.65 }), put('rope-coil', -1.1, 4.3, 0.6), put('pot-herbs', 5.1, 3.6, 0), put('pot-herbs', 5.2, -3.5, 1), put('swinging-lamp', -5.2, 1.9, 0), put('cat-basket', 3.9, 1.9, 0.4),
+    // the quarters
+    put('berth', -9.1, -2.75, 0.14), put('round-rug', -9, -0.3, 0), put('book-stack', -10.6, -1.2, 0.5), put('ladder-chair', -9.8, 2.5, 2.6), put('side-table', -8.8, 2.9, 0),
+  ].filter((q) => Object.hasOwn(BY_ID, q.i)),
+});
+export const starter = () => SHIP ? aboard() : clean({
   home: { id: 'root' }, land: 'wood', season: 'summer', hour: 'now', weather: 'fireflies', items: [
     put('round-rug', 0, -3.1, 0, { y: 0.09, s: 1.25 }), put('armchair', -1.05, -3.7, 0.75, { y: 0.09 }), put('tea-table', 0.15, -3.75, 0, { y: 0.09, s: 0.85 }), put('tea-set', 0.15, -3.75, 0.4, { y: 0.62 }),
     put('cosy-bed', 1.35, -4.2, -0.35, { y: 0.09, s: 0.86 }), put('book-stack', -1.6, -4.55, 0.5, { y: 0.09 }), put('candles', -1.85, -3.0, 0, { y: 0.09 }), put('cat-basket', 0.9, -2.35, 0, { y: 0.09, s: 0.85 }),
@@ -75,13 +87,15 @@ const at = (list, v) => Math.max(0, ids(list).indexOf(v)), dyeAt = (c) => (c ? D
 /**
  * [2, home, its four colours, floor, land, season, hour, weather, wallpaper, its colour, size, plot, grass, sound, the home's
  * place (x, z as two bytes each, its turn), name length, name ..., then for each piece 13 bytes and up to 7 more].
+ * A ship's begins with a 3 and has its wings, drive, prow, decks, rooms and two more colours before its place.
  * A visitor's own words and pictures are never in it: a sign is blank to whoever opens the link, and a frame shows one of
  * the Garden's paintings.
  */
 export function pack(d) {
   const name = new TextEncoder().encode(d.name).slice(0, 80), items = d.items.filter((q) => q.i[0] !== '~'), h = d.home, T = Math.PI * 2, out = [];
   const two = (n) => { const k = Math.min(65535, Math.max(0, Math.round(n))); out.push(k >> 8, k & 255); }, turn = (r) => Math.round((((r % T) + T) % T) / T * 255), from1 = (list, v) => (v ? at(list, v) + 1 : 0);
-  out.push(2, at(HOMES, h.id), dyeAt(h.a), dyeAt(h.b), dyeAt(h.c), dyeAt(h.f), at(FLOORS, h.floor), at(LANDS, d.land), at(SEASONS, d.season), at(HOURS, d.hour), at(WEATHERS, d.weather), from1(PATTERNS, h.paper), dyeAt(h.ink), at(SIZES, h.size), at(PLOTS, d.plot), dyeAt(d.grass), from1(SOUNDS, d.sound));
+  out.push(SHIP ? 3 : 2, at(HOMES, h.id), dyeAt(h.a), dyeAt(h.b), dyeAt(h.c), dyeAt(h.f), at(FLOORS, h.floor), at(LANDS, d.land), at(SEASONS, d.season), at(HOURS, d.hour), at(WEATHERS, d.weather), from1(PATTERNS, h.paper), dyeAt(h.ink), at(SIZES, h.size), at(PLOTS, d.plot), dyeAt(d.grass), from1(SOUNDS, d.sound));
+  if (SHIP) out.push(at(WINGS, h.wing), at(DRIVES, h.drive), at(PROWS, h.prow), at(DECKS, h.deck), at(ROOMS, h.rooms), dyeAt(h.d), dyeAt(h.e));
   two((h.x + 30) * 100); two((h.z + 30) * 100); out.push(turn(h.r), name.length, ...name);
   for (const q of items) {
     const more = [[q.c, () => dyeAt(q.c)], [q.m, () => from1(FINISHES, q.m)], [q.p, () => from1(PATTERNS, q.p)], [q.g, () => (q.g === 'off' ? 255 : dyeAt(q.g))], [q.u, () => turn(q.u)], [q.v, () => turn(q.v)]];
@@ -95,6 +109,7 @@ export function unpack(text) {
   try {
     if (!/^[A-Za-z0-9_-]{16,16000}$/.test(text)) return null;
     const v = unb64u(text);
+    if (SHIP) return v[0] === 3 ? unpack2(v) : null;
     return v[0] === 1 ? unpack1(v) : v[0] === 2 ? unpack2(v) : null;
   } catch { return null; }
 }
@@ -105,6 +120,7 @@ function unpack2(v) {
   one();
   const home = { id: nth(HOMES, one()), a: shade(one()), b: shade(one()), c: shade(one()), f: shade(one()), floor: nth(FLOORS, one()) }, d = { home, land: nth(LANDS, one()), season: nth(SEASONS, one()), hour: nth(HOURS, one()), weather: nth(WEATHERS, one()) };
   home.paper = nth(PATTERNS, one() - 1); home.ink = shade(one()); home.size = nth(SIZES, one()); d.plot = nth(PLOTS, one()); d.grass = shade(one()); d.sound = nth(SOUNDS, one() - 1);
+  if (SHIP) Object.assign(home, { wing: nth(WINGS, one()), drive: nth(DRIVES, one()), prow: nth(PROWS, one()), deck: nth(DECKS, one()), rooms: nth(ROOMS, one()), d: shade(one()), e: shade(one()) });
   home.x = two() / 100 - 30; home.z = two() / 100 - 30; home.r = turn();
   const len = Math.min(80, one()); d.name = read(v.slice(o, o + len)); o += len; d.items = [];
   while (o < v.length && d.items.length <= MOST) {
@@ -127,10 +143,10 @@ function unpack1(v) {
 }
 
 // ---- dens kept aside, and corners the visitor has put together ---------------------------------------------------------------------
-const SHELF = 'garden-den-kept-v1', SETS = 'garden-den-sets-v1', read2 = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } }, put2 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const SHELF = SHIP ? 'garden-ship-kept-v1' : 'garden-den-kept-v1', SETS = 'garden-den-sets-v1', read2 = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } }, put2 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 export const KEPT_MOST = 8, SETS_MOST = 24;
 /** Dens kept aside: [{ name, day, den }]. */
-export const keptDens = () => read2(SHELF).filter((x) => x && x.den).slice(0, KEPT_MOST).map((x) => ({ name: words(x.name) || 'A den', day: String(x.day ?? '').slice(0, 10), den: clean(x.den) }));
+export const keptDens = () => read2(SHELF).filter((x) => x && x.den).slice(0, KEPT_MOST).map((x) => ({ name: words(x.name) || (SHIP ? 'A ship' : 'A den'), day: String(x.day ?? '').slice(0, 10), den: clean(x.den) }));
 export const keepDens = (list) => put2(SHELF, list.slice(0, KEPT_MOST));
 /** Corners: [{ name, items }], each thing set out round the middle of the corner. */
 export const ownSets = () => read2(SETS).filter((x) => x && Array.isArray(x.items)).slice(0, SETS_MOST).map((x) => ({ name: words(x.name) || 'A corner', items: x.items.map(cleanItem).filter((q) => q && q.i[0] !== '~').slice(0, 60) })).filter((x) => x.items.length);

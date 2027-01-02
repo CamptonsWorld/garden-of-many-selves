@@ -267,7 +267,7 @@ visit({
       open(body) {
         world.sky(true);
         world.chart(null);
-        body.append(row(link('Ask Amanda about the stars', '../observatory.html?from=sky#amanda')));
+        body.append(row(link('Ask Amanda about the stars', '../observatory.html?from=sky#amanda'), link('Fly into the Cosmic Compass', './crossing.html')));
         astronomy().catch(() => {});
         const date = h('input', { type: 'date', min: '1900-01-01', max: new Date().toISOString().slice(0, 10), autocomplete: 'off' }), clock = h('input', { type: 'time', autocomplete: 'off' }), unknown = h('input', { type: 'checkbox' });
         const find = h('input', { type: 'search', placeholder: 'e.g. Kansas City', autocomplete: 'off', spellcheck: 'false' }), match = h('select', h('option', { value: '' }, 'Search first')), found = h('p.soft', { 'aria-live': 'polite' });

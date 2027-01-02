@@ -1,0 +1,7 @@
+<canvas id=c width=1280 height=720 style="width:1280px"></canvas><script type=module>
+import {Picture} from '../../world/src/lull/picture.js';import {readLand} from '../../world/src/lull/land.js';
+const gl=c.getContext('webgl2',{antialias:false,alpha:false});const t0=performance.now();
+const land=await readLand();const t1=performance.now();const P=new Picture(gl,2);const q=new URLSearchParams(location.search),w=+(q.get("w")||1280);c.width=w;c.height=w*9/16;c.style.width=w+"px";P.size(w,w*9/16);await P.load(land);const t2=performance.now();
+window.go=(eye,yaw,pitch,fov,dt=.05)=>{const Y=yaw*Math.PI/180,p=pitch*Math.PI/180;const u0=[eye[0],eye[1],eye[2]+160],n=Math.hypot(...u0),u=u0.map(v=>v/n);let a=[1,0,0];const d=a[0]*u[0];a=a.map((v,i)=>v-d*u[i]);const l=Math.hypot(...a);a=a.map(v=>v/l);const r=[u[1]*a[2]-u[2]*a[1],u[2]*a[0]-u[0]*a[2],u[0]*a[1]-u[1]*a[0]];const f=a.map((v,i)=>v*Math.cos(Y)+r[i]*Math.sin(Y));const s=[u[1]*f[2]-u[2]*f[1],u[2]*f[0]-u[0]*f[2],u[0]*f[1]-u[1]*f[0]];const F=f.map((v,i)=>v*Math.cos(p)+u[i]*Math.sin(p)),U=u.map((v,i)=>v*Math.cos(p)-f[i]*Math.sin(p));const q=performance.now();P.draw(dt,{eye,ahead:F,side:s,top:U,fov},null,null);return [performance.now()-q,P.waits,P.stats]};
+window.P=P;window.land=land;window.ready=[t1-t0,t2-t1];
+</script>

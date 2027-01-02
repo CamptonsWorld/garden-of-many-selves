@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>The Crossing · Into the Cosmic Compass</title>
+    <meta name="description" content="Fly from the Garden to a small world among the stars. On the way, a point of light grows into space, time and everything after." />
+    <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./crossing.css" />
+  </head>
+  <body class="crossing">
+    <canvas id="view" aria-label="Your ship, flying from the Garden through a sky of violet stars"></canvas>
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>The Crossing</h1>
+        <p class="veil-line" id="loading-line">Waking the ship</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+    <header class="hud-top">
+      <a class="hud-title" href="../index.html" title="Back to the Garden's doorway"><img src="../ui/emblem.svg" alt="" /><span><small>Garden of Many Selves</small>The Crossing</span></a>
+      <nav class="hud-actions" id="actions"></nav>
+    </header>
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'The 3D Garden needs the site to be served (see the README). <a href="../observatory.html" style="color:#fbe7b4">Open the painted page instead</a>.';
+    </script>
+    <script type="module" src="./src/crossing/main.js"></script>
+  </body>
+</html>

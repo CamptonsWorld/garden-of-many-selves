@@ -1,0 +1,16 @@
+/* The ship (ship.html): the den's own page (den.css), in a night colour, with what only a ship has. */
+:root{--den-leaf:linear-gradient(172deg,rgba(44,42,82,.97),rgba(20,20,46,.98))}
+body.den.ship #loading{background:radial-gradient(90% 70% at 50% 34%,#3a3570,#15143a 62%,#0b0b22)}
+.ship .den-body h3.ship-part{margin-top:26px;font:var(--den-title)}
+.ship .ship-course{margin-top:14px}.ship .ship-course .den-cell{padding-bottom:12px}
+@media (min-width:600px){.ship .ship-course{grid-template-columns:repeat(4,1fr)}.ship .den-sheet:has(.ship-course){width:min(820px,calc(100vw - 28px))}}
+.ship .den-help .den-chip{margin-left:.4em}
+/* stars drawing out as it goes */
+.ship-away{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle,#2b2860,#0c0c28 70%);animation:ship-dark .9s ease both;transition:opacity .9s ease}
+.ship-away.gone{opacity:0}
+.ship-away i{position:absolute;left:50%;top:50%;width:var(--w);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff3d0);transform-origin:0 50%;transform:rotate(var(--a)) translateX(var(--o)) scaleX(0);animation:ship-star .9s cubic-bezier(.5,0,.8,.6) var(--d) infinite}
+@keyframes ship-dark{from{opacity:0}45%,to{opacity:1}}
+@keyframes ship-star{from{transform:rotate(var(--a)) translateX(var(--o)) scaleX(0);opacity:0}40%{opacity:1}to{transform:rotate(var(--a)) translateX(calc(var(--o) + 60vmax)) scaleX(2);opacity:.2}}
+/* six things to do is one more row than a small screen has room for: the quieter ones keep only their picture */
+@media (max-width:1200px){.ship.looking .den-dock .gbtn.small{padding-inline:0;width:52px;justify-content:center}.ship.looking .den-dock .gbtn.small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:760px){.ship .den-dock{gap:8px}.ship.looking .den-dock .gbtn.small{width:48px}}

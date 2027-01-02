@@ -4,14 +4,17 @@
 //
 // Three ways to be here: looking (the eye turns round the den), decorating (things can be chosen and moved), and walking
 // (walk.js, as Lumina or as the visitor's own figure). `#see=...` in the address shows somebody else's den to look at.
+//
+// The same engine is the visitor's ship (world/ship.html, site.js): there the home is a hull and the land is what is outside
+// its windows, and `ship` (../ship/aboard.js) answers for whatever a ship does differently.
 import * as THREE from '../../vendor/three/three.module.js';
 import { roomRenderer } from '../lib/room-renderer.js';
 import { graphics } from '../lib/graphics.js';
 import { calm, clamp, createFinish, rng, TAU, time, V } from '../places/kit.js';
 import { makeFamiliar } from '../places/familiar.js';
 import { BY_ID, isLamp, shapes } from './index.js';
-import { HIGH, HOME, highOf, makeHome, SIZES, wideOf } from './homes.js';
-import { HOURS, LANDS, makeLand, PLOTS, WEATHERS } from './land.js';
+import { DECKS, DRIVES, HIGH, HOME, highOf, HOURS, LANDS, makeHome, makeLand, PLOTS, PROWS, ROOMS, SIZES, WEATHERS, wideOf, WINGS } from './place.js';
+import { either, LEDGER, SHIP } from './site.js';
 import { buildMade, lightFaces, madeStamp, madeThings } from './made.js';
 import { Build } from './build.js';
 import { dress, setLampGlow } from './stage.js';
@@ -34,35 +37,41 @@ const stage = async (k, line) => { bar.style.width = `${Math.round(k * 100)}%`; 
 const guest = unpack((location.hash.match(/^#see=([\w-]+)/) ?? [])[1] ?? '');   // somebody else's den, to look at
 const kept = guest ? null : load();
 let den = guest ?? kept ?? starter();
-const HOUSE = V(0, 0, -3.4);
+const HOUSE = SHIP ? V(0, 0, 0) : V(0, 0, -3.4);
 
-const renderer = roomRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }, '../den.html', 'See your den as a picture');
+const renderer = roomRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }, either('../den.html', '../index.html'), either('See your den as a picture', 'Back to the Garden'));
 renderer.setPixelRatio(graphics.sharp());
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-const finish = createFinish(renderer, { strength: 0.62, vignette: 0.42 });
+const finish = createFinish(renderer, { strength: either(0.62, 0.24), vignette: 0.42 });
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.12, 260);
 const fresh = () => { renderer.shadowMap.needsUpdate = true; still = 0; };
 let still = 0; // (seconds since anything last changed)
 
 // ---- the land and the home ---------------------------------------------------------------------------------------------------
-let land = null, home = null, homeAt = null, roofOff = false, W = 1, H = 1;   // (W, H: how much wider and higher the home is than it was drawn)
+let land = null, home = null, homeAt = null, roofOff = SHIP, W = 1, H = 1;   // (W, H: how much wider and higher the home is than it was drawn)
 const house = new THREE.Group(); scene.add(house);
 /** The home, as a thing that can be chosen and moved like any other. */
-const homeThing = { home: true, q: { i: '~home', x: 0, z: -3.4, y: 0, r: 0, s: 1 }, p: { id: '~home', name: 'Your home', a: '', b: '' }, obj: house, box: new THREE.Box3() };
+const homeThing = { home: true, q: { i: '~home', x: 0, z: HOUSE.z, y: 0, r: 0, s: 1 }, p: { id: '~home', name: 'Your home', a: '', b: '' }, obj: house, box: new THREE.Box3() };
+const few = phone || graphics.light;
+/** What a ship does in its own way (null in a den). */
+const ship = SHIP ? (await import('../ship/aboard.js')).createAboard({ house, camera, scale: () => [W, H], made: () => homeAt, land: () => land, things: () => things, fresh: () => fresh() }) : null;
+const stands = () => (SHIP ? { base: homeAt.stands * H, reach: homeAt.reach * W + 0.6, W } : undefined);
+let stood = '';
 function raiseLand() {
   land?.dispose();
-  land = makeLand(den, phone || graphics.light);
+  land = makeLand(den, few, stands()); stood = JSON.stringify(stands());
   scene.add(land.root);
   scene.fog = new THREE.FogExp2(...land.fog);
   setLampGlow(clamp(land.light.lamps * 0.5, 0.1, 0.62));
   lightFaces(new THREE.Color(land.light.sky).lerp(new THREE.Color(land.light.c), 0.5).multiplyScalar(clamp(0.35 + land.light.k * 0.2 + land.light.amb * 0.1, 0.5, 1)));
-  fit(); fresh();
+  fit(); fresh(); ship?.show(ship.open);
 }
 function standHome() { const { q } = homeThing; q.x = HOUSE.x + den.home.x; q.z = HOUSE.z + den.home.z; q.r = den.home.r; W = wideOf(den.home.size); H = highOf(den.home.size); stand(homeThing); }
 function raiseHome() {
   house.clear();
-  const old = homeAt; homeAt = makeHome(den.home.id, den.home);
+  const old = homeAt; homeAt = makeHome(den.home.id, den.home, { few });
+  if (ship) { home = ship.raise(homeAt, old); standHome(); homeThing.box.copy(homeAt.shell.box); lamps = null; if (land && stood !== JSON.stringify(stands())) raiseLand(); else if (land) ship.show(ship.open); fresh(); return; }
   if (old !== homeAt) for (const o of [old?.shell, old?.roof, old?.floor]) for (const p of o?.parts ?? []) p.geo.dispose();
   home = { shell: dress(homeAt.shell), roof: dress(homeAt.roof), floor: dress(homeAt.floor) };
   house.add(home.shell, home.roof, home.floor);
@@ -74,7 +83,7 @@ function raiseHome() {
 const homeward = (x, z) => { const { q } = homeThing, dx = x - q.x, dz = z - q.z, c = Math.cos(q.r), s = Math.sin(q.r); return [(dx * c - dz * s) / W, (dx * s + dz * c) / W]; };
 const inHome = (x, z) => !!homeAt && den.home.id !== 'bare' && homeAt.inside(...homeward(x, z)), wallAt = (x, z) => !!homeAt && homeAt.wall(...homeward(x, z));
 /** The floor under a point: the home's, or the ground. */
-const floorAt = (x, z) => (inHome(x, z) ? HIGH * H : land?.ground(x, z) ?? 0);
+const floorAt = (x, z) => (inHome(x, z) ? (HIGH + (ship ? homeAt.level(homeward(x, z)[0]) : 0)) * H : land?.ground(x, z) ?? 0);
 const reach = () => land?.plot ?? 9.4;
 
 // ---- the things ----------------------------------------------------------------------------------------------------------------
@@ -114,7 +123,7 @@ function bringMade() {
     if (!m.count || den.away.includes(m.id)) { if (here) remove(here); continue; }
     if (here) { const q = here.q; remove(here); raise(q); continue; }
     let q = den.items.find((x) => x.i === `~${m.id}`);
-    if (!q) { q = { i: `~${m.id}`, x: m.at[0], z: m.at[1], y: 0, r: m.at[2], s: 1, a: '', b: '' }; q.y = floorAt(q.x, q.z); den.items.push(q); }
+    if (!q) { const at = SHIP ? hold.spotFor({ solid: 1 }, view.at) : m.at; q = { i: `~${m.id}`, x: at[0], z: at[1], y: 0, r: m.at[2], s: either(1, 0.8), a: '', b: '' }; q.y = floorAt(q.x, q.z); den.items.push(q); }
     raise(q);
   }
 }
@@ -139,8 +148,8 @@ function resettle(change) {
   for (const [t] of was) if (inn.has(t)) t.in = homeward(t.q.x, t.q.z);
   P.lift(...things); change();
   const out = (x, z) => { const { q } = homeThing, c = Math.cos(q.r), s = Math.sin(q.r); return [q.x + (x * c + z * s) * W, q.z + (-x * s + z * c) * W]; };
-  for (const [t, y, up] of was) { if (t.in && W !== k0) [t.q.x, t.q.z] = out(...t.in); delete t.in; t.q.y = hold.surface(t.q.x, t.q.z, t, y + 0.35) + up; stand(t); }
-  for (const [t, x, z, y] of hung) if (W !== k0 || H !== h0) { [t.q.x, t.q.z] = out(x, z); t.q.y = y * H; stand(t); } else if (den.home.id !== 'bare' && Math.hypot(x, z) < homeAt.reach + 1.2) hold.rehang(t);
+  for (const [t, y, up] of was) { if (t.in && W !== k0) [t.q.x, t.q.z] = out(...t.in); delete t.in; ship?.keepIn(t.q, t.p); t.q.y = hold.surface(t.q.x, t.q.z, t, y + either(0.35, 0.8)) + up; stand(t); }
+  for (const [t, x, z, y] of hung) if (W !== k0 || H !== h0) { [t.q.x, t.q.z] = out(x, z); t.q.y = y * H; stand(t); if (ship) hold.rehang(t); } else if (den.home.id !== 'bare' && Math.hypot(x, z) < homeAt.reach + 1.2) hold.rehang(t);
   lamps = null; pourSoon();
 }
 
@@ -197,19 +206,19 @@ function lend(dt) {
 
 // ---- everything that stands still is poured into a few meshes; what is in use stands by itself -----------------------------------------------
 let pouring = 0;
-function pour() { clearTimeout(pouring); pouring = 0; if (hands?.busy || grip?.busy) return pourSoon(); if (P.loose(things) > 5) { P.settle(things.filter((t) => t !== chosen && !team.has(t) && !t.trying && !hops.has(t))); fresh(); } }
+function pour() { clearTimeout(pouring); pouring = 0; if (hands?.busy || grip?.busy) return pourSoon(); if (P.loose(ship ? things.filter((t) => !t.p.wall) : things) > 5) { P.settle(things.filter((t) => !(ship && t.p.wall) && t !== chosen && !team.has(t) && !t.trying && !hops.has(t))); fresh(); } }
 function pourSoon() { clearTimeout(pouring); pouring = setTimeout(pour, 900); }
 
 // ---- the eye ---------------------------------------------------------------------------------------------------------------------------------
 const view = { yaw: 0.32, pitch: 0.2, dist: 15, at: V(0, 1.55, -1.2) }, aim = { yaw: 0.32, pitch: 0.2, dist: 15, at: V(0, 1.55, -1.2) };
 const tall = () => innerHeight > innerWidth * 1.05;
-const best = () => (tall() ? { yaw: 0.2, pitch: 0.3, dist: 20, at: V(0, 1.1, 0.2) } : { yaw: 0.3, pitch: 0.24, dist: 16.4, at: V(0, 1.35, -0.2) });
+const best = () => ship ? ship.best(tall(), W) : (tall() ? { yaw: 0.2, pitch: 0.3, dist: 20, at: V(0, 1.1, 0.2) } : { yaw: 0.3, pitch: 0.24, dist: 16.4, at: V(0, 1.35, -0.2) });
 function lookHome(now) { const b = best(); Object.assign(aim, { yaw: b.yaw, pitch: b.pitch, dist: b.dist }); aim.at.copy(b.at); if (now) { Object.assign(view, { yaw: b.yaw, pitch: b.pitch, dist: b.dist }); view.at.copy(b.at); } }
 const inset = { x: 0, y: 0, tx: 0, ty: 0 }; // the part of the picture a panel covers, so the den sits in what is left
 function placeEye(dt) {
   const k = calm ? 1 : 1 - Math.exp(-dt * 7);
-  const PLOT = reach(), wide = (PLOT - 9.4) * 1.5; aim.pitch = clamp(aim.pitch, 0.03, 1.5); aim.dist = clamp(aim.dist, 1.6, (tall() ? 23 : 18.4) + wide + (mode === 'decorate' ? 5 : 0));
-  if (mode === 'look' && !shot) { const a = Math.round(view.yaw / TAU) * TAU; if (a) { view.yaw -= a; aim.yaw -= a; } aim.yaw = clamp(aim.yaw, -2.05, 2.05); }   // (decorating, the eye goes all the way round)
+  const PLOT = reach(), wide = (PLOT - 9.4) * 1.5; aim.pitch = clamp(aim.pitch, 0.03, 1.5); aim.dist = clamp(aim.dist, 1.6, ship ? ship.most(tall(), W) : (tall() ? 23 : 18.4) + wide + (mode === 'decorate' ? 5 : 0));
+  if (mode === 'look' && !shot) { const a = Math.round(view.yaw / TAU) * TAU; if (a) { view.yaw -= a; aim.yaw -= a; } if (!ship) aim.yaw = clamp(aim.yaw, -2.05, 2.05); }   // (decorating, the eye goes all the way round)
   const far = Math.hypot(aim.at.x, aim.at.z); if (far > PLOT) { aim.at.x *= PLOT / far; aim.at.z *= PLOT / far; } aim.at.y = clamp(aim.at.y, 0.1, 7);
   view.yaw += (aim.yaw - view.yaw) * k; view.pitch += (aim.pitch - view.pitch) * k; view.dist += (aim.dist - view.dist) * k; view.at.lerp(aim.at, k);
   inset.x += (inset.tx - inset.x) * k; inset.y += (inset.ty - inset.y) * k;
@@ -248,9 +257,10 @@ function choose(t, more = false) {
 function chooseAll(list) { giveBack(); chosen = null; team.clear(); for (const t of list) team.add(t); P.lift(...list); showMark(); fresh(); panel?.showPiece(null, team); }
 function setMode(next) {
   if (mode === next) return;
-  if (mode === 'decorate') { hands.letGo(true); setBrush(null); choosing = false; choose(null); roofOff = false; if (home) home.roof.visible = true; pourSoon(); setTimeout(picture, 900); if (aim.pitch > 1.1) aim.pitch = 0.3; if (den.home.id !== 'bare' && Math.cos(aim.yaw) < -0.4) lookHome(); }
+  if (mode === 'decorate') { hands.letGo(true); setBrush(null); choosing = false; choose(null); if (ship) D.roof(true); else { roofOff = false; if (home) home.roof.visible = true; } pourSoon(); setTimeout(picture, 900); if (aim.pitch > 1.1) aim.pitch = 0.3; if (!ship && den.home.id !== 'bare' && Math.cos(aim.yaw) < -0.4) lookHome(); }
   if (mode === 'walk') { walk.still(); walk.hide(true); friend?.update(0, false); controls?.enable(false); lookHome(); for (const k of ['yaw', 'pitch', 'dist']) view[k] = aim[k]; view.at.copy(aim.at); }
-  mode = next;
+  if (ship && !tall()) { if (next === 'decorate') aim.dist *= 1.18; else if (mode === 'decorate') aim.dist /= 1.18; }   // (room for the basket beside it)
+  mode = next; ship?.show(next !== 'walk' && roofOff);
   document.body.classList.toggle('decorating', next === 'decorate'); document.body.classList.toggle('walking', next === 'walk'); document.body.classList.toggle('looking', next === 'look');
   if (next === 'decorate') for (const t of things) if (t.stroll) { t.stroll.x = t.stroll.z = 0; t.fam.object.position.set(0, 0, 0); }
   fresh(); panel?.sync();
@@ -264,6 +274,7 @@ function under(x, y) {
   let found = null, near = Infinity, by = null, least = Infinity;   // (what the pointer is on, and what it is only beside)
   const B = new THREE.Sphere(), mid = V();
   for (const t of things) {
+    if (!t.obj.visible) continue;
     // (most of the den is nowhere near the pointer: a round of space about each thing says so at once)
     t.box.getBoundingSphere(B); mid.copy(B.center).applyMatrix4(t.obj.matrixWorld); if (t.stroll) mid.add(V(t.stroll.x, 0, t.stroll.z)); if (ray.ray.distanceToPoint(mid) > B.radius * t.q.s + 0.5) continue;
     let d = Infinity;
@@ -275,6 +286,7 @@ function under(x, y) {
   }
   // (beside counts when there is nothing under the pointer but the ground or a rug, or when something small stands before something big)
   if (by && least < near) { const big = (t) => t.box.getSize(V()).length() * t.q.s; if (!found || found.p?.flat || (big(by) < 0.8 && big(found) > 1.5)) { found = by; near = least; } }
+  if (ship) { if (found) { const w = ray.intersectObjects(home.roof.visible ? [home.shell, home.roof] : [home.shell], true).find((h) => h.object.isMesh && !['glass', 'veil'].includes(h.object.userData.key) && ship.seen(h)); if (w && w.distance < near - 0.5) found = null; } return found; }
   if (found && home.shell.visible) { const w = ray.intersectObject(home.shell, true).find((h) => h.object.isMesh && !['glass', 'veil'].includes(h.object.userData.key)); if (w && w.distance < near - 0.5) found = null; }
   if (!found && mode === 'decorate' && den.home.id !== 'bare' && den.home.id !== 'sky' && ray.intersectObjects(roofOff ? [home.shell] : [home.shell, home.roof], true).some((h) => h.object.isMesh)) return homeThing;
   return found;
@@ -283,13 +295,13 @@ function under(x, y) {
 function meet(x, y, level) { pointAt(x, y); const { origin: o, direction: d } = ray.ray; if (Math.abs(d.y) < 1e-4) return null; const t = (level - o.y) / d.y; return t > 0 && t < 90 ? hitAt.copy(o).addScaledVector(d, t) : null; }
 
 // ---- what can be done to a thing --------------------------------------------------------------------------------------------------------------------------
-const picked = () => (chosen ? [chosen] : [...team]), clampHigh = (t) => { t.q.y = clamp(t.q.y, (t.p.wall ? 0.05 : floorAt(t.q.x, t.q.z) - 0.5), TALL); };
+const picked = () => (chosen ? [chosen] : [...team]), clampHigh = (t) => { t.q.y = clamp(t.q.y, (t.p.wall ? 0.05 : floorAt(t.q.x, t.q.z) - 0.5), ship ? Math.max(1, ship.under(t.q.x, t.q.z) - 0.1) : TALL); };
 /** Changes what is chosen, and brings along what stands on it. `live`: still being changed, so not kept yet. */
 function change(list, how, live) {
   if (!list.length) return;
   const all = new Set(list), riders = list.map((t) => (t.q.s ? hold.ridersOf(t).filter((r) => !all.has(r.t)) : []));
   for (const r of riders) P.lift(...r.map((x) => x.t));
-  list.forEach((t, i) => { how(t, i); hold.fence(t.q); if (t.q.y !== undefined && !t.home) clampHigh(t); stand(t); hold.carry(t, riders[i]); });
+  list.forEach((t, i) => { how(t, i); hold.fence(t.q, 0, t.p); if (t.q.y !== undefined && !t.home) clampHigh(t); stand(t); hold.carry(t, riders[i]); });
   moved(); if (!live) settle();
 }
 function moved() { lamps = null; showMark(); fresh(); }
@@ -319,7 +331,7 @@ const act = {
     const y = view.yaw, made = list.map((t) => {
       const q = { ...t.q }, run = t.p.run, w = list.length > 1 ? 0 : t.p.wall ? (t.box.max.x - t.box.min.x) * q.s + 0.08 : run ? run[1] * q.s : 0, along = run?.[0] === 'z' ? 1 : 0;
       if (w) { const a = q.r + (along ? 0 : Math.PI / 2); q.x += Math.sin(a) * w; q.z += Math.cos(a) * w; } else { q.x += Math.cos(y) * 0.6 + Math.sin(y) * 0.35; q.z += -Math.sin(y) * 0.6 + Math.cos(y) * 0.35; }
-      hold.fence(q); const n = raise(q); n.turned = true; n.onWall = t.onWall; if (!t.p.wall) { const up = t.q.y - hold.surface(t.q.x, t.q.z, t, t.q.y); q.y = hold.surface(q.x, q.z, n, t.q.y + 0.1) + up; } stand(n); return n;
+      hold.fence(q, 0, t.p); const n = raise(q); n.turned = true; n.onWall = t.onWall; if (!t.p.wall) { const up = t.q.y - hold.surface(t.q.x, t.q.z, t, t.q.y); q.y = hold.surface(q.x, q.z, n, t.q.y + 0.1) + up; } stand(n); return n;
     });
     commit(); if (made.length === 1) { choose(made[0]); hop(made[0]); } else chooseAll(made); tone('set');
   },
@@ -341,7 +353,8 @@ function bring(id, drag = false, look = null) {
   if (p.wall) { const hit = hold.findWall(t); if (hit) hold.hang(t, hit); else q.y = 1.35; } else q.y = floorAt(q.x, q.z) + (p.hang ?? 0);
   stand(t); panel.used(id);
   if (drag) { chosen = t; return t; }
-  if (!p.wall && p.ends === undefined) { const r = Math.round(view.yaw / (Math.PI / 4)) * (Math.PI / 4); if (mode === 'decorate' && !inHome(q.x, q.z)) { q.r = r; stand(t); } }   // (it faces whoever put it there)
+  if (ship && !p.wall) { hold.fence(q, 0, p); q.y = floorAt(q.x, q.z) + (p.hang ?? 0); stand(t); }
+  if (!p.wall && p.ends === undefined) { const r = Math.round(view.yaw / (Math.PI / 4)) * (Math.PI / 4); if (mode === 'decorate' && (ship || !inHome(q.x, q.z))) { q.r = r; stand(t); } }   // (it faces whoever put it there)
   if (own) { commit(); tone('set'); }
   choose(t); hop(t);
   return t;
@@ -354,7 +367,7 @@ function bringSet(set) {
   if (full(set.items.length)) return;
   choose(null); setBrush(null);
   const R = Math.max(...set.items.map((q) => Math.hypot(q.x, q.z))), [x, z] = hold.spotFor({ solid: R + 0.3 }, view.at), missing = set.items.some((q) => !ownsPiece(q.i));
-  const made = set.items.map((o) => { const q = { ...cleanItem(o) }; q.x += x; q.z += z; const t = raise(q, missing); t.turned = true; q.y += floorAt(q.x, q.z); stand(t); return t; });
+  const made = set.items.map((o) => { const q = { ...cleanItem(o) }; q.x += x; q.z += z; ship?.keepIn(q, BY_ID[q.i]); const t = raise(q, missing); t.turned = true; q.y += floorAt(q.x, q.z); stand(t); return t; });
   if (!missing) { commit(); tone('set'); }
   chooseAll2(made, set); for (const t of made.slice(0, 12)) hop(t);
 }
@@ -383,6 +396,7 @@ const hop = (t) => { if (calm || t.home) return; P.lift(t); hops.set(t, 0); pour
 const dimmed = new WeakMap();
 function touch(t) {
   hop(t); still = 0;
+  if (ship && t.p.helm) { panel.course(); return; }
   if (t.fam) t.fam.call();
   if (t.p.door) t.ajar = !t.ajar;
   if (!tone(t.p.id) && isLamp(t.p)) { const on = t.q.g !== 'off'; if (on) { dimmed.set(t.q, t.q.g || ''); t.q.g = 'off'; } else { const c = dimmed.get(t.q); if (c) t.q.g = c; else delete t.q.g; } P.lift(t); remake(t); tone('set'); commit(); fresh(); pourSoon(); }   // (a lamp is turned down and up by a touch)
@@ -421,14 +435,15 @@ function hideCoin() {
   const day = new Date(), id = `den-${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
   if (coin) { scene.remove(coin.obj); coin = null; }
   if (coins.found(id)) return;
-  const r = rng(day.getFullYear() * 400 + day.getMonth() * 31 + day.getDate()), b = new Build('#f0c24a');
+  const r = rng(either(0, 7) + day.getFullYear() * 400 + day.getMonth() * 31 + day.getDate()), b = new Build('#f0c24a');
   b.move('spin', [0, 0.3, 0], { speed: 1.4 }, (k) => { k.add('metal', new THREE.CylinderGeometry(0.12, 0.12, 0.026, 26).rotateX(Math.PI / 2), '#f4c64e'); k.ring('metal', 0.115, 0.014, '#ffe08a'); for (const s of [-1, 1]) k.star('metal', 0.06, '#fff0b0', [0, 0, s * 0.015], null, 0.006, 4); });
   b.light([0, 0.3, 0], '#ffe08a', 0, 0, 0.55);
   const obj = dress(b.done());
-  for (let i = 0; i < 80; i++) { const a = r() * TAU, d = 3 + r() * 5.6, x = Math.sin(a) * d, z = Math.cos(a) * d; if (blocked(x, z) || inHome(x, z) || z < -4) continue; obj.position.set(x, floorAt(x, z), z); break; }
+  if (ship) for (let i = 0; i < 80; i++) { const x = (r() * 2 - 1) * homeAt.reach * 0.9 * W, z = (r() * 2 - 1) * 5 * W; if (!inHome(x, z) || blocked(x, z)) continue; obj.position.set(x, floorAt(x, z), z); break; }
+  else for (let i = 0; i < 80; i++) { const a = r() * TAU, d = 3 + r() * 5.6, x = Math.sin(a) * d, z = Math.cos(a) * d; if (blocked(x, z) || inHome(x, z) || z < -4) continue; obj.position.set(x, floorAt(x, z), z); break; }
   scene.add(obj); coin = { id, obj };
 }
-function takeCoin() { if (!coin) return; const { id, obj } = coin; coin = null; scene.remove(obj); if (coins.give(id, 5, 'the coin hiding in your den')) tone('coin'); }
+function takeCoin() { if (!coin) return; const { id, obj } = coin; coin = null; scene.remove(obj); if (coins.give(id, 5, either('the coin hiding in your den', 'the coin hiding in your ship'))) tone('coin'); }
 
 // ---- walking about ---------------------------------------------------------------------------------------------------------------------------------------------
 let controls = null, gcNear = null;
@@ -441,12 +456,12 @@ async function goWalk() {
     try {
       const [{ createWalk }, { walkingAs }, { createCompanion }] = await Promise.all([import('../places/walk.js'), import('../places/self.js'), import('../places/companion.js')]);
       if (walk) { scene.remove(walk.body); walk.body.visible = false; }
-      const solid = new THREE.Group(); solid.add(new THREE.Mesh(new THREE.CircleGeometry(reach() + 4.6, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial()));
+      const solid = new THREE.Group(); if (!ship) solid.add(new THREE.Mesh(new THREE.CircleGeometry(reach() + 4.6, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial()));
       const floor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshStandardMaterial()); solid.add(floor);
-      const root = new THREE.Group(); root.add(solid); const h = new THREE.Group(); h.position.copy(house.position); h.rotation.copy(house.rotation); h.scale.copy(house.scale); for (const part of [homeAt.shell, homeAt.floor]) for (const p of part.parts) if (['wood', 'stone', 'cloth', 'plain', 'glaze', 'metal', 'thatch'].includes(p.key)) h.add(new THREE.Mesh(p.geo, floor.material)); root.add(h);
+      const root = new THREE.Group(); root.add(solid); const h = new THREE.Group(); h.position.copy(house.position); h.rotation.copy(house.rotation); h.scale.copy(house.scale); if (ship) h.add(ship.solid(floor.material)); else for (const part of [homeAt.shell, homeAt.floor]) for (const p of part.parts) if (['wood', 'stone', 'cloth', 'plain', 'glaze', 'metal', 'thatch'].includes(p.key)) h.add(new THREE.Mesh(p.geo, floor.material)); root.add(h);
       for (const t of kit) { const g = new THREE.Group(); g.position.copy(t.obj.position); g.rotation.copy(t.obj.rotation); g.scale.copy(t.obj.scale); for (const m of t.obj.getObjectByName('still')?.children ?? []) if (!/^(glow|veil|glass|water|ivy|spray|fern|grass|bloom|daisy)/.test(m.userData.key) && !m.userData.key.includes(':')) g.add(new THREE.Mesh(m.geometry, floor.material)); root.add(g); }   // (what has been built can be stood on and bumped into)
       const L = land.lit();
-      walk = await createWalk({ w: { root, ground: (x, z) => floorAt(x, z) }, scene, camera, lit: L, spots: [], as: await walkingAs(), roam: { from: [0.3, Math.min(5.6, reach() - 2)], face: [0, -2], at: [0, 0], reach: reach() + 0.4, eye: 3.7, ceiling: 9, block: (x, z, y) => blocked(x, z, y ?? 0) } });
+      walk = await createWalk({ w: { root, ground: (x, z) => floorAt(x, z) }, scene, camera, lit: L, spots: [], as: await walkingAs(), roam: { ...(ship ? (() => { const a = ship.hatch(); return { from: [a.x - a.nx * 2.3, a.z - a.nz * 2.3], face: [8 * W, 0], eye: 3.1, ceiling: 2.6 * H }; })() : { from: [0.3, Math.min(5.6, reach() - 2)], face: [0, -2], eye: 3.7, ceiling: 9 }), at: [0, 0], reach: reach() + 0.4, block: (x, z, y) => blocked(x, z, y ?? 0) } });
       walkKey = key;
       friend = createCompanion({ scene, feet: () => walk.walker.feet, yaw: () => walk.walker.yaw, floorAt: (x, z) => floorAt(x, z), flying: () => walk.flying });
       if (!controls) { const { gardenControls } = await import('../lib/controls.js'), c = await gardenControls(); if (c) { controls = c.mount({ stick: (x, y) => { if (mode === 'walk') { walk.stick.x = x; walk.stick.y = y; } }, look: false, actions: ['jump', 'fly'] }); document.body.classList.add('gc-on'); c.on('jump', () => { if (mode === 'walk') walk.hop(); }); c.on('fly', () => { if (mode === 'walk') walk.fly(); }); controls.enable(false); } }
@@ -460,15 +475,17 @@ function walkTick(dt) {
   const f = walk.walker.feet;
   if (coin && Math.hypot(coin.obj.position.x - f.x, coin.obj.position.z - f.z) < 0.7 && f.y < 1.5) takeCoin();
   let near = null, bestD = 1.7; for (const t of things) if (t.marks?.length || t.p.wish || t.fam) { const d = Math.hypot(t.q.x + (t.stroll?.x ?? 0) - f.x, t.q.z + (t.stroll?.z ?? 0) - f.z) - (t.p.solid ?? 0.5) * t.q.s; if (d < bestD && f.y < 2) { bestD = d; near = t; } }
-  if (near !== gcNear) { gcNear = near; const label = near ? (near.fam ? 'Say hello' : near.p.wish ? 'Make a wish' : near.p.name) : ''; controls?.setInteract(near ? { label, run: () => openThing(near) } : null); panel.near(near ? label : ''); }
+  if (ship) { const a = ship.hatch(), d = Math.hypot(a.x - f.x, a.z - f.z) - 0.5; for (const t of things) if (t.p.helm) { const k = Math.hypot(t.q.x - f.x, t.q.z - f.z) - 0.5; if (k < bestD && Math.abs(f.y - t.q.y) < 1.5) { bestD = k; near = t; } } if (d < bestD && f.y < 1.6) near = hatchWay; }
+  if (near !== gcNear) { gcNear = near; const label = near ? (near.fam ? 'Say hello' : near.p.wish ? 'Make a wish' : near.p.helm ? 'Set a course' : near.p.name) : ''; controls?.setInteract(near ? { label, run: () => openThing(near) } : null); panel.near(near ? label : ''); }
 }
-function openThing(t) { if (!t) return; if (t.marks) panel.marks(t, 0); else touch(t); }
+const hatchWay = { q: {}, p: { name: 'Open the hatch' }, hatch: true };
+function openThing(t) { if (!t) return; if (t.hatch) return panel.hatch(); if (t.marks) panel.marks(t, 0); else touch(t); }
 
 const useNear = () => { if (gcNear && !controls) openThing(gcNear); };
 
 // ---- a tap ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 const overCoin = (x, y) => { if (!coin) return false; pointAt(x, y); const c = coin.obj.position.clone(); c.y += 0.3; return ray.ray.distanceToPoint(c) < 0.32; };
-const hover = (x, y) => { const t = under(x, y); return mode === 'decorate' ? !!t && !t.home : !!(t && (t.marks || t.fam || t.p.wish || isLamp(t.p))) || overCoin(x, y); };
+const hover = (x, y) => { const t = under(x, y); return mode === 'decorate' ? !!t && !t.home : !!(t && (t.marks || t.fam || t.p.wish || t.p.helm || isLamp(t.p))) || overCoin(x, y); };
 /** Whether a place on the picture is close about a thing. */
 function nearTo(t, x, y) { const c = t.box.getCenter(V()).applyMatrix4(t.obj.matrixWorld).project(camera); return Math.hypot((c.x + 1) / 2 * innerWidth - x, (1 - c.y) / 2 * innerHeight - y) < 76; }
 function tap(x, y, add) {
@@ -482,7 +499,7 @@ function tap(x, y, add) {
     if (overCoin(x, y)) return takeCoin();
     const t = under(x, y); if (!t) return;
     if (t.marks?.length) { let k = 0, d = Infinity; t.marks.forEach((m, i) => { const q = m.at.clone().applyMatrix4(t.obj.matrixWorld), n = ray.ray.distanceToPoint(q); if (n < d) { d = n; k = i; } }); panel.marks(t, k); hop(t); } else touch(t);
-  } else if (mode === 'walk') { const t = under(x, y); if (overCoin(x, y)) { walk.go(coin.obj.position); return; } if (t && t === gcNear) return openThing(t); const p = meet(x, y, 0); if (p && Math.hypot(p.x, p.z) < reach()) walk.go(p); }
+  } else if (mode === 'walk') { const t = under(x, y); if (overCoin(x, y)) { walk.go(coin.obj.position); return; } if (t && t === gcNear) return openThing(t); const p = ship ? walk.hit((pointAt(x, y), ray.ray)) : meet(x, y, 0); if (p && Math.hypot(p.x, p.z) < reach()) walk.go(p); }
 }
 let sounding = false;
 
@@ -496,7 +513,7 @@ function develop(w, h, from) {
   if (from) { Object.assign(view, from); view.at.copy(from.at); }
   const y = view.yaw + film.turn, c = Math.cos(view.pitch);
   camera.clearViewOffset(); camera.aspect = w / h; camera.fov = h > w ? 46 : 37;
-  if (mode !== 'walk' || from) { camera.position.set(view.at.x + Math.sin(y) * c * view.dist, Math.max(0.3, view.at.y + Math.sin(view.pitch) * view.dist), view.at.z + Math.cos(y) * c * view.dist); camera.up.set(0, 1, 0); camera.lookAt(view.at); }
+  if (mode !== 'walk' || from) { camera.position.set(view.at.x + Math.sin(y) * c * view.dist, Math.max(ship ? land.ground(0, 0) + 1 : 0.3, view.at.y + Math.sin(view.pitch) * view.dist), view.at.z + Math.cos(y) * c * view.dist); camera.up.set(0, 1, 0); camera.lookAt(view.at); }
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (land.falling) land.falling.userData.view.value = h / (2 * Math.tan((camera.fov * Math.PI) / 360));
   renderer.shadowMap.needsUpdate = true;
@@ -511,7 +528,7 @@ function develop(w, h, from) {
 /** The small picture of the den for the painted page (den.html) and the menu. */
 function picture() {
   if (guest || mode === 'decorate' || shot) return;
-  try { const c = develop(1120, 700, { yaw: 0.32, pitch: 0.17, dist: 12.5, at: V(0, 1.75, -1.2) }); let url = c.toDataURL('image/webp', 0.7); if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.72); if (url.length < 260000) localStorage.setItem(PICTURE, url); } catch { /* no room for a picture: the page draws its own */ }
+  try { const c = develop(1120, 700, ship ? { ...ship.best(false, W), pitch: 0.5 } : { yaw: 0.32, pitch: 0.17, dist: 12.5, at: V(0, 1.75, -1.2) }); let url = c.toDataURL('image/webp', 0.7); if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', 0.72); if (url.length < 260000) localStorage.setItem(PICTURE, url); } catch { /* no room for a picture: the page draws its own */ }
 }
 
 // ---- each frame --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -522,13 +539,14 @@ function live(dt) {
   still += dt;
   const t = time.value;
   // (filming: a slow swing from one side of the den to the other, and back)
-  if (film.on) { film.t += dt; film.turn = clamp(1.15 * Math.sin(film.t * 0.11), -2.05 - view.yaw, 2.05 - view.yaw); }
+  if (film.on) { film.t += dt; film.turn = ship ? film.t * 0.11 : clamp(1.15 * Math.sin(film.t * 0.11), -2.05 - view.yaw, 2.05 - view.yaw); }
   if (mode === 'walk') walkTick(dt); else placeEye(dt);
   const foot = mode === 'walk' && walk?.walker.feet;
   for (const x of things) { if (x.p.door) { const u = x.obj.userData, want = x.ajar || (foot && Math.hypot(x.q.x - foot.x, x.q.z - foot.z) < 1.7 * x.q.s && Math.abs(x.q.y - foot.y) < 2) ? 1 : 0; u.open = calm ? want : (u.open ?? 0) + (want - (u.open ?? 0)) * Math.min(1, dt * 5); if (calm) u.tick?.(t); }   // (a door opens to whoever walks up to it)
     if (!calm && !x.q.k) x.obj.userData.tick?.(t + x.q.x); if (x.fam) wander(x, dt, 1.1); }
   if (mine) { mine.obj.visible = mode !== 'walk'; if (mine.obj.visible) wander(mine, dt, 2.6); }
-  if (!calm) { home.shell.userData.tick?.(t); coin?.obj.userData.tick?.(t); }
+  if (ship) { ship.turn(); if (!calm) { ship.tick(t); land.tick(t); } }
+  if (!calm) { if (!ship) home.shell.userData.tick?.(t); coin?.obj.userData.tick?.(t); }
   for (const [x, k] of hops) { const n = k + dt * 2.6; if (n >= 1) { hops.delete(x); stand(x); continue; } hops.set(x, n); const s = Math.sin(n * Math.PI), w = 1 + 0.09 * Math.sin(n * Math.PI * 2) * (1 - n); x.obj.position.y = x.q.y + 0.09 * s; x.obj.scale.set(x.q.s / w, x.q.s * w, x.q.s / w); const st = x.obj.getObjectByName('still'); if (st && !st.visible) hops.delete(x), stand(x); }
   mark.material.opacity = 0.55 + 0.2 * Math.sin(t * 2.4);
   lend(dt); hands?.tick(dt); grip?.update();
@@ -544,12 +562,17 @@ function frame(now) {
 
 // ---- opening the door ----------------------------------------------------------------------------------------------------------------------------------------------------------
 let lines = (() => { try { return localStorage.getItem('garden-den-neat-v1') !== 'off'; } catch { return true; } })();
-const table = { home: (id) => HOME[id]?.price, size: (id) => SIZES.find(([x]) => x === id)?.[2], plot: (id) => PLOTS.find(([x]) => x === id)?.[2], land: (id) => LANDS.find(([x]) => x === id)?.[2], hour: (id) => HOURS.find(([x]) => x === id)?.[2], weather: (id) => WEATHERS.find(([x]) => x === id)?.[2] };
+const priced = (list) => (id) => list.find(([x]) => x === id)?.[2];
+const table = { wing: priced(WINGS), drive: priced(DRIVES), prow: priced(PROWS), deck: priced(DECKS), rooms: priced(ROOMS), home: (id) => HOME[id]?.price, size: (id) => SIZES.find(([x]) => x === id)?.[2], plot: (id) => PLOTS.find(([x]) => x === id)?.[2], land: (id) => LANDS.find(([x]) => x === id)?.[2], hour: (id) => HOURS.find(([x]) => x === id)?.[2], weather: (id) => WEATHERS.find(([x]) => x === id)?.[2] };
+/** The way out onto Lull, with the private circle somebody came in with. */
+const lullHref = () => `./lull.html?at=ship${params.get('circle') ? `&circle=${encodeURIComponent(params.get('circle'))}` : ''}`;
 const D = {
+  lullHref, params, get few() { return few; },
   guest, coins, phone, calm, canvas, scene, camera, renderer, act, view, aim, film, ray, inset, get team() { return team; },
   land: () => land, cam: () => camera, get den() { return den; }, get mode() { return mode; }, get things() { return things; }, get chosen() { return chosen; }, get roofOff() { return roofOff; }, get canUndo() { return past.length > 0; }, get canRedo() { return ahead.length > 0; },
   get walk() { return walk; }, get brush() { return brush; }, get choosing() { return choosing; }, get lines() { return lines; }, get holding() { return !!hold.held; }, get drawing() { return hold.drawing; }, get panel() { return panel; },
   floorAt, inHome, wallAt, reach, meet, pointAt, under, nearTo, hover, tap, stand, moved, fresh, say, tone, setBrush, brushBegin, brushEnd, setDown, takeBack, useNear, bringSet, asking, ownsPiece,
+  ship, ...(ship ? { keepIn: ship.keepIn, seen: ship.seen, floors: ship.floors, along: () => ship.along(view.at) } : {}),
   walls: () => (den.home.id === 'bare' || den.home.id === 'sky' ? [] : [home.shell]), homeFloor: () => (den.home.id === 'bare' ? 0 : HIGH * H), homeHigh: () => H, homeCentre: () => ({ x: homeThing.q.x, z: homeThing.q.z, r: homeThing.q.r, on: den.home.id !== 'bare' }), get homeThing() { return homeThing; },
   get hands() { return hands; }, get hold() { return hold; }, lift: (...l) => P.lift(...l), wake() { still = 0; },
   /** The part of the picture nothing lies over. */
@@ -563,15 +586,15 @@ const D = {
   asCorner() { const list = (team.size ? [...team] : chosen ? [chosen] : []).filter((t) => !t.marks && !t.home); if (!list.length) return null; const x = list.reduce((a, t) => a + t.q.x, 0) / list.length, z = list.reduce((a, t) => a + t.q.z, 0) / list.length; return list.map((t) => ({ ...t.q, x: t.q.x - x, z: t.q.z - z, y: t.q.y - floorAt(t.q.x, t.q.z) })); },
   setMode, goWalk, bring, choose, takeHome, commit, lookHome, develop,
   undo: () => back(past, ahead), redo: () => back(ahead, past),
-  roof(off) { roofOff = off; home.roof.visible = !off; fresh(); },
+  roof(off) { roofOff = off; if (ship) { ship.show(off && mode !== 'walk'); return; } home.roof.visible = !off; fresh(); },
   /** Straight down from above, with the roof off; and back. */
-  above(on) { if (on) { D.before = { yaw: aim.yaw, pitch: aim.pitch, dist: aim.dist, roof: roofOff }; aim.pitch = 1.5; aim.yaw = Math.round(aim.yaw / (Math.PI / 2)) * (Math.PI / 2); aim.dist = Math.max(aim.dist, tall() ? 21 : 13); D.roof(true); } else { const b = D.before ?? { pitch: 0.4, dist: 14, roof: false }; aim.pitch = Math.min(b.pitch, 1); aim.dist = b.dist; D.roof(b.roof); } panel.sync(); },
+  above(on) { if (on) { D.before = { yaw: aim.yaw, pitch: aim.pitch, dist: aim.dist, roof: roofOff }; aim.pitch = 1.5; aim.yaw = Math.round(aim.yaw / (Math.PI / 2)) * (Math.PI / 2); aim.dist = ship ? 30 * W : Math.max(aim.dist, tall() ? 21 : 13); if (ship) aim.at.set(0, 0.5, 0); D.roof(true); } else { const b = D.before ?? { pitch: 0.4, dist: 14, roof: SHIP }; aim.pitch = Math.min(b.pitch, 1); aim.dist = b.dist; D.roof(b.roof); } panel.sync(); },
   get fromAbove() { return aim.pitch > 1.35; },
   swing(a) { aim.yaw += a; },
   home(to) { const was = den.home; resettle(() => { den.home = clean({ home: { ...was, ...to } }).home; raiseHome(); }); },
   place(to) { if (to.plot) { const far = PLOTS.find(([x]) => x === to.plot)?.[3] ?? 9.4; if (things.some((t) => Math.hypot(t.q.x, t.q.z) > far + 0.01) || Math.hypot(homeThing.q.x, homeThing.q.z) > far) { say('Some things stand outside that garden. Bring them nearer first.'); return false; } } Object.assign(den, clean({ ...den, ...to })); raiseLand(); return true; },
   sound(id) { den.sound = id; sounding = true; bed(id); },
-  owns: (kind, id) => !coins || coins.owns(`den-${kind}-${id}`) || !table[kind]?.(id),
+  owns: (kind, id) => !coins || coins.owns(`${LEDGER}-${kind}-${id}`) || !table[kind]?.(id),
   rename(name) { den.name = clean({ name }).name; keep(); },
   back(id) { den.away = den.away.filter((x) => x !== id); bringMade(); commit(); const t = things.find((x) => x.q.i === `~${id}`); if (t) { choose(t); hop(t); } },
   lookAt(t) { aim.at.set(t.q.x, Math.min(3, t.q.y + 0.5), t.q.z); aim.dist = Math.min(aim.dist, 8); },
@@ -584,27 +607,28 @@ const api = D, hold = createHold(D);
 hold.opts.lines = lines;
 (async () => {
   fit(); lookHome(true);
-  await stage(0.15, guest ? 'Finding their den' : 'Finding your den');
-  if (params.get('via') === 'world') { const a = $('leave'); a.href = './index.html?at=den&out&via=den'; a.lastElementChild.textContent = 'Back to the 3D Garden'; }
+  await stage(0.15, guest ? either('Finding their den', 'Finding their ship') : either('Finding your den', 'Finding your ship'));
+  if (ship) { const way = params.get('via') === 'lull' ? lullHref() : params.get('via') === 'world' ? './index.html' : ''; if (way) { const a = $('leave'); a.href = way; a.lastElementChild.textContent = params.get('via') === 'lull' ? 'Step out onto Lull' : 'Back to the 3D Garden'; } }
+  else if (params.get('via') === 'world') { const a = $('leave'); a.href = './index.html?at=den&out&via=den'; a.lastElementChild.textContent = 'Back to the 3D Garden'; }
   if (!den.started && !guest) den.started = new Date().toISOString().slice(0, 10);
-  raiseLand(); await stage(0.45, 'Raising the roof');
-  raiseHome(); await stage(0.6, 'Setting things out');
+  if (ship) raiseHome(); raiseLand(); await stage(0.45, either('Raising the roof', 'Opening the hatch'));
+  if (!ship) raiseHome(); await stage(0.6, 'Setting things out');
   const left = letGone();
   for (const q of den.items) if (q.i[0] !== '~') { if (Math.abs(q.y) < 0.001) q.y = floorAt(q.x, q.z); raise(q); }
   bringMade(); ownFamiliar(); hideCoin(); if (shot) await Promise.all([mine, ...things].map((t) => t?.fam?.ready)); await stage(0.85, 'Lighting the lamps');
-  P.settle(things);
+  P.settle(ship ? things.filter((t) => !t.p.wall) : things);
   panel = createPanel(api); hands = createHands(D); grip = createGrip(D);
   placeEye(1); live(0.016); for (let i = 0; i < 30; i++) lend(0.2);
   await finish.ready(scene, camera);
   await stage(1);
   $('loading').classList.add('gone'); document.body.classList.add('ready');
   addEventListener('resize', () => { fit(); if (mode === 'look') lookHome(); });
-  if (left) { commit(); say('What you gave a friend has left your den.'); }
-  coins?.on(() => { if (!things.some((t) => !t.trying && goneAway(t.q.i))) return; choose(null); raiseAll(); was = copy(); keep(); panel.sync(); say('What you gave a friend has left your den.'); });
+  if (left) { commit(); say(either('What you gave a friend has left your den.', 'What you gave a friend has left your ship.')); }
+  coins?.on(() => { if (!things.some((t) => !t.trying && goneAway(t.q.i))) return; choose(null); raiseAll(); was = copy(); keep(); panel.sync(); say(either('What you gave a friend has left your den.', 'What you gave a friend has left your ship.')); });
   addEventListener('den-draw', fresh);
   if (shot) { time.value = 20; const at = shot.split(',').map(Number); if (at.length > 2) { Object.assign(view, { yaw: at[0], pitch: at[1], dist: at[2] }); Object.assign(aim, view, { at: view.at }); if (at.length > 5) { view.at.set(at[3], at[4], at[5]); } aim.at = view.at.clone(); } mode = 'look'; live(0.016); for (let i = 0; i < 40; i++) lend(0.2); renderer.shadowMap.needsUpdate = true; finish.render(scene, camera); window.__den = api; window.__shotReady = true; return; }
   if (new URLSearchParams(location.search).has('step')) { window.__den = Object.assign(api, { step(dt = 0.05, n = 1) { for (let i = 0; i < n; i++) live(dt); finish.render(scene, camera); }, takeCoin, coin: () => coin, walker: () => walk, inside: inHome, grip, surface: hold.surface, pour, fingers: () => hands.busy,
-    load(d) { P.clear(); den = clean(d); if (den.items.length !== d.items.length) console.error('some pieces were left out'); den.items.forEach((q, k) => { q.on = d.items[k].on; q.up = d.items[k].up; }); raiseLand(); raiseHome(); for (const t of [...things]) remove(t); for (const q of den.items) { const t = raise(q); q.y = (q.on ? hold.surface(q.x, q.z, t) : floorAt(q.x, q.z)) + (t.p.hang ?? 0) + (q.up ?? 0); if (d.items[q.k = den.items.indexOf(q)].y) q.y = d.items[q.k].y; delete q.k; stand(t); } was = copy(); mine && (scene.remove(mine.obj), mine = null); fresh(); return den; }, info: () => ({ ...(() => { const r = renderer.info; r.autoReset = false; r.reset(); finish.render(scene, camera); const o = { calls: r.render.calls, tris: r.render.triangles }; r.autoReset = true; return o; })(), geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
+    load(d) { P.clear(); den = clean(d); if (den.items.length !== d.items.length) console.error('some pieces were left out'); den.items.forEach((q, k) => { q.on = d.items[k].on; q.up = d.items[k].up; }); if (ship) raiseHome(); raiseLand(); if (!ship) raiseHome(); for (const t of [...things]) remove(t); for (const q of den.items) { const t = raise(q); q.y = (q.on ? hold.surface(q.x, q.z, t) : floorAt(q.x, q.z)) + (t.p.hang ?? 0) + (q.up ?? 0); if (d.items[q.k = den.items.indexOf(q)].y) q.y = d.items[q.k].y; delete q.k; stand(t); } was = copy(); mine && (scene.remove(mine.obj), mine = null); fresh(); return den; }, info: () => ({ ...(() => { const r = renderer.info; r.autoReset = false; r.reset(); finish.render(scene, camera); const o = { calls: r.render.calls, tris: r.render.triangles }; r.autoReset = true; return o; })(), geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }) }); mode = 'look'; panel.begin(); api.step(0.05, 20); window.__shotReady = true; return; }
   mode = 'look'; document.body.classList.add('looking');
   graphics.begin(renderer, fit);
   panel.begin();
@@ -617,4 +641,4 @@ hold.opts.lines = lines;
   addEventListener('hashchange', () => { if (/^#see=/.test(location.hash)) location.reload(); });
   if (!guest) { save(den); setTimeout(picture, 2600); setTimeout(() => { coins?.welcome(); panel.arrivals(); }, 1200); }
   if (params.has('walk')) goWalk();
-})().catch((e) => { console.error(e); $('loading-line').textContent = 'The den could not open just now.'; document.querySelector('.veil-bar')?.replaceWith(Object.assign(document.createElement('a'), { href: '../den.html', className: 'gbtn', textContent: 'See your den as a picture' })); });
+})().catch((e) => { console.error(e); $('loading-line').textContent = either('The den could not open just now.', 'The ship could not open just now.'); document.querySelector('.veil-bar')?.replaceWith(Object.assign(document.createElement('a'), { href: either('../den.html', '../index.html'), className: 'gbtn', textContent: either('See your den as a picture', 'Back to the Garden') })); });
