@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787 --var HUSH_PLACES:1 --var PARTY_GRACE:1500 --var LANTERN_TEST:1 --var KEEPERS:6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw --var BELL_TEST_PUSH:http://127.0.0.1:8799/",
     "deploy": "wrangler deploy",
-    "test": "node test/rooms.test.mjs && node test/familiars.test.mjs && node test/bell.test.mjs && node test/friends.test.mjs && node test/party.test.mjs && node test/photos.test.mjs && node test/forum.test.mjs && node test/lanterns.test.mjs"
+    "test": "node test/rooms.test.mjs && node test/familiars.test.mjs && node test/bell.test.mjs && node test/friends.test.mjs && node test/party.test.mjs && node test/photos.test.mjs && node test/forum.test.mjs && node test/lanterns.test.mjs && node test/trades.test.mjs"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

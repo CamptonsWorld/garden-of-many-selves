@@ -52,7 +52,7 @@ export function forget(pub) {
 }
 
 // ---- signed requests to the directory and the doors ---------------------------------------------------------------
-async function post(path, data = {}) {
+export async function post(path, data = {}) {
   if (!base()) throw Object.assign(new Error('Friends open soon.'), { status: 0 });
   const t = Date.now(), body = JSON.stringify(data);
   const { pub, sig } = await G().sign(`garden-door/v1|${path}|${t}|${body}`);
@@ -130,14 +130,15 @@ export const clear = ({ knocks = [], dms = [] }) => post(`/door/${G().profile().
  */
 export async function check() {
   const p = G().profile();
-  if (!p || !base()) return { requests: [], notes: {} };
+  if (!p || !base()) return { requests: [], notes: {}, trades: [] };
   const d = await post(`/door/${p.pub}/read`, {});
   const blocked = new Set(p.blocked), done = [];
-  const requests = [];
+  const requests = [], trades = [];
   for (const k of d.knocks || []) {
     if (!PUB.test(k.from || '') || blocked.has(k.from)) { done.push(`${k.from}|${k.kind}`); continue; }
     const f = get(k.from);
-    if (k.kind === 'yes') { if (f) keep(k.from, { state: 'friend', card: k.card, ...(k.handle ? { handle: k.handle } : {}) }); done.push(`${k.from}|yes`); }
+    if (k.kind === 'trade') { if (f && /^[a-z0-9]{16,24}$/.test(k.trade || '') && !window.GardenCoins?.trades()[k.trade]) trades.push(k); else done.push(`${k.from}|trade`); } // (a friend laid a table: trade.html)
+    else if (k.kind === 'yes') { if (f) keep(k.from, { state: 'friend', card: k.card, ...(k.handle ? { handle: k.handle } : {}) }); done.push(`${k.from}|yes`); }
     else if (f?.state === 'friend') done.push(`${k.from}|friend`);
     else if (f?.state === 'asked') { await accept(k).catch(() => {}); }
     else requests.push(k);
@@ -146,7 +147,7 @@ export async function check() {
   const notes = {};
   for (const n of d.dms || []) if (PUB.test(n.from || '') && !blocked.has(n.from)) notes[n.from] = n;
   if (d.handle && !p.handle && HANDLE.test(d.handle)) G().update({ handle: d.handle }); // (a link made in another browser)
-  return { requests, notes };
+  return { requests, notes, trades };
 }
 
 /** A private chat's room: made from both keys (the server checks it the same way). */

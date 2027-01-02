@@ -56,7 +56,7 @@ const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); 
 
 export async function attach(o) {
   await asked;
-  await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href })]);
+  await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href }), loadOnce('script', { src: new URL('ui/garden-trade.js', site).href })]);
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
   const settings = readSettings();
@@ -169,7 +169,8 @@ export async function attach(o) {
       return h('li', { 'data-s': s },
         h('div.tg-who', G.avatar({ card: c, pub: x.pub, photo: line?.pics.get(x.pub) || '', size: 38 }),
           h('div', h('b', { text: c.name || c.id, style: /^#[0-9a-f]{6}$/i.test(c.color || '') ? `color:${c.color}` : null }), h('small', { text: [c.pronouns, c.familiar?.name ? `with ${c.familiar.name}` : ''].filter(Boolean).join(' · ') }), c.about ? h('small.tg-about', { text: c.about }) : null, chips.length ? h('div.tg-chips', chips) : null)),
-        h('div.tg-person-do', h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); voice.hush(); paintPeople(); } }),
+        h('div.tg-person-do', window.GardenTrade && !c.ai ? h('button.gbtn.quiet', { type: 'button', text: 'Trade', onclick: () => window.GardenTrade.open({ pub: x.pub, name: c.name || c.id, tell: (id) => line?.send({ t: 'trade', to: s, id }) }) }) : null,
+          h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); voice.hush(); paintPeople(); } }),
           h('button.gbtn.quiet', { type: 'button', text: 'Block', onclick: (e) => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Block them?'; return; } G.block(x.pub, true, label); line?.send({ t: 'block', pub: x.pub }); voice.drop(s); gone(s); paintPeople(); } })));
     }));
   }
@@ -268,6 +269,11 @@ export async function attach(o) {
           const x = names.get(m.s), me = G.profile();
           if (!x || me.quiet || me.muted.includes(x.pub)) return;
           note(x.card.name || x.card.id, m.text); people.say(m.s, m.text); return;
+        }
+        case 'trade': { // someone here laid a table for you (trade.html, server/src/trades.js)
+          const x = names.get(m.s), me = G.profile();
+          if (x && !me.muted.includes(x.pub) && !me.blocked.includes(x.pub)) window.GardenTrade?.invited({ id: m.id, name: x.card.name || x.card.id });
+          return;
         }
         case 'flow': {
           const was = flow; flow = m.state; showMats(!!flow);

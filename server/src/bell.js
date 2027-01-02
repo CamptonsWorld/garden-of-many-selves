@@ -188,16 +188,16 @@ export class Bell extends DurableObject {
 
   /** A friend wrote to someone who's away (the room calls this only for people who are friends on the server).
    *  Rings their bells that listen for 'dm', unless either has blocked the other, at most once in 10 minutes per writer. */
-  async friend({ to = '', from = 'A friend', pub = '', handle = '', blocks = [] } = {}) {
+  async friend({ to = '', from = 'A friend', pub = '', handle = '', blocks = [], trade = '' } = {}) {
     if (!PUB.test(to) || !PUB.test(pub) || to === pub || (Array.isArray(blocks) && blocks.includes(to))) return 0;
-    const now = Date.now(), k = 'dm:' + pub;
+    const now = Date.now(), k = (trade ? 'trade:' : 'dm:') + pub;
     this.sql.exec('DELETE FROM quiet WHERE at < ?', now - QUIET_MIN * 60e3);
     const rows = this.sql.exec(`SELECT b.* FROM watches w JOIN bells b ON b.id = w.id WHERE w.room = 'dm' AND b.pub = ? AND NOT EXISTS (SELECT 1 FROM quiet q WHERE q.id = b.id AND q.k = ?)`, to, k).toArray();
     let rung = 0;
     for (const row of rows) {
       if (JSON.parse(row.blocks || '[]').includes(pub)) continue;
       this.sql.exec('INSERT OR REPLACE INTO quiet (id, k, at) VALUES (?, ?, ?)', row.id, k, now);
-      const status = await this.push(row, { k: 'dm', from: String(from).slice(0, 38), pub, handle: /^[a-z0-9-]{2,32}$/.test(handle || '') ? handle : '' }, { ttl: 24 * 3600, topic: hex(await sha256(k)).slice(0, 32) });
+      const status = await this.push(row, { k: trade ? 'trade' : 'dm', ...(trade ? { trade } : {}), from: String(from).slice(0, 38), pub, handle: /^[a-z0-9-]{2,32}$/.test(handle || '') ? handle : '' }, { ttl: 24 * 3600, topic: hex(await sha256(k)).slice(0, 32) });
       if (status >= 200 && status < 300) rung++;
     }
     return rung;
