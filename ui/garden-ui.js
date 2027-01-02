@@ -241,6 +241,7 @@ const Menu=(()=>{let el,lastFocus;
     :{href:"first-steps.html",img:thumb("library","room"),name:"Join the Garden",line:"All it asks is your name. No email, no password."},
    {href:"first-steps.html",img:thumb("self","room"),name:"Your first steps",line:"Your figure, familiar, the Bell and friends, one step at a time."},
    {href:"den.html",img:asset("art/den/lantern-wood-small.webp"),name:"Your den",line:"A home of your own to decorate, and your gold coins."},
+   {href:"world/ship.html",img:asset("art/ship/dandelion-small.webp"),name:"Your ship",line:"A spacecraft of your own. Walk about in it, and make every part yours."},
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
    {href:"world/wardrobe.html",img:asset("art/wardrobe-small.webp"),name:"The Wardrobe",line:"Dress your own figure for the 3D Garden."},
    {href:"world/character.html",img:thumb("moon","path"),name:"The Mirror Bower",line:"Meet your character and familiar in 3D."},

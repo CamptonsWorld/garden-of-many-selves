@@ -5,6 +5,7 @@
 //   Hanging   a picture goes on whichever wall is under the pointer, flat against it
 //   Joining   fences, paths, walls and roofs meet end to end (their `ends`, catalog.js)
 //   Lining up anything else falls into line with what stands near it, and a soft line shows why
+//   On a ship  (D.keepIn) everything stays inside the hull, on whichever of its decks is under it
 //   Backs     a chair or a bookcase turns its back to the home's wall, until it is turned by hand
 import { clamp, TAU, THREE, V } from './build.js';
 
@@ -46,15 +47,16 @@ export function createHold(D) {
     return [...all.keys()].map((o) => { const [x, z] = inside(t.q, o.q.x, o.q.z); return { t: o, x, z, r: o.q.r - t.q.r, y: o.q.y - t.q.y - (tall(t) ?? 0) * t.q.s }; });
   }
   function carry(t, riders) { for (const r of riders) { [r.t.q.x, r.t.q.z] = outside(t.q, r.x, r.z); r.t.q.r = t.q.r + r.r; r.t.q.y = t.q.y + (tall(t) ?? 0) * t.q.s + r.y; D.stand(r.t); } }
-  const fence = (q, edge = 0) => { const P = D.reach() - edge, f = Math.hypot(q.x, q.z); if (f > P) { q.x *= P / f; q.z *= P / f; } };
+  const fence = (q, edge = 0, p = null) => { if (D.keepIn) return D.keepIn(q, p); const P = D.reach() - edge, f = Math.hypot(q.x, q.z); if (f > P) { q.x *= P / f; q.z *= P / f; } };
 
   // ---- the walls -----------------------------------------------------------------------------------------------------------------
   const M3 = new THREE.Matrix3(), N = V();
   /** Where a ray meets a wall: { at, r (which way is out) } or null. */
-  function wallHit(t) {
+  function wallHit(t, any = false) {
     const list = [...D.walls()]; for (const o of D.things) if (o !== t && o.p.rise) list.push(o.obj);
     for (const h of D.ray.intersectObjects(list, true)) {
       if (!h.object.isMesh || ['glass', 'veil', 'glow'].includes(h.object.userData.key)) continue;
+      if (D.seen && (h.object.name === 'trim' || !D.seen(h, any))) continue;   // (a ship's near wall is not drawn while it is looked into, and its windows are open)
       N.copy(h.face.normal).applyMatrix3(M3.getNormalMatrix(h.object.matrixWorld)).normalize(); if (N.dot(D.ray.ray.direction) > 0) N.negate();
       if (Math.abs(N.y) > 0.62) return null;
       return { at: h.point.clone(), r: Math.atan2(N.x, N.z), n: V(N.x, 0, N.z).normalize() };
@@ -64,10 +66,11 @@ export function createHold(D) {
   const bow = (t) => { const w = (t.box.max.x - t.box.min.x) * t.q.s; return 0.012 + (w * w) / 24; };   // (most homes are round inside: a wide thing stands off the wall a little)
   function hang(t, hit) { const { q } = t, k = bow(t); q.x = hit.at.x + hit.n.x * k; q.z = hit.at.z + hit.n.z * k; q.y = hit.at.y; q.r = hit.r; t.onWall = true; }
   /** Hangs something again on the wall it was nearest, after the wall itself has changed. */
-  function rehang(t) { const C = D.homeCentre(), dx = t.q.x - C.x, dz = t.q.z - C.z, ray = D.ray; ray.ray.origin.set(C.x, t.q.y, C.z); ray.ray.direction.set(dx, 0, dz).normalize(); ray.near = 0; ray.far = 12; const hit = wallHit(t); ray.far = Infinity; if (hit) { const v = t.q.v; hang(t, hit); t.q.v = v; D.stand(t); } }
+  function rehang(t) { if (D.along) { const { q } = t, n = V(Math.sin(q.r), 0, Math.cos(q.r)), ray = D.ray; ray.ray.origin.set(q.x, q.y, q.z).addScaledVector(n, 1.6); ray.ray.direction.copy(n).negate(); ray.near = 0; ray.far = 6; const hit = wallHit(t, true); ray.far = Infinity; if (hit) { const v = q.v; hang(t, hit); q.v = v; } else fence(q, 0, t.p); D.stand(t); return; } const C = D.homeCentre(), dx = t.q.x - C.x, dz = t.q.z - C.z, ray = D.ray; ray.ray.origin.set(C.x, t.q.y, C.z); ray.ray.direction.set(dx, 0, dz).normalize(); ray.near = 0; ray.far = 12; const hit = wallHit(t); ray.far = Infinity; if (hit) { const v = t.q.v; hang(t, hit); t.q.v = v; D.stand(t); } }
   /** A clear stretch of wall for something new, as near to what is being looked at as can be. */
   function findWall(t) {
     const C = D.homeCentre(), from = V(C.x, 1.45 * D.homeHigh(), C.z), ray = D.ray; let best = null, least = Infinity;
+    if (D.along) { for (const [x, d] of D.along()) { from.x = x; ray.ray.origin.copy(from); ray.ray.direction.set(0, 0, d); ray.near = 0; ray.far = 12; const hit = wallHit(t); ray.far = Infinity; if (!hit) continue; let crowd = Math.abs(x - D.view.at.x) * 0.06; for (const o of D.things) if (o !== t && o.p.wall) crowd += Math.max(0, 1.2 - Math.hypot(o.q.x - hit.at.x, o.q.y - hit.at.y, o.q.z - hit.at.z)); if (crowd < least) { least = crowd; best = hit; } } return best; }
     for (let i = 0; i < 48; i++) { const a = C.r + Math.PI + ((i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI) / 24, d = V(Math.sin(a), 0, Math.cos(a)); ray.ray.origin.copy(from); ray.ray.direction.copy(d); ray.near = 0; ray.far = 9; const hit = wallHit(t); ray.far = Infinity; if (!hit) continue; let crowd = i * 0.02; for (const o of D.things) if (o !== t && o.p.wall) crowd += Math.max(0, 1 - Math.hypot(o.q.x - hit.at.x, o.q.y - hit.at.y, o.q.z - hit.at.z)); if (crowd < least) { least = crowd; best = hit; } }
     return best;
   }
@@ -125,16 +128,17 @@ export function createHold(D) {
     // the nearest level under the pointer that would take it
     let best = null;
     const from = D.camera.position, offer = (level, ok) => { const m = D.meet(x, y, level); if (!m) return; const nx = m.x + held.dx, nz = m.z + held.dz, d = m.distanceTo(from); if ((!best || d < best.d - 0.01) && ok(nx, nz)) best = { d, x: nx, z: nz, y: level }; };
-    if (!t.home) { for (const s of tops(t, held.with)) offer(s.y, (a, b) => over(s.o, a, b, s.grow)); const H = D.homeFloor(); if (H) offer(H, (a, b) => D.inHome(a, b)); }
-    offer(0, (a, b) => t.home || !D.inHome(a, b)); if (!best) offer(0, () => true);
+    if (!t.home) { for (const s of tops(t, held.with)) offer(s.y, (a, b) => over(s.o, a, b, s.grow)); if (D.floors) for (const H of D.floors()) offer(H, (a, b) => D.inHome(a, b) && Math.abs(D.floorAt(a, b) - H) < 0.02); else { const H = D.homeFloor(); if (H) offer(H, (a, b) => D.inHome(a, b)); } }
+    if (D.floors) { if (!best) offer(D.homeFloor(), () => true); } else { offer(0, (a, b) => t.home || !D.inHome(a, b)); if (!best) offer(0, () => true); }
     if (!best) return;
     const P = D.reach(), f = Math.hypot(best.x, best.z); if (f > P) { best.x *= P / f; best.z *= P / f; best.y = surface(best.x, best.z, t, 0.2); }
+    if (D.keepIn) { const on = { ...q, x: best.x, z: best.z }; D.keepIn(on, t.p); if (on.x !== best.x || on.z !== best.z) { best.x = on.x; best.z = on.z; best.y = surface(on.x, on.z, t, best.y + 0.6); } }
     q.x = best.x; q.z = best.z; q.y = best.y + held.lift; if (t.p.wall) q.y = best.y + 1.35; held.moved = true; hideLines();
     if (opts.lines && !free) { q.r = held.r; if (!join(t, held.r) && !t.p.kit) { lineUp(t); backToWall(t); } else if (t.p.kit) fence(q); }
     placed();
   }
   function placed() {
-    const { t, riders, others } = held; fence(t.q); D.stand(t); carry(t, riders);
+    const { t, riders, others } = held; fence(t.q, 0, t.p); D.stand(t); carry(t, riders);
     for (const o of others) { const c = o.t.q; c.x = t.q.x + o.dx; c.z = t.q.z + o.dz; fence(c); c.y = o.t.p.wall ? c.y : surface(c.x, c.z, o.t, t.q.y + 0.3) + o.lift; D.stand(o.t); carry(o.t, o.riders); }
     D.moved();
   }
@@ -142,10 +146,10 @@ export function createHold(D) {
 
   // ---- drawing a row with a finger ------------------------------------------------------------------------------------------------------
   let stroke = null;
-  const ground = (x, y) => { const H = D.homeFloor(), m = H ? D.meet(x, y, H) : null; if (m && D.inHome(m.x, m.z)) return m.clone(); return D.meet(x, y, 0)?.clone() ?? null; };
+  const ground = (x, y) => { if (D.floors) { for (const y0 of D.floors().slice().sort((a, b) => b - a)) { const m = D.meet(x, y, y0); if (m && D.inHome(m.x, m.z) && Math.abs(D.floorAt(m.x, m.z) - y0) < 0.02) return m.clone(); } return null; } const H = D.homeFloor(), m = H ? D.meet(x, y, H) : null; if (m && D.inHome(m.x, m.z)) return m.clone(); return D.meet(x, y, 0)?.clone() ?? null; };
   /** Begins a stroke of copies of a thing like `q`. `put(q)` stands one more and gives it back, or null when the den is full. */
   function begin(q, p, x, y, put) { const m = ground(x, y); if (!m) return; stroke = { q, p, put, at: m.clone(), last: null, n: 0, r: q.r, made: [] }; if (p.ends && opts.lines) { let least = 0.6; for (const o of D.things) for (const e of o.p.ends ?? []) { const [X, Z] = outside(o.q, ...e), d = Math.hypot(X - m.x, Z - m.z); if (d < least) { least = d; stroke.at.set(X, 0, Z); } } } if (p.strew) seed(m.x, m.z); }
-  const lay = (x, z, r, s, b) => { if (Math.hypot(x, z) > D.reach()) return null; const q = { ...stroke.q, x, z, y: 0, r, s }; const t = stroke.put(q); if (!t) return null; q.y = surface(x, z, t, 0.5) + (stroke.p.hang ?? 0); D.stand(t); stroke.made.push(t); stroke.n++; return t; };
+  const lay = (x, z, r, s, b) => { if (Math.hypot(x, z) > D.reach() || (D.keepIn && !D.inHome(x, z))) return null; const q = { ...stroke.q, x, z, y: 0, r, s }; const t = stroke.put(q); if (!t) return null; q.y = surface(x, z, t, 0.5) + (stroke.p.hang ?? 0); D.stand(t); stroke.made.push(t); stroke.n++; return t; };
   const seed = (x, z) => { const k = stroke.n; lay(x + (k ? (Math.random() - 0.5) * 0.3 : 0), z + (k ? (Math.random() - 0.5) * 0.3 : 0), Math.random() * TAU, stroke.q.s * (0.82 + Math.random() * 0.36)); stroke.last = V(x, 0, z); };
   function draw(x, y) {
     if (!stroke) return; const m = ground(x, y); if (!m) return; const { p, q } = stroke;
@@ -161,7 +165,7 @@ export function createHold(D) {
   /** Somewhere clear for something new, near what is being looked at. */
   function spotFor(p, at, r0 = 0) {
     const r = Math.max(0.35, p.solid ?? 0.4) + r0, spot = [at.x, at.z]; let least = Infinity;
-    for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 0.42 * Math.sqrt(i), x = at.x + Math.cos(a) * d, z = at.z + 0.9 + Math.sin(a) * d; if (Math.hypot(x, z) > D.reach() - 0.4) continue; let crowd = d * 0.12; if (!p.flat && !p.pass) for (const t of D.things) if (!t.p.flat && !t.p.wall) crowd += Math.max(0, r + (t.p.solid ?? 0.25) * t.q.s - Math.hypot(t.q.x - x, t.q.z - z)); if (D.wallAt(x, z) && !p.small) crowd += 1; if (crowd < least) { least = crowd; spot[0] = x; spot[1] = z; } }
+    for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 0.42 * Math.sqrt(i), x = at.x + Math.cos(a) * d, z = at.z + 0.9 + Math.sin(a) * d; if (Math.hypot(x, z) > D.reach() - 0.4 || (D.keepIn && !D.inHome(x, z))) continue; let crowd = d * 0.12; if (!p.flat && !p.pass) for (const t of D.things) if (!t.p.flat && !t.p.wall) crowd += Math.max(0, r + (t.p.solid ?? 0.25) * t.q.s - Math.hypot(t.q.x - x, t.q.z - z)); if (D.wallAt(x, z) && !p.small) crowd += 1; if (crowd < least) { least = crowd; spot[0] = x; spot[1] = z; } }
     return spot;
   }
   return { opts, surface, ridersOf, carry, fence, pickUp, move, drop, hideLines, findWall, hang, rehang, begin, draw, end, spotFor, join, get held() { return held; }, get drawing() { return !!stroke; } };

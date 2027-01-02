@@ -1,0 +1,23 @@
+<!doctype html><html data-site="ship"><meta charset="utf-8"><title>The ships</title>
+<!-- One hull at a time, for a look at the shapes: ?id=whale&open&yaw=0.5&pitch=0.3&dist=34. world/ship.html is the real thing. -->
+<style>body{margin:0;background:#1a1740}canvas{display:block}</style>
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { makeHull } from '../../world/src/ship/hulls.js';
+import { cut, dressHull } from '../../world/src/ship/skin.js';
+const q = new URLSearchParams(location.search), n = (k, d) => +(q.get(k) ?? d);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.shadowMap.enabled = true; document.body.append(R.domElement);
+const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(n('fov', 37), innerWidth / innerHeight, 0.1, 300); S.background = new THREE.Color('#3b3a86');
+const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(12, 26, 18); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05; S.add(sun, new THREE.HemisphereLight('#c8c6f4', '#6a5a78', 1.9));
+window.show = (o) => {
+  for (const c of [...S.children]) if (c.isGroup) S.remove(c);
+  const t0 = performance.now(), made = makeHull(o.id, o), g = dressHull(made), G = new THREE.Group(); G.add(g.shell, g.roof, g.floor, g.body, g.gear, ...g.arms); S.add(G);
+  const open = !!o.open; cut.open.value = open ? 1 : 0; g.roof.visible = !open; for (const l of made.roof.lights) { const p = new THREE.PointLight(l.c, l.strength * 4, l.reach * 1.3, 1.6); p.position.set(...l.at); const h = new THREE.Group(); h.add(p); S.add(h); }
+  if (open) for (const a of g.arms) a.visible = false;
+  const yaw = o.yaw ?? 0.5, pitch = o.pitch ?? 0.3, d = o.dist ?? 34, at = o.at ?? [0, 1.5, 0];
+  if (o.eye) { C.position.set(...o.eye); C.lookAt(...o.at); } else { C.position.set(at[0] + Math.sin(yaw) * Math.cos(pitch) * d, at[1] + Math.sin(pitch) * d, at[2] + Math.cos(yaw) * Math.cos(pitch) * d); C.lookAt(...at); }
+  C.fov = o.fov ?? 37; C.updateProjectionMatrix(); R.render(S, C); return { ms: Math.round(performance.now() - t0), calls: R.info.render.calls, tris: R.info.render.triangles };
+};
+if (!q.has('quiet')) window.show({ id: q.get('id') ?? 'dandelion', open: q.has('open'), yaw: n('yaw', 0.5), pitch: n('pitch', 0.3), dist: n('dist', 34) });
+window.__ready = true;
+</script>

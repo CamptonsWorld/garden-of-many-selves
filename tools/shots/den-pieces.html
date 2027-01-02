@@ -9,6 +9,9 @@ import { SETS } from '../../world/src/den/sets.js';
 import { dress } from '../../world/src/den/stage.js';
 import { HOMES, makeHome } from '../../world/src/den/homes.js';
 import { LANDS, makeLand } from '../../world/src/den/land.js';
+import { HULLS, makeHull } from '../../world/src/ship/hulls.js';
+import { dressHull } from '../../world/src/ship/skin.js';
+import { VIEWS, makeSpace } from '../../world/src/ship/space.js';
 const q = new URLSearchParams(location.search), size = +(q.get('size') || 160);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(size, size, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
@@ -40,6 +43,16 @@ window.corner = async (what) => {
   s.background = new THREE.Color('#dfe6c8'); s.fog = new THREE.Fog('#dfe6c8', d * 1.3, d * 3.2); ground.position.y = -0.01; ground.receiveShadow = true; key.castShadow = true; key.position.set(5, 9, 7); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, far: 30 }); key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.001; s.add(g, ground, key, fill.clone(), new THREE.HemisphereLight('#dfe8f4', '#8a7a60', 1.7));
   c.position.set(m.x + d * 0.3, m.y + d * 0.42, m.z + d * 0.86); c.lookAt(m.x, m.y * 0.9, m.z); renderer.shadowMap.enabled = true; renderer.setSize(w, h, false); renderer.render(s, c); if (busy) { await loaded(); renderer.render(s, c); }
   const url = renderer.domElement.toDataURL('image/png'); renderer.setSize(size, size, false); renderer.shadowMap.enabled = false; return url;
+};
+// the ships, and what can be outside their windows
+window.ships = () => [...HULLS.map((h) => `ship:${h.id}`), ...VIEWS.map(([id]) => `view:${id}`)];
+window.ship = async (what) => {
+  const [kind, id] = what.split(':'), [w, h] = [320, 240], s = new THREE.Scene(), c = new THREE.PerspectiveCamera(34, w / h, 0.1, 260), one = kind === 'ship';
+  const view = makeSpace({ land: one ? 'stars' : id, hour: one ? 'bright' : 'lamplit', weather: one ? 'clear' : 'dust' }, false, { base: -3.6, reach: 6 }); s.add(view.root); await loaded();
+  renderer.shadowMap.enabled = true; renderer.setSize(w, h, false);
+  if (one) { const m = makeHull(id, {}), d = dressHull(m), g = new THREE.Group(); g.add(d.shell, d.roof, d.floor, d.body, ...d.arms); s.add(g); for (const o of [d.shell, d.roof, d.body, ...d.arms]) o.userData.tick?.(0.6); const l = new THREE.PointLight('#ffb870', 30, 16, 1.4); l.position.set(3, 2.4, 1); s.add(l); c.position.set(19, 13, 37); c.lookAt(-0.6, 1.9, 0); }
+  else { c.fov = 46; c.position.set(-14, id === 'lull' ? 1 : 5, 9); c.lookAt(60, id === 'lull' ? 5 : 1, -14); if (view.falling) view.falling.userData.view.value = h / (2 * Math.tan(23 * Math.PI / 180)); }
+  c.updateProjectionMatrix(); renderer.render(s, c); if (busy) { await loaded(); renderer.render(s, c); } const url = renderer.domElement.toDataURL('image/png'); view.dispose(); renderer.setSize(size, size, false); renderer.shadowMap.enabled = false; return url;
 };
 // the homes and the places to stand them, as small views
 window.views = () => [...HOMES.map((h) => `home:${h.id}`), ...LANDS.map(([id]) => `land:${id}`)];

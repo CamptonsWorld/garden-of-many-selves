@@ -1,0 +1,18 @@
+<!doctype html><html><meta charset="utf-8"><title>A parked ship</title>
+<!-- The ship as Lull and the crossing show it. window.show({ of, helm, fly, few, yaw, pitch, dist }) -->
+<style>body{margin:0}canvas{display:block}</style>
+<script type="module">
+import * as THREE from '../../world/vendor/three/three.module.js';
+import { makeParkedShip } from '../../world/src/ship/parked.js';
+import { makeHelm } from '../../world/src/ship/helm.js';
+import { ownShip } from '../../world/src/ship/own.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; document.body.append(R.domElement);
+const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400); S.background = new THREE.Color('#43408f');
+const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(12, 26, 18); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.05; S.add(sun, new THREE.HemisphereLight('#c8c6f4', '#6a5a78', 1.9));
+const ground = new THREE.Mesh(new THREE.SphereGeometry(160, 128, 64).translate(0, -160, 0), new THREE.MeshStandardMaterial({ color: '#7a8fc0' })); ground.receiveShadow = true; S.add(ground);
+let now = null;
+window.show = (o) => { if (now) S.remove(now.object); const t0 = performance.now(), of = { ...ownShip(), ...o }; now = o.helm ? makeHelm({ few: o.few, of }) : makeParkedShip({ few: o.few, of }); S.add(now.object); ground.visible = !o.helm && !o.fly; if (o.fly) now.fly(true); for (let t = 0; t < 3; t += 0.05) now.tick(t);
+  if (o.helm) { const e = now.eye; C.position.set(e.x, e.y, e.z); C.lookAt(e.x + 10, e.y - 1, 0); } else { const y = o.yaw ?? 0.5, p = o.pitch ?? 0.25, d = o.dist ?? 36; C.position.set(Math.sin(y) * Math.cos(p) * d, 4 + Math.sin(p) * d, Math.cos(y) * Math.cos(p) * d); C.lookAt(0, 4, 0); }
+  R.render(S, C); R.shadowMap.enabled = false; let tris = 0; now.object.traverse((m) => { if (m.isMesh && m.visible) { const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); R.shadowMap.enabled = true; return { ms: Math.round(performance.now() - t0), calls: R.info.render.calls, tris, size: now.size, ramp: now.ramp, seat: now.seat }; };
+window.__ready = true;
+</script></html>

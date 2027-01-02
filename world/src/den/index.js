@@ -9,4 +9,5 @@ import './rooms.js';
 import './gardens.js';
 import './marvels.js';
 import './ways.js';
+import './aboard.js';
 export * from './catalog.js';
