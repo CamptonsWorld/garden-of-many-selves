@@ -1,5 +1,9 @@
 # State of the Garden
 
+**2 Jan 2027 · Business documents moved out (on `dev`).** Asked for by the team: business plans, product plans, roles, meeting notes and the parked shop and
+campaign pages now live in the team's private documents. Nothing on the site changed. If your branch still edits one of those files, leave it deleted
+here and give the change to the team. Older entries below may still name them.
+
 **2 Jan 2027 · The creators' side (on `dev`, not live).** Asked for by the team: a polished place for creators, a demo of how their work would fit in,
 pictures of what small businesses here could look like, and a chat of their own.
 - **`creators.html`** (in the Menu, and from `take-part.html`, `programs.html` and `projects.html`): how people find you, four ways to start, what we ask of each other.
@@ -206,7 +210,7 @@ decorate without end, showing everything they have made on the site, and coins f
 
 **23 Dec 2026 · Product plan (docs only, proposal).** Asked for by the team: a real pop-up book, a monthly mystery box, the
 order in which products open with little money up front, coins that become small store discounts, and ten website ideas. Decided so
-far: a flat packet each month and a bigger box each season. See `POP-UP-BOOK.md`, `TAROT-AND-MYSTERY-BOX.md`, `SHOP-AND-CAMPAIGN.md` and `FEATURE-IDEAS.md`. Nothing on the site changed.
+far: a flat packet each month and a bigger box each season. The plans are in the team's private documents; the website ideas are in `FEATURE-IDEAS.md`. Nothing on the site changed.
 
 **23 Dec 2026 · Smooth buttons and even spacing (PR 43).** Asked for by the team: the words on the buttons looked choppy.
 - **Buttons.** Every one takes its look from one file, `ui/buttons.css`: words in EB Garamond, written the way people write
@@ -278,8 +282,8 @@ and you can walk into it: the **Heart of the Tree** hall, with signed doors to e
 step** (picture, name, colour; no keys), **dress their own figure** in the Wardrobe and walk as it, keep **Character,
 Daily Tending and Atlas sheets**, **chat** in the Campfire Circle and with friends (sealed private chats, `/u/name`
 links), **walk together** and see each other, get **Garden Bell** notifications, and can invite their **AI agent as a
-familiar**. The mission, business plan, characters, ebook and tarot plans are written in `docs/`. The shop and the 2027
-campaign are built but **parked** in `drafts/`.
+familiar**. The mission and characters are written in `docs/`; business and product plans are in the
+team's private documents.
 
 **Before you change anything:**
 1. Read `CLAUDE.md`, then this page, then the doc for your area (table below).
@@ -327,8 +331,8 @@ campaign are built but **parked** in `drafts/`.
 | **The Forum** | Topics and answers that stay, reports and the keepers' page | `forum.*`, `forum-data.js` (the areas and the house rules), `server/src/forum.js` | `server/README.md`, TECHNICAL "The Forum" |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
-| **Business and docs** | Mission, plan, characters, prompts, ebook, tarot, shop and campaign plans, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
-| **Shop and campaign (parked)** | Shop page, 2027 "Grow the Garden" campaign, Garden Letter sign-up (closed) | `drafts/shop-and-campaign/`, `ui/letter.{js,css}` | `docs/SHOP-AND-CAMPAIGN.md` |
+| **Docs** | Mission, characters, prompts, website ideas, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
+| **Garden Letter** | Newsletter sign-up (closed) | `ui/letter.{js,css}` | the notes at the top of `ui/letter.js` |
 
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.
@@ -363,17 +367,10 @@ Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile
 
 **Decisions for the team**
 - Who moderates the chats and the Forum (at least one person; two is better). They need a link from the desk.
-- Commission rate, Mission Fund share (10% of revenue, or 5% plus gifts), creator fund (5% proposed), fiscal sponsor
-  (`docs/BUSINESS-PLAN.md` section 8, `docs/SHOP-AND-CAMPAIGN.md`).
-- Newsletter provider for the Garden Letter (Buttondown suggested); shop and payment tool; crowdfunding platform and date.
-- Tarot: guidebook author(s), traditional names or not; ebook title.
-- Whether the hardcover pop-up book's campaign replaces the $500,000 year; who hand-finishes the paintings for print.
-- When to launch the shop and campaign (move `drafts/shop-and-campaign/` to the root; the Menu's "Take part" group
-  appears by itself).
+- Newsletter provider for the Garden Letter. Business and product decisions are kept in the team's private documents.
 
 **Work in progress**
-- **Marketing plan and a sample video** (19 Dec, in progress): its plan will be `docs/MARKETING.md`. Read it there once it lands.
-- Practitioners as data (`practitioners.js`, Dani first): planned in the business plan, not built.
+- Practitioners as data (`practitioners.js`, Dani first): planned, not built.
 - The Herbarium is in the Atlas and Reflection Pool. The 3D Library has its own plant notes.
 - Nova's entry in `docs/CHARACTERS.md`: waits for Jen and Nova.
 
