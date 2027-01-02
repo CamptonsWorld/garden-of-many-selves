@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://api.anthropic.com https://api.openai.com https://openrouter.ai http://localhost:11434 https://garden-together.lensdesktop.workers.dev wss://garden-together.lensdesktop.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Choose your familiar’s AI · Garden of Many Selves</title>
+<meta name="description" content="Let your familiar talk with you through Claude, ChatGPT or another AI, step by step, and switch whenever you like. It stays the same familiar, and it never needs an AI.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="ui/brand.css"><link rel="stylesheet" href="ui/compass.css"><link rel="stylesheet" href="familiar.css"><link rel="stylesheet" href="familiar-ai.css">
+<script defer src="garden-data.js"></script><script defer src="ui/paths.js"></script>
+<script defer src="ui/character-model.js"></script>
+<script defer src="ui/garden-profile.js"></script><script defer src="ui/garden-ui.js"></script><script defer src="ui/garden-app.js"></script><script defer src="ui/compass.js"></script>
+<script type="module" src="familiar-ai.js"></script>
+<link rel="stylesheet" href="ui/garden-app.css">
+</head>
+<body class="fm fa">
+<header class="bar">
+ <a class="brand" href="index.html">Garden of Many Selves</a>
+</header>
+<main id="fm-main">
+ <header class="fm-head">
+  <p class="eyebrow">Garden of Many Selves</p>
+  <h1>Choose your familiar’s AI</h1>
+  <p class="fm-lead">Your familiar can find its words through Claude, ChatGPT or another AI. You can switch any time, and it stays the same friend: its name, look, nature and notes don’t change. It never needs one.</p>
+  <p class="g-also"><a href="hearth.html">Its hearth</a><a href="world/familiar-look.html">Dress it</a><a href="privacy.html#familiar">Privacy</a></p>
+ </header>
+
+ <section class="g-plaque fa-now" aria-labelledby="fa-now-title">
+  <span class="fa-face" id="fa-face"></span>
+  <div class="fa-now-words"><h2 id="fa-now-title"></h2><p id="fa-now-line"></p></div>
+  <div class="fa-switch" id="fa-switch" role="group" aria-label="Who it thinks with"></div>
+  <p class="fm-status" id="fa-now-status" role="status"></p>
+ </section>
+
+ <section class="fa-pick" aria-labelledby="fa-pick-title">
+  <h2 id="fa-pick-title">How would you like to talk?</h2>
+  <div class="fa-cards" id="fa-cards"></div>
+ </section>
+
+ <section class="g-plaque fa-guide" id="guide" hidden tabindex="-1" aria-live="polite"></section>
+
+ <section class="g-plaque fa-notes" aria-labelledby="fa-notes-title">
+  <h2 id="fa-notes-title">What it remembers</h2>
+  <p>Short notes you’ve let it keep. They come along to any AI you choose. Take one away whenever you like.</p>
+  <ul class="fa-notelist" id="fa-notelist"></ul>
+  <form class="fm-row" id="fa-noteform"><input type="text" id="fa-note" maxlength="160" autocomplete="off" aria-label="Something to remember" placeholder="Something to remember"><button class="button" type="submit">Add</button></form>
+  <details class="fa-told"><summary>See exactly what an AI is told</summary><pre id="fa-told"></pre><p class="fm-fine">That, and the last few things you and the AI said to each other. Never your journal, your flowers or anything else you keep here.</p></details>
+ </section>
+</main>
+</body>
+</html>

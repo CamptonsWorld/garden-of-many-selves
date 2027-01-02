@@ -4,6 +4,7 @@
 // familiar has been chosen. The creature itself is familiar.js's.
 import * as THREE from '../../vendor/three/three.module.js';
 import { makeFamiliar } from './familiar.js';
+import { character } from './self.js';
 
 const FLIERS = new Set(['butterfly', 'owl', 'dragon']);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -80,6 +81,8 @@ export function createCompanion({ scene, feet, yaw, floorAt, flying = () => fals
   addEventListener('garden-character', choose);
   addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-character-v1') choose(); });
   choose();
+  // a place that has not loaded the character's code: bring it in, only for someone who has one
+  try { if (!window.GardenCharacter && /"familiar"/.test(localStorage.getItem('garden-character-v1') ?? '')) character().then(choose); } catch { /* no storage here */ }
   return {
     get kind() { return kind; },
     get object() { return holder; },

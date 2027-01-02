@@ -124,3 +124,14 @@ body.hh::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
  .hh-msg{max-width:92%}
  .hh-who .hh-here{display:none}
 }
+
+/* who it thinks with, and what an AI brings */
+.hh-mind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(233,201,131,.16);font-size:16px;color:#cfc5ad}
+.hh-mind a,.hh-fine a,.hh-promise a{color:#e9c983;text-underline-offset:3px}
+.hh-chip.on{color:var(--btn-gold-ink);background:var(--btn-gold);box-shadow:var(--btn-rest)}
+.hh-t b{font-weight:500;color:#c9b8ff}
+.hh-bubble{white-space:pre-line}
+.hh-row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.hh-row2 .hh-go{margin-top:0}
+.hh-msg.help .hh-bubble{background:rgba(240,163,94,.16);border-color:rgba(240,163,94,.55)}
+.hh-msg.offer .hh-bubble{background:rgba(157,140,240,.13);border-color:rgba(157,140,240,.4)}

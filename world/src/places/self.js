@@ -10,7 +10,7 @@ const KEY = 'garden-character-v1';
 let coming = null;
 
 /** The saved character's own code (ui/character-model.js), brought in if the page has not loaded it yet. */
-function character() {
+export function character() {
   if (window.GardenCharacter) return Promise.resolve(window.GardenCharacter);
   return (coming ??= new Promise((done) => {
     const s = document.createElement('script');

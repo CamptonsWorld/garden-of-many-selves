@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://api.anthropic.com https://api.openai.com https://openrouter.ai http://localhost:* ws://localhost:* ws://127.0.0.1:* http://127.0.0.1:* https://garden-together.lensdesktop.workers.dev wss://garden-together.lensdesktop.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Your familiar’s hearth · Garden of Many Selves</title>
 <meta name="description" content="A quiet word with your familiar about your garden, a private line to an AI familiar if you have one, and the Garden Bell for dawn, dusk and chat.">
 <meta name="theme-color" content="#0a1712"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Garden">
@@ -22,13 +23,14 @@
   <p class="eyebrow">Garden of Many Selves</p>
   <h1>Your familiar’s hearth</h1>
   <p class="hh-lead">Sit a while. Your familiar tells you how your garden is, and the Garden Bell can call you at dawn and dusk, only if you’d like it to.</p>
-  <p class="g-also"><a href="character.html#edit-profile">Choose my familiar</a><a href="familiar.html">Invite an AI familiar</a><a href="profile.html">Your place in the Garden</a></p>
+  <p class="g-also"><a href="world/familiar-look.html">Dress my familiar</a><a href="familiar-ai.html">Choose its AI</a><a href="profile.html">Your place in the Garden</a></p>
  </header>
 
  <div class="hh-layout">
   <section class="hh-talk g-plaque" aria-label="Talking with your familiar">
    <div class="hh-tabs" id="hh-tabs" role="tablist" aria-label="Who you’re talking with"></div>
    <header class="hh-who" id="hh-who"></header>
+   <div class="hh-mind" id="hh-mind" role="group" aria-label="Who your familiar thinks with"></div>
    <ol class="hh-log" id="hh-log" aria-live="polite"></ol>
    <div class="hh-chips" id="hh-chips"></div>
    <form class="hh-compose" id="hh-compose" autocomplete="off">
@@ -49,9 +51,9 @@
     <h2 id="hh-promise-title">What stays here</h2>
     <ul>
      <li>What your familiar tells you comes from what this browser already keeps: your tending, today’s invitation and your Herbarium. None of it is sent anywhere.</li>
-     <li>What you write to your garden familiar stays in this browser too. You can clear it any time.</li>
+     <li>What you write to your garden familiar stays in this browser too, unless you choose an AI for it. Then your words, its notes and the last few things you both said go to that AI’s company, and nothing else does. <a href="familiar-ai.html">Choose or stop</a> any time.</li>
      <li>The Bell is only told when to ring, and “today’s dawn is kept”, never what you wrote. Chat bells say who wrote and where, never the words.</li>
-     <li>An AI familiar’s line goes through the Garden’s room server so your agent can read it. Only you and familiars bonded to you can enter it, and notes are let go after 14 days.</li>
+     <li>An invited agent’s private line goes through the Garden’s room server so your agent can read it. Only you and familiars bonded to you can enter it, and notes are let go after 14 days.</li>
     </ul>
    </section>
   </aside>

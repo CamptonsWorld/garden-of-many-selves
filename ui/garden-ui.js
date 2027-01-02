@@ -33,7 +33,7 @@ const thumb=(id,kind="path")=>asset("ui/thumbs/"+id+"-"+kind+".webp");
 const PAGE={
  moonlight:{art:"moon-room",scene:"night"},
  services:{art:"water-room",scene:"water"},atlas:{art:"atlas-room",scene:"library"},quests:{art:"world-coast",scene:"forest"},
- character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},forum:{art:"cove-circle",dim:1,scene:"water"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
+ character:{art:"atlas-path",scene:"library"},tending:{art:"sun-room",scene:"day"},profile:{art:"atlas-room",scene:"library"},"first-steps":{art:"self-path",scene:"forest"},hearth:{art:"grove-room",dim:1,scene:"night"},familiar:{art:"moon-room",dim:1,scene:"night"},"familiar-ai":{art:"moon-room",dim:1,scene:"night"},u:{art:"atlas-room",dim:1,scene:"library"},chat:{art:"campfire",dim:1,scene:"night"},forum:{art:"cove-circle",dim:1,scene:"water"},intentions:{art:"self-room",scene:"forest"},observatory:{art:"intuition-room",scene:"stars"},
  "crypt-chamber":{art:"crypt-room",scene:"cave",dim:1},labyrinth:{art:"labyrinth-room",scene:"night"},explore:{art:"self-room",scene:"forest"},
  den:{scene:"forest"},cove:{scene:"water"},"cove-tea":{scene:"water"},index:{scene:"threshold"},map:{scene:"map"}
 };
@@ -244,8 +244,10 @@ const Menu=(()=>{let el,lastFocus;
    {href:"character.html",img:thumb("atlas","path"),name:"My Character",line:"Your portrait, familiar, herb and favorite card."},
    {href:"world/wardrobe.html",img:asset("art/wardrobe-small.webp"),name:"The Wardrobe",line:"Dress your own figure for the 3D Garden."},
    {href:"world/character.html",img:thumb("moon","path"),name:"The Mirror Bower",line:"Meet your character and familiar in 3D."},
+   {href:"world/familiar-look.html",img:asset("art/sheets/fam-fox.webp"),name:"Your familiar",line:"Choose who keeps you company, and dress them."},
    {href:"quests.html",img:thumb("grove","aerial"),name:"Garden Quests",line:"A daily and weekly invitation."},
-   {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."}]],
+   {href:"hearth.html",img:thumb("grove","room"),name:"Your familiar\u2019s hearth",line:"A quiet word with your familiar, and the Garden Bell."},
+   {href:"familiar-ai.html",img:thumb("moon","aerial"),name:"Choose your familiar\u2019s AI",line:"Claude, ChatGPT, another one or none, step by step."}]],
   ["Together",[
    {href:"lanterns.html",img:thumb("moon","aerial"),name:"The Night of Lanterns",line:"On the full moon, let a lantern go with everyone else\u2019s."},
    {href:"gather.html",img:asset("art/campfire-small.webp"),name:"The Garden Party",line:"Sit round the fire with friends. Talk out loud and keep notes together."},
