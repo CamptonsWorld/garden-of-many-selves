@@ -11,7 +11,7 @@ import { register, check, b64u, sha256, PARAMS } from './passkey.js';
 const DAY = 864e5, HOUR = 36e5;
 const SESSION = 24 * HOUR, INVITE = 3 * DAY, CHALLENGE = 5 * 60e3;
 const KEEP_DAYS = 365, CLOSED_DAYS = 90; // (how long an answer stays after anyone last touched it; privacy.html says so too)
-const ROLES = { owner: 3, approver: 2, helper: 1 };
+const ROLES = { owner: 3, approver: 2, helper: 1, moderator: 0 }; // (a moderator looks after the chats and the forum, and never sees what people wrote on the form)
 const NEEDS_YES = new Set(['invited', 'in', 'closed']);
 const ID = /^[a-z0-9]{10,16}$/, DATE = /^\d{4}-\d\d-\d\d$/;
 
@@ -314,6 +314,15 @@ export class Desk extends DurableObject {
   }
   move(p, stage, me) { this.sql.exec('UPDATE people SET stage = ?, touched = ? WHERE id = ?', stage, Date.now(), p.id); this.log(me.name, `moved to ${STAGES[stage]}`, p.id); }
 
+  // ---- the chats and the forum: kept by the room server (server/src/care.js), which only this desk can ask ------------------------------
+  async garden(op, ...x) {
+    try { return await this.env.GARDEN[op](...x); } catch (e) { console.error('garden', op, e?.name); throw new No('garden', 503); }
+  }
+  /** Someone off the team must lose their buttons in the Garden too, even if the rooms can't be reached just now. */
+  async untie() {
+    for (const m of this.setting('untie') || []) { await this.garden('untie', m); this.setting('untie', (this.setting('untie') || []).filter((x) => x !== m)); }
+  }
+
   // ---- once a day: let go of what has had its time -----------------------------------------------------------------------------------
   async alarm() {
     const now = Date.now();
@@ -322,19 +331,23 @@ export class Desk extends DurableObject {
     for (const t of ['sessions', 'invites', 'challenges', 'tries']) this.sql.exec(`DELETE FROM ${t} WHERE until < ?`, now);
     this.sql.exec("DELETE FROM ideas WHERE state != 'open' AND state != 'yes' AND decided < ?", now - 90 * DAY);
     this.sql.exec('DELETE FROM log WHERE at < ?', now - KEEP_DAYS * DAY);
+    await this.untie().catch(() => {});
     // (answers the AI didn't get to)
     for (const { id, sorted } of this.all("SELECT id, sorted FROM people WHERE stage IN ('new', 'reading') AND answered = 0 ORDER BY at LIMIT 200")) if (JSON.parse(sorted)?.by !== 'AI') await this.sort(id);
   }
 }
 
 const dueOr = (v) => (v === '' || DATE.test(v || '') ? v : (() => { throw new No('date'); })());
-// What the dashboard can ask: [the role it needs, what it does]. 1 anyone on the team, 2 someone who may approve, 3 an owner.
+// What the dashboard can ask: [the role it needs, what it does]. 0 moderators too, 1 anyone on the team, 2 someone who may approve, 3 an owner.
 const API = {
-  all: [1, function (x, me) {
+  all: [0, async function (x, me) {
+    await this.untie().catch(() => {});
+    const reports = await Promise.race([this.garden('count').catch(() => 0), new Promise((ok) => setTimeout(ok, 3000, 0))]), my = { id: me.id, name: me.name, role: me.role };
+    if (ROLES[me.role] < 1) return { me: my, reports, team: this.all('SELECT id, name, role FROM team ORDER BY at'), people: [], tasks: [], ideas: [], looks: {}, words: {} };
     const people = this.all('SELECT id, at, touched, ways, stage, name, place, now, help, asked, sorted, owner, follow, answered, program, pstate FROM people ORDER BY at DESC LIMIT 3000')
       .map((p) => { const s = JSON.parse(p.sorted || 'null') || {}; return { ...p, ways: JSON.parse(p.ways), help: !!p.help, sorted: undefined, summary: s.summary || '', look: s.look || [], next: s.next || '', by: s.by || '' }; });
     return {
-      me: { id: me.id, name: me.name, role: me.role }, open: this.isOpen(), paused: !!this.setting('paused'), aiOff: !!this.setting('ai-off'), looks: this.setting('looks') || {},
+      me: my, reports, open: this.isOpen(), paused: !!this.setting('paused'), aiOff: !!this.setting('ai-off'), looks: this.setting('looks') || {},
       team: this.all('SELECT id, name, role, seen FROM team ORDER BY at'), people,
       tasks: this.all('SELECT * FROM tasks WHERE done = 0 OR done > ? ORDER BY due = \'\', due, at', Date.now() - 14 * DAY),
       ideas: this.all("SELECT * FROM ideas WHERE state IN ('open', 'yes') ORDER BY at DESC LIMIT 500").map((i) => ({ ...i, body: JSON.parse(i.body) })),
@@ -452,6 +465,17 @@ const API = {
     this.log(me.name, `saved the guide ${title}`);
   }],
 
+  // ---- the Garden itself
+  garden: [0, async function (x, me) { const b = await this.garden('board'); return { ...b, tied: b.keepers.find((k) => k.member === me.id) || null, keepers: b.keepers.map((k) => k.member) }; }],
+  tend: [0, async function (x, me) {
+    if (x.do === 'rules' && ROLES[me.role] < 2) throw new No('role', 403);
+    const r = await this.garden('act', me.name, x);
+    if (r.error) throw new No(['gone', 'keeper'].includes(r.error) ? r.error : 'tend', r.error === 'gone' ? 409 : 400);
+    return { ok: true };
+  }],
+  tie: [0, async function (x, me) { const { code } = await this.garden('ticket', { member: me.id, name: me.name }); return { url: `${this.env.SITE}moderator.html#code=${code}` }; }],
+  loosen: [0, async function (x, me) { await this.garden('untie', me.id); }],
+
   team: [3, function () {
     return {
       invites: this.all('SELECT hash, name, role, until, by FROM invites WHERE until > ?', Date.now()).map((i) => ({ ...i, hash: i.hash.slice(0, 12) })),
@@ -468,7 +492,7 @@ const API = {
     return { code };
   }],
   // (anyone on the team may add their own phone or a spare key)
-  device: [1, async function (x, me) { const code = secret(24); this.sql.exec('INSERT INTO invites VALUES (?, ?, ?, ?, ?, ?)', await hashOf(code), me.name, me.role, me.id, me.name, Date.now() + HOUR); this.log(me.name, 'made a link for another device'); return { code }; }],
+  device: [0, async function (x, me) { const code = secret(24); this.sql.exec('INSERT INTO invites VALUES (?, ?, ?, ?, ?, ?)', await hashOf(code), me.name, me.role, me.id, me.name, Date.now() + HOUR); this.log(me.name, 'made a link for another device'); return { code }; }],
   uninvite: [3, function (x) { this.sql.exec('DELETE FROM invites WHERE substr(hash, 1, 12) = ?', String(x.hash)); }],
   role: [3, function (x, me) {
     const m = this.member(x.member);
@@ -476,15 +500,17 @@ const API = {
     if (m.role === 'owner' && x.role !== 'owner' && this.one("SELECT COUNT(*) n FROM team WHERE role = 'owner'").n < 2) throw new No('last');
     this.sql.exec('UPDATE team SET role = ? WHERE id = ?', x.role, m.id); this.log(me.name, `made ${m.name} ${x.role}`);
   }],
-  leave: [3, function (x, me) {
+  leave: [3, async function (x, me) {
     const m = this.member(x.member);
     if (!m) throw new No('who');
     if (m.role === 'owner' && this.one("SELECT COUNT(*) n FROM team WHERE role = 'owner'").n < 2) throw new No('last');
     for (const t of ['sessions', 'creds', 'invites']) this.sql.exec(`DELETE FROM ${t} WHERE member = ?`, m.id);
     this.sql.exec("UPDATE people SET owner = '' WHERE owner = ?", m.id); this.sql.exec("UPDATE tasks SET owner = '' WHERE owner = ?", m.id);
     this.sql.exec('DELETE FROM team WHERE id = ?', m.id); this.log(me.name, `took ${m.name} off the team`);
+    this.setting('untie', [...(this.setting('untie') || []), m.id]);
+    await this.untie().catch(() => {}); // (if the rooms can't be reached, it is tried again each time anyone opens the desk)
   }],
-  outall: [1, function (x, me) { this.sql.exec('DELETE FROM sessions WHERE member = ?', me.id); this.log(me.name, 'signed out everywhere'); }],
+  outall: [0, function (x, me) { this.sql.exec('DELETE FROM sessions WHERE member = ?', me.id); this.log(me.name, 'signed out everywhere'); }],
   settings: [3, function (x, me) {
     if (typeof x.paused === 'boolean') { this.setting('paused', x.paused); this.log(me.name, x.paused ? 'closed the form' : 'opened the form'); }
     if (typeof x.aiOff === 'boolean') { this.setting('ai-off', x.aiOff); this.log(me.name, x.aiOff ? 'turned AI sorting off' : 'turned AI sorting on'); }
