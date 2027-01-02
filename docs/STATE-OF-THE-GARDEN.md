@@ -1,5 +1,12 @@
 # State of the Garden
 
+**2 Jan 2027 · The Crossing, the flight to Lull (on `dev`, not live).** Asked for by the team: a cinematic, hands-on way into the Cosmic Compass.
+- **`world/crossing.html`**, from the telescope in the 3D Star Observatory: your own figure at the wheel of your ship, up from the Great Tree, the Garden as a planet, then a point of light that
+  grows into a line, a sheet, space, time, many paths and a galaxy, and down to Lull. About three minutes by itself; every stop can be touched. It ends at `lull.html?via=crossing`.
+- A skip, a calmer flight without a moving camera, and a straight way to Lull for whoever has flown. Its words are newly written and each says whether it is mathematics, measured or open.
+- The ship and its wheel come from `world/src/ship/`, and the wheel's "Set a course" opens the flight too. Nothing is spoken: a line for Lumina needs the team's yes.
+- Not yet tried: a real phone, Safari, Windows. Nobody has listened to the score yet. Rules: `world/places/crossing/design.md`.
+
 **2 Jan 2027 · Your ship (on `dev`, not live).** Asked for by the team: everyone can make their own spacecraft theirs, big enough to walk about in, as deeply as the den.
 - `world/ship.html`: about 26 m long inside, eight hulls, three sizes, raised decks or one floor, rooms, wings, drives and figureheads, eight views outside, and everything
   on the den's shelves plus a shelf of its own (Aboard ship). It is the den's own engine with another building and sky. Details: `DEN-AND-COINS.md`, "Your ship".
@@ -361,6 +368,7 @@ team's private documents.
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.
 | **Lull** | A small round world past the telescope: walking on a ball, fifteen places, the Star Fire | `world/lull.{html,css}`, `world/src/lull/`, `world/places/lull/` | `world/places/lull/design.md`, TECHNICAL "Lull" |
+| **The Crossing** | The flight from the Garden to Lull | `world/crossing.{html,css}`, `world/src/crossing/`, `world/places/crossing/`, `tools/crossing/` | `world/places/crossing/design.md`, TECHNICAL "The Crossing" |
 
 ## Names (so two things never share one)
 
@@ -385,7 +393,7 @@ Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tend
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` · `garden-lanterns-v1` ·
 `garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
-`garden-cottage-water-feature-v1` · `garden-lull-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-ship-v1` · `garden-ship-picture-v1` · `garden-ship-kept-v1` · `garden-ship-met-v1` · `garden-coins-v1` · `garden-trades-v1` (trading tables still open) · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
+`garden-cottage-water-feature-v1` · `garden-lull-v1` · `garden-crossing-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-ship-v1` · `garden-ship-picture-v1` · `garden-ship-kept-v1` · `garden-ship-met-v1` · `garden-coins-v1` · `garden-trades-v1` (trading tables still open) · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
 `.garden` file on any page brings them back.
 
