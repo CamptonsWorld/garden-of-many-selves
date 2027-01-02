@@ -12,7 +12,7 @@
 @font-face{font-family:"Garden Story";src:url(../vendor/fonts/eb-garamond-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;size-adjust:107%;font-display:swap}
 @font-face{font-family:"Garden Story";src:url(../vendor/fonts/eb-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;size-adjust:107%;font-display:swap}
 html.story{--story-text:"Garden Story","EB Garamond",Georgia,serif;--story-title:"Cinzel","Trajan Pro",Georgia,serif;color-scheme:dark;background-color:#0a1712}
-html.story,html.story body,html.story :is(p,li,figcaption,blockquote,dd,input,textarea,select,#sceneLabel){font-family:var(--story-text)!important}
+html.story,html.story body,html.story :is(p,li,figcaption,blockquote,dd,input,textarea,select,#sceneLabel,nav a,.k span){font-family:var(--story-text)!important}
 html.story body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 /* ---------- titles ---------- */
@@ -47,7 +47,7 @@ html.story .trial,html.story .house-objects details,html.story .walk-panel{backg
 @media(max-width:720px){html.story :is(.house-brand,.walk-top a:first-child){display:none}}
 /* a phone held upright: the painting stands between its title and its controls, with no empty band above */
 @media(max-width:820px) and (orientation:portrait){
- html.story body>main>#art{flex:1}
+ html.story body>main>#art{flex:1}html.story body:not(.rest) #art>#frame{width:130%}html.story body:not(.rest) #frame>#scene{mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}html.story #art:has(#frame)::before{filter:blur(26px) brightness(.66)}
  html.story #walk[open]:not(.unframed){grid-template-rows:auto 1fr auto;align-content:stretch}
  html.story #walk:not(.unframed) #vista{aspect-ratio:auto;min-height:48svh}
  html.story #walk:not(.unframed) #lookout{object-fit:cover}
