@@ -17,11 +17,12 @@ and an easy way to choose and switch the AI they talk through.
   Prices and plan rules were read on 2 Jan 2027 and are in one place, `ui/familiar-mind.js`. Not yet tried: a real phone, Safari.
 - Friends see how a familiar is dressed once the room server is deployed, which a merge to `main` does; until then they see its own colours.
 
-**2 Jan 2027 · The Crossing, the flight to Lull (on `dev`, not live).** Asked for by the team: a cinematic, hands-on way into the Cosmic Compass.
-- **`world/crossing.html`**, from the telescope in the 3D Star Observatory: your own figure at the wheel of your ship, up from the Great Tree, the Garden as a planet, then a point of light that
-  grows into a line, a sheet, space, time, many paths and a galaxy, and down to Lull. About three minutes by itself; every stop can be touched. It ends at `lull.html?via=crossing`.
-- A skip, a calmer flight without a moving camera, and a straight way to Lull for whoever has flown. Its words are newly written and each says whether it is mathematics, measured or open.
-- The ship and its wheel come from `world/src/ship/`, and the wheel's "Set a course" opens the flight too. Nothing is spoken: a line for Lumina needs the team's yes.
+**2 Jan 2027 · The Crossing, the way to Lull (on `dev`, not live).** Asked for by the team: a cinematic, hands-on way into the Cosmic Compass, in the simple black and white of the original
+Dimension Viewer and without a ship in it.
+- **`world/crossing.html`**, from the telescope in the 3D Star Observatory and the wheel of your ship: the Garden as a planet in white lines, then a point that grows into a line, a sheet, space, time,
+  many paths and a galaxy, and Lull, which turns to colour as you land. Under three minutes by itself; every stop can be touched. It ends at `lull.html?via=crossing`.
+- A skip, a calmer way without a moving camera, and a straight way to Lull for whoever has been through. Its words are newly written and each says whether it is mathematics, measured or open.
+- Nothing is spoken: a line for Lumina needs the team's yes.
 - Not yet tried: a real phone, Safari, Windows. Nobody has listened to the score yet. Rules: `world/places/crossing/design.md`.
 
 **2 Jan 2027 · Your ship (on `dev`, not live).** Asked for by the team: everyone can make their own spacecraft theirs, big enough to walk about in, as deeply as the den.
@@ -386,7 +387,7 @@ team's private documents.
 `garden-news.json` is the team's "what's new" list that the familiar shares one item at a time: add a line when
 something visitors would care about goes live.
 | **Lull** | A small round world past the telescope: walking on a ball, fifteen places, the Star Fire | `world/lull.{html,css}`, `world/src/lull/`, `world/places/lull/` | `world/places/lull/design.md`, TECHNICAL "Lull" |
-| **The Crossing** | The flight from the Garden to Lull | `world/crossing.{html,css}`, `world/src/crossing/`, `world/places/crossing/`, `tools/crossing/` | `world/places/crossing/design.md`, TECHNICAL "The Crossing" |
+| **The Crossing** | The way from the Garden to Lull | `world/crossing.{html,css}`, `world/src/crossing/`, `world/places/crossing/`, `tools/crossing/` | `world/places/crossing/design.md`, TECHNICAL "The Crossing" |
 
 ## Names (so two things never share one)
 
