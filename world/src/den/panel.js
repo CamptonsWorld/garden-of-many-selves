@@ -1,10 +1,10 @@
 // What sits over the den: the row of things to do, the small tools while decorating, and the basket. The basket has five
 // parts: Things (everything there is to put in), Corners (things already set out together), Home, Garden, and Mine. den.js
 // does the work; this only asks for it. look.js is the leaf for what is chosen, sheets.js what opens over everything.
-import { h, link } from '../places/visit.js';
+import { h, link, own as asWritten } from './words.js';
+import { either, LEDGER, SHIP, T } from './site.js';
 import { CATS, LOOKS, PIECES } from './index.js';
-import { FLOORS, HOME, HOMES, SIZES } from './homes.js';
-import { HOURS, LANDS, PLOTS, SEASONS, WEATHERS } from './land.js';
+import { FLOORS, HOME, HOMES, HOURS, LANDS, PLOTS, SEASONS, SIZES, WEATHERS } from './place.js';
 import { madeThings } from './made.js';
 import { keepDens, keepSets, KEPT_MOST, keptDens, MOST, ownSets, SETS_MOST, starter } from './state.js';
 import { SETS } from './sets.js';
@@ -13,12 +13,14 @@ import { ICON, seg } from './icons.js';
 import { createLook, dyes, patterns } from './look.js';
 import { createSheets } from './sheets.js';
 
+/** What only a ship's basket has (null in a den). */
+const aboard = SHIP ? (await import('../ship/bridge.js')).createBridge : null;
 const LATELY = 'garden-den-lately-v1';
 export function createPanel(den) {
   const { guest, coins, act } = den;
   const live = h('p.sr', { role: 'status' }), note = h('p.den-note', { role: 'status' });
   let noteAt = 0;
-  function say(text) { note.textContent = text; note.classList.add('on'); clearTimeout(noteAt); noteAt = setTimeout(() => note.classList.remove('on'), 5200); }
+  function say(text) { note.textContent = T(text); note.classList.add('on'); clearTimeout(noteAt); noteAt = setTimeout(() => note.classList.remove('on'), 5200); }
 
   // ---- the pictures of the pieces: a sheet for each shelf, each brought in when that shelf is first looked at -----------------------
   const near = (f) => new URL(`../../places/den/${f}`, import.meta.url).href;
@@ -29,7 +31,7 @@ export function createPanel(den) {
   const price = (n) => h('span.den-price', { html: `${coins?.COIN ?? ''}<b>${n}</b>` });
 
   const look = createLook(den, { say, picture, purse: () => sheets.purse(), openTab: (id) => open(id), keepCorner });
-  const sheets = createSheets(den, { say, picture, thumbs, sync, live: (t) => { live.textContent = t; } });
+  const sheets = createSheets(den, { say, picture, thumbs, sync, live: (t) => { live.textContent = T(t); } });
   const { ask, sheetUp } = sheets;
 
   // ---- the row of things to do ------------------------------------------------------------------------------------------------------
@@ -37,22 +39,25 @@ export function createPanel(den) {
   const purseB = !guest && coins ? h('button.gbtn.quiet.den-purse', { type: 'button', onclick: () => sheets.purse() }) : null;
   if (purseB) document.getElementById('actions')?.prepend(purseB);
   const decorateB = seg('Decorate', 'decorate', () => { thumbs(); den.setMode('decorate'); }), walkB = seg('Walk about', 'walk', () => den.goWalk(), 'quiet'), photoB = seg('Take a photo', 'photo', () => sheets.photo(), 'quiet'), shareB = seg('Share', 'share', () => sheets.share(), 'quiet'), stopB = seg('Stop walking', 'eye', () => den.setMode('look'), 'quiet');
-  if (guest) dock.append(h('a.gbtn.den-do', { href: './den.html', html: `${ICON.decorate}<span>Go to my own den</span>`, onclick: () => setTimeout(() => location.reload(), 30) }), walkB, photoB, stopB);
+  if (guest) dock.append(h('a.gbtn.den-do', { href: SHIP ? './ship.html' : './den.html', html: `${ICON.decorate}<span>${T('Go to my own den')}</span>`, onclick: () => setTimeout(() => location.reload(), 30) }), walkB, photoB, stopB);
   else dock.append(decorateB, walkB, photoB, shareB, stopB);
+  // (on a ship: the wheel, and a way to see it whole from outside)
+  const wheelB = SHIP && !guest ? seg('Set a course', 'wheel', () => bridge.course(), 'quiet') : null, wholeB = SHIP ? seg('From outside', 'eye', () => { den.roof(!den.roofOff); sync(); }, 'quiet') : null;
+  if (SHIP) { for (const b of [wholeB, photoB, shareB, ...(guest ? [] : [wheelB])]) b.classList.add('small'); if (wheelB) decorateB.after(wheelB); (wheelB ?? walkB).after(wholeB); }
 
   // ---- the small tools while decorating ------------------------------------------------------------------------------------------------
   const tool = (label, icon, run) => h('button.den-small', { type: 'button', 'aria-label': label, title: label, html: `${ICON[icon]}<span>${label}</span>`, onclick: run });
-  const undoB = tool('Undo', 'undo', () => den.undo()), redoB = tool('Redo', 'redo', () => den.redo()), manyB = tool('Several', 'several', () => { den.setChoosing(!den.choosing); if (den.choosing) say('Tap each thing you want. Then move, turn or paint them together.'); }), neatB = tool('Line up', 'neat', () => den.setLines(!den.lines)), aboveB = tool('Above', 'above', () => den.above(!den.fromAbove)), roofB = tool('Roof', 'roof', () => { den.roof(!den.roofOff); sync(); });
+  const undoB = tool('Undo', 'undo', () => den.undo()), redoB = tool('Redo', 'redo', () => den.redo()), manyB = tool('Several', 'several', () => { den.setChoosing(!den.choosing); if (den.choosing) say('Tap each thing you want. Then move, turn or paint them together.'); }), neatB = tool('Line up', 'neat', () => den.setLines(!den.lines)), aboveB = tool('Above', 'above', () => den.above(!den.fromAbove)), roofB = tool(either('Roof', 'Outside'), either('roof', 'eye'), () => { den.roof(!den.roofOff); sync(); });
   const doneB = h('button.gbtn.den-finish', { type: 'button', html: `${ICON.done}<span>Done</span>`, onclick: () => den.setMode('look') });
   const strip = h('div.den-strip', { role: 'toolbar', 'aria-label': 'Decorating', hidden: true }, undoB, redoB, manyB, neatB, aboveB, roofB, doneB);
   const brushBar = h('div.den-brushbar', { hidden: true }, h('p'), h('button.gbtn', { type: 'button', onclick: () => den.setBrush(null) }, 'That’s enough'));
 
   // ---- the basket ---------------------------------------------------------------------------------------------------------------------
-  const PARTS = [['things', 'Things'], ['corners', 'Corners'], ['home', 'Home'], ['garden', 'Garden'], ['mine', 'Mine']];
-  let part = 'things', cat = 'grow', find = '', which = 'all';
+  const PARTS = [['things', 'Things'], ['corners', 'Corners'], ['home', either('Home', 'Ship')], ['garden', either('Garden', 'View')], ['mine', 'Mine']];
+  let part = 'things', cat = either('grow', 'ship'), find = '', which = 'all';
   const parts = h('div.den-partsrow', { role: 'tablist', 'aria-label': 'The basket' }, PARTS.map(([id, name]) => h('button', { type: 'button', role: 'tab', 'data-part': id, onclick: () => { low(false); open(id); } }, name)));
   const seek = h('input.den-seek', { type: 'search', placeholder: 'Find a thing', 'aria-label': 'Find a thing', autocomplete: 'off' }); seek.addEventListener('input', () => { find = seek.value.trim().toLowerCase(); draw(); body.scrollTop = 0; }); seek.addEventListener('focus', () => low(false));
-  const tabs = h('div.den-tabs', { role: 'tablist', 'aria-label': 'Shelves' }, [...CATS, ['lately', 'Used lately']].map(([id, name]) => h('button.den-tab', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => { seek.value = find = ''; if (LOOKS.some(([l]) => l === which)) which = 'all'; cat = id; open('things'); } }, picture(`tab:${id}`), h('span', name))));
+  const tabs = h('div.den-tabs', { role: 'tablist', 'aria-label': 'Shelves' }, (SHIP ? [CATS.at(-1), ...CATS.slice(0, -1), ['lately', 'Used lately']] : [...CATS, ['lately', 'Used lately']]).map(([id, name]) => h('button.den-tab', { type: 'button', role: 'tab', 'data-tab': id, onclick: () => { seek.value = find = ''; if (LOOKS.some(([l]) => l === which)) which = 'all'; cat = id; open('things'); } }, picture(`tab:${id}`), h('span', name))));
   const filters = h('div.den-filters', { role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ...(coins ? [['own', 'Mine already'], ['afford', 'Within my purse']] : []), ...LOOKS].map(([id, name]) => h('button.den-chip', { type: 'button', 'data-which': id, onclick: () => { which = id; draw(); body.scrollTop = 0; } }, name)));
   const body = h('div.den-body', { role: 'tabpanel', tabindex: '-1' }), tryBar = h('div.den-try', { hidden: true });
   const lowB = h('button.den-icon.den-low', { type: 'button', 'aria-label': 'Tuck the basket away', html: ICON.tuck, onclick: () => low(!panel.classList.contains('low')) });
@@ -80,11 +85,12 @@ export function createPanel(den) {
     trying = { kind, id, name, cost, was }; draw();
     const have = coins.balance();
     tryBar.hidden = false;
-    tryBar.replaceChildren(h('p', h('b', name), have >= cost ? ` is ${cost} coins, and then it is yours for good.` : ` is ${cost} coins. You have ${have}.`), h('div', have >= cost ? h('button.gbtn', { type: 'button', onclick: () => { if (!coins.buy(`den-${kind}-${id}`, cost, name)) return; den.tone('coin'); trying = null; tryBar.hidden = true; den.commit(); draw(); say(`${name} is yours.`); } }, 'Bring it home') : h('button.gbtn', { type: 'button', onclick: () => sheets.purse() }, 'Ways to earn coins'), h('button.gbtn.quiet', { type: 'button', onclick: () => giveBack() }, 'Put it back')));
+    tryBar.replaceChildren(h('p', h('b', name), have >= cost ? ` is ${cost} coins, and then it is yours for good.` : ` is ${cost} coins. You have ${have}.`), h('div', have >= cost ? h('button.gbtn', { type: 'button', onclick: () => { if (!coins.buy(`${LEDGER}-${kind}-${id}`, cost, name)) return; den.tone('coin'); trying = null; tryBar.hidden = true; den.commit(); draw(); say(`${name} is yours.`); } }, 'Bring it home') : h('button.gbtn', { type: 'button', onclick: () => sheets.purse() }, 'Ways to earn coins'), h('button.gbtn.quiet', { type: 'button', onclick: () => giveBack() }, 'Put it back')));
     sync();
   }
   function giveBack(quiet) { if (!trying) return; const { was } = trying; trying = null; tryBar.hidden = true; was(); if (!quiet) { draw(); sync(); } }
 
+  const bridge = aboard?.(den, { h, cell, chips, fold, attempt, sheetUp, say, commit: () => { if (!trying) den.commit(); if (den.mode === 'decorate') draw(); }, ways: [['Step out onto Lull', 'The little round world with the ringed one over it', den.lullHref()], ['The 3D Garden', 'The island, and the Tree of Self', './index.html'], ['Your den', 'Your home in the Garden', './den.html'], ['The painted Garden', 'The doorway, and everything else', '../index.html']] });
   // ---- what is on each shelf --------------------------------------------------------------------------------------------------------------
   const lately = (() => { try { const v = JSON.parse(localStorage.getItem(LATELY)); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 24) : []; } catch { return []; } })();
   const used = (id) => { const i = lately.indexOf(id); if (i === 0) return; if (i > 0) lately.splice(i, 1); lately.unshift(id); lately.length = Math.min(lately.length, 24); try { localStorage.setItem(LATELY, JSON.stringify(lately)); } catch { /* for now only */ } };
@@ -105,7 +111,7 @@ export function createPanel(den) {
     out.push(h('p.den-lead', 'Things already set out together. Put one down whole, then change anything in it.'));
     out.push(h('div.den-grid.wide', SETS.map((s) => { const missing = [...new Set(s.items.map((q) => q.i))].filter((id) => !den.ownsPiece(id)), cost = missing.reduce((a, id) => a + Math.max(1, Math.round(PIECES.find((p) => p.id === id).price * 0.75)), 0); return cell({ id: `set:${s.id}`, name: s.name, small: s.line, own: !cost, cost, run: () => den.bringSet(s) }); })));
     out.push(h('h3', 'Corners of your own'));
-    if (own.length) out.push(h('ul.den-kept', own.map((s, i) => h('li', h('div', h('b', s.name), h('small', s.items.length === 1 ? 'One thing' : `${s.items.length} things`)), h('button.den-chip', { type: 'button', onclick: () => den.bringSet(s) }, 'Put it out'), h('button.den-icon', { type: 'button', 'aria-label': `Forget ${s.name}`, title: 'Forget it', html: ICON.away, onclick: () => ask(`Forget ${s.name}?`, 'What is already standing in your den stays there.', 'Forget it', () => { const l = ownSets(); l.splice(i, 1); keepSets(l); draw(); }) })))));
+    if (own.length) out.push(h('ul.den-kept', own.map((s, i) => h('li', h('div', h('b', asWritten(s.name)), h('small', s.items.length === 1 ? 'One thing' : `${s.items.length} things`)), h('button.den-chip', { type: 'button', onclick: () => den.bringSet(s) }, 'Put it out'), h('button.den-icon', { type: 'button', 'aria-label': `Forget ${s.name}`, title: 'Forget it', html: ICON.away, onclick: () => ask(`Forget ${s.name}?`, 'What is already standing in your den stays there.', 'Forget it', () => { const l = ownSets(); l.splice(i, 1); keepSets(l); draw(); }) })))));
     else out.push(h('p.den-help', 'Choose several things in your den, then “Keep as a corner of your own”, and they can be put out together again anywhere.'));
   }
   function keepCorner() {
@@ -113,6 +119,7 @@ export function createPanel(den) {
     const name = h('input', { type: 'text', maxlength: '40', placeholder: 'The reading corner, say', autocomplete: 'off' }), b = sheetUp('Keep this corner', [h('p', `${items.length} things, set out just as they are now.`), h('label.field', 'What to call it', name), h('div.den-row', h('button.gbtn', { type: 'button', onclick: () => { const ok = keepSets([{ name: name.value.trim() || `Corner ${l.length + 1}`, items }, ...l]); b.close(); say(ok ? 'Kept. You will find it under Corners.' : 'This browser had no room to keep it.'); } }, 'Keep it'))], { cls: 'small' });
   }
   function homes(out) {
+    if (bridge) return bridge.hull(out);
     const d = den.den, { home } = d, put = (o) => () => den.home(o), set = (k) => (c) => { den.home({ [k]: c }); if (!trying) den.commit(); draw(); };
     out.push(h('div.den-grid.wide', HOMES.map((x) => cell({ id: `home:${x.id}`, name: x.name, cost: x.price, own: den.owns('home', x.id), on: home.id === x.id, small: x.hint, run: () => { const old = { ...den.den.home }; attempt('home', x.id, x.name, x.price, put({ id: x.id, a: '', b: '', c: '', f: '', floor: x.floor }), () => den.home(old)); } }))));
     if (home.id === 'bare') return;
@@ -125,6 +132,7 @@ export function createPanel(den) {
     out.push(fold('Floor colour', home.f, set('f')));
   }
   function garden(out) {
+    if (bridge) return bridge.view(out);
     const d = den.den, pick = (kind, call = (n) => n) => (id, name, cost) => { const old = den.den[kind]; attempt(kind, id, call(name), cost, () => den.place({ [kind]: id }), () => den.place({ [kind]: old })); };
     out.push(h('div.den-grid.wide', LANDS.map(([id, name, cost]) => cell({ id: `land:${id}`, name, cost, own: den.owns('land', id), on: d.land === id, run: () => pick('land')(id, name, cost) }))));
     out.push(chips('How much garden', PLOTS, d.plot, pick('plot'), 'plot'), chips('Season', SEASONS, d.season, pick('season'), 'season'), chips('Time of day', HOURS, d.hour, pick('hour'), 'hour'), chips('Weather', WEATHERS, d.weather, pick('weather'), 'weather'));
@@ -133,13 +141,13 @@ export function createPanel(den) {
   }
   function mine(out) {
     const list = den.things.filter((t) => !t.trying), kept = keptDens(), tally = new Map(); for (const t of list) tally.set(t.p.id, [...(tally.get(t.p.id) ?? []), t]);
-    const name = () => den.den.name || 'The den before', shelve = () => [{ name: name(), day: new Date().toISOString().slice(0, 10), den: den.den }, ...keptDens()], turn = (d, rest, called) => { if (!keepDens(rest)) return say('This browser had no room to keep both dens.'); den.rename(called); den.turnTo(d); say('Here it is. The den you were in is on the shelf.'); open('mine'); };
-    out.push(h('h3', 'Made by you'), h('p.den-lead', 'What you make in the Garden comes to live here by itself. Only you can see what it says.'));
+    const name = () => den.den.name || either('The den before', 'The ship before'), shelve = () => [{ name: name(), day: new Date().toISOString().slice(0, 10), den: den.den }, ...keptDens()], turn = (d, rest, called) => { if (!keepDens(rest)) return say('This browser had no room to keep both dens.'); den.rename(called); den.turnTo(d); say('Here it is. The den you were in is on the shelf.'); open('mine'); };
+    out.push(h('h3', 'Made by you'), h('p.den-lead', either('What you make in the Garden comes to live here by itself. Only you can see what it says.', 'What you make in the Garden lives in your den. Bring any of it aboard too. Only you can see what it says.')));
     out.push(h('ul.den-made', madeThings().map((m) => { const here = den.things.find((t) => t.q.i === `~${m.id}`); return h('li', h('div', h('b', m.name), h('small', m.line)), here ? h('button.gbtn.quiet', { type: 'button', onclick: () => { den.choose(here); den.lookAt(here); } }, 'Move it') : m.count ? h('button.gbtn.quiet', { type: 'button', onclick: () => den.back(m.id) }, 'Bring it out') : link(...m.more)); })));
     if (window.GardenTrade && !den.guest) out.push(h('h3', 'Trade with a friend'), h('p.den-lead', 'Give something of yours for something of theirs, or just give it. Nothing changes hands until you both say yes.'), h('div.den-row', h('button.den-chip', { type: 'button', onclick: () => window.GardenTrade.open() }, 'Trade with a friend')));
     out.push(h('h3', 'Dens on the shelf'), h('p.den-lead', 'Keep a den for every season or mood. What you own can be used in all of them.'));
-    out.push(h('ul.den-kept', kept.map((k, i) => h('li', h('div', h('b', k.name), h('small', `${k.den.items.length} things${k.day ? `, kept ${k.day}` : ''}`)), h('button.den-chip', { type: 'button', onclick: () => { const rest = shelve(); rest.splice(i + 1, 1); turn(k.den, rest, k.name); } }, 'Change to it'), h('button.den-icon', { type: 'button', 'aria-label': `Forget ${k.name}`, title: 'Forget it', html: ICON.away, onclick: () => ask(`Forget ${k.name}?`, 'This den goes for good. What you own stays yours.', 'Forget it', () => { const l = keptDens(); l.splice(i, 1); keepDens(l); draw(); }) })))));
-    if (kept.length < KEPT_MOST) out.push(h('div.den-row', h('button.den-chip', { type: 'button', onclick: () => { const l = shelve(); l[0].name = den.den.name || `Den ${l.length}`; say(keepDens(l) ? 'A copy is on the shelf.' : 'This browser had no room to keep it.'); draw(); } }, 'Keep a copy of this one'), h('button.den-chip', { type: 'button', onclick: () => turn({ ...starter(), home: { id: 'bare' }, items: [] }, shelve(), '') }, 'Begin an empty one')));
+    out.push(h('ul.den-kept', kept.map((k, i) => h('li', h('div', h('b', asWritten(k.name)), h('small', `${k.den.items.length} things${k.day ? `, kept ${k.day}` : ''}`)), h('button.den-chip', { type: 'button', onclick: () => { const rest = shelve(); rest.splice(i + 1, 1); turn(k.den, rest, k.name); } }, 'Change to it'), h('button.den-icon', { type: 'button', 'aria-label': `Forget ${k.name}`, title: 'Forget it', html: ICON.away, onclick: () => ask(`Forget ${k.name}?`, 'This den goes for good. What you own stays yours.', 'Forget it', () => { const l = keptDens(); l.splice(i, 1); keepDens(l); draw(); }) })))));
+    if (kept.length < KEPT_MOST) out.push(h('div.den-row', h('button.den-chip', { type: 'button', onclick: () => { const l = shelve(); l[0].name = den.den.name || `${either('Den', 'Ship')} ${l.length}`; say(keepDens(l) ? 'A copy is on the shelf.' : 'This browser had no room to keep it.'); draw(); } }, 'Keep a copy of this one'), h('button.den-chip', { type: 'button', onclick: () => turn({ ...starter(), ...(SHIP ? {} : { home: { id: 'bare' } }), items: [] }, shelve(), '') }, 'Begin an empty one')));
     out.push(h('h3', `In this den: ${list.length} of ${MOST} things`), h('ul.den-here', [...tally.values()].map((ts) => h('li', h('button', { type: 'button', onclick: () => { ts.length > 1 ? den.chooseAll(ts) : den.choose(ts[0]); den.lookAt(ts[0]); } }, ts[0].p.made ? h('i.den-pic.own') : picture(ts[0].p.id), h('span', ts[0].p.name), ts.length > 1 ? h('b', `${ts.length}`) : null)))));
     out.push(h('div.den-row', h('button.gbtn.quiet', { type: 'button', onclick: () => ask('Clear the den?', 'Everything you placed goes back in the basket. Undo brings it back.', 'Clear it', () => den.clear()) }, 'Clear the den'), h('button.gbtn.quiet', { type: 'button', onclick: () => ask('Start again?', 'The den goes back to how it was on your first day. What you have brought home stays yours, and undo brings this den back.', 'Start again', () => den.startAgain()) }, 'Start again')));
   }
@@ -163,14 +171,15 @@ export function createPanel(den) {
   function sync() {
     const m = den.mode, on = m === 'decorate';
     panel.hidden = !on || !!den.brush; strip.hidden = !on; brushBar.hidden = !(on && den.brush);
-    stopB.hidden = m !== 'walk'; for (const b of [decorateB, walkB, shareB]) b.hidden = m === 'walk';
+    stopB.hidden = m !== 'walk'; for (const b of [decorateB, walkB, shareB, wholeB]) if (b) b.hidden = m === 'walk';
+    if (wholeB) { wholeB.setAttribute('aria-pressed', String(!den.roofOff)); wholeB.querySelector('span').textContent = den.roofOff ? 'From outside' : 'Look inside'; }
     if (on) { if (!body.childElementCount) open(part); else if (part !== 'things' && part !== 'corners' && !look.on) draw(); }
     else giveBack(true);
     if (den.brush) brushBar.firstElementChild.textContent = den.brush.p.strew ? 'Draw over the ground to scatter them.' : 'Draw a line with your finger or the mouse, and they follow it.';
     undoB.disabled = !den.canUndo; redoB.disabled = !den.canRedo;
-    for (const [b, v] of [[manyB, den.choosing], [neatB, den.lines], [aboveB, den.fromAbove], [roofB, den.roofOff]]) b.setAttribute('aria-pressed', String(!!v));
+    for (const [b, v] of [[manyB, den.choosing], [neatB, den.lines], [aboveB, den.fromAbove], [roofB, SHIP ? !den.roofOff : den.roofOff]]) b.setAttribute('aria-pressed', String(!!v));
     roofB.hidden = ['sky', 'bare'].includes(den.den.home.id); doneB.classList.toggle('quiet', !!trying || den.things.some((t) => t.trying) || !!den.brush);
-    document.getElementById('den-title').textContent = den.den.name || (guest ? 'A friend’s den' : 'Your Den');
+    document.getElementById('den-title').textContent = den.den.name || (guest ? either('A friend’s den', 'A friend’s ship') : either('Your Den', 'Your Ship'));
     if (purseB) { const n = coins.balance(); purseB.innerHTML = `${coins.COIN}<b>${n}</b>`; purseB.setAttribute('aria-label', `${n} gold coins. Open your purse`); }
     requestAnimationFrame(cover);
   }
@@ -188,6 +197,6 @@ export function createPanel(den) {
     over(x, y) { const r = panel.getBoundingClientRect(); return !panel.hidden && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; },
     /** Closes whatever is open on top; true if something was. */
     shut() { if (trying) { giveBack(); return true; } return false; },
-    openTab: open,
+    openTab: open, course: bridge?.course, hatch: bridge?.hatch,
   };
 }

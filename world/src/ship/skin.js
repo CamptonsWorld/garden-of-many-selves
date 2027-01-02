@@ -36,7 +36,7 @@ export function skinPaint(key, holes = '') {
   const from = paint(key), m = from.clone();
   m.onBeforeCompile = (s, r) => { from.onBeforeCompile?.(s, r); inject(s, holes); };
   m.customProgramCacheKey = () => `${key.includes('~') ? 'den-pattern' : key === 'glow' ? 'glow' : 'den'}|hull|${holes}`;
-  if (key === 'glass') { m.opacity = 0.16; m.side = THREE.DoubleSide; }
+  if (key === 'glass') { m.opacity = 0.06; m.side = THREE.DoubleSide; }
   kept.set(k, m); return m;
 }
 export const shade = (holes) => { const k = `shade|${holes}`; if (!kept.has(k)) { const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }); m.defines = { DEPTH: 1 }; m.onBeforeCompile = (s) => { inject(s, holes); }; m.customProgramCacheKey = () => `hull-shade|${holes}`; kept.set(k, m); } return kept.get(k); };

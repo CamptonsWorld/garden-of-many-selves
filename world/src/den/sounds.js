@@ -1,7 +1,7 @@
 // What a den sounds like, if its owner wants it to: quiet beds of sound made on the spot (no sound files), the way tones.js
 // makes the small ones. They start only after a tap, keep to the Garden's own sound switch, and fade when the page is left.
 /** [id, name]. The order is lasting (den links use it). */
-export const SOUNDS = [['birds', 'Morning birds'], ['brook', 'A brook'], ['wind', 'Wind in leaves'], ['rain', 'Rain on the roof'], ['sea', 'The sea'], ['night', 'Night crickets'], ['fire', 'A fire'], ['chimes', 'Slow chimes'], ['musicbox', 'A far music box']];
+export const SOUNDS = [['birds', 'Morning birds'], ['brook', 'A brook'], ['wind', 'Wind in leaves'], ['rain', 'Rain on the roof'], ['sea', 'The sea'], ['night', 'Night crickets'], ['fire', 'A fire'], ['chimes', 'Slow chimes'], ['musicbox', 'A far music box'], ['hum', 'A ship’s soft hum'], ['stars', 'Singing stars']];
 let ctx = null, out = null, now = '', timers = [], nodes = [];
 const quiet = () => { try { return localStorage.getItem('garden-sound-v2') === 'off'; } catch { return false; } };
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].map((n) => 261.63 * 2 ** (n / 12));
@@ -29,6 +29,8 @@ const MAKE = {
   night: () => { hiss({ f: 380, gain: 0.06 }); for (const [f, a, b, p] of [[4100, 0.9, 1.5, -0.5], [3650, 1.3, 2.2, 0.5]]) often(a, b, () => { for (let i = 0; i < 4; i++) note(f, 0.008, 0.05, { after: i * 0.062, pan: p }); }); often(9, 22, () => { note(392, 0.02, 0.5, { to: 340, pan: 0.6 }); note(370, 0.02, 0.8, { to: 330, after: 0.7, pan: 0.6 }); }); },
   fire: () => { hiss({ f: 320, gain: 0.24, sway: 0.07, slow: 0.4 }); often(0.05, 0.6, () => note(900 + Math.random() * 2400, 0.02 + Math.random() * 0.02, 0.025, { type: 'square', pan: side() * 0.4 })); },
   chimes: () => { hiss({ f: 420, gain: 0.05, sway: 0.03, slow: 0.07 }); often(2.4, 7, () => { const k = Math.random() * 8 | 0, p = side(); for (const [i, n] of [k, (k + 2) % 10, (k + 4) % 10].entries()) if (i === 0 || Math.random() < 0.5) note(SCALE[n] * 2, 0.026, 3.4, { after: i * 0.24, pan: p }); }); },
+  hum: () => { hiss({ f: 130, gain: 0.5, sway: 0.1, slow: 0.05 }); hiss({ type: 'bandpass', f: 340, q: 2, gain: 0.08, sway: 0.04, slow: 0.11 }); often(5, 8, () => { for (const [n, k] of [[65.4, 0.03], [98, 0.018], [130.8, 0.01]]) note(n, k, 9, { type: 'triangle' }); }); often(14, 34, () => note(520 + Math.random() * 90, 0.007, 1.2, { to: 430, pan: side() })); },
+  stars: () => { hiss({ type: 'bandpass', f: 1500, q: 3, gain: 0.03, sway: 0.02, slow: 0.05, sweep: 500 }); often(1.4, 4.5, () => { const f = SCALE[Math.random() * 10 | 0] * (Math.random() < 0.4 ? 4 : 2), p = side(); for (const [k, v] of [[1, 0.013], [1.004, 0.009], [1.5, 0.004]]) note(f * k, v, 5.5, { pan: p }); }); },
   musicbox: () => { let i = 0; const T = [4, 2, 3, 5, 4, 2, 1, 2, 4, 5, 7, 6, 5, 4, 2, 0]; often(0.62, 0.66, () => { const k = T[i++ % T.length]; if (i % 32 > 26) return; note(SCALE[k] * 2, 0.022, 1.6); if (i % 4 === 1) note(SCALE[k] / 2, 0.02, 2.2); }); },
 };
 /** Starts one (or stops, with nothing). Call it from a tap the first time. */
