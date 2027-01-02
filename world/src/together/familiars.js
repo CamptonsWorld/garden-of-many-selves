@@ -1,8 +1,10 @@
 // Familiars: small spirit creatures of light that keep beside their person. Each is drawn once into a canvas (a side
 // view facing right, in its own colour, glowing), shown as a sprite that bobs, follows a little behind, faces the way
 // it goes and sheds a few motes. Kinds come from the character sheet (window.GardenCharacter.FAMILIARS); a kind it
-// doesn't know by name is a wisp.
+// doesn't know by name is a wisp. The nine the Garden has sculpted (../places/familiar.js) come as themselves, in the look their
+// person gave them, and trot or fly along.
 import * as THREE from '../../vendor/three/three.module.js';
+import { FAMILIAR_KINDS, unpackStyle } from '../places/familiar-kinds.js';
 
 const SIZE = 256;
 // Each drawing is in a 100 x 100 box, facing right, standing on y = 88.
@@ -132,7 +134,8 @@ export function familiarTexture(kind, color = '#ffd27a') {
 }
 
 /** A familiar to keep beside someone: call update(dt, where, facing) each frame with the person's feet. */
-export function createFamiliar(fam) {
+export function createFamiliar(fam, { flat = false, world = null, wear = null } = {}) {
+  if (FAMILIAR_KINDS.includes(fam?.kind)) return sculpted(fam, flat, world, wear);
   const kind = shapeFor(fam?.kind, fam?.name), color = /^#[0-9a-f]{6}$/i.test(fam?.color || '') ? fam.color : '#ffd27a';
   const flies = FLIERS.has(kind), size = flies ? 0.42 : kind === 'deer' || kind === 'bear' || kind === 'wolf' ? 0.62 : 0.5;
   const mat = new THREE.SpriteMaterial({ map: familiarTexture(kind, color), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95 });
@@ -180,5 +183,41 @@ export function createFamiliar(fam) {
     /** The ground itself turned (a planet): everything of its moves along. */
     carry(move) { move(at); for (let i = 0; i < N; i++) { move(want.fromArray(pos, i * 3)); want.toArray(pos, i * 3); } },
     dispose() { mat.dispose(); motes.geometry.dispose(); motes.material.dispose(); },
+  };
+}
+
+/** One of the nine, beside a friend: it waits until they are a little ahead, then trots after; the winged ones fly when they fly. */
+function sculpted(fam, flat, world, wear) {
+  const group = new THREE.Group(), at = new THREE.Vector3(), want = new THREE.Vector3(), wings = ['butterfly', 'owl', 'dragon'].includes(fam.kind);
+  let it = null, gone = false, placed = false, pace = 0, facing = 0;
+  import('../places/familiar.js').then(({ makeFamiliar }) => {
+    if (gone) return;
+    it = makeFamiliar(fam.kind, { style: unpackStyle(fam.style), flat, fine: 0.5 });
+    it.object.scale.setScalar(1.2);
+    group.add(it.object);
+    if (wear) it.ready.then(() => { if (!gone) wear(it.object); });
+  }).catch((e) => console.warn('[together] familiar', e));
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  return {
+    group, kind: fam.kind,
+    call() { it?.call(); },
+    update(dt, feet, yaw, moving, up = false) {
+      want.set(feet.x - Math.sin(yaw) * 0.25 + Math.cos(yaw) * 0.85, feet.y, feet.z - Math.cos(yaw) * 0.25 - Math.sin(yaw) * 0.85);
+      if (!placed) { at.copy(want); facing = yaw; placed = true; }
+      const dx = want.x - at.x, dz = want.z - at.z, far = Math.hypot(dx, dz);
+      if (far > 12) { at.x = want.x; at.z = want.z; }
+      pace += ((far > (pace > 0.05 ? 0.12 : 0.5) ? Math.min(far * 2.6, up ? 30 : 6.5) : 0) - pace) * Math.min(1, dt * 6);
+      const step = Math.min(far, pace * dt);
+      if (far > 1e-3 && pace > 0.02) { at.x += (dx / far) * step; at.z += (dz / far) * step; facing += wrap(Math.atan2(dx, dz) - facing) * Math.min(1, dt * 9); }
+      else facing += wrap(Math.atan2(feet.x - at.x, feet.z - at.z) - facing) * Math.min(1, dt * 3);
+      at.y += (feet.y + (up ? 0.55 : 0) - at.y) * Math.min(1, dt * (up ? 3 : 10));
+      group.position.copy(at); if (world?.tilt) world.tilt(at, facing, group.quaternion); else group.rotation.y = facing;
+      // (one without wings waits below while its person is in the air)
+      group.visible = wings || !up;
+      it?.update(dt, THREE.MathUtils.clamp(wrap(Math.atan2(feet.x - at.x, feet.z - at.z) - facing), -0.9, 0.9), { pace: dt > 0 ? step / dt : 0, up: up && wings });
+    },
+    /** The ground itself turned (a planet): it moves along. */
+    carry(move) { move(at); },
+    dispose() { gone = true; it?.dispose(); },
   };
 }

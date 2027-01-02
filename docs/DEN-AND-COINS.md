@@ -60,6 +60,9 @@ made on the site, with coins earned by doing things there.
 | Find a place on Lull (`world/lull.html`) | 10 | each place once |
 | A lost coin on Lull | 3 | five a day |
 
+Familiars have things too: hats, scarves, packs, wings, marks and small magic, on `world/familiar-look.html`. They are owned as `fam-<part>-<piece>` with the same
+coins (`ITEMS` in `world/src/places/familiar-kinds.js`), anything can be tried on first, and they aren't traded.
+
 Finishing a place's task on Lull also puts one thing in the den, free (`gift` in `world/src/lull/places.js`).
 
 The everyday ones stop at 60 coins a day. Someone who already keeps things here is thanked for them once, with up to 300.

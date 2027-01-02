@@ -17,7 +17,8 @@
   a front row turned three-quarters to the viewer and a back row seen from the side.
     familiars.html           lit, as in the Mirror Bower; the rows turn slowly and the familiars breathe and look about
     familiars.html?flat      in flat colour, the way the companion shows them in the painted meadow
-    familiars.html?call      every one doing its trick
+    familiars.html?call=roll  every one doing that trick   ?walk=0.6 (metres a second)   ?sit   ?up (flying)   ?look=0.8
+    familiars.html?all=3      each dressed in something different   ?style=hat:wizard,neck:scarf,mark:stars
     familiars.html?shot      held still for a picture (the screenshot tool waits for window.__shotReady)
     familiars.html?only=dragon,cat   just those, nearer
     familiars.html?turn=3.1  every one turned further round (radians), to see their backs
@@ -26,6 +27,7 @@
 <script type="module">
 import * as THREE from '../../world/vendor/three/three.module.js';
 import { FAMILIAR_KINDS, makeFamiliar } from '../../world/src/places/familiar.js';
+import { PARTS } from '../../world/src/places/familiar-kinds.js';
 import { makeCritters } from '../../world/src/garden/critters.js';
 
 const q = new URLSearchParams(location.search), still = q.has('shot'), flat = q.has('flat'), calling = q.has('call');
@@ -42,26 +44,18 @@ const rim = new THREE.DirectionalLight(0xffb46a, 0.6); rim.position.set(-5, 3, -
 const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 40), flat ? new THREE.MeshBasicMaterial({ color: 0x7fae4c }) : new THREE.MeshStandardMaterial({ color: 0xc79a62, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-/** As companion.js shows them where the land is painted in flat colour. */
-function flatten(root) {
-  root.traverse((o) => {
-    const m = o.material;
-    if (!o.isMesh || !m?.isMeshStandardMaterial) return;
-    const color = m.color.clone();
-    if (m.emissive.getHex() && m.emissiveIntensity > 0) color.lerp(m.emissive, Math.min(1, m.emissiveIntensity));
-    o.material = new THREE.MeshBasicMaterial({ color, map: m.map, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest });
-  });
-}
-
+// what they wear: ?style=hat:wizard,neck:scarf,mark:stars,coat:%23ffffff   ?all: each in something different
+const STYLE = Object.fromEntries((q.get('style') || '').split(',').filter(Boolean).map((x) => x.split(':')));
+const dressed = (i) => Object.fromEntries(['mark', 'hat', 'neck', 'back', 'aura'].map((p, j) => [p, PARTS[p].list[(i * (j + 2) + Number(q.get('all') || 0)) % PARTS[p].list.length][0]]));
+const how = { pace: q.has('walk') ? Number(q.get('walk') || 0.6) : undefined, up: q.has('up'), sit: q.has('sit') ? true : undefined };
 const SIZE = 1.7, gap = 0.62, span = (KINDS.length + 1) * gap, all = [], turning = [];
 // a wild rabbit at the end of the row, for scale and for style
 const rabbit = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.95, metalness: 0, flatShading: true, side: THREE.DoubleSide })).rabbit();
 KINDS.forEach((kind, i) => {
   for (const [z, yaw] of [[0.6, 0.7], [-1.4, Math.PI / 2]]) {
-    const f = makeFamiliar(kind), holder = new THREE.Group(); f.object.scale.setScalar(SIZE);
+    const f = makeFamiliar(kind, { flat, style: { ...STYLE, ...(q.has('all') ? dressed(i + (z < 0 ? 4 : 0)) : {}) } }), holder = new THREE.Group(); f.object.scale.setScalar(SIZE);
     holder.position.set(i * gap - span / 2 + gap / 2, 0, z); holder.rotation.y = yaw + turn; holder.add(f.object); scene.add(holder);  // (it turns its own body when called)
-    if (flat) flatten(f.object);
-    if (calling) f.call();
+    if (calling) f.ready.then(() => f.call(q.get('call') || undefined));
     all.push(f); turning.push([holder, yaw + turn]);
   }
 });
@@ -71,18 +65,18 @@ document.getElementById('names').replaceChildren(...[...KINDS, 'wild rabbit'].ma
 function size() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   const wide = span * 0.5 + 0.3, dist = Math.max(2.4, wide / Math.tan((camera.fov * Math.PI) / 360) / camera.aspect);
-  camera.position.set(0, 1.5, dist + 0.6); camera.lookAt(0, 0.32, -0.4); camera.updateProjectionMatrix();
+  camera.position.set(0, 1.5, dist + 0.6); if (only) camera.position.set(0, 0.75, dist * (Number(q.get('near')) || 1)); camera.lookAt(0, only ? 0.33 : 0.32, only ? 0 : -0.4); camera.updateProjectionMatrix();
 }
 addEventListener('resize', size); size();
 let last = performance.now();
 function frame() {
   const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-  for (const f of all) f.update(still ? 0.4 : dt, 0);
+  for (const f of all) for (let i = 0; i < (still ? Number(q.get('frames')) || 12 : 1); i++) f.update(still ? 1 / 30 : dt, Number(q.get('look')) || 0, how);
   if (!still) for (const [g, yaw] of turning) g.rotation.y = yaw + now / 2000;
   renderer.render(scene, camera);
   if (still) window.__shotReady = true; else requestAnimationFrame(frame);
 }
-frame();
+Promise.all(all.map((f) => f.ready)).then(frame);
 </script>
 </body>
 </html>

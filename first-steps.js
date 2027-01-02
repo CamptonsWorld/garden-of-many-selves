@@ -160,7 +160,7 @@ function familiar(body) {
   const nameRow = h('label.fs-field', { hidden: !chosen }, h('span', { text: 'Their name' }), name);
   put(body, h('p.fs-lede', { text: 'Your familiar walks beside you in the 3D Garden, sits with you in the Mirror Bower, and waits at the hearth to tell you how your garden is.' }),
     grid, line, nameRow,
-    h('p.fs-note', {}, 'Change them any time in the dressing room on ', h('a', { href: 'character.html#edit-profile', text: 'your Character page' }), ', and visit them at ', h('a', { href: 'hearth.html', text: 'the hearth' }), '.'));
+    h('p.fs-note', {}, 'Change them any time in the dressing room on ', h('a', { href: 'character.html#edit-profile', text: 'your Character page' }), ', give them colours and a hat on ', h('a', { href: 'world/familiar-look.html', text: 'their dressing page' }), ', and visit them at ', h('a', { href: 'hearth.html', text: 'the hearth' }), '.'));
 }
 
 // ---- 4. the Bell and the Home Screen ------------------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ function ai(body) {
       h('li', { text: 'Only you direct it, and it never shares your private details.' }),
       h('li', { text: 'Anyone can hide AI familiars in Garden Chat, or block one.' })),
     h('div.pf-row', h('a.button.primary', { href: 'familiar.html', text: mine.length ? 'Your AI familiars' : 'Invite my AI familiar' }), h('a.button', { href: 'hearth.html', text: 'The hearth, where it writes to you' })),
-    h('p.fs-note', { text: 'This step is for people who already use an AI agent on their computer. If that isn’t you, your garden familiar is all the company you need.' }));
+    h('p.fs-note', { text: 'This step is for people who already use an AI agent on their computer. ' }, h('a', { href: 'familiar-ai.html', text: 'Your familiar can also talk through Claude, ChatGPT or another AI' }), ', and it’s good company with none at all.'));
 }
 
 // ---- 7. keep it, and step in --------------------------------------------------------------------------------------------------

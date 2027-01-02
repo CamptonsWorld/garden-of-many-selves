@@ -937,6 +937,8 @@ function place(m) {
 }
 
 const FIG = /^a[1-9](\.[a-z0-9-]{0,20}){1,40}$/;
+// (a familiar's look in a few letters: world/src/places/familiar-kinds.js packStyle)
+const FAM = /^f1[a-z]{8}[0-9a-z]{39}$/;
 const HEX = /^#[0-9a-f]{6}$/i, WORD = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n) : '');
 /** The card someone shows: only short, plain values (what profile.html lets them tick). */
 function cardOf(c, id) {
@@ -958,6 +960,7 @@ function cardOf(c, id) {
   if (typeof c.fig === 'string' && c.fig.length <= 400 && FIG.test(c.fig)) out.fig = c.fig;
   if (c.familiar && typeof c.familiar === 'object') {
     const f = { kind: /^[a-z-]{2,20}$/.test(c.familiar.kind || '') ? c.familiar.kind : '', name: WORD(c.familiar.name, 38), color: HEX.test(c.familiar.color || '') ? c.familiar.color : '' };
+    if (typeof c.familiar.style === 'string' && FAM.test(c.familiar.style)) f.style = c.familiar.style;
     if (f.kind || f.name) out.familiar = f;
   }
   if (c.atlas && typeof c.atlas === 'object') {
@@ -969,6 +972,7 @@ function cardOf(c, id) {
   // (a card stays small: the room keeps it beside the socket, which holds 2 KB in all)
   if (JSON.stringify(out).length > 1000) delete out.atlas;
   if (JSON.stringify(out).length > 1000) delete out.about;
+  if (JSON.stringify(out).length > 1000) delete out.familiar?.style;
   if (JSON.stringify(out).length > 1000) delete out.fig;
   return JSON.stringify(out).length <= 1000 ? out : { id: out.id, name: out.name, color: out.color, pic: out.pic, ...(out.handle ? { handle: out.handle } : {}) };
 }

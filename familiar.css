@@ -39,3 +39,11 @@ body.fm::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .fm-promise ul{margin:12px 0 0;padding-left:1.2em;color:#e3d9c3}
 .fm-promise li{margin:6px 0}
 @media (max-width:560px){.fm-preview b{font-size:20px}}
+
+.fm-switch{margin-top:26px}
+.fm-switch p{margin:8px 0 0;color:#e3d9c3}
+.fm-moves{margin:10px 0 0;padding-left:1.3em;color:#e3d9c3}
+.fm .fm-switch textarea{min-height:190px}
+.fm-same{display:flex;gap:12px;align-items:flex-start;margin-top:14px;cursor:pointer}
+.fm-same[hidden]{display:none}
+.fm-same input{flex:none;width:20px;height:20px;margin-top:4px;accent-color:#e9c983}

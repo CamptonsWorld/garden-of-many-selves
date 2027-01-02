@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dress your familiar · Garden of Many Selves</title>
+    <meta name="description" content="Choose your garden familiar and make it your own: its colours and markings, a hat, a scarf, wings or a cloak of stars, a trick, its size, its name and its nature." />
+    <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../ui/icon-192.png"><link rel="apple-touch-icon" href="../ui/icon-180.png">
+    <link rel="stylesheet" href="./garden.css" />
+    <link rel="stylesheet" href="./wardrobe.css" />
+    <link rel="stylesheet" href="../ui/garden-coins.css" />
+    <link rel="stylesheet" href="./familiar-look.css" />
+    <script defer src="../ui/chat-button.js"></script>
+  </head>
+  <body class="wardrobe fl">
+    <div id="loading">
+      <div class="veil-inner">
+        <img class="veil-mark" src="../ui/emblem.svg" alt="" />
+        <p class="eyebrow">Garden of Many Selves</p>
+        <h1>Your familiar</h1>
+        <p class="veil-line" id="loading-line">Waking your familiar</p>
+        <div class="veil-bar"><i id="loading-bar"></i></div>
+      </div>
+    </div>
+
+    <main class="wd">
+      <section class="stage" aria-label="Your familiar">
+        <canvas id="view" role="img" aria-label="Your familiar, on a mossy mound. Drag across it to turn it round."></canvas>
+        <header class="wd-top">
+          <a class="hud-title" href="../index.html" title="Back to the Garden's doorway">
+            <img src="../ui/emblem.svg" alt="" />
+            <span><small>Garden of Many Selves</small>Your familiar</span>
+          </a>
+          <nav class="wd-nav" aria-label="Leave">
+            <a class="gbtn quiet" href="../hearth.html">Its hearth</a>
+            <a class="gbtn quiet" href="../character.html">My character</a>
+          </nav>
+        </header>
+        <div class="stage-foot">
+          <div class="poses" role="group" aria-label="What it does">
+            <button type="button" class="chip" data-pose="stand" aria-pressed="true">Stand</button>
+            <button type="button" class="chip" data-pose="walk" aria-pressed="false">Walk</button>
+            <button type="button" class="chip" data-pose="sit" aria-pressed="false">Sit</button>
+            <button type="button" class="chip" data-pose="fly" aria-pressed="false">Fly</button>
+            <button type="button" class="chip" id="call">Call it</button>
+          </div>
+          <div class="views" role="group" aria-label="Look">
+            <button type="button" class="chip" id="turn-round" aria-label="Turn it round">Turn</button>
+            <button type="button" class="chip" id="step-back" aria-label="Undo the last change" disabled>Undo</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="wd-title">
+        <div class="panel-head">
+          <div class="fl-head"><p class="eyebrow">Make it your own</p><button type="button" class="fl-purse" id="purse" hidden></button></div>
+          <h2 id="wd-title">Your familiar</h2>
+          <p class="lede">Try on anything you like. Some things cost gold coins, which you gather by tending the Garden. They are never sold.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Parts of your familiar" id="tabs"></div>
+        <div class="panes" id="panes"></div>
+        <footer class="panel-foot">
+          <div class="fl-try" id="try" hidden></div>
+          <div class="foot-row">
+            <button type="button" class="gbtn" id="keep">Keep this look</button>
+            <button type="button" class="gbtn quiet" id="go-back" hidden>Back to my kept look</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </footer>
+      </section>
+    </main>
+
+    <script>
+      if (location.protocol === 'file:') document.getElementById('loading-line').innerHTML = 'This page needs the site to be served (see the README). <a href="../character.html" style="color:#fbe7b4">Open the painted character page instead</a>.';
+    </script>
+    <script src="../ui/character-model.js"></script>
+    <script src="../ui/garden-coins.js"></script>
+    <script type="module" src="./src/places/familiar-look.js"></script>
+  </body>
+</html>

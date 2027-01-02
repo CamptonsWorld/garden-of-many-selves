@@ -180,13 +180,14 @@ async function build(w) {
   const seatY = stoneY + 0.1 + 0.24 * 0.7;
   add(new THREE.SphereGeometry(0.26, 24, 10).scale(1, 0.12, 0.85), std({ color: '#6f8a34', roughness: 1 }), { at: [STONE.x, seatY - 0.005, STONE.z] });
   w.ferns([[STONE.x - 0.45, STONE.z + 0.2, 0.55], [STONE.x + 0.35, STONE.z - 0.35, 0.45], [STONE.x - 0.2, STONE.z - 0.5, 0.5]], '#8aa243');
-  let fam = null, famKind = '';
+  let fam = null, famKind = '', famLook = '';
   const famSeat = w.group([STONE.x, seatY, STONE.z], 0.45);
   const famHalo = glow(V(STONE.x, seatY + 0.3, STONE.z), 1.1, '#ffe0a0', 0.18); root.add(famHalo);
-  const setFamiliar = (kind) => {
-    if (fam && famKind === kind) return;
-    if (fam) famSeat.remove(fam.object);
-    fam = makeFamiliar(kind || ''); famKind = kind;
+  const setFamiliar = (kind, style = null) => {
+    const look = JSON.stringify(style);
+    if (fam && famKind === kind) { if (look !== famLook) fam.dress(style); famLook = look; return; }
+    fam?.dispose();
+    fam = makeFamiliar(kind || '', { style }); famKind = kind; famLook = look;
     fam.object.scale.setScalar(1.7);
     famSeat.add(fam.object);
   };
@@ -279,7 +280,7 @@ async function build(w) {
   const refresh = async () => {
     model = me();
     reflection.show(model);
-    setFamiliar(model.familiar?.kind === 'other' ? '' : model.familiar?.kind || 'fox');
+    setFamiliar(model.familiar?.kind === 'other' ? '' : model.familiar?.kind || 'fox', model.familiar?.style);
     famHalo.material.color.set(G?.FAMILIARS?.find((f) => f.id === model.familiar?.kind)?.color ?? '#ffe0a0');
     showStars(); showElement(); showSpoons(); paintJournal(pageL, pageR, phase);
     await Promise.all([paintMirror(picture, model), showCard()]);
@@ -383,7 +384,7 @@ visit({
           row(button(`Call ${G0.familiarName(m) || 'them'}`, () => { world.call(); status.textContent = `${G0.familiarName(G0.read()) || 'Your familiar'} heard you.`; })),
           choices('Choose a familiar', G0.FAMILIARS.map((x) => [x.id, x.name]), (id) => { const x = G0.read(); G0.write({ familiar: { ...x.familiar, kind: id } }); show(); world.call(); status.textContent = 'Kept on this device.'; }, m.familiar.kind),
           h('label.field', 'Their name (optional)', name), row(button('Keep this name', () => { const x = G0.read(), ok = G0.write({ familiar: { ...x.familiar, name: name.value.trim() } }); status.textContent = ok ? 'Kept on this device.' : 'This browser couldn’t keep it.'; world.call(); })), status,
-          h('p.reader-note', 'The painted medallions and the story of each familiar are on your character sheet.'), row(link('My character sheet', '../character.html')));
+          h('p.reader-note', 'The painted medallions and the story of each familiar are on your character sheet.'), row(link('Dress your familiar', './familiar-look.html'), link('My character sheet', '../character.html')));
       } },
     { id: 'tending', label: 'The tending table', hint: 'Dawn and dusk', at: [1.55, 0.3, -0.5], hit: [1.55, 0.82, -0.7], size: [1.05, 0.3, 1.05], aura: 1.4, view: 'table', title: 'Daily Tending',
       open(body) {

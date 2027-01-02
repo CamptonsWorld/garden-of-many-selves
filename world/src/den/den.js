@@ -104,6 +104,7 @@ function raise(q, trying = false) {
   t.trying = trying; t.onWall = !!t.p.wall && !!q.y;
   t.box = new THREE.Box3(); t.obj.updateMatrixWorld(true); t.obj.traverse((o) => { if (o.isMesh) t.box.union(new THREE.Box3().setFromObject(o)); }); if (t.box.isEmpty()) t.box.set(V(-0.2, 0, -0.2), V(0.2, 0.4, 0.2));
   stand(t); holder.add(t.obj); things.push(t); lamps = null;
+  t.fam?.ready.then(() => { if (!things.includes(t)) return; t.obj.position.set(0, 0, 0); t.obj.rotation.set(0, 0, 0); t.obj.scale.setScalar(1); t.fam.object.position.set(0, 0, 0); t.obj.updateMatrixWorld(true); t.box = new THREE.Box3().setFromObject(t.obj); stand(t); });   // (its shape comes a moment later)
   return t;
 }
 function stand(t) {
@@ -111,7 +112,7 @@ function stand(t) {
   if (t.home) { obj.scale.set(W, H, W); den.home.x = q.x - HOUSE.x; den.home.z = q.z - HOUSE.z; den.home.r = q.r; } else obj.scale.setScalar(q.s);
   obj.updateMatrixWorld(true);
 }
-function remove(...list) { P.lift(...list); const gone = new Set(list); for (const t of list) { holder.remove(t.obj); if (t.fam) t.fam.object.clear(); team.delete(t); hops.delete(t); } things = things.filter((x) => !gone.has(x)); lamps = null; fresh(); }
+function remove(...list) { P.lift(...list); const gone = new Set(list); for (const t of list) { holder.remove(t.obj); t.fam?.dispose(); team.delete(t); hops.delete(t); } things = things.filter((x) => !gone.has(x)); lamps = null; fresh(); }
 /** Makes a thing afresh, after its look has changed. */
 function remake(t) { const { q, trying, turned } = t, at = things.indexOf(t), inTeam = team.has(t); remove(t); const n = raise(q, trying); n.turned = turned; things.splice(things.indexOf(n), 1); things.splice(at, 0, n); if (inTeam) team.add(n); if (chosen === t) chosen = n; return n; }
 /** Puts the visitor's own things in, wherever they have been moved to. */
@@ -413,17 +414,18 @@ function wander(t, dt, far) {
     else { const a = Math.atan2(dx, dz); s.r += Math.atan2(Math.sin(a - s.r), Math.cos(a - s.r)) * Math.min(1, dt * 5); const nx = s.x + (dx / d) * v, nz = s.z + (dz / d) * v; if (blocked(t.q.x + nx, t.q.z + nz)) s.go = 0; else { s.x = nx; s.z = nz; } }
   }
   const c = Math.cos(-t.q.r), q = Math.sin(-t.q.r); // (its place, in the turned holder it stands in)
-  o.position.set((s.x * c + s.z * q) / t.q.s, (floorAt(X, Z) - t.q.y + (s.go ? Math.abs(Math.sin(time.value * 10)) * 0.03 : 0)) / t.q.s, (-s.x * q + s.z * c) / t.q.s);
-  o.rotation.y = 0; t.fam.update(dt); o.rotation.y += mode === 'decorate' ? 0 : s.r - t.q.r;
+  o.position.set((s.x * c + s.z * q) / t.q.s, (floorAt(X, Z) - t.q.y) / t.q.s, (-s.x * q + s.z * c) / t.q.s);
+  o.rotation.y = 0; t.fam.update(dt, 0, { pace: s.go ? 0.5 : 0 }); o.rotation.y += mode === 'decorate' ? 0 : s.r - t.q.r;
 }
 // the visitor's own familiar keeps the den while they are looking at it
 let mine = null;
 function ownFamiliar() {
   if (guest) return;
-  let k = ''; try { k = window.GardenCharacter?.exists() ? window.GardenCharacter.read().familiar?.kind || '' : ''; } catch { /* none */ }
-  if (mine) { scene.remove(mine.obj); mine = null; }
+  let own = null; try { own = window.GardenCharacter?.exists() ? window.GardenCharacter.read().familiar : null; } catch { /* none */ }
+  const k = own?.kind;
+  if (mine) { mine.fam.dispose(); scene.remove(mine.obj); mine = null; }
   if (!k || k === 'other') return;
-  const f = makeFamiliar(k), obj = new THREE.Group(); f.object.scale.setScalar(1.2); obj.add(f.object); scene.add(obj);
+  const f = makeFamiliar(k, { style: own.style }), obj = new THREE.Group(); f.object.scale.setScalar(1.2); obj.add(f.object); scene.add(obj);
   mine = { q: { x: 0.9, z: -0.6, y: 0, r: 0, s: 1 }, obj, fam: f, stroll: { x: 0, z: 0, wait: 3, r: 0.3, go: 0 } }; obj.position.set(0.9, 0, -0.6);
 }
 // one lost coin a day, somewhere in the garden
@@ -613,7 +615,7 @@ hold.opts.lines = lines;
   if (!ship) raiseHome(); await stage(0.6, 'Setting things out');
   const left = letGone();
   for (const q of den.items) if (q.i[0] !== '~') { if (Math.abs(q.y) < 0.001) q.y = floorAt(q.x, q.z); raise(q); }
-  bringMade(); ownFamiliar(); hideCoin(); await stage(0.85, 'Lighting the lamps');
+  bringMade(); ownFamiliar(); hideCoin(); if (shot) await Promise.all([mine, ...things].map((t) => t?.fam?.ready)); await stage(0.85, 'Lighting the lamps');
   P.settle(ship ? things.filter((t) => !t.p.wall) : things);
   panel = createPanel(api); hands = createHands(D); grip = createGrip(D);
   placeEye(1); live(0.016); for (let i = 0; i < 30; i++) lend(0.2);

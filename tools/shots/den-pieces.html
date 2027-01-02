@@ -26,7 +26,7 @@ window.faces = () => Object.keys(FACES).map((k) => `tab:${k}`);
 window.draw = async (id) => {
   if (id.startsWith('tab:')) id = FACES[id.slice(4)];
   const p = BY_ID[id], s = shapes({ i: id }); let o, box = s.box.clone();
-  if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
+  if (p.guest) { const { makeFamiliar } = await import('../../world/src/places/familiar.js'); const f = makeFamiliar(p.guest); await f.ready; o = f.object; o.rotation.y = -0.45; o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m, true)); }); }
   else { o = dress(s); if (o.userData.tick) { o.userData.tick(0.6); o.updateMatrixWorld(true); box = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) box.union(new THREE.Box3().setFromObject(m)); }); } }
   o.traverse((x) => { if (x.isSprite) x.visible = false; });
   scene.add(o); const c = box.getCenter(new THREE.Vector3()), r = Math.max(0.12, box.getSize(new THREE.Vector3()).length() / 2);

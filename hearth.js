@@ -2,12 +2,16 @@
 //  - Your garden familiar (the one chosen on the Character page) tells you how your garden is: today's tending, today's
 //    invitation, your newest pressed flower, who rang the Garden Bell while you were away, and what's new in the Garden
 //    (garden-news.json). It only repeats what the site already keeps. What you write to it stays in this browser.
+//  - It can also find its words through an AI the person has chosen and set up (familiar-ai.html, ui/familiar-mind.js). Then, and only
+//    then, what is written here goes to that AI, with what was said while an AI was answering ('ai' on a line kept in the log), never what
+//    was written before under "stays in this browser". Its replies are always marked as AI.
 //  - An AI familiar bonded to you (familiar.html) can talk with you for real on your private line: the room kin~k… on the
 //    room server, which only you and familiars bonded to you may enter (server/src/index.js, tools/familiar --kin).
 //  - The Garden Bell's switches (ui/garden-bell.js).
 // Everything others send is set as text.
 import { ROOMS } from './world/src/together/config.js';
 import { connect, roomsAddress } from './world/src/together/net.js';
+import * as Mind from './ui/familiar-mind.js';
 
 const $ = (id) => document.getElementById(id);
 const C = () => window.GardenCharacter, T = () => window.GardenToday, P = () => window.GardenProfile, B = () => window.GardenBell;
@@ -98,7 +102,7 @@ function bellOffer() {
 let mode = 'garden', kin = null, kinPeople = new Map(), kinOpen = false;
 const log = () => $('hh-log');
 
-function bubble({ w, t, at = Date.now(), go = null }, { scroll = true } = {}) {
+function bubble({ w, t, at = Date.now(), go = null, by = '' }, { scroll = true } = {}) {
   const mine = w === 'me', list = log(), last = list.lastElementChild;
   if (!last || last.dataset.day !== dayOf(at)) list.append(h('li.hh-msg.day', { 'data-day': dayOf(at), text: dayOf(at) === dayOf(Date.now()) ? 'Today' : new Date(at).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) }));
   const href = go && safeHref(go.href);
@@ -109,7 +113,7 @@ function bubble({ w, t, at = Date.now(), go = null }, { scroll = true } = {}) {
     else if (href === '#bell') a.onclick = (e) => { e.preventDefault(); $('bell').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('bell').querySelector('input,button')?.focus({ preventScroll: true }); };
     body.append(h('br'), a);
   }
-  const li = h('li.hh-msg' + (mine ? '.mine' : ''), { 'data-day': dayOf(at) }, body, h('span.hh-t', { text: clock(at) }));
+  const li = h('li.hh-msg' + (mine ? '.mine' : ''), { 'data-day': dayOf(at) }, body, h('span.hh-t', by && !mine ? h('b', { text: `✦ AI · ${by}` }) : null, `${by && !mine ? ' · ' : ''}${clock(at)}`));
   list.append(li);
   if (scroll) list.scrollTop = list.scrollHeight;
   return li;
@@ -156,13 +160,70 @@ function paintGarden() {
   $('hh-who').replaceChildren(face, h('div', h('b', { text: f ? f.name : 'The hearth' }), h('small', { text: f ? `${f.what}${f.line ? ' · ' + f.line : ''}` : 'Your familiar’s place, waiting' })));
   $('hh-text').placeholder = f ? `Write to ${f.name}` : 'Write by the fire';
   $('hh-compose').querySelector('label').textContent = f ? `Write to ${f.name}` : 'Write by the fire';
-  $('hh-fine').replaceChildren('What you write here stays in this browser. ', h('button', { type: 'button', text: 'Clear our talk', onclick: () => { if (confirm('Clear everything you and your familiar said here?')) { save({ log: [] }); log().replaceChildren(); } } }));
+  $('hh-fine').replaceChildren(...(wits ? [wits.id === 'home' ? 'Your words go to the AI on this computer, and nowhere else. ' : `Your words go to ${wits.maker}, whose AI answers. `, h('a', { href: 'familiar-ai.html#fa-told', text: 'See exactly what it’s told' }), '. '] : ['What you write here stays in this browser. ']), h('button', { type: 'button', text: 'Clear our talk', onclick: () => { if (confirm('Clear everything you and your familiar said here?')) { thinking?.abort(); save({ log: [] }); log().replaceChildren(); } } }));
   $('hh-chips').replaceChildren(...CHIPS.map(([label, run]) => h('button.hh-chip', { type: 'button', text: label, onclick: async () => { const e = { w: 'me', t: label, at: Date.now() }; bubble(e); remember(e); await say(await run()); } })));
+  $('hh-text').maxLength = wits ? 1000 : 200;
+  paintMind();
   log().replaceChildren();
   for (const e of state().log) bubble(e, { scroll: false });
   log().scrollTop = log().scrollHeight;
   B()?.remember?.({ familiar: f?.name || '' });
 }
+
+// ---- who it thinks with ------------------------------------------------------------------------------------------------------------
+// wits: the AI answering now ({ id, maker, label }); able: the ones set up; thinking: a question on its way; turning: nothing is sent
+// while it changes, so that words never go to the one just left
+let wits = null, able = [], thinking = null, turning = false;
+const labelOf = (p, m = Mind.mind()) => `${p.short ?? p.name} · ${m.names[p.id] || m.model[p.id]}`;
+async function readMind() {
+  able = []; for (const p of Mind.PROVIDERS) if (await Mind.ready(p.id)) able.push(p);
+  const m = Mind.mind(), p = able.find((x) => x.id === m.use); wits = p ? { id: p.id, maker: p.maker, label: labelOf(p, m) } : null;
+}
+function paintMind() {
+  const chip = (text, on, onclick) => h('button.hh-chip' + (on ? '.on' : ''), { type: 'button', text, 'aria-pressed': String(on), onclick }), box = $('hh-mind');
+  box.hidden = mode !== 'garden' || !gardenFamiliar();
+  box.replaceChildren(...(able.length ? [h('span', { text: 'Thinking with' }), chip('No AI', !wits, () => useMind('')), ...able.map((p) => chip(labelOf(p), wits?.id === p.id, () => useMind(p.id))), h('a', { href: 'familiar-ai.html', text: 'Another' })]
+    : [h('span', { text: 'It can answer you in words, through Claude, ChatGPT or another AI.' }), h('a', { href: 'familiar-ai.html', text: 'Show me how' })]));
+}
+async function useMind(id) {
+  if ((wits?.id ?? '') === id) return;
+  turning = true; thinking?.abort();
+  try { Mind.change({ use: id }); await readMind(); } finally { turning = false; }
+  paintGarden();
+  aside(wits ? `${gardenFamiliar()?.name ?? 'Your familiar'} thinks with ${wits.label} now. Its notes${state().log.some((e) => e.ai) ? ', and the last few things you said with an AI,' : ''} come along.` : 'No AI now. What you write stays in this browser.');
+  $('hh-text').focus({ preventScroll: true });
+}
+function aside(text) { const list = log(), li = h('li.hh-msg.day', { 'data-day': list.lastElementChild?.dataset.day ?? dayOf(Date.now()), text }); list.append(li); list.scrollTop = list.scrollHeight; }
+/** Shown by the page itself, whatever an AI says, when someone's words sound like they may be in danger. */
+function someoneNow() {
+  const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer', text }), list = log();
+  list.append(h('li.hh-msg.help', { 'data-day': dayOf(Date.now()) }, h('div.hh-bubble', 'If you’re in danger, or thinking of hurting yourself, please reach a person now. ', out('https://findahelpline.com/', 'Find a helpline where you live'), ', or in the U.S. call or text ', h('a', { href: 'tel:988', text: '988' }), '. If it’s an emergency, call your local emergency number.')));
+  list.scrollTop = list.scrollHeight;
+}
+async function answer() {
+  const on = wits, stop = thinking = new AbortController(), timer = setTimeout(() => stop.abort('slow'), on.id === 'home' ? 180000 : 75000);
+  const wait = bubble({ w: 'f', t: '…' }); wait.classList.add('waiting'); $('hh-compose').querySelector('.hh-send').disabled = true;
+  try {
+    const a = await Mind.ask(on.id, state().log.filter((e) => e.ai).map((e) => ({ me: e.w === 'me', t: e.t })), { signal: stop.signal });
+    if (stop.signal.aborted) return;
+    wait.remove();
+    if (a.text) { const e = { w: 'f', t: a.text, at: Date.now(), ai: true, by: on.label }; save({ log: [...state().log, e].slice(-KEEP) }); if (mode === 'garden') bubble(e); }
+    if (mode === 'garden') for (const n of a.notes) if (!Mind.mind().notes.some((x) => x.toLowerCase() === n.toLowerCase())) offer(n);
+  } catch (e) {
+    wait.remove();
+    if (stop.signal.aborted && stop.signal.reason !== 'slow') return;
+    if (mode !== 'garden') return;
+    const li = bubble({ w: 'f', t: stop.signal.aborted ? `${on.maker} took too long to answer.` : e?.message || 'I lost my words for a moment.' }), again = h('button.hh-chip', { type: 'button', text: 'Try again', onclick: () => { li.remove(); answer(); } });
+    li.querySelector('.hh-bubble').append(h('div.hh-row2', ['key', 'bill', 'model'].includes(e?.what) ? null : again, h('a.hh-go', { href: `familiar-ai.html#${on.id}`, text: ['key', 'bill', 'model'].includes(e?.what) ? 'Put it right' : 'Its AI' })));
+    log().scrollTop = log().scrollHeight;
+  } finally { clearTimeout(timer); wait.remove(); if (thinking === stop) { thinking = null; $('hh-compose').querySelector('.hh-send').disabled = false; } }
+}
+/** It would like to remember something: kept only on a yes. */
+function offer(text) {
+  const li = h('li.hh-msg.offer', { 'data-day': dayOf(Date.now()) }, h('div.hh-bubble', h('span', { text: `May I remember this? “${text}”` }), h('div.hh-row2', h('button.hh-chip.on', { type: 'button', text: 'Yes, keep it', onclick: () => { Mind.note(text); li.remove(); aside('Kept. You can let it go again on the “Choose its AI” page.'); } }), h('button.hh-chip', { type: 'button', text: 'No, thank you', onclick: () => li.remove() }))));
+  log().append(li); log().scrollTop = log().scrollHeight;
+}
+
 async function greet() {
   const s = state(), f = gardenFamiliar();
   if (s.greeted && Date.now() - s.greeted < 3 * 3600e3 && dayOf(s.greeted) === dayOf(Date.now())) return;
@@ -228,7 +289,7 @@ function choose(which) {
   mode = which;
   for (const t of document.querySelectorAll('.hh-tab')) t.setAttribute('aria-selected', String(t.dataset.mode === mode));
   if (mode !== 'kin' && kin) { kin.close(); kin = null; }
-  $('hh-compose').hidden = false;
+  $('hh-compose').hidden = false; $('hh-mind').hidden = true; $('hh-text').maxLength = 200;
   if (mode === 'kin') { openKin(); history.replaceState(null, '', '#kin'); }
   else { paintGarden(); if (location.hash === '#kin') history.replaceState(null, '', location.pathname + location.search); }
 }
@@ -247,8 +308,8 @@ $('hh-text').addEventListener('input', (e) => { e.target.style.height = 'auto'; 
 $('hh-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('hh-compose').requestSubmit(); } });
 $('hh-compose').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const text = $('hh-text').value.replace(/\s+/g, ' ').trim().slice(0, 200);
-  if (!text) return;
+  const text = $('hh-text').value.replace(/\s+/g, ' ').trim().slice(0, mode === 'garden' && wits ? 1000 : 200);
+  if (!text || (mode === 'garden' && (thinking || turning))) return;
   if (mode === 'kin') {
     const id = newId();
     if (!kin?.send({ t: 'c', id, text })) { bubble({ w: 'f', t: 'The line isn’t open just now. Your words are still in the box; try again in a moment.' }); return; }
@@ -256,8 +317,11 @@ $('hh-compose').addEventListener('submit', async (e) => {
     return;
   }
   $('hh-text').value = ''; $('hh-text').style.height = 'auto';
-  const entry = { w: 'me', t: text, at: Date.now() };
+  const entry = { w: 'me', t: text, at: Date.now(), ...(wits ? { ai: true } : {}) };
   bubble(entry); remember(entry);
+  if (Mind.worried(text)) someoneNow();
+  if (wits) { await answer(); return; }
+  if (Mind.worried(text)) { await say([{ t: 'I’m glad you told me. I’m only a small familiar, and I’d like a person to be with you now.' }]); return; }
   const lines = [{ t: ACK[acks++ % ACK.length] }];
   const fams = bonded();
   if (fams.length && !toldOfAI) { toldOfAI = true; lines.push({ t: `If you’d like an answer in words, ${fams[0].name} can reply on your private line.`, go: { href: '#kin', label: `Write to ${fams[0].name}` } }); }
@@ -386,10 +450,11 @@ addEventListener('garden-install', () => paintBell({ keepOpen: true }));
 
 // ---- start -------------------------------------------------------------------------------------------------------------------------
 const startHash = location.hash;
+await readMind();
 paintTabs();
 paintBell();
 if (startHash === '#kin' && bonded().length) choose('kin');
 else { mode = ''; choose('garden'); greet(); }
 if (startHash === '#bell') setTimeout(() => $('bell').scrollIntoView({ block: 'start' }), 200);
 addEventListener('garden-character', () => { paintTabs(); if (mode === 'garden') paintGarden(); });
-addEventListener('storage', (e) => { if (e.key === FAMS) { paintTabs(); paintBell(); } });
+addEventListener('storage', async (e) => { if (e.key === 'garden-familiar-mind-v1' && !thinking) { await readMind(); if (mode === 'garden') paintGarden(); } if (e.key === FAMS) { paintTabs(); paintBell(); } });

@@ -1,320 +1,241 @@
-// A person's familiar in 3D: a fox, an owl, a fawn, a black cat, a hedgehog, a little gold dragon, a teacup duckling, a
-// star butterfly or a snail, after the painted medallions in art/sheets/fam-*.webp. They are made the way the Garden's
-// other creatures are (world/src/garden/critters.js): a few slim, flat-faced limbs lofted from cross-sections, under a
-// small painted skin, so an eye, a pale chest or a white tail tip is paint, not a shape. Each breathes, looks about and
-// does a small trick when called. Origin at its feet, facing +z, about 0.2 to 0.55 m tall.
-// makeFamiliar(kind) → { object, kind, update(dt, look), call() }. Used by the Mirror Bower (character.js) and by the
-// companion who walks beside you (companion.js); the kind is GardenCharacter's familiar.kind.
-// tools/shots/familiars.html lines them all up to be looked at.
+// A person's familiar in 3D: a fox, an owl, a fawn, a cat, a hedgehog, a little dragon, a duckling, a star butterfly or a
+// snail, after the painted medallions in art/sheets/fam-*.webp. The shapes are sculpted once (tools/creatures/familiars.mjs) and kept
+// in world/creatures/fam-*.bin; only the one that is asked for is fetched. Here it is given its colours, marks, clothes and life:
+// it breathes, blinks, looks about, sits down when it has nothing to do, walks when it is carried along, and has a trick.
+// Origin at its feet, facing +z, about 0.2 to 0.55 m tall.
+//
+//   makeFamiliar(kind, { style, flat, fine }) → { object, kind, style, ready, update(dt, look, how), call(trick), dress(style), dispose() }
+//     kind     GardenCharacter's familiar.kind; anything unknown is a small kind light
+//     style    its look (familiar-kinds.js fullStyle); left out, the kind's own
+//     flat     true for a land painted in plain colour with no lamps; or a function (normal) => light 0 to 1
+//     fine     1 with every tuft (your own), 0.5 lighter (friends, and small pictures)
+//     still    for a picture: it starts eyes open, standing square
+//     ready    a promise: it is there at once as a soft light, and becomes itself when its shape has come
+//     update   look: turn its head toward something (radians, + to its left). how: { up: is it in the air, pace: m/s }. Left out,
+//              the pace is felt from how its place in the world changes, so that it walks wherever it is moved.
+// Used by the companion (companion.js), the Mirror Bower, the den, the painted garden and friends' familiars. The choices and their prices
+// are in familiar-kinds.js. tools/shots/familiars.html lines them all up to be looked at.
 import * as THREE from '../../vendor/three/three.module.js';
-import { calm, canvasTexture, glow, TAU, V } from './kit.js';
-import { box, css, DARK, dab, loft, makeCritters, mix, pent, rng, round } from '../garden/critters.js';
+import { fetchCrate } from '../island/crate.js';
+import { calm, clamp, ease, glow, lerp, TAU, V } from './kit.js';
+import { FAMILIAR_KINDS, fullStyle, KINDS, SIZES } from './familiar-kinds.js';
+import { makeAura, makeWorn } from './familiar-wear.js';
 
-// the paint: lit and faceted like the wild creatures, and a warm glowing one for the dragon
-const lit = makeCritters((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0, flatShading: true, side: THREE.DoubleSide }));
-const gold = makeCritters((map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: '#ffcf70', emissiveIntensity: 0.26, roughness: 0.6, metalness: 0.1, flatShading: true, side: THREE.DoubleSide }));
-const tri = (out, a, b, c) => out.push(a, b, c);
-/** A little pyramid standing out from `at` along `dir` (a spine, a horn). `paint`: the skin's places for [base, tip]. */
-function spike(out, at, dir, len, r, paint) {
-  const d = V(...dir).normalize(), side = V().crossVectors(d, Math.abs(d.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), up = V().crossVectors(d, side);
-  const ring = [0, 1, 2].map((i) => { const a = (i / 3) * TAU, p = V(...at).addScaledVector(side, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r); return dab([p.x, p.y, p.z], ...paint[0]); });
-  const t = V(...at).addScaledVector(d, len), tip = dab([t.x, t.y, t.z], ...paint[1]);
-  for (let i = 0; i < 3; i++) tri(out, ring[i], ring[(i + 1) % 3], tip);
-}
-const eye = (s, z, y, r, iris = DARK) => { s.dot(z, y, r, iris); if (iris !== DARK) s.dot(z + r * 0.15, y, r * 0.55, DARK); s.dot(z + r * 0.35, y + r * 0.35, r * 0.32, '#ffffff'); };
-const wrap = (o) => { const g = new THREE.Group(); g.add(o); return g; };
-
-// ---- the bodies ---------------------------------------------------------------------------------------------------------------
-const BUILD = {
-  fox() {
-    const { figure, limb, body } = lit.kit, g = body(), coat = 0xd9762e, pale = '#f6ecdc', deep = mix(coat, 0x3a1a08, 0.45), sock = '#33200f';
-    const fig = figure('fam-fox', [-0.56, 0.38, 0, 0.47], null, (s) => {
-      s.fill(css(coat));
-      s.blob(-0.02, 0.25, 0.22, 0.04, deep);                    // the darker saddle
-      s.blob(0.02, 0.1, 0.2, 0.045, pale);                      // pale belly
-      s.blob(0.2, 0.2, 0.045, 0.09, pale);                      // chest and throat
-      s.blob(0.31, 0.27, 0.06, 0.03, pale);                     // muzzle and cheek
-      s.fade(0.1, 0.03, sock);                                  // black socks
-      s.rect(0.15, 0.37, 0.25, 0.47, '#3a2014');                // the backs of the ears
-      s.blob(-0.5, 0.15, 0.07, 0.06, '#fbf6ea', 0.35);          // the white tail tip
-      s.strokes(51, 170, '#f3a35a', deep, 0.2, 0.05, 0.3);
-      eye(s, 0.27, 0.315, 0.012);
-      s.dot(0.372, 0.279, 0.011, DARK);                         // nose
-    });
-    const T = [];
-    loft(T, [pent(-0.18, 0.17, 0.045, 0.05, 0.055), pent(-0.1, 0.18, 0.072, 0.065, 0.07), pent(0.04, 0.18, 0.064, 0.06, 0.07), pent(0.13, 0.205, 0.056, 0.06, 0.07), pent(0.19, 0.25, 0.036, 0.045, 0.05)], 'first');
-    for (const k of [-1, 1]) {
-      loft(T, [round(k * 0.04, 0.15, 0.12, 0.024), round(k * 0.042, 0.06, 0.135, 0.015), round(k * 0.042, 0, 0.14, 0.014)], 'last');                       // a fore leg
-      loft(T, [round(k * 0.046, 0.17, -0.12, 0.032, 0.045), round(k * 0.05, 0.075, -0.17, 0.017), round(k * 0.05, 0, -0.12, 0.014)], 'last');               // a hind leg, bent
-    }
-    limb(g, fig, T);
-    const H = [];
-    loft(H, [box(0.13, 0.3, 0.042, 0.04, 0.04), box(0.22, 0.305, 0.054, 0.045, 0.045), box(0.3, 0.29, 0.024, 0.022, 0.026), box(0.375, 0.28, 0.007, 0.009, 0.01)]);
-    for (const k of [-1, 1]) tri(H, [k * 0.018, 0.345, 0.215], [k * 0.058, 0.335, 0.175], [k * 0.058, 0.455, 0.195]);                                   // the ears
-    const head = limb(g, fig, H, [0, 0.27, 0.17]);
-    const B = [];
-    loft(B, [round(0, 0.2, -0.17, 0.022, 0.022, 5), round(0, 0.17, -0.27, 0.052, 0.05, 5), round(0, 0.13, -0.38, 0.058, 0.055, 5), round(0, 0.13, -0.47, 0.042, 0.04, 5), round(0, 0.15, -0.53, 0.003, 0.003, 5)], 'none');
-    const tail = limb(g, fig, B, [0, 0.19, -0.17]);
-    return { g, head, tail };
-  },
-  cat() {
-    const { figure, limb, body } = lit.kit, g = body(), coat = 0x2a2530, sheen = '#55496a', deep = '#141117', ribbon = '#2fa08a';
-    const fig = figure('fam-cat', [-0.4, 0.34, 0, 0.62], null, (s) => {
-      s.fill(css(coat));
-      s.blob(-0.02, 0.22, 0.2, 0.03, sheen, 0.8);               // moonlight along the back
-      s.blob(0.05, 0.07, 0.2, 0.04, deep);
-      s.strokes(61, 140, sheen, deep, 0.25, 0.045, 0.3);
-      s.rect(0.28, 0.5, 0.34, 0.62, ribbon);                    // the ribbon (taken from here)
-      s.rect(0.28, 0.44, 0.34, 0.5, '#7fe0c8');                 // and its sheen
-      s.blob(0.2, 0.34, 0.012, 0.03, '#d08aa0', 0.4);           // the inside of the ear
-      eye(s, 0.235, 0.279, 0.014, '#e8c840');
-      s.dot(0.282, 0.258, 0.008, '#c87a8a');                    // nose
-    });
-    const T = [];
-    loft(T, [pent(-0.16, 0.16, 0.04, 0.045, 0.05), pent(-0.08, 0.17, 0.06, 0.055, 0.06), pent(0.05, 0.17, 0.056, 0.055, 0.065), pent(0.13, 0.195, 0.045, 0.05, 0.06), pent(0.17, 0.235, 0.03, 0.04, 0.045)], 'first');
-    for (const k of [-1, 1]) {
-      loft(T, [round(k * 0.035, 0.14, 0.11, 0.02), round(k * 0.036, 0, 0.13, 0.012)], 'last');
-      loft(T, [round(k * 0.04, 0.16, -0.11, 0.028, 0.04), round(k * 0.044, 0.07, -0.16, 0.014), round(k * 0.044, 0, -0.11, 0.012)], 'last');
-    }
-    // the ribbon round the neck, with its bow
-    const R = (x, y, z) => dab([x, y, z], 0.31, 0.56), Rs = (x, y, z) => dab([x, y, z], 0.31, 0.47);
-    const collar = (z, y, r) => Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * TAU; return R(Math.sin(a) * r, y + Math.cos(a) * r * 0.9, z); });
-    loft(T, [collar(0.15, 0.245, 0.05), collar(0.175, 0.255, 0.05)], 'none');
-    for (const k of [-1, 1]) { tri(T, R(0, 0.22, 0.2), Rs(k * 0.05, 0.25, 0.21), R(k * 0.05, 0.19, 0.205)); tri(T, R(0, 0.22, 0.2), R(k * 0.025, 0.15, 0.2), Rs(k * 0.012, 0.15, 0.205)); }
-    limb(g, fig, T);
-    const H = [];
-    loft(H, [box(0.13, 0.275, 0.044, 0.04, 0.038), box(0.21, 0.28, 0.054, 0.045, 0.045), box(0.265, 0.262, 0.026, 0.024, 0.026), box(0.29, 0.258, 0.008, 0.01, 0.012)]);
-    for (const k of [-1, 1]) tri(H, [k * 0.016, 0.318, 0.2], [k * 0.054, 0.31, 0.165], [k * 0.052, 0.385, 0.18]);
-    const head = limb(g, fig, H, [0, 0.25, 0.16]);
-    const B = [];
-    loft(B, [round(0, 0.2, -0.16, 0.018, 0.018, 4), round(0, 0.28, -0.23, 0.017, 0.017, 4), round(0, 0.38, -0.25, 0.016, 0.016, 4), round(0, 0.45, -0.21, 0.012, 0.012, 4), round(0, 0.47, -0.17, 0.002, 0.002, 4)], 'none');
-    const tail = limb(g, fig, B, [0, 0.2, -0.16]);
-    return { g, head, tail, tailSway: 'z' };
-  },
-  dragon() {
-    // after its medallion: a small dragon sitting up like a cat, chest out, wings raised behind, its tail curled round on the ground
-    const { figure, limb, body } = gold.kit, g = body(), coat = 0xdca23e, belly = '#ffe6a2', deep = mix(coat, 0x6a3a08, 0.5);
-    const fig = figure('fam-dragon', [-0.3, 0.22, 0, 0.6], [-0.1, 0.1], (s, f) => {
-      if (s) {
-        s.fill(css(coat));
-        s.blob(0.05, 0.16, 0.035, 0.1, belly, 0.6);              // the pale chest, seen from the side
-        s.blob(-0.07, 0.2, 0.05, 0.14, deep, 0.8);               // the ridge of the back
-        s.strokes(71, 150, '#fff0b8', deep, 0.2, 0.03, 0.4);
-        const r = rng(7);
-        for (let i = 0; i < 46; i++) s.dot(-0.3 + r() * 0.52, r() * 0.5, 0.0035, '#fff8d8');   // the sparkle in its scales
-        s.rect(-0.3, 0.52, -0.27, 0.6, '#f8da86');               // wing skin (taken from here)
-        s.rect(-0.27, 0.52, -0.24, 0.6, mix(coat, 0x6a3a08, 0.3)); // wing bones
-        s.rect(-0.24, 0.52, -0.21, 0.6, '#fff2c4');              // horns and spines
-        s.rect(-0.21, 0.52, -0.18, 0.6, '#ff9a3c');              // their flame-red tips
-        eye(s, 0.1, 0.381, 0.013, '#ffcf40');
-        s.line(0.115, 0.357, 0.18, 0.361, deep, 1);               // the mouth
-      }
-      if (f) {
-        f.fill(css(coat));
-        for (let i = 0; i < 7; i++) f.rect(-0.028, 0.07 + i * 0.027, 0.028, 0.091 + i * 0.027, i % 2 ? belly : mix(belly, coat, 0.25));   // the plates of the chest
-        for (const k of [-1, 1]) f.dot(k * 0.006, 0.365, 0.0035, deep);                                                                  // nostrils
-      }
-    });
-    const W = (x, y, z) => dab([x, y, z], -0.285, 0.56), Wb = (x, y, z) => dab([x, y, z], -0.255, 0.56), Hn = (x, y, z) => dab([x, y, z], -0.225, 0.56), Tip = (x, y, z) => dab([x, y, z], -0.195, 0.56);
-    const T = [];
-    // the body, upright: a ring at each height, the haunches at the bottom
-    const ring = [[0.03, -0.05, 0.075, 0.09], [0.09, -0.035, 0.08, 0.085], [0.16, -0.005, 0.066, 0.068], [0.22, 0.025, 0.05, 0.05], [0.28, 0.05, 0.034, 0.034], [0.33, 0.065, 0.028, 0.028]];
-    loft(T, ring.map(([y, z, rx, rz]) => round(0, y, z, rx, rz, 6)), 'first');
-    for (const k of [-1, 1]) {
-      loft(T, [round(k * 0.07, 0.11, -0.06, 0.03, 0.055, 5), round(k * 0.082, 0.05, -0.035, 0.04, 0.065, 5), round(k * 0.076, 0.004, -0.01, 0.03, 0.05, 5)]);   // a haunch
-      loft(T, [round(k * 0.078, 0.014, 0.02, 0.022, 0.02, 4), round(k * 0.082, 0.006, 0.085, 0.018, 0.012, 4)]);                                              // its long hind foot
-      loft(T, [round(k * 0.05, 0.21, 0.025, 0.02), round(k * 0.052, 0.1, 0.06, 0.016), round(k * 0.052, 0.012, 0.07, 0.014), round(k * 0.052, 0.006, 0.1, 0.012, 0.008)], 'last'); // a fore leg
-    }
-    // spines down the back of the neck and body
-    for (const [y, z, rz] of ring.slice(1)) spike(T, [0, y, z - rz + 0.006], [0, 0.35, -1], 0.03 + (y > 0.2 ? 0.006 : 0), 0.01, [[-0.225, 0.56], [-0.195, 0.56]]);
-    limb(g, fig, T);
-    const H = [];
-    loft(H, [box(0.015, 0.37, 0.036, 0.035, 0.032), box(0.075, 0.378, 0.042, 0.035, 0.035), box(0.135, 0.366, 0.026, 0.022, 0.026), box(0.183, 0.36, 0.012, 0.012, 0.014)]);
-    for (const k of [-1, 1]) {
-      spike(H, [k * 0.022, 0.4, 0.035], [k * 0.25, 0.55, -1], 0.1, 0.012, [[-0.225, 0.56], [-0.195, 0.56]]);            // a horn swept back
-      spike(H, [k * 0.04, 0.365, 0.035], [k * 0.7, 0.05, -1], 0.06, 0.01, [[-0.225, 0.56], [-0.195, 0.56]]);              // a frill at the cheek
-    }
-    const head = limb(g, fig, H, [0, 0.33, 0.065]); head.rotation.x = -0.22;                                               // looking up, as in its picture
-    // the tail, curled round on the ground to its right
-    const path = [[0, 0.05, -0.08], [0.02, 0.035, -0.16], [0.08, 0.026, -0.22], [0.16, 0.02, -0.22], [0.21, 0.018, -0.16], [0.21, 0.015, -0.09], [0.17, 0.012, -0.05], [0.13, 0.01, -0.07]];
-    const rad = [0.042, 0.032, 0.025, 0.02, 0.016, 0.012, 0.008, 0.002];
-    const B = [];
-    loft(B, path.map((p, i) => {
-      const a = V(...path[Math.max(0, i - 1)]), b = V(...path[Math.min(path.length - 1, i + 1)]), t = b.sub(a).normalize(), side = V().crossVectors(t, V(0, 1, 0)).normalize(), up = V().crossVectors(side, t);
-      return Array.from({ length: 5 }, (_, j) => { const q = (j / 5) * TAU, c = V(...p).addScaledVector(side, Math.cos(q) * rad[i]).addScaledVector(up, Math.sin(q) * rad[i]); const pt = [c.x, Math.max(0.001, c.y), c.z]; return i === path.length - 1 ? Tip(...pt) : pt; });
-    }), 'none');
-    const tail = limb(g, fig, B, [0, 0.05, -0.08]);
-    // the wings, raised behind it: a bone along the leading edge, two fingers, and the skin between
-    const wings = [-1, 1].map((k) => {
-      const Wg = [], P = (x, y, z) => [k * x, y, z], s0 = P(0.035, 0.23, -0.02), elbow = P(0.09, 0.33, -0.08), hand = P(0.12, 0.42, -0.13);
-      const f1 = P(0.16, 0.35, -0.19), f2 = P(0.14, 0.27, -0.17), f3 = P(0.1, 0.2, -0.12), root = P(0.04, 0.16, -0.06);
-      const dip = (a, b, c, t) => a.map((v, i) => v + ((b[i] + c[i]) / 2 - v) * t);                                       // the skin's edge drawn in between two fingers
-      const m12 = dip(elbow, f1, f2, 0.72), m23 = dip(s0, f2, f3, 0.75);
-      tri(Wg, Wb(...elbow), Wb(...hand), W(...f1));                                                                         // the bone along its leading edge
-      tri(Wg, Wb(...s0), Wb(...elbow), W(...f2));
-      tri(Wg, Wb(...elbow), W(...f1), W(...m12)); tri(Wg, Wb(...elbow), W(...m12), W(...f2));
-      tri(Wg, Wb(...s0), W(...f2), W(...m23)); tri(Wg, Wb(...s0), W(...m23), W(...f3)); tri(Wg, Wb(...s0), W(...f3), W(...root));
-      tri(Wg, Wb(...hand), Tip(...P(0.13, 0.46, -0.15)), Wb(...P(0.11, 0.41, -0.11)));                                     // the claw at the wrist
-      return limb(g, fig, Wg, s0);
-    });
-    return { g, head, tail, wings };
-  },
-  hedgehog() {
-    const { figure, limb, body } = lit.kit, g = body(), spine = '#6e5236';
-    const fig = figure('fam-hedgehog', [-0.2, 0.22, 0, 0.24], null, (s) => {
-      s.fill('#dcc4a2');
-      s.blob(-0.05, 0.1, 0.16, 0.1, '#a68562', 0.5);            // the brown of the coat under the spines
-      s.rect(-0.2, 0.2, -0.16, 0.24, spine);                    // spines (taken from here)
-      s.rect(-0.16, 0.2, -0.12, 0.24, '#f2e6cc');               // their pale tips
-      s.rect(-0.12, 0.2, -0.08, 0.24, '#3a2a1c');               // feet
-      s.strokes(81, 60, '#f4e4c8', '#8a6a4c', 0.18, 0.02, 0.4);
-      eye(s, 0.13, 0.08, 0.011);
-      s.dot(0.196, 0.05, 0.01, DARK);
-      s.blob(0.11, 0.05, 0.016, 0.01, '#e8a8a0', 0.4);          // a blush
-    });
-    const T = [];
-    loft(T, [pent(-0.14, 0.06, 0.04, 0.04, 0.035), pent(-0.07, 0.07, 0.08, 0.07, 0.06), pent(0.03, 0.07, 0.075, 0.065, 0.06), pent(0.09, 0.065, 0.05, 0.045, 0.05)], 'first');
-    const F = (x, y, z) => dab([x, y, z], -0.1, 0.22);
-    for (const [x, z] of [[-0.05, 0.06], [0.05, 0.06], [-0.055, -0.07], [0.055, -0.07]]) loft(T, [round(x, 0.03, z, 0.014).map((p) => F(...p)), round(x, 0, z + 0.01, 0.012).map((p) => F(...p))], 'last');
-    // the spines over its back, in rows
-    const r = rng(17);
-    for (let i = 0; i < 9; i++) for (let j = -3; j <= 3; j++) {
-      const z = -0.13 + i * 0.026 + (j % 2) * 0.012, a = j * 0.42 + (r() - 0.5) * 0.15, t = (z + 0.14) / 0.24, w = 0.08 * Math.sin(Math.PI * Math.min(1, t * 0.95 + 0.12)), up = 0.07 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.15));
-      if (z > 0.085) continue;
-      spike(T, [Math.sin(a) * w * 0.95, 0.07 + Math.cos(a) * up * 0.95, z], [Math.sin(a) * 0.9, Math.cos(a) + 0.2, -0.55], 0.055 + r() * 0.015, 0.011, [[-0.18, 0.22], [-0.14, 0.22]]);
-    }
-    limb(g, fig, T);
-    const H = [];
-    loft(H, [box(0.07, 0.07, 0.045, 0.045, 0.04), box(0.13, 0.065, 0.04, 0.035, 0.04), box(0.19, 0.05, 0.012, 0.012, 0.013), box(0.205, 0.05, 0.004, 0.005, 0.005)]);
-    for (const k of [-1, 1]) tri(H, [k * 0.026, 0.105, 0.11], [k * 0.046, 0.1, 0.095], [k * 0.05, 0.13, 0.11]);
-    const head = limb(g, fig, H, [0, 0.065, 0.08]);
-    return { g, head };
-  },
-  duckling() {
-    const { figure, limb, body } = lit.kit, g = body(), down = 0xf6d24c;
-    const fig = figure('fam-duckling', [-0.14, 0.16, 0, 0.26], null, (s) => {
-      s.fill(css(down));
-      s.blob(-0.02, 0.1, 0.1, 0.04, mix(down, 0xc08a10, 0.35));    // a warmer back
-      s.blob(0.03, 0.03, 0.08, 0.03, '#fff0a8');
-      s.rect(0.13, 0.23, 0.16, 0.26, '#f39a3a');                // bill and feet (taken from here)
-      s.strokes(91, 70, '#fff2b0', '#d8a020', 0.2, 0.02, 0.5);
-      eye(s, 0.085, 0.18, 0.011);
-      s.blob(0.075, 0.16, 0.012, 0.008, '#f7a7a0', 0.4);        // a blush
-    });
-    const O = (x, y, z) => dab([x, y, z], 0.145, 0.245);
-    const T = [];
-    loft(T, [pent(-0.1, 0.07, 0.03, 0.03, 0.03), pent(-0.04, 0.07, 0.06, 0.05, 0.055), pent(0.04, 0.07, 0.055, 0.045, 0.055), pent(0.08, 0.09, 0.03, 0.03, 0.04)], 'first');
-    loft(T, [box(-0.09, 0.09, 0.022, 0.02, 0.02), box(-0.135, 0.125, 0.003, 0.003, 0.003)], 'none');                                                   // the little tail, up
-    for (const k of [-1, 1]) { tri(T, O(k * 0.03, 0.0, 0.0), O(k * 0.012, 0.0, 0.055), O(k * 0.05, 0.0, 0.05)); loft(T, [round(k * 0.028, 0.03, 0.0, 0.008).map((p) => O(...p)), round(k * 0.028, 0.0, 0.01, 0.007).map((p) => O(...p))], 'none'); }
-    limb(g, fig, T);
-    const wings = [-1, 1].map((k) => { const Wg = []; tri(Wg, [k * 0.055, 0.1, 0.04], [k * 0.058, 0.11, -0.04], [k * 0.07, 0.05, -0.06]); return limb(g, fig, Wg, [k * 0.055, 0.105, 0.0]); });
-    const H = [];
-    loft(H, [round(0, 0.12, 0.06, 0.03, 0.03, 6), round(0, 0.155, 0.065, 0.05, 0.046, 6), round(0, 0.2, 0.06, 0.042, 0.038, 6), round(0, 0.222, 0.055, 0.012, 0.012, 6)]);
-    loft(H, [box(0.1, 0.16, 0.022, 0.008, 0.007).map((p) => O(...p)), box(0.14, 0.157, 0.017, 0.006, 0.005).map((p) => O(...p))]);
-    tri(H, [0, 0.215, 0.05], [0.006, 0.25, 0.04], [-0.004, 0.24, 0.07]);                                                                                // one tuft
-    const head = limb(g, fig, H, [0, 0.13, 0.06]);
-    return { g, head, wings };
-  },
-  snail() {
-    const { figure, limb, body } = lit.kit, g = body(), skin = '#d8b890', shell = '#a8622f', CY = 0.115, CZ = -0.02;
-    const fig = figure('fam-snail', [-0.16, 0.2, 0, 0.24], null, (s) => {
-      s.fill(skin);
-      s.blob(CZ, CY, 0.11, 0.11, shell, 0.25);                  // the shell
-      for (let i = 0; i < 80; i++) { const a = i * 0.17, r = 0.09 * Math.exp(-a * 0.12), b = a + 0.17, r2 = 0.09 * Math.exp(-b * 0.12); s.line(CZ + Math.sin(a) * r, CY - Math.cos(a) * r, CZ + Math.sin(b) * r2, CY - Math.cos(b) * r2, '#5e2f12', 2); }
-      s.blob(CZ - 0.01, CY + 0.045, 0.05, 0.03, '#e0a066', 0.6); // the light on it
-      s.rect(-0.16, 0, 0.2, 0.03, skin);                        // the foot stays skin
-      s.blob(0.02, 0.012, 0.14, 0.015, '#b8946a');
-      s.rect(0.16, 0.215, 0.2, 0.24, '#9a7ad0');                // the violet (taken from here)
-      s.dot(0.174, 0.182, 0.011, DARK);                         // the eyes on their stalks
-    });
-    const T = [];
-    loft(T, [pent(-0.13, 0.012, 0.01, 0.008, 0.012), pent(-0.06, 0.016, 0.03, 0.016, 0.016), pent(0.04, 0.022, 0.034, 0.02, 0.022), pent(0.1, 0.05, 0.028, 0.03, 0.03), pent(0.14, 0.09, 0.022, 0.022, 0.022), pent(0.16, 0.1, 0.006, 0.006, 0.006)]);
-    // the shell: a tube wound in on itself, each turn smaller, its mouth at the bottom over the foot
-    const c = (a) => { const r = 0.068 * Math.exp(-a * 0.13); return V(0.003 * a, CY - Math.cos(a) * r, CZ + Math.sin(a) * r); };
-    const rings = [];
-    for (let i = 0; i <= 28; i++) {
-      const a = (i / 28) * TAU * 2.3, p = c(a), t = c(a + 0.05).sub(p).normalize(), side = V(1, 0, 0), n = V().crossVectors(t, side).normalize(), rad = 0.05 * Math.exp(-a * 0.14) + 0.004;
-      rings.push(Array.from({ length: 6 }, (_, k) => { const b = (k / 6) * TAU, q = p.clone().addScaledVector(side, Math.cos(b) * rad).addScaledVector(n, Math.sin(b) * rad); return [q.x, q.y, q.z]; }));
-    }
-    loft(T, rings, 'last');
-    const Vi = (x, y, z) => dab([x, y, z], 0.18, 0.228), top = CY + 0.078;                     // (the top of the shell)
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; tri(T, Vi(0.01, top, CZ), Vi(0.01 + Math.cos(a) * 0.035, top + 0.006, CZ + Math.sin(a) * 0.035), Vi(0.01 + Math.cos(a + 0.6) * 0.028, top + 0.008, CZ + Math.sin(a + 0.6) * 0.028)); }
-    limb(g, fig, T);
-    const stalks = [-1, 1].map((k) => { const S = []; loft(S, [round(k * 0.012, 0.1, 0.15, 0.006), round(k * 0.03, 0.165, 0.17, 0.004), round(k * 0.032, 0.175, 0.172, 0.009), round(k * 0.033, 0.19, 0.174, 0.002)], 'none'); return limb(g, fig, S, [k * 0.012, 0.1, 0.15]); });
-    return { g, stalks };
-  },
-  butterfly() {
-    const g = new THREE.Group(), flier = new THREE.Group(); flier.position.y = 0.32; g.add(flier);
-    const paint = canvasTexture(256, 256, (c, W, H) => {
-      c.clearRect(0, 0, W, H);
-      const f = c.createRadialGradient(12, H * 0.5, 4, 12, H * 0.5, W); f.addColorStop(0, 'rgba(255,240,190,1)'); f.addColorStop(0.45, 'rgba(126,150,232,.95)'); f.addColorStop(1, 'rgba(40,56,140,.9)');
-      c.fillStyle = f; c.fillRect(0, 0, W, H);
-      c.strokeStyle = 'rgba(255,226,140,.95)'; c.lineWidth = 3;
-      for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(8, H * 0.5); c.lineTo(W * (0.55 + (i % 2) * 0.1), H * (0.08 + i * 0.14)); c.stroke(); }
-      c.fillStyle = '#fff6d8'; for (let i = 0; i < 36; i++) { c.globalAlpha = 0.55 + (i % 3) * 0.15; c.beginPath(); c.arc((i * 53) % W, (i * 97) % H, 1.5 + (i % 4), 0, TAU); c.fill(); }
-    });
-    const wingMat = new THREE.MeshStandardMaterial({ map: paint, emissiveMap: paint, emissive: '#ffe6a0', emissiveIntensity: 0.9, roughness: 0.6, flatShading: true, side: THREE.DoubleSide });
-    // each wing a fan of flat facets, an upper and a lower, its outer edge lifted a little
-    const fan = (pts, lift) => {
-      const pos = [], uv = [], o = [0, 0, 0];
-      for (let i = 0; i + 1 < pts.length; i++) for (const p of [o, pts[i], pts[i + 1]]) { pos.push(p[0], lift * p[0], p[2]); uv.push(p[0] / 0.26, 0.5 + p[2] / 0.4); }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals(); return geo;
+export { FAMILIAR_KINDS };
+const HERE = new URL('../../creatures/', import.meta.url), kept = new Map();
+function shapeOf(kind) {
+  if (!kept.has(kind)) kept.set(kind, fetchCrate(new URL(`fam-${kind}.bin`, HERE)).then((q) => {
+    const A = (v, n, norm = true) => new THREE.BufferAttribute(v, n, norm), geo = (k, idx) => {
+      const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(q[k + '.p'], (v) => (v / 32767) * q.note.size), 3));
+      for (const [n, a] of [['normal', A(q[k + '.n'], 3)], ['tone', A(q[k + '.c'], 4)], ['zone', A(q[k + '.z'], 4)], ['kind', A(q[k + '.k'], 4)], ['skinIndex', A(q[k + '.b'], 4, false)], ['skinWeight', A(q[k + '.w'], 4)]]) g.setAttribute(n, a);
+      g.boundingBox = new THREE.Box3().setFromBufferAttribute(g.attributes.position); g.boundingSphere = new THREE.Sphere(V(0, q.note.size * 0.5, 0), q.note.size * 1.3); return g;
     };
-    const upper = fan([[0.01, 0, 0.02], [0.08, 0, 0.12], [0.18, 0, 0.16], [0.25, 0, 0.1], [0.24, 0, 0.02], [0.14, 0, -0.01], [0.02, 0, -0.01]], 0.08);
-    const lower = fan([[0.02, 0, -0.01], [0.12, 0, -0.03], [0.17, 0, -0.1], [0.12, 0, -0.17], [0.05, 0, -0.14], [0.01, 0, -0.04]], 0.06);
-    const wings = [-1, 1].map((k) => { const h = new THREE.Group(); for (const geo of [upper, lower]) { const m = new THREE.Mesh(geo, wingMat); m.scale.x = k; h.add(m); } flier.add(h); return h; });
-    const bodyMat = new THREE.MeshStandardMaterial({ color: '#3a3050', emissive: '#fff0b0', emissiveIntensity: 0.6, flatShading: true });
-    flier.add(new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.13, 5).rotateX(Math.PI / 2), bodyMat));
-    const headM = new THREE.Mesh(new THREE.IcosahedronGeometry(0.016, 0), bodyMat); headM.position.z = 0.07; flier.add(headM);
-    for (const k of [-1, 1]) { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.06, 3).translate(0, 0.03, 0), bodyMat); a.position.set(k * 0.008, 0.005, 0.075); a.rotation.set(0.6, 0, -k * 0.4); flier.add(a); }
-    flier.add(glow(V(0, 0, 0), 0.6, '#ffe6a0', 0.45));
-    return { g, flier, wings, flies: true, high: 0.32 };
-  },
-  owl() { const c = lit.owl(); c.g.scale.setScalar(0.56); return { g: wrap(c.g), head: c.head }; },
-  fawn() { const c = lit.deer(true), s = new THREE.Group(); s.scale.setScalar(0.4); s.add(c.g); return { g: wrap(s), neck: c.neck }; },
-  wisp() {
-    const g = new THREE.Group(), core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffd98a', emissiveIntensity: 1.4, flatShading: true }));
-    core.position.y = 0.22; g.add(core); core.add(glow(V(0, 0, 0), 0.7, '#ffd98a', 0.6));
-    return { g, flier: core, flies: true, high: 0.22 };
-  },
-};
-
-const KINDS = ['fox', 'owl', 'fawn', 'cat', 'hedgehog', 'dragon', 'duckling', 'butterfly', 'snail'];
-
-export function makeFamiliar(kind) {
-  const known = KINDS.includes(kind), it = BUILD[known ? kind : 'wisp'](), object = new THREE.Group();
-  object.add(it.g);
-  object.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  object.add(glow(V(0, 0.03, 0), 0.8, '#ffe2a0', 0.25));
-  const turn = it.head ?? it.neck, rest = { turn: turn?.rotation.clone(), tail: it.tail?.rotation.clone() };
-  const k = { look: 0, excite: 0 };
-  let t = Math.random() * 10, called = 0;
-  function pose() {
-    const e = k.excite;
-    it.g.scale.y = 1 + Math.sin(t * 2.1) * 0.012;                                                                     // a breath
-    it.g.position.y = it.flies ? 0 : e * Math.abs(Math.sin(t * 9)) * 0.05;                                            // a hop when called
-    if (turn) { turn.rotation.y = rest.turn.y + k.look + Math.sin(t * 0.35) * 0.22; turn.rotation.z = rest.turn.z + Math.sin(t * 0.5) * 0.06 + e * Math.sin(t * 7) * 0.18; turn.rotation.x = rest.turn.x + Math.sin(t * 0.8) * 0.04; }
-    if (it.tail) { if (it.tailSway === 'z') it.tail.rotation.z = rest.tail.z + Math.sin(t * 1.1) * (0.12 + e * 0.2); else it.tail.rotation.y = rest.tail.y + Math.sin(t * (1.3 + e * 6)) * (0.14 + e * 0.25); }
-    it.stalks?.forEach((s, i) => { s.rotation.z = Math.sin(t * 1.2 + i) * 0.15; s.rotation.x = -e * 0.3; });
-    if (it.wings) {
-      const beat = Math.sin(t * (it.flies ? (e ? 18 : 7) : e ? 16 : 1.4)), open = it.flies ? 0.7 + beat * 0.5 : 0.08 + beat * (e ? 0.6 : 0.05);
-      it.wings.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * open));                                               // (both lift as open grows)
-    }
-    if (it.flies) { it.flier.position.set(Math.sin(t * 0.5) * 0.06 + (e ? Math.cos(t * 3) * 0.22 : 0), it.high + Math.sin(t * 1.3) * 0.04 + (e ? Math.sin(t * 3) * 0.1 + 0.1 : 0), Math.cos(t * 0.4) * 0.05); it.flier.rotation.y = Math.sin(t * 0.3) * 0.5 + (e ? t * 3 : 0); }
-    object.rotation.y = e > 0 && !it.flies ? Math.sin(called * 3) * 0.3 : 0;                                         // a little happy wiggle
-  }
-  return {
-    object, kind: known ? kind : 'wisp',
-    /** look: turn its head toward something (radians, + to its left); dt in seconds. */
-    update(dt, look = 0) {
-      if (calm) { if (!object.userData.still) { k.look = look; pose(); object.userData.still = true; } return; }
-      t += dt; called = Math.max(0, called - dt);
-      k.look += (look - k.look) * Math.min(1, dt * 2);
-      k.excite = called > 0 ? Math.min(1, called) : 0;
-      pose();
-    },
-    /** A small trick when called by name. */
-    call() { called = 2.2; },
-  };
+    return { near: geo('skin', q['skin.i']), far: geo('skin', q['skin.far']), tufts: q['coat.i'] ? geo('coat', q['coat.i']) : null, bones: q.note.bones, note: q.note.familiar, tall: q.note.size };
+  }).catch((e) => { kept.delete(kind); throw e; }));
+  return kept.get(kind);
 }
-export const FAMILIAR_KINDS = KINDS;
+
+// ---- the coat ---------------------------------------------------------------------------------------------------------------------------------
+// The skin is kept in zones (coat, pale, deep, accent), so each can be any colour; the marks are drawn on the coat as it is seen, crisp at
+// any size; and the eyes are drawn where the skin says it is an eye, with lids that close.
+const VERTEX = /* glsl */ `attribute vec4 tone, zone, kind; varying vec4 vTone, vZone, vKind; varying vec3 vRest, vRestN;`;
+const MARKS = ['', 'spots', 'stripes', 'patches', 'freckles', 'dapples', 'swirls', 'stars', 'blossoms', 'moons', 'night'];
+const PAINT = /* glsl */ `varying vec4 vTone, vZone, vKind; varying vec3 vRest, vRestN;
+uniform vec3 uCoat, uPale, uDeep, uAccent, uEyes, uMarks; uniform float uMark, uLid, uSmile, uSlit, uFine, uShine, uSelf;
+vec2 famHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float famNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(famHash(i).x, famHash(i + vec2(1, 0)).x, f.x), mix(famHash(i + vec2(0, 1)).x, famHash(i + vec2(1, 1)).x, f.x), f.y); }
+float famHair(vec2 p) { vec2 q = p * vec2(uFine * 0.11, uFine); float near = 1.0 - smoothstep(0.35, 1.1, max(fwidth(q.x), fwidth(q.y))); return near <= 0.0 ? 0.0 : ((famNoise(q) - 0.5) * 0.62 + (famNoise(q * 2.1 + 7.0) - 0.5) * 0.38) * near; }
+float famStar(vec2 p, float r, float n, float deep) { float a = atan(p.x, p.y), k = abs(fract(a / 6.28318 * n + 0.5) - 0.5) * 2.0; return length(p) - r * mix(1.0, deep, k); }
+/** How much of the mark is here, 0 to 1. p: the skin laid flat, seen from its side, its top or its front. */
+float famMark(vec2 p, vec3 rest) {
+  float d = 9.0, edge = 0.06;
+  if (uMark < 0.5) return 0.0;
+  if (uMark < 1.5 || (uMark > 3.5 && uMark < 5.5) || uMark > 6.5) { // things strewn about, one to a small square
+    float fine = uMark < 1.5 ? 26.0 : uMark < 4.5 ? 58.0 : uMark < 5.5 ? 20.0 : uMark > 9.5 ? 34.0 : 21.0; vec2 q = p * fine, c = floor(q);
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+      vec2 o = c + vec2(i, j), h = famHash(o + 3.7), r = q - o - 0.5 - (h - 0.5) * 0.5; float big = 0.7 + 0.5 * h.x, a = h.y * 6.28; if (fract(h.x * 7.0 + h.y * 3.0) < (uMark > 6.5 ? 0.25 : 0.12)) continue; vec2 t = mat2(cos(a), -sin(a), sin(a), cos(a)) * r;
+      if (uMark < 1.5) d = min(d, length(r) - 0.25 * big); else if (uMark < 4.5) d = min(d, length(r) - 0.2 * big); else if (uMark < 5.5) d = min(d, abs(length(r) - 0.27 * big) - 0.085);
+      else if (uMark < 7.5) d = min(d, famStar(t * mat2(0.95, 0.31, -0.31, 0.95), 0.34 * big, 5.0, 0.45)); else if (uMark < 8.5) d = min(d, max(famStar(t, 0.34 * big, 5.0, 0.55), 0.075 - length(r))); else if (uMark < 9.5) d = min(d, max(length(t) - 0.31 * big, 0.25 * big - length(t - vec2(0.14, 0.05) * big))); else d = min(d, h.x > 0.7 ? famStar(t, 0.26, 4.0, 0.25) : length(r) - 0.09 * big);
+    }
+  } else if (uMark < 2.5) { float w = (famNoise(p * 16.0) - 0.5) * 0.9; d = 0.34 - abs(fract(rest.z * 19.0 + w + p.y * 2.0) - 0.5) * 1.0 - 0.02 - 0.2 * smoothstep(0.1, 0.9, abs(vRestN.y) * step(vRestN.y, 0.0)); d = abs(fract(rest.z * 19.0 + w + p.y * 2.0) - 0.5) - 0.17; }
+  else if (uMark < 3.5) { d = 0.56 - famNoise(p * 13.0 + vec2(rest.x > 0.0 ? 40.0 : 9.0, 3.0)) ; d *= 2.2; edge = 0.05; }
+  else { vec2 q = p * 15.0, c = floor(q); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 o = c + vec2(i, j), h = famHash(o + 1.3), r = q - o - 0.5 - (h - 0.5) * 0.3; float l = length(r), a = atan(r.y, r.x) * (h.x > 0.5 ? 1.0 : -1.0) + h.y * 6.28, s = fract(a / 6.28318 - l * 4.4); if (l < 0.43) d = min(d, abs(s - 0.5) * l * 1.5 + l * 0.05 - 0.055); } }
+  float w = max(edge, fwidth(d) * 1.2); return 1.0 - smoothstep(-w * 0.5, w * 0.5, d);
+}
+vec3 famLit = vec3(0.0); float famWet = 0.0;
+vec3 famPaint() {
+  if (vTone.a > 0.9) { // an eye: vTone is the way this point looks
+    vec3 n = normalize(vTone.rgb * 2.0 - 1.0); float a = length(n.xy), w = fwidth(a) * 1.2 + 0.01; famWet = 1.0;
+    float pupil = length(n.xy * vec2(1.0 + uSlit * 1.15, 1.0 - uSlit * 0.1)); vec3 iris = uEyes * (0.62 + 0.75 * smoothstep(0.25, -0.8, n.y)) * (0.9 + 0.2 * sin(atan(n.y, n.x) * 26.0) * smoothstep(0.35, 0.7, a));
+    vec3 c = mix(iris, vec3(0.018, 0.012, 0.014), 1.0 - smoothstep(0.58 - w, 0.58 + w, pupil)); c = mix(c, vec3(0.02, 0.012, 0.012), smoothstep(0.86 - w, 0.9 + w, a));
+    float l1 = 1.0 - smoothstep(0.2, 0.25 + w, length(n.xy - vec2(-0.3, 0.38))), l2 = 1.0 - smoothstep(0.09, 0.12 + w, length(n.xy - vec2(0.3, -0.28))); famLit = vec3(1.0, 0.98, 0.94) * max(l1 * 0.95, l2 * 0.55);
+    float top = mix(1.15, -0.16, uLid) - 0.12 * n.x * n.x, low = mix(-1.3, -0.12, max(uSmile * 0.92, uLid)) + (0.3 * uSmile) * (1.0 - n.x * n.x), lid = max(smoothstep(top - 0.03, top + 0.03, n.y), smoothstep(low + 0.03, low - 0.03, n.y)), line = max(smoothstep(0.1, 0.02, abs(n.y - top)) * step(0.02, uLid), smoothstep(0.1, 0.02, abs(n.y - low)) * step(0.02, max(uSmile, uLid)));
+    vec3 skin = mix(uCoat, uDeep, 0.12); c = mix(mix(c, skin, lid), vec3(0.03, 0.015, 0.015), line * 0.85); famLit *= (1.0 - lid) * (1.0 - line); famWet *= 1.0 - lid; return c;
+  }
+  vec3 n = normalize(vRestN), a = abs(n), p = vRest; float fixedPaint = max(0.0, 1.0 - dot(vZone, vec4(1.0)));
+  vec2 flatP = a.y > 0.72 ? vec2(p.x * 1.0, p.z) + 5.0 : a.z > 0.72 ? p.xy + 9.0 : vec2(p.z, p.y) + (p.x > 0.0 ? 0.0 : 17.0);
+  float m = famMark(flatP, p) * smoothstep(0.35, 0.8, vKind.y); vec3 coat = uCoat; if (uMark > 9.5) coat = mix(coat, uCoat * vec3(0.45, 0.45, 0.75) + vec3(0.01, 0.0, 0.05), vKind.y * smoothstep(0.3, 0.7, famNoise(flatP * 11.0)) * 0.9);
+  coat = mix(coat, uMarks, m); coat *= 0.9 + 0.2 * famNoise(p.zy * 24.0 + p.x * 9.0);
+  vec3 c = coat * vZone.x + uPale * vZone.y + uDeep * vZone.z + uAccent * vZone.w + pow(vTone.rgb, vec3(2.2)) * fixedPaint; c = min(c, vec3(0.92));
+  vec3 w = a * a * a; w /= w.x + w.y + w.z; float along = w.x * famHair(p.zy) + w.y * famHair(p.zx) + w.z * famHair(p.yx), down = w.x * famHair(p.yz) + w.y * famHair(p.zx) + w.z * famHair(p.yx);
+  c *= 1.0 + 0.5 * vKind.w * mix(along, down, vKind.x); famWet = vTone.a; famLit = uMarks * m * vZone.x * uShine * 0.85 + c * uSelf;
+  return c * mix(vec3(0.55, 0.45, 0.47), vec3(1.0), smoothstep(0.0, 0.85, vKind.z));
+}`;
+function coatFor(flat) {
+  const own = Object.fromEntries(['uCoat', 'uPale', 'uDeep', 'uAccent', 'uEyes', 'uMarks'].map((k) => [k, { value: new THREE.Color() }]));
+  for (const [k, v] of Object.entries({ uMark: 0, uLid: 0, uSmile: 0, uSlit: 0, uFine: 260, uShine: 0, uSelf: 0 })) own[k] = { value: v };
+  const m = flat ? new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, own);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERTEX).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTone = tone; vZone = zone; vKind = kind; vRest = position; vRestN = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PAINT);
+    s.fragmentShader = flat
+      ? s.fragmentShader.replace('#include <color_fragment>', 'vec3 famC = famPaint(), famN = normalize(vRestN); diffuseColor.rgb = famC * (min(1.0, 0.66 + 0.4 * max(0.0, dot(famN, vec3(0.3215, 0.8038, 0.5024)))) - 0.12 * smoothstep(-0.2, -0.7, famN.y)) + famLit;')
+      : s.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = famPaint();').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.18, famWet);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += famLit;');
+  };
+  m.customProgramCacheKey = () => (flat ? 'familiar flat' : 'familiar lit');
+  m.userData.own = own;
+  return m;
+}
+/** The flattening of a whole land (companion.js flatten) leaves these alone: they were made for it. */
+const mine = (root, flat) => root.traverse((o) => {
+  o.userData.familiar = true;
+  // (the painted lands draw their lines from the picture's alpha: a light laid over it must leave that as it is)
+  if (flat && o.material?.blending === THREE.AdditiveBlending) Object.assign(o.material, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+});
+
+// ---- how they move ---------------------------------------------------------------------------------------------------------------------------------
+const both = (f) => { f('L', 1, 0); f('R', -1, 1); }, wave = (t, p = 0) => Math.sin(t + p);
+const quick = (t, every, p, wide = 0.05) => { const f = (((t / every + p) % 1) + 1) % 1; return f < wide ? Math.sin((f / wide) * Math.PI) : 0; };
+const TRICK = { hop: 1.9, spin: 1.5, bow: 2.1, roll: 1.9, dance: 3.4, flip: 1.3, sparkle: 2.4 };
+
+/** Sets the bones for this moment. s: { t, step (how far it has walked, in strides), go (0 standing to 1 running), sit, look, up, joy, p }. */
+function pose(B, n, s) {
+  const { t, step, go, sit, look, up, joy, p } = s, a = step * TAU, set = (name, x = 0, y = 0, z = 0) => B[name]?.rotation.set(x, y, z), Y = (name, dy) => { const b = B[name]; if (b) b.position.y = b.userData.rest.y + dy; };
+  const breath = wave(t * 2.0, p), idle = 1 - go, about = clamp(look * 0.62 + idle * (0.3 * wave(t * 0.37, p * 3) * Math.abs(wave(t * 0.21, p)) + 0.07 * wave(t * 0.9, p)), -1, 1), tilt = idle * 0.16 * clamp(wave(t * 0.43, p) * 2.2 - 1.1, -0.2, 1) + joy * 0.16 * wave(t * 8);
+  if (n.flies) { // the butterfly
+    const beat = wave(t * (8 + 9 * go + 8 * joy)), open = 0.42 + beat * (0.62 + 0.15 * go);
+    both((S, k) => { set('wing' + S, 0, -k * 0.06 * beat, k * open); set('tip' + S, 0, 0, k * (open * 0.82 - 0.05)); set('ear' + S, 0.1 * wave(t * 1.7, k), 0, k * 0.08 * wave(t * 1.3, k)); });
+    set('body', 0.1 * beat * 0.3 + 0.22 * go, 0, 0.06 * wave(t * 1.1)); set('head', -0.15 * go, look * 0.5, tilt); set('tail0', 0.12 * wave(t * 1.9)); return;
+  }
+  if (n.slide) { // the snail
+    const pull = wave(a) * go; set('neck', 0.05 * wave(t * 0.8, p) - 0.16 * go + 0.1 * pull, about * 0.5); set('head', 0.06 * breath * 0.4, about * 0.5, tilt); B.body.scale.set(1, 1 - 0.05 * pull, 1 + 0.05 * pull); set('tail0', 0.05 * pull);
+    set('shell', 0.03 * wave(t * 0.9, p) + 0.05 * pull, 0, 0.03 * wave(t * 0.7, p) + 0.12 * joy * wave(t * 7)); both((S, k) => set('stalk' + S, 0.14 * wave(t * 1.1, k + p) - 0.5 * quick(t, 5.1, k * 0.2 + p, 0.12) + 0.2 * joy, 0, k * 0.14 * wave(t * 0.8, k * 2 + p))); return;
+  }
+  if (n.two) { // the owl and the duckling: a waddle, and wings
+    const sway = wave(a) * go; set('body', 0.06 * go + 0.5 * up, 0, 0.13 * sway + 0.07 * joy * wave(t * 9)); B.body.scale.set(1 + 0.014 * breath, 1, 1 + 0.014 * breath); Y('body', 0.012 * Math.abs(wave(a)) * go);
+    set('neck', 0.05 * breath * 0.4 - 0.3 * up, about * 0.4); set('head', -0.05 * go - (n.kind === 'owl' ? 0.35 * up : 0.1 * up) + 0.05 * wave(t * 0.8, p), about * (n.kind === 'owl' ? 1.25 : 0.7), -0.1 * sway + tilt * 1.3);
+    both((S, k, i) => { const lift = up ? 1.15 + 0.75 * wave(t * 11) : joy * (0.5 + 0.45 * wave(t * 21)) + 0.05 * Math.abs(wave(a)) * go + 0.22 * quick(t, 9, p, 0.05); set('wing' + S, 0, 0, k * lift); set('thigh' + S, up ? 0.9 : Math.sin(a + i * Math.PI) * 0.62 * go); Y('thigh' + S, up ? 0 : Math.max(0, Math.cos(a + i * Math.PI)) * 0.016 * go); set('ear' + S, 0, 0, k * 0.1 * wave(t * 1.3, p)); });
+    set('tail0', 0.2 * up, 0.5 * (quick(t, 4.3, p, 0.14) + joy * 0.6) * wave(t * 20)); return;
+  }
+  // on four legs: a walk that opens into a trot; sitting, the hind legs fold and the breast comes up
+  const S_ = ease(sit), run = clamp((go - 0.55) / 0.45), h = B.body.userData.rest.y, lean = -0.66 * S_ + 0.05 * run * wave(a * 2), low = -h * 0.2 * S_;
+  set('body', lean, 0.05 * wave(a) * go, 0.03 * wave(a) * go); Y('body', low + (0.008 * go + 0.012 * run) * Math.abs(wave(a, 0.6)) * (h / 0.17) + 0.0015 * breath + (up ? 0 : 0)); (B.chest ?? B.body).scale.set(1 + 0.014 * breath, 1 + 0.01 * breath, 1);
+  set('chest', 0.16 * S_ - 0.03 * run, 0, 0); set('neck', 0.3 * S_ + 0.06 * wave(a * 2, 1) * go + 0.1 * run + 0.02 * breath, about * 0.38); set('head', 0.2 * S_ - 0.1 * go * wave(a * 2, 1) * 0.5 - 0.06 * run + 0.05 * wave(t * 0.7, p) - 0.1 * joy, about * 0.62, tilt);
+  both((S, k, i) => {
+    const f = a + i * Math.PI, b = f + Math.PI * lerp(0.55, 1, run), swing = lerp(0.42, 0.66, run) * go, F = Math.sin(f) * swing, H = Math.sin(b) * swing, liftF = Math.max(0, Math.cos(f)) * go, liftH = Math.max(0, Math.cos(b)) * go;
+    set('arm' + S, F - 0.3 * liftF + 0.5 * S_ + (up ? 0.5 + 0.1 * wave(t * 3, k) : 0), 0, k * 0.03 * S_); set('fore' + S, 0.85 * liftF * (0.7 + 0.5 * run) + (up ? 0.5 : 0));
+    set('thigh' + S, H - 0.2 * liftH - 0.62 * S_ + (up ? 0.5 + 0.1 * wave(t * 3, k + 1) : 0), k * 0.2 * S_, k * 0.1 * S_); set('hock' + S, 0.7 * liftH + 1.28 * S_ + (up ? 0.3 : 0)); Y('thigh' + S, 0);
+    set('ear' + S, -0.1 * go - 0.35 * run * (n.kind === 'fawn' ? 0 : 1) + 0.1 * joy, k * (0.45 * quick(t, 4.3, p + k * 0.21, 0.07) + 0.07 * wave(t * 0.8, k + p)), k * (0.06 * wave(t * 0.9, p) - (n.kind === 'fawn' ? 0.22 * run : 0)));
+    if (B['wing' + S]) { const beat = wave(t * (up ? 9 : 1.3)), w = up ? 0.55 * beat - 0.5 : joy ? 0.35 * wave(t * 16) - 0.1 : 0.05 * beat + 0.38 * (1 - 0.3 * go); set('wing' + S, 0, k * (up ? 0 : 0.25), k * w * (up ? -1 : 1)); set('tip' + S, 0, k * (up ? 0 : 0.35), k * (up ? 0.35 * wave(t * 9, -0.9) : 0.3)); }
+  });
+  for (let i = 0; i < 4; i++) { const q = B['tail' + i]; if (!q) break; const lag = i * 0.75; set('tail' + i, (i === 0 ? 0.62 * S_ + (up ? 0.3 : 0) : -0.02 * S_) + idle * 0.06 * wave(t * 1.0, p - lag) - 0.1 * run * (i === 0 ? 1 : 0.4), (i ? 0.7 : 0.9) * (idle * 0.16 * wave(t * 1.2, p - lag) + joy * 0.35 * wave(t * 13, -lag) + 0.13 * wave(a, -lag) * go) + (n.kind === 'dragon' ? 0.28 * S_ : n.kind === 'fox' ? 0.24 * S_ : 0), 0); }
+}
+
+export function makeFamiliar(kind, { style = null, flat = false, fine = 1, still = false } = {}) {
+  const known = FAMILIAR_KINDS.includes(kind), object = new THREE.Group(), stage = new THREE.Group(), coat = known ? coatFor(!!flat) : null, own = coat?.userData.own;
+  object.add(stage);
+  // a pool of soft light on the ground under it
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow(V(), 1, '#ffffff', 1).material.map, color: '#ffe2a0', transparent: true, opacity: flat ? 0.22 : 0.3, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); halo.position.y = 0.012; mine(halo, flat); object.add(halo);
+  let look = fullStyle(kind, style), shape = null, B = null, worn = [], aura = null, sparks = null, gone = false, meshes = [];
+  const wisp = new THREE.Group(), spark = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 1), new THREE.MeshBasicMaterial({ color: '#fff0c0', toneMapped: false })); wisp.add(spark); spark.add(glow(V(0, 0, 0), 0.6, '#ffd98a', 0.55)); wisp.position.y = 0.22; stage.add(wisp); mine(wisp, flat);
+
+  function paint() {
+    if (!own) return;
+    for (const [u, k] of [['uCoat', 'coat'], ['uPale', 'pale'], ['uDeep', 'deep'], ['uAccent', 'accent'], ['uEyes', 'eyes'], ['uMarks', 'markColor']]) own[u].value.set(look[k]);
+    own.uMark.value = Math.max(0, MARKS.indexOf(look.mark)); own.uShine.value = look.shine ? 1 : 0; own.uSelf.value = KINDS[kind].glow ? 0.16 : 0; own.uFine.value = kind === 'snail' || kind === 'dragon' ? 90 : 300;
+    halo.material.color.set(KINDS[kind].glow ?? '#ffe2a0'); object.userData.size = (SIZES.find(([id]) => id === look.size) ?? SIZES[1])[2]; stage.scale.setScalar(object.userData.size);
+  }
+  const drop = (o) => o.traverse((m) => { m.geometry?.dispose?.(); if (m.material && m.material !== coat) m.material.dispose?.(); });
+  let wore = '';
+  function wear() {
+    if (!shape) return;
+    const now = JSON.stringify(['hat', 'hatColor', 'hatSecond', 'neck', 'neckColor', 'neckSecond', 'back', 'backColor', 'backSecond', 'aura', 'auraColor'].map((k) => look[k]));
+    if (now === wore) return; wore = now;
+    for (const w of worn) { w.holder.removeFromParent(); drop(w.holder); } worn = [];
+    for (const part of ['neck', 'back', 'hat']) {
+      if (!look[part]) continue;
+      const w = makeWorn(part, look[part], shape.note, [look[part + 'Color'], look[part + 'Second']], !!flat); if (!w) continue;
+      const bone = B[w.bone] ?? B.body, at = shape.bones.find(([n]) => n === (B[w.bone] ? w.bone : 'body'))[2], holder = new THREE.Group(); holder.position.set(-at[0], -at[1], -at[2]); holder.add(w.object); mine(holder, flat); bone.add(holder); worn.push({ ...w, holder });
+    }
+    // (a big hat goes over the ears: they are tucked down a little)
+    if (aura) { aura.object.removeFromParent(); drop(aura.object); aura = null; }
+    if (look.aura) { aura = makeAura(look.aura, look.auraColor, shape.note.high ? 0.5 : shape.note.crown[1] + 0.05); mine(aura.object, flat); stage.add(aura.object); aura.update(t); }
+  }
+  function build(s) {
+    if (gone) return;
+    shape = s; B = {};
+    const list = s.bones.map(([n, parent, at]) => { const b = new THREE.Bone(), up = parent < 0 ? [0, 0, 0] : s.bones[parent][2]; b.position.set(at[0] - up[0], at[1] - up[1], at[2] - up[2]); b.name = n; b.userData.rest = b.position.clone(); B[n] = b; return b; });
+    s.bones.forEach(([, parent], i) => (parent < 0 ? body : list[parent]).add(list[i])); body.updateMatrixWorld(true);
+    const skeleton = new THREE.Skeleton(list, s.bones.map(([, , at]) => new THREE.Matrix4().makeTranslation(-at[0], -at[1], -at[2])));
+    for (const g of fine >= 1 && s.tufts ? [s.near, s.tufts] : [fine >= 1 ? s.near : s.far]) { const m = new THREE.SkinnedMesh(g, coat); m.bind(skeleton, new THREE.Matrix4()); m.boundingBox = g.boundingBox; m.boundingSphere = g.boundingSphere; m.frustumCulled = false; m.castShadow = !flat && g !== s.tufts; m.receiveShadow = !flat; body.add(m); meshes.push(m); }
+    own.uSlit.value = s.note.slit ?? 0; s.note.kind = kind;
+    wisp.removeFromParent(); stage.add(body); mine(body, flat); wear(); rest.sit = 0; life(0, 0, {});
+  }
+  const body = new THREE.Group(), rest = { sit: 0, go: 0, look: 0, up: 0, joy: 0, step: 0, still: 0 }, p = (kind.charCodeAt(0) || 1) * 0.37 + (kind.length || 1);
+  const was = V(NaN, 0, 0), now = V(0, 0, 0);
+  let t = calm || still ? 1.3 : Math.random() * 20, trick = '', called = 0, first = true;
+  paint();
+
+  function life(dt, turn, how) {
+    // how fast it is being carried along, felt from its place in the world
+    let pace = how.pace;
+    if (pace === undefined) { object.getWorldPosition(now); const d = Number.isNaN(was.x) ? 0 : Math.hypot(now.x - was.x, now.z - was.z); was.copy(now); object.getWorldScale(size); pace = dt > 0 && d / dt < 20 ? d / dt / Math.max(0.05, size.x) : 0; } else pace /= Math.max(0.05, object.scale.x);
+    pace /= object.userData.size || 1;
+    const n = shape?.note, slow = Math.min(1, dt * 7), stride = n?.stride ?? 0.15, go = clamp(pace < 0.03 ? 0 : 0.35 + (pace / (stride * 9)) * 0.65);
+    rest.go += (go - rest.go) * slow; if (rest.go < 0.004) rest.go = 0;
+    rest.step += Math.min(3.4 * dt, (pace * dt) / (stride * lerp(1, 1.9, clamp(rest.go * 1.4 - 0.6)))) || 0;
+    rest.look += (turn - rest.look) * Math.min(1, dt * 3); rest.up += ((how.up ? 1 : 0) - rest.up) * Math.min(1, dt * 5);
+    called = Math.max(0, called - dt); const T = TRICK[trick] ?? 1.9, f = called > 0 ? 1 - called / T : 0, happy = called > 0 ? Math.min(1, f * 7, called * 4) : 0; rest.joy += (happy - rest.joy) * Math.min(1, dt * 12);
+    rest.still = go > 0 || called > 0 || how.up ? 0 : rest.still + dt;
+    const sits = n && !n.two && !n.flies && !n.slide && kind !== 'fawn' && kind !== 'hedgehog' && (how.sit ?? (rest.still > 5 && Math.sin(t * 0.13 + p) > -0.55)); rest.sit += ((sits ? 1 : 0) - rest.sit) * Math.min(1, dt * (sits ? 2.6 : 6));
+    if (!shape) { wisp.position.set(Math.sin(t * 0.5) * 0.06, 0.24 + Math.sin(t * 1.3) * 0.04 + (called > 0 ? Math.abs(Math.sin(t * 6)) * 0.1 : 0), Math.cos(t * 0.4) * 0.05); return; }
+    pose(B, n, { t, p, step: rest.step, go: rest.go, sit: rest.sit, look: rest.look, up: rest.up > 0.5 ? rest.up : 0, joy: rest.joy });
+    // a blink, now and then two; eyes that smile when it is called
+    own.uLid.value = Math.max(quick(t, 4.1, p, 0.045), quick(t, 9.7, p * 2, 0.03)); own.uSmile.value = clamp(rest.joy * 1.2 - 0.1);
+    // the trick
+    body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); const arc = Math.sin(Math.PI * f), h = (n.crown[1] + (n.high ?? 0) * 0) * 0.5;
+    if (n.flies) body.position.set(Math.sin(t * 0.5) * 0.04, Math.sin(t * 1.3) * 0.035 + 0.012 * Math.sin(t * 8), Math.cos(t * 0.4) * 0.04);
+    if (called > 0 && !calm) {
+      if (trick === 'hop' || trick === 'sparkle') { body.position.y += Math.abs(Math.sin(f * Math.PI * (trick === 'hop' ? 4 : 2))) * (trick === 'hop' ? 0.1 : 0.15) * (1 - f * 0.4); body.rotation.y = Math.sin(f * TAU) * 0.35; }
+      else if (trick === 'spin') { body.rotation.y = ease(f) * TAU * 2; body.position.y += arc * 0.07; }
+      else if (trick === 'bow') { const k = ease(Math.min(1, f * 3.2)) * ease(Math.min(1, (1 - f) * 3.2)); if (n.two || n.slide || n.flies) body.rotation.x = 0.42 * k; else { B.body.rotation.x += 0.42 * k; B.body.position.y -= 0.035 * k; both((S) => { B['arm' + S].rotation.x -= 1.2 * k; B['fore' + S].rotation.x += 0.35 * k; B['thigh' + S].rotation.x -= 0.42 * k; }); B.neck.rotation.x -= 0.4 * k; } }
+      else if (trick === 'roll') { const q = ease(f) * TAU; body.rotation.z = q; body.position.set(-Math.sin(q) * h * 0.9 - 0, h * (1 - Math.cos(q)) * 0.62, 0); }
+      else if (trick === 'flip') { const q = ease(clamp(f * 1.15 - 0.08)) * -TAU; body.rotation.x = q; const y = h + arc * 0.42; body.position.set(0, y - h * Math.cos(q), -h * Math.sin(q)); }
+      else if (trick === 'dance') { const q = f * TAU * 4; body.position.set(Math.sin(q * 0.5) * 0.06, Math.abs(Math.sin(q)) * 0.045, 0); body.rotation.set(0, Math.sin(q * 0.5) * 0.5, Math.sin(q) * 0.13); }
+    }
+    if (trick === 'sparkle' || sparks) { if (!sparks) { sparks = makeAura('sparkle', look.auraColor === '#ffffff' ? '#ffe9a8' : look.auraColor, n.crown[1]); mine(sparks.object, flat); stage.add(sparks.object); } sparks.update(t, called > 0 && trick === 'sparkle' ? f : null); }
+    aura?.update(t);
+    for (const w of worn) if (w.flutter) { const [k, fast] = w.flutter; w.object.children[0].rotation.set(0, 0, 0); w.object.children[0].scale.x = 1 - k * (0.5 + 0.5 * Math.sin(t * (rest.up > 0.5 || rest.joy > 0.3 ? fast * 2.4 : fast * 0.35))); }
+  }
+  const size = V(1, 1, 1);
+  const api = {
+    object, kind: known ? kind : 'wisp', get style() { return look; },
+    ready: known ? shapeOf(kind).then(build).catch((e) => { console.warn('familiar', e); }).then(() => api) : Promise.resolve(null),
+    update(dt, turn = 0, how = {}) {
+      if (gone) return;
+      if (calm) { rest.look = turn; life(0, turn, { ...how, pace: 0, sit: how.sit ?? false }); return; } // (held still for those who ask for calm)
+      if (first) { first = false; rest.look = turn; }
+      t += dt; life(dt, turn, how);
+    },
+    /** A small trick, its own or the one named. */
+    call(which) { if (calm) return; trick = TRICK[which] ? which : look.trick || 'hop'; called = TRICK[trick]; },
+    /** Puts on another look (its kind stays). */
+    dress(next) { look = fullStyle(kind, next); paint(); wear(); if (sparks) { sparks.object.removeFromParent(); drop(sparks.object); sparks = null; } },
+    /** Where its head, neck and back are, for taking its picture. */
+    get note() { return shape?.note; },
+    get tall() { return (shape ? shape.note.crown[1] + 0.08 : 0.4) * (object.userData.size || 1); },
+    dispose() { gone = true; object.removeFromParent(); for (const w of worn) drop(w.holder); if (aura) drop(aura.object); if (sparks) drop(sparks.object); coat?.dispose(); halo.geometry.dispose(); halo.material.dispose(); },
+  };
+  return api;
+}

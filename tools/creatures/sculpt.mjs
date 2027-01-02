@@ -115,7 +115,7 @@ export function curve(P) {
  */
 export function finish(clay, { boxes, soft, paint, tufts = 0, long = 0.03, broad = 0.006, lift = 0.25, reach = 0.08, seed = 1 }) {
   const skin = { p: [], n: [], c: [], k: [], w: [], i: [] }, coat = { p: [], n: [], c: [], k: [], w: [], i: [] };
-  const put = (o, p, n, q, ao, w) => { o.p.push(p); o.n.push(n); o.c.push([...q.c.map((v) => clamp(v)), q.gloss ?? 0]); o.k.push([q.leg ?? 0, q.tint ?? 1, ao, q.fur > 0 ? 1 : 0]); o.w.push(w); return o.p.length - 1; };
+  const put = (o, p, n, q, ao, w) => { if (q.z) { (o.z ??= []).push(q.z); (o.l ??= []).push([...q.look, 0]); } o.p.push(p); o.n.push(n); o.c.push([...q.c.map((v) => clamp(v)), q.gloss ?? 0]); o.k.push([q.leg ?? 0, q.tint ?? 1, ao, q.fur > 0 ? 1 : 0]); o.w.push(w); return o.p.length - 1; };
   const tris = []; let area = 0;
   for (const [box, cell] of boxes) {
     const { pts, idx } = clay.net(box, cell), base = skin.p.length;
@@ -130,7 +130,7 @@ export function finish(clay, { boxes, soft, paint, tufts = 0, long = 0.03, broad
     let way = sub(q.way, mul(n, dot(q.way, n))); if (len(way) < 0.05) continue; way = unit(way);
     const side = cross(n, way), turn = (r() - 0.5) * 0.7; way = unit(add(way, side, turn)); const s = unit(cross(n, way)), L = long * q.fur * (0.6 + 0.8 * r()), W = broad * (0.7 + 0.6 * r()) * Math.min(1.4, 0.5 + q.fur * 0.5), up = lift * (0.6 + r() * 0.8);
     const ao = clay.open(p, n, reach), w = clay.weights(p, soft), v0 = 0.9 + 0.2 * r(), tone = (f) => ({ ...q, c: q.c.map((x) => x * f * v0) }), N = (e) => unit(add(n, s, e)), base = add(p, n, -0.0015);
-    const i0 = put(coat, add(base, s, -W / 2), N(-0.35), tone(0.93), ao, w), i1 = put(coat, add(base, s, W / 2), N(0.35), tone(0.93), ao, w), tip = add(add(p, way, L), n, L * up), i2 = put(coat, tip, unit(add(n, way, 0.25)), tone(1.07), Math.min(1, ao + 0.12), w);
+    const i0 = put(coat, add(base, s, -W / 2), N(-0.35), tone(0.93), ao, w), i1 = put(coat, add(base, s, W / 2), N(0.35), tone(0.93), ao, w), tip = add(add(p, way, L), n, L * up), i2 = put(coat, tip, unit(add(n, way, 0.25)), q.tip ? { ...tone(1.07), z: q.tip } : tone(1.07), Math.min(1, ao + 0.12), w);
     coat.i.push(i0, i2, i1);
   }
   for (const o of clay.extra) {

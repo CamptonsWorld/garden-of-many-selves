@@ -7,6 +7,7 @@
 // type it); walking together and Garden Chat (world/src/together/) send only the public card below, signed with that key
 // so nobody else can use the same Garden ID. Profiles made before Dec 2026 hold nine garden words instead, and still work.
 import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
+import { KINDS, packStyle } from '../../world/src/places/familiar-kinds.js';
 import { WORDS, PLANTS, CREATURES } from './garden-words.js';
 
 const KEY = 'garden-profile-v1', CHARACTER = 'garden-character-v1';
@@ -274,6 +275,9 @@ export function figureOf(card) {
   return out;
 }
 
+/** A familiar's look in a few letters, for those you walk with; '' for one that wears what its kind is born with. */
+const famOf = (kind, style) => (KINDS[kind] && style && typeof style === 'object' ? packStyle(kind, style) : '');
+
 /** What walking together and the chat show of you: your profile, and of the character sheet only what you ticked. */
 export function publicCard() {
   const p = profile();
@@ -298,6 +302,8 @@ export function publicCard() {
   if (s.familiar) {
     const f = c.familiar && typeof c.familiar === 'object' ? c.familiar : {};
     const fam = { kind: /^[a-z-]{2,20}$/.test(f.kind || '') ? f.kind : '', name: txt(f.name, 38) || txt(c.guide, 38), color: HEX.test(f.color || '') ? f.color : '' };
+    const look = famOf(fam.kind, f.style);
+    if (look) fam.style = look;
     if (fam.kind || fam.name) out.familiar = fam;
   }
   const atlas = {};
@@ -540,7 +546,7 @@ const LABELS = {
   'garden-intention-plots-v1': 'Intentions', 'garden-personal-quests-v1': 'Personal quests', 'garden-star-observations-v1': 'Star notes',
   'garden-character-v1': 'My character', 'garden-invitations-v1': 'Invitations',
 };
-const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1', DEN, DEN_PICTURE, 'garden-den-met-v1', SHIP, SHIP_PICTURE, 'garden-ship-met-v1', 'garden-ship-kept-v1', 'garden-den-kept-v1', 'garden-den-sets-v1', 'garden-den-pictures-v1', 'garden-den-lately-v1', 'garden-den-neat-v1', 'garden-coins-v1', 'garden-trades-v1']);
+const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1', DEN, DEN_PICTURE, 'garden-den-met-v1', SHIP, SHIP_PICTURE, 'garden-ship-met-v1', 'garden-ship-kept-v1', 'garden-den-kept-v1', 'garden-den-sets-v1', 'garden-den-pictures-v1', 'garden-den-lately-v1', 'garden-den-neat-v1', 'garden-coins-v1', 'garden-trades-v1', 'garden-familiar-mind-v1']);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nice = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v);

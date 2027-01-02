@@ -387,7 +387,20 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
 - `world/src/garden/wild.js`: `loadWild(names)` gives a maker of creatures with bones, `stir()` sets how one stands or moves at a moment, and
   `loadFairies(list)` draws all the fairies at once. Each creature has a full figure for up close and a light one for further off; phones leave
   out the tufts of the coat. If a file doesn't arrive, the place opens without them.
-- `world/src/garden/critters.js` is the older, flat-faced set. The familiars and the Wardrobe still use its tools, and `world/meadow.html` its animals.
+- `world/src/garden/critters.js` is the older, flat-faced set. The Wardrobe still uses its tools, and `world/meadow.html` its animals.
+
+## Familiars
+- **Shape**: `tools/creatures/familiars.mjs` (baked with the wild ones, above). **Colours, marks, things to wear, prices**: `world/src/places/familiar-kinds.js`; the things are
+  modelled in `familiar-wear.js`. `familiar.js` `makeFamiliar(kind, { style, flat })` is the one everything uses; `companion.js` walks it beside someone. A place without lamps
+  passes `flat: true`; a round one passes `world` and `wear` (see `world/src/lull/main.js`).
+- **Kept** in `familiar` of `garden-character-v1`: `style`, `nature`, `looks`. Write it with `GardenCharacter.write({ familiar })`, which merges. Friends get the style as 49 letters
+  on the card (`packStyle`), checked by the room server.
+- **To add a thing to wear**: a line in `PARTS` (`familiar-kinds.js`), a maker in `familiar-wear.js`. Never reorder a list: the letters on the card count places in it, so add at the end.
+- **Its AI**: `ui/familiar-mind.js` has who can answer, prices, keys, the words each AI is told, and `ask()`. `familiar-ai.js` is the guide, `hearth.js` the talk. Only lines written while an AI was
+  answering (`ai: true` in `garden-hearth-v1`) are ever sent. Keys: sealed by a WebCrypto key that can't be read out (IndexedDB `garden-familiar-keys`), kept for the visit in sessionStorage or
+  until forgotten; never localStorage, never a server of ours. Both pages list in their `Content-Security-Policy` the only addresses they may reach: a new company goes there too.
+- **Why no “Sign in with Claude” or ChatGPT plan**: Anthropic doesn't allow other sites to use its plans, and OpenAI only does for apps it has approved. A Gemini key isn't offered because
+  Google's terms for it exclude consumer use; Gemini is there through OpenRouter and through the letter.
 
 ## The Crossing (`world/crossing.html`)
 - Plain three.js with its own finish (`world/src/crossing/picture.js`): the near scene is drawn with an alpha into a half-float picture, the sky or a film stands behind it untouched, then bloom and tone.

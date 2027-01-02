@@ -1,5 +1,17 @@
 # State of the Garden
 
+**2 Jan 2027 · Familiars, finished (on `dev`, not live).** Asked for by the team: familiars up to the standard of the characters, things to earn for them,
+and an easy way to choose and switch the AI they talk through.
+- **Nine new familiars**, resculpted smooth with fur, feathers and bones of their own (`world/creatures/fam-*.bin`, made by `tools/creatures`). The same one walks with its person
+  in the 3D Garden, the den, the Mirror Bower, beside friends and on Lull.
+- **`world/familiar-look.html`** dresses them: colours, marks, hats, things for the neck and back, and small magic. Some are free, the rest cost gold coins. No second shop and no money.
+- **`familiar-ai.html`** is a guide for each way to talk: the app someone already has (a letter to paste), Claude or OpenAI with the person's own key, OpenRouter's sign-in, an AI on
+  their own computer (Ollama), or an invited agent. **No AI is the start**, and the familiar is whole without one. At the hearth one press changes who answers; name, look and notes stay.
+- **The Garden pays for none of it and never sees a key or a word.** A chosen AI company does see what is written at the hearth, so each asks for a yes first and `privacy.html` says it.
+- **Not yet tried with real keys**: the answers were made up in the tests (Anthropic's address was seen to accept a browser). Try each once with a real account before this goes live.
+  Prices and plan rules were read on 2 Jan 2027 and are in one place, `ui/familiar-mind.js`. Not yet tried: a real phone, Safari.
+- Friends see how a familiar is dressed once the room server is deployed, which a merge to `main` does; until then they see its own colours.
+
 **2 Jan 2027 · The Crossing, the flight to Lull (on `dev`, not live).** Asked for by the team: a cinematic, hands-on way into the Cosmic Compass.
 - **`world/crossing.html`**, from the telescope in the 3D Star Observatory: your own figure at the wheel of your ship, up from the Great Tree, the Garden as a planet, then a point of light that
   grows into a line, a sheet, space, time, many paths and a galaxy, and down to Lull. About three minutes by itself; every stop can be touched. It ends at `lull.html?via=crossing`.
@@ -360,6 +372,7 @@ team's private documents.
 | **Take part and the desk** | The form, the pages that explain the work, privacy; the team's private dashboard | `take-part.*`, `join-in.*`, `projects.html`, `privacy.html`, `{ways,projects,desk}-data.js`, `moderator.*`, `server/src/care.js`, `desk/`, `.github/workflows/desk.yml` | `desk/README.md` |
 | **The Garden Party** | Groups at the fire: voice, seats, shared notes, timer, invites | `gather.{html,js,css}`, `world/src/together/{voice,fireside}.js`, `world/src/places/campfire-scene.js`, the group parts of `server/src/index.js` | TECHNICAL "The Garden Party" |
 | **The Forum** | Topics and answers that stay, reports and the keepers' page | `forum.*`, `forum-data.js` (the areas and the house rules), `server/src/forum.js` | `server/README.md`, TECHNICAL "The Forum" |
+| **Familiars' looks and their AI** | The nine familiars, their dressing page, choosing the AI one talks through | `world/src/places/familiar*.js`, `world/familiar-look.*`, `tools/creatures/familiars.mjs`, `familiar-ai.*`, `ui/familiar-mind.js` | TECHNICAL "Familiars", `docs/DEN-AND-COINS.md` |
 | **AI familiars** | People's own AI agents, bonded and labelled "AI · familiar of X" | `familiar.*`, `familiars/`, `tools/familiar/`, the bond in `server/src/index.js` | `familiars/README.md` |
 | **Garden Bell and hearth** | Opt-in dawn/dusk/chat/friend notifications, Add to Home Screen, the familiar's hearth chat | `ui/garden-bell.js`, `sw.js`, `manifest.webmanifest`, `hearth.*`, `garden-news.json`, `server/src/bell.js` | `server/README.md` |
 | **Docs** | Mission, characters, prompts, website ideas, this page | `docs/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | `docs/README.md` |
@@ -391,7 +404,7 @@ something visitors would care about goes live.
 Wardrobe `avatar`/`looks`/`walker`) · `garden-daily-tending-v1` · `garden-tending-view-v1` · `atlas-reflection-pool-v1` ·
 `garden-flower-keepsakes-v1` · `garden-flower-draft-v1` · `garden-intention-plots-v1` · `garden-personal-quests-v1` ·
 `garden-star-observations-v1` · `garden-visited-places-v1` · `garden-invitations-v1` · `garden-friends-v1` · `garden-lanterns-v1` ·
-`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-hearth-v1` · `garden-bell-v1` ·
+`garden-chat-v1` · `garden-chat-seen-v1` (when you last looked at the main chat) · `garden-forum-v1` (topics you follow, unfinished posts) · `garden-together-v1` · `garden-familiars-v1` · `garden-familiar-mind-v1` (which AI the familiar uses and the notes it may keep; never a key) · `garden-hearth-v1` · `garden-bell-v1` ·
 `garden-first-steps-v1` · `garden-welcome-v1` · `garden-sound-v2` · `garden-last-saved-v1` ·
 `garden-cottage-water-feature-v1` · `garden-lull-v1` · `garden-crossing-v1` · `garden-den-v1` · `garden-den-picture-v1` · `garden-den-met-v1` · `garden-den-kept-v1` · `garden-den-sets-v1` · `garden-den-pictures-v1` · `garden-den-lately-v1` · `garden-den-neat-v1` · `garden-ship-v1` · `garden-ship-picture-v1` · `garden-ship-kept-v1` · `garden-ship-met-v1` · `garden-coins-v1` · `garden-trades-v1` (trading tables still open) · `garden-take-part-v1` (private keys to the forms someone sent). (`garden-storybook-v1` only remembers that this browser has read the opening and met the
 Atlas; it stays out of the Garden file.) **Save my Garden file** (`GardenProfile.exportAll`) carries them; dropping the
