@@ -1,5 +1,10 @@
 # State of the Garden
 
+**2 Jan 2027 · A test site for the team (follows `dev`).** Asked for by the team: everything on `dev`, to try on their own phones and computers before a release.
+- **https://garden-test.lensdesktop.workers.dev**, put up again by itself after every change to `dev`. Its rooms, desk and storage are its own; nothing there reaches the live Garden.
+- Each page has a red *Test site* mark. It asks for a password once the secret `TEST_SITE_PASSWORD` is set. How it works: `tools/test-site/README.md`.
+- A new live address or server must get a line in `tools/test-site/build.mjs`, which stops if one is left unchanged.
+
 **2 Jan 2027 · Familiars, finished (on `dev`, not live).** Asked for by the team: familiars up to the standard of the characters, things to earn for them,
 and an easy way to choose and switch the AI they talk through.
 - **Nine new familiars**, resculpted smooth with fur, feathers and bones of their own (`world/creatures/fam-*.bin`, made by `tools/creatures`). The same one walks with its person
