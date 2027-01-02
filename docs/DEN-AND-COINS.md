@@ -83,6 +83,20 @@ many copies as wanted. Locked things can be tried in place first.
 - **What it can't promise.** What someone owns is kept in their own browser, and the server takes their word for it. Opening an old Garden file, or using one Garden in two browsers,
   can bring back something given away. That is fine for play coins and is a reason never to let coins or things be worth money.
 
+## Your ship
+
+**2 Jan 2027 (on `dev`, not live).** Asked for by the team: a spacecraft everyone can customize, big enough to walk about in, to the den's level.
+
+- **One engine, two homes.** `world/ship.html` has `data-site="ship"`; `world/src/den/site.js` is the switch and `den/place.js` picks the den's homes and land or the ship's
+  hulls and sky. Placing, painting, walking, buying, photos and links are the same code, so a change to them reaches both: **check both pages.** The den's words become the ship's in `den/words.js`.
+- **What differs:** the basket's Home and Garden parts are **Ship** (hull, size, decks, rooms, wings, drive, figurehead, colours, floors) and **View** (eight views, light, drifts, sound).
+  The **wheel** sets a course and the **hatch** leads out. Seen from outside, the near walls are let down; **From outside** puts the roof on.
+- **The files:** `world/src/ship/hulls.js` (the eight hulls, from `{ A, B, bow, stern, top ... }`), `skin.js` (walls with window holes), `aboard.js` (what is solid, which walls show), `bridge.js`
+  (Ship, View, wheel, hatch), `space.js` (views), `parked.js` and `helm.js` (the ship outside, for Lull and the crossing), `den/aboard.js` (its furniture, which the den has too).
+- **Coins:** furniture is owned once for both. Hulls, sizes, wings and views are bought as `ship-<kind>-<id>`, and are never traded.
+- **Saved** in `garden-ship-v1` (with `-picture-`, `-kept-` and `-met-`), and carried in the Garden file. A ship link carries a version of its own; old den links still open.
+- **To add a hull or a view:** add it at the end of its list (links count on the order), then `node tools/den/thumbs.mjs ships`.
+
 ## How it is built
 
 | File | What |
