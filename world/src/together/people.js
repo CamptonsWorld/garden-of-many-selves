@@ -148,7 +148,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     const p = { s, pub, card, target: at ? { go: [0, 0, 0], spin: 0, ...at } : null, pos: new THREE.Vector3(), yaw: 0, anim: 'idle', playing: 'idle', gesture: null, ready: false };
     people.set(s, p);
     p.tag = tag(p); paintTag(p);
-    p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' });
+    p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' }, { flat });
     scene.add(p.familiar.group);
     if (at?.p) { p.pos.fromArray(at.p); p.yaw = at.r || 0; }
     await dress(p);
@@ -162,7 +162,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       p.card = card; paintTag(p);
       if (p.ready) dress(p);
       if (dyed && p.mat) { p.mat.uniforms.uCloth.value.copy(cloakOf(card) ? cloakDye(cloakOf(card)) : new THREE.Vector3(1, 1, 1)); if (card.look?.hair) { const c = linear(card.look.hair); p.mat.uniforms.uHair.value.set(c.r, c.g, c.b); p.mat.uniforms.uHairMix.value = 0.85; } else p.mat.uniforms.uHairMix.value = 0; }
-      if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }); scene.add(p.familiar.group); }
+      if (fam) { scene.remove(p.familiar.group); p.familiar.dispose(); p.familiar = createFamiliar(card.familiar || { kind: 'wisp' }, { flat }); scene.add(p.familiar.group); }
     }
     if (at) {
       // (in the air someone covers metres between two words from the room: how fast they go and turn says where they are meanwhile)
@@ -205,7 +205,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
         p.anim = t.a;
       }
       const flying = p.anim === 'fly', moving = flying || p.anim === 'walk' || p.anim === 'run';
-      p.familiar.update(dt, p.pos, p.yaw, moving);
+      p.familiar.update(dt, p.pos, p.yaw, moving, flying);
       if (!p.body) { continue; }
       // the clip under everything
       const want = p.anim === 'run' ? 'run' : p.anim === 'walk' ? 'walk' : p.anim === 'jump' || flying ? 'jump' : 'idle';

@@ -7,6 +7,7 @@
 // type it); walking together and Garden Chat (world/src/together/) send only the public card below, signed with that key
 // so nobody else can use the same Garden ID. Profiles made before Dec 2026 hold nine garden words instead, and still work.
 import { getPublicKeyAsync, signAsync } from '../../vendor/noble-ed25519.js';
+import { KINDS, packStyle } from '../../world/src/places/familiar-kinds.js';
 import { WORDS, PLANTS, CREATURES } from './garden-words.js';
 
 const KEY = 'garden-profile-v1', CHARACTER = 'garden-character-v1';
@@ -274,6 +275,9 @@ export function figureOf(card) {
   return out;
 }
 
+/** A familiar's look in a few letters, for those you walk with; '' for one that wears what its kind is born with. */
+const famOf = (kind, style) => (KINDS[kind] && style && typeof style === 'object' ? packStyle(kind, style) : '');
+
 /** What walking together and the chat show of you: your profile, and of the character sheet only what you ticked. */
 export function publicCard() {
   const p = profile();
@@ -298,6 +302,8 @@ export function publicCard() {
   if (s.familiar) {
     const f = c.familiar && typeof c.familiar === 'object' ? c.familiar : {};
     const fam = { kind: /^[a-z-]{2,20}$/.test(f.kind || '') ? f.kind : '', name: txt(f.name, 38) || txt(c.guide, 38), color: HEX.test(f.color || '') ? f.color : '' };
+    const look = famOf(fam.kind, f.style);
+    if (look) fam.style = look;
     if (fam.kind || fam.name) out.familiar = fam;
   }
   const atlas = {};

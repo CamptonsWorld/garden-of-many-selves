@@ -9,6 +9,7 @@
 //     style    its look (familiar-kinds.js fullStyle); left out, the kind's own
 //     flat     true for a land painted in plain colour with no lamps; or a function (normal) => light 0 to 1
 //     fine     1 with every tuft (your own), 0.5 lighter (friends, and small pictures)
+//     still    for a picture: it starts eyes open, standing square
 //     ready    a promise: it is there at once as a soft light, and becomes itself when its shape has come
 //     update   look: turn its head toward something (radians, + to its left). how: { up: is it in the air, pace: m/s }. Left out,
 //              the pace is felt from how its place in the world changes, so that it walks wherever it is moved.
@@ -97,7 +98,11 @@ function coatFor(flat) {
   return m;
 }
 /** The flattening of a whole land (companion.js flatten) leaves these alone: they were made for it. */
-const mine = (root) => root.traverse((o) => { o.userData.familiar = true; });
+const mine = (root, flat) => root.traverse((o) => {
+  o.userData.familiar = true;
+  // (the painted lands draw their lines from the picture's alpha: a light laid over it must leave that as it is)
+  if (flat && o.material?.blending === THREE.AdditiveBlending) Object.assign(o.material, { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
+});
 
 // ---- how they move ---------------------------------------------------------------------------------------------------------------------------------
 const both = (f) => { f('L', 1, 0); f('R', -1, 1); }, wave = (t, p = 0) => Math.sin(t + p);
@@ -137,13 +142,13 @@ function pose(B, n, s) {
   for (let i = 0; i < 4; i++) { const q = B['tail' + i]; if (!q) break; const lag = i * 0.75; set('tail' + i, (i === 0 ? 0.62 * S_ + (up ? 0.3 : 0) : -0.02 * S_) + idle * 0.06 * wave(t * 1.0, p - lag) - 0.1 * run * (i === 0 ? 1 : 0.4), (i ? 0.7 : 0.9) * (idle * 0.16 * wave(t * 1.2, p - lag) + joy * 0.35 * wave(t * 13, -lag) + 0.13 * wave(a, -lag) * go) + (n.kind === 'dragon' ? 0.28 * S_ : n.kind === 'fox' ? 0.24 * S_ : 0), 0); }
 }
 
-export function makeFamiliar(kind, { style = null, flat = false, fine = 1 } = {}) {
+export function makeFamiliar(kind, { style = null, flat = false, fine = 1, still = false } = {}) {
   const known = FAMILIAR_KINDS.includes(kind), object = new THREE.Group(), stage = new THREE.Group(), coat = known ? coatFor(!!flat) : null, own = coat?.userData.own;
   object.add(stage);
   // a pool of soft light on the ground under it
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow(V(), 1, '#ffffff', 1).material.map, color: '#ffe2a0', transparent: true, opacity: flat ? 0.22 : 0.3, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); halo.position.y = 0.012; halo.userData.familiar = true; object.add(halo);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow(V(), 1, '#ffffff', 1).material.map, color: '#ffe2a0', transparent: true, opacity: flat ? 0.22 : 0.3, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); halo.position.y = 0.012; mine(halo, flat); object.add(halo);
   let look = fullStyle(kind, style), shape = null, B = null, worn = [], aura = null, sparks = null, gone = false, meshes = [];
-  const wisp = new THREE.Group(), spark = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 1), new THREE.MeshBasicMaterial({ color: '#fff0c0', toneMapped: false })); wisp.add(spark); spark.add(glow(V(0, 0, 0), 0.6, '#ffd98a', 0.55)); wisp.position.y = 0.22; stage.add(wisp); mine(wisp);
+  const wisp = new THREE.Group(), spark = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 1), new THREE.MeshBasicMaterial({ color: '#fff0c0', toneMapped: false })); wisp.add(spark); spark.add(glow(V(0, 0, 0), 0.6, '#ffd98a', 0.55)); wisp.position.y = 0.22; stage.add(wisp); mine(wisp, flat);
 
   function paint() {
     if (!own) return;
@@ -161,11 +166,11 @@ export function makeFamiliar(kind, { style = null, flat = false, fine = 1 } = {}
     for (const part of ['neck', 'back', 'hat']) {
       if (!look[part]) continue;
       const w = makeWorn(part, look[part], shape.note, [look[part + 'Color'], look[part + 'Second']], !!flat); if (!w) continue;
-      const bone = B[w.bone] ?? B.body, at = shape.bones.find(([n]) => n === (B[w.bone] ? w.bone : 'body'))[2], holder = new THREE.Group(); holder.position.set(-at[0], -at[1], -at[2]); holder.add(w.object); mine(holder); bone.add(holder); worn.push({ ...w, holder });
+      const bone = B[w.bone] ?? B.body, at = shape.bones.find(([n]) => n === (B[w.bone] ? w.bone : 'body'))[2], holder = new THREE.Group(); holder.position.set(-at[0], -at[1], -at[2]); holder.add(w.object); mine(holder, flat); bone.add(holder); worn.push({ ...w, holder });
     }
     // (a big hat goes over the ears: they are tucked down a little)
     if (aura) { aura.object.removeFromParent(); drop(aura.object); aura = null; }
-    if (look.aura) { aura = makeAura(look.aura, look.auraColor, shape.note.high ? 0.5 : shape.note.crown[1] + 0.05); mine(aura.object); stage.add(aura.object); aura.update(t); }
+    if (look.aura) { aura = makeAura(look.aura, look.auraColor, shape.note.high ? 0.5 : shape.note.crown[1] + 0.05); mine(aura.object, flat); stage.add(aura.object); aura.update(t); }
   }
   function build(s) {
     if (gone) return;
@@ -175,11 +180,11 @@ export function makeFamiliar(kind, { style = null, flat = false, fine = 1 } = {}
     const skeleton = new THREE.Skeleton(list, s.bones.map(([, , at]) => new THREE.Matrix4().makeTranslation(-at[0], -at[1], -at[2])));
     for (const g of fine >= 1 && s.tufts ? [s.near, s.tufts] : [fine >= 1 ? s.near : s.far]) { const m = new THREE.SkinnedMesh(g, coat); m.bind(skeleton, new THREE.Matrix4()); m.boundingBox = g.boundingBox; m.boundingSphere = g.boundingSphere; m.frustumCulled = false; m.castShadow = !flat && g !== s.tufts; m.receiveShadow = !flat; body.add(m); meshes.push(m); }
     own.uSlit.value = s.note.slit ?? 0; s.note.kind = kind;
-    wisp.removeFromParent(); stage.add(body); mine(body); wear(); rest.sit = 0; life(0, 0, {});
+    wisp.removeFromParent(); stage.add(body); mine(body, flat); wear(); rest.sit = 0; life(0, 0, {});
   }
   const body = new THREE.Group(), rest = { sit: 0, go: 0, look: 0, up: 0, joy: 0, step: 0, still: 0 }, p = (kind.charCodeAt(0) || 1) * 0.37 + (kind.length || 1);
   const was = V(NaN, 0, 0), now = V(0, 0, 0);
-  let t = calm ? 1.3 : Math.random() * 20, trick = '', called = 0, first = true;
+  let t = calm || still ? 1.3 : Math.random() * 20, trick = '', called = 0, first = true;
   paint();
 
   function life(dt, turn, how) {
@@ -209,7 +214,7 @@ export function makeFamiliar(kind, { style = null, flat = false, fine = 1 } = {}
       else if (trick === 'flip') { const q = ease(clamp(f * 1.15 - 0.08)) * -TAU; body.rotation.x = q; const y = h + arc * 0.42; body.position.set(0, y - h * Math.cos(q), -h * Math.sin(q)); }
       else if (trick === 'dance') { const q = f * TAU * 4; body.position.set(Math.sin(q * 0.5) * 0.06, Math.abs(Math.sin(q)) * 0.045, 0); body.rotation.set(0, Math.sin(q * 0.5) * 0.5, Math.sin(q) * 0.13); }
     }
-    if (trick === 'sparkle' || sparks) { if (!sparks) { sparks = makeAura('sparkle', look.auraColor === '#ffffff' ? '#ffe9a8' : look.auraColor, n.crown[1]); mine(sparks.object); stage.add(sparks.object); } sparks.update(t, called > 0 && trick === 'sparkle' ? f : null); }
+    if (trick === 'sparkle' || sparks) { if (!sparks) { sparks = makeAura('sparkle', look.auraColor === '#ffffff' ? '#ffe9a8' : look.auraColor, n.crown[1]); mine(sparks.object, flat); stage.add(sparks.object); } sparks.update(t, called > 0 && trick === 'sparkle' ? f : null); }
     aura?.update(t);
     for (const w of worn) if (w.flutter) { const [k, fast] = w.flutter; w.object.children[0].rotation.set(0, 0, 0); w.object.children[0].scale.x = 1 - k * (0.5 + 0.5 * Math.sin(t * (rest.up > 0.5 || rest.joy > 0.3 ? fast * 2.4 : fast * 0.35))); }
   }
@@ -227,6 +232,8 @@ export function makeFamiliar(kind, { style = null, flat = false, fine = 1 } = {}
     call(which) { if (calm) return; trick = TRICK[which] ? which : look.trick || 'hop'; called = TRICK[trick]; },
     /** Puts on another look (its kind stays). */
     dress(next) { look = fullStyle(kind, next); paint(); wear(); if (sparks) { sparks.object.removeFromParent(); drop(sparks.object); sparks = null; } },
+    /** Where its head, neck and back are, for taking its picture. */
+    get note() { return shape?.note; },
     get tall() { return (shape ? shape.note.crown[1] + 0.08 : 0.4) * (object.userData.size || 1); },
     dispose() { gone = true; object.removeFromParent(); for (const w of worn) drop(w.holder); if (aura) drop(aura.object); if (sparks) drop(sparks.object); coat?.dispose(); halo.geometry.dispose(); halo.material.dispose(); },
   };

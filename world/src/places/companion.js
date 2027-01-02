@@ -19,7 +19,7 @@ export function flatten(root, light = creatureLight) {
   const made = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
   root.traverse((o) => {
     const m = o.material;
-    if (!o.isMesh || !m?.isMeshStandardMaterial) return;
+    if (!o.isMesh || !m?.isMeshStandardMaterial || o.userData.familiar) return;
     const geo = o.geometry, pos = geo.attributes.position, faceted = !!m.flatShading && !geo.index && pos.count % 3 === 0;
     if (faceted) {
       let col = geo.attributes.color;
@@ -59,21 +59,22 @@ export function flatten(root, light = creatureLight) {
  */
 export function createCompanion({ scene, feet, yaw, floorAt, flying = () => false, scale = 1.2, flat = false }) {
   const holder = new THREE.Group(), at = new THREE.Vector3(), want = new THREE.Vector3(), d = new THREE.Vector3();
-  let fam = null, kind = '', placed = false, facing = 0, pace = 0, t = 0;
+  let fam = null, kind = '', look = '', placed = false, facing = 0, pace = 0;
   holder.visible = false;
   scene.add(holder);
   function choose() {
     const G = window.GardenCharacter;
-    let k = '';
-    try { k = G?.exists?.() ? G.read().familiar?.kind || '' : ''; } catch {}
-    if (k === 'other') k = '';
-    if (k === kind) return;
-    if (fam) holder.remove(fam.object);
+    let f = null;
+    try { f = G?.exists?.() ? G.read().familiar : null; } catch {}
+    const k = f?.kind && f.kind !== 'other' ? f.kind : '', style = f?.style ?? null, now = JSON.stringify(style);
+    if (k === kind && now === look) return;
+    look = now;
+    if (k === kind) { fam?.dress(style); return; }
+    fam?.dispose();
     kind = k; fam = null; placed = false;
     if (!k) { holder.visible = false; return; }
-    fam = makeFamiliar(k);
+    fam = makeFamiliar(k, { style, flat });
     fam.object.scale.setScalar(scale);
-    if (flat) flatten(fam.object);
     holder.add(fam.object);
   }
   addEventListener('garden-character', choose);
@@ -89,7 +90,6 @@ export function createCompanion({ scene, feet, yaw, floorAt, flying = () => fals
       holder.visible = !!fam && shown;
       if (!fam || !shown) { placed = false; return; }
       const p = feet(), y = yaw(), up = flying(), wings = FLIERS.has(kind);
-      t += dt;
       // its place: at her left side, half a step back (beside her in the picture, never between her and the eye)
       want.set(p.x - Math.sin(y) * 0.25 + Math.cos(y) * 0.85, 0, p.z - Math.cos(y) * 0.25 - Math.sin(y) * 0.85);
       if (!placed) { at.copy(want); at.y = floorAt(at.x, at.z, p.y + 1); facing = y; placed = true; }
@@ -107,11 +107,10 @@ export function createCompanion({ scene, feet, yaw, floorAt, flying = () => fals
       const height = up && wings ? Math.max(ground, p.y + 0.55) : ground;
       at.y += (height - at.y) * Math.min(1, dt * (up ? 3 : 10));
       holder.position.copy(at);
-      holder.position.y += Math.abs(Math.sin(t * 11)) * 0.035 * Math.min(1, pace / 2);      // a trot
       holder.rotation.y = facing;
       // its head turns to her
       const look = Math.atan2(p.x - at.x, p.z - at.z) - facing;
-      fam.update(dt, THREE.MathUtils.clamp(Math.atan2(Math.sin(look), Math.cos(look)), -0.9, 0.9));
+      fam.update(dt, THREE.MathUtils.clamp(Math.atan2(Math.sin(look), Math.cos(look)), -0.9, 0.9), { pace: far > 1e-3 ? Math.min(pace, far / Math.max(dt, 1e-3)) : 0, up: up && wings });
     },
   };
 }

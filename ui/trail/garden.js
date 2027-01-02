@@ -278,7 +278,12 @@ export function garden(container, walker, pet) {
   scene.add(buddy);
   function companion() {
     const id = pet.value;
-    if (id !== 'none' && !familiars.has(id)) familiars.set(id, makeFamiliar(id));
+    if (id !== 'none' && !familiars.has(id)) {
+      // (your own kind comes in the look you gave it)
+      const own = model.familiar?.kind === id ? model.familiar.style : null, made = makeFamiliar(id, { style: own });
+      familiars.set(id, made);
+      made.ready.then(() => (dirty = true));
+    }
     dirty = true;
     friend = familiars.get(id);
     buddy.clear();

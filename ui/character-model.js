@@ -5,7 +5,9 @@
 
    Shape (every field optional; the first eight are the original character page's and keep their names):
      name, chapter, guide (free text, the old "animal guide"), sun, moon, rising, herb, tarot,
-     familiar { kind (one of FAMILIARS' ids, or "other"), name, color },
+     familiar { kind (one of FAMILIARS' ids, or "other"), name, color, nature (how it is with you),
+       style (its look, from the dressing page: world/src/places/familiar-kinds.js says what each word means),
+       looks (kept looks, up to 8 of { name, kind, style }) },
      look { skin, hair, hairStyle (HAIR_STYLES), cloak, scarf, glow, glasses (bool), flowers (bool) },
      element ("" or one of ELEMENTS' ids), gifts (up to 3 of GIFTS), updated (ISO time of the last save),
      avatar (the low-poly figure from the wardrobe, wardrobe.html: see world/src/places/avatar-kinds.js for its fields,
@@ -63,6 +65,15 @@ function cleanAvatar(a){
  return Object.keys(out).length?out:null;
 }
 const MAX_LOOKS=8;
+/* a familiar's look: short words (which hat, which marks) and colours. What the words mean is familiar-kinds.js's to say. */
+const FAM_COLOURS=["coat","pale","deep","accent","eyes","markColor"],FAM_KEYS=[...FAM_COLOURS,"mark","hat","hatColor","hatSecond","neck","neckColor","neckSecond","back","backColor","backSecond","aura","auraColor","auraSecond","trick","shine","size"];
+function cleanStyle(s){
+ if(!s||typeof s!=="object"||Array.isArray(s))return null;
+ const out={};
+ for(const k of FAM_KEYS){const x=s[k];if(typeof x==="string"&&(/^[a-z][a-z-]{0,23}$/.test(x)||/^#[0-9a-f]{6}$/i.test(x)))out[k]=x.toLowerCase()}
+ return Object.keys(out).length?out:null;
+}
+const cleanFamLooks=v=>Array.isArray(v)?v.map(x=>x&&typeof x==="object"&&famIds.includes(x.kind)?{name:txt(x.name,30),kind:x.kind,style:cleanStyle(x.style)||{}}:null).filter(Boolean).slice(0,MAX_LOOKS):[];
 
 function normalize(v){
  v=v&&typeof v==="object"&&!Array.isArray(v)?v:{};
@@ -71,7 +82,7 @@ function normalize(v){
  const out={
   name:txt(v.name,38),chapter:txt(v.chapter,65),guide:txt(v.guide,38),
   sun:choice(v.sun,SIGNS),moon:choice(v.moon,SIGNS),rising:choice(v.rising,SIGNS),herb:choice(v.herb,HERBS),tarot:choice(v.tarot,TAROT),
-  familiar:{kind,name:txt(f.name,38),color:hex(f.color,"")},
+  familiar:{kind,name:txt(f.name,38),color:hex(f.color,""),...(cleanStyle(f.style)?{style:cleanStyle(f.style)}:{}),...(/^[a-z]{2,12}$/.test(f.nature||"")?{nature:f.nature}:{}),...(cleanFamLooks(f.looks).length?{looks:cleanFamLooks(f.looks)}:{})},
   look:{skin:hex(l.skin,DEFAULT_LOOK.skin),hair:hex(l.hair,DEFAULT_LOOK.hair),hairStyle:HAIR_STYLES.some(([id])=>id===l.hairStyle)?l.hairStyle:DEFAULT_LOOK.hairStyle,
    cloak:hex(l.cloak,DEFAULT_LOOK.cloak),scarf:hex(l.scarf,DEFAULT_LOOK.scarf),glow:hex(l.glow,DEFAULT_LOOK.glow),glasses:l.glasses===true,flowers:l.flowers===undefined?DEFAULT_LOOK.flowers:l.flowers===true},
   element:ELEMENTS.some(e=>e.id===v.element)?v.element:"",
@@ -99,10 +110,20 @@ function write(next){
   if(now.hairStyle!==was.hairStyle&&HAIR_3D[now.hairStyle]){av.hair=HAIR_3D[now.hairStyle];moved=true}
   if(moved)next.avatar=av;
  }
+ /* a part of the familiar changed: the rest of it stays. Another kind comes in its own colours, in the same clothes */
+ if(next.familiar&&typeof next.familiar==="object"){
+  const was=prev.familiar,f=next.familiar={...was,...next.familiar};
+  if(f.kind!==was.kind&&f.style&&JSON.stringify(f.style)===JSON.stringify(was.style)){f.style={...f.style};for(const k of [...FAM_COLOURS,"mark"])delete f.style[k]}
+ }
  const merged=normalize({...prev,...next,updated:new Date().toISOString()});
  try{localStorage.setItem(KEY,JSON.stringify(merged))}catch{return null}
  try{dispatchEvent(new CustomEvent("garden-character",{detail:merged}))}catch{}
  return merged;
+}
+/** A thing of the familiar's that is no longer theirs (traded away): it comes off, and the look is saved. id: fam-hat-acorn. */
+function takeOff(id){
+ const m=/^fam-([a-z]+)-([a-z]+)$/.exec(id||""),f=read().familiar;
+ return m&&f.style?.[m[1]]===m[2]?write({familiar:{style:{...f.style,[m[1]]:"none"}}}):null;
 }
 function clear(){try{localStorage.removeItem(KEY);dispatchEvent(new CustomEvent("garden-character",{detail:null}));return true}catch{return false}}
 const familiarOf=m=>FAMILIARS.find(f=>f.id===m?.familiar?.kind)||null;
@@ -221,7 +242,7 @@ function wheelSVG(m){
 }
 
 const api={KEY,AVATAR_KEYS,MAX_LOOKS,SIGNS,GLYPHS,HERBS,TAROT,FAMILIARS,ELEMENTS,GIFTS,HAIR_STYLES,PALETTE,DEFAULT_LOOK,
- normalize,read,write,clear,exists,familiarOf,familiarName,signGlyph,portraitSVG,herbSVG,tarotSVG,wheelSVG,shade,
+ normalize,read,write,takeOff,clear,exists,familiarOf,familiarName,signGlyph,portraitSVG,herbSVG,tarotSVG,wheelSVG,shade,
  familiarArt:(id,base="")=>FAMILIARS.some(f=>f.id===id)?base+"art/sheets/fam-"+id+".webp":""};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window!=="undefined")window.GardenCharacter=Object.freeze(api);
