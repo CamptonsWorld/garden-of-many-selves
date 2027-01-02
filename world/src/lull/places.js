@@ -47,4 +47,4 @@ export const PLACES = [
 ];
 export const BY = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 /** Where ships come down: open grass behind the landing place. Its ramp faces the landing place. */
-export const LANDING = { at: [-30, 0], stand: [-19.5, 0], name: 'The Landing Field' };
+export const LANDING = { at: [-30, 0], stand: [-15, 2], look: [-23, 4], name: 'The Landing Field' };
