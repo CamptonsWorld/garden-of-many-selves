@@ -1,8 +1,10 @@
 // The sheets that open over the den: the purse, the well, one of the visitor's own things, a photo, a link, the first hello.
-import { h, link } from '../places/visit.js';
+import { h, link, own } from './words.js';
+import { either, SHIP } from './site.js';
 import { madeThings } from './made.js';
 import { pack } from './state.js';
 
+const MET = SHIP ? 'garden-ship-met-v1' : 'garden-den-met-v1';
 export function createSheets(den, panel) {
   const { guest, coins } = den;
   // ---- a sheet over everything --------------------------------------------------------------------------------------------------------------------
@@ -45,7 +47,7 @@ export function createSheets(den, panel) {
   function photo() {
     const den_ = den, walking = den_.mode === 'walk';
     let shape = innerHeight > innerWidth ? 'tall' : 'wide', url = '';
-    const img = h('img', { alt: 'A photo of the den' }), save = h('a.gbtn', { download: 'my-den.png' }, 'Save the photo'), send = h('button.gbtn.quiet', { type: 'button', hidden: true, onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Send it');
+    const img = h('img', { alt: 'A photo of the den' }), save = h('a.gbtn', { download: either('my-den.png', 'my-ship.png') }, 'Save the photo'), send = h('button.gbtn.quiet', { type: 'button', hidden: true, onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Send it');
     let file = null;
     const take = () => {
       const [w, H] = { wide: [1600, 1000], tall: [1080, 1920], square: [1200, 1200] }[shape];
@@ -55,7 +57,7 @@ export function createSheets(den, panel) {
       const e = Math.round(w * 0.026), foot = den_.den.name ? Math.round(w * 0.075) : e, c = document.createElement('canvas'); c.width = w + e * 2; c.height = H + e + foot;
       const g = c.getContext('2d'); g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, c.width, c.height); g.drawImage(shot, e, e);
       if (den_.den.name) { g.fillStyle = '#3a2c1c'; g.font = `500 ${Math.round(w * 0.034)}px "EB Garamond", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(den_.den.name, c.width / 2, H + e + foot / 2); }
-      c.toBlob((b) => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = url; save.href = url; file = new File([b], 'my-den.png', { type: 'image/png' }); send.hidden = !navigator.canShare?.({ files: [file] }); }, 'image/png');
+      c.toBlob((b) => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = url; save.href = url; file = new File([b], either('my-den.png', 'my-ship.png'), { type: 'image/png' }); send.hidden = !navigator.canShare?.({ files: [file] }); }, 'image/png');
     };
     const pick = h('div.den-chips', { role: 'group', 'aria-label': 'Shape' }, h('div', [['wide', 'Wide'], ['square', 'Square'], ['tall', 'Tall']].map(([id, name]) => h('button.den-chip', { type: 'button', 'aria-pressed': String(id === shape), onclick: (e) => { shape = id; for (const x of e.currentTarget.parentElement.children) x.setAttribute('aria-pressed', String(x === e.currentTarget)); take(); } }, name))));
     sheetUp('A photo of your den', [h('div.den-photo', img), pick, h('div.den-row', save, send, !walking ? h('button.gbtn.quiet', { type: 'button', onclick: () => { document.querySelector('dialog.den-sheet')?.close(); film(true); } }, 'Film it, turning slowly') : null), h('p.den-help', 'Turn the den first to choose the view. For a film, record your screen while it turns.')], { onclose: () => { if (url) setTimeout(() => URL.revokeObjectURL(url), 4000); den_.fresh(); } });
@@ -74,21 +76,22 @@ export function createSheets(den, panel) {
     name.onchange = () => { den.rename(name.value); panel.sync(); };
     const now = () => { den.rename(name.value); return `${location.origin}${location.pathname}#see=${pack(den.den)}`; };
     const copy = h('button.gbtn', { type: 'button', onclick: async () => { const u = now(); try { await navigator.clipboard.writeText(u); said.textContent = 'Copied. Paste it to anyone you like.'; } catch { field.value = u; field.hidden = false; field.select(); said.textContent = 'Copy the link from here.'; } } }, 'Copy the link'), field = h('textarea', { hidden: true, readonly: true, rows: '3', 'aria-label': 'The link to your den' });
-    sheetUp('Show someone your den', [h('p', 'Anyone with this link can look round your den as it is now, and walk about in it. They see your decorations and its name. Nothing you have written or kept is in the link: signs are blank to them, and your own pictures stay with you.'), h('label.field', 'A name for your den', name), h('div.den-row', copy, navigator.share ? h('button.gbtn.quiet', { type: 'button', onclick: () => navigator.share({ title: den.den.name || 'My den in the Garden', url: now() }).catch(() => {}) }, 'Send it') : null), field, said], { cls: 'small' });
+    sheetUp('Show someone your den', [h('p', 'Anyone with this link can look round your den as it is now, and walk about in it. They see your decorations and its name. Nothing you have written or kept is in the link: signs are blank to them, and your own pictures stay with you.'), h('label.field', 'A name for your den', name), h('div.den-row', copy, navigator.share ? h('button.gbtn.quiet', { type: 'button', onclick: () => navigator.share({ title: den.den.name || either('My den in the Garden', 'My ship'), url: now() }).catch(() => {}) }, 'Send it') : null), field, said], { cls: 'small' });
   }
 
   /** The first time: what this place is, in the order someone does things. */
   function begin() {
     document.body.classList.add('looking'); panel.sync();
-    if (guest) { panel.say(den.den.name ? `You are visiting ${den.den.name}.` : 'You are visiting somebody’s den.'); return; }
-    let met = false; try { met = !!localStorage.getItem('garden-den-met-v1'); } catch { met = true; }
+    if (guest) { panel.say(den.den.name ? `You are visiting ${den.den.name}.` : either('You are visiting somebody’s den.', 'You are aboard somebody’s ship.')); return; }
+    let met = false; try { met = !!localStorage.getItem(MET); } catch { met = true; }
     if (met) return;
     const step = (id, t, x) => h('li', panel.picture(id), h('div', h('b', t), h('span', x)));
     panel.thumbs();
-    const b = sheetUp('Welcome home', [h('p', 'This is your den: a home and a garden of your own.'), h('ol.den-steps', step('armchair', 'Make it yours', 'Choose Decorate, and drag anything out of the basket to where you want it.'), step('dream-willow', 'Watch it fill', 'Flowers you press, dreams you write and places you find come to live here.'), step('treasure-chest', 'Gather coins', 'The Garden thanks you with gold coins. They bring home rarer things.')), h('div.den-row', h('button.gbtn', { type: 'button', onclick: () => b.close() }, 'Come in'))], { cls: 'small', onclose: () => { try { localStorage.setItem('garden-den-met-v1', '1'); } catch { /* it will say hello again */ } } });
+    const b = sheetUp(either('Welcome home', 'Welcome aboard'), [h('p', either('This is your den: a home and a garden of your own.', 'This ship is yours. It is big enough to live in.')), h('ol.den-steps', ...SHIP ? [step('captains-chair', 'Make it yours', 'Choose Decorate to furnish it, and the Ship part of the basket to change its shape, rooms, wings and colours.'), step('ships-wheel', 'Set a course', 'The wheel takes you to other views: a ringed world, a comet, a sea of lanterns.'), step('compass-rug', 'Walk about', 'Go through it on your own feet, and out of the hatch.')] : [step('armchair', 'Make it yours', 'Choose Decorate, and drag anything out of the basket to where you want it.'), step('dream-willow', 'Watch it fill', 'Flowers you press, dreams you write and places you find come to live here.'), step('treasure-chest', 'Gather coins', 'The Garden thanks you with gold coins. They bring home rarer things.')]), h('div.den-row', h('button.gbtn', { type: 'button', onclick: () => b.close() }, 'Come in'))], { cls: 'small', onclose: () => { try { localStorage.setItem(MET, '1'); } catch { /* it will say hello again */ } } });
   }
   /** What has come in since the last visit. */
   function arrivals() {
+    if (SHIP) return;   // (what comes in goes to the den)
     const d = den.den, words = { flowers: ['flower', 'flowers'], moments: ['moment', 'moments'], dreams: ['dream', 'dreams'], days: ['day stone', 'day stones'], plots: ['intention', 'intentions'], quests: ['quest', 'quests'], stars: ['star', 'stars'], places: ['new place on the signpost', 'new places on the signpost'], friends: ['lantern', 'lanterns'] }, came = [];
     let known = false; for (const v of Object.values(d.seen)) if (v) known = true;
     for (const m of madeThings()) { const n = m.count - (d.seen[m.id] ?? 0); if (known && n > 0) came.push(`${n === 1 ? 'a' : n} ${words[m.id][n === 1 ? 0 : 1]}`); d.seen[m.id] = m.count; }

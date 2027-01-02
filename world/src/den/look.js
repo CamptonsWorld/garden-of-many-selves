@@ -1,6 +1,6 @@
 // What is chosen, and everything that can be changed about it: where it stands, its colours, what it is made of, its light,
 // its words or its picture. The same leaf serves one thing or several at once.
-import { h } from '../places/visit.js';
+import { h } from './words.js';
 import { FINISHES, FRAMES, ownPictures, PATTERNS, swatch } from './build.js';
 import { DYE_ROWS, isLamp, PALETTES } from './index.js';
 import { BIG, SMALL } from './state.js';

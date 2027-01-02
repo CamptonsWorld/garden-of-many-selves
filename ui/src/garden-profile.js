@@ -484,8 +484,9 @@ function joinValues(here, there) {
   }
   return here;
 }
-// A den is one picture, so two of them are never mixed together: the one with more in it stays, and the other makes way.
-const DEN = 'garden-den-v1', DEN_PICTURE = 'garden-den-picture-v1';
+// A den or a ship is one picture, so two of them are never mixed together: the one with more in it stays, and the other makes way.
+const DEN = 'garden-den-v1', DEN_PICTURE = 'garden-den-picture-v1', SHIP = 'garden-ship-v1', SHIP_PICTURE = 'garden-ship-picture-v1';
+const WHOLE = { [DEN]: DEN, [DEN_PICTURE]: DEN, [SHIP]: SHIP, [SHIP_PICTURE]: SHIP };
 const placed = (raw) => { try { return JSON.parse(raw).items.length; } catch { return -1; } };
 /**
  * Puts a saved Garden into this browser. mode 'add' (default) or 'replace'. who: whose profile to be afterwards, 'file'
@@ -500,8 +501,8 @@ export async function importData({ data, id }, { mode = 'add', who = 'file' } = 
       for (const [k, v] of Object.entries(data)) { put(k, v); report.added.push(k); }
     } else {
       for (const [k, v] of Object.entries(data)) {
-        if (k === DEN || k === DEN_PICTURE) { // (the picture goes with its den)
-          if (placed(data[DEN]) > placed(here[DEN])) { put(k, v); report.added.push(k); } else report.kept.push(k);
+        if (WHOLE[k]) { // (the picture goes with its den)
+          if (placed(data[WHOLE[k]]) > placed(here[WHOLE[k]])) { put(k, v); report.added.push(k); } else report.kept.push(k);
           continue;
         }
         if (!(k in here)) { put(k, v); report.added.push(k); continue; }
@@ -539,7 +540,7 @@ const LABELS = {
   'garden-intention-plots-v1': 'Intentions', 'garden-personal-quests-v1': 'Personal quests', 'garden-star-observations-v1': 'Star notes',
   'garden-character-v1': 'My character', 'garden-invitations-v1': 'Invitations',
 };
-const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1', DEN, DEN_PICTURE, 'garden-den-met-v1', 'garden-den-kept-v1', 'garden-den-sets-v1', 'garden-den-pictures-v1', 'garden-den-lately-v1', 'garden-den-neat-v1', 'garden-coins-v1', 'garden-trades-v1']);
+const SKIP = new Set([KEY, 'garden-sound-v2', 'garden-visited-places-v1', 'garden-welcome-v1', 'garden-3d-met-tree', 'garden-ambience', 'garden-last-saved-v1', 'garden-flower-draft-v1', 'garden-tending-view-v1', 'garden-storybook-v1', DEN, DEN_PICTURE, 'garden-den-met-v1', SHIP, SHIP_PICTURE, 'garden-ship-met-v1', 'garden-ship-kept-v1', 'garden-den-kept-v1', 'garden-den-sets-v1', 'garden-den-pictures-v1', 'garden-den-lately-v1', 'garden-den-neat-v1', 'garden-coins-v1', 'garden-trades-v1']);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nice = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/.test(v);

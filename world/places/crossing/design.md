@@ -38,7 +38,7 @@ Asked for by the team on 2 Jan 2027: a cinematic, in-flight, interactive way in,
 - **The films** were filmed from the real places: the lift-off on the island, the way in on Lull. An upright pair is for phones. If one can't play, its still picture stands there instead. If the island
   changes a lot, film it again and take `island.webp` again: the last picture of the lift and the planet must match, because one turns into the other without a cut.
 - **The sky** is Lull's own (`sky.webp`), so the stars you fly through are the ones you stand under.
-- **The ship** comes from `world/src/ship/` (`makeParkedShip`, `makeHelm`), with its own materials. Until it is there, the flight goes without it: the films fill the whole window.
+- **The ship** comes from `world/src/ship/` (`makeParkedShip`, `makeHelm`), with its own materials. If it can't load, the flight goes without it: the films fill the whole window.
 - Saved: `garden-crossing-v1` (`{ flown: true }`). `?shot` stops the clock for pictures and tests (`window.__cross`). Tools: `tools/crossing/README.md`.
 
 ## Not tried yet
