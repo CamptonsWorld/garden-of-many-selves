@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: ['desk/**', 'ways-data.js', '.github/workflows/desk.yml']
   pull_request:
-    paths: ['desk/**', 'ways-data.js', '.github/workflows/desk.yml']
+    paths: ['desk/**', 'server/**', 'ways-data.js', '.github/workflows/desk.yml']
   workflow_dispatch:
 
 permissions: { contents: read }
@@ -25,12 +25,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: desk/package-lock.json }
-      - run: npm ci
+      - run: npm ci && npm ci --prefix ../server
       - name: Pretend visitors and a pretend team at a local desk
         run: |
+          # (the rooms too: moderators, reports and rests are kept there, and the desk asks for them)
+          npm run dev --prefix ../server > rooms.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8787/health && break; sleep 1; done
           npm run dev > wrangler.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8788/health && break; sleep 1; done
-          npm test || (cat wrangler.log; exit 1)
+          for i in $(seq 1 60); do curl -sf http://localhost:8788/health && break; sleep 1; done
+          npm test || (cat wrangler.log rooms.log; exit 1)
 
   deploy:
     needs: test
@@ -55,7 +58,8 @@ jobs:
           set -o pipefail
           npm ci
           version="${GITHUB_SHA::7}"
-          npx wrangler deploy --var "VERSION:${version}" 2>&1 | tee deploy.log
+          # (the desk is bound to the room server's Keeping, so the first time it waits for together.yml to put that up)
+          for i in $(seq 1 20); do npx wrangler deploy --var "VERSION:${version}" 2>&1 | tee deploy.log && break; [ "$i" = 20 ] && exit 1; sleep 30; done
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           if [ -n "$SETUP_CODE" ]; then printf '%s' "$SETUP_CODE" | npx wrangler secret put SETUP_CODE
           else echo "::notice title=Garden desk::No DESK_SETUP_CODE yet, so nobody can become the first owner and the form stays closed."; fi
