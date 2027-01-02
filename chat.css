@@ -148,6 +148,7 @@ body.gc #g-lumina{display:none}
 .gc-msg.mine.first{margin-top:10px}
 .gc-body{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:min(66ch,76%)}
 .gc-msg.mine .gc-body{align-items:flex-end}
+.gc-mod{flex:none;width:fit-content;padding:1px 9px;border-radius:999px;background:rgba(233,201,131,.16);color:#fbe7b4;font:600 14px/1.45 var(--g-text,"EB Garamond",serif)}
 .gc-name{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;margin:0 0 3px 3px}
 .gc-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15.5px/1.2 var(--g-text,"EB Garamond",serif);color:var(--pale)}
 .gc-bubble{position:relative;max-width:100%;box-sizing:border-box;padding:6px 11px 7px 12px;border-radius:15px;border:1px solid rgba(233,201,131,.12);background:rgba(243,236,220,.075);color:#f6efdd;font:17px/1.4 var(--g-text,"EB Garamond",serif);overflow-wrap:anywhere}

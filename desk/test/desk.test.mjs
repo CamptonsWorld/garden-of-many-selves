@@ -140,6 +140,10 @@ check((await post('/api/all', {}, kit)).status === 401, 'someone taken off the t
 await post('/api/settings', { paused: true }, boss);
 check(!(await openNow()) && (await post('/answer', form())).status === 503, 'the form can be closed');
 await post('/api/settings', { paused: false }, boss);
+// the chats and the forum
+const { garden } = await import('./garden.test.mjs');
+await garden({ check, api: post, join, device, own, boss });
+
 await post('/auth/out', {}, boss);
 check((await post('/api/all', {}, boss)).status === 401, 'signing out ends it');
 const page = await fetch(BASE + '/');

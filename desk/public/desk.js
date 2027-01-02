@@ -24,12 +24,13 @@ const ICONS = {
   approvals: 'M4 12.500l5 5L20 6.500', tasks: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1',
   programs: 'M4 5.500c3-1.500 6-1 8 1 2-2 5-2.500 8-1V19c-3-1.500-6-1-8 1-2-2-5-2.500-8-1zM12 6.500V20',
   money: 'M12 3.500c4.700 0 8 1.500 8 3.500s-3.300 3.500-8 3.500S4 9 4 7s3.300-3.500 8-3.500zM4 7v10c0 2 3.300 3.500 8 3.500s8-1.500 8-3.500V7M4 12c0 2 3.300 3.500 8 3.500s8-1.500 8-3.500',
-  team: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  team: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', garden: 'M12 21v-8M12 13c-4 0-6-2.500-6-6 4 0 6 2.500 6 6zM12 15c3.500 0 6-2 6-5.500-3.500 0-6 2-6 5.500zM5 21h14', more: 'M5 12h.01M12 12h.01M19 12h.01',
 };
 const icon = (name) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICONS[name]); s.append(p); return s; };
 const options = (obj, now, first) => [first != null && h('option', { value: '' }, first), ...Object.entries(obj).map(([v, t]) => h('option', { value: v, selected: v === now }, t))];
 const field = (label, input) => { input.id ||= 'f' + Math.random().toString(36).slice(2, 9); return h('div', {}, h('label', { htmlFor: input.id }, label), input); };
-const can = (n) => ({ owner: 3, approver: 2, helper: 1 })[S.me.role] >= n;
+const can = (n) => ({ owner: 3, approver: 2, helper: 1, moderator: 0 })[S.me.role] >= n;
+const ROLE = { moderator: 'Moderator', helper: 'Helper', approver: 'Can approve', owner: 'Admin' };
 const day = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const today = () => day(Date.now());
 const date = (t) => { const d = typeof t === 'string' ? new Date(t + 'T12:00') : new Date(t); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }); };
@@ -41,7 +42,8 @@ const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
 const keep = (key, box, start = '') => { box.value = typed.has(key) ? typed.get(key) : start; box.addEventListener('input', () => typed.set(key, box.value)); return box; };
 const WHY = {
   slow: 'That was a lot of tries. Please wait an hour.', role: 'Your role can’t do that. Ask someone who can approve.', gone: 'Someone else has already dealt with that.', terms: 'Note the terms they agreed to first: the version and the date.',
-  joined: 'They need to have joined the program first.', last: 'There has to be at least one owner.', code: 'That link or code has been used or is too old. Ask for a new one.', passkey: 'That passkey isn’t known here.', late: 'That took too long. Please try again.',
+  joined: 'They need to have joined the program first.', last: 'There has to be at least one admin.', code: 'That link or code has been used or is too old. Ask for a new one.', passkey: 'That passkey isn’t known here.', late: 'That took too long. Please try again.',
+  garden: 'We couldn’t reach the chats and the forum. Please try again in a moment.', keeper: 'They’re on the team. Take them off the team first.', tend: 'That didn’t work here.',
   amount: 'The amount needs to be more than zero.', what: 'It needs a date, an amount and a few words.', link: 'The link needs to start with https://', guide: 'A guide needs an id (small letters and dashes), a title, a program and some words.', text: 'Write a few words first.', title: 'Write a few words first.', long: 'That’s too long.', nobody: 'That person isn’t here any more.',
 };
 let toastTimer;
@@ -105,24 +107,24 @@ async function door(code = '', needName = false) {
       h('button', { class: 'gold', onclick: go(signIn) }, 'Sign in with a passkey'),
       h('details', {}, h('summary', {}, 'I have a code'), h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); door(codeBox.value.trim()); } }, field('Code', codeBox), h('button', {}, 'Use it'))),
     ] : [
-      h('p', { class: 'soft' }, 'Nobody has signed in here yet. Type the setup code to become the first owner. The form on the site opens once you have.'),
+      h('p', { class: 'soft' }, 'Nobody has signed in here yet. Type the setup code to become the first admin. The form on the site opens once you have.'),
       h('form', { class: 'stack', onsubmit: (e) => { e.preventDefault(); door(codeBox.value.trim(), true); } }, field('Setup code', codeBox), h('button', { class: 'gold' }, 'Next')),
     ], oops));
   document.title = 'The Garden’s desk'; if (code) app.querySelector('h1').focus();
 }
 
 // ---- getting around
-const PAGES = { today: ['Today', 1], people: ['People', 1], approvals: ['Approvals', 1], tasks: ['To do', 1], programs: ['Programs', 1], money: ['Money', 2], team: ['Team', 1] };
-const where = () => { const [, page = 'today', id = ''] = (location.hash.match(/^#\/([a-z]+)(?:\/([a-z0-9-]+))?/) || []); return PAGES[page] || page === 'person' || page === 'more' ? { page, id } : { page: 'today', id: '' }; };
+const PAGES = { today: ['Today', 1], garden: ['The Garden', 0], people: ['People', 1], approvals: ['Approvals', 1], tasks: ['To do', 1], programs: ['Programs', 1], money: ['Money', 2], team: ['Team', 0] };
+const where = () => { const first = can(1) ? 'today' : 'garden', [, page = first, id = ''] = (location.hash.match(/^#\/([a-z]+)(?:\/([a-z0-9-]+))?/) || []); return (PAGES[page] && can(PAGES[page][1])) || (can(1) && (page === 'person' || page === 'more')) ? { page, id } : { page: first, id: '' }; };
 const needsYes = () => S.ideas.filter((i) => i.state === 'open'), toSend = () => S.ideas.filter((i) => i.state === 'yes' && i.kind === 'reply');
 function frame(page, ...kids) {
-  const at = page === 'person' ? 'people' : page, count = { today: S.people.filter((p) => p.stage === 'new').length, approvals: needsYes().length + toSend().length };
+  const at = page === 'person' ? 'people' : page, count = { garden: S.reports, today: S.people.filter((p) => p.stage === 'new').length, approvals: needsYes().length + toSend().length };
   const link = (k, name = PAGES[k][0], on = at === k) => h('a', { href: '#/' + k, 'aria-current': on ? 'page' : null }, icon(k), h('span', {}, name), count[k] ? h('span', { class: 'count', 'aria-label': `${count[k]} waiting` }, count[k]) : null);
   const mine = Object.keys(PAGES).filter((k) => can(PAGES[k][1]));
   return h('div', { class: 'frame' },
     h('nav', { class: 'side', 'aria-label': 'Pages' }, h('p', { class: 'brand' }, 'The Garden’s desk'), mine.map((k) => link(k)), h('span', { class: 'grow' }), h('small', { class: 'row' }, h('span', {}, `Signed in as ${S.me.name}`)), h('button', { onclick: signOut }, 'Sign out')),
     h('main', { id: 'main' }, kids),
-    h('nav', { class: 'tabs', 'aria-label': 'Pages' }, ['today', 'people', 'approvals', 'tasks'].map((k) => link(k)), link('more', 'More', ['more', 'programs', 'money', 'team'].includes(at))));
+    h('nav', { class: 'tabs', 'aria-label': 'Pages' }, can(1) ? [['today', 'garden', 'people', 'approvals'].map((k) => link(k)), link('more', 'More', ['more', 'tasks', 'programs', 'money', 'team'].includes(at))] : mine.map((k) => link(k))));
 }
 const top = (title, line, ...right) => h('header', { class: 'top' }, h('div', {}, h('h1', { tabIndex: -1 }, title), line && h('p', { class: 'soft' }, line)), right.length ? h('div', { class: 'row' }, right) : null);
 const signOut = async () => { try { await ask('/auth/out'); } catch {} S = T = null; typed.clear(); history.replaceState(null, '', location.pathname); door(); };
@@ -201,10 +203,11 @@ const VIEWS = {
     const follow = S.people.filter((p) => p.follow && p.follow <= today() && p.stage !== 'closed'), due = S.tasks.filter((t) => !t.done && t.due && t.due <= today());
     const quiet = S.people.filter((p) => p.stage === 'talking' && Date.now() - p.touched > 14 * 864e5 && !p.follow), yes = needsYes(), send = toSend();
     const part = (title, rows, note) => rows.length ? h('section', {}, h('h2', {}, title), note && h('p', { class: 'soft' }, note), list(rows)) : null;
-    const hour = new Date().getHours(), say = [fresh.length + care.length && `${many(fresh.length + care.length, 'answer')} to read`, yes.length && `${many(yes.length, 'suggestion')} waiting for a yes`, send.length && `${many(send.length, 'reply', 'replies')} to send`, follow.length + due.length && `${many(follow.length + due.length, 'thing')} due`].filter(Boolean);
+    const hour = new Date().getHours(), say = [fresh.length + care.length && `${many(fresh.length + care.length, 'answer')} to read`, S.reports && `${many(S.reports, 'report')} to look at`, yes.length && `${many(yes.length, 'suggestion')} waiting for a yes`, send.length && `${many(send.length, 'reply', 'replies')} to send`, follow.length + due.length && `${many(follow.length + due.length, 'thing')} due`].filter(Boolean);
     return [
       top(`Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, ${S.me.name}`, say.length ? say.join(', ') + '.' : 'Nothing needs you right now.'),
-      !S.open && h('div', { class: 'care-box', role: 'note' }, 'The form on the site is closed. ', can(3) ? h('a', { href: '#/team' }, 'Open it') : 'An owner can open it.'),
+      !S.open && h('div', { class: 'care-box', role: 'note' }, 'The form on the site is closed. ', can(3) ? h('a', { href: '#/team' }, 'Open it') : 'An admin can open it.'),
+      S.reports ? h('section', {}, h('h2', {}, 'In the chats and the forum'), h('p', {}, h('a', { class: 'btn gold', href: '#/garden' }, `Look at ${many(S.reports, 'report')}`))) : null,
       part('Read these first', care.map((p) => personRow(p, p.look.join(' ')))),
       part('New answers', fresh.slice(0, 12).map((p) => personRow(p))), fresh.length > 12 && h('p', {}, h('a', { href: '#/people' }, `See all ${fresh.length}`)),
       (yes.length || send.length) ? h('section', {}, h('h2', {}, 'Waiting for a yes'), h('p', {}, h('a', { class: 'btn gold', href: '#/approvals' }, `Look at ${yes.length + send.length === 1 ? 'it' : 'all ' + (yes.length + send.length)}`))) : null,
@@ -306,17 +309,58 @@ const VIEWS = {
       can(3) && h('p', {}, h('button', { onclick: () => download('money') }, 'Download as a spreadsheet'))];
   },
 
+  async garden() {
+    const g = await ask('/api/garden'), tend = (body, said) => act('tend', body, said), when = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const WHYS = { unkind: 'unkind', unsafe: 'unsafe', spam: 'selling or spam', other: 'something else' };
+    const rest = async (x) => {
+      const days = h('select', {}, options({ 1: 'A day', 7: 'A week', 30: 'A month', 3650: 'For good' }, '1'));
+      if (await dialog(`Ask ${x.name} to rest?`, h('div', { class: 'stack' }, h('p', {}, 'They can still read, but not write in the open chats or the forum. You can let them write again at any time.'), field('For how long', days)), [['Not now', false], ['Ask them to rest', true, 'gold']])) return tend({ do: 'rest', pub: x.pub, name: x.name, days: +days.value }, `${x.name} is resting.`);
+    };
+    const report = (r) => h('article', { class: 'card stack' }, h('div', { class: 'row tight' }, h('b', {}, r.name || 'Someone'), h('span', { class: 'tag' }, r.place), r.hidden && h('span', { class: 'tag care' }, 'Hidden for now')),
+      r.title && h('p', {}, h('b', {}, r.title)), r.said ? h('p', { class: 'say quote' }, r.said) : h('p', { class: 'soft' }, r.msg ? (r.photo ? 'A photo. It came down when it was reported.' : 'The words weren’t kept.') : 'About the person, not one message.'),
+      h('small', {}, `${many(r.people, 'person', 'people')} said: ${r.whys.map((w) => WHYS[w] || w).join(', ')}. ${ago(r.at)}.${r.open ? '' : ' Only the reported words come here from a private circle.'}`),
+      h('div', { class: 'row' },
+        r.msg && h('button', { class: 'gold', onclick: () => tend(r.from === 'forum' ? { do: 'forum', what: 'remove', id: r.id } : { do: 'remove', report: r.id }, 'Taken down.') }, 'Take it down'),
+        h('button', { onclick: () => tend(r.from === 'forum' ? { do: 'forum', what: 'back', id: r.id } : { do: 'fine', report: r.id }, 'Left as it is.') }, 'Leave it'),
+        h('button', { onclick: () => rest(r) }, 'Ask them to rest')));
+    const said = (m) => h('li', {}, h('div', { class: 'row tight' }, h('b', {}, m.name), m.mod && h('span', { class: 'tag' }, 'Moderator'), h('small', {}, when(m.at))), h('p', { class: 'say' }, m.text || '', m.photo && h('span', { class: 'soft' }, m.text ? ' (with a photo)' : 'A photo')),
+      h('div', { class: 'row tight' }, h('button', { class: 'plain', 'aria-label': `Take down what ${m.name} wrote`, onclick: async () => { if (await sure('Take this message down?', (m.text || 'The photo').slice(0, 200), 'Take it down')) tend({ do: 'down', room: m.room, id: m.id }, 'Taken down.'); } }, 'Take down'), !m.mod && h('button', { class: 'plain', 'aria-label': `Ask ${m.name} to rest`, onclick: () => rest(m) }, 'Ask to rest')));
+    const topic = (t) => h('li', { class: 'row' }, h('div', { class: 'grow' }, h('a', { href: `${SITE}forum.html?t=${t.id}`, target: '_blank', rel: 'noopener' }, t.title), h('br'), h('small', {}, `${t.by}, ${many(t.replies, 'answer')}, ${ago(t.at).toLowerCase()}${t.pinned ? ', kept at the top' : ''}${t.locked ? ', closed' : ''}`)),
+      h('select', { class: 'small', 'aria-label': `Do something with ${t.title}`, onchange: async (e) => { const what = e.target.value; e.target.value = ''; if (what === 'remove' && !(await sure('Remove this topic?', `“${t.title}” goes for everyone, for good.`, 'Remove it'))) return; if (what) tend({ do: 'forum', what, id: t.id }, 'Done.'); } }, options({ [t.pinned ? 'unpin' : 'pin']: t.pinned ? 'Take it off the top' : 'Keep it at the top', [t.locked ? 'open' : 'close']: t.locked ? 'Open it to answers' : 'Close it to answers', remove: 'Remove it' }, '', 'Do something')));
+    const flip = (label, note, on, body, yes, no) => h('div', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, label), h('br'), h('small', {}, note)), h('button', { role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': label, class: 'flip', disabled: !body, onclick: body && (() => act(...body, on ? no : yes)) }, on ? 'On' : 'Off'));
+    const here = g.chats.reduce((n, c) => n + c.here, 0) + g.fires.reduce((n, f) => n + f.n, 0), num = (n, label) => h('div', { class: 'num-card' }, h('b', {}, n), h('span', {}, label));
+    return [top('The Garden', g.reports.length ? `${many(g.reports.length, 'report')} to look at.` : 'All quiet. Nobody has reported anything.'),
+      h('div', { class: 'nums' }, num(here, 'in the chats now'), num(g.posts, g.posts === 1 ? 'topic in the forum' : 'topics in the forum'), num(g.resting.length, 'resting'), can(1) && num(S.people.filter((p) => p.stage === 'new').length, 'new on the form')),
+      !g.tied && h('div', { class: 'card stack' }, h('h2', {}, 'Moderate from inside the Garden too'), h('p', {}, 'Tie your Garden profile to your place on the team. Then “Take down” and “Ask to rest” are in Garden Chat and the forum, and people see that you’re a moderator.'), h('p', {}, h('button', { class: 'gold', onclick: tie }, 'Tie my Garden profile'))),
+      h('section', {}, h('h2', {}, 'Reports'), g.reports.length ? h('div', { class: 'stack' }, g.reports.slice(0, 40).map(report)) : list([], 'Nothing to look at.')),
+      h('section', {}, h('h2', {}, 'Open chats'), h('div', { class: 'stack' }, g.chats.map((c) => h('div', { class: 'card' }, h('details', { 'data-k': 'chat-' + c.code }, h('summary', {}, `${c.title}, ${c.here} here`), c.said.length ? h('ul', { class: 'notes' }, c.said.map(said)) : h('p', { class: 'soft' }, 'Nobody has written in the last month.'), h('p', {}, h('a', { href: `${SITE}chat.html${c.code === 'open' ? '' : '?circle=' + c.code}`, target: '_blank', rel: 'noopener' }, 'Open this chat'))))),
+        g.fires.length ? h('div', { class: 'card stack' }, h('h3', {}, 'Groups at the fire anyone can join'), h('ul', { class: 'notes' }, g.fires.map((f) => h('li', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, f.name), h('br'), h('small', {}, `${f.n} here${f.about ? `. ${f.about}` : ''}`)), h('button', { class: 'plain', onclick: async () => { if (await sure(`Take ${f.name} off the list?`, 'The group stays for people who have its link. Nobody else will see it.', 'Take it off')) tend({ do: 'group', code: f.code }, 'Off the list.'); } }, 'Take off the list'))))) : null)),
+      h('section', {}, h('h2', {}, 'The forum'), h('div', { class: 'card' }, h('details', { 'data-k': 'topics' }, h('summary', {}, 'Latest topics'), g.topics.length ? h('ul', { class: 'notes' }, g.topics.map(topic)) : h('p', { class: 'soft' }, 'No topics yet.'), h('p', {}, h('a', { href: SITE + 'forum.html', target: '_blank', rel: 'noopener' }, 'Open the forum'))))),
+      g.resting.length ? h('section', {}, h('h2', {}, 'Resting'), h('div', { class: 'card' }, h('ul', { class: 'notes' }, g.resting.map((r) => h('li', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, r.name), h('br'), h('small', {}, `${r.until - Date.now() > 1000 * 864e5 ? 'For good' : `Until ${when(r.until)}`}, ${r.by === 'reports' ? 'after several reports' : `asked by ${r.by}`}`)), h('button', { onclick: () => tend({ do: 'wake', pub: r.pub, name: r.name }, `${r.name} can write again.`) }, 'Let them write')))))) : null,
+      h('section', {}, h('h2', {}, 'Switches'), h('div', { class: 'card stack' },
+        flip('The open chats', 'Off is a pause: people can read, and only the team can write.', !g.rules.paused, can(2) && ['tend', { do: 'rules', paused: !g.rules.paused }], 'The chats are open.', 'The chats are paused.'),
+        flip('Photos in the open chats', 'Private circles and friends can always send photos.', g.rules.photos, can(2) && ['tend', { do: 'rules', photos: !g.rules.photos }], 'Photos are on.', 'Photos are off.'),
+        can(1) && flip('The form on the site', 'Where people write to take part.', S.open, can(3) && ['settings', { paused: !S.paused }], 'The form is open.', 'The form is closed.'), !can(2) && h('small', {}, 'Someone who can approve may change these.'))),
+      h('section', {}, h('div', { class: 'card' }, h('details', { 'data-k': 'glog' }, h('summary', {}, 'What moderators have done'), g.log.length ? h('ul', { class: 'notes' }, g.log.map((l) => h('li', {}, `${l.who} ${l.what}`, h('br'), h('small', {}, when(l.at))))) : h('p', { class: 'soft' }, 'Nothing yet.'))),
+        g.tied && h('p', { class: 'row' }, h('small', { class: 'grow' }, `You moderate inside the Garden as ${g.tied.garden || 'your Garden profile'}.`), h('button', { class: 'plain', onclick: () => tie() }, 'Use another profile'), h('button', { class: 'plain', onclick: async () => { if (await sure('Untie your Garden profile?', 'The moderator buttons go from the chats and the forum. You can still do everything here.', 'Untie it')) act('loosen', {}, 'Untied.'); } }, 'Untie')))];
+  },
+
   async team() {
-    const own = can(3), W = S.words, ROLE = { owner: 'Owner', approver: 'Can approve', helper: 'Helper' };
+    const own = can(3), W = S.words;
     T = own ? await ask('/api/team') : null;
-    const name = h('input', { type: 'text', maxLength: 40 }), role = h('select', {}, options(ROLE, 'approver')), bot = h('input', { type: 'text', maxLength: 40, placeholder: 'For example, Garden helper' });
+    const bot = h('input', { type: 'text', maxLength: 40, placeholder: 'For example, Garden helper' });
     const showLink = async (code, text) => { const url = `${location.origin}/#join=${code}`; if (await dialog('Here is the link', h('div', { class: 'stack' }, h('p', {}, text), h('p', { class: 'code' }, url)), [['Done', false], ['Copy the link', true, 'gold']])) copy(url, 'The link is copied.'); };
-    return [top('Team'), h('div', { class: 'stack' },
-      h('div', { class: 'card stack' }, h('h2', {}, 'Who is here'), h('ul', { class: 'notes' }, S.team.map((m) => h('li', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, m.name), h('br'), h('small', {}, `Last here ${since(m.seen)}${T ? `, ${many(T.passkeys.filter((k) => k.member === m.id).length, 'passkey')}` : ''}`)),
-        own ? [h('div', {}, h('select', { 'aria-label': `What ${m.name} may do`, onchange: async (e) => { if (!await act('role', { member: m.id, role: e.target.value }, 'Saved.')) paint(false); } }, options(ROLE, m.role))), m.id !== S.me.id && h('button', { class: 'plain', onclick: async () => { const r = await act('invite', { member: m.id }); if (r) showLink(r.code, `Send this to ${m.name} yourself. It adds a new device for them, works once, and lasts three days.`); } }, 'New device'), m.id !== S.me.id && h('button', { class: 'plain', onclick: async () => { if (await sure(`Take ${m.name} off the team?`, 'They’re signed out everywhere at once. What they wrote stays.', 'Take them off')) act('leave', { member: m.id }, 'Done.'); } }, 'Take off')] : h('span', { class: 'tag' }, ROLE[m.role])))),
-        h('small', {}, 'Helpers read, sort, write notes and put things forward. Those who can approve also say yes, handle programs and money. Owners also look after the team.'),
-        own && h('details', { 'data-k': 'invite' }, h('summary', {}, 'Invite someone'), h('div', { class: 'stack' }, h('div', { class: 'grid' }, field('First name', name), field('They may', role)), h('div', { class: 'row' }, h('button', { class: 'gold', onclick: async () => { const who = name.value.trim(); if (!who) return toast('Who is it for?', true); const r = await act('invite', { name: who, role: role.value }); if (r) showLink(r.code, `Send this to ${who} yourself. It works once and lasts three days. Anyone who has it can come in, so send it privately.`); } }, 'Make a link')))),
-        T?.invites.length ? h('div', {}, h('h3', {}, 'Links not used yet'), h('ul', { class: 'notes' }, T.invites.map((i) => h('li', { class: 'row' }, h('span', { class: 'grow' }, `${i.name}, until ${date(i.until)}`), h('button', { class: 'plain', onclick: () => act('uninvite', { hash: i.hash }, 'The link no longer works.') }, 'Cancel it'))))) : null),
+    const give = async () => {
+      const name = h('input', { type: 'text', maxLength: 40, autocomplete: 'off' }), picks = Object.entries(MAY).map(([r, what]) => h('label', { class: 'pick' }, h('input', { type: 'radio', name: 'role', value: r, checked: r === 'moderator' }), h('span', {}, h('b', {}, ROLE[r]), h('br'), h('small', {}, what))));
+      const made = await dialog('Give someone access', h('div', { class: 'stack' }, field('First name', name), h('fieldset', {}, h('legend', {}, 'They may'), picks)), [['Not now', null], ['Make a link', 'make', 'gold']]);
+      const who = name.value.trim(); if (made !== 'make') return; if (!who) return toast('Who is it for?', true);
+      const r = await act('invite', { name: who, role: picks.find((p) => p.firstChild.checked).firstChild.value }); if (r) showLink(r.code, `Send this to ${who} yourself. It works once and lasts three days. Anyone who has it can come in, so send it privately.`);
+    };
+    return [top('Team', own ? 'A link is all it takes to bring someone in. You can change what they may do, or take them off, at any time.' : null, own && h('button', { class: 'gold', onclick: give }, 'Give someone access')), h('div', { class: 'stack' },
+      h('div', { class: 'card stack' }, h('h2', {}, 'Who is here'), h('ul', { class: 'notes' }, S.team.map((m) => h('li', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, m.name), h('br'), h('small', {}, m.seen ? `Last here ${since(m.seen)}` : ROLE[m.role], `${T ? `, ${many(T.passkeys.filter((k) => k.member === m.id).length, 'passkey')}` : ''}`)),
+        own ? [h('div', {}, h('select', { 'aria-label': `What ${m.name} may do`, onchange: async (e) => { if (!await act('role', { member: m.id, role: e.target.value }, 'Saved.')) paint(false); } }, options(ROLE, m.role))), m.id !== S.me.id && h('button', { class: 'plain', onclick: async () => { const r = await act('invite', { member: m.id }); if (r) showLink(r.code, `Send this to ${m.name} yourself. It adds a new device for them, works once, and lasts three days.`); } }, 'New device'), m.id !== S.me.id && h('button', { class: 'plain', onclick: async () => { if (await sure(`Take ${m.name} off the team?`, 'They’re signed out everywhere at once. What they wrote stays.', 'Take them off')) act('leave', { member: m.id }, 'Done.'); } }, 'Take off')] : can(1) && h('span', { class: 'tag' }, ROLE[m.role])))),
+        own && h('details', { 'data-k': 'may' }, h('summary', {}, 'What each one may do'), h('dl', { class: 'answers' }, Object.entries(MAY).flatMap(([r, t]) => [h('dt', {}, ROLE[r]), h('dd', {}, t)]))),
+        T?.invites.length ? h('div', {}, h('h3', {}, 'Links not used yet'), h('ul', { class: 'notes' }, T.invites.map((i) => h('li', { class: 'row' }, h('span', { class: 'grow' }, `${i.name}, ${ROLE[i.role].toLowerCase()}, until ${date(i.until)}`), h('button', { class: 'plain', onclick: () => act('uninvite', { hash: i.hash }, 'The link no longer works.') }, 'Cancel it'))))) : null),
       own && h('div', { class: 'card stack' }, h('h2', {}, 'The form on the site'), h('p', {}, S.open ? 'Open. People can write to you.' : 'Closed. People see a short note instead.'), h('div', { class: 'row' }, h('button', { class: S.open ? '' : 'gold', onclick: () => act('settings', { paused: !S.paused }, S.paused ? 'The form is open.' : 'The form is closed.') }, S.paused ? 'Open the form' : 'Close the form for now'))),
       own && h('div', { class: 'card stack' }, h('h2', {}, 'Sorting'), h('label', { class: 'tick' }, h('input', { type: 'checkbox', checked: !S.aiOff, onchange: (e) => act('settings', { aiOff: !e.target.checked }, e.target.checked ? 'AI sorting is on.' : 'AI sorting is off. Plain rules sort instead.') }), 'Let AI sum up each answer and suggest a reply'), h('small', {}, 'It never sees names, places or contact details, and can’t send or approve anything.'),
         h('h3', {}, 'Who looks after new answers'), h('div', { class: 'grid' }, Object.entries(W.WAYS).map(([w, t]) => field(t, h('select', { onchange: (e) => act('settings', { looks: { ...S.looks, [w]: e.target.value } }, 'Saved.') }, options(teamNames(), S.looks[w], 'Nobody yet')))))),
@@ -326,8 +370,20 @@ const VIEWS = {
       own && h('div', { class: 'card' }, h('h2', {}, 'Keep a copy'), h('p', { class: 'soft' }, 'The file holds names and contact details, so keep it somewhere private.'), h('p', {}, h('button', { onclick: () => download('people') }, 'Download the people')), h('details', { 'data-k': 'alllog' }, h('summary', {}, 'Everything that has happened'), h('ul', { class: 'notes' }, T.log.map((l) => h('li', {}, `${l.who} ${l.what} `, personOf(l.person) && h('a', { href: '#/person/' + l.person }, personOf(l.person).name), h('br'), h('small', {}, ago(l.at))))))))];
   },
 
-  more() { return [top('More'), h('div', { class: 'list' }, ['programs', 'money', 'team'].filter((k) => can(PAGES[k][1])).map((k) => h('a', { class: 'item', href: '#/' + k }, h('b', {}, PAGES[k][0])))), h('p', {}, h('button', { class: 'plain', onclick: signOut }, `Sign out, ${S.me.name}`))]; },
+  more() { return [top('More'), h('div', { class: 'list' }, ['tasks', 'programs', 'money', 'team'].filter((k) => can(PAGES[k][1])).map((k) => h('a', { class: 'item', href: '#/' + k }, h('b', {}, PAGES[k][0])))), h('p', {}, h('button', { class: 'plain', onclick: signOut }, `Sign out, ${S.me.name}`))]; },
 };
+const SITE = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:8000/' : 'https://gardenofmanyselves.com/';
+const MAY = {
+  moderator: 'Looks after the chats and the forum: reports, taking messages down, asking someone to rest. Never sees what people wrote on the form.',
+  helper: 'All of that, and reads the form’s answers, sorts, writes notes and puts things forward.',
+  approver: 'All of that, and says yes: replies, steps, programs, money and the switches for the chats.',
+  owner: 'Everything, and decides who is on the team.',
+};
+/** One link, for this person only, that ties the Garden profile on a device to their place here. */
+async function tie() {
+  let r; try { r = await ask('/api/tie'); } catch (e) { return toast(e.message, true); }
+  if (await dialog('Tie your Garden profile', h('div', { class: 'stack' }, h('p', {}, 'Open this on the device where you use the Garden. It’s for you alone, works once and lasts a day.'), h('p', { class: 'code' }, r.url)), [['Copy it for another device', false], ['Open it here', true, 'gold']])) open(r.url, '_blank', 'noopener'); else copy(r.url, 'The link is copied.');
+}
 const STATE = { suggested: 'Suggested', offered: 'Offered', paid: 'Paid', joined: 'Joined', finished: 'Finished', left: 'Left' };
 /** Words with any https links in them made to open. */
 const links = (text) => text.split(/(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((x, i) => (i % 2 ? h('a', { href: x, target: '_blank', rel: 'noopener noreferrer nofollow' }, x) : x));

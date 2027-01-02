@@ -40,6 +40,7 @@ idea, vision or feedback  ─►  written down (meeting notes, a message, a doc)
 | The live site | `https://gardenofmanyselves.com` (GitHub Pages from `main`) |
 | Code, docs and plans | this repository |
 | What is live, who looks after which files, names, saved keys, what is open | `docs/STATE-OF-THE-GARDEN.md` |
+| Reports, moderators, the open chats and the Forum (private, once live) | the desk, The Garden: `desk/README.md` |
 | People who want to take part, approvals, to-dos, programs, money lines (private, once live) | the desk: `desk/README.md` |
 | Mission, principles | `docs/MISSION.md` |
 | Business plan, offers, Mission Fund | `docs/BUSINESS-PLAN.md` |
