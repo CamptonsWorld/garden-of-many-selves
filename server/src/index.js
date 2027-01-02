@@ -22,13 +22,15 @@
 // maker opened to everyone is listed on the Board while people are in it.
 //
 // The Night of Lanterns, one sky for everyone, is in lanterns.js. Who moderates, reports and rests: care.js.
+// Trading den things and coins is in trades.js.
 import { DurableObject } from 'cloudflare:workers';
 import { Bell, kinCode } from './bell.js';
 import { Forum, forum } from './forum.js';
 import { lanterns, Sky } from './lanterns.js';
+import { Table, TRADE, trades } from './trades.js';
 import { Care, Keeping, care, isMain, isOpen, isTalk, joinCare } from './care.js';
 
-export { Bell, Forum, Sky, Care, Keeping };
+export { Bell, Forum, Sky, Care, Keeping, Table };
 
 const PLACE = /^[a-z0-9-]{1,32}$/, CIRCLE = /^[a-z0-9-]{3,40}$/;
 const PUB = /^[A-Za-z0-9_-]{43}$/, KEY = PUB, SIG = /^[A-Za-z0-9_-]{86}$/;
@@ -95,6 +97,7 @@ export default {
       return json(await env.ROOMS.get(env.ROOMS.idFromName(url.searchParams.get('circle') === 'cafe' ? 'chat~cafe~1' : 'chat~open~1')).glance(), 200, { ...cors, 'cache-control': 'no-store' });
     }
     if (url.pathname === '/lanterns') return lanterns(request, env, url, cors, { json, signed, hashed: async (words) => hex(await crypto.subtle.digest('SHA-256', enc.encode(words))), placeOf });
+    if (url.pathname.startsWith('/trade/')) return trades(request, env, url, cors, { json, signed, cardOf, door, ring: (x) => env.BELL?.get(env.BELL.idFromName('bell')).friend(x).catch(() => 0) });
     if (/^\/forum(\/|$)/.test(url.pathname)) return forum(request, env, url, cors, { signed, cardOf, placeOf, wordsOf, WORD, json, hushPlaces, isPic });
     if (/^\/(u|door)\//.test(url.pathname)) return friends(request, env, url, cors);
     // The Garden Bell (bell.js): its public key, and what a browser asks to be rung for
@@ -283,6 +286,11 @@ export class Room extends DurableObject {
         if (card) await this.touch();
         if (keeps(a.room)) await this.ring(a, out);
         return;
+      }
+      case 'trade': { // an invitation to trade, for one person here (trades.js holds the table itself)
+        const to = this.people().find(([, b]) => b.s === msg.to);
+        if (a.kp || !TRADE.test(msg.id || '') || !to || to[1].kp || apart(a, to[1]) || !this.allow(ws, 'trade', 2) || (await this.hushed(ws, a))) return;
+        return send(to[0], { t: 'trade', s: a.s, id: msg.id });
       }
       case 'r': { // a reaction to a chat message, or taking it back
         if (!MID.test(msg.id || '') || !REACTS.has(msg.e) || !this.allow(ws, 'r', 20) || (await this.hushed(ws, a))) return;
@@ -1103,7 +1111,7 @@ export class Door extends DurableObject {
       }
       case 'knock': {
         const knocks = ((await s.get('knocks')) || []).filter((k) => !(k.from === x.from && k.kind === x.kind) && now - k.at < DM_DAYS * 864e5);
-        knocks.push({ from: x.from, kind: x.kind, handle: x.handle, card: x.card, at: now });
+        knocks.push({ from: x.from, kind: x.kind, handle: x.handle, card: x.card, at: now, ...(x.trade ? { trade: x.trade } : {}) });
         await s.put('knocks', knocks.slice(-60));
         return json({ ok: true });
       }
@@ -1115,6 +1123,7 @@ export class Door extends DurableObject {
         return json({ ok: true, friend: ((await s.get('friends')) || []).includes(x.from) });
       }
       case 'asked': return json({ asked: ((await s.get('knocks')) || []).some((k) => k.from === x.from && k.kind === 'friend') });
+      case 'isfriend': return json({ friend: ((await s.get('friends')) || []).includes(x.from) });
       case 'befriend': {
         const friends = ((await s.get('friends')) || []).filter((p) => p !== x.pub);
         await s.put('friends', [...friends, x.pub].slice(-500));

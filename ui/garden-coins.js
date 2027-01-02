@@ -9,6 +9,9 @@
      ways({ base })           the ways to earn, each with whether it is done today: for a page to show
      log(n)                   the last things coins came from and went to
      sweep()                  looks at what has been kept, and gives what is due (it runs by itself)
+     things()                 { id: how many } of everything brought home (one, or more when a friend gave another)
+     free(id), purse()        how many of a thing, and how many coins, are not set aside for a trade
+     setAside, letGo, settle, asides, gaveAway       for ui/trading.js only: see "trades" below
      on(fn)                   fn() whenever anything changes; returns an off()
 
    How it works: nobody else's code has to know about coins. The things people keep already live in this browser
@@ -29,21 +32,39 @@
   const dayOf = (v) => { if (typeof v !== "string" && typeof v !== "number") return ""; if (/^\d{4}-\d\d-\d\d$/.test(v)) return v; const d = new Date(v); return isNaN(d) ? "" : dayKey(d); };
   const list = (k) => { const v = parse(k, []); return Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []; };
   const whole = (n) => (Number.isFinite(n) ? Math.max(0, Math.min(1000, Math.round(n))) : 0);
-  const ID = /^[a-z~][\w|.:~-]{0,90}$/i;
+  const TABLE = /^[a-z0-9]{16,24}$/, ID = /^[a-z~][\w|.:~-]{0,90}$/i;
+
+  /* Trades (trade.html, server/src/trades.js). The ledger has two more lists, each by the table's id:
+       aside   { g: [things], c: coins, at }              set aside from the moment someone says yes, until the table says what came of it
+       trades  { d: day, g: [given], t: [taken], c: coins won or lost, w: with whom }
+     Setting aside, letting go and writing down are each one write, and writing the same trade down twice changes nothing. So
+     whatever happens to the line or the page, a thing is never lost and never in two hands. */
 
   // ---- the ledger ----------------------------------------------------------------------------------------------------------
   function read() {
-    const v = parse(KEY, null), out = { v: 1, given: {}, spent: [], started: false };
+    const v = parse(KEY, null), out = { v: 1, given: {}, spent: [], started: false, trades: {}, aside: {} };
     if (!v || typeof v !== "object") return out;
     out.started = !!v.started;
     for (const [id, g] of Object.entries(v.given && typeof v.given === "object" ? v.given : {})) if (ID.test(id) && Array.isArray(g)) out.given[id] = [whole(+g[0]), String(g[1] ?? "").slice(0, 10)];
+    const ids = (a) => (Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === "string" && ID.test(x)))].slice(0, 24) : []), each = (o, f) => { for (const [k, x] of Object.entries(o && typeof o === "object" ? o : {})) if (TABLE.test(k) && x && typeof x === "object") f(k, x); };
+    each(v.trades, (k, x) => { out.trades[k] = { d: String(x.d ?? "").slice(0, 10), g: ids(x.g), t: ids(x.t), c: Math.max(-1000, Math.min(1000, Math.round(+x.c) || 0)), w: String(x.w ?? "").slice(0, 40) }; });
+    each(v.aside, (k, x) => { if (!out.trades[k]) out.aside[k] = { g: ids(x.g), c: whole(+x.c), at: +x.at || 0 }; });
     // (two Gardens joined can both have bought the same thing: it is paid for once)
     const had = new Set();
     if (Array.isArray(v.spent)) for (const s of v.spent) if (Array.isArray(s) && ID.test(s[0] ?? "") && (/^wish/.test(s[0]) || !had.has(s[0])) && had.add(s[0])) out.spent.push([s[0], whole(+s[1]), String(s[2] ?? "").slice(0, 10), String(s[3] ?? "").slice(0, 60)]);
     return out;
   }
   function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } }
-  const sum = (v) => Math.max(0, Object.values(v.given).reduce((a, [n]) => a + n, 0) - v.spent.reduce((a, [, n]) => a + n, 0));
+  const all = (v) => Object.values(v.given).reduce((a, [n]) => a + n, 0) - v.spent.reduce((a, [, n]) => a + n, 0) + Object.values(v.trades).reduce((a, t) => a + t.c, 0);
+  const sum = (v) => Math.max(0, all(v) - Object.values(v.aside).reduce((a, x) => a + x.c, 0));
+  /* How many of a thing: brought home (again, after giving it away: `id~2`), and what friends gave and took. */
+  const base = (id) => id.replace(/~\d+$/, "");
+  function count(v) {
+    const n = {}, add = (id, k) => { n[id] = (n[id] || 0) + k; };
+    for (const [id] of v.spent) if (!/^wish/.test(id)) add(base(id), 1);
+    for (const t of Object.values(v.trades)) { for (const id of t.g) add(id, -1); for (const id of t.t) add(id, 1); }
+    return n;
+  }
   const fns = new Set();
   const tell = () => { for (const f of fns) try { f(); } catch (e) { console.error(e); } try { dispatchEvent(new CustomEvent("garden-coins")); } catch { /* fine */ } };
 
@@ -127,7 +148,34 @@
     tell();
     return true;
   }
-  const owns = (id) => read().spent.some(([i]) => i === id);
+  let held = { raw: null, n: {} };   // (asked for every thing on a shelf at once, so the last count is remembered)
+  const now = () => { let raw = null; try { raw = localStorage.getItem(KEY); } catch { /* none */ } if (raw !== held.raw) held = { raw, n: count(read()) }; return held.n; };
+  const owns = (id) => now()[id] > 0;
+  function buy(id, n, name) {
+    if (owns(id)) return true;
+    const had = new Set(read().spent.map(([i]) => i)); let k = 1, as = id; while (had.has(as)) as = `${id}~${++k}`;
+    return take(as, n, name);
+  }
+  const free = (id, but = "") => (now()[id] || 0) - Object.entries(read().aside).reduce((a, [k, x]) => a + (k !== but && x.g.includes(id) ? 1 : 0), 0);
+  function purse(but = "") { const v = read(); delete v.aside[but]; return sum(v); }
+  /** Sets aside what a yes would give, when it is all there to give. */
+  function setAside(table, things, coins) {
+    const v = keepBeds(read());
+    if (!TABLE.test(table) || v.trades[table] || purse(table) < coins || things.some((id) => free(id, table) < 1)) return false;
+    v.aside[table] = { g: things, c: whole(coins), at: Date.now() };
+    if (!write(v)) return false;
+    tell(); return true;
+  }
+  function letGo(table) { const v = keepBeds(read()); if (!v.aside[table]) return; delete v.aside[table]; write(v); tell(); }
+  /** Writes a made trade down, once. True when it is written (now, or before). */
+  function settle(table, { gave, took, coins, who }) {
+    const v = keepBeds(read());
+    if (v.trades[table]) return true;
+    if (!TABLE.test(table)) return false;
+    delete v.aside[table]; v.trades[table] = { d: dayKey(), g: gave, t: took, c: coins, w: String(who || "a friend").slice(0, 40) };
+    if (!write(v)) return false;
+    tell(); return true;
+  }
 
   // ---- the small word that says thank you -------------------------------------------------------------------------------------
   const COIN = '<img class="gcoin" alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3CradialGradient id=%27g%27 cx=%27.36%27 cy=%27.3%27 r=%27.85%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff3c4%27/%3E%3Cstop offset=%27.42%27 stop-color=%27%23f0c55a%27/%3E%3Cstop offset=%271%27 stop-color=%27%23a8701c%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27url(%23g)%27/%3E%3Cpath d=%27M16 7.4c1.5 2.7 1.5 4.6 0 6.6-1.5-2-1.5-3.9 0-6.6M16 24.6c-1.5-2.7-1.5-4.6 0-6.6 1.5 2 1.5 3.9 0 6.6M7.4 16c2.7-1.5 4.6-1.5 6.6 0-2 1.5-3.9 1.5-6.6 0M24.6 16c-2.7 1.5-4.6 1.5-6.6 0 2-1.5 3.9-1.5 6.6 0%27 fill=%27%238a5a14%27 opacity=%27.62%27/%3E%3C/svg%3E">';
@@ -164,7 +212,7 @@
   const NAMES = [[/^welcome/, "A welcome to your den"], [/^tend-.*dawn$/, "A dawn page"], [/^tend-/, "A dusk page"], [/^flower-/, "A pressed flower"], [/^moment-/, "A moment in the pool"], [/^star-/, "A note to the stars"], [/^quest-/, "A quest finished"], [/^visit-/, "A new place"], [/^character/, "Meeting yourself in the mirror"], [/^familiar/, "Naming your familiar"], [/^first-friend/, "A garden friend"], [/^seed-/, "An intention planted"], [/^round-/, "An intention, full circle"], [/^den-/, "A coin in your den"], [/^world-/, "A coin in the 3D Garden"]];
   function log(n = 12) {
     const v = read();
-    return [...Object.entries(v.given).filter(([, [k]]) => k).map(([id, [k, d]]) => ({ day: d, n: k, name: (NAMES.find(([re]) => re.test(id)) || [0, "A gift"])[1] })), ...v.spent.map(([id, k, d, name]) => ({ day: d, n: -k, name: name || id }))]
+    return [...Object.entries(v.given).filter(([, [k]]) => k).map(([id, [k, d]]) => ({ day: d, n: k, name: (NAMES.find(([re]) => re.test(id)) || [0, "A gift"])[1] })), ...v.spent.map(([id, k, d, name]) => ({ day: d, n: -k, name: name || id })), ...Object.values(v.trades).filter((t) => t.c).map((t) => ({ day: t.d, n: t.c, name: `A trade with ${t.w}` }))]
       .map((x, i) => [x, i]).sort(([a, i], [b, j]) => b.day.localeCompare(a.day) || j - i).slice(0, n).map(([x]) => x);
   }
 
@@ -175,7 +223,12 @@
     found: (id) => !!read().given[id],
     /** The welcome gift, the first time a den is opened. */
     welcome: () => give("welcome", WELCOME, "coming home"),
-    buy: (id, n, name) => owns(id) || take(id, n, name),
+    buy,
+    things: () => Object.fromEntries(Object.entries(now()).filter(([, n]) => n > 0)),
+    free, purse, setAside, letGo, settle,
+    asides: () => read().aside,
+    trades: () => read().trades,
+    gaveAway: (id) => id in now() && now()[id] <= 0,
     spend: (id, n, name) => take(id, n, name),
     on(fn) { fns.add(fn); return () => fns.delete(fn); },
   };
@@ -184,6 +237,9 @@
   for (const e of ["garden-tending", "garden-character", "garden-friends", "garden-profile"]) addEventListener(e, soon);
   addEventListener("storage", (e) => { if (e.key === KEY) tell(); else if (!e.key || WATCH.includes(e.key)) soon(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) soon(); });
-  const start = () => { setTimeout(sweep, 1400); setInterval(() => { if (!document.hidden) sweep(); }, 4000); };
+  // (a trade that was waiting for an answer when its page closed: ask what came of it, from whichever page comes next)
+  const ask = () => { if (!document.hidden && window.parent === window && HERE && Object.keys(read().aside).length) import(HERE + "ui/trading.js").then((m) => m.catchUp()).catch(() => { /* the next page asks again */ }); };
+  document.addEventListener("visibilitychange", ask);
+  const start = () => { setTimeout(ask, 2500); setTimeout(sweep, 1400); setInterval(() => { if (!document.hidden) sweep(); }, 4000); };
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();

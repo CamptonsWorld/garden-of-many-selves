@@ -29,7 +29,9 @@ const cloakOf = (card) => [card?.look?.cloak, card?.color].find((c) => /^#[0-9a-
 const GESTURE_TIME = { wave: 2.6, bow: 2.4, heart: 2.4, joy: 1.9, nod: 1.3, think: 3, clap: 2.4, namaste: 3, stretch: 3.2 };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)), wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
 
-export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false, sight = 28, flight, pose }) {
+// world: for a place whose ground turns under whoever walks (world/src/planet/me.js, placing()): it says where a place on
+// the planet is in the picture now, which way is up there, and what carries over as it turns. wear(p): more to put on a figure.
+export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () => '', flat = false, sight = 28, flight, pose, world = null, wear }) {
   const people = new Map(); // s -> person
   let template = null, loading = null, failed = false, clock = 0;
   let own = null, ownLoading = null, ownFailed = false; // (the Wardrobe's figures: the starter man, dressed by makeBody)
@@ -88,6 +90,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     if (!next) return;
     undress(p);
     Object.assign(p, next, { dressed: want && own ? want : '', playing: 'idle' });
+    wear?.(p);
     p.body.position.copy(p.pos); p.body.rotation.y = p.yaw;
     scene.add(p.body);
     p.springs?.reset?.();
@@ -150,7 +153,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     p.tag = tag(p); paintTag(p);
     p.familiar = createFamiliar(card.familiar || { kind: 'wisp', color: card.look?.glow || '#ffd27a' }, { flat });
     scene.add(p.familiar.group);
-    if (at?.p) { p.pos.fromArray(at.p); p.yaw = at.r || 0; }
+    if (at?.p) { if (world) { world.at(at.p, p.pos); p.yaw = world.yaw(at.p, at.r || 0); } else { p.pos.fromArray(at.p); p.yaw = at.r || 0; } }
     await dress(p);
     p.ready = true;
   }
@@ -189,7 +192,8 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     if (p.body === body) p.air ??= createAloft(body, lib, { pelvisFit: fit, tuning: flight });
   }
 
-  const head = new THREE.Vector3(), gone = new THREE.Vector3(), still = { flying: false, go: [0, 0, 0], spin: 0 }, hover = { ...still, flying: true };
+  world?.carried.push((move) => { for (const p of people.values()) { move(p.pos); p.familiar?.carry?.(move); } });
+  const head = new THREE.Vector3(), upward = new THREE.Vector3(), gone = new THREE.Vector3(), still = { flying: false, go: [0, 0, 0], spin: 0 }, hover = { ...still, flying: true };
   /** Each frame, before the picture is drawn. */
   function tick(dt, { see = true } = {}) {
     clock += dt;
@@ -198,10 +202,10 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       const t = p.target, age = t?.t ? clock - t.t : 9;
       if (t) {
         const want = THREE.MathUtils.clamp(dt * 9, 0, 1), since = age < 0.3 ? age : Math.max(0, 0.6 - age);   // (no word for a while: they are where they last said)
-        head.fromArray(t.p);
+        if (world) world.at(t.p, head); else head.fromArray(t.p);
         if (since) head.addScaledVector(gone.fromArray(t.go), since);
         if (p.pos.distanceTo(head) > (t.a === 'fly' ? 45 : 6)) p.pos.copy(head); else p.pos.lerp(head, want);
-        p.yaw += wrap(t.r + (t.spin ?? 0) * since - p.yaw) * want;
+        p.yaw += wrap((world ? world.yaw(t.p, t.r) : t.r) + (t.spin ?? 0) * since - p.yaw) * want;
         p.anim = t.a;
       }
       const flying = p.anim === 'fly', moving = flying || p.anim === 'walk' || p.anim === 'run';
@@ -215,7 +219,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
       p.mixer.update(dt);
       p.air?.update(dt, !flying ? still : age < 0.4 ? { flying, go: t.go, spin: t.spin } : hover);
       if (p.air?.on) p.air.place(p.pos, p.yaw);
-      else { p.body.position.copy(p.pos); p.body.rotation.set(0, p.yaw, 0); p.body.updateMatrixWorld(true); }
+      else { p.body.position.copy(p.pos); if (world) world.tilt(p.pos, p.yaw, p.body.quaternion); else p.body.rotation.set(0, p.yaw, 0); p.body.updateMatrixWorld(true); }
       p.dress?.update(dt); // (what a Wardrobe figure carries: the lantern hangs straight, wings flutter)
       // a pose held (sitting, yoga) or the way they fly, and a gesture over it
       const drop = p.poses.apply(t?.k || (p.anim === 'sit' ? 'sit' : null), dt, clock);
@@ -227,7 +231,7 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
         if (g.t >= g.dur) p.gesture = null;
       }
       pose?.(p, dt); // (what a page lays over the rest: a look toward whoever talks, a raised hand)
-      if (drop) { p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
+      if (drop) { if (world) p.body.position.addScaledVector(world.up(p.pos, upward), -drop); else p.body.position.y -= drop; p.body.updateMatrixWorld(true); }
       // (two people arriving at a place's door stand in one spot: nobody's view opens inside someone else's head)
       const up = camera.position.y - p.pos.y;
       p.body.visible = up < -0.3 || up > 2.3 || Math.hypot(camera.position.x - p.pos.x, camera.position.z - p.pos.z) > 0.8;
@@ -238,10 +242,11 @@ export function createPeople({ scene, camera, lit, layer, onPick, photoOf = () =
     for (const p of people.values()) {
       const el = p.tag.el;
       if (p.tag.sayUntil && performance.now() / 1000 > p.tag.sayUntil) { p.tag.sayUntil = 0; el.classList.remove('saying'); }
-      head.copy(p.pos); head.y += p.body ? 1.95 - p.poses.drop : 1.4;
+      head.copy(p.pos); const tall = p.body ? 1.95 - p.poses.drop : 1.4; if (world) head.addScaledVector(world.up(p.pos, upward), tall); else head.y += tall;
       const d = head.distanceTo(camera.position);
+      const hidden = !!world && !world.seen(head, camera.position);
       head.project(camera);
-      const show = see && head.z < 1 && d < sight && Math.abs(head.x) < 1.15 && Math.abs(head.y) < 1.15;
+      const show = see && !hidden && head.z < 1 && d < sight && Math.abs(head.x) < 1.15 && Math.abs(head.y) < 1.15;
       el.hidden = !show;
       if (!show) continue;
       el.style.transform = `translate(${((head.x + 1) / 2) * w}px, ${((1 - head.y) / 2) * h}px) translate(-50%, -100%) scale(${THREE.MathUtils.clamp(6 / d, 0.62, 1)})`;

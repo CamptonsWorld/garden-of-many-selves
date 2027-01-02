@@ -26,26 +26,27 @@ export function seatsRound(count, tall = false) {
   });
 }
 
-export async function createFireside({ stage, photoOf, onLost }) {
+/** place: what the fire stands in, when it isn't the campfire's glade: ({ canvas, phone, lean }) → { renderer, scene, camera, world, finish, wear, fit } (../lull/starfire.js). */
+export async function createFireside({ stage, photoOf, onLost, place }) {
   const canvas = document.createElement('canvas');
   canvas.className = 'gp-view'; canvas.setAttribute('aria-hidden', 'true');
   const phone = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let saved = null; try { saved = localStorage.getItem('garden.graphics.v1'); } catch {}
   const query = new URLSearchParams(location.search), governor = policy(choice(query, saved), phone, Number(query.get('dpr')));
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); // (throws where there is no 3D)
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const made = await place?.({ canvas, phone, lean: governor.profile.density < 0.5 });
+  const renderer = made?.renderer ?? new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); // (throws where there is no 3D)
+  if (!made) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = !made; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); onLost?.(); });
 
-  const world = await createCampfire({ phone, dense: clamp(governor.profile.density * 1.1, 0.4, 1) });
-  renderer.toneMappingExposure = world.exposure;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1, 160);
-  scene.background = new THREE.Color(world.background); scene.fog = new THREE.FogExp2(...world.fog); scene.add(world.root);
+  const world = made?.world ?? await createCampfire({ phone, dense: clamp(governor.profile.density * 1.1, 0.4, 1) });
+  const scene = made?.scene ?? new THREE.Scene(), camera = made?.camera ?? new THREE.PerspectiveCamera(42, 1, 0.1, 160);
+  if (!made) renderer.toneMappingExposure = world.exposure, scene.background = new THREE.Color(world.background), scene.fog = new THREE.FogExp2(...world.fog), scene.add(world.root);
 
   // ---- who sits where ---------------------------------------------------------------------------------------------------------
   const chairs = new Map(); // s -> { el, talk, hand, quiet, cushion, ring, at, face, look }
   const layer = document.createElement('div'); // (people.js would hang its own names here: gather.js has them already)
-  const people = createPeople({ scene, camera, lit: world.lit, layer, photoOf, sight: 60, pose });
+  const people = createPeople({ scene, camera, lit: world.lit, layer, photoOf, sight: 60, pose, wear: made ? (p) => made.wear(p.body) : undefined });
   const cushionShape = tufted(0.42, 0.15), ringShape = new THREE.RingGeometry(0.42, 0.6, 56).rotateX(-Math.PI / 2);
   const speakers = () => [...chairs].filter(([, c]) => c.talk && !c.quiet);
   let order = '';
@@ -58,7 +59,7 @@ export async function createFireside({ stage, photoOf, onLost }) {
       vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: 'varying vec3 vP; uniform float uK; void main() { float l = (length(vP.xz) - 0.42) / 0.18; gl_FragColor = vec4(vec3(0.32, 1.0, 0.46) * uK * pow(max(1.0 - l, 0.0), 1.6), 1.0); }' }));
     const aura = glow(new THREE.Vector3(), 2.1, '#7dffa0', 0);
-    scene.add(cushion, ring, aura);
+    made?.wear(cushion); scene.add(cushion, ring, aura);
     return { cushion, ring, aura, talk: false, hand: false, quiet: false, k: 0, up: 0, turn: 0, nod: 0, at: null, look: 0, color: own };
   }
   /** Everyone here, you first: [{ s, pub, card, el, talk, hand, quiet }]. */
@@ -152,10 +153,10 @@ export async function createFireside({ stage, photoOf, onLost }) {
   }
 
   // ---- the loop -------------------------------------------------------------------------------------------------------------------
-  const finish = createFinish(renderer, world.finish);
+  const finish = made?.finish ?? createFinish(renderer, world.finish);
   function fit() {
     const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, governor.ratio(devicePixelRatio || 1, W, H) * (governor.adaptive ? (phone ? 1.5 : 1.3) : 1))); renderer.setSize(W, H, false); world.setView(renderer.domElement.height);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, governor.ratio(devicePixelRatio || 1, W, H) * (governor.adaptive ? (phone ? 1.5 : 1.3) : 1))); renderer.setSize(W, H, false); world.setView(renderer.domElement.height); made?.fit();
   }
   let running = false, started = false, last = 0, frames = 0, ask = 0;
   function tick(dt) {

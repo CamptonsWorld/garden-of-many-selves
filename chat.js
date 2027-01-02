@@ -242,7 +242,9 @@ function paintFriends() {
       n ? h('span.gc-unread', { text: String(n), 'aria-hidden': 'true' }) : null),
       n ? null : h('button.gc-forget', { type: 'button', 'aria-label': `Remove ${nameOf(f.card)} from your friends`, title: 'Remove from your friends', onclick: (e) => { e.stopPropagation(); unfriend(f, e.currentTarget); } }, icon('x', 14)));
   };
-  fillRows($('gc-friends'), requests.map(ask), list.map(row),
+  const trade = (k) => h('li.gc-request', { 'data-key': 't:' + k.from }, face(k.card, k.from, 40), h('div.gc-who', h('b', { text: nameOf(k.card), style: tint(k.card) }), h('span.gc-who-about', { text: 'has a trade for you' })),
+    h('div.gc-asks', h('a.gc-yes', { href: `trade.html?t=${k.trade}`, text: 'Look' })));
+  fillRows($('gc-friends'), (door.trades || []).filter((k) => !me.blocked.includes(k.from)).map(trade), requests.map(ask), list.map(row),
     !requests.length && !list.length ? h('li.gc-empty', { 'data-key': 'none', text: 'Share your friend link and the people you love can add you. Or tap someone by the fire.' }) : null);
   $('gc-friends-count').textContent = requests.length ? String(requests.length) : '';
   const waiting = requests.length + Object.keys(door.notes).length;
@@ -364,6 +366,7 @@ function paintPeople() {
         const f = F.get(pub), asking = door.requests.some((k) => k.from === pub), ai = !!aiOf(card);
         const box = h('div.gc-menu', { role: 'menu' },
           f?.state === 'friend' && friend?.pub !== pub ? h('button', { type: 'button', text: 'Message', onclick: () => { closePops(); openFriend(pub); } }) : null,
+          f?.state === 'friend' ? h('button', { type: 'button', text: 'Trade', onclick: () => { closePops(); window.open(`trade.html?with=${pub}`, window.parent === window ? '_self' : '_top'); } }) : null,
           !f && !ai ? h('button', { type: 'button', text: asking ? 'Say yes to their friend request' : 'Add friend', onclick: () => { closePops(); addFriend(pub, card); } }) : null,
           f?.state === 'asked' ? h('button', { type: 'button', text: 'Asked to be friends', disabled: true }) : null,
           F.HANDLE.test(card.handle || '') ? h('button', { type: 'button', text: 'Their page', onclick: () => { closePops(); window.open(F.pageFor(card.handle), '_blank'); } }) : null,

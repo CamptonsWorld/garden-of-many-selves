@@ -2,7 +2,8 @@
 // attachValley (the Tree of Self); a new world can call window.GardenTogether.attach({...}) with the same things:
 //   id, name, scene, camera, lit (optional), ground(x, z), self() -> { p, r, a, v }, figure() -> her body or null,
 //   walk(on) to make her walk (optional), stand(x, z, yaw) to put her somewhere (optional), actions (an element for the button),
-//   flat (optional: a place without lamps, so Wardrobe figures get their light as paint)
+//   flat (optional: a place without lamps, so Wardrobe figures get their light as paint),
+//   world, wear (optional: a planet, where the ground turns under you; see people.js)
 // Nothing is sent until someone presses Walk together or opens a friend's invitation (?circle=), and then only their public
 // card and where they are.
 import * as THREE from '../../vendor/three/three.module.js';
@@ -56,7 +57,7 @@ const newCircle = () => { const r = crypto.getRandomValues(new Uint32Array(3)); 
 
 export async function attach(o) {
   await asked;
-  await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href })]);
+  await Promise.all([loadOnce('link', { rel: 'stylesheet', href: new URL('../../together.css', import.meta.url).href }), loadOnce('script', { src: new URL('ui/garden-profile.js', site).href }), loadOnce('script', { src: new URL('ui/garden-trade.js', site).href })]);
   const G = window.GardenProfile;
   const base = roomsAddress(ROOMS), circleSpot = o.circle || CIRCLES[o.id];
   const settings = readSettings();
@@ -169,7 +170,8 @@ export async function attach(o) {
       return h('li', { 'data-s': s },
         h('div.tg-who', G.avatar({ card: c, pub: x.pub, photo: line?.pics.get(x.pub) || '', size: 38 }),
           h('div', h('b', { text: c.name || c.id, style: /^#[0-9a-f]{6}$/i.test(c.color || '') ? `color:${c.color}` : null }), h('small', { text: [c.pronouns, c.familiar?.name ? `with ${c.familiar.name}` : ''].filter(Boolean).join(' · ') }), c.about ? h('small.tg-about', { text: c.about }) : null, chips.length ? h('div.tg-chips', chips) : null)),
-        h('div.tg-person-do', h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); voice.hush(); paintPeople(); } }),
+        h('div.tg-person-do', window.GardenTrade && !c.ai ? h('button.gbtn.quiet', { type: 'button', text: 'Trade', onclick: () => window.GardenTrade.open({ pub: x.pub, name: c.name || c.id, tell: (id) => line?.send({ t: 'trade', to: s, id }) }) }) : null,
+          h('button.gbtn.quiet', { type: 'button', text: muted ? 'Unmute' : 'Mute', onclick: () => { G.mute(x.pub, !muted, label); voice.hush(); paintPeople(); } }),
           h('button.gbtn.quiet', { type: 'button', text: 'Block', onclick: (e) => { if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Block them?'; return; } G.block(x.pub, true, label); line?.send({ t: 'block', pub: x.pub }); voice.drop(s); gone(s); paintPeople(); } })));
     }));
   }
@@ -246,7 +248,7 @@ export async function attach(o) {
   function start() {
     if (line) return;
     setLeft('');
-    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
+    people ??= createPeople({ scene: o.scene, camera: o.camera, lit: o.lit, flat: !!o.flat, sight: o.sight, flight: o.flight, world: o.world, wear: o.wear, layer, onPick: () => showPanel(true), photoOf: (pub) => line?.pics.get(pub) || '' });
     people.loadTemplate();
     line = connect({ base, place: o.id, circle, on: (type, m) => {
       voice.handle(type, m);
@@ -268,6 +270,11 @@ export async function attach(o) {
           const x = names.get(m.s), me = G.profile();
           if (!x || me.quiet || me.muted.includes(x.pub)) return;
           note(x.card.name || x.card.id, m.text); people.say(m.s, m.text); return;
+        }
+        case 'trade': { // someone here laid a table for you (trade.html, server/src/trades.js)
+          const x = names.get(m.s), me = G.profile();
+          if (x && !me.muted.includes(x.pub) && !me.blocked.includes(x.pub)) window.GardenTrade?.invited({ id: m.id, name: x.card.name || x.card.id });
+          return;
         }
         case 'flow': {
           const was = flow; flow = m.state; showMats(!!flow);
@@ -330,7 +337,15 @@ export async function attach(o) {
   if (base && G?.joined() && (readSettings().on || come)) start();
   else paintStatus('');
   if (base && G && come && !G.joined()) addEventListener('garden-profile', function joined() { if (!G.joined()) return; removeEventListener('garden-profile', joined); start(); });
-  const api = { start, stop, get line() { return line; }, get people() { return people$(); }, showPanel };
+  /** One tap to bring someone: a private circle if there is none yet, and its link, shared or copied ('shared', 'copied', 'no'). */
+  async function invite({ text = 'Come and walk in the Garden with me.' } = {}) {
+    if (!base || !G) return 'no';
+    if (!G.joined()) return new Promise((done) => G.openJoin({ onDone: async () => { start(); done(await invite({ text })); } }));
+    if (!circle) setCircle(newCircle());
+    if (!line) start();
+    return G.shareLink({ url: `${location.origin}${location.pathname}?circle=${circle}`, text });
+  }
+  const api = { start, stop, invite, /** Out of the voice, still here. */ hush: () => voice.leave(), get talking() { return voice.on; }, get line() { return line; }, get people() { return people$(); }, showPanel };
   window.GardenTogether = { ...window.GardenTogether, attach, current: api };
   return api;
 }

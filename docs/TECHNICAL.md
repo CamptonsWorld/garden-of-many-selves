@@ -389,6 +389,21 @@ as the reference, then the build. The shared rules are in `world/places/PLACES.m
   out the tufts of the coat. If a file doesn't arrive, the place opens without them.
 - `world/src/garden/critters.js` is the older, flat-faced set. The familiars and the Wardrobe still use its tools, and `world/meadow.html` its animals.
 
+## Lull (`world/lull.html`)
+- **The picture** is drawn straight with WebGL 2 (`world/src/lull/picture.js`, `shade.glsl.js`, `sky.glsl.js`): about 200,000 pieces, each in the level of detail its
+  distance asks for. three.js draws people, the ship and the fire into the same picture (`figures.js`), so grass hides feet and leaves shade faces. Call `inLull(root)` on
+  anything three.js adds.
+- **Data** in `world/places/lull/`: `place.json` and `place.bin` (what stands where, heights, water, where you can't walk), `base.bin` (coarse models, always loaded), `near/`
+  (fine models, fetched as you walk, about 90 MB in all but a few MB a visit), and the colour pictures. `land.js` reads it. It isn't edited by hand.
+- **Whoever walks stays at the top of the picture and the planet turns under them** (`me.js`), so figures, cloth and camera work as on flat ground. A `way` is a direction
+  from the planet's middle; `land.way(ahead, right)` takes metres from where the landing place is.
+- **Places** are in `places.js`, what each one does in `doings.js`, the journal in `journal.js` (it writes to the Garden's own quests), what flies and glows in `happenings.js`.
+- **Walking together**: `attach()` takes `world` (from `placing(me)`), which says where a place on the planet is in the picture now and which way is up there, and `wear`.
+  While someone sits, `v` is how full their breath is (0 to 10), so the room server needed no change. `invite()` makes a private circle and shares its link.
+- **The Star Fire** (`starfire.js`): `createFireside({ place })` takes another place to burn in. `gather.html?sky=lull` uses it; `&walk=` is the circle to go back to.
+- **Addresses**: `?at=<place id>` or `?at=ship` start there, `?circle=` joins one, `?via=crossing` skips the title. **Saved**: `garden-lull-v1` (met it, and your own fire's code).
+- `?shot` stops the clock: `window.__lull.tick(seconds)` moves it on by hand, for pictures and tests.
+
 ## Walking together: who you see
 - A 3D page joins with one line after its own script, `<script type="module" src="./src/together/auto.js"></script>`, and a
   `window.__place` with `scene`, `camera` and `def` (`visit.js` sets it; the Oracle Nook and the Heart Crystal Cave set their own).

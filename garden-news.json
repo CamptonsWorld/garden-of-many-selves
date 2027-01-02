@@ -1,6 +1,8 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2027-01-02-lull", "date": "2027-01-02", "title": "Lull, a small world past the telescope", "line": "There is a round world you can walk right round, as yourself. It has fifteen places to sit, listen, breathe and wonder, a fire for you and your friends, and a link that lands them beside you.", "href": "world/lull.html" },
+    { "id": "2027-01-02-trading", "date": "2027-01-02", "title": "Trade with a friend", "line": "You can give a friend something from your den, or some gold coins, for something of theirs. Nothing changes hands until you both say yes.", "href": "trade.html" },
     { "id": "2027-01-night-of-lanterns", "date": "2027-01-01", "title": "The Night of Lanterns", "line": "On January 22, the night of the full moon, everyone who comes can let a lantern go into one shared sky. You can try one now.", "href": "lanterns.html" },
     { "id": "2027-01-01-den-grows", "date": "2027-01-01", "title": "Much more for your den", "line": "There are more than five hundred things for your den now, twelve more homes, and walls, windows and roofs to build a house of your own. Drag anything where you want it, and give it your own colours.", "href": "den.html" },
     { "id": "2027-01-01-forum", "date": "2027-01-01", "title": "The Forum", "line": "There is a place for topics that stay now. Say hello, show what you make, ask a question, and come back to the answers.", "href": "forum.html" },
