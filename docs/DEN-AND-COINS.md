@@ -41,8 +41,8 @@ made on the site, with coins earned by doing things there.
 - **Only for doing, never for how well.** Coins look at *whether* something was kept, never at what it says.
 - **Never sold, never taken away, never run out.** No streaks, and nothing is lost by staying away. Letting an intention go is
   worth the same as its bloom.
-- **No promises.** The site says nothing about discounts or money. The plan for store codes is in `SHOP-AND-CAMPAIGN.md`,
-  "Coins and store discounts". When it opens: keep it small, because coins live in the visitor's browser and can be edited.
+- **No promises.** The site says nothing about discounts or money. The plan for store codes is in the team's
+  private documents. When it opens: keep it small, because coins live in the visitor's browser and can be edited.
 
 | Thing | Coins | Most |
 |---|---|---|
