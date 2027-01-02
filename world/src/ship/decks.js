@@ -1,0 +1,27 @@
+// The floor of a ship, a deck at a time, in any of the den's kinds of floor (den/homes.js). A ship is some eight times the
+// floor of a den, so each kind is laid here in larger measures.
+import { dark, mix, pale, TAU, THREE } from '../den/build.js';
+
+const PEBBLE = new THREE.SphereGeometry(1, 6, 4), FLAT = { foot: false };
+/** kind, colour, the hull, the stretch of it (x0 to x1), and how high this deck is over the lowest. */
+export function layDeck(b, kind, c, h, x0, x1, y0, HIGH) {
+  const top = y0 + HIGH, y = top - 0.03, r = b.r, X0 = Math.max(x0, -h.A), X1 = Math.min(x1, h.A), on = (x, z, edge = 0) => x > x0 + edge && x < x1 - edge && h.inside(x, z, edge);
+  const area = (X1 - X0) * h.B * 2, some = (n) => Math.round((n * area) / 100), any = (edge) => { for (let i = 0; i < 20; i++) { const x = r.in(X0, X1), z = r.in(-h.B, h.B); if (on(x, z, edge)) return [x, z]; } return null; };
+  const base = kind === 'moss' ? mix(c, '#7f9a3c', 0.75) : kind === 'petals' ? mix(c, '#f7bfd0', 0.6) : kind === 'carpet' ? c : kind === 'sand' ? mix(c, '#ecd9ae', 0.6) : kind === 'starlight' ? mix(c, '#141c44', 0.86) : kind === 'pebbles' ? mix(c, '#8a8278', 0.6) : dark(c, kind === 'stone' ? 0.5 : 0.6);
+  // what lies under everything: one smooth bed to the wall's foot
+  const laid = ['boards', 'tiles', 'parquet', 'hexes'].includes(kind), pts = [], M = 90, a = Math.max(X0, -h.A * 0.9999), z = Math.min(X1, h.A * 0.9999);
+  for (let i = 0; i <= M; i++) { const t = (1 - Math.cos((i / M) * Math.PI)) / 2, x = a + (z - a) * t; pts.push([x, h.half(x) + 0.05]); }
+  const s = new THREE.Shape([...pts.map(([x, w]) => new THREE.Vector2(x, w)), ...pts.reverse().map(([x, w]) => new THREE.Vector2(x, -w))]);
+  b.add(kind === 'carpet' ? 'cloth' : kind === 'stone' || kind === 'boards' ? 'stone' : 'plain', new THREE.ExtrudeGeometry(s, { depth: laid ? y0 + 0.04 : top, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2), base, [0, 0, 0], null, 1, { ...FLAT, vary: 0.3 });
+  if (kind === 'boards') { const w = 0.3; for (let zz = -h.B; zz <= h.B; zz += w) { let from = null; const run = (e) => { let p = from; while (p < e - 0.2) { const l = Math.min(e - p, r.in(2.2, 4.2)); b.add('wood', new THREE.BoxGeometry(l - 0.012, 0.06, w - 0.014), mix(c, dark(c, 0.5), r() * 0.45), [p + l / 2, y, zz], null, 1, FLAT); p += l; } }; for (let x = X0; x <= X1 + 0.06; x += 0.06) { const yes = on(x, zz); if (yes && from === null) from = x; if (!yes && from !== null) { run(x); from = null; } } } }
+  if (kind === 'tiles') { const k = 0.5; for (let i = Math.floor(X0 / k); i <= X1 / k; i++) for (let j = -Math.ceil(h.B / k); j <= h.B / k; j++) if (on(i * k, j * k, 0.14)) b.add('glaze', new THREE.BoxGeometry(k - 0.014, 0.06, k - 0.014), (i + j) % 2 ? c : '#f6efe0', [i * k, y, j * k], null, 1, { ...FLAT, vary: 0.08 }); }
+  if (kind === 'parquet') { const L = 0.8; for (let i = Math.floor(X0 / L); i <= X1 / L; i++) for (let j = -Math.ceil(h.B / L); j <= h.B / L; j++) for (let k = 0; k < 4; k++) { const o = (k - 1.5) * (L / 4), t = (i + j) % 2, x = i * L + (t ? o : 0), zz = j * L + (t ? 0 : o); if (on(x, zz, 0.2)) b.add('wood', new THREE.BoxGeometry(t ? L / 4 - 0.01 : L - 0.01, 0.06, t ? L - 0.01 : L / 4 - 0.01), mix(c, dark(c, 0.5), r() * 0.45 + (t ? 0.12 : 0)), [x, y, zz], null, 1, FLAT); } }
+  if (kind === 'hexes') { const k = 0.3; for (let j = -Math.ceil(h.B / k / 1.5); j <= h.B / k / 1.5; j++) for (let i = Math.floor(X0 / k / 1.732) - 1; i <= X1 / k / 1.732 + 1; i++) { const x = (i + (j % 2 ? 0.5 : 0)) * k * 1.732, zz = j * k * 1.5; if (on(x, zz, 0.16)) b.add('glaze', new THREE.CylinderGeometry(k * 0.95, k * 0.95, 0.06, 6), (i * 2 + j) % 3 === 0 ? pale(c, 0.55) : mix(c, pale(c, 0.3), r() * 0.6), [x, y, zz], null, 1, { ...FLAT, vary: 0.06 }); } }
+  if (kind === 'stone') { const put = []; for (let k = 0; k < some(900); k++) { const at = any(0.3), q = r.in(0.3, 0.55); if (!at || put.some((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < (p[2] + q) * 0.92)) continue; put.push([...at, q]); b.add('stone', new THREE.CylinderGeometry(q * 0.95, q, 0.05, 7 + (k % 3)), mix(c, k % 2 ? '#8a8078' : '#efe6d8', r() * 0.4), [at[0], top - 0.005, at[1]], [0, r() * 3, 0], [1, 1, r.in(0.8, 1)], FLAT); } }
+  const each = (n, edge, f) => { for (let k = 0; k < some(n); k++) { const at = any(edge); if (at) f(at[0], at[1], k); } };
+  if (kind === 'starlight') each(420, 0.2, (x, zz, k) => (k % 6 ? b.add('glow', new THREE.CircleGeometry(r.in(0.01, 0.028), 6).rotateX(-Math.PI / 2), k % 3 ? '#fff6d8' : '#cfe0ff', [x, top + 0.003, zz]) : b.star('glow', r.in(0.05, 0.12), '#ffeeb0', [x, top + 0.002, zz], [-Math.PI / 2, 0, r() * TAU], 0.003)));
+  if (kind === 'pebbles') each(900, 0.12, (x, zz, k) => { const q = r.in(0.08, 0.17); b.add('stone', PEBBLE, mix(c, ['#8a8078', '#efe6d8', '#b0826a'][k % 3], r() * 0.6), [x, top - 0.012, zz], [0, r() * 3, 0], [q, 0.03, q * r.in(0.65, 1)], FLAT); });
+  if (kind === 'sand') each(26, 0.3, (x, zz, k) => (k % 3 ? b.ball('plain', 0.04, '#fbeee0', [x, top + 0.005, zz], [1.3, 0.5, 1], 6) : b.star('plain', 0.09, '#f0a35e', [x, top + 0.008, zz], [-Math.PI / 2, 0, k], 0.02)));
+  if (kind === 'moss') each(360, 0.15, (x, zz, k) => (k % 4 ? b.tuft([x, top - 0.01, zz], r.in(0.06, 0.13), mix(base, '#cfe07a', r() * 0.4), { n: 1, wide: 1.6 }) : b.bloom('daisy', [x, top + 0.03, zz], 0.08, '#fffaf0', [0, 1, 0.2])));
+  if (kind === 'petals') each(700, 0.15, (x, zz) => b.bloom('bloom5', [x, top + 0.012, zz], r.in(0.08, 0.16), pale(base, r() * 0.6), [r.in(-0.3, 0.3), 1, r.in(-0.3, 0.3)]));
+}

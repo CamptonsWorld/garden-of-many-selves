@@ -108,7 +108,7 @@ function patterned(base, id) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uMask = { value: mask };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 tint; attribute vec2 lay; varying vec3 vTint; varying vec2 vLay;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = tint; vLay = lay;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uMask; varying vec3 vTint; varying vec2 vLay;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vColor, vTint, texture2D(uMask, vLay).r);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uMask; varying vec3 vTint; varying vec2 vLay;').replace('#include <color_fragment>', 'diffuseColor.rgb *= mix(vColor.rgb, vTint, texture2D(uMask, vLay).r);');
   };
   m.customProgramCacheKey = () => 'den-pattern';
   return m;
