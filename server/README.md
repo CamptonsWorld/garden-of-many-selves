@@ -97,10 +97,21 @@ Realtime TURN: 1,000 GB a month free, then $0.05 per GB, December 2026) all voic
 - `LANTERN_TEST` (tests only) adds the nights `test-soon`, `test-open` and `test-over`. Against the live server the test uses the rehearsal sky only.
 - What it costs: about 240 looks an hour for each page that is open and in view.
 
+## Looking after it
+`src/care.js`, one Durable Object (`Care`): who moderates, what was reported in the chats, who is resting, two switches and a record of what was done.
+- The team's board is the desk (`../desk/`). It calls `Keeping`, a named entrypoint it reaches by service binding only. There is no address and no secret.
+- A moderator ties their Garden profile with a one-time code: `POST /care/join`, signed. Rooms ask `Care` about everyone who comes into an open chat, and ask
+  again each time a moderator does something. The `mod` mark on a card is put there by the room; `cardOf` drops one anyone sends.
+- **Open chats** are in `OPENS`: the Campfire Circle (`chat`, no circle) and the Cosmic Cafe (`?circle=cafe`). Both have 60 seats, 30 days of messages, reports,
+  moderators and the photo switch. `GET /chat?circle=cafe` says how many are there. Talks beside a topic are looked after too.
+- **A rest** counts in every open chat and the forum, never in private circles or between friends. Three reports still give a day's rest in that room by themselves.
+- **Reports** from any chat reach the board with the reported words and not who sent them. A private circle's code is never shown there. They go 30 days after they are
+  answered, 180 days at most; the record goes after a year.
+
 ## The Forum
 `src/forum.js`, one Durable Object with everything in it. Reading is open; writing is signed with the profile's key. The list of addresses is at the top of the file.
-- **Keepers** are named by public key in `KEEPERS` (`wrangler.jsonc`, separated by commas). Someone who has joined opens `forum.html?keeper`, taps *Copy my keeper
-  code* and sends it to whoever edits the file. It is a public key, so it is safe in the repository. A keeper can leave, remove, pin, close, move, or ask someone to rest.
+- **Moderators** are made on the team's board (see *Looking after it* below). `KEEPERS` in `wrangler.jsonc` can still name one by public key, for a
+  server without a board. They can leave, remove, pin, close, move, or ask someone to rest.
 - **Reports**: three people from three places hide a post; its writer rests 24 hours. A post a keeper has put back stays.
 - **Limits** per person and per place, so one person can't fill it. A place is a salted hash of the internet address that changes daily; addresses are never stored.
 - **Taken back** means the words and the name are wiped from the database. Cloudflare can restore an object to any moment of the last 30 days, so its own backups

@@ -1,6 +1,6 @@
 /* What programs.html shows that changes with time. Edit this file, not the page. The join form reads the ids and names too.
    Prices chosen by the team 2027-01-01. Rules: open stays false until the team opens a level; no promise of clients, income or healing;
-   the paid guides themselves are never kept in this repository (docs/BUSINESS-PLAN.md section 4). */
+   the paid guides themselves are never kept in this repository. */
 window.GARDEN_PROGRAMS = [
   { id: "open-gate", name: "Open Gate", price: 0, open: false, form: "Free",
     line: "A place to be found",

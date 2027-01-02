@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta name="description" content="Type a name and a sentence, and see your own page, card, Forum hello and Cafe seat in the Garden. It stays in your browser.">
+<title>See your page here · Garden of Many Selves</title>
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="ui/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="ui/icon-192.png"><link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="stylesheet" href="ui/buttons.css"><link rel="stylesheet" href="ui/garden-ui.css"><link rel="stylesheet" href="roots.css"><link rel="stylesheet" href="creator-kit.css"><link rel="stylesheet" href="creators.css">
+<script defer src="ui/garden-ui.js"></script><script defer src="ui/garden-app.js"></script><script defer src="creator-samples-data.js"></script><script defer src="creator-kit.js"></script><script defer src="creator-demo.js"></script>
+<link rel="stylesheet" href="ui/brand.css">
+<link rel="stylesheet" href="ui/compass.css"><script defer src="ui/compass.js"></script>
+<link rel="stylesheet" href="ui/garden-app.css">
+</head>
+<body class="cr">
+<header class="bar"><a class="brand" href="index.html">Garden of Many Selves</a><nav aria-label="Garden navigation"><a class="button" href="index.html">Home</a><a class="button" href="map.html">Map</a></nav></header>
+<main class="g-norev g-noglass cd">
+<header class="cd-head"><h1>See your page here</h1><p>Type a little and watch it appear. It stays in this browser, and nothing is sent or put online.</p></header>
+<div class="cd-switch" role="group" aria-label="Show"><button type="button" data-side="write" aria-pressed="true">Write</button><button type="button" data-side="look" aria-pressed="false">Look</button></div>
+<div class="cd-both" id="cd" data-side="write">
+ <form class="cd-form" id="cd-form" autocomplete="off">
+  <fieldset><legend>Begin with a sample</legend><div class="cd-chips" id="cd-samples"></div></fieldset>
+  <fieldset><legend>You</legend>
+   <label>Name, or the name of your work<input id="f-name" maxlength="40"></label>
+   <label>What you do, in a few words<input id="f-role" maxlength="40" placeholder="A small shop"></label>
+   <label>One sentence people would remember<input id="f-line" maxlength="90"></label>
+   <label>A little more<textarea id="f-about" rows="3" maxlength="280"></textarea></label>
+   <div class="cd-pic"><img id="cd-pic" alt="Your picture"><div><button class="button" type="button" id="cd-pick">Choose a picture</button><input type="file" id="cd-file" accept="image/*" hidden><small id="cd-picsay">It isn’t uploaded anywhere.</small></div></div>
+  </fieldset>
+  <fieldset><legend>What you already have</legend><p class="cd-hint">Tick what you have. Add the link if you’d like the button to work.</p><div id="cd-links"></div></fieldset>
+  <fieldset><legend>Three packages</legend><p class="cd-hint">Made-up prices to start you off. Change them to anything.</p><div class="cd-chips" id="cd-packs"></div><div id="cd-rows"></div></fieldset>
+  <fieldset><legend>Where you’d feel at home</legend><label>A place in the Garden<select id="f-near"></select></label></fieldset>
+  <button class="cd-clear" type="button" id="cd-clear">Clear it and begin again</button>
+ </form>
+ <div class="cd-look"><div id="cd-stage"></div>
+  <div class="r-acts cd-acts"><button class="button" type="button" id="cd-full">See the whole page</button><button class="button" type="button" id="cd-send">Use this in the form</button></div>
+  <p class="cd-hint" id="cd-say" role="status">The form opens with your words in it. You can change them before you send anything.</p>
+ </div>
+</div>
+</main>
+<dialog class="cd-full" id="cd-big" aria-label="Your page"><button class="button" type="button" id="cd-close">Close</button><div id="cd-bigpage"></div></dialog>
+</body>
+</html>

@@ -486,3 +486,8 @@ before, so nothing a visitor saved is lost.
 
 `programs.js` draws the levels from `programs-data.js` (`price`: null, 0 or a number; `from: true` and `per: "a quarter"` change how it reads). `guide.js` reads a
 guide in Markdown and draws only headings, lists, tick boxes, tables, quotes, bold, italics and https links, all as text, never as HTML. Both print on white paper.
+
+## The creators' pages (`creators.html`, `creator-samples.html`, `creator-demo.html`)
+
+`creator-kit.js` draws one creator in six views (`VIEWS`, each with an honest `state`: here, making or idea) from a plain object like those in `creator-samples-data.js`.
+Everything typed goes in as text and only `https` links are opened. `creator-kit.css` uses container queries, so a page fits any frame.

@@ -166,3 +166,4 @@ html.g .fo-sheet h2{margin:0 44px 12px 0;font:600 1.6rem/1.2 var(--g-text,"EB Ga
 
 .fo-re span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.fo-re svg{flex:none}
 .fo-field.small>span{white-space:nowrap}
+.fo-title+.fo-fine{margin:0 0 18px;text-align:left}

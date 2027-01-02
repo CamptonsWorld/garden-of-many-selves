@@ -7,7 +7,7 @@
      "buttondown": LETTER.action = "https://buttondown.com/api/emails/embed-subscribe/<username>"
                    (Buttondown sends the confirm email itself; each ticked topic becomes a tag)
      "worker":     LETTER.action = "<room server>/letter" (a small list on our own Cloudflare Worker; it still needs
-                   a sending service for the confirm email, see docs/SHOP-AND-CAMPAIGN.md)
+                   a sending service for the confirm email)
    The address never touches localStorage. */
 (() => {
   "use strict";
