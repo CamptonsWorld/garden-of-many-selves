@@ -57,12 +57,16 @@ export function flatten(root, light = creatureLight) {
  * @param floorAt (x, z, near) => the height of the ground there, looked for from about `near`
  * @param flying () => is she in the air?
  * @param flat true where the land is painted in flat colour and has no lamps of its own (the meadow)
+ * @param world a round one (lull/me.js `placing`): { carried, tilt } , so that it moves with the ground and stands on it
+ * @param wear done to the creature once it is made or dressed again (Lull's light and shadows)
  */
-export function createCompanion({ scene, feet, yaw, floorAt, flying = () => false, scale = 1.2, flat = false }) {
+export function createCompanion({ scene, feet, yaw, floorAt, flying = () => false, scale = 1.2, flat = false, world = null, wear = null }) {
   const holder = new THREE.Group(), at = new THREE.Vector3(), want = new THREE.Vector3(), d = new THREE.Vector3();
   let fam = null, kind = '', look = '', placed = false, facing = 0, pace = 0;
   holder.visible = false;
   scene.add(holder);
+  world?.carried.push((move) => move(at));
+  const worn = () => { const it = fam; if (wear && it) it.ready.then(() => { if (fam === it) wear(it.object); }); };
   function choose() {
     const G = window.GardenCharacter;
     let f = null;
@@ -70,13 +74,14 @@ export function createCompanion({ scene, feet, yaw, floorAt, flying = () => fals
     const k = f?.kind && f.kind !== 'other' ? f.kind : '', style = f?.style ?? null, now = JSON.stringify(style);
     if (k === kind && now === look) return;
     look = now;
-    if (k === kind) { fam?.dress(style); return; }
+    if (k === kind) { fam?.dress(style); worn(); return; }
     fam?.dispose();
     kind = k; fam = null; placed = false;
     if (!k) { holder.visible = false; return; }
     fam = makeFamiliar(k, { style, flat });
     fam.object.scale.setScalar(scale);
     holder.add(fam.object);
+    worn();
   }
   addEventListener('garden-character', choose);
   addEventListener('storage', (e) => { if (!e.key || e.key === 'garden-character-v1') choose(); });
@@ -110,7 +115,7 @@ export function createCompanion({ scene, feet, yaw, floorAt, flying = () => fals
       const height = up && wings ? Math.max(ground, p.y + 0.55) : ground;
       at.y += (height - at.y) * Math.min(1, dt * (up ? 3 : 10));
       holder.position.copy(at);
-      holder.rotation.y = facing;
+      if (world?.tilt) world.tilt(at, facing, holder.quaternion); else holder.rotation.y = facing;
       // its head turns to her
       const look = Math.atan2(p.x - at.x, p.z - at.z) - facing;
       fam.update(dt, THREE.MathUtils.clamp(Math.atan2(Math.sin(look), Math.cos(look)), -0.9, 0.9), { pace: far > 1e-3 ? Math.min(pace, far / Math.max(dt, 1e-3)) : 0, up: up && wings });

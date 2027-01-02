@@ -134,8 +134,8 @@ export function familiarTexture(kind, color = '#ffd27a') {
 }
 
 /** A familiar to keep beside someone: call update(dt, where, facing) each frame with the person's feet. */
-export function createFamiliar(fam, { flat = false } = {}) {
-  if (FAMILIAR_KINDS.includes(fam?.kind)) return sculpted(fam, flat);
+export function createFamiliar(fam, { flat = false, world = null, wear = null } = {}) {
+  if (FAMILIAR_KINDS.includes(fam?.kind)) return sculpted(fam, flat, world, wear);
   const kind = shapeFor(fam?.kind, fam?.name), color = /^#[0-9a-f]{6}$/i.test(fam?.color || '') ? fam.color : '#ffd27a';
   const flies = FLIERS.has(kind), size = flies ? 0.42 : kind === 'deer' || kind === 'bear' || kind === 'wolf' ? 0.62 : 0.5;
   const mat = new THREE.SpriteMaterial({ map: familiarTexture(kind, color), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.95 });
@@ -187,7 +187,7 @@ export function createFamiliar(fam, { flat = false } = {}) {
 }
 
 /** One of the nine, beside a friend: it waits until they are a little ahead, then trots after; the winged ones fly when they fly. */
-function sculpted(fam, flat) {
+function sculpted(fam, flat, world, wear) {
   const group = new THREE.Group(), at = new THREE.Vector3(), want = new THREE.Vector3(), wings = ['butterfly', 'owl', 'dragon'].includes(fam.kind);
   let it = null, gone = false, placed = false, pace = 0, facing = 0;
   import('../places/familiar.js').then(({ makeFamiliar }) => {
@@ -195,6 +195,7 @@ function sculpted(fam, flat) {
     it = makeFamiliar(fam.kind, { style: unpackStyle(fam.style), flat, fine: 0.5 });
     it.object.scale.setScalar(1.2);
     group.add(it.object);
+    if (wear) it.ready.then(() => { if (!gone) wear(it.object); });
   }).catch((e) => console.warn('[together] familiar', e));
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   return {
@@ -210,11 +211,13 @@ function sculpted(fam, flat) {
       if (far > 1e-3 && pace > 0.02) { at.x += (dx / far) * step; at.z += (dz / far) * step; facing += wrap(Math.atan2(dx, dz) - facing) * Math.min(1, dt * 9); }
       else facing += wrap(Math.atan2(feet.x - at.x, feet.z - at.z) - facing) * Math.min(1, dt * 3);
       at.y += (feet.y + (up ? 0.55 : 0) - at.y) * Math.min(1, dt * (up ? 3 : 10));
-      group.position.copy(at); group.rotation.y = facing;
+      group.position.copy(at); if (world?.tilt) world.tilt(at, facing, group.quaternion); else group.rotation.y = facing;
       // (one without wings waits below while its person is in the air)
       group.visible = wings || !up;
       it?.update(dt, THREE.MathUtils.clamp(wrap(Math.atan2(feet.x - at.x, feet.z - at.z) - facing), -0.9, 0.9), { pace: dt > 0 ? step / dt : 0, up: up && wings });
     },
+    /** The ground itself turned (a planet): it moves along. */
+    carry(move) { move(at); },
     dispose() { gone = true; it?.dispose(); },
   };
 }

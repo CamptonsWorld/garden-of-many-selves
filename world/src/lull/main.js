@@ -7,6 +7,7 @@ import { button, h, link, phone, quietFocus } from '../places/page.js';
 import { calm, clamp, ease, lerp, V } from '../places/kit.js';
 import { ownFigure, walkingAs } from '../places/self.js';
 import { figure } from '../places/lumina.js';
+import { createCompanion } from '../places/companion.js';
 import { poser } from '../together/poses.js';
 import { Picture } from './picture.js';
 import { page, R, readLand, rules } from './land.js';
@@ -57,6 +58,8 @@ import('../ship/parked.js').then(async ({ makeParkedShip }) => {
 
 // ---- you ------------------------------------------------------------------------------------------------------------------------------
 const me = createMe({ land, solids, man, springs, own, camera, calm }), pose = poser(man.object, man.bones), place = placing(me), happen = createHappenings({ picture, land, me }), sounds = createSounds();
+// (your familiar comes along, and stands on the ball beside you)
+const pal = createCompanion({ scene, feet: () => me.body.position, yaw: () => me.S.yaw, floorAt: (x, z) => me.floor(me.wayAt(V(x, me.S.feet, z))) - (x * x + z * z) / (2 * R), flying: () => me.S.air > 0.5, world: place, wear: inLull });
 let held = null, heldK = 0;
 me.pose = (k, dt, t) => { if (k > 0.002) man.object.position.y -= pose.apply('sit', k, t) * 0.94; heldK += ((held ? 1 : 0) - heldK) * Math.min(1, dt * 4); if (held) me.was = held; if (heldK > 0.01 && me.was) pose.apply(me.was, heldK, t); };
 const headingTo = (way) => { const v = V().copy(way).applyQuaternion(me.turn); return Math.atan2(v.x, v.z); };
@@ -180,6 +183,7 @@ function tick(dt, draw = true) {
   for (const c of coins) { if (c.got) continue; c.got = !!window.GardenCoins?.found(c.id); if (!c.got && state === 'walk' && apart(w, c.way) < 1.2) { c.got = true; window.GardenCoins?.find(c.id); sounds.chime(); } c.m.visible = !c.got; c.m.quaternion.copy(c.base).multiply(q4.setFromAxisAngle(UP, calm ? 0.6 : clock * 1.6)); }
   if (awe) { const d = apart(awe.last, w); if (d > 0.5) { if (d < 8) awe.far += d; awe.last.copy(w); } if (awe.far > awe.next) { tell(awe.far > 1000 && !awe.round ? ((awe.round = true), 'That’s the length of the whole world.') : AWE[awe.n++ % AWE.length], 9); awe.next += 70; } }
   if (state === 'walk') { const n = doing || shown ? null : nearest(); if (n?.[1] !== near?.[1]) gc?.setInteract(n ? { label: n[1], run: () => near?.[2]() } : null); near = n; if (shown === 'map') map.me(w, Math.atan2(...(() => { fw.set(Math.sin(me.S.yaw), 0, Math.cos(me.S.yaw)).applyQuaternion(me.back).applyQuaternion(frameAt(w, q5).invert()); return [fw.x, -fw.z]; })())); }
+  pal.update(dt, state === 'walk' && !outside);
   if (sayFor > 0 && (sayFor -= dt) <= 0) say.classList.remove('on'); placeCamera(dt); if (!draw) return void frames++;
   const feet = (figures.feet = figures.place(w, me.S.shown)); if (outside) { const o = outside; camera.position.copy(page(o.eye, fw)).applyQuaternion(me.turn).add(MIDDLE); camera.up.copy(V(o.up[1], o.up[2], -o.up[0])).applyQuaternion(me.turn); camera.lookAt(page(o.look, V()).applyQuaternion(me.turn).add(MIDDLE)); camera.fov = o.fov; shift[0] = shift[1] = 0; me.body.visible = false; }
   camera.updateMatrixWorld(); const view = figures.view(me.turn, shift); picture.draw(dt, view, feet, figures.pass); frames++;

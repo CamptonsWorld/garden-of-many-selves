@@ -1,6 +1,8 @@
 {
   "_about": "What's new in the Garden, newest first. Familiars on the hearth page (hearth.html) share one item at a time. The team writes these: only things that are really on the site, in plain words. id never changes once published.",
   "news": [
+    { "id": "2027-01-02-familiar-look", "date": "2027-01-02", "title": "Dress your familiar", "line": "All nine familiars have a new look, and you can give yours colours, marks, a little hat or a pair of wings. It walks with you everywhere in the 3D Garden.", "href": "world/familiar-look.html" },
+    { "id": "2027-01-02-familiar-ai", "date": "2027-01-02", "title": "Words for your familiar, if you’d like", "line": "Your familiar can talk with you through Claude, ChatGPT or another AI, and you can switch whenever you like. It’s good company with none at all.", "href": "familiar-ai.html" },
     { "id": "2027-01-02-lull", "date": "2027-01-02", "title": "Lull, a small world past the telescope", "line": "There is a round world you can walk right round, as yourself. It has fifteen places to sit, listen, breathe and wonder, a fire for you and your friends, and a link that lands them beside you.", "href": "world/lull.html" },
     { "id": "2027-01-02-trading", "date": "2027-01-02", "title": "Trade with a friend", "line": "You can give a friend something from your den, or some gold coins, for something of theirs. Nothing changes hands until you both say yes.", "href": "trade.html" },
     { "id": "2027-01-night-of-lanterns", "date": "2027-01-01", "title": "The Night of Lanterns", "line": "On January 22, the night of the full moon, everyone who comes can let a lantern go into one shared sky. You can try one now.", "href": "lanterns.html" },

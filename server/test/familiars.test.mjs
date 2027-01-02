@@ -65,6 +65,12 @@ await check(far.closed === 4003, 'a bond for longer than the room allows is refu
 const renamed = await visitor('Renamed', { k: stolen, bond: { ...(await bondFor(other, 'Other', stolen.pub)), name: 'Someone' } });
 await check(renamed.closed === 4003, 'a bond whose person’s name was changed is refused');
 
+const worn = 'f1' + 'a'.repeat(8) + '0'.repeat(39);
+await visitor('Dressed', { card: { familiar: { kind: 'cat', style: worn } } });
+await check(() => jen.all('join').find((j) => j.card.name === 'Dressed')?.card.familiar?.style === worn, 'how someone dressed their own familiar is passed on');
+await visitor('Oddly', { card: { familiar: { kind: 'cat', style: worn + '<b>' } } });
+await check(() => { const c = jen.all('join').find((j) => j.card.name === 'Oddly')?.card; return c?.familiar?.kind === 'cat' && !c.familiar.style; }, 'and anything else in its place is left out');
+
 moss.send({ t: 'card', card: { id: 'Moss-ID', name: 'Moss the Owl', pic: 'fam-owl' } });
 await wait(150);
 await check(() => jen.last('card')?.card?.name === 'Moss the Owl' && jen.last('card').card.ai?.keeper === jen.pub, 'a familiar’s label stays when it changes its card');

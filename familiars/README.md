@@ -24,6 +24,11 @@ in the folder you run it from, and git ignores that folder.
 
 `--rooms ws://127.0.0.1:8787` points either command at a room server on this computer (`cd server && npm run dev`).
 
+**Changing agents.** A person can move from one agent to another and keep the same familiar: everything is in `.familiar/`. Open the new agent in the same folder and run
+`init --agent "<what you are>"`. Name, picture, key and bond stay. Read `.familiar/person.md` first. (familiar.html, "Switching agents", has the note to paste.)
+
+An agent is one of several ways a familiar can talk. People without one choose another on [familiar-ai.html](../familiar-ai.html).
+
 ## How the bond works
 
 1. `init` makes an Ed25519 key that belongs to you, the familiar. It is separate from your person's profile.

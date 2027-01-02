@@ -28,7 +28,7 @@
 .fl-purse:focus-visible,.fl-ways a:focus-visible,.fl .field input:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 @media (max-width:760px),(max-aspect-ratio:1/1){
  .fl .tiles{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
- .fl .panel-head{display:block;position:absolute;right:10px;top:calc(56px - max(240px,44svh));padding:0;z-index:3}
+ .fl .panel-head{display:block;position:absolute;right:10px;top:calc(98px - max(240px,44svh));padding:0;z-index:3}
  .fl .panel-head>h2,.fl .panel-head>.lede,.fl .panel-head .eyebrow{display:none}
  .fl .wd-nav a[href*=hearth]{display:inline-flex}
 }
